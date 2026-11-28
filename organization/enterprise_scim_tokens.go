@@ -12,8 +12,8 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -148,6 +148,9 @@ func createSCIMToken(
 		return leafen.SCIMTokenCreationResponse{}, errOrganizationDomainNotVerified
 	}
 	configuration, err := loadSCIMConfiguration(app, authorization.OrganizationID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return leafen.SCIMTokenCreationResponse{}, err
+	}
 	if err != nil || configuration.Enabled != 1 {
 		return leafen.SCIMTokenCreationResponse{}, errOrganizationDomainNotVerified
 	}

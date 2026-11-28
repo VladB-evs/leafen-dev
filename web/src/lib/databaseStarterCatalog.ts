@@ -1,4 +1,5 @@
 import catalog from "../../../internal/app/database_starter_templates.json";
+import starterWords from "@/locales/en/databaseStarters.json";
 import { i18next } from "@/i18n";
 import type { GraphProperty, GraphRow, GraphView } from "@/contentGraph";
 
@@ -35,10 +36,22 @@ export function suggestedDatabaseStarters(used: ReadonlySet<string>, shown: (tem
   const sorted = [...ordered.filter((template) => !used.has(template.key)), ...ordered.filter((template) => used.has(template.key))];
   return sorted.filter(shown).slice(0, SUGGESTED_SHOWN + (sorted[SUGGESTED_SHOWN]?.key === "meetings" ? 1 : 0));
 }
+// The English a template is written in, by its key in the starters' words
+// (locales/<language>/databaseStarters.json): the same words the server
+// makes a template with (web/starter_words.go), filled by the translation
+// passes as every other catalog is.
+const starterWordKeys = new Map<string, string>();
+(function index(node: Record<string, unknown>, prefix: string) {
+  for (const [key, value] of Object.entries(node)) {
+    if (typeof value === "string") { if (!prefix) starterWordKeys.set(value, key); }
+    else if (value && typeof value === "object") index(value as Record<string, unknown>, `${prefix}${key}.`);
+  }
+})(starterWords, "");
+
+/** A template's word in the screen's language: its catalog's, else as written (English). */
 export function databaseStarterLabel(value: string) {
-  const language = i18next.resolvedLanguage?.split("-")[0] ?? "en";
-  const labels = (catalog.translations as Record<string, Record<string, string>>)[language];
-  return labels?.[value] ?? value;
+  const key = starterWordKeys.get(value);
+  return key ? i18next.t(`databaseStarters:${key}`, { defaultValue: value }) : value;
 }
 export function defaultDatabaseStarterSelection(template: DatabaseStarterTemplate): DatabaseStarterSelection {
   return { templateId: template.key, features: template.features.filter(f => f.defaultOn).map(f => f.key),

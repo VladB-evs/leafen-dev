@@ -5,8 +5,8 @@ import (
 	"errors"
 	"net/http"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -180,6 +180,8 @@ func serveNotionDatabaseCreate(event *core.RequestEvent, ygo *pocketBaseYgoPersi
 		if err != nil {
 			return notionDataSourceMutationError(event, err)
 		}
+	} else if storageFailure(err) {
+		return notionDataSourceMutationError(event, err)
 	}
 	return serveNotionDatabaseObject(event, identity, blockID)
 }

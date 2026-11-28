@@ -51,8 +51,7 @@ func workspaceActivityChainOrder(ids, follows []string) []int {
 // it: a line turned into a callout or a synced block, which is made as a new
 // block holding the line it was. Notion's line turned into one is that line,
 // so its updates list the callout before the line in it — "콜아웃" then the
-// words typed in it (seen 2026-11-17 by workers w1645 and w1658 in pages a
-// and b, first account, test workspace).
+// words typed in it (seen 2026-11-17 in pages a and b, test workspace).
 type workspaceActivityWrap struct {
 	block string
 	held  map[string]bool

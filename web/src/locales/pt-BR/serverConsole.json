@@ -278,7 +278,8 @@
     "meta": "A versão deste servidor e a verificação de novas versões.",
     "currentTitle": "Versão atual",
     "securityBand": "A atualização de segurança {{version}} está disponível. Atualize este servidor.",
-    "securityBandOpen": "Ver a atualização"
+    "securityBandOpen": "Ver a atualização",
+    "checkOutwardOff": "Desativado enquanto as conexões externas deste servidor estiverem desligadas (Acesso externo), portanto só são usadas as informações incluídas na versão."
   },
   "map": {
     "title": "Fundo do mapa",
@@ -291,7 +292,8 @@
     "attribution": "Texto de atribuição",
     "attributionPlaceholder": "Atribuição exigida pelo provedor de tiles",
     "attributionUrl": "Link de atribuição",
-    "otherServers": "Para outro servidor de tiles, insira um endereço com os espaços reservados {z}, {x} e {y} junto com a atribuição exigida pelo provedor."
+    "otherServers": "Para outro servidor de tiles, insira um endereço com os espaços reservados {z}, {x} e {y} junto com a atribuição exigida pelo provedor.",
+    "outwardOff": "As conexões externas deste servidor estão desativadas (Acesso externo), então só um servidor de tiles dentro da sua rede desenha; caso contrário, os mapas mostram o contorno incluído."
   },
   "schedule": {
     "title": "Backups agendados",
@@ -1246,7 +1248,8 @@
       "heldMoved": "Os dados deste servidor foram movidos para outro servidor, que agora responde neste endereço.",
       "heldWaiting": "Este servidor abre o endereço depois de confirmar que ainda tem seus dados; o servidor de reserva pode ter assumido.",
       "heldReplicaUnreachable": "Este servidor não consegue acessar sua réplica, então o endereço aguarda o servidor de reserva ou a réplica voltar a responder.",
-      "unknown": "O endereço não está aberto. O motivo está em Detalhes."
+      "unknown": "O endereço não está aberto. O motivo está em Detalhes.",
+      "outwardOff": "As conexões externas deste servidor estão desativadas, então o túnel não consegue alcançar o serviço. Ative-as em Conexões externas abaixo."
     },
     "tokenInvalid": "Verifique o token do túnel e o endereço dele, que começa com https://.",
     "addressInvalid": "Insira um endereço que comece com https://, como https://wiki.example.com",
@@ -1622,5 +1625,11 @@
     "changesNewest_one": "Apenas o mais recente é exibido ({{count}}).",
     "changesNewest_many": "Apenas os {{count}} mais recentes são exibidos.",
     "changesNewest_other": "Apenas os {{count}} mais recentes são exibidos."
+  },
+  "outward": {
+    "title": "Conexões externas",
+    "switch": "Conectar fora desta rede",
+    "help": "O servidor só acessa fora da própria rede o que o guia de auto-hospedagem lista: a verificação diária de uma nova versão e a lista de patrocinadores, o catálogo de aplicativos, os tiles de mapa nos navegadores, as prévias de links, os túneis e os serviços que você conecta. Os dados do espaço de trabalho não vão para nenhum deles por conta própria. Em uma rede fechada, desative esta opção: assim o servidor não acessa nada além deste computador e da sua rede, e o servidor de e-mail, o provedor de login e os backups que ficam ali continuam funcionando.",
+    "environmentOff": "Desativado para toda a implantação pela variável de ambiente do servidor LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

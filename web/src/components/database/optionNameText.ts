@@ -44,26 +44,44 @@ export function newNamedOption(name: string): SelectOption {
 }
 
 /**
- * A property's options with one renamed as a group's name field saves it
- * (GroupNameField): trimmed, its commas left out, in the place the
- * property's "정렬" gives it (selectOptionSort.ts); null when the name stays
- * or is left empty, which keeps it.
+ * Whether a name is among names given — an option's, its commas left out and
+ * trimmed, whatever the case of its letters: two options a column's names
+ * tell apart by case alone are refused as one name, as the server refuses
+ * them (database_option_names.go). Notion's option editor refuses them too
+ * (seen 2026-11-28 in Chrome, two tabs: "not started" over "Not started",
+ * "alpha" over "Alpha"); its group chip lets them through and then keeps two
+ * options its pages can't tell apart, moving the renamed one's cards to the
+ * other's group, which Leafen doesn't follow, so no card changes its value.
  */
-export function optionsRenamed(config: unknown, optionId: string, typed: string): SelectOption[] | null {
-  const options = (config as { options?: SelectOption[] } | null | undefined)?.options ?? [];
-  const name = optionNameWithoutCommas(typed).trim();
-  const current = options.find((option) => option.id === optionId);
-  if (!current || !name || name === current.name) return null;
-  return sortedOptions(options.map((option) => option.id === optionId ? { ...option, name } : option), optionSortOf(config));
+export function optionNameAmong(names: readonly string[], typed: string): boolean {
+  const name = optionNameWithoutCommas(typed).trim().toLowerCase();
+  return Boolean(name) && names.some((held) => held.trim().toLowerCase() === name);
 }
 
-/** The names a group renamed may not take: the other options' (a group named so is refused, as a new group is). */
-export function otherOptionNames(config: unknown, optionId: string): string[] {
-  const options = (config as { options?: SelectOption[] } | null | undefined)?.options ?? [];
-  return options.flatMap((option) => option.id === optionId ? [] : [option.name]);
+/** Whether a name typed for an option is another option's of its property (optionNameAmong): one name, one option. */
+export function optionNameTaken(config: unknown, optionId: string, typed: string): boolean {
+  return optionNameAmong(optionsOf(config).flatMap((option) => option.id === optionId ? [] : [option.name]), typed);
+}
+
+/**
+ * A property's options with one renamed as a group's name field saves it
+ * (GroupNameField): trimmed, its commas left out, in the place the
+ * property's "정렬" gives it (selectOptionSort.ts); null when the name stays,
+ * is left empty, which keeps it, or is another option's (optionNameTaken).
+ */
+export function optionsRenamed(config: unknown, optionId: string, typed: string): SelectOption[] | null {
+  const options = optionsOf(config);
+  const name = optionNameWithoutCommas(typed).trim();
+  const current = options.find((option) => option.id === optionId);
+  if (!current || !name || name === current.name || optionNameTaken(config, optionId, name)) return null;
+  return sortedOptions(options.map((option) => option.id === optionId ? { ...option, name } : option), optionSortOf(config));
 }
 
 /** Whether a property's settings hold the option of that id (a group renamed from its chip is one). */
 export function optionNamed(config: unknown, optionId: string): boolean {
-  return ((config as { options?: SelectOption[] } | null | undefined)?.options ?? []).some((option) => option.id === optionId);
+  return optionsOf(config).some((option) => option.id === optionId);
+}
+
+function optionsOf(config: unknown): SelectOption[] {
+  return (config as { options?: SelectOption[] } | null | undefined)?.options ?? [];
 }

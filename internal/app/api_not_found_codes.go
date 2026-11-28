@@ -21,6 +21,8 @@ const (
 	errorCodePageLinkNotFound        = "LEAFEN_PAGE_LINK_NOT_FOUND"
 	errorCodeLoginWallNotFound       = "LEAFEN_LOGIN_WALL_NOT_FOUND"
 	errorCodeArchiveUploadNotFound   = "LEAFEN_ARCHIVE_UPLOAD_NOT_FOUND"
+	// A connect script the server doesn't make (agent_connect_script.go).
+	errorCodeConnectScriptNotFound = "LEAFEN_CONNECT_SCRIPT_NOT_FOUND"
 	// A catalog the server doesn't trust, and a domain a workspace doesn't
 	// allow, asked to be removed.
 	errorCodeAppCatalogNotFound         = "LEAFEN_APP_CATALOG_NOT_FOUND"

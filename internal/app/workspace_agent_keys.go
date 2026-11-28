@@ -5,14 +5,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A workspace's owner sees every agent key that reaches the workspace —
 // whose it is, what it may do, when it was made and last used, and when it
 // ends or that it renews itself — and ends any of them, as Notion's "모든
-// 개인 액세스 토큰" (agent key decision of 2026-11-16). A key's value is
+// 개인 액세스 토큰". A key's value is
 // never shown here. The list is the settings' "연결" route's
 // (?kind=agent-keys), and ending one its disconnect's (?kind=agent-key).
 // Another person's key is ended by the owner signed in, never by a key.

@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Chiudi il menu dello spazio di lavoro",
   "workspaceMenu": "Menu dello spazio di lavoro",
   "workspaceExportDialogTitle": "Esporta",
-  "workspaceExportNativeDescription": "Un backup completo di Leafen per spostare o ripristinare questo spazio di lavoro. Questo formato conserva la struttura e i metadati di Leafen.",
+  "workspaceExportNativeDescription": "Una copia senza perdite di questo spazio di lavoro, file e commenti inclusi, che Leafen può importare in uno spazio di lavoro vuoto.",
   "workspaceExportCurrentJob": "Esportazione corrente dello spazio di lavoro",
   "workspaceExportStarting": "Avvio in corso...",
   "workspaceExportRetry": "Riprova",

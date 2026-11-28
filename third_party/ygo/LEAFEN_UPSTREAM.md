@@ -158,6 +158,14 @@ without integrating and encoded again as `MergeUpdatesV1` does, so the IDs,
 clocks and lengths stay: a workspace moved to another server renames, inside
 its pages' history, the people paired with accounts there.
 
+What the fork adds is tested through its public API in
+`crdt/leafen_fork_api_test.go` and `provider/websocket/leafen_fork_api_test.go`,
+beside the fork's own earlier tests (`provider/websocket/persistence_metadata_test.go`,
+`crdt/update_details_test.go` and the others upstream doesn't have). The public CI
+runs the module's tests with Node and the Yjs packages of
+`testutil/package-lock.json`, so the tests that hold this copy to Yjs run there
+instead of skipping (`YGO_REQUIRE_NODE=1`).
+
 All other copied files remain upstream verification input.
 
 To reconstruct the pinned upstream tree in a temporary directory without

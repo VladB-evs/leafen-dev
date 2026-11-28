@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Törli ezt az opciót?",
   "defaultOptionKept": "Az alapértelmezett opció nem törölhető",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Egy másik opció már ezt a nevet használja.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Opció leírása",
   "optionDescriptionPlaceholder": "Leírás hozzáadása…",
   "addOptionDescription": "Leírás hozzáadása",

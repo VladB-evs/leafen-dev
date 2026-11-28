@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Futa chaguo hili?",
   "defaultOptionKept": "Chaguo-msingi hakiwezi kufutwa",
   "defaultOptionKeptOk": "Sawa",
+  "optionNameTaken": "Chaguo lingine tayari lina jina hili.",
+  "optionNameTakenOk": "Sawa",
   "optionDescription": "Maelezo ya chaguo",
   "optionDescriptionPlaceholder": "Ongeza maelezo…",
   "addOptionDescription": "Ongeza maelezo",

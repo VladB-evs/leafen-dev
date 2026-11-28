@@ -3,7 +3,7 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // databaseStatusConfigMadeFrom gives a property made a status from another

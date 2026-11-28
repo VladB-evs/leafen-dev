@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "关闭工作空间菜单",
   "workspaceMenu": "工作空间菜单",
   "workspaceExportDialogTitle": "导出",
-  "workspaceExportNativeDescription": "用于移动或恢复此工作空间的完整 Leafen 备份。此格式会保留 Leafen 结构和元数据。",
+  "workspaceExportNativeDescription": "此工作空间的无损副本（包含文件和评论），Leafen 可将其导入到空工作空间。",
   "workspaceExportCurrentJob": "当前工作空间导出",
   "workspaceExportStarting": "正在开始…",
   "workspaceExportRetry": "重试",

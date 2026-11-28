@@ -1999,6 +1999,7 @@
     "copyText": "Kopírovat text",
     "pasteHint": "Zkopírujte text a vložte ho do agenta, jako je Claude Code nebo Codex: připojí se sám.",
     "keyLine": "Klíč, který agent dostane: moje vlastní oprávnění · do {{date}} (konektory chatovacích aplikací se během používání obnovují samy)",
+    "narrowLine": "Ve výchozím nastavení má agent přístup ke všemu, k čemu máte přístup vy. Chcete-li mu dát méně, vytvořte místo toho token MCP (Nastavení → Funkce → Agenti → Adresa a klíče MCP → Vytvořit klíč): jeden pracovní prostor, se stránkami a nástroji, které vyberete na jeho stránce.",
     "workspacesLegend": "Pracovní prostory k připojení",
     "defaultWorkspaceLine": "Výchozí pracovní prostor: kde agent pracuje, když žádný pracovní prostor neuvede",
     "defaultWorkspaceLabel": "Výchozí pracovní prostor",
@@ -2008,7 +2009,7 @@
     "cursor": "Připojit Cursor",
     "vscode": "Přidat do VS Code",
     "instructionTitle": "Řádky pro soubor instrukcí",
-    "instructionHint": "Přidejte je do svého souboru instrukcí pro celého uživatele (~/.claude/CLAUDE.md nebo ~/.codex/AGENTS.md), aby agent používal Leafen všude jako vaši paměť; pokud je později chcete omezit na jednu složku, přesuňte je do souboru instrukcí v této složce (CLAUDE.md, AGENTS.md). Uvádějte pouze adresu, nikdy klíč.",
+    "instructionHint": "Přidejte je tam, kam chcete – nic to za vás neudělá: do uživatelského souboru instrukcí (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md nebo vlastní soubor vašeho agenta), a agent před odpovědí na vaši práci ve všech projektech prohledá Leafen; nebo do vlastního souboru jednoho projektu (CLAUDE.md, AGENTS.md v jeho složce), a takto to funguje jen pro práci v tomto projektu. Uvádějte pouze adresu, nikdy klíč.",
     "httpsRequired": "Tato adresa ({{origin}}) není šifrovaná, takže se k ní agenti nemohou připojit.",
     "httpsRequiredChoose": "Zapněte veřejnou adresu, abyste se mohli připojit přes HTTPS. U agenta na tomto počítači můžete Leafen otevřít také na jeho adrese localhost a připojit se tam.",
     "httpsRequiredAsk": "Požádejte správce serveru o zapnutí veřejné adresy. U agenta přímo na počítači se serverem můžete Leafen otevřít také na jeho adrese localhost a připojit se tam.",
@@ -2935,5 +2936,6 @@
   "auditSettingOthers_many": "{{count}} dalšího nastavení",
   "auditSettingOthers_other": "{{count}} dalších nastavení",
   "emailRemove": "Odebrat",
-  "emailRemoved": "E-mailová adresa odebrána"
+  "emailRemoved": "E-mailová adresa odebrána",
+  "auditOutwardConnectionsUpdate": "Vnější připojení zapnuta nebo vypnuta"
 }

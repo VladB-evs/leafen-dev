@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A data source with dependencies on and no dependency binding gets its

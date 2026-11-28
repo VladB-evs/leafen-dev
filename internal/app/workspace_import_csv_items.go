@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // workspaceImportZipViewName is the view of a database a ZIP's import makes

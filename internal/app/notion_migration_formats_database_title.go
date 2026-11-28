@@ -53,7 +53,9 @@ func (matcher *notionMigrationFormatsMatcher) databaseTitle(notionID string, rea
 	if top, found, err := loadDatabasePageBlock(matcher.app, stored.Owner, stored.PageID); err != nil {
 		return false, err
 	} else if found && top.ID == stored.ID {
-		if page, err := matcher.app.FindRecordById(pagesCollection, stored.PageID); err == nil && isFullPageDatabase(page) {
+		if page, err := matcher.app.FindRecordById(pagesCollection, stored.PageID); storageFailure(err) {
+			return false, err
+		} else if err == nil && isFullPageDatabase(page) {
 			fullPage, pageTitle = true, page.GetString("title")
 		}
 	}

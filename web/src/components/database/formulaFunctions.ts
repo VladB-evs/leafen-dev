@@ -159,7 +159,9 @@ function textFunction(name: string, args: FormulaValue[], viewer: FormulaViewer)
       return { value: source ? pattern(source).test(text(0)) : false };
     }
     case "match": return { value: matchValue(args) };
-    case "split": return { value: listValue(text(0).split(text(1))) };
+    // With no separator written it splits at spaces (seen 2026-11-28 in Chrome, two tabs: split("a b") is ["a", "b"],
+    // "a-b".split() ["a-b"], "a-b".split("") each letter).
+    case "split": return { value: listValue(text(0).split(args.length > 1 ? text(1) : " ")) };
     case "length": {
       if (Array.isArray(args[0])) return { value: args[0].length };
       return { value: args[0] instanceof FormulaRichText ? richLength(args[0]) : formulaCharacters(text(0)).length };

@@ -32,6 +32,7 @@ func (tunnel *serverTunnel) openedFromOutside(settings serverTunnelSettings) []s
 		Origin string `db:"origin"`
 		UsedAt int64  `db:"used_at"`
 	}{}
+	// dropped read: shown only; unread, no addresses are listed this time
 	if err := tunnel.app.DB().NewQuery(`SELECT [[origin]], [[used_at]] FROM {{leafen_server_administrator_addresses}}
 		ORDER BY [[used_at]] DESC, [[origin]]`).All(&rows); err != nil {
 		return nil

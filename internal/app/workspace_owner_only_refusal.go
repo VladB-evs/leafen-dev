@@ -3,7 +3,7 @@ package app
 import (
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A member refused a change only the workspace's owners make is told so —
@@ -17,7 +17,7 @@ import (
 // owners do; to anyone else, the workspace's own not-found answer.
 func workspaceOwnersOnly(event *core.RequestEvent, actorID, workspaceID, only string, notFound func() error) error {
 	if _, err := authorizeWorkspace(event.App, actorID, workspaceID, permissionWorkspaceRead); err != nil {
-		return notFound()
+		return refusalUnlessStorage(err, notFound)
 	}
 	return apiError(event, http.StatusForbidden, errorCodePermissionDenied, only)
 }

@@ -18,7 +18,7 @@ import (
 )
 
 // The continuous replica keeps the database as Litestream's LTX files in the
-// backups' own place (decided 2026-10-17): under "Leafen backups/replica/db/
+// backups' own place: under "Leafen backups/replica/db/
 // <level>/", each named by the transactions it holds and sealed with the
 // backups' key where they have a password. The place is any the scheduled
 // backups can use — a folder, a device's folder, WebDAV or S3 — so the

@@ -1,7 +1,7 @@
 // On a phone, putting the soft keyboard down ends the editing of the page's
 // text: the caret leaves the page's body or title, and the caret's tools
 // (NativePhoneToolbar) go with it, as Notion's Android app (seen 2026-11-21
-// on a Galaxy A90, w2270, twice: with the keyboard put down the caret and the
+// on a Galaxy A90, twice: with the keyboard put down the caret and the
 // tool bar went, the page's own foot bar coming back). Android Chrome keeps
 // the field focused with its keyboard down, its caret and Leafen's tools
 // still drawn; iPhone Safari lets the field go itself. Only the page's own

@@ -8,15 +8,14 @@ import (
 	"fmt"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
-// A Notion token handed over to Leafen from the agent (user decisions
-// 2026-11-13: setting up, moving from Notion and using Leafen can all go
-// through the conversation alone; 2026-11-19 22:1x: an agent with a browser
-// gets the token itself and hands it over here, never sending the person to
-// the import screen; 2026-11-20 04:5x: the key comes through the
+// A Notion token handed over to Leafen from the agent (setting up, moving
+// from Notion and using Leafen can all go through the conversation alone: an
+// agent with a browser gets the token itself and hands it over here, never
+// sending the person to the import screen, and the key comes through the
 // conversation whoever made it — the agent in its browser, theirs or its
 // own, or the person, who pastes it here). Leafen keeps it as the import
 // screen's hidden field does — sealed with the server's key, never shown
@@ -25,7 +24,7 @@ import (
 // delete that connection in Notion or make it a new token. A token kept in a
 // file, an environment variable or the keychain goes in without passing
 // through the conversation, by `leafen mcp secret` and the import screen's
-// own operation (mcp_secret_command.go, user decision 2026-11-22). The import
+// own operation (mcp_secret_command.go). The import
 // screen's own field is only for a person who'd rather not paste it into the
 // conversation (notion_import_handoff.go).
 

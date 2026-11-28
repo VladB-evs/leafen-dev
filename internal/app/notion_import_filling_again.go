@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A migration's run after one of its runs finished — a run again, which
@@ -47,6 +47,7 @@ func notionImportMovedBeforeOf(app core.App, job storedJob, payload notionImport
 		Began int64 `db:"began"`
 		Ended int64 `db:"ended"`
 	}
+	// dropped read: words only; unread, the earlier move goes unnamed
 	if err := app.DB().NewQuery(`
 		SELECT [[last_done_run_started_at]] AS [[began]],
 			COALESCE(json_extract([[run_report_json]], '$.endedAt'), 0) AS [[ended]]

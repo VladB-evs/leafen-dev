@@ -29,7 +29,7 @@ export type RowMenuPhoneActions = {
   canEdit: boolean;
   /** The page is in the trash, or under a page that is: its export, its updates and the foot alone. */
   trashed?: boolean;
-  /** Whether its contents may be copied or exported: not by a guest, whatever they can edit. */
+  /** Whether its contents may be copied or exported: by a guest only with full access, whatever they can edit (copiesPageContents). */
   canExport: boolean;
   busy: boolean;
   lockedForMe: boolean;

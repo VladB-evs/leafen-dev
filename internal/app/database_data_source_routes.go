@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -45,6 +45,9 @@ func authorizeDatabaseDataSourceSession(event *core.RequestEvent) (authorization
 	pageID := strings.TrimSpace(event.Request.PathValue("pageId"))
 	dataSourceID := strings.TrimSpace(event.Request.PathValue("dataSourceId"))
 	page, err := authorizePageBody(event.App, user.Id, pageID, permissionWorkspaceWrite)
+	if storageFailure(err) {
+		return authorization, false, databaseDataSourceError(event, err, "authorize")
+	}
 	if err != nil || dataSourceID == "" {
 		return authorization, false, databaseDataSourceNotFound(event)
 	}
@@ -52,6 +55,9 @@ func authorizeDatabaseDataSourceSession(event *core.RequestEvent) (authorization
 	authorization, err = authorizeNotionDataSourceParentCurrent(
 		event.App, identity, dataSourceID, permissionWorkspaceWrite,
 	)
+	if storageFailure(err) {
+		return notionDatabaseRowPageAuthorization{}, false, databaseDataSourceError(event, err, "authorize")
+	}
 	if err != nil || authorization.Container.PageID != pageID {
 		return notionDatabaseRowPageAuthorization{}, false, databaseDataSourceNotFound(event)
 	}
@@ -155,12 +161,18 @@ func restoreDatabaseDataSource(event *core.RequestEvent, ygo *pocketBaseYgoPersi
 	pageID := strings.TrimSpace(event.Request.PathValue("pageId"))
 	dataSourceID := strings.TrimSpace(event.Request.PathValue("dataSourceId"))
 	page, err := authorizePageBody(event.App, user.Id, pageID, permissionWorkspaceWrite)
+	if storageFailure(err) {
+		return databaseDataSourceError(event, err, "restore")
+	}
 	if err != nil || dataSourceID == "" {
 		return databaseDataSourceNotFound(event)
 	}
 	identity := notionOAuthBearerIdentity{PrincipalID: user.Id, WorkspaceID: page.Workspace.WorkspaceID}
 	authorization, state, err := authorizeNotionDataSourceAnyState(event.App, identity, dataSourceID, permissionWorkspaceWrite)
 	// One of a deleted database comes back with its database (deleted_databases.go).
+	if storageFailure(err) {
+		return databaseDataSourceError(event, err, "restore")
+	}
 	if err != nil || state.PageID != pageID || state.Deleted {
 		return databaseDataSourceNotFound(event)
 	}

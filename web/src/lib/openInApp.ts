@@ -1,7 +1,7 @@
 import { isPackagedClient } from "./packagedClient";
 
-// Opening a server's page in the Leafen app from a phone's browser (the
-// multi-server decision's 2026-10-20 "같은 날 다듬음"): the app takes
+// Opening a server's page in the Leafen app from a phone's browser: the app
+// takes
 // leafen://open?url=<address> (lib/packagedLinks.ts), the address kept
 // whole; one that asks for it starts the app's sign-in through the browser
 // on that server when the app isn't signed in there.

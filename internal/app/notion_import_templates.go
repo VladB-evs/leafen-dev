@@ -9,9 +9,9 @@ import (
 	"net/url"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // A Notion database template is a page of its data source, so the import reads
@@ -65,7 +65,7 @@ func notionImportTemplateSources(
 		for _, template := range templates {
 			// One made by a migration's earlier run stays as it is, unless
 			// Notion changed it since: then it takes Notion's values and body
-			// again, as a row does, in the trash too (decision 3절 원칙 4) —
+			// again, as a row does, in the trash too (what changed in Notion comes again) —
 			// unless a person deleted it for good (notionMigrationTemplateGone).
 			made, err := notionMigrationTemplateNative(app, payload.MigrationID, template.ID)
 			if err != nil {
@@ -438,7 +438,7 @@ func createNotionImportTemplate(
 func notionImportTemplateIcon(app core.App, workspaceID, rowID string) (string, error) {
 	page, err := app.FindRecordById(pagesCollection, rowID)
 	if err != nil {
-		return "", nil
+		return "", refusedUnlessStorage(nil, err)
 	}
 	return databaseTemplateIconOfPage(app, workspaceID, page.GetString("icon"), page.GetString("icon_type"))
 }

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // durableJobTurnBudget is how long one job's turn goes on with its next

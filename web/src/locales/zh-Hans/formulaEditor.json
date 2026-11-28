@@ -34,7 +34,8 @@
     "date": "日期",
     "list": "列表",
     "people": "人员",
-    "special": "特殊"
+    "special": "特殊",
+    "variables": "变量"
   },
   "definition": "定义",
   "showDefinition": "显示文档",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() 的参数不足：需要 {{expected}} 个，实际只有 {{given}} 个。",
     "argumentExtra": "{{name}}() 的参数过多。",
     "callFailed": "无法运行 {{name}}()。",
+    "notCalled": "{{name}}() 需要加上括号才能运行。",
+    "noArguments": "{{name}}() 不接受任何值，因此不能用在值之后。",
+    "identifierExpected": "此处应填写名称。",
     "roundNonInteger": "四舍五入的小数位数必须是整数，不能是 {{precision}}。",
     "roundTooManyPlaces": "四舍五入最多保留 12 位小数，因此 {{precision}} 不可用。",
     "toNumberList": "列表不能传入 toNumber()；要取单个项请使用 first() 或 at()，要逐项处理请使用 map()。",

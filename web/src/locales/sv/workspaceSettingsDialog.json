@@ -1921,6 +1921,7 @@
     "copyText": "Kopiera text",
     "pasteHint": "Kopiera texten och klistra in den i en agent som Claude Code eller Codex: den ansluter sig själv.",
     "keyLine": "Nyckeln en agent får: mina egna behörigheter · till {{date}} (chattapparnas anslutningar förnyar sig själva medan de används)",
+    "narrowLine": "En agent når som standard allt du når. Vill du ge den mindre, skapa en MCP-token i stället (Inställningar → Funktioner → Agenter → MCP-adress och nycklar → Skapa nyckel): en arbetsyta, med de sidor och verktyg du väljer på dess sida.",
     "workspacesLegend": "Arbetsytor att ansluta",
     "defaultWorkspaceLine": "Standardarbetsyta: där agenten arbetar när den inte anger någon arbetsyta",
     "defaultWorkspaceLabel": "Standardarbetsyta",
@@ -1930,7 +1931,7 @@
     "cursor": "Anslut Cursor",
     "vscode": "Lägg till i VS Code",
     "instructionTitle": "Rader för din instruktionsfil",
-    "instructionHint": "Lägg dem i din användarövergripande instruktionsfil (~/.claude/CLAUDE.md eller ~/.codex/AGENTS.md) så att agenten använder Leafen som ditt minne överallt; vill du senare begränsa dem till en mapp flyttar du dem till mappens egen fil (CLAUDE.md, AGENTS.md). Ta bara med adressen, aldrig en nyckel.",
+    "instructionHint": "Lägg till dem där du själv väljer – inget gör det åt dig: till din användarövergripande instruktionsfil (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md eller din agents egen), så söker agenten i Leafen innan den svarar om ditt arbete i alla projekt; eller till ett projekts egen (CLAUDE.md, AGENTS.md i dess mapp), så gäller det bara arbete där. Ta bara med adressen, aldrig en nyckel.",
     "httpsRequired": "Den här adressen ({{origin}}) är inte krypterad, så agenter kan inte ansluta till den.",
     "httpsRequiredChoose": "Aktivera en offentlig adress för att ansluta via HTTPS. För en agent på den här datorn kan du också öppna Leafen på dess localhost-adress och ansluta där.",
     "httpsRequiredAsk": "Be serverns administratör att aktivera en offentlig adress. För en agent på serverns egen dator kan du också öppna Leafen på dess localhost-adress och ansluta där.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} annan inställning",
   "auditSettingOthers_other": "{{count}} andra inställningar",
   "emailRemove": "Ta bort",
-  "emailRemoved": "E-postadressen har tagits bort"
+  "emailRemoved": "E-postadressen har tagits bort",
+  "auditOutwardConnectionsUpdate": "Externa anslutningar aktiverades eller inaktiverades"
 }

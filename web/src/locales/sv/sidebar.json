@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Stäng arbetsytemenyn",
   "workspaceMenu": "Arbetsytemeny",
   "workspaceExportDialogTitle": "Exportera",
-  "workspaceExportNativeDescription": "En fullständig Leafen-säkerhetskopia för att flytta eller återställa den här arbetsytan. Formatet bevarar Leafen-struktur och metadata.",
+  "workspaceExportNativeDescription": "En förlustfri kopia av den här arbetsytan, inklusive filer och kommentarer, som Leafen kan importera till en tom arbetsyta.",
   "workspaceExportCurrentJob": "Aktuell export av arbetsyta",
   "workspaceExportStarting": "Startar …",
   "workspaceExportRetry": "Försök igen",

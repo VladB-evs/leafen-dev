@@ -8,7 +8,7 @@ import { editorBlockChildren } from "./editorBlockIndex";
  * paragraph, as Notion's everywhere; and on a phone, from a finger, the last
  * line drawn whatever its words — the page's last block, into its last child
  * while it shows its children —, with no new line made, as Notion's Android
- * app (seen 2026-11-21 on a Galaxy A90, w2270, twice: a tap under the body
+ * app (seen 2026-11-21 on a Galaxy A90, twice: a tap under the body
  * put the caret after the last line's last letter and raised the keyboard;
  * its phone web made a new line). A page ending in what holds no words (a
  * picture, a database) still gets a new line under it: the app's is not seen.

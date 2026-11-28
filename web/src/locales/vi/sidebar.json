@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Đóng menu không gian làm việc",
   "workspaceMenu": "Menu không gian làm việc",
   "workspaceExportDialogTitle": "Xuất",
-  "workspaceExportNativeDescription": "Bản sao lưu Leafen đầy đủ để di chuyển hoặc khôi phục không gian làm việc này. Định dạng này giữ nguyên cấu trúc và siêu dữ liệu của Leafen.",
+  "workspaceExportNativeDescription": "Bản sao không mất dữ liệu của không gian làm việc này, bao gồm cả tệp và bình luận, mà Leafen có thể nhập vào một không gian làm việc trống.",
   "workspaceExportCurrentJob": "Xuất không gian làm việc hiện tại",
   "workspaceExportStarting": "Đang bắt đầu…",
   "workspaceExportRetry": "Thử lại",

@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "ගොනු උඩුගත කිරීම අසාර්ථක විය.",
   "uploadServerUnreachable": "සේවාදායකයට සම්බන්ධ විය නොහැකි බැවින් {{fileName}} උඩුගත කළ නොහැකි විය.",
   "uploadFileTooLarge": "ගොනුව ඉතා විශාලය. වත්මන් උඩුගත කිරීමේ සීමාව 5 GB වේ.",
-  "uploadUnsafeFileType": "HTML, SVG, XML සහ JavaScript වැනි ක්‍රියාකාරී වෙබ් අන්තර්ගත ගොනු උඩුගත කළ නොහැක.",
   "uploadFinalizing": "අවසන් කරමින්",
   "uploadingFile": "{{fileName}} උඩුගත කරමින්",
   "uploadPreparing": "සූදානම් කරමින්",
@@ -310,6 +309,10 @@
     "removedAll_one": "පිටපත් {{count}}ක් ඉවත් කරන ලදි.",
     "removedAll_other": "පිටපත් {{count}}ක් ඉවත් කරන ලදි.",
     "unavailable": "මුල් බ්ලොකය ලබා ගත නොහැක.",
+    "noAccess": "ප්‍රවේශය නැත",
+    "noAccessBody": "මුල් පිටපතේ පිටුව විවෘත කළ හැකි පුද්ගලයන්ට පමණක් එහි ඇති දේ දැකිය හැක.",
+    "accessRequested": "ප්‍රවේශය ඉල්ලා ඇත",
+    "accessRequestLater": "පසුව නැවත උත්සාහ කරන්න",
     "unsyncAllKept_one": "පිටපත {{count}}ක් තිබූ ආකාරයෙන්ම ඉතිරි විය: එහි පිටුව හෝ අන්තර්ගතය වෙනස් කළ නොහැක.",
     "unsyncAllKept_other": "පිටපත් {{count}}ක් තිබූ ආකාරයෙන්ම ඉතිරි විය: ඒවායේ පිටු හෝ අන්තර්ගතය වෙනස් කළ නොහැක.",
     "unsyncedAll_one": "පිටපත් {{count}}ක සමමුහුර්තකරණය ඉවත් කරන ලදි.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen තුළ විවෘත කරන්න"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” ආයාතය සමඟ ආවේ නැත — එය මෙහි එක් කරන්න",
     "upload": "උඩුගත කරන්න",
     "link": "සබැඳිය",
     "chooseFile": "ගොනුවක් තෝරන්න",

@@ -58,8 +58,8 @@ function wordStarts(text: string, typed: string) {
 
 /**
  * Where a keyword also marks a word it starts, as Notion's search marks it
- * (seen 2026-11-24 in two tabs at 13:1x and 13:4x by w2474, again at 15:3x
- * and 15:5x by w2496, on pages five minutes old and more, in the business
+ * (seen 2026-11-24 in two tabs at 13:1x and 13:4x, again at 15:3x and 15:5x,
+ * on pages five minutes old and more, in the business
  * trial workspace; a free one the same): `lead`, a title leading the results
  * (searchLead.ts), the words its search answered by, whole
  * (searchLeadRanges); `typedStart`, a result's title found by several words

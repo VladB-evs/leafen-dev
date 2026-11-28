@@ -3,7 +3,7 @@ package app
 import (
 	"slices"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An organization owner gives members admin roles, each over one area of

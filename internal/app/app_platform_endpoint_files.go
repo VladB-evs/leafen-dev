@@ -15,13 +15,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// Large bodies through an app's endpoints (document apps decision of
-// 2026-10-10, 8) go through Leafen's file storage, never through the
+// Large bodies through an app's endpoints go through Leafen's file storage,
+// never through the
 // worker: a request body past a megabyte is kept as a file in the app's
 // workspace for the organization, uploaded as whoever the run acts for, as
 // any upload is — the organization's storage limit and data rules apply,
@@ -287,9 +287,9 @@ func (host *appWorkerHost) joinFiles(payload []byte) ([]byte, error) {
 	if err := json.Unmarshal(payload, &request); err != nil {
 		return nil, errors.New("leafen_files_join takes files, a name and a content type")
 	}
-	tenancy := host.run.Tenancy
-	if tenancy == "" && appWorkspaceTenancyKnown(host.app, host.install.ID, request.Tenancy) {
-		tenancy = request.Tenancy
+	tenancy, err := appRunRequestTenancy(host, request.Tenancy)
+	if err != nil {
+		return nil, err
 	}
 	personID := ""
 	if host.run.Person != nil {
@@ -299,8 +299,13 @@ func (host *appWorkerHost) joinFiles(payload []byte) ([]byte, error) {
 	if err != nil {
 		return json.Marshal(map[string]string{"error": "the app has no workspace for that organization"})
 	}
-	limits := loadAppEndpointLimits(host.app, host.install.ID)
-	if left, err := appEndpointStorageLeft(host.app, host.install.ID, actor.personID(), limits, 0); err != nil || !left {
+	limits, err := loadAppEndpointLimits(host.app, host.install.ID)
+	if err != nil {
+		return nil, err
+	}
+	if left, err := appEndpointStorageLeft(host.app, host.install.ID, actor.personID(), limits, 0); err != nil {
+		return nil, err
+	} else if !left {
 		return json.Marshal(map[string]string{"error": "the person keeps as much through this app as its administrator allows"})
 	}
 	// Reading stays with the run's workspaces; the file goes where asked.

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page whose sharing is unlinked from its parent's takes no connection from
@@ -151,6 +151,9 @@ func copyConnectionsOntoUnlinkedPages(app core.App) error {
 	copied := 0
 	for _, row := range unlinked {
 		page, err := app.FindRecordById(pagesCollection, row.PageID)
+		if storageFailure(err) {
+			return err
+		}
 		if err != nil {
 			continue
 		}

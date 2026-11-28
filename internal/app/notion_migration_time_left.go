@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How long a running migration still takes, one reckoning for its import

@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Sulje työtilan valikko",
   "workspaceMenu": "Työtilan valikko",
   "workspaceExportDialogTitle": "Vie",
-  "workspaceExportNativeDescription": "Täydellinen Leafen-varmuuskopio tämän työtilan siirtämistä tai palauttamista varten. Tämä muoto säilyttää Leafen-rakenteen ja metatiedot.",
+  "workspaceExportNativeDescription": "Häviötön kopio tästä työtilasta, tiedostot ja kommentit mukaan lukien, jonka Leafen voi tuoda tyhjään työtilaan.",
   "workspaceExportCurrentJob": "Nykyinen työtilan vienti",
   "workspaceExportStarting": "Aloitetaan...",
   "workspaceExportRetry": "Yritä uudelleen",

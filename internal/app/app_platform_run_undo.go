@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What an app did for a person, and undoing it (docs/app-platform.md 10):
@@ -41,14 +41,14 @@ const (
 
 // appRunConnection is the connection a run's changes come through: the
 // person's own for a run as them, else the app account's in the organization.
-func appRunConnection(app core.App, install storedAppInstall, run appRun) string {
+func appRunConnection(app core.App, install storedAppInstall, run appRun) (string, error) {
 	if run.Person != nil {
-		return run.Person.ConnectionID
+		return run.Person.ConnectionID, nil
 	}
 	var connection string
-	_ = app.DB().NewQuery(`SELECT [[account_connection_id]] FROM {{leafen_app_workspaces}} WHERE [[install_id]] = {:install} AND [[tenancy_key]] = {:tenancy}`).
-		Bind(dbx.Params{"install": install.ID, "tenancy": run.Tenancy}).Row(&connection)
-	return connection
+	_, err := queryRow(app.DB().NewQuery(`SELECT [[account_connection_id]] FROM {{leafen_app_workspaces}} WHERE [[install_id]] = {:install} AND [[tenancy_key]] = {:tenancy}`).
+		Bind(dbx.Params{"install": install.ID, "tenancy": run.Tenancy}), &connection)
+	return connection, err
 }
 
 // appRunUndoInput keeps an action's input when the action declares an undo.
@@ -161,7 +161,10 @@ func listAppRunHistoryRoute(event *core.RequestEvent) error {
 		}
 		newer, known := nextRun[row.Connection]
 		if !known && after.ID != "" {
-			newer = appRunNewerOnConnection(event.App, install.ID, user.Id, tenancy, row)
+			var err error
+			if newer, err = appRunNewerOnConnection(event.App, install.ID, user.Id, tenancy, row); err != nil {
+				return appPlatformFailure(event, err)
+			}
 		}
 		nextRun[row.Connection] = row.Created
 		changes, err := appRunChanges(event.App, user.Id, row, appRunThrough(row, newer), appRunChangesCursor{})
@@ -193,7 +196,11 @@ func listAppRunChangesRoute(event *core.RequestEvent) error {
 		}
 		return appPlatformFailure(event, err)
 	}
-	through := appRunThrough(row, appRunNewerOnConnection(event.App, install.ID, user.Id, tenancy, row))
+	newer, err := appRunNewerOnConnection(event.App, install.ID, user.Id, tenancy, row)
+	if err != nil {
+		return appPlatformFailure(event, err)
+	}
+	through := appRunThrough(row, newer)
 	changes, err := appRunChanges(event.App, user.Id, row, through, cursor)
 	if err != nil {
 		return appPlatformFailure(event, err)
@@ -203,18 +210,18 @@ func listAppRunChangesRoute(event *core.RequestEvent) error {
 
 // appRunNewerOnConnection is when the person's next run on the same
 // connection started, as their list orders runs, or 0 when none did.
-func appRunNewerOnConnection(app core.App, installID, userID, tenancy string, row storedAppRunHistory) int64 {
+func appRunNewerOnConnection(app core.App, installID, userID, tenancy string, row storedAppRunHistory) (int64, error) {
 	if row.Connection == "" {
-		return 0
+		return 0, nil
 	}
 	var newer int64
-	_ = app.DB().NewQuery(`SELECT [[created]] FROM {{leafen_app_runs}} WHERE [[install_id]] = {:install} AND [[subject]] = {:user} AND [[tenancy]] = {:tenancy}
+	_, err := queryRow(app.DB().NewQuery(`SELECT [[created]] FROM {{leafen_app_runs}} WHERE [[install_id]] = {:install} AND [[subject]] = {:user} AND [[tenancy]] = {:tenancy}
 			AND [[trigger]] IN ('action', 'tool', 'automation') AND [[connection_id]] = {:connection}
 			AND ([[created]] > {:at} OR ([[created]] = {:at} AND [[id]] < {:id}))
 		ORDER BY [[created]], [[id]] DESC LIMIT 1`).
-		Bind(dbx.Params{"install": installID, "user": userID, "tenancy": tenancy, "connection": row.Connection, "at": row.Created, "id": row.ID}).
-		Row(&newer)
-	return newer
+		Bind(dbx.Params{"install": installID, "user": userID, "tenancy": tenancy, "connection": row.Connection, "at": row.Created, "id": row.ID}),
+		&newer)
+	return newer, err
 }
 
 // appRunThrough is when a run's changes end: when it finished (or now, while
@@ -311,10 +318,16 @@ func appRunPagesWindow(app core.App, userID string, row storedAppRunHistory, thr
 			last := pages[index-1]
 			return wires, encodeTimeIDCursor(last.First, last.PageID), nil
 		}
-		if named.under(page.PageID) && !named.bodyChanged(page.PageID) {
-			continue
+		if named.under(page.PageID) {
+			if changed, err := named.bodyChanged(page.PageID); err != nil {
+				return nil, "", err
+			} else if !changed {
+				continue
+			}
 		}
-		if _, err := authorizePageBody(app, userID, page.PageID, permissionWorkspaceRead); err != nil {
+		if _, err := authorizePageBody(app, userID, page.PageID, permissionWorkspaceRead); storageFailure(err) {
+			return nil, "", err
+		} else if err != nil {
 			continue
 		}
 		// A database's rows the run changed are named, not only the page
@@ -391,6 +404,7 @@ func (named appRunNamedRows) under(pageID string) bool {
 		}
 	}
 	database := ""
+	// dropped read: unread, the row isn't taken as one the run changed — the history shows it less, never more
 	if err := named.app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_database_rows}} WHERE [[id]] = {:row}`).
 		Bind(dbx.Params{"row": pageID}).Row(&database); err != nil || database == "" || database == pageID {
 		return false
@@ -398,6 +412,7 @@ func (named appRunNamedRows) under(pageID string) bool {
 	if _, known := named.ids[database]; known {
 		return false
 	}
+	// dropped read: unread, the row isn't taken as one the run changed — the history shows it less, never more
 	if _, err := authorizePageBody(named.app, named.userID, database, permissionWorkspaceRead); err != nil {
 		named.ids[database], named.sets[database] = nil, nil
 		return false
@@ -407,10 +422,10 @@ func (named appRunNamedRows) under(pageID string) bool {
 }
 
 // bodyChanged is whether the run wrote a page's body, not only its values.
-func (named appRunNamedRows) bodyChanged(pageID string) bool {
+func (named appRunNamedRows) bodyChanged(pageID string) (bool, error) {
 	body, params := 0, dbx.Params{"page": pageID}
-	_ = named.app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_page_history_events}} [[event]]
+	_, err := queryRow(named.app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_page_history_events}} [[event]]
 		JOIN {{leafen_page_history_versions}} [[version]] ON [[version]].[[page_id]] = [[event]].[[page_id]] AND [[version]].[[version_cursor]] = [[event]].[[version_cursor]]
-		WHERE [[event]].[[page_id]] = {:page} AND [[event]].[[kind]] != 'metadata' AND ` + named.scope.where(params)).Bind(params).Row(&body)
-	return body > 0
+		WHERE [[event]].[[page_id]] = {:page} AND [[event]].[[kind]] != 'metadata' AND `+named.scope.where(params)).Bind(params), &body)
+	return body > 0, err
 }

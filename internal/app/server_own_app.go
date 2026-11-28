@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A part a call first makes and keeps past it — the read log's buffer, the
 // sign-in sessions' and the agents' connections' last uses — writes later as

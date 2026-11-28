@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 	"tailscale.com/client/local"
 	"tailscale.com/ipn"
 	"tailscale.com/ipn/ipnstate"
@@ -27,7 +27,7 @@ import (
 	"tailscale.com/tsnet"
 )
 
-// The administrator's own Tailscale, built in (decided 2026-10-19): the
+// The administrator's own Tailscale, built in: the
 // server runs a Tailscale device of its own — nothing is installed on the
 // computer — signed in to the administrator's Tailscale account, and takes a
 // public HTTPS address from it by Funnel (name.tailnet.ts.net). Connections
@@ -162,6 +162,7 @@ func (tunnel *serverTunnel) runTailscale(ctx context.Context) tunnelFailure {
 	}
 	// On first, so the address counts as the server's (noteAddressChange).
 	tunnel.set(serverTunnelStateOn, "https://"+address, noTunnelFailure)
+	// dropped read: notes the address only; unread, the note waits for the next change
 	if current, err := loadServerTunnelSettings(tunnel.app); err == nil {
 		noteChosenTunnelSettings(current)
 		tunnel.noteAddressChange(current)
@@ -179,8 +180,8 @@ func (tunnel *serverTunnel) runTailscale(ctx context.Context) tunnelFailure {
 // person's own that Funnel hands on, or a tailnet device's own tailnet
 // address (100.64.0.0/10, fd7a:115c:a1e0::/48), its connection's far end —
 // which the first setup's same-network rule reads as Tailscale's, as it
-// reads one reaching the server's own port (setup_same_network.go, user
-// decision 2026-11-19). "" when neither is known — a far end outside those
+// reads one reaching the server's own port (setup_same_network.go). "" when
+// neither is known — a far end outside those
 // addresses too, as one a subnet router passes on: then from outside.
 func tailscaleConnSource(conn net.Conn) string {
 	secured, ok := conn.(*tls.Conn)

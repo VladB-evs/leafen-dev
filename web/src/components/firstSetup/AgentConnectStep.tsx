@@ -8,14 +8,14 @@ import { FirstRunScreen } from "../firstInstall/FirstRunScreen";
 import css from "./FirstSetup.module.css";
 
 /**
- * The first run's agents step (the agents-outside decision of 2026-10-29, 8):
+ * The first run's agents step:
  * Leafen runs no agents of its own, so it shows how an outside one connects
  * — one text to copy and paste into it, whichever it is, with a moving guide
- * of doing so (the first-run guides decision of 2026-11-08, 2) — as
+ * of doing so — as
  * Settings' agents do. Once one has connected the step goes on; "나중에" is a
  * small one that says where it waits. An agent that connected itself before
- * the step came — one going through the first run from the terminal (user
- * decision 2026-11-09) — passes it.
+ * the step came — one going through the first run from the terminal —
+ * passes it.
  */
 export function AgentConnectStep({ session, workspaceId, onDone }: {
   session: Session;

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type workspaceImportCommentOwner struct {
@@ -193,6 +193,9 @@ func validateWorkspaceImportCommentChunk(
 		uniqueWorkspaceImportCommentIDs(blockIDs),
 		dbx.Params{"owner": authorization.OwnerID, "workspaceId": authorization.WorkspaceID},
 	)
+	if storageFailure(err) {
+		return nil, nil, err
+	}
 	if err != nil || len(blocks) != len(uniqueWorkspaceImportCommentIDs(blockIDs)) {
 		return nil, nil, workspaceImportStateErrorAt("archive-comment-block-owner")
 	}
@@ -203,6 +206,9 @@ func validateWorkspaceImportCommentChunk(
 		uniqueWorkspaceImportCommentIDs(rowBlockIDs),
 		dbx.Params{"workspaceId": authorization.WorkspaceID},
 	)
+	if storageFailure(err) {
+		return nil, nil, err
+	}
 	if err != nil || len(rowBlocks) != len(uniqueWorkspaceImportCommentIDs(rowBlockIDs)) {
 		return nil, nil, workspaceImportStateErrorAt("archive-comment-row-block-owner")
 	}
@@ -212,6 +218,9 @@ func validateWorkspaceImportCommentChunk(
 		uniqueWorkspaceImportCommentIDs(rowIDs),
 		dbx.Params{"owner": authorization.OwnerID, "workspaceId": authorization.WorkspaceID},
 	)
+	if storageFailure(err) {
+		return nil, nil, err
+	}
 	if err != nil || len(rows) != len(uniqueWorkspaceImportCommentIDs(rowIDs)) {
 		return nil, nil, workspaceImportStateErrorAt("archive-comment-row-owner")
 	}
@@ -361,14 +370,19 @@ func validateWorkspaceImportCommentPages(
 	}
 	list := workspaceImportCommentQueryList(params, "page", pageIDs)
 	var count int
-	if len(pageIDs) == 0 || app.DB().NewQuery(`
+	if len(pageIDs) == 0 {
+		return workspaceImportStateErrorAt("archive-comment-page-owner")
+	}
+	if _, err := queryRow(app.DB().NewQuery(`
 		SELECT COUNT(*) FROM {{leafen_pages}} AS [[page]]
 		JOIN {{leafen_workspace_archive_import_pages}} AS [[owned]]
 			ON [[owned]].[[page_id]]=[[page]].[[id]]
 		WHERE [[owned]].[[job_id]]={:jobId} AND [[page]].[[id]] IN (`+list+`)
 			AND [[page]].[[owner]]={:owner} AND [[page]].[[workspace]]={:workspaceId}
 			AND [[page]].[[notion_import_staging]]=TRUE
-	`).Bind(params).Row(&count) != nil || count != len(pageIDs) {
+	`).Bind(params), &count); err != nil {
+		return err
+	} else if count != len(pageIDs) {
 		return workspaceImportStateErrorAt("archive-comment-page-owner")
 	}
 	return nil

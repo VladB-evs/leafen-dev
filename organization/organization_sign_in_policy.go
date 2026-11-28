@@ -9,14 +9,14 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An organization's owner may ask its members to sign in with a password and
-// 2-step verification rather than by a registered device (the multi-server
-// decision of 2026-10-20: the organization's policy comes first). Its members
+// 2-step verification rather than by a registered device (the organization's
+// policy comes first). Its members
 // then can't join a device with a code, and the devices they joined so are
 // signed out when the owner turns it on. Owners and guests are not asked, as
 // single sign-on's enforcement leaves them, so no owner is locked out. Single

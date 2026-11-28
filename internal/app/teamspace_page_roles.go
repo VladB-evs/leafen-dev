@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // teamspaceKeptRefusal is why a teamspace made or changed can't be kept as
 // asked, past the request's own shape (teamspaceSettingsRefusal), or nil: an

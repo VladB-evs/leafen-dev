@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A person's app routes: the apps they may use, and opening one, which gives
@@ -101,7 +101,9 @@ func openAppSessionRoute(event *core.RequestEvent) error {
 			refusalMessage("Choose where to open the app.", bodyRefusalReason("app session request", err)))
 	}
 	// Someone who added the app themselves agrees again once what it may do changed.
-	if install, err := loadAppInstall(event.App, event.Request.PathValue("installId")); err == nil {
+	if install, err := loadAppInstall(event.App, event.Request.PathValue("installId")); storageFailure(err) {
+		return appPlatformFailure(event, err)
+	} else if err == nil {
 		needed, err := appConsentNeeded(event.App, install, user.Id)
 		if err != nil {
 			return appPlatformFailure(event, err)
@@ -142,11 +144,13 @@ func openAppSessionRoute(event *core.RequestEvent) error {
 	// Leafen's own apps learn whether the person administers the server, so
 	// a note about what only they turn on (an outside address) gives them the
 	// way there and tells anyone else who can; an app of someone else's never
-	// learns it (decision principle 3).
+	// learns it.
 	builtin := appInstallBuiltin(event.App, session.App.Install)
 	administrator := false
 	if builtin {
-		administrator, _ = isAdministrator(event.App, user.Id)
+		if administrator, err = isAdministrator(event.App, user.Id); err != nil {
+			return appPlatformFailure(event, err)
+		}
 	}
 	manifestURL, err := appHomeScreenManifestURL(event.App, session.App.Install)
 	if err != nil {
@@ -222,7 +226,7 @@ func serveAppFrameFile(event *core.RequestEvent) error {
 	}
 	_, manifest, err := loadAppPackage(event.App, install.PackageHash)
 	if err != nil {
-		return event.NoContent(http.StatusNotFound)
+		return refusalUnlessStorage(err, func() error { return event.NoContent(http.StatusNotFound) })
 	}
 	webrtc := manifest.Realtime != nil && manifest.Realtime.WebRTC
 	file := storedAppPackageFile{}
@@ -264,6 +268,7 @@ func serveAppFrameFile(event *core.RequestEvent) error {
 	header.Set("Content-Type", file.ContentType)
 	// Strict mode — the server's, or the organization's the ticket carries —
 	// sends every outside call through the relay.
+	// dropped read: unread, every outside call of the app goes through the relay, the strict side
 	if settings, err := loadAppPlatformSettings(event.App); err != nil || settings.StrictNetwork || strict {
 		manifest.Network.Direct = nil
 	}

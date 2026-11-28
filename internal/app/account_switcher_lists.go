@@ -11,13 +11,13 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// Lists of another server's workspaces in the switcher (the
-// multi-server decision's 2026-10-07 addition). A page another Leafen server
+// Lists of another server's workspaces in the switcher. A page another
+// Leafen server
 // serves holds a list key for this server: it reads the person's workspaces
 // and apps — names, icons, whether they are a guest, whether something is
 // unread — and nothing else; no other route knows these keys. A person's full
@@ -201,9 +201,12 @@ func switcherListUser(event *core.RequestEvent) (*core.Record, error) {
 	if err != nil {
 		return nil, refusedUnlessStorage(errSwitcherKeyUnknown, err)
 	}
+	// No state row is an active account; a state not read is no answer.
 	var status string
-	if err := event.App.DB().NewQuery(`SELECT [[status]] FROM {{leafen_administrator_account_states}} WHERE [[user_id]] = {:user}`).
-		Bind(dbx.Params{"user": user.Id}).Row(&status); err == nil && status != administratorAccountStatusActive {
+	if found, err := queryRow(event.App.DB().NewQuery(`SELECT [[status]] FROM {{leafen_administrator_account_states}} WHERE [[user_id]] = {:user}`).
+		Bind(dbx.Params{"user": user.Id}), &status); err != nil {
+		return nil, err
+	} else if found && status != administratorAccountStatusActive {
 		return nil, errSwitcherKeyUnknown
 	}
 	if now := time.Now().UTC().UnixMilli(); now-stored.UsedAt > switcherKeyUseEvery {
@@ -237,7 +240,7 @@ func readSwitcherListRoute(event *core.RequestEvent) error {
 	); !ready {
 		return err
 	}
-	settings, _ := loadAdministratorSettings(event.App)
+	settings, _ := loadAdministratorSettings(event.App) // dropped read: the server's name in the list only; unread, its default
 	response := switcherListResponse{
 		Origin:     requestOrigin(event.Request),
 		ServerName: settings.ServerName, ServerAlias: settings.ServerAlias,

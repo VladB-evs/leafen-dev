@@ -21,7 +21,9 @@ export type GroupHeadGroup = {
  * desktop while the head is pointed at. Its chip, where the view has a menu
  * for it, is pressed to rename its option in place (`onMenu` with `naming`,
  * ViewGroupOptions' GroupRename), as Notion's table, list and gallery do
- * (seen 2026-11-28): the chip in a press area 3px around it, where it stood.
+ * (seen 2026-11-28): the chip in a press area 3px around it, where it stood;
+ * a person's, their avatar and name, gives the group another person
+ * (GroupPersonPicker).
  */
 export function GroupHeadContent({ group, collapsed, count, onToggle, onMenu, onAdd }: {
   group: GroupHeadGroup; collapsed: boolean;
@@ -34,6 +36,9 @@ export function GroupHeadContent({ group, collapsed, count, onToggle, onMenu, on
   // Both checkbox groups are named for the property; the box tells them apart.
   const groupLabel = group.checkbox === undefined ? groupName
     : `${groupName} ${t(group.checkbox ? "propValue:checkbox.checked" : "propValue:checkbox.unchecked")}`;
+  // A person's chip, their avatar and name, gives the group another person (ViewGroupOptions' GroupPersonPicker).
+  const personChip = Boolean(onMenu && group.person && group.key.startsWith("person:"));
+  const avatar = group.person ? <PersonAvatar className={`${styles.personAvatar} ${styles.tableGroupPerson}`} userId={group.person} name={groupName} size={20} /> : null;
   return (
     <>
       <button type="button" className={styles.tableGroupToggle} aria-expanded={!collapsed}
@@ -55,10 +60,10 @@ export function GroupHeadContent({ group, collapsed, count, onToggle, onMenu, on
         </span>
       ) : null}
       <GroupPageGlyph page={group.page} pixels={16} data-table-group-page />
-      {group.person ? <PersonAvatar className={`${styles.personAvatar} ${styles.tableGroupPerson}`} userId={group.person} name={groupName} size={20} /> : null}
-      {onMenu && !group.statusStage && (group.statusOption || group.color) ? (
+      {group.person && !personChip ? avatar : null}
+      {onMenu && (personChip || !group.statusStage && (group.statusOption || group.color)) ? (
         <button type="button" className={styles.tableGroupNameButton} data-table-group-name onClick={(event) => onMenu(event.currentTarget, true)}>
-          {groupNameChip(group, groupName)}</button>
+          {personChip ? avatar : null}{groupNameChip(group, groupName)}</button>
       ) : groupNameChip(group, groupName)}
       <span className={styles.tableGroupTail} data-after-chip={group.color ? "true" : undefined}>
         {count !== undefined ? <span className={styles.tableGroupCount} data-table-group-count>{count}</span> : null}

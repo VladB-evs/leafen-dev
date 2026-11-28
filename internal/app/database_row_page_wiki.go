@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // databaseRowPageWiki names what a wiki's page shows under its title, as

@@ -6,7 +6,7 @@ import own from "./InternalConnection.module.css";
 import asks from "./McpTokenAsks.module.css";
 
 /**
- * "Notion에만 있는 도구 이름" (decided 2026-11-16): Notion's MCP tools Leafen
+ * "Notion에만 있는 도구 이름": Notion's MCP tools Leafen
  * doesn't have — folders, skills, agents, sessions, calendar, meeting notes,
  * AI search — only answer that Leafen doesn't have them, so a token's list
  * leaves them out until this is turned on, for an agent written against

@@ -7,6 +7,7 @@ import {
   type WorkspaceSettingsMutationResponse,
   type WorkspaceSettingsPatch,
 } from "@/workspaceMembershipWire.generated";
+import { errorField } from "@/lib/errorField";
 
 type SettingsTransport = (
   session: Session,
@@ -48,7 +49,7 @@ function patchSignature(patch: WorkspaceSettingsPatch) {
 }
 
 function isRevisionConflict(error: unknown) {
-  return (error as { code?: unknown } | null)?.code === workspaceMembershipErrorCodes.settingsRevisionConflict;
+  return errorField(error, "code") === workspaceMembershipErrorCodes.settingsRevisionConflict;
 }
 
 function obsoleteSettingsMutation() {

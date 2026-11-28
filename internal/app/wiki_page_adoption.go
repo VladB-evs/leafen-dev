@@ -9,8 +9,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -171,7 +171,7 @@ func (p *pocketBaseYgoPersistence) adoptWikiWindow(
 				if _, err := authorizePageBody(txApp, actorID, treeID, permissionWorkspaceWrite); err != nil {
 					return pageAuthorization{}, err
 				}
-				workspace, err := authorizeWorkspace(txApp, actorID, workspaceID, permissionWorkspaceWrite)
+				workspace, err := wikiActorWorkspace(txApp, actorID, workspaceID, place.WikiPageID)
 				if err != nil {
 					return pageAuthorization{}, err
 				}

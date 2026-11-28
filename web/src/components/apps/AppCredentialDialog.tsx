@@ -13,8 +13,8 @@ let answerOpen: ((saved: boolean) => void) | null = null;
 
 /**
  * Leafen's window — never the app's frame — where a person types what an
- * app asks for, such as their mail account (the mail decision of
- * 2026-10-07). It says the app never sees it and suggests an app password;
+ * app asks for, such as their mail account. It says the app never sees it
+ * and suggests an app password;
  * `save` keeps it on the server, and the window answers whether it did.
  */
 export function enterAppCredential(request: {

@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Usunąć tę opcję?",
   "defaultOptionKept": "Nie można usunąć opcji domyślnej",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Inna opcja ma już tę nazwę.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Opis opcji",
   "optionDescriptionPlaceholder": "Dodaj opis…",
   "addOptionDescription": "Dodaj opis",

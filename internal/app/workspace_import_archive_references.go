@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -26,6 +27,7 @@ func workspaceImportArchiveReference(
 		return "", workspaceImportInputError()
 	}
 	var targetID string
+	// dropped read: a read of the archive's own file: one that fails is the archive's, read as no mapping
 	if err := db.QueryRow(
 		`SELECT target_id FROM mappings WHERE source_id = ? AND kind = ?`,
 		sourceID,
@@ -44,12 +46,15 @@ func workspaceImportArchiveOptionalLiveOrTrashBlockReference(
 	}
 	// A sub-page's block in its parent's body has the sub-page's ID, and the
 	// imported sub-page's block takes the imported page's.
+	// dropped read: a read of the archive's own file: one that fails is the archive's, read as no page there
 	if target, err := workspaceImportArchiveReference(db, sourceID, workspaceExportItemPage); err == nil {
 		return target, nil
 	}
+	// dropped read: a read of the archive's own file: one that fails is the archive's, read as no block there
 	if target, err := workspaceImportArchiveReference(db, sourceID, workspaceExportItemBlock); err == nil {
 		return target, nil
 	}
+	// dropped read: a read of the archive's own file: one that fails is the archive's, read as no trashed block there
 	if target, err := workspaceImportArchiveReference(db, sourceID, workspaceExportItemBlockTrash); err == nil {
 		return target, nil
 	}
@@ -61,6 +66,7 @@ func workspaceImportArchiveOptionalLiveOrTrashBlockReference(
 // its rows or comments: a page, or a database page whose body holds them.
 func workspaceImportArchiveHostReference(db workspaceImportArchiveQueryer, sourceID string) (string, error) {
 	targetID, err := workspaceImportArchiveReference(db, sourceID, workspaceExportItemPage)
+	// dropped read: a read of the archive's own file: one that fails is the archive's, read as no host page
 	if err == nil {
 		return targetID, nil
 	}
@@ -175,6 +181,7 @@ func rewriteWorkspaceImportArchiveNode(db *sql.DB, field string, value any, rich
 		if (field == "relatedPropertyId" || field == "rollupRelationPropertyId" ||
 			field == "rollupTargetPropertyId") && typed != "" {
 			related, err := workspaceImportArchiveReference(db, typed, workspaceExportItemProperty)
+			// dropped read: a read of the archive's own file: one that fails is the archive's, its value left out
 			if err != nil {
 				return nil, nil
 			}
@@ -184,6 +191,7 @@ func rewriteWorkspaceImportArchiveNode(db *sql.DB, field string, value any, rich
 		// source in a button's actions (interactive_automation_plan.go); the
 		// two never share an ID, so either one is looked up.
 		if field == "databaseId" && typed != "" {
+			// dropped read: a read of the archive's own file: one that fails is the archive's, read as no block there
 			if target, err := workspaceImportArchiveReference(db, typed, workspaceExportItemBlock); err == nil {
 				return target, nil
 			}
@@ -196,6 +204,7 @@ func rewriteWorkspaceImportArchiveNode(db *sql.DB, field string, value any, rich
 		// body, as a page's database does (2026-11-17: one in a database
 		// page's body failed a whole archive import).
 		if field == "sourceContainerId" && typed != "" && !action {
+			// dropped read: a read of the archive's own file: one that fails is the archive's, read as no block there
 			if target, err := workspaceImportArchiveReference(db, typed, workspaceExportItemBlock); err == nil {
 				return target, nil
 			}
@@ -204,6 +213,7 @@ func rewriteWorkspaceImportArchiveNode(db *sql.DB, field string, value any, rich
 		// A view's own order of its rows names the restored rows, so it shows
 		// them as it did; a row the archive doesn't hold matches none.
 		if field == "rowOrder" {
+			// dropped read: a read of the archive's own file: one that fails is the archive's, matching no row as said above
 			if target, err := workspaceImportArchiveReference(db, typed, workspaceExportItemRow); err == nil {
 				return target, nil
 			}
@@ -225,6 +235,7 @@ func rewriteWorkspaceImportArchiveNode(db *sql.DB, field string, value any, rich
 		// A view setting naming a property names the restored one, or keeps
 		// a name it has no copy of (database_view_property_settings.go).
 		if kind == "" && databaseViewPropertyFields[field] && typed != "" {
+			// dropped read: a read of the archive's own file: one that fails is the archive's, read as a name it has no copy of
 			if target, err := workspaceImportArchiveReference(db, typed, workspaceExportItemProperty); err == nil {
 				return target, nil
 			}
@@ -254,6 +265,7 @@ func rewriteWorkspaceImportArchiveNode(db *sql.DB, field string, value any, rich
 		defer keepSyncedCopyOfPage(typed, syncedCopyPage(typed))
 		renameDatabaseViewSettingProperties(field, typed, func(source string) (string, bool) {
 			target, err := workspaceImportArchiveReference(db, source, workspaceExportItemProperty)
+			// dropped read: a read of the archive's own file: one that fails is the archive's, refused as its input
 			return target, err == nil
 		})
 		for key, child := range typed {
@@ -321,6 +333,7 @@ func workspaceImportArchiveFileReference(db *sql.DB, sourceID string) (string, e
 		return "", workspaceImportInputError()
 	}
 	var targetID string
+	// dropped read: a read of the archive's own file: one that fails is the archive's, refused as its input
 	if err := db.QueryRow(`SELECT target_id FROM files WHERE source_id = ?`, sourceID).Scan(&targetID); err != nil {
 		return "", workspaceImportInputError()
 	}
@@ -404,23 +417,24 @@ func validateWorkspaceImportArchiveReferences(db workspaceImportArchiveReference
 	return validateWorkspaceImportArchiveDatabaseContainers(db)
 }
 
-func workspaceImportArchiveOperationCount(db workspaceImportArchiveQueryer) int {
-	var blocks, sources, views, properties, rows, comments, templates, blockTrash, customEmojis int
-	var rowPageBlocks, rowBlockTrash, automations int
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemBlock).Scan(&blocks)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemDataSource).Scan(&sources)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemView).Scan(&views)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemProperty).Scan(&properties)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemRow).Scan(&rows)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemComment).Scan(&comments)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemTemplate).Scan(&templates)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemBlockTrash).Scan(&blockTrash)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemCustomEmoji).Scan(&customEmojis)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemRowPageBlock).Scan(&rowPageBlocks)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemRowBlockTrash).Scan(&rowBlockTrash)
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, workspaceExportItemDatabaseAutomation).Scan(&automations)
-	return blocks*2 + sources + views + properties + rows*2 + comments + templates + blockTrash +
-		customEmojis + rowPageBlocks*2 + rowBlockTrash + automations
+// workspaceImportArchiveOperationCount is how many operations the archive's
+// entities make, as workspaceImportArchiveOperationCountFromCounts counts
+// them; err is a count not read — never an archive of none.
+func workspaceImportArchiveOperationCount(db workspaceImportArchiveQueryer) (int, error) {
+	counts := map[string]int{}
+	for _, kind := range []string{
+		workspaceExportItemBlock, workspaceExportItemDataSource, workspaceExportItemView, workspaceExportItemProperty,
+		workspaceExportItemRow, workspaceExportItemComment, workspaceExportItemTemplate, workspaceExportItemBlockTrash,
+		workspaceExportItemCustomEmoji, workspaceExportItemRowPageBlock, workspaceExportItemRowBlockTrash,
+		workspaceExportItemDatabaseAutomation,
+	} {
+		count, err := workspaceImportArchiveKindCount(db, kind)
+		if err != nil {
+			return 0, err
+		}
+		counts[kind] = count
+	}
+	return workspaceImportArchiveOperationCountFromCounts(counts), nil
 }
 
 func workspaceImportArchiveOperationCountFromCounts(counts map[string]int) int {
@@ -438,8 +452,13 @@ func workspaceImportArchiveOperationCountFromCounts(counts map[string]int) int {
 		counts[workspaceExportItemDatabaseAutomation]
 }
 
-func workspaceImportArchiveKindCount(db workspaceImportArchiveQueryer, kind string) int {
+// workspaceImportArchiveKindCount is how many entities of a kind the
+// archive holds; err is that not read — a part not read is never skipped as
+// one with nothing in it.
+func workspaceImportArchiveKindCount(db workspaceImportArchiveQueryer, kind string) (int, error) {
 	var count int
-	_ = db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, kind).Scan(&count)
-	return count
+	err := retryBusyRead(context.Background(), func() error {
+		return db.QueryRow(`SELECT COUNT(*) FROM entities WHERE kind = ?`, kind).Scan(&count)
+	})
+	return count, err
 }

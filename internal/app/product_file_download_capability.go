@@ -13,9 +13,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 const fileDownloadCapabilityFormatVersion = 1
@@ -111,9 +111,7 @@ func serveAuthorizedProductFile(
 	}
 	defer read.Filesystem.Close()
 	record := read.Record
-	event.Response.Header().Set("Content-Type", record.GetString("content_type"))
-	event.Response.Header().Set("X-Content-Type-Options", "nosniff")
-	sandboxStoredFileDownload(event.Response.Header(), record.GetString("content_type"))
+	serving := setStoredFileServing(event.Response.Header(), event.Request, record.GetString("original_name"), record.GetString("content_type"))
 	if capability {
 		event.Response.Header().Set("Cache-Control", "private, no-store")
 		event.Response.Header().Set("Referrer-Policy", "no-referrer")
@@ -134,8 +132,8 @@ func serveAuthorizedProductFile(
 		return refuseProductFilePreview(event)
 	}
 	showProductTextFileInline(event.Request, event.Response.Header(), record.GetString("content_type"))
-	if err := serveNamedFile(
-		fsys, event.Response, event.Request, fileKey, productFileResponseName(event.Request, record.GetString("original_name")),
+	if err := serveStoredFile(
+		fsys, event.Response, event.Request, fileKey, productFileResponseName(event.Request, record.GetString("original_name")), serving,
 	); err != nil {
 		return writeProductFileReadError(event, err, capability)
 	}

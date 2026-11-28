@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database row's page changes by its page id as any page does (2026-11-22,
@@ -67,7 +67,10 @@ func changeRowPageOnItsRoutes(
 			return true, apiErrorFrom(event, http.StatusBadRequest, errorCodeInvalidInput, "Check parentId.", crossing)
 		}
 	}
-	changes, refusal := rowPageChangesAsked(event.App, page, authority, input, sent, rooms, ygo)
+	changes, refusal, err := rowPageChangesAsked(event.App, page, authority, input, sent, rooms, ygo)
+	if err != nil {
+		return true, apiErrorFrom(event, http.StatusInternalServerError, errorCodePageMetadataUpdateFailed, "Couldn't save the page details.", err)
+	}
 	looks := input.Icon != nil || input.IconType != nil || input.Cover != nil || input.CoverPosition != nil || input.Font != nil ||
 		input.SmallText != nil || input.FullWidth != nil || input.TableOfContentsDisplay != nil
 	switch {
@@ -92,6 +95,7 @@ func pageResponseAsItsRow(app core.App, response pageResponse) pageResponse {
 		return response
 	}
 	authority, err := loadDatabaseRowPageAuthority(app, response.ID)
+	// dropped read: the answer's look only; unread, the page answers as itself
 	if err != nil {
 		return response
 	}
@@ -107,6 +111,7 @@ func pageResponseAsItsRow(app core.App, response pageResponse) pageResponse {
 // 0 where the page is no row's or the reader can't open it.
 func rowPageAuthorityRevision(app core.App, principalID, pageID string) int {
 	authority, err := authorizeDatabaseRowOrTemplatePage(app, principalID, pageID, permissionWorkspaceRead)
+	// dropped read: the answer's revision only; unread, none is given and the next change asks it
 	if err != nil {
 		return 0
 	}
@@ -119,7 +124,7 @@ func rowPageAuthorityRevision(app core.App, principalID, pageID string) int {
 func rowPageChangesAsked(
 	app core.App, page *core.Record, authority databaseRowPageAuthority, input pageMetadataInput, sent pageMetadataSentFields,
 	rooms workspaceRoomInvalidator, ygo *pocketBaseYgoPersistence,
-) (changes []rowPageChange, refusal string) {
+) (changes []rowPageChange, refusal string, err error) {
 	if input.IsLocked != nil && *input.IsLocked != authority.Locked {
 		changes = append(changes, rowPageChange{
 			run:  func(event *core.RequestEvent) error { return setDatabaseRowPageLock(event, rooms) },
@@ -145,16 +150,22 @@ func rowPageChangesAsked(
 	parentID := notionDashedUUID(strings.TrimPrefix(strings.TrimSpace(input.ParentID), mcpDataSourceURLPrefix))
 	if (sent.ParentID != nil && parentID != page.GetString("parent_id") || input.TeamspaceID != nil) && ygo != nil {
 		var wiki bool
-		_ = app.DB().NewQuery(`SELECT [[wiki]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
-			Bind(dbx.Params{"id": authority.DataSourceID}).Row(&wiki)
+		if _, err := queryRow(app.DB().NewQuery(`SELECT [[wiki]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
+			Bind(dbx.Params{"id": authority.DataSourceID}), &wiki); err != nil {
+			return nil, "", err
+		}
 		if wiki {
-			return nil, rowPageMetadataRefusal
+			return nil, rowPageMetadataRefusal, nil
 		}
 		body := map[string]any{"requestId": input.MutationID}
-		switch sources := rowPageMoveSources(app, authority, parentID); {
+		sources, err := rowPageMoveSources(app, authority, parentID)
+		if err != nil {
+			return nil, "", err
+		}
+		switch {
 		case len(sources) == 1 && sources[0] == authority.DataSourceID && input.TeamspaceID == nil:
 			// Its own database, named by its data source, its full page or its container.
-			return changes, ""
+			return changes, "", nil
 		case parentID == "":
 			body["targetTopLevel"], body["leaveDatabase"] = true, input.LeaveDatabase
 			if input.TeamspaceID != nil {
@@ -163,7 +174,7 @@ func rowPageChangesAsked(
 		case len(sources) == 1:
 			body["targetDataSourceId"] = sources[0]
 		case len(sources) > 1:
-			return nil, "That database has more than one data source: move the row with POST /database-rows/{rowId}/page/move and targetDataSourceId."
+			return nil, "That database has more than one data source: move the row with POST /database-rows/{rowId}/page/move and targetDataSourceId.", nil
 		default:
 			// The page it goes under decides its teamspace; it leaves its
 			// database as its route has it, when the change says so.
@@ -174,7 +185,7 @@ func rowPageChangesAsked(
 		}
 		changes = append(changes, rowPageChange{run: ygo.moveDatabaseRowPage, body: body})
 	}
-	return changes, ""
+	return changes, "", nil
 }
 
 // rowPageParentCrossing refuses a row's page's new parent in another
@@ -205,24 +216,24 @@ func rowPageParentCrossing(app core.App, principalID string, authority databaseR
 // (2026-11-27: a row's page given the page holding its database answered 200
 // and stayed, and one given a page holding two was said to name a database
 // of two data sources).
-func rowPageMoveSources(app core.App, authority databaseRowPageAuthority, parentID string) []string {
+func rowPageMoveSources(app core.App, authority databaseRowPageAuthority, parentID string) ([]string, error) {
 	sources := []string{}
 	if parentID == "" {
-		return sources
+		return sources, nil
 	}
 	// A data source's public API ID, as the MCP tools give it.
 	if identity, err := resolveNotionObjectIdentity(app, notionObjectIdentityDataSource, parentID); err == nil {
 		parentID = identity.InternalID
 	}
-	_ = app.DB().NewQuery(`
+	err := queryColumn(app.DB().NewQuery(`
 		SELECT [[id]] FROM {{leafen_data_sources}}
 		WHERE ([[id]] = {:parent}
 			OR [[page_id]] = {:parent} AND EXISTS (SELECT 1 FROM {{leafen_pages}} WHERE [[id]] = {:parent} AND [[kind]] = {:database})
 			OR [[id]] IN (SELECT [[data_source_id]] FROM {{leafen_database_container_sources}} WHERE [[container_id]] = {:parent}))
 			AND [[owner]] = {:owner} AND [[workspace_id]] = {:workspace}
 		ORDER BY [[id]]
-	`).Bind(dbx.Params{"parent": parentID, "owner": authority.OwnerID, "workspace": authority.WorkspaceID, "database": pageKindDatabase}).Column(&sources)
-	return sources
+	`).Bind(dbx.Params{"parent": parentID, "owner": authority.OwnerID, "workspace": authority.WorkspaceID, "database": pageKindDatabase}), &sources)
+	return sources, err
 }
 
 // rowRouteAnswer keeps what a row's route answered.

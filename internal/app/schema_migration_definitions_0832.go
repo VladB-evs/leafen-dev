@@ -50,6 +50,9 @@ var productMigrationsFrom0832 = []productMigration{
 	{version: 868, name: "native_agent_connection_unnarrowed", checksum: nativeAgentConnectionUnnarrowedChecksum, impact: schemaMigrationImpact("BPR-020,BPR-021", "instance-product-export"), content: unnarrowAgentConnections, validate: validateAgentConnectionsUnnarrowed},
 	{version: 869, name: "native_formula_double_quoted_strings", checksum: nativeFormulaDoubleQuotedStringsChecksum, impact: schemaMigrationImpact("BPR-008,BPR-021", "instance-product-export"), content: quoteDatabaseFormulaStrings, validate: validateStoredDatabaseFormulas},
 	{version: 870, name: "native_formula_comparisons_unchained", checksum: nativeFormulaComparisonsUnchainedChecksum, impact: schemaMigrationImpact("BPR-008,BPR-021", "instance-product-export"), content: unchainDatabaseFormulaComparisons, validate: validateStoredDatabaseFormulas},
+	{version: 871, name: "native_auth_session_token_generation", checksum: nativeAuthSessionTokenGenerationChecksum, impact: schemaMigrationImpact("BPR-004", "instance-product-export"), up: ensureNativeAuthSessionTokenGenerationSchema, validate: validateNativeAuthSessionTokenGenerationSchema},
+	{version: 872, name: "native_outward_connections", checksum: nativeOutwardConnectionsChecksum, impact: schemaMigrationImpact("BPR-038", "instance-product-export"), up: ensureNativeOutwardConnectionsSchema, validate: validateNativeOutwardConnectionsSchema},
+	{version: 873, name: "native_formula_grammar_kept", checksum: nativeFormulaGrammarKeptChecksum, impact: schemaMigrationImpact("BPR-008,BPR-021", "instance-product-export"), content: keepDatabaseFormulaGrammar, validate: validateStoredDatabaseFormulas},
 }
 
 const (
@@ -90,4 +93,7 @@ const (
 	nativeAgentConnectionUnnarrowedChecksum       = "645e706fa6ba25677b5a97afb91a508252e2f9e643ed9880c4a5ff9361ef6e14"
 	nativeFormulaDoubleQuotedStringsChecksum      = "5c6637c2a9201d475e1479d7f1ef8f4836ccbd2d5f188621e0210e2b925481ec"
 	nativeFormulaComparisonsUnchainedChecksum     = "5b7e85703b46bbab7ba0c525e6e4fad0b192190ad35dd7d5177d74b390080687"
+	nativeAuthSessionTokenGenerationChecksum      = "21be33088814dfc9f95a544c825e27f3facb69014cad532e5bd369dc29b9070e"
+	nativeOutwardConnectionsChecksum              = "310f0fa47a6308a1e0fd352e7a0672d604c1753677227d70200f9d7e13e4d31a"
+	nativeFormulaGrammarKeptChecksum              = "1ec117d1dda2ba0af3ed51b264d8959b21d997c6600cda5c3232fd321731f2ac"
 )

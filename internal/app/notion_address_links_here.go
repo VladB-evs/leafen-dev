@@ -8,16 +8,16 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A link that Markdown written through the MCP tools or the public API
 // makes to one of Notion's web addresses naming a page by its ID
 // (notion.so, www.notion.so, app.notion.com, notion.site;
 // notionMarkdownAppAddress) points at this server only when something in
-// the page's workspace answers to that ID (user 2026-11-21, public issue
-// 1: a workspace moved in part links to the pages left in Notion):
+// the page's workspace answers to that ID (a workspace moved in part links
+// to the pages left in Notion):
 //   - a page, a database page or a database of the workspace by the ID the
 //     app and its API name it by, kept at the app's address, /p/ and the
 //     ID's 32 hexadecimal digits (notionAPITextLink reads it with this

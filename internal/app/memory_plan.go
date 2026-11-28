@@ -86,10 +86,11 @@ func readSnapshotConnections() int {
 }
 
 // sqliteConnections is every connection the server may open at once: the
-// data's read and write connections, the read snapshots, PocketBase's log
-// database, and a few more (the replica, imports).
+// data's read and write connections, the read snapshots, the SQL queries'
+// (database_sql_query_connection.go), PocketBase's log database, and a few
+// more (the replica, imports).
 func sqliteConnections() int {
-	return dataReadConnections() + 1 + readSnapshotConnections() + 20 + 1 + 4
+	return dataReadConnections() + 1 + readSnapshotConnections() + databaseSQLReadConnections + 20 + 1 + 4
 }
 
 // sqlitePageCacheKiB is each data connection's page cache, in KiB.

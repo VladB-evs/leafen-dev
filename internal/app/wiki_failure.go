@@ -5,8 +5,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func scheduleWikiMutationFailure(
@@ -144,7 +144,9 @@ func giveUpWikiCleaning(app core.App, jobID, reference string, applyErr error) e
 		if err != nil {
 			return err
 		}
-		if target, err := txApp.FindRecordById(pagesCollection, detail.TargetPageID); err == nil &&
+		if target, err := txApp.FindRecordById(pagesCollection, detail.TargetPageID); storageFailure(err) {
+			return err
+		} else if err == nil &&
 			target.GetString("wiki_active_job_id") == jobID {
 			target.Set("wiki_active_job_id", "")
 			if err := txApp.Save(target); err != nil {

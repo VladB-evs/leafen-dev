@@ -12,12 +12,15 @@ import { SettingField, SettingSwitch } from "./AdministratorSettingRows";
 export function AdministratorMapSettings({
   value,
   environmentDisabled,
+  outwardOff,
   busy,
   onChange,
   searchSettings,
 }: {
   value: AdministratorMapSettingsInput;
   environmentDisabled: boolean;
+  /** The server's outside connections are off: only a tile server inside its network draws. */
+  outwardOff: boolean;
   busy: boolean;
   onChange: (change: Partial<AdministratorMapSettingsInput>) => void;
   searchSettings?: ReactNode;
@@ -31,7 +34,7 @@ export function AdministratorMapSettings({
         <div id="administrator-map-title" className={styles.sectionTitle}>{t("map.title")}</div>
         <div className={styles.settingRows}>
           <SettingSwitch title={t("map.useTiles")} on={on} disabled={busy || environmentDisabled}
-            description={environmentDisabled ? t("map.environmentOff") : t("map.privacy")}
+            description={environmentDisabled ? t("map.environmentOff") : outwardOff ? t("map.outwardOff") : t("map.privacy")}
             onChange={(enabled) => onChange({ enabled })} />
           {on ? (
             <>

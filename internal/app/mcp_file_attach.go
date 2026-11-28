@@ -8,8 +8,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Every MCP path that names a file by its ID goes by one rule here: a page's
@@ -164,6 +164,7 @@ func mcpUploadMissing(app core.App, authority mcpAuthority, id string) error {
 	}).One(&brought)
 	if err == nil {
 		name := brought.WorkspaceID
+		// dropped read: words only; unread, the workspace goes by its id
 		if workspace, findErr := app.FindRecordById(workspacesCollection, brought.WorkspaceID); findErr == nil {
 			name = workspace.GetString("name")
 		}

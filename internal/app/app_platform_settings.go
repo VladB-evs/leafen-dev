@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Addresses the administrator sets (the mail decision of 2026-10-07): an
+// Addresses the administrator sets: an
 // app that must reach a server each organization has its own of — a mail
 // server — declares a setting, and its socket names it as {{setting:KEY}}.
 // The approval lists it as an address the administrator sets; the

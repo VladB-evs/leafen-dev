@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen nije mogao potvrditi je li promjena pristupnog ključa dovršena.",
         "stateCheckAction": "Osvježite popis pristupnih ključeva prije ponovnog pokušaja. Ako je novi ključ stvoren, ali nije spremljen ovdje, provjerite upravitelj ključeva na uređaju."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Učitavanje postavke vanjskih veza",
+        "deniedEffect": "Postavka vanjskih veza nije učitana; ništa nije promijenjeno.",
+        "uncertainEffect": "Leafen nije mogao potvrditi jesu li vanjske veze uključene.",
+        "stateCheckAction": "Ponovno učitajte postavku prije nego što je promijenite."
+      },
+      "save": {
+        "operation": "Uključivanje ili isključivanje vanjskih veza",
+        "deniedEffect": "Vanjske veze ostale su nepromijenjene.",
+        "uncertainEffect": "Leafen nije mogao potvrditi je li promjena spremljena.",
+        "stateCheckAction": "Ponovno učitajte postavku da biste vidjeli jesu li vanjske veze uključene prije nego što je ponovno promijenite."
+      }
     }
   },
   "correctable": {

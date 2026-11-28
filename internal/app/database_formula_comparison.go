@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Comparisons don't chain, as Notion's reading takes them: "1 > 2 > 3",
@@ -75,6 +75,12 @@ func databaseFormulaComparisonsUnchained(expression string) (string, bool) {
 	if _, err := syntax.expression(); err != nil || syntax.index < len(tokens) || len(parens.opens) == 0 {
 		return expression, false
 	}
+	return databaseFormulaWithParens(runes, parens), true
+}
+
+// databaseFormulaWithParens is a formula's characters with the noted
+// parentheses written in.
+func databaseFormulaWithParens(runes []rune, parens *databaseFormulaChainParens) string {
 	opens, closes := make([]int, len(runes)+1), make([]int, len(runes)+1)
 	for _, at := range parens.opens {
 		opens[at]++
@@ -91,7 +97,7 @@ func databaseFormulaComparisonsUnchained(expression string) (string, bool) {
 			written.WriteRune(runes[at])
 		}
 	}
-	return written.String(), true
+	return written.String()
 }
 
 // unchainDatabaseFormulaComparisons is migration 870's content: the formulas

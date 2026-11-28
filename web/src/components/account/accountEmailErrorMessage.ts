@@ -1,5 +1,6 @@
 import { authErrorCodes } from "@/authWire.generated";
 import { productErrorMessage } from "@/lib/productErrorPresentation";
+import { errorField } from "@/lib/errorField";
 
 const ERROR_KEYS: Record<string, string> = {
   [authErrorCodes.accountExists]: "managedUserEmailTaken",
@@ -19,8 +20,8 @@ const ERROR_KEYS: Record<string, string> = {
  * product's diagnostic reference and recovery guidance. */
 export function accountEmailErrorMessage(failure: unknown, text: (key: string) => string,
   context: "accountEmails.read" | "accountEmails.update" = "accountEmails.update") {
-  const code = (failure as { code?: string })?.code;
-  const key = code && ERROR_KEYS[code];
+  const code = errorField(failure, "code");
+  const key = typeof code === "string" && code ? ERROR_KEYS[code] : undefined;
   return key ? text(key) : productErrorMessage(failure, context);
 }
 
@@ -32,11 +33,11 @@ export function accountEmailErrorMessage(failure: unknown, text: (key: string) =
  * the refusal says what happened.
  */
 export function accountEmailsShownBehind(failure: unknown) {
-  const code = (failure as { code?: string })?.code;
+  const code = errorField(failure, "code");
   return code === authErrorCodes.accountEmailChanged || code === authErrorCodes.accountEmailMissing;
 }
 
 /** Whether a refusal says the address named is no longer the account's. */
 export function accountEmailGone(failure: unknown) {
-  return (failure as { code?: string })?.code === authErrorCodes.accountEmailMissing;
+  return errorField(failure, "code") === authErrorCodes.accountEmailMissing;
 }

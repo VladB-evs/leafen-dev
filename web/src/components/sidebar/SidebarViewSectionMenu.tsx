@@ -29,8 +29,7 @@ const MENU_WIDTH = 220;
  * 전체 페이지 보기), "표시", "페이지 아이콘 표시", "출처" (the data source
  * window), "보기" (the source's views with "보기 검색…"), "템플릿" (the
  * template a new row starts from, "비어 있음" when none), then "섹션 제거"
- * and "사이드바 사용자 지정" — Notion's "탭으로 이동" goes with its tabs (the
- * one-sidebar decision of 2026-10-29).
+ * and "사이드바 사용자 지정" — Notion's "탭으로 이동" goes with its tabs.
  */
 export function SidebarViewSectionMenu({
   name,

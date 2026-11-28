@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 const (
@@ -75,7 +75,9 @@ func beginMCPOAuthAuthorization(event *core.RequestEvent) error {
 	}
 	client, err := findMCPOAuthClient(event.App, clientID)
 	if err != nil {
-		return oauthProtocolError(event, http.StatusBadRequest, "invalid_request", "unknown client")
+		return refusalUnlessStorage(err, func() error {
+			return oauthProtocolError(event, http.StatusBadRequest, "invalid_request", "unknown client")
+		})
 	}
 	// The MCP endpoint is granted the "mcp" scope; the native API a key's scope.
 	resource := query.Get("resource")
@@ -104,8 +106,8 @@ func beginMCPOAuthAuthorization(event *core.RequestEvent) error {
 	// A packaged app's own server has no sign-in outside: the request waits
 	// for its owner's answer in the app's window (local_owner_tunnel.go). So
 	// does one from an agent on this computer, which a browser here makes
-	// without the window's sign-in (user decision 2026-11-09: an agent going
-	// through the first run connects itself, its person allowing it in Leafen).
+	// without the window's sign-in (an agent going through the first run
+	// connects itself, its person allowing it in Leafen).
 	tunneled := requestTunnelOrigin(event.Request) != ""
 	if owner := localOwnerOf(event.App); owner != nil && (tunneled || mcpLoopbackHost(event.Request.Host)) {
 		ticket, err := owner.await(request, sealed, client.ClientName, !tunneled)
@@ -126,7 +128,7 @@ func readMCPOAuthConsent(event *core.RequestEvent) error {
 	}
 	request, client, err := validatedMCPOAuthRequest(event)
 	if err != nil {
-		return apiError(event, http.StatusBadRequest, errorCodeMCPOAuthRequestInvalid, "The MCP connection request has expired or is invalid.")
+		return mcpOAuthRequestRefused(event, err)
 	}
 	cursor, err := decodeMCPOAuthConsentCursor(event.Request.URL.Query().Get("cursor"), request.ID, user.Id)
 	if err != nil {
@@ -241,7 +243,7 @@ func approveMCPOAuthConsent(event *core.RequestEvent) error {
 	}
 	request, client, err := validatedMCPOAuthRequest(event)
 	if err != nil {
-		return apiError(event, http.StatusBadRequest, errorCodeMCPOAuthRequestInvalid, "The MCP connection request has expired or is invalid.")
+		return mcpOAuthRequestRefused(event, err)
 	}
 	var input mcpOAuthApprovalInput
 	if err := event.BindBody(&input); err != nil {
@@ -409,7 +411,7 @@ func denyMCPOAuthConsent(event *core.RequestEvent) error {
 	}
 	request, _, err := validatedMCPOAuthRequest(event)
 	if err != nil {
-		return apiError(event, http.StatusBadRequest, errorCodeMCPOAuthRequestInvalid, "The MCP connection request has expired or is invalid.")
+		return mcpOAuthRequestRefused(event, err)
 	}
 	redirect, err := mcpOAuthAuthorizationRedirect(request, map[string]string{"error": "access_denied"})
 	if err != nil {
@@ -425,14 +427,14 @@ func validatedMCPOAuthRequest(event *core.RequestEvent) (mcpOAuthAuthorizationRe
 	request, err := openMCPOAuthRequest(event.App, event.Request.PathValue("request"))
 	if err != nil || request.ID == "" || request.ClientID == "" || request.ExpiresAt <= time.Now().UnixMilli() ||
 		!oauthScopeFitsResource(request.Resource, request.Scope) || !mcpPKCEChallengePattern.MatchString(request.CodeChallenge) {
-		return mcpOAuthAuthorizationRequest{}, storedMCPOAuthClient{}, errors.New(errorCodeMCPOAuthRequestInvalid)
+		return mcpOAuthAuthorizationRequest{}, storedMCPOAuthClient{}, refusedUnlessStorage(errors.New(errorCodeMCPOAuthRequestInvalid), err)
 	}
 	if !mcpOAuthResourceKnown(event.Request, request.Resource) {
 		return mcpOAuthAuthorizationRequest{}, storedMCPOAuthClient{}, errors.New(errorCodeMCPOAuthRequestInvalid)
 	}
 	client, err := findMCPOAuthClient(event.App, request.ClientID)
 	if err != nil || !clientAllowsRedirect(client, request.RedirectURI) {
-		return mcpOAuthAuthorizationRequest{}, storedMCPOAuthClient{}, errors.New(errorCodeMCPOAuthRequestInvalid)
+		return mcpOAuthAuthorizationRequest{}, storedMCPOAuthClient{}, refusedUnlessStorage(errors.New(errorCodeMCPOAuthRequestInvalid), err)
 	}
 	return request, client, nil
 }

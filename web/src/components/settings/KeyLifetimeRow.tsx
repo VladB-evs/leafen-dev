@@ -25,8 +25,8 @@ export function keyLifetimeEnd(lifetime: PersonalAccessTokenLifetime) {
 /**
  * The expiry row of Notion's "새 개인 액세스 토큰" (seen 2026-10-02 and
  * 2026-11-13): "만료일" over the day the key ends, and the small "1년 ⌄" at
- * the row's end. Agent keys take the same lifetimes (agent key decision of
- * 2026-11-16), so their windows share it.
+ * the row's end. Agent keys take the same lifetimes, so their windows share
+ * it.
  */
 export function KeyLifetimeRow({ value, onChange }: {
   value: PersonalAccessTokenLifetime;

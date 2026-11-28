@@ -1921,6 +1921,7 @@
     "copyText": "Szöveg másolása",
     "pasteHint": "Másolja ki a szöveget, és illessze be egy olyan ügynökbe, mint a Claude Code vagy a Codex: az magától csatlakozik.",
     "keyLine": "Az ügynök által kapott kulcs: a saját jogosultságaim · {{date}} dátumig (a csevegőalkalmazások csatlakozói használat közben maguktól megújulnak)",
+    "narrowLine": "Az ügynök alapértelmezés szerint mindenhová elér, ahová Ön. Ha kevesebb hozzáférést szeretne adni neki, hozzon létre helyette MCP-tokent (Beállítások → Funkciók → Ügynökök → MCP-cím és kulcsok → Kulcs létrehozása): egy munkaterületre szól, azzal az oldalakkal és eszközökkel, amelyeket a token oldalán kiválaszt.",
     "workspacesLegend": "Csatlakoztatandó munkaterületek",
     "defaultWorkspaceLine": "Alapértelmezett munkaterület: itt dolgozik az ügynök, ha nem nevez meg munkaterületet",
     "defaultWorkspaceLabel": "Alapértelmezett munkaterület",
@@ -1930,7 +1931,7 @@
     "cursor": "Cursor csatlakoztatása",
     "vscode": "Hozzáadás a VS Code-hoz",
     "instructionTitle": "Sorok az utasításfájlhoz",
-    "instructionHint": "Adja hozzá őket a felhasználói szintű utasításfájlhoz (~/.claude/CLAUDE.md vagy ~/.codex/AGENTS.md), hogy az ügynök mindenhol a Leafent használja emlékezetként; ha később egyetlen mappára szeretné korlátozni, helyezze át őket a mappa saját fájljába (CLAUDE.md, AGENTS.md). Csak a címet tartalmazza, kulcsot soha.",
+    "instructionHint": "Ön dönti el, hova kerüljenek – ezt semmi nem végzi el helyette: a felhasználói szintű utasításfájlba (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md vagy az ügynök sajátjába), és az ügynök minden projektben a Leafenben keres, mielőtt a munkájáról válaszol; vagy egy projekt sajátjába (CLAUDE.md, AGENTS.md a mappájában), és csak ott tesz így. Csak a címet adja meg, kulcsot soha.",
     "httpsRequired": "Ez a cím ({{origin}}) nincs titkosítva, ezért az ügynökök nem tudnak csatlakozni hozzá.",
     "httpsRequiredChoose": "Kapcsoljon be egy nyilvános címet a HTTPS-en keresztüli csatlakozáshoz. Az ezen a számítógépen lévő ügynök esetén a Leafent a localhost-címén is megnyithatja, és ott csatlakozhat.",
     "httpsRequiredAsk": "Kérje meg a kiszolgáló rendszergazdáját, hogy kapcsoljon be egy nyilvános címet. A kiszolgáló saját számítógépén lévő ügynök esetén a Leafent a localhost-címén is megnyithatja, és ott csatlakozhat.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} további beállítás",
   "auditSettingOthers_other": "{{count}} további beállítás",
   "emailRemove": "Eltávolítás",
-  "emailRemoved": "E-mail-cím eltávolítva"
+  "emailRemoved": "E-mail-cím eltávolítva",
+  "auditOutwardConnectionsUpdate": "Külső kapcsolatok be- vagy kikapcsolása"
 }

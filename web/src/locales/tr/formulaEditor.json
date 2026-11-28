@@ -34,7 +34,8 @@
     "date": "Tarih",
     "list": "Liste",
     "people": "Kişiler",
-    "special": "Özel"
+    "special": "Özel",
+    "variables": "Değişkenler"
   },
   "definition": "Tanım",
   "showDefinition": "Belgeleri göster",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() için bağımsız değişken eksik: {{expected}} gerekiyor, {{given}} var.",
     "argumentExtra": "{{name}}() için çok fazla bağımsız değişken var.",
     "callFailed": "{{name}}() çalıştırılamadı.",
+    "notCalled": "{{name}}() çalışmak için parantezlerini gerektirir.",
+    "noArguments": "{{name}}() değer almaz, bu yüzden bir değerden sonra kullanılamaz.",
+    "identifierExpected": "Buraya bir ad gelmelidir.",
     "roundNonInteger": "Yuvarlama için ondalık basamak sayısı tam sayı olmalı; {{precision}} kullanılamaz.",
     "roundTooManyPlaces": "Yuvarlama 12 ondalık basamakta durur; bu nedenle {{precision}} kullanılamaz.",
     "toNumberList": "Bir liste toNumber() içine konulamaz; tek bir öğe için first() veya at(), her biri için map() kullanın.",

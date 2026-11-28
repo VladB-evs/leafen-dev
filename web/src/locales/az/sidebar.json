@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "İş sahəsi menyusunu bağla",
   "workspaceMenu": "İş sahəsi menyusu",
   "workspaceExportDialogTitle": "İxrac",
-  "workspaceExportNativeDescription": "Bu iş sahəsini köçürmək və ya bərpa etmək üçün tam Leafen ehtiyat nüsxəsi. Bu format Leafen strukturunu və metaməlumatları qoruyur.",
+  "workspaceExportNativeDescription": "Fayllar və şərhlər daxil olmaqla bu iş sahəsinin itkisiz kopyası; Leafen onu boş iş sahəsinə idxal edə bilər.",
   "workspaceExportCurrentJob": "Cari iş sahəsinin ixracı",
   "workspaceExportStarting": "Başlayır...",
   "workspaceExportRetry": "Yenidən cəhd et",

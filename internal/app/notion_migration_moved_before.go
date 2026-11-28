@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What the person already moved into a workspace is moved again by running
@@ -259,6 +259,7 @@ func notionMigrationAskedAgain(stored storedNotionMigration) string {
 // never ran, had Codex runs ask the person again before running (2026-11-26).
 func withNotionMigrationAskedAgain(app core.App, ownerID, workspaceID string, output leafenMCPNotionMigrationPlanOutput) leafenMCPNotionMigrationPlanOutput {
 	stored, err := loadNotionMigration(app, ownerID, workspaceID, output.MigrationID)
+	// dropped read: words only; unread, the plan is answered as it is
 	if err != nil {
 		return output
 	}

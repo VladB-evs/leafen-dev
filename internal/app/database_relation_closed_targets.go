@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A relation names to its reader only the rows they may open, and a write
@@ -125,6 +125,9 @@ func notionRelationRowOpen(
 	}
 	if reach != nil {
 		row, err := app.FindRecordById(pagesCollection, rowID)
+		if storageFailure(err) {
+			return target, false, err
+		}
 		if err != nil || !reach(app, row) {
 			return target, false, nil
 		}

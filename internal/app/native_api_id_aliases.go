@@ -3,10 +3,10 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 )
 
 // The native API takes an object by the IDs the MCP tools and the
@@ -135,6 +135,7 @@ func nativeDatabasePage(app core.App, id string, underDatabases bool) string {
 		// A data source names the page it is on for the page's database
 		// routes (native_api_data_source_id_aliases.go).
 		if underDatabases {
+			// dropped read: reads an id only; unread, it goes on as written and the route reading it answers for itself
 			if _, err := app.FindRecordById(pagesCollection, id); err != nil {
 				if pageID := nativeDataSourcePage(app, id); pageID != "" {
 					return pageID

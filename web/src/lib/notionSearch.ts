@@ -14,8 +14,8 @@
 // rest stand best first, else in their order.
 //
 // Past Notion's search, a query a thing's text does not answer as typed
-// answers as its unaccented forms do, never above 950 (user decision
-// 2026-11-21): one typed without a letter that does not come apart
+// answers as its unaccented forms do, never above 950: one typed without a
+// letter that does not come apart
 // ("Kobenhavn" for København, "Lodz" for Łódź), or with an accent the text
 // lacks ("Zürich" for Zurich). Accents aside, such a letter is its plain
 // letter, a curly apostrophe the straight one and an underscore a space, as

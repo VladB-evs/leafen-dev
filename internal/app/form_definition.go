@@ -7,8 +7,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var errFormAuthenticationRequired = errors.New(errorCodeUnauthorized)
@@ -213,10 +213,12 @@ func formMemberPlaceFor(app core.App, principalID string, link storedFormLink) *
 		return nil
 	}
 	authorization, err := authorizePage(app, principalID, link.PageID, permissionWorkspaceRead)
+	// dropped read: unread, the form shows no member place, never one the reader can't open
 	if err != nil {
 		return nil
 	}
 	_, denied := authorizePage(app, principalID, link.PageID, permissionWorkspaceWrite)
+	// dropped read: words for the screen only; unread, the member's place reads as one they can't edit
 	return &formMemberPlace{PageID: link.PageID, DatabaseID: formViewDatabaseBlock(app, link), DataSourceID: link.DataSourceID, ViewID: link.ViewID,
 		Title: rowTitleAsRead(app, principalID, link.PageID, authorization.Page.GetString("title")), CanEdit: denied == nil}
 }
@@ -230,6 +232,7 @@ func formViewDatabaseBlock(app core.App, link storedFormLink) string {
 		WHERE [[membership]].[[owner]] = {:owner} AND [[membership]].[[page_id]] = {:pageId} AND [[membership]].[[view_id]] = {:viewId}
 		ORDER BY [[container]].[[position]], [[container]].[[id]] LIMIT 1`).
 		Bind(dbx.Params{"owner": link.Owner, "pageId": link.PageID, "viewId": link.ViewID}).Row(&blockID)
+	// dropped read: names the form's database block only; unread, none is named
 	if err != nil {
 		return ""
 	}
@@ -277,10 +280,12 @@ func formPageOpen(app core.App, link storedFormLink) error {
 // of theirs.
 func answerableFormToken(app core.App, principalID, pageID, viewID string) string {
 	page, err := app.FindRecordById(pagesCollection, pageID)
+	// dropped read: offers the form only; unread, it isn't offered this time
 	if err != nil {
 		return ""
 	}
 	link, found, err := loadStoredFormLinkByView(app, page.GetString("owner"), pageID, viewID)
+	// dropped read: offers the form only; unread, it isn't offered this time
 	if err != nil || !found || !link.Enabled || authorizeFormDefinition(app, principalID, link) != nil {
 		return ""
 	}

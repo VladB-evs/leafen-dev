@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -203,6 +203,8 @@ func withConnectionGraphAuthorship(
 		page := ""
 		if record, err := app.FindRecordById(pagesCollection, pageID); err == nil {
 			page = record.GetString("updated")
+		} else if storageFailure(err) {
+			return nil, "", "", err
 		}
 		row := ""
 		var rowUpdated int64

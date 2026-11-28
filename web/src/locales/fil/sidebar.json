@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Isara ang menu ng workspace",
   "workspaceMenu": "Menu ng workspace",
   "workspaceExportDialogTitle": "I-export",
-  "workspaceExportNativeDescription": "Isang kumpletong backup ng Leafen para ilipat o ibalik ang workspace na ito. Pinapanatili ng format na ito ang istruktura at metadata ng Leafen.",
+  "workspaceExportNativeDescription": "Isang kopya ng workspace na ito na walang nawawalang impormasyon, kasama ang mga file at komento, na maaaring i-import ng Leafen sa isang walang laman na workspace.",
   "workspaceExportCurrentJob": "Kasalukuyang pag-export ng workspace",
   "workspaceExportStarting": "Sinisimulan…",
   "workspaceExportRetry": "Subukan muli",

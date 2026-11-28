@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The databases of a database page's body that a copy of the body takes
@@ -151,6 +151,7 @@ func rowPageDatabasesCopying(app core.App, pageID string) (bool, error) {
 // when they can, which it waits for as Notion's does.
 func pageHoldForMember(app core.App, principalID, pageID string, canEdit bool) string {
 	if canEdit {
+		// dropped read: a notice on the page only; unread, the page shows no hold
 		if copying, err := rowPageDatabasesCopying(app, pageID); err != nil || !copying {
 			return ""
 		}
@@ -251,7 +252,9 @@ func (r *durableJobRunner) beginRowPageDatabaseCopy(job storedJob, payload rowPa
 		if !held && isPermissionDenied(err) {
 			// Held by an operation under way (its page's copy), not out of reach.
 			reason, reasonErr := pageBusyReasonOf(app, job.PageID, false)
-			held = reasonErr == nil && reason != ""
+			// dropped read: unread, the page is taken as held and the copy
+			// waits again — as many times as it waits for a hold, no more.
+			held = reasonErr != nil || reason != ""
 		}
 		if held && payload.Waits < rowPageDatabaseCopyMaxWaits {
 			wait := rowPageDatabaseCopyWait

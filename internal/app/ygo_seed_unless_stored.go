@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // seedYgoSnapshotUnlessStored keeps a room's seeded document as the page's
 // text unless one was stored since the room found none: a room opens its

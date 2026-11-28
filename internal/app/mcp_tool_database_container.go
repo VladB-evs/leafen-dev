@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 const mcpDatabaseURLPrefix = "database://"
@@ -88,6 +88,7 @@ func mcpLocalDataSourceID(app core.App, raw string) (string, bool) {
 		return parseMCPDataSourceIdentifier(local)
 	}
 	members, err := loadMCPDatabaseContainerShownMembers(app, databaseID)
+	// dropped read: reads an id only; unread, it is told as not one here and the agent may ask again
 	if err != nil || len(members) != 1 {
 		return "", false
 	}
@@ -113,6 +114,7 @@ func mcpDatabaseContainerFound(app core.App, databaseID string, trashed bool) bo
 			WHERE [[trash]].[[container_id]]=[[container]].[[id]]
 		))
 	`).Bind(dbx.Params{"id": databaseID, "trashed": trashed}).Row(&count)
+	// dropped read: reads an id only; unread, it is told as not one here and the agent may ask again
 	return err == nil && count != 0
 }
 
@@ -221,6 +223,9 @@ func resolveMCPDatabaseContainerSource(
 	source := container
 	if sourceContainerID := memberships[index].SourceContainerID; sourceContainerID != "" {
 		loaded, err := loadMCPDatabaseContainerLocation(app, sourceContainerID)
+		if storageFailure(err) {
+			return mcpDatabaseContainerLocation{}, failedBecause(errMCPToolFailed, err)
+		}
 		if err != nil || loaded.OwnerID != container.OwnerID || loaded.WorkspaceID != container.WorkspaceID {
 			return mcpDatabaseContainerLocation{}, mcpDenied("the database that holds that data source is gone or elsewhere")
 		}
@@ -393,7 +398,7 @@ func readMCPDatabaseContainer(
 	}
 	holder, err := txApp.FindRecordById(pagesCollection, location.PageID)
 	if err != nil {
-		return mcpReadDatabase{}, mcpDenied("the page that database is on is gone")
+		return mcpReadDatabase{}, mcpRefusedUnlessStorage(mcpDenied("the page that database is on is gone"), err)
 	}
 	// A full-page database is its page, and so is a wiki's database.
 	wikiPageID, err := wikiPageOfDatabase(txApp, location.ID)

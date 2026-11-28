@@ -3,7 +3,7 @@ package app
 import (
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A row the graph refuses as Notion gave it comes without the values it

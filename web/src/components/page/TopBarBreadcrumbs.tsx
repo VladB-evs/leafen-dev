@@ -136,8 +136,8 @@ export function TopBarBreadcrumbs({
   // Measured after the press only (no script in the page before it), Notion
   // in Chrome 1440, a page four levels deep: the "…" clicked, "z" typed went
   // nowhere, the focus on <body>; Tab to the "…" and Enter, no ring anywhere
-  // and the next Tab ringing the first piece shown (2026-11-15, worker w1139,
-  // and w1249 in another tab at another time).
+  // and the next Tab ringing the first piece shown (2026-11-15, and again in
+  // another tab at another time).
   const [revealedFor, setRevealedFor] = useState<string | null>(null);
   if (revealedFor !== null && revealedFor !== page.id) setRevealedFor(null);
   const revealed = revealedFor === page.id && hidden.length > 0;

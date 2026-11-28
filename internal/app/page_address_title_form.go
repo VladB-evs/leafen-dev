@@ -5,8 +5,8 @@ import (
 	"net/url"
 	"regexp"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page address the app would move from once it had loaded is redirected,
@@ -88,6 +88,9 @@ func pageAddressTitleFormTarget(app core.App, request *http.Request) string {
 func pageAddressDestination(app core.App, id string) (string, error) {
 	if pageID, err := resolveNotionPageRecordID(app, id); err == nil {
 		page, err := app.FindRecordById(pagesCollection, pageID)
+		if storageFailure(err) {
+			return "", err
+		}
 		if err == nil {
 			return pageAddressOf(app, page)
 		}
@@ -99,7 +102,7 @@ func pageAddressDestination(app core.App, id string) (string, error) {
 	if database.ID != "" {
 		page, err := app.FindRecordById(pagesCollection, database.PageID)
 		if err != nil {
-			return "", nil
+			return "", refusedUnlessStorage(nil, err)
 		}
 		if byReader, err := pageOpensByReader(app, page); err != nil || byReader {
 			return "", err
@@ -112,7 +115,7 @@ func pageAddressDestination(app core.App, id string) (string, error) {
 	}
 	page, err := app.FindRecordById(pagesCollection, block.PageID)
 	if err != nil {
-		return "", nil
+		return "", refusedUnlessStorage(nil, err)
 	}
 	if byReader, err := pageOpensByReader(app, page); err != nil || byReader {
 		return "", err

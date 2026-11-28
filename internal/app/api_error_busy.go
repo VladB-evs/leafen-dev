@@ -3,7 +3,7 @@ package app
 import (
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A request that failed because the database stayed busy — a write that

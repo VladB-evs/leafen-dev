@@ -9,8 +9,8 @@ import (
 	"sync"
 	"unicode"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's text is in the index two ways (2026-10-18: a 2.6 MB page's one

@@ -38,8 +38,8 @@ function sendUntilTaken(steps: ReadonlyArray<() => Promise<unknown>>): Promise<v
 /**
  * What a task's row changes in "내 작업" — its name, status and date, typed
  * in its cell, ticked or moved to another group — shows at once, as a
- * database view's cell edit does (user decision 2026-11-12: a press answers
- * on the next frame; 2026-11-12: on a stalled network a name typed showed as
+ * database view's cell edit does (a press answers on the next frame; on a
+ * stalled network a name typed showed as
  * "새 작업" until the network came back). The change goes to the task's own
  * database behind, kept in the outbox after the row's last (sendUntilTaken);
  * the task list read after it takes over. One the server refuses goes back,

@@ -359,7 +359,7 @@ export function DatabaseAutomationPanel({
   }
 
   // "사용 중" turns it on or off as it is pressed, the list free all the while
-  // (user decision 2026-11-12: a press answers on the next frame); each
+  // (a press answers on the next frame); each
   // automation's turns go in the order pressed, each on the revision the one
   // before left, and one the server refuses comes back as the server has it
   // with why (lib/shownChanges.ts). A save or delete of it waits for them.

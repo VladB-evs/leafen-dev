@@ -5,13 +5,13 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // People's pictures: a person without a photo shows the first letter of
 // their name on a circle, as in Notion, until they upload a photo or pick a
-// line icon (the decision of 2026-11-09, which ended giving each new account
-// an icon). An account's profile_avatar is what it shows — a photo,
+// line icon (new accounts are no longer each given an icon). An account's
+// profile_avatar is what it shows — a photo,
 // "avatar:<icon>", an emoji kept from before, or "" for the first letter.
 // profile_icon keeps the icon an account was given before then; nothing
 // shows it.

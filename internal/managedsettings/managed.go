@@ -1,5 +1,5 @@
 // Package managedsettings reads what an organization sets on its computers
-// through device management (the agent decision of 2026-10-19 10:11): the
+// through device management: the
 // Leafen server they use. Each system keeps them where only an administrator
 // writes — macOS configuration profiles, Windows policy — and a computer
 // with any is a managed one. That is the computer's own word: someone with

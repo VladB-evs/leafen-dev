@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Apps' tools for agents (docs/app-platform.md 13, T11): on the native MCP
@@ -282,8 +282,7 @@ func runAppAgentAction(ctx context.Context, app core.App, authority mcpAuthority
 		input = map[string]any{}
 	}
 	// A high-risk action a person confirms on the app's screen an agent asks
-	// them for, as with an approval (agent full-permission decision of
-	// 2026-10-16, 2).
+	// them for, as with an approval.
 	if action.Risk == "high" {
 		action.RequiresApproval = true
 	}
@@ -370,12 +369,15 @@ func runAppAgentAction(ctx context.Context, app core.App, authority mcpAuthority
 func appAgentNoApp(app core.App, authority mcpAuthority, name, next string) error {
 	noApp := fmt.Errorf("no app %q for this connection; %s", name, next)
 	stopped, err := grantedApps(app, authority.owner(), "[[status]] != 'active' AND [[removed_at]] = 0")
+	// dropped read: words of a refusal only; unread, the general one is told
 	if err != nil {
 		return noApp
 	}
+	// dropped read: words of a refusal only; unread, the general one is told
 	if stopped, err = appAgentInWorkspaces(app, stopped, authority.owner(), authority.WorkspaceIDs); err != nil {
 		return noApp
 	}
+	// dropped read: words of a refusal only; unread, the general one is told
 	if stopped, err = appAgentChosen(app, authority, stopped); err != nil {
 		return noApp
 	}

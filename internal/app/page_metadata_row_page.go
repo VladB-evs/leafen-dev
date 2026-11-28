@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database row is a page, as Notion's API has it: PATCH /v1/pages/{id}
@@ -44,6 +44,7 @@ func updateRowPageMetadata(event *core.RequestEvent, rooms workspaceRoomInvalida
 		return false, nil
 	}
 	page, findErr := event.App.FindRecordById(pagesCollection, pageID)
+	// dropped read: unread, it goes the page's way, which reads the page again and fails as such
 	if findErr != nil || !isDatabaseRowPageRecord(page) || rereadableRequestBody(event) != nil {
 		return false, nil
 	}
@@ -64,7 +65,9 @@ func updateRowPageMetadata(event *core.RequestEvent, rooms workspaceRoomInvalida
 		if changed, err := changeRowPageOnItsRoutes(event, userID, page, input, sent, rooms, ygo); changed {
 			return true, err
 		}
-	} else if rowPageMetadataChangesOtherThanLook(page, rowPageInTrash(event.App, page), input, sent) {
+	} else if inTrash, err := rowPageInTrash(event.App, page); err != nil {
+		return true, err
+	} else if rowPageMetadataChangesOtherThanLook(page, inTrash, input, sent) {
 		return true, apiError(event, http.StatusBadRequest, errorCodeInvalidInput, rowPageMetadataRefusal)
 	}
 	look := databaseRowPagePresentationInput{
@@ -129,12 +132,15 @@ func updateRowPageMetadata(event *core.RequestEvent, rooms workspaceRoomInvalida
 
 // rowPageInTrash says whether a row's page is in the trash as a read of it
 // says (pageResponseAsItsRow): its row's trash or its record's.
-func rowPageInTrash(app core.App, page *core.Record) bool {
+func rowPageInTrash(app core.App, page *core.Record) (bool, error) {
 	if page.GetBool("in_trash") {
-		return true
+		return true, nil
 	}
 	authority, err := loadDatabaseRowPageAuthority(app, page.Id)
-	return err == nil && authority.TrashedAt != 0
+	if storageFailure(err) {
+		return false, err
+	}
+	return err == nil && authority.TrashedAt != 0, nil
 }
 
 // rowPageMetadataChangesOtherThanLook is a change that writes more of a

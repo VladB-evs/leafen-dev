@@ -17,7 +17,7 @@ import (
 	"leafen.org/leafen/internal/app"
 )
 
-// The Mac app updates itself (decided 2026-10-17): it fetches a newer version
+// The Mac app updates itself: it fetches a newer version
 // the list names in the background and checks it — the list's SHA-256, then
 // macOS's own checks of who made it: Leafen's team's code signature and
 // notarization (update_fetch.go) — and keeps it ready. The switch happens the

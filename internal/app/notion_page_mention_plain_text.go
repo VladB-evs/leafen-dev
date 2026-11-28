@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notionMentionedPagePlainText is a page mention's plain_text as Notion's API
@@ -63,6 +63,7 @@ func notionSaidMention(
 		return "@" + notionMentionedPagePlainText(app, identity, ownerID, workspaceID, inner, next)
 	case "database":
 		title, found, err := databaseContainerTitle(app, span.DatabaseID)
+		// dropped read: words only; unread, the mention is said as one the reader can't open
 		if err != nil || !found {
 			return "@" + notionUnreachableMentionTitle
 		}
@@ -71,6 +72,7 @@ func notionSaidMention(
 		return "@" + notionMentionedDateText(span)
 	case "person":
 		user, found, err := loadNotionMentionUser(app, workspaceID, span.UserID)
+		// dropped read: words only; unread, the mention keeps its written words
 		if err != nil || !found {
 			return span.Text
 		}
@@ -97,6 +99,7 @@ func notionMentionedPageTitleSpans(app core.App, target notionPageMentionTarget)
 		return spans
 	}
 	page, err := app.FindRecordById(pagesCollection, target.InternalID)
+	// dropped read: words only; unread, the mention goes without its spans
 	if err != nil {
 		return nil
 	}

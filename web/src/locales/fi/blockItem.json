@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Tiedoston lataus epäonnistui.",
   "uploadServerUnreachable": "Tiedoston {{fileName}} lähetys epäonnistui: palvelimeen ei saada yhteyttä.",
   "uploadFileTooLarge": "Tiedosto on liian suuri. Nykyinen lähetysraja on 5 Gt.",
-  "uploadUnsafeFileType": "Aktiivisia verkkosisältötiedostoja, kuten HTML-, SVG-, XML- ja JavaScript-tiedostoja, ei voi lähettää.",
   "uploadFinalizing": "Viimeistellään",
   "uploadingFile": "Ladataan: {{fileName}}",
   "uploadPreparing": "Valmistellaan",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} kopio poistettu.",
     "removedAll_other": "{{count}} kopiota poistettu.",
     "unavailable": "Alkuperäinen lohko ei ole saatavilla.",
+    "noAccess": "Ei käyttöoikeutta",
+    "noAccessBody": "Vain henkilöt, jotka voivat avata alkuperäisen sivun, voivat nähdä, mitä se sisältää.",
+    "accessRequested": "Käyttöoikeutta pyydetty",
+    "accessRequestLater": "Yritä uudelleen myöhemmin",
     "unsyncAllKept_one": "{{count}} kopio jätettiin ennalleen: et voi muuttaa sen sivua tai sisältöä.",
     "unsyncAllKept_other": "{{count}} kopiota jätettiin ennalleen: et voi muuttaa niiden sivuja tai sisältöä.",
     "unsyncedAll_one": "{{count}} kopion synkronointi poistettu.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Avaa Leafenissa"
   },
   "blockEmpty": {
+    "missing": "”{{name}}” ei tullut tuonnin mukana — lisää se tähän",
     "upload": "Lähetä",
     "link": "Linkki",
     "chooseFile": "Valitse tiedosto",

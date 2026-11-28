@@ -12,14 +12,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Before a connect command takes a key, it looks at the connections the
 // agent holds to Leafen already — mechanically, in the command, not left to
-// the agent (user 2026-11-20: a pasted text added leafen-maple-2 beside a
-// leafen-maple that worked, to the same server: "shouldn't it check first
-// whether it is connected already?"). Each entry the agent holds at an
+// the agent (a pasted text once added leafen-maple-2 beside a
+// leafen-maple that worked, to the same server). Each entry the agent holds at an
 // address of this Leafen, whatever its name (one made before the server
 // was renamed too), is checked with its own key: GET /mcp/connections/current with the
 // reach the new key would have — all its person's workspaces, as the person
@@ -31,8 +30,8 @@ import (
 // kept: nothing is traded or made, and a one-time code stays unused. Only
 // when none works does Leafen go in beside them (agent_connect_alongside.go),
 // and the command names those whose key Leafen refuses (401) for the agent
-// to ask its person once whether to remove. The web's text does the same in
-// its commands (agentConnectCommands in web/src/lib/agentConnection.ts).
+// to ask its person once whether to remove. The connection text's scripts
+// do the same (agent_connect_script.go).
 
 const agentEntryCheckWait = 10 * time.Second
 
@@ -222,14 +221,10 @@ func agentEntryKeptLines(app core.App, plan agentConnectPlan, name string) []str
 	return append([]string{strings.TrimSpace(fmt.Sprintf("Claude Code is connected to this Leafen already as %s, and Leafen still "+
 		"takes its key for what this connection would reach, as your person: nothing was asked or made. Left to do: a line to your "+
 		"person that it was connected already, then Leafen's tools (%s is Leafen's entry in them).", name, name)),
-		agentKeptInstructionLinesSay, agentInstructionLines(agentConnectFacingOrigin(app))},
+		agentInstructionLinesKept(agentOwnInstructionFile, agentOwnInstructionFileHere),
+		agentInstructionLines(agentConnectFacingOrigin(app))},
 		agentStartNext(app, plan.OwnerID, agentPlanWorkspaceIDs(plan))...)
 }
-
-// agentKeptInstructionLinesSay says what the lines are to an agent connected
-// already: those it holds, as they read now.
-const agentKeptInstructionLinesSay = "The <!-- leafen:begin --> … <!-- leafen:end --> lines that came with this connection, which hold " +
-	"no key, read now as below; where your instruction file holds them as they read before, these go in their place:"
 
 // agentPlanWorkspaceIDs are the workspaces a plan's connection reaches.
 func agentPlanWorkspaceIDs(plan agentConnectPlan) []string {

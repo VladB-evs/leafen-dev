@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // The check's computed cells: each formula and rollup cell of a row Notion
@@ -137,13 +137,12 @@ func (v *notionMigrationVerifier) formulas() error {
 	for _, column := range columns {
 		bySource[column.SourceID] = column
 	}
-	principal := ""
-	_ = v.app.DB().NewQuery(`SELECT [[owner]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id}`).
-		Bind(dbx.Params{"id": v.migrationID}).Row(&principal)
+	principal, planJSON := "", ""
+	if _, err := queryRow(v.app.DB().NewQuery(`SELECT [[owner]], [[plan_json]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id}`).
+		Bind(dbx.Params{"id": v.migrationID}), &principal, &planJSON); err != nil {
+		return err
+	}
 	plan := notionMigrationPlan{}
-	planJSON := ""
-	_ = v.app.DB().NewQuery(`SELECT [[plan_json]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id}`).
-		Bind(dbx.Params{"id": v.migrationID}).Row(&planJSON)
 	_ = json.Unmarshal([]byte(planJSON), &plan)
 	others, err := v.sharedPairSources()
 	if err != nil {

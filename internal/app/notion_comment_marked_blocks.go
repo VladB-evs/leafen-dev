@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's comment list of a block gives the discussions whose marks stand in
-// its text now, besides those left on it (seen 2026-11-22, worker w2339,
+// its text now, besides those left on it (seen 2026-11-22,
 // after update_content moved marks between blocks): a discussion first left
 // on "echo" whose mark now stands on "november" in another block is listed
 // under that block, its parent still the block it was left on, and no longer
@@ -72,6 +72,7 @@ func notionCommentMarkedInto(app core.App, comment storedComment, blockID string
 		return false
 	}
 	root := ""
+	// dropped read: a listing only; unread, the discussion isn't listed under the block this time
 	if err := app.DB().NewQuery(`
 		SELECT [[id]] FROM {{leafen_comments}}
 		WHERE [[workspace_id]]={:workspaceId} AND [[notion_discussion_id]]={:discussionId}
@@ -96,6 +97,7 @@ func notionCommentMarkedInto(app core.App, comment storedComment, blockID string
 // (room) text.
 func notionBlockMarkThreads(app core.App, room, blockID string) []string {
 	document, found, err := loadYgoDoc(app, room)
+	// dropped read: unread, the block lists no marked discussions this time; nothing is changed
 	if err != nil || !found {
 		return nil
 	}

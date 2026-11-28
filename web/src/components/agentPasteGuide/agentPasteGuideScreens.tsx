@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
 import { GuideCursor, GuideWindowBar } from "@/components/guide/GuideParts";
-import { CODE_EXCHANGE_PATH } from "@/lib/agentConnectionText";
 import { guideKeyCap } from "@/lib/menuKeyHint";
 import { serverUrl } from "@/lib/serverOrigin";
 import s from "./AgentPasteGuide.module.css";
@@ -31,7 +30,7 @@ export type AgentPasteGuideWords = {
   prompt: string;
 };
 
-/** The name an agent gives itself as it trades the code (agentPrompt:nameHint's example). */
+/** The name an agent gives itself as it trades the code (the connect scripts name Claude Code so). */
 export const GUIDE_AGENT = "Claude Code";
 const AGENT = GUIDE_AGENT;
 
@@ -55,13 +54,11 @@ export function agentPasteGuideScreens(W: AgentPasteGuideWords): ReactNode[] {
   const lines = W.prompt.split("\n");
   // Claude Code folds a long paste to "[Pasted text #1 +n lines]", n its line breaks.
   const pasted = `[Pasted text #1 +${lines.length - 1} lines]`;
-  const mcp = mcpAddress(W.prompt);
-  const exchange = mcp.replace(/\/api\/leafen\/mcp$/u, CODE_EXCHANGE_PATH);
-  // The text's one command for Claude Code (lib/agentConnection.ts), its head
-  // as Claude Code shows a long one: it looks at the connections Claude Code
-  // lists at this Leafen first, then takes a name it doesn't hold yet,
-  // trades the code and adds Leafen under it.
-  const command = `C="\${CLAUDE_CODE_EXECPATH:-claude}"; S=user; W=""; R=""; for M in $("$C" mcp list 2>/dev/null | …`;
+  // The text's one line for Claude Code (lib/agentConnection.ts), which runs
+  // the script Leafen makes for its code: it keeps a connection Claude Code
+  // holds to this Leafen that works, or trades the code and adds Leafen.
+  const command = lines.find((line) => line.includes("/connect/claude-code.sh"))?.trim()
+    ?? `curl -sSf '${mcpAddress(W.prompt).replace(/\/api\/leafen\/mcp$/u, "/api/leafen/v1/mcp/connect/claude-code.sh")}' -d 'code=lcc_…' | sh`;
   const sent = (
     <div className={s.sent}>
       <span className={s.line}>{`❯ ${lines[0] ?? ""}`}</span>
@@ -128,8 +125,6 @@ export function agentPasteGuideScreens(W: AgentPasteGuideWords): ReactNode[] {
             <div className={`${s.rule} ${s.askRule}`} />
             <span className={`${s.line} ${s.ask} ${s.bold}`}> Bash command</span>
             <span className={`${s.line} ${s.quoted}`}>{command}</span>
-            <span className={`${s.line} ${s.quoted}`}>{`else E="$(curl -sSf '${exchange}' …)" && "$C" mcp add-json --scope "$S" "$N" "$E" && …; fi; fi`}</span>
-            <span className={`${s.line} ${s.dim}`}> Contains expansion</span>
             <span className={s.line}> Do you want to proceed?</span>
             <span className={`${s.line} ${s.ask}`}> ❯ 1. Yes</span>
             <span className={`${s.line} ${s.dim}`}>   2. Yes, and switch to auto mode</span>
@@ -138,7 +133,7 @@ export function agentPasteGuideScreens(W: AgentPasteGuideWords): ReactNode[] {
             <span className={`${s.line} ${s.dim}`}> Esc to cancel · Tab to amend</span>
           </div>
           <div className={s.appear} style={at(1600)}>
-            {/* One command trades the code and adds Leafen: the key shows nowhere. */}
+            {/* One line trades the code and adds Leafen: the key shows nowhere. */}
             <span className={s.line}><span className={s.dim}>  ⎿  </span>Added http MCP server leafen to user config</span>
             <div className={s.gap} />
             <div className={s.appear} style={at(2400)}>

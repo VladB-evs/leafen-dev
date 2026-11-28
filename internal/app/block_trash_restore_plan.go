@@ -3,7 +3,7 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // prepareRecoverableBlockTrashRestore is what puts a trash entry's blocks

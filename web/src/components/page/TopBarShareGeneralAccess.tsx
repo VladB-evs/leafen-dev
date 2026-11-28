@@ -43,8 +43,8 @@ function heldAfter(held: Held, change: GeneralAccessChange): Held {
  * both on, each row's menu holds only "초대받은 사용자만" and its own choice,
  * the web's with a ✓ and the workspace's without. Pressing the checked choice
  * does nothing and leaves the menu open — a phone's sheet open with that row
- * lit — as Notion's (2026-11-18: a Galaxy A90's Chrome in two tabs, w1945 at
- * 14:4x and w1949 at 15:12; Chrome 1440 in two tabs at 15:13 and 15:35, w1949).
+ * lit — as Notion's (2026-11-18: a Galaxy A90's Chrome in two tabs at 14:4x
+ * and 15:12; Chrome 1440 in two tabs at 15:13 and 15:35).
  */
 function choicesOf(row: GeneralRow, held: Held): { choice: GeneralRow; checked: boolean }[] {
   if (held === "both") return [{ choice: "invited", checked: false }, { choice: row, checked: row === "web" }];

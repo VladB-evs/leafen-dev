@@ -23,8 +23,8 @@ import {
 import { refreshOtherAccountLists } from "./serverAccounts";
 import { serverIdentity } from "./serverOrigin";
 
-// Other servers' workspace lists in the switcher (the multi-server
-// decision's 2026-10-07 addition). A page a server serves holds a list key
+// Other servers' workspace lists in the switcher. A page a server serves
+// holds a list key
 // for each other server: it reads the person's workspaces and apps there and
 // nothing else. Keys come by a hop to the other server, which asks the person
 // first, and move along when the person goes from one server's page to

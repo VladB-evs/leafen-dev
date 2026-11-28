@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func validateNotionPagePresentationReferences(

@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "ورک اسپیس مینو بند کریں",
   "workspaceMenu": "ورک اسپیس مینو",
   "workspaceExportDialogTitle": "ایکسپورٹ",
-  "workspaceExportNativeDescription": "اس ورک اسپیس کو منتقل کرنے یا بحال کرنے کے لیے مکمل Leafen بیک اپ۔ یہ فارمیٹ Leafen کی ساخت اور میٹاڈیٹا کو محفوظ رکھتا ہے۔",
+  "workspaceExportNativeDescription": "اس ورک اسپیس کی ایک ایسی کاپی جس میں کچھ ضائع نہیں ہوتا، فائلوں اور تبصروں سمیت، جسے Leafen کسی خالی ورک اسپیس میں درآمد کر سکتا ہے۔",
   "workspaceExportCurrentJob": "موجودہ ورک اسپیس ایکسپورٹ",
   "workspaceExportStarting": "شروع ہو رہا ہے…",
   "workspaceExportRetry": "دوبارہ کوشش کریں",

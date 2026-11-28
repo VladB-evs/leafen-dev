@@ -6,9 +6,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/types"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
 // A template a run again takes Notion's body for anew
@@ -16,7 +16,7 @@ import (
 // from the row that stands for it. The ones the move's last copy into it
 // made go for good, not to the person's trash: each run again of a template
 // Notion changed had left one more of them among the deleted databases
-// (2026-11-24, the gate's synthetic source: three runs again, three
+// (2026-11-24, a synthetic source: three runs again, three
 // "템플릿 속 표"). One somebody changed in Leafen since that copy ended — its
 // block, data source, properties, views, rows or their values, a row or a
 // property moved to the trash among them — goes to the trash as a database

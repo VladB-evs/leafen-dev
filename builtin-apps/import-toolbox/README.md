@@ -52,10 +52,10 @@ Its package lives in `internal/app/builtinapps/import-toolbox`:
   names of people it mentions and how many comments it has (counted, not yet
   moved). Pages and attachments are named as the export names them, so a space
   moved one way carries on the other.
-- `ui/evernote-convert.js` turns ENEX files into a bundle as Notion's Evernote
-  import makes one: an "Evernote" page with each notebook a database — its
-  notes rows with their tags (multi-select), created and updated dates and a
-  clipped note's source URL — and each note's ENML its row's page: formatting,
+- `ui/evernote-convert.js` turns ENEX files into a bundle: an "Evernote" page
+  with each notebook a database — its notes rows with their tags
+  (multi-select), created and updated dates and a clipped note's source URL —
+  and each note's ENML its row's page: formatting,
   highlights, headings, lists, the new (`--en-todo`) and old (`<en-todo>`)
   checklists, code blocks, tables, quotes, rules, pictures and files by the MD5
   `<en-media>` names them with (`ui/md5.js`), files a note keeps without showing

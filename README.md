@@ -8,9 +8,9 @@
 
 <p align="center"><img src="assets/readme/leafen-en.png" alt="A Leafen page with a to-do list and a table database" width="800" /></p>
 
-Leafen is an early release (0.2). From 0.2 on, your data carries over across
-updates. We have run our own company's daily work on it for several weeks,
-along with a few friends. If something breaks or gets in your
+Leafen is an early release (0.2). From 0.2 on, your data carries over when you
+update Leafen, data made with 0.1.0 included. My company has run its daily work on it for several weeks,
+and a few friends use it too. If something breaks or gets in your
 way, tell the agent you connected to Leafen: "report this as an issue." It writes the report with
 made-up data and shows it to you; once you say yes, it files the issue, or gives you
 a link to file it yourself.
@@ -22,9 +22,13 @@ a link to file it yourself.
 - **Desktop app:** download the macOS or Windows build from the
   [latest release](../../releases/latest).
 - **Docker:** `docker compose up -d` with the repository's [compose.yaml](compose.yaml).
-- **Railway:** one click, with a volume for your data.
+- **Railway:** one click, with a volume for your data. Railway puts the
+  service and its volume in your preferred region (Railway's account
+  settings): US West (California), US East (Virginia), EU West (Amsterdam) or
+  Southeast Asia (Singapore), so choose the nearest before you deploy.
 
-  [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/leafen?referralCode=clR_3T&utm_medium=integration&utm_source=template&utm_campaign=generic)
+  [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/leafen?referralCode=clR_3T&utm_medium=integration&utm_source=template&utm_campaign=generic)<br>
+  <sub>Leafen receives a share of Railway's revenue from this template; the price you pay is the same.</sub>
 
 More in [Install](#install) and the [install guide](docs/install.md).
 
@@ -49,7 +53,10 @@ kept where I hold it.
   With a real Notion workspace moved in, about 1,800 pages and rows and 25,000
   blocks, it uses about 500 MB of memory within a 2 GB limit.
 - It was made so that I hold my data, so Leafen holds nobody else's and sends
-  it nowhere.
+  your workspace data nowhere. The few connections the server opens on its
+  own, such as the daily check for a new version, are all listed in
+  [Self-hosting](docs/self-hosting.md#outside-connections), and one switch
+  turns them all off for a closed network.
 - So that you can take everything with you at any time, the data lives in one
   folder, with backups, exports and moving to another server built in.
 - I believe everyone using it should be able to use every feature with peace
@@ -69,8 +76,8 @@ Have Notion's features, and add what Notion can't do.
   wikis, comments and mentions, version history, public sites.
 - **Bring it in, take it out.** A Notion workspace comes over with its pages,
   databases, relations and files as they were. Confluence, Evernote, Obsidian,
-  Logseq, SiYuan, Markdown and CSV come in too. Export to Markdown, HTML and
-  PDF, and move the whole server elsewhere.
+  Logseq, SiYuan, Markdown and CSV come in too. Export to Markdown and CSV,
+  HTML, PDF or a Leafen archive, and move the whole server elsewhere.
 - **No separate server needed.** The desktop app is the server. Phones and
   other devices join by QR code, and the built-in Tailscale gives the address
   to use from outside. When you need a server that is always on, move to a
@@ -90,7 +97,10 @@ Have Notion's features, and add what Notion can't do.
 - **What people do, agents can do.** Anything a person does on screen, the
   agent you use can do through the API and MCP. Agents such as Claude, ChatGPT
   and Codex work with that person's permissions, through the same checks as
-  the screen, and leave their name on what they change.
+  the screen, and leave their name on what they change. An agent connected
+  the usual way reaches all its person reaches; to give one less, give it an
+  MCP token for one workspace, with the pages and tools you choose
+  ([MCP.md](MCP.md#connection-lifecycle)).
 - **What is not included.** Notion AI (AI writing, search, agents, meeting
   notes), Notion Calendar and Mail, and the marketplace and template gallery
   that Notion runs are not here. For AI, connect what you already use, as
@@ -98,47 +108,54 @@ Have Notion's features, and add what Notion can't do.
 
 ## Where it is now
 
-This is the 0.2.0 release. Our company already runs on it: our Notion
-workspace came in through Leafen's Notion import, our staff use it, and
+This is the 0.2.1 release. My company already runs on it: its Notion
+workspace came in through Leafen's Notion import, its staff use it, and
 agents work in it over MCP.
 
-Every area below is built. The table says how far each one has been compared,
-screen by screen, with Notion:
+Every area below is built. The table says how far each one has been finished
+and checked:
 
 | | |
 | --- | --- |
-| Compared and matched | Editing pages and blocks, files and media, getting around (sidebar, search, links) |
-| Being compared now | Databases — properties, views, filters and sorts, forms, templates, automations, task management |
-| Compared next | Setup and accounts, members and teamspaces, Notion import, API and MCP connections and permissions, sharing and publishing, offline, organization features, apps, document apps, many tabs and dropped connections |
+| Finished | Editing pages and blocks, files and media, getting around (sidebar, search, links) |
+| Being finished | Databases — properties, views, filters and sorts, forms, templates, automations, task management |
+| Built and in use, final check to come | Setup and accounts, members and teamspaces, Notion import, API and MCP connections and permissions, sharing and publishing, offline, organization features, apps, document apps, many tabs and dropped connections |
 
 - It runs as a desktop app (macOS, Windows) and in Docker; on Linux, run it in
   Docker and use it in a browser. The Mac app is signed and notarized by
   Apple; the Windows build is not signed yet, so Windows warns the first time
   you open it.
-- Areas not yet compared may have places that look or behave differently from
+- Areas not yet finished may have places that look or behave differently from
   Notion.
-- One 10-core server answered 295 requests a second at p95 48 ms (measured
-  2026-10-22, synthetic data, live co-editing not in the load). Under Microsoft's
-  typical capacity-planning model that is an organization of about 300,000
-  people. How it was measured, its limits, and how to measure it again are in
-  the [benchmark](docs/benchmark.md).
+- What Leafen promises of itself — the core path, data carried over from the
+  published versions, backup and restore, the MCP and API contracts,
+  permissions and sharing, imports, first setup, and the web screens in a
+  headless browser — is checked by public tests in the public CI
+  ([Checks](CONTRIBUTING.md#checks)).
+- Measured on a Mac Studio (M1 Max, 10 cores) on 2026-10-22, one server
+  answered 295 requests a second at p95 48 ms for 30,000 simulated people
+  reading, searching and writing 200 shared synthetic pages, the load made on
+  the same machine and the request limits off; live co-editing, databases and
+  files weren't in the load. How it was measured, what it leaves out, and how
+  to measure it again are in the [benchmark](docs/benchmark.md).
 
 ## What comes next
 
-1. Finish comparing area by area, in the order above.
+1. Finish area by area, in the order above.
 2. Check everything again from the start.
-3. **1.0** — every area compared with Notion. Your data already carries over
-   across updates from 0.2, and signed desktop builds and the Docker image
-   are already out.
-4. After that — app store releases.
+3. **1.0** — every area finished. Your data already carries over
+   when you update, from 0.2 on, and signed desktop builds and the Docker
+   image are already out.
+4. After that — app store releases, the phone apps among them. Until then a
+   phone uses Leafen in its browser.
 
 ## Install
 
-From 0.2 on, your data carries over across updates, data made with 0.1.0
+From 0.2 on, your data carries over when you update Leafen, data made with 0.1.0
 included: before every release we open data folders that each published
 version made, in its Docker image and its Mac app, with the new one and check
-that everything reads as it did. We also update our own server, with our
-company's data in it, on every new build. Before an update changes how data is
+that everything reads as it did. My company's own server, with its data in
+it, is also updated on every new build. Before an update changes how data is
 stored, Leafen first saves a copy of the whole data folder.
 
 ### Let your agent do it
@@ -150,8 +167,8 @@ Read https://github.com/leafen-org/leafen/blob/main/docs/install.md, install Lea
 ```
 
 Your agent installs Leafen, then asks you what its first screens ask — start
-new or log in, your name, the language, whether it opens from anywhere,
-moving from Notion — does each step and connects itself. You press only where
+new or log in, your name, the language, whether it opens from anywhere — does
+each step and connects itself, then offers to move your Notion in. You press only where
 Leafen asks you to, such as confirming your name and allowing the agent in.
 The [install guide](docs/install.md) is the same document a person can follow
 by hand; its [For agents](docs/install.md#for-agents) part says which way
@@ -171,13 +188,18 @@ Leafen in Docker (below) and open it in a browser.
 
 One container runs the server ([self-hosting](docs/self-hosting.md#docker-compose)).
 The image is `ghcr.io/leafen-org/leafen`, also on Docker Hub as `leafenorg/leafen`.
+From 0.2.1 it is built from this repository by its public release workflow
+and signed there, and Docker Hub's is a copy with the same digest
+([how to check it](docs/development.md#docker-image)).
 
 ```sh
 docker compose up -d
+docker compose exec leafen leafen setup link
 ```
 
-On a new data folder, the log shows a setup address with a one-time code
-(`docker compose logs leafen`). Open it and enter the first administrator's name.
+On a new data folder, the second command waits for the server and prints a
+setup address with a one-time code. Open it and enter the first
+administrator's name.
 Reverse proxies, backups, restores and settings are in the
 [self-hosting guide](docs/self-hosting.md).
 
@@ -222,6 +244,15 @@ The data folder is the unit Leafen keeps. Back it up whole, keep backups
 outside the running folder, and before changing an important installation,
 try restoring into a new folder first.
 
+You can take it anywhere. Leafen is AGPL software you can run on any
+computer or server, and everything a server holds is in that one folder, in
+SQLite files standard SQLite tools open (`data.db`, and its logs in
+`auxiliary.db`). Copy the stopped
+folder, or back it up and restore it as below, to move from a desktop to a
+NAS or a cloud server. Pages export as Markdown or HTML and databases as CSV;
+a Leafen archive keeps everything in an open format
+([Take it anywhere](docs/guide/exporting.md#take-it-anywhere)).
+
 ```sh
 ./dist/leafen --dir=/srv/leafen/data backup \
   --output=/srv/leafen-backups/leafen-$(date +%Y%m%d-%H%M%S).zip
@@ -265,9 +296,10 @@ so "report this as an issue" is enough, without the line above.
 
 A report holds only what reproduction needs, as the
 [bug report guide](docs/bug-reports.md) says: made-up data that shows the
-problem, the steps, and the fix you think of in words — we don't take code,
-and we don't take pull requests for now, except
-[translation fixes](CONTRIBUTING.md#translations). Questions and ideas go to
+problem, the steps, and the fix you think of in words. Pull requests are
+welcome under the same rule — made-up data that shows the problem and what you
+want to change, one problem each — and bigger changes start in Discussions
+([Pull requests](CONTRIBUTING.md#pull-requests)). Questions and ideas go to
 GitHub Discussions. We can't answer every post; we fix what reproduces first.
 Report security problems privately as [SECURITY.md](SECURITY.md) describes,
 not in a public post.

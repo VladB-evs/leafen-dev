@@ -1,6 +1,6 @@
 // What a packaged client's shell hands its window for the app's own server
-// (the multi-server decision of 2026-10-20: one account flow for every
-// server): while the server isn't set up, the code that opens its first
+// (one account flow for every server): while the server isn't set up, the
+// code that opens its first
 // setup and the name to suggest; while an earlier version's hidden owner
 // waits for this window to keep a sign-in, the capability that signs it in
 // once more. It stays with this window only.

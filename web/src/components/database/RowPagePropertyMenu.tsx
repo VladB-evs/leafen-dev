@@ -45,7 +45,7 @@ function presentation(property: GraphProperty): DbProperty {
  * "이름 바꾸기" and "속성 편집" open its settings, the first with its whole
  * name chosen (Notion's, measured in Chrome with no script before the press
  * and one letter typed after it, which took the name's place: 2026-11-15,
- * worker w1139 and w1249 in another tab at another time, a side peek);
+ * and again in another tab at another time, a side peek);
  * "댓글" starts a thread on its value; "속성 표시 여부 ›" chooses,
  * in a 180px list beside the menu (seen 2026-10-11), when the page shows it
  * (always, not when empty, never); then "속성 복제" and "속성 삭제". Who

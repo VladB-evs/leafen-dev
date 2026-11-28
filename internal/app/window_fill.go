@@ -3,7 +3,7 @@ package app
 import (
 	"math"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // A picker or search that reads a fixed number of candidates and only then

@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A person mention in page Markdown reads as Notion's reads one (seen
@@ -46,6 +46,7 @@ func notionIdentityReadsPeople(app core.App, identity notionOAuthBearerIdentity)
 		return true, true
 	}
 	stored := ""
+	// dropped read: unread, the connection reads as one of the default capabilities — people without their emails
 	if err := app.DB().NewQuery(`SELECT [[capabilities_json]] FROM {{leafen_notion_internal_connections}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": strings.TrimPrefix(identity.ClientID, internalConnectionClientPrefix)}).Row(&stored); err != nil {
 		return true, false

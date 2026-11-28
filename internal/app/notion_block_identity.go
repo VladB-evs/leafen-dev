@@ -3,7 +3,7 @@ package app
 import (
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page block's Public API ID is its own ID when that is a UUID. Blocks

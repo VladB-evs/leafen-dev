@@ -11,8 +11,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -141,7 +141,9 @@ func (p *pocketBaseYgoPersistence) changeWikiPage(
 				}
 				// A mention its writer can't open stays as stored (content_graph_writer_mentions.go).
 				written := graphMutationInput{Operations: []graphOperation{{Kind: graphOperationKindUpsertRow, Row: row}}}
-				restoreGraphWriteAsStored(txApp, &written)
+				if err := restoreGraphWriteAsStored(txApp, &written); err != nil {
+					return contentGraphMutationPreparation{}, err
+				}
 				return contentGraphMutationPreparation{Operations: written.Operations}, nil
 			},
 			AfterApply: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) error {

@@ -3,7 +3,7 @@ package app
 import (
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database a person starts on an empty page takes the page's place, and

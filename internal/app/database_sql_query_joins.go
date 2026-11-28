@@ -338,18 +338,19 @@ func databaseSQLQueryJoinsSources(plan databaseSQLQueryPlan) bool {
 // takes such a table for a large one and builds the join's index on it,
 // where one read by the job's key it takes for some ten rows and joins row
 // by row. The data database keeps no planner statistics
-// (sqlite_planner_statistics.go), so this shape decides the plan.
-func databaseSQLSourceTable(name string, projections []string, ordinal int, joined bool) string {
+// (sqlite_planner_statistics.go), so this shape decides the plan. Its ?s
+// take the values it gives, its job's.
+func databaseSQLSourceTable(name string, projections []string, ordinal int, joined bool, jobID string) (string, []any) {
 	if !joined {
 		return fmt.Sprintf(
-			"%s AS (SELECT %s FROM {{%s}} WHERE [[job_id]] = {:sqlJobId} AND [[source_ordinal]] = %d)",
+			"%s AS (SELECT %s FROM `%s` WHERE `job_id` = ? AND `source_ordinal` = %d)",
 			name, strings.Join(projections, ", "), databaseSQLQueryRowsTable, ordinal,
-		)
+		), []any{jobID}
 	}
 	return fmt.Sprintf(
-		"%s AS MATERIALIZED (SELECT %s FROM {{%s}} WHERE [[job_id]] >= {:sqlJobId} AND [[job_id]] <= {:sqlJobId} AND [[source_ordinal]] = %d)",
+		"%s AS MATERIALIZED (SELECT %s FROM `%s` WHERE `job_id` >= ? AND `job_id` <= ? AND `source_ordinal` = %d)",
 		name, strings.Join(projections, ", "), databaseSQLQueryRowsTable, ordinal,
-	)
+	), []any{jobID, jobID}
 }
 
 // databaseSQLResourceLimitRefusal is the answer to a query past what one

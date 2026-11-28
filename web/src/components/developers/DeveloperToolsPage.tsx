@@ -29,7 +29,7 @@ const TAB_ICONS = {
 /**
  * Two pieces fitting together over "연결 만들기", where Notion draws its own
  * picture (seen 2026-10-30) — Leafen's own drawing, as its icons are
- * (decided 2026-09-25: no Notion art is copied).
+ * (no Notion art is copied).
  */
 function ConnectionsArt() {
   return (

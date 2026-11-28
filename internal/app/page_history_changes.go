@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A version entry's changes one by one, as Notion's "버전의 모든 변경 사항

@@ -15,8 +15,7 @@ import { HomeWidgetHideProvider } from "./HomeWidgetMenu";
 import styles from "./HomeView.module.css";
 
 /**
- * Home as Notion's full-page home (the decision of 2026-10-31, replacing the
- * workspace head of 2026-10-17): its greeting in the middle, then sections
+ * Home as Notion's full-page home: its greeting in the middle, then sections
  * under a small grey head — the pages visited as cards ending in "+ 새
  * 페이지", then Leafen's own edited pages, coming dates and tasks. The
  * workspace's icon changes in settings and the switcher.
@@ -127,8 +126,8 @@ function HomeGreeting({ userId }: { userId?: string }) {
 }
 
 /**
- * Home's lists, as Notion's home holds documents (the one-sidebar decision
- * of 2026-10-29, 2): the pages visited and edited last, what is coming up,
+ * Home's lists, as Notion's home holds documents: the pages visited and
+ * edited last, what is coming up,
  * and the reader's tasks.
  */
 function HomeLists({ session, workspaceId, workspaceName, hidden, onCreatePage, canCreatePage }: {

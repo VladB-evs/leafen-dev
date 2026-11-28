@@ -11,9 +11,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 var (
@@ -31,6 +31,8 @@ type storedAuthSessionReplay struct {
 	RequestHash string `db:"request_hash"`
 	ExpiresAt   int64  `db:"expires_at"`
 	RevokedAt   int64  `db:"revoked_at"`
+	// Issued is the newest token generation the sign-in handed out.
+	Issued int64 `db:"token_issued_generation"`
 }
 
 func passwordLoginReplayIdentity(input loginInput) (authSessionReplayIdentity, bool) {
@@ -152,7 +154,7 @@ func issueBrowserSessionWithReplayInTransaction(
 		duration = time.Duration(deadline-nowMillis) * time.Millisecond
 	}
 	expiresAt := now.Add(duration).UnixMilli()
-	token, err := newBrowserSessionToken(user, sessionID, duration)
+	token, err := newBrowserSessionToken(user, sessionID, 0, duration)
 	if err != nil {
 		return response, err
 	}
@@ -196,7 +198,7 @@ func replayBrowserSession(
 ) (sessionResponse, bool, error) {
 	row := storedAuthSessionReplay{}
 	err := app.DB().NewQuery(`
-		SELECT [[id]], [[request_hash]], [[expires_at]], [[revoked_at]]
+		SELECT [[id]], [[request_hash]], [[expires_at]], [[revoked_at]], [[token_issued_generation]]
 		FROM {{leafen_auth_sessions}}
 		WHERE [[owner_id]] = {:ownerId} AND [[request_id]] = {:requestId}
 			AND [[request_id]] <> ''
@@ -212,7 +214,7 @@ func replayBrowserSession(
 		return sessionResponse{}, false, errAuthSessionRequestIDReused
 	}
 	remaining := time.Duration(row.ExpiresAt-nowMillis) * time.Millisecond
-	token, err := newBrowserSessionToken(user, row.ID, remaining)
+	token, err := newBrowserSessionToken(user, row.ID, row.Issued, remaining)
 	if err != nil {
 		return sessionResponse{}, false, err
 	}

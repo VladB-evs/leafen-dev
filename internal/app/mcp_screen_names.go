@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What an agent tells its person to press names Leafen's screens in the

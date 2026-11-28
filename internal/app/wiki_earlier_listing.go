@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A wiki made before wikis became databases listed its pages in a table of
 // its own. A wiki's pages have been its database's pages since before the

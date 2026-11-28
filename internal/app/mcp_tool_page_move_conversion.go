@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // A page moved into a database becomes one of its pages, and a database page
@@ -72,10 +72,14 @@ func moveMCPPagesIntoDataSource(
 		if from := pageInOtherWorkspace(app, authority.PrincipalID, pageID, workspace.WorkspaceID); from != "" {
 			return nil, notionMCPMovePagesOutput{}, mcpMovedAcross(app, written[index], pageID, from, workspace.WorkspaceID, rowDatabasePage(app, pageID) != "")
 		}
-		if rowDatabasePage(app, pageID) != "" {
+		holder, err := rowDatabasePageRead(app, pageID)
+		if err != nil {
+			return nil, notionMCPMovePagesOutput{}, failedBecause(errMCPToolFailed, err)
+		}
+		if holder != "" {
 			record, err := app.FindRecordById(pagesCollection, pageID)
 			if err != nil {
-				return nil, notionMCPMovePagesOutput{}, mcpDenied("each page to move is one this account may change, in the data source's workspace")
+				return nil, notionMCPMovePagesOutput{}, mcpRefusedUnlessStorage(mcpDenied("each page to move is one this account may change, in the data source's workspace"), err)
 			}
 			titles[index] = record.GetString("title")
 			rows[index] = &mcpRowMove{index: index, rowID: pageID, title: titles[index],
@@ -87,7 +91,7 @@ func moveMCPPagesIntoDataSource(
 		}
 		page, err := authorizePage(app, authority.PrincipalID, pageID, permissionWorkspaceWrite)
 		if err != nil {
-			return nil, notionMCPMovePagesOutput{}, mcpDenied("each page to move is one this account may change, in the data source's workspace")
+			return nil, notionMCPMovePagesOutput{}, mcpRefusedUnlessStorage(mcpDenied("each page to move is one this account may change, in the data source's workspace"), err)
 		}
 		titles[index] = page.Page.GetString("title")
 	}
@@ -147,7 +151,7 @@ func moveMCPDatabasePagesOut(
 			// before any database page has moved.
 			page, err := authorizePage(app, authority.PrincipalID, pageID, permissionWorkspaceRead)
 			if err != nil {
-				return nil, mcpDenied("each page to move is one this account can read")
+				return nil, mcpRefusedUnlessStorage(mcpDenied("each page to move is one this account can read"), err)
 			}
 			if page.Workspace.WorkspaceID != workspaceID {
 				return nil, mcpMovedAcross(app, written[index], pageID, page.Workspace.WorkspaceID, workspaceID, false)
@@ -156,7 +160,7 @@ func moveMCPDatabasePagesOut(
 		}
 		row, err := authorizeDatabaseRowPage(app, authority.PrincipalID, pageID, permissionWorkspaceWrite)
 		if err != nil {
-			return nil, mcpRowAuthorityRefusal(app, authority.PrincipalID, pageID, mcpDenied("each database item to move is one this account may change"))
+			return nil, mcpRefusedUnlessStorage(mcpRowAuthorityRefusal(app, authority.PrincipalID, pageID, mcpDenied("each database item to move is one this account may change")), err)
 		}
 		if row.WorkspaceID != workspaceID {
 			return nil, mcpMovedAcross(app, written[index], pageID, row.WorkspaceID, workspaceID, true)
@@ -191,6 +195,7 @@ func moveMCPDatabasePagesOut(
 		}
 		// A wiki's page moved within its wiki stays its page and leaves nothing.
 		warning, now := databaseRowLeftWarning(pageID, false), ""
+		// dropped read: words of a warning only; unread, the warning is kept
 		if err := app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
 			Bind(dbx.Params{"id": pageID}).Row(&now); err == nil && now == row.DataSourceID {
 			warning = ""
@@ -208,6 +213,7 @@ func moveMCPDatabasePagesOut(
 // as a live one can't move: in the Trash, which it can be restored from
 // (rowInTrashRefused); otherwise refusal.
 func mcpRowAuthorityRefusal(app core.App, principalID, rowID string, refusal error) error {
+	// dropped read: words of a refusal only; unread, the general refusal is told
 	if row, err := authorizeDatabaseRowPageInTrash(app, principalID, rowID, permissionWorkspaceWrite); err == nil && row.TrashedAt != 0 {
 		return mcpPageConversionError(rowInTrashRefused())
 	}

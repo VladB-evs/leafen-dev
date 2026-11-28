@@ -4,19 +4,18 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a migration's scan, settings reading or run says while it goes on:
 // where the person watches it live — Leafen's import window
 // (notion_migration_live.go), with its stage, the names passing and the
 // counts — and that the call goes on with it; the stage it starts is the
-// moment to tell (2026-11-21, w2130's walk: an agent ended its turn on
-// "Notion's structure is being read now" and the person had to say "go on"
-// for the one question to come; user decision 2026-11-23 "묶어서 올려": the
-// window shows the counts an agent relayed about once a minute before). Said
-// as facts, not as orders for the agent's turn (2026-11-23,
-// mcp_answer_rule.go).
+// moment to tell (an agent once ended its turn on "Notion's structure is
+// being read now" and the person had to say "go on" for the one question to
+// come; the window shows the counts an agent relayed about once a minute
+// before). Said as facts, not as orders for the agent's turn
+// (mcp_answer_rule.go).
 
 // notionMigrationLiveWords is what an answer that starts a stage says is
 // left to do with its link, named by its address (notionMigrationNamesLink;

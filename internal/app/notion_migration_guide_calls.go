@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The guide's answer leads, for a connection whose list leaves the move's

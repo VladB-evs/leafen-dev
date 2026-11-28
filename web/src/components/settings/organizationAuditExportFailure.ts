@@ -1,6 +1,7 @@
 import { organizationAuditErrorCodes } from "@/organizationAuditWire.generated";
 import { organizationErrorCodes } from "@/organizationWire.generated";
 import { userErrorText, userFailureText } from "@/lib/settingsErrors";
+import { errorField } from "@/lib/errorField";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -13,7 +14,7 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
  * setting does.
  */
 export function auditExportFailureText(error: unknown, t: Translate) {
-  const code = (error as { code?: unknown } | null)?.code;
+  const code = errorField(error, "code");
   switch (code) {
     case "LEAFEN_PERMISSION_DENIED":
     case organizationErrorCodes.notFound:

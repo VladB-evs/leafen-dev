@@ -39,7 +39,7 @@ import {
  * where blocks moved off their page leave it (blockMoveCaret.ts); all of it
  * is one ⌘Z, which brings the blocks back where they stood.
  *
- * All of it shows at the press (user decision 2026-11-12: a press answers on
+ * All of it shows at the press (a press answers on
  * the next frame — the window stayed up until the database's source was
  * read, each block made a page and moved, and the page read again): the
  * window closes, the blocks leave the page and a page's block the sidebar,
@@ -254,7 +254,7 @@ export async function moveBlocksIntoDatabase(
   // Coming back, at the press of ⌘Z or "실행 취소": the blocks stand where
   // they did, as drawn, the pages made around them on the way not drawn, the
   // rows leave the database, and a page's block is back in the sidebar
-  // (user decision 2026-11-12: a press answers on the next frame — they came
+  // (a press answers on the next frame — they came
   // back once the server had moved each back, 0.7 s on a NAS). Let go once
   // the server has them back, before the page is read again: a line made a
   // page goes back to a line after this, by the page's own history.

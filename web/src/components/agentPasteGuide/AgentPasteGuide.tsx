@@ -7,8 +7,8 @@ import { GUIDE_AGENT, agentPasteGuideScreens } from "./agentPasteGuideScreens";
 const SCENE_MS = [3000, 4200, 5200, 3000];
 
 /**
- * The moving guide under "Copy text" (the first-run guides decision of
- * 2026-11-08, 2): copy the text in Leafen, paste it into Claude Code and send
+ * The moving guide under "Copy text": copy the text in Leafen, paste it into
+ * Claude Code and send
  * it, let it run what adds Leafen, and Leafen says it connected. `prompt` is
  * the text the button copies — or one made the same way while none is — so
  * the lines the agent shows are the real text's; `place` draws Leafen's

@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A page's analytics — its views by day, who viewed it, who made and edited
 // it, a row page's views on a feed post — are its workspace's own: a guest,

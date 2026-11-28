@@ -5,8 +5,8 @@ import styles from "./ImportDialog.module.css";
 import { NotionAgentHandoff } from "./NotionAgentHandoffButton";
 
 /**
- * The end of a Notion import made by hand (decision of 2026-11-12, "6의
- * 보탬"): what Notion's API didn't give and Leafen left at its defaults, by
+ * The end of a Notion import made by hand: what Notion's API didn't give and
+ * Leafen left at its defaults, by
  * kind — as an agent's leafen_notion_migration_status says them in
  * formats_left_groups (item by item with list formats_left) — and
  * "에이전트에게 맡기기", which copies the words that hand this finished

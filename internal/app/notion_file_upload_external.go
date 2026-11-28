@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // validateNotionExternalFileUploadSource checks that the file at an
@@ -159,6 +159,7 @@ func completeNotionExternalFileUploadImport(app core.App, uploadID string) error
 	if err != nil || count != 1 {
 		return errors.Join(errFileUploadUnavailable, err)
 	}
+	// dropped read: an outside event only; unread, this upload sends none, as a delivery that fails
 	if upload, err := loadProductFileUploadByUploadID(app, uploadID); err == nil {
 		recordFileUploadWebhookEvent(app, eventWebhookFileUploadCompleted, upload, pageHistoryConnection{}, nil)
 	}

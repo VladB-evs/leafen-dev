@@ -3,7 +3,7 @@ package app
 import (
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // writeMCPHTTPDiagnosticError answers an MCP request over HTTP that failed

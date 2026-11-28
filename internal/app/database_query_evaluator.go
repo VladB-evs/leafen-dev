@@ -354,9 +354,8 @@ func evaluateDatabaseQueryRow(
 		UpdatedAt: databaseQueryRowTime(stored.Updated), LastEditedBy: stored.LastEditedBy,
 	}
 	visible := databaseQueryRowWithTimestamps(row, stored, context)
-	if !matchesDatabaseQueryFilterGroup(visible, plan.FilterGroup, context, plan, principalID, pageID) ||
-		!matchesDatabaseQuerySearch(row, plan.Search, context, principalID) {
-		return databaseQueryEvaluatedRow{}, false, nil
+	if matched, err := databaseQueryRowMatches(visible, row, context, plan, principalID, pageID); err != nil || !matched {
+		return databaseQueryEvaluatedRow{}, false, err
 	}
 	row.Values = stored.Values
 	return databaseQueryEvaluatedRow{

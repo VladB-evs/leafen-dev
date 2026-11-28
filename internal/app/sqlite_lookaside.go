@@ -6,13 +6,13 @@ import (
 	"os"
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 	"modernc.org/libc"
 	sqlite3 "modernc.org/sqlite/lib"
 )
 
-// SQLite's lookaside (decided 2026-10-17, measured for 100,000 people on one
+// SQLite's lookaside (measured for 100,000 people on one
 // server): modernc's SQLite takes every allocation through one process-wide
 // lock, and at 3,000 people nine tenths of the waiting was there. Each
 // connection's own lookaside of small slots takes most allocations off that

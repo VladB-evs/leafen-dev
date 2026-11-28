@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Naj izbrišem to možnost?",
   "defaultOptionKept": "Privzete možnosti ni mogoče izbrisati.",
   "defaultOptionKeptOk": "V redu",
+  "optionNameTaken": "Druga možnost že ima to ime.",
+  "optionNameTakenOk": "V redu",
   "optionDescription": "Opis možnosti",
   "optionDescriptionPlaceholder": "Dodaj opis …",
   "addOptionDescription": "Dodaj opis",

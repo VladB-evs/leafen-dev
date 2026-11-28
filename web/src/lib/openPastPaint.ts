@@ -3,8 +3,8 @@ import { afterNextPaint } from "@/lib/afterPress";
 /**
  * Another page opened from a large one. Tearing the large page's body down
  * held the press's own frame (2026-11-13: a page of 38,000 elements, 121 to
- * 128 ms in the click before anything was drawn; user decision 2026-11-12, a
- * press answers on the next frame). So the press shows first — the row
+ * 128 ms in the click before anything was drawn, and a press answers on the
+ * next frame). So the press shows first — the row
  * pressed marked as the page opening, the row of the page being left no
  * longer — and the page changes over once that is painted. From a smaller
  * page it changes over in the press itself, as before. Every press opens what

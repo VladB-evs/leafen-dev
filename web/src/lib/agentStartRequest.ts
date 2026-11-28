@@ -28,7 +28,7 @@ export function tellSetUp(userId: string): void {
  * The setup screen follows a setup done elsewhere while it shows. An agent
  * sets the server up from its conversation (`leafen setup start`,
  * internal/app/first_run_person_ask.go): the person says yes to the name
- * there, not here (user decision 2026-11-13), and this screen goes on as the
+ * there, not here, and this screen goes on as the
  * first administrator it made, with the one sign-in the server leaves for
  * the screen that holds the setup code (`join`). A screen without the code
  * learns only that the server is set up (`configured`). One setup screen in

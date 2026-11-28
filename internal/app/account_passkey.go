@@ -9,9 +9,9 @@ import (
 	"net/http"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/go-webauthn/webauthn/webauthn"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 type storedPasskey struct {

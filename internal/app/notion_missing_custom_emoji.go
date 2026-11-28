@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion keeps a custom emoji mention of an emoji its workspace hasn't — one
@@ -124,6 +124,7 @@ func notionTitleWithoutMissingCustomEmoji(app core.App, principalID, workspaceID
 	for _, span := range spans {
 		spelled.WriteString(span.Text)
 		if span.Mention == "custom_emoji" {
+			// dropped read: words only; unread, the emoji is taken as there
 			if _, there, err := loadNotionCustomEmojiMention(app, principalID, workspaceID, span.CustomEmojiID); err == nil && !there {
 				missing = true
 				continue

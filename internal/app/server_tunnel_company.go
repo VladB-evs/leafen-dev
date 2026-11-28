@@ -3,11 +3,11 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A company's server is offered its own address first (the agent decision
-// of 2026-10-19 10:11): Tailscale's free plan isn't for business, and a
+// A company's server is offered its own address first: Tailscale's free
+// plan isn't for business, and a
 // company's network often blocks it or forbids a public address. A server
 // looks like a company's when the administrator choosing its address mails
 // from a domain of their own — not one of the common free webmail services —
@@ -31,8 +31,10 @@ func companyServer(app core.App, email string) bool {
 		return true
 	}
 	verified := 0
-	_ = app.DB().NewQuery(`SELECT
+	// dropped read: what the reach screen suggests only; unread, the server
+	// is suggested what a person's is.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT
 		(SELECT COUNT(*) FROM {{leafen_organization_domains}} WHERE [[status]] = 'verified') +
-		(SELECT COUNT(*) FROM {{leafen_saml_domains}} WHERE [[status]] = 'verified')`).Row(&verified)
+		(SELECT COUNT(*) FROM {{leafen_saml_domains}} WHERE [[status]] = 'verified')`), &verified)
 	return verified > 0
 }

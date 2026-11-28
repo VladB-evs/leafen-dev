@@ -1,8 +1,10 @@
-// The light way to read a Word, Excel or PowerPoint file, inside the Office
-// app when ONLYOFFICE isn't for the device or didn't open (document apps
-// decision of 2026-10-10, 11): docx-preview, SheetJS and pptx-renderer
-// (ui/vendor, each beside its license) draw it to read, loaded only when a
-// file of their kind opens.
+// The light way to read a Word, Excel or PowerPoint file: Leafen's file
+// preview's (preview.js), and the Office app's when ONLYOFFICE isn't for the
+// device or didn't open — a phone, a small memory, a file the editor can't
+// read —, whose package carries these files as its own
+// (catalog-apps/office/build-onlyoffice.mjs).
+// docx-preview, SheetJS and pptx-renderer (vendor/, each beside its license)
+// draw it to read, loaded only when a file of their kind opens.
 import { showXLSX } from "./light-sheet.js";
 
 const vendor = new URL("./vendor/", import.meta.url);

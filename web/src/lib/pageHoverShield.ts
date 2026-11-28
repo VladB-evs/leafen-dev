@@ -67,7 +67,7 @@ if (typeof window !== "undefined") {
 // Closed, the backdrop is still drawn until the next paint (syncPageShield)
 // but takes no pointer: a press right after a menu closes — Escape, a press
 // beside it, a choice in it — goes to what is under it, as with nothing open.
-// Seen 2026-11-21 (gate lap 6): a row's right press just after Escape closed
+// Seen 2026-11-21: a row's right press just after Escape closed
 // its menu opened none (the press landed on the backdrop), and a press at a
 // line's end soon after its "@" menu closed left the focus on the body, the
 // "@" typed next going in later on another line.

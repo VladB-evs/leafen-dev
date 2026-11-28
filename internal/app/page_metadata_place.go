@@ -3,7 +3,7 @@ package app
 import (
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // pageParentRefusal is why the place a page change takes a page to refuses
@@ -112,10 +112,12 @@ func refusedPlace(holds bool, reason string, busy, denied bool) *pageParentRefus
 // it, as a Trash emptied since.
 func pageParentConflictReason(app core.App, actorID, pageID string, input pageMetadataInput, lock pageLockMode) *pageParentRefusal {
 	authorization, err := authorizePage(app, actorID, pageID, permissionWorkspaceWrite)
+	// dropped read: chooses the refusal's words only; unread, the change's own check answers
 	if err != nil {
 		return nil
 	}
 	parentRequested := input.ParentID != authorization.Page.GetString("parent_id")
+	// dropped read: chooses the refusal's words only; unread, the change's own check answers
 	if input, err = placePageMetadataInputAgainstTrash(app, authorization.Page, input); err != nil {
 		return nil
 	}

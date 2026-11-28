@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 )
 
 // Notion's page update and workspace digest emails. Once a day a person
@@ -271,6 +271,7 @@ func sendNotificationDigest(
 	user, userErr := app.FindRecordById("users", digest.UserID)
 	wanted := (digest.Kind == notificationDigestPageUpdates && settings.EmailPageUpdates) ||
 		(digest.Kind == notificationDigestWorkspace && settings.EmailDigest)
+	// dropped read: unread, this digest waits for its next time, as one not wanted now
 	if userErr != nil || strings.TrimSpace(user.Email()) == "" || !wanted {
 		return rescheduleNotificationDigest(ctx, app, digest, true, now)
 	}

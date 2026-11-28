@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The relay route and its administration: strict mode for the server, and
@@ -167,6 +167,9 @@ func appTokenInstall(event *core.RequestEvent) (storedAppInstall, appManifest, s
 			apiError(event, http.StatusForbidden, errorCodeAppRelayDenied, "Only the app itself can do this.")
 	}
 	install, err := loadAppInstall(event.App, installID)
+	if storageFailure(err) {
+		return install, appManifest{}, "", false, err
+	}
 	if err != nil || install.Status != "active" || install.RemovedAt != 0 {
 		return install, appManifest{}, "", false, apiError(event, http.StatusNotFound, errorCodeAppInstallNotFound, "App not found.")
 	}

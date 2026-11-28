@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A synced block reference in a page's Markdown names its original by an
@@ -129,6 +129,7 @@ func notionMarkdownSyncedOriginal(
 	unreachable := graphInputError(errorCodeGraphReferenceInvalid, notionUnreachableBlockTarget)
 	reads := func(pageID string) bool {
 		page, err := authorizePage(app, principalID, pageID, permissionWorkspaceRead)
+		// dropped read: unread, the page is taken as one the reader can't read, the narrower side
 		return err == nil && !page.Page.GetBool("in_trash") && page.Workspace.WorkspaceID == current.Workspace.WorkspaceID &&
 			(allows == nil || allows(app, page))
 	}
@@ -180,12 +181,23 @@ func notionMarkdownSyncedOriginal(
 		} else if kind == graphBlockTypeSyncedBlock {
 			kind = "transclusion_reference"
 		} else if kind == graphBlockTypeInlineDatabase {
-			return "", "", notionMarkdownSyncedDatabase(address, block.ParentID == "" && isDatabasePage(app, block.PageID))
+			fullPage := false
+			if block.ParentID == "" {
+				var err error
+				if fullPage, err = isDatabasePage(app, block.PageID); err != nil {
+					return "", "", err
+				}
+			}
+			return "", "", notionMarkdownSyncedDatabase(address, fullPage)
 		}
 		return "", "", points(kind)
 	}
-	if page && isDatabasePage(app, pageID) {
-		return "", "", notionMarkdownSyncedDatabase(address, true)
+	if page {
+		if database, err := isDatabasePage(app, pageID); err != nil {
+			return "", "", err
+		} else if database {
+			return "", "", notionMarkdownSyncedDatabase(address, true)
+		}
 	}
 	if page && creates {
 		return pageID, pageID, nil

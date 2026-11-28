@@ -3,11 +3,11 @@ package app
 import (
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The public API's page Markdown names a page's discussions as Notion's does
-// (seen 2026-11-22, workers w2334 and w2339, Notion-Version 2026-03-11):
+// (seen 2026-11-22, Notion-Version 2026-03-11):
 // GET /v1/pages/{id}/markdown writes each run of words a discussion was left
 // on in <span discussion-urls="…">, by the discussion://page/block/discussion
 // address Notion's MCP fetch names it by, in the API's IDs — "v1" inside the
@@ -44,6 +44,7 @@ func notionAPIMarkdownDiscussions(
 	}
 	target := notionCommentTarget{Identity: identity, PageID: pageID, StoragePageID: pageID, TargetKind: commentTargetPage}
 	// A database page's comments are its row's, as in the app.
+	// dropped read: a read's answer only; unread, the page's own discussions are listed
 	if page, err := app.FindRecordById(pagesCollection, pageID); err == nil && isDatabaseRowPageRecord(page) {
 		_, row, err := authorizeDatabaseRowCommentTarget(app, identity.PrincipalID, pageID, permissionWorkspaceRead)
 		if err != nil {

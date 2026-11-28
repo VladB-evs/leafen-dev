@@ -2,8 +2,8 @@ import type { SponsorCredit } from "@/runtimeConfigWire.generated";
 
 /**
  * The server's sponsor list as the runtime settings carry it, each sponsor
- * with its share — kept for the home's sponsors row to come after release
- * (user decision 2026-11-25), which no screen shows yet. Anything malformed
+ * with its share — kept for the home's sponsors row to come after release,
+ * which no screen shows yet. Anything malformed
  * is dropped. The list is empty only where LEAFEN_SPONSOR_CREDIT=off, which
  * also takes away the workspace menu's GitHub line (sponsorThanksShown).
  */

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A published page names a page or a database as its visitor reads it, as
@@ -120,6 +120,7 @@ func publicPageAsRead(app core.App, closer func() searchMentionCloser, page *pag
 // (TitleWithCustomEmoji.tsx).
 func publicTitlesSpansAsRead(app core.App, closer func() searchMentionCloser, pageIDs []string) map[string][]graphTextSpan {
 	named, err := pagesNamedWith(app, pageIDs, anyMentionSpansSQL)
+	// dropped read: names only; unread, the titles go as kept
 	if err != nil || len(named) == 0 {
 		return nil
 	}
@@ -213,6 +214,7 @@ func publicSearchFound(app core.App, summaries []publicContentPageSummary, rows 
 		ids = append(ids, row.ID)
 	}
 	named, err := pagesNamedWithMentions(app, ids)
+	// dropped read: names only; unread, the titles go as kept
 	if err != nil || len(named) == 0 {
 		return summaries
 	}
@@ -314,6 +316,7 @@ func publicLinkedPagesAsRead(app core.App, closer func() searchMentionCloser, pa
 // its kind, as a title the read fails for is left as written.
 func publicSourceTitlesAsRead(app core.App, closer func() searchMentionCloser, ids []string) map[string][]databaseSourceTitle {
 	titles, err := untitledFullPageDatabaseSourceTitlesAsRead(app, closer, ids)
+	// dropped read: names only; unread, the sources go unnamed
 	if err != nil {
 		return nil
 	}

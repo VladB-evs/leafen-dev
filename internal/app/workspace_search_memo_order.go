@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -222,6 +222,7 @@ func searchNamedIndexed(app core.App, pageID string, named []string) (map[string
 			childIDs = append(childIDs, row.ChildID)
 		}
 	}
+	// dropped read: search words only; unread, the child lines go without their mentions' words
 	if named, err := pagesNamedWith(app, childIDs, searchNameSpansSQL); err == nil && len(named) > 0 {
 		words := map[string]bool{}
 		for _, id := range named {

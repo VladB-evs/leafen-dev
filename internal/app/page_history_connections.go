@@ -2,11 +2,11 @@ package app
 
 import (
 	"context"
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 	"strings"
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A version a public connection or an MCP client makes names the connection
@@ -51,6 +51,7 @@ func pageHistoryConnectionName(app core.App, ctx context.Context) pageHistoryCon
 	}
 	if token, ok := ctx.Value(personalAccessTokenContextKey{}).(notionOAuthBearerIdentity); ok {
 		var name string
+		// dropped read: names a change's connection only; unread, it goes unnamed
 		if err := app.DB().NewQuery(`SELECT [[name]] FROM {{leafen_notion_personal_access_tokens}} WHERE [[id]] = {:id}`).
 			Bind(dbx.Params{"id": token.GrantID}).Row(&name); err != nil {
 			return pageHistoryConnection{}
@@ -62,6 +63,7 @@ func pageHistoryConnectionName(app core.App, ctx context.Context) pageHistoryCon
 		return pageHistoryConnection{}
 	}
 	grant, found, err := findNotionOAuthGrantByID(app, notionConnectionGrant(identity))
+	// dropped read: names a change's connection only; unread, it goes unnamed
 	if err != nil || !found {
 		return pageHistoryConnection{}
 	}

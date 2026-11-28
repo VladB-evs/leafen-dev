@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Жұмыс кеңістігі мәзірін жабу",
   "workspaceMenu": "Жұмыс кеңістігі мәзірі",
   "workspaceExportDialogTitle": "Экспорттау",
-  "workspaceExportNativeDescription": "Осы жұмыс кеңістігін жылжыту немесе қалпына келтіру үшін толық Leafen сақтық көшірмесі. Бұл пішім Leafen құрылымы мен метадеректерін сақтайды.",
+  "workspaceExportNativeDescription": "Файлдар мен пікірлерді қоса, осы жұмыс кеңістігінің Leafen бос жұмыс кеңістігіне импорттай алатын, ешбір деректі жоғалтпайтын көшірмесі.",
   "workspaceExportCurrentJob": "Ағымдағы жұмыс кеңістігінің экспорты",
   "workspaceExportStarting": "Басталуда...",
   "workspaceExportRetry": "Қайталау",

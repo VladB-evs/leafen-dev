@@ -22,8 +22,8 @@ import { openDocumentPresentation } from "@/components/apps/DocumentPresentation
 import headStyles from "./DocumentEmbedHead.module.css";
 
 // An uploaded embed renders inline from an object URL of its file, so no
-// expiring capability URL reaches the page. Leafen stores no active content,
-// so an embed file is a document, a media file, a text file or another file.
+// expiring capability URL reaches the page. An embed file is a document, a
+// media file, a text file (drawn as text, whatever it holds) or another file.
 
 const MANAGED_EMBED_MAX_BYTES = 50 * 1024 * 1024;
 // A document's frame, as Notion's (seen 2026-11-07): 320px as an embed is

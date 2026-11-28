@@ -10,7 +10,7 @@ import styles from "./TopBarChrome.module.css";
  * color in a 24px box with a faint 1px line, round 4, 6px in, the next of
  * the bar 28px after it; its tip says what waits to be sent. Notion's does
  * nothing when pressed; Leafen's tries to connect again at once, which the
- * notice it replaced offered as "다시 시도" (decision 2026-10-01), saying
+ * notice it replaced offered as "다시 시도", saying
  * "확인하는 중…" in its place meanwhile, as that button did. A phone's bar
  * has none, as Notion's (seen 2026-11-14 in iPhone Safari 402): its drawer's
  * struck-out cloud says it (SidebarOfflineMark), and the notice at the foot.

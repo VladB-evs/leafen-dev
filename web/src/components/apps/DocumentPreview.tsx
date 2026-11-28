@@ -212,8 +212,8 @@ export function DocumentPreviewFrame({ kind, title, read, className, style, fail
  * Notion's "⊞ 페이지에 추가" in a file window's head: the person picks a page
  * they can edit (BlockMoveToDialog leaves out the rest) and the file goes to
  * its end as an embed that shows it there (2026-11-06). The window leaves
- * sight at once, as Notion's preview closes (user decision 2026-11-12: a
- * press answers on the next frame), and closes once the server has added it,
+ * sight at once, as Notion's preview closes (a press answers on the next
+ * frame), and closes once the server has added it,
  * a new private page made here first included (pagesNotYetMade); refused, it
  * comes back with why, so the person is where they were.
  */

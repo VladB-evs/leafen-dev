@@ -13,10 +13,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 var (
@@ -176,6 +176,7 @@ func authorizeDatabaseRowPageAuthority(
 	page, err := authorizeDatabaseRowPageRecord(app, principalID, authority, pageAccessRoleForWorkspaceRequirement(requirement))
 	if isPermissionDenied(err) {
 		if requirement != permissionWorkspaceRead {
+			// dropped read: words of the refusal only; unread, the general refusal is told
 			if _, readErr := authorizeDatabaseRowPageRecord(app, principalID, authority,
 				pageAccessRoleForWorkspaceRequirement(permissionWorkspaceRead)); readErr == nil {
 				return databaseRowPageAuthority{}, errDatabaseRowPageReadOnly

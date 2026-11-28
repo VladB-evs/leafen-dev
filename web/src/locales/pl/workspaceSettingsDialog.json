@@ -1999,6 +1999,7 @@
     "copyText": "Kopiuj tekst",
     "pasteHint": "Skopiuj tekst i wklej go do agenta, takiego jak Claude Code lub Codex: połączy się sam.",
     "keyLine": "Klucz, który otrzymuje agent: moje własne uprawnienia · do {{date}} (konektory aplikacji czatowych odnawiają się same, gdy są używane)",
+    "narrowLine": "Domyślnie agent sięga wszędzie tam, gdzie ty. Aby dać mu mniej, utwórz zamiast tego token MCP (Ustawienia → Funkcje → Agenci → Adres i klucze MCP → Utwórz klucz): jeden obszar roboczy, ze stronami i narzędziami wybranymi na jego stronie.",
     "workspacesLegend": "Przestrzenie robocze do połączenia",
     "defaultWorkspaceLine": "Domyślna przestrzeń robocza: tam, gdzie agent pracuje, gdy nie poda żadnej przestrzeni roboczej",
     "defaultWorkspaceLabel": "Domyślna przestrzeń robocza",
@@ -2008,7 +2009,7 @@
     "cursor": "Połącz z Cursor",
     "vscode": "Dodaj do VS Code",
     "instructionTitle": "Wpisy do pliku instrukcji",
-    "instructionHint": "Dodaj je do swojego globalnego pliku instrukcji (~/.claude/CLAUDE.md lub ~/.codex/AGENTS.md), aby agent wszędzie używał Leafen jako Twojej pamięci; aby później ograniczyć je do jednego folderu, przenieś je do pliku instrukcji tego folderu (CLAUDE.md, AGENTS.md). Podaj tylko adres, nigdy klucz.",
+    "instructionHint": "Dodaj je tam, gdzie chcesz — nic nie zrobi tego za ciebie: do pliku instrukcji dla całego użytkownika (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md lub własnego pliku twojego agenta), a agent przeszuka Leafen, zanim odpowie o twojej pracy w każdym projekcie; albo do pliku jednego projektu (CLAUDE.md, AGENTS.md w jego folderze), a wtedy zadziała to tylko tam. Podaj tylko adres, nigdy klucz.",
     "httpsRequired": "Ten adres ({{origin}}) nie jest szyfrowany, więc agenci nie mogą się z nim połączyć.",
     "httpsRequiredChoose": "Włącz publiczny adres, aby połączyć się przez HTTPS. W przypadku agenta na tym komputerze możesz też otworzyć Leafen pod jego adresem localhost i połączyć się tam.",
     "httpsRequiredAsk": "Poproś administratora serwera o włączenie publicznego adresu. W przypadku agenta na komputerze samego serwera możesz też otworzyć Leafen pod jego adresem localhost i połączyć się tam.",
@@ -2935,5 +2936,6 @@
   "auditSettingOthers_many": "{{count}} innych ustawień",
   "auditSettingOthers_other": "{{count}} innego ustawienia",
   "emailRemove": "Usuń",
-  "emailRemoved": "Usunięto adres e-mail"
+  "emailRemoved": "Usunięto adres e-mail",
+  "auditOutwardConnectionsUpdate": "Włączono lub wyłączono połączenia zewnętrzne"
 }

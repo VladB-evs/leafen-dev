@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The settings reader tells Leafen how far it is while it reads, about a
@@ -28,6 +28,7 @@ func notionMigrationFormatsProgressRoute(event *core.RequestEvent) error {
 	query := event.Request.URL.Query()
 	if hash := strings.ToLower(strings.TrimSpace(query.Get("h"))); len(hash) == 64 {
 		var migrationID string
+		// dropped read: progress words only; unread, none are told
 		if err := event.App.DB().NewQuery(`SELECT [[migration_id]] FROM {{leafen_notion_migration_formats}}
 			WHERE [[kind]]='reader' AND [[notion_id]]='' AND json_extract([[value]], '$.keyHash')={:hash}`).
 			Bind(dbx.Params{"hash": hash}).Row(&migrationID); err == nil {
@@ -64,6 +65,7 @@ func noteNotionMigrationFormatsProgress(app core.App, migrationID string, value 
 		return
 	}
 	var title string
+	// dropped read: progress words only; unread, the item goes untitled
 	if err := app.DB().NewQuery(`SELECT COALESCE(json_extract([[value]], '$.title'), '') FROM {{leafen_notion_migration_scan_items}}
 		WHERE [[migration_id]]={:migrationId} AND [[kind]]={:kind} AND [[item_key]]={:key}`).
 		Bind(dbx.Params{"migrationId": migrationID, "kind": table, "key": notionMigrationSourceKey(id)}).Row(&title); err == nil {

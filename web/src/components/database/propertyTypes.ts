@@ -44,9 +44,9 @@ const PROPERTY_TYPES: { type: PropertyType; label: string }[] = PROPERTY_TYPE_OR
 );
 
 // Any database can have a Verification property, which brings its Owner, as
-// in Notion (decided 2026-10-30); a property isn't turned into one.
+// in Notion; a property isn't turned into one.
 // Leafen's own location and last visited time stay for the columns that have
-// them, but nothing fills them in, so none is made (decided 2026-10-16).
+// them, but nothing fills them in, so none is made.
 const NOT_MADE_TYPES = new Set<PropertyType>(["location", "last_visited_time"]);
 
 // The order Notion's "유형 변경" lists types in (seen 2026-10-05), with

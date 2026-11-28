@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A database the plan splits comes on its own (the 2026-10-14 recommended
-// structure decision, 6), but each of its rows whose property holds one of
+// A database the plan splits comes on its own, but each of its rows whose
+// property holds one of
 // a split's values — an option's name, "true" or "false" for a checkbox, or
 // the text — is made in the split's target instead, with the ID it keeps;
 // the first split that matches decides. Its columns there — one for each of

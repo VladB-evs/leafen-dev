@@ -3,8 +3,8 @@ package app
 import (
 	"net/http"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func bootstrapProduct(event *core.RequestEvent) error {
@@ -256,7 +256,9 @@ func appendBootstrapGuestWorkspaces(app core.App, user *core.Record, response *b
 			ID: row.ID, OrganizationID: row.OrganizationID, Name: row.Name,
 			SettingsRevision: row.SettingsRevision, Guest: true,
 		}
-		if record, err := app.FindRecordById(workspacesCollection, row.ID); err == nil {
+		if record, err := app.FindRecordById(workspacesCollection, row.ID); storageFailure(err) {
+			return err
+		} else if err == nil {
 			if workspace.PendingPrivatePages, err = pendingGuestPrivatePages(app, user.Id, record); err != nil {
 				return err
 			}

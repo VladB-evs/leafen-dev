@@ -135,7 +135,7 @@ function SelectFilterChoices({ property, chosen, onChoose, onCleared }: {
   const searchRef = useRef<HTMLInputElement>(null);
   // A pill's "ⓧ" shows once an option is chosen or a word typed, and empties both and closes the editor, the
   // focus going back to what opened it — the pill, or the filter button that made it — as Notion's (seen
-  // 2026-11-16 by w1383 in three tabs, a letter typed after lighting the ring there). A rule's list keeps
+  // 2026-11-16 in three tabs, a letter typed after lighting the ring there). A rule's list keeps
   // its "ⓧ" for chosen options alone (Notion's not seen).
   const clearable = chosen.size > 0 || (onCleared !== undefined && query !== "");
   // The option the list lights: its first as it opens and as the search changes, moved by ↑↓, chosen by Enter (Notion's, seen 2026-11-05).

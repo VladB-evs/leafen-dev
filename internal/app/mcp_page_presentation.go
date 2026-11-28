@@ -9,8 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's MCP page tools take a page's icon and cover as text: an icon is

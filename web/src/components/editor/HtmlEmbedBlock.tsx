@@ -15,6 +15,7 @@ import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import styles from "./HtmlEmbedBlock.module.css";
 import { fileBlockAlignment } from "./blockFileMenuModel";
 import { onSharingSecurityChanged } from "@/lib/sharingSecurityEvents";
+import { errorField } from "@/lib/errorField";
 
 // User HTML (docs/app-platform.md 14). An empty "HTML" block is
 // Notion's gray row; pressed, it opens a window to choose or drop an HTML
@@ -95,7 +96,7 @@ export function HtmlEmbedFrame({ adapter, block, nested = false }: { adapter: Na
       (failure: unknown) => {
         if (!live) return;
         const code = failure instanceof Error ? failure.message : "";
-        const refused = code === appPlatformErrorCodes.htmlOff || (failure as { code?: string } | null)?.code === appPlatformErrorCodes.htmlOff;
+        const refused = code === appPlatformErrorCodes.htmlOff || errorField(failure, "code") === appPlatformErrorCodes.htmlOff;
         setState({ kind: refused ? "off" : "failed" });
       },
     );

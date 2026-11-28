@@ -1,12 +1,14 @@
 package app
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // An app's schedules and data events (docs/app-platform.md 11) wait in the
@@ -31,35 +33,65 @@ type appDataWorkspace struct {
 type appWorkspaceKey string
 
 // recordAppDataEvent queues a change in an app's workspace for each of the
-// app's `events` entries that names its kind.
+// app's `events` entries that names its kind. A read it decides on that
+// failed queues none and says so in the log, as a queueing that failed does.
 func recordAppDataEvent(app core.App, input eventWebhookEventInput) {
+	if err := queueAppDataEvent(app, input); err != nil {
+		app.Logger().Warn("leafen app event not queued", "workspace", input.WorkspaceID, "error", err)
+	}
+}
+
+func queueAppDataEvent(app core.App, input eventWebhookEventInput) error {
 	workspace, err := writeLookup(app, appWorkspaceKey(input.WorkspaceID), func() (appDataWorkspace, error) {
 		workspace := appDataWorkspace{}
 		err := app.DB().NewQuery(`SELECT [[app_install_id]], [[workspace_owner]] FROM {{leafen_workspaces}} WHERE [[id]] = {:id}`).
 			Bind(dbx.Params{"id": input.WorkspaceID}).One(&workspace)
 		return workspace, err
 	})
-	if err != nil || workspace.InstallID == "" || input.ActorID == workspace.Owner {
-		return
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if workspace.InstallID == "" || input.ActorID == workspace.Owner {
+		return nil
 	}
 	install, err := loadAppInstall(app, workspace.InstallID)
-	if err != nil || install.Status != "active" || install.RemovedAt != 0 {
-		return
+	if errors.Is(err, errAppInstallNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if install.Status != "active" || install.RemovedAt != 0 {
+		return nil
 	}
 	_, manifest, err := loadAppPackage(app, install.PackageHash)
 	if err != nil {
-		return
+		return err
 	}
-	tenancy := appWorkspaceTenancy(app, install.ID, input.WorkspaceID)
+	tenancy, err := appWorkspaceTenancy(app, install.ID, input.WorkspaceID)
+	if err != nil {
+		return err
+	}
 	for _, event := range manifest.Events {
-		if !appOneOf(input.Type, event.Types) || !appEventRowMatches(app, install.ID, tenancy, event, input) {
+		if !appOneOf(input.Type, event.Types) {
+			continue
+		}
+		if matches, err := appEventRowMatches(app, install.ID, tenancy, event, input); err != nil {
+			return err
+		} else if !matches {
 			continue
 		}
 		topic := input.Type + ":" + input.EntityID
 		var waiting int
-		if app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_app_hook_events}} WHERE [[install_id]] = {:install} AND [[kind]] = 'event'
+		if _, err := queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_app_hook_events}} WHERE [[install_id]] = {:install} AND [[kind]] = 'event'
 			AND [[hook]] = {:key} AND [[topic]] = {:topic} AND [[status]] = 'waiting'`).
-			Bind(dbx.Params{"install": install.ID, "key": event.Key, "topic": topic}).Row(&waiting) != nil || waiting > 0 {
+			Bind(dbx.Params{"install": install.ID, "key": event.Key, "topic": topic}), &waiting); err != nil {
+			return err
+		}
+		if waiting > 0 {
 			continue
 		}
 		body, _ := json.Marshal(map[string]any{"type": input.Type, "entityId": input.EntityID, "entityType": input.EntityType,
@@ -76,4 +108,5 @@ func recordAppDataEvent(app core.App, input eventWebhookEventInput) {
 		default:
 		}
 	}
+	return nil
 }

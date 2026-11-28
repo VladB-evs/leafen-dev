@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An endpoint's pages: a public endpoint that declares "pages" may answer

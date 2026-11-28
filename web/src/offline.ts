@@ -3,5 +3,6 @@ export {
   compactYgoRecoveryUpdates,
   forgetYgoRecoveryPage,
   listYgoRecoveryLocalEdits,
-  replayYgoRecoveryUpdates,
 } from "./lib/ygoRecoveryLog";
+// A page's copy is read with the text written down as the page last went put in it first.
+export { replayYgoRecoveryUpdates, writeDownPageText } from "./lib/pageTextLeaving";

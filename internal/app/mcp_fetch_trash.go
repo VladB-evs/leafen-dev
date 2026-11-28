@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's MCP reads what is in the trash and what is under it, as a reader
@@ -58,7 +58,9 @@ func mcpPageTrash(app core.App, page *core.Record) (mcpPageTrashMarks, error) {
 // mcpFetchedPageBlocks lists a fetched page's blocks as its content reads:
 // none for a page in the trash itself, whose content fetch leaves out.
 func mcpFetchedPageBlocks(ctx context.Context, app core.App, pageID, cursor string) ([]notionMCPFetchedBlock, string, error) {
-	if page, err := app.FindRecordById(pagesCollection, pageID); err == nil {
+	if page, err := app.FindRecordById(pagesCollection, pageID); storageFailure(err) {
+		return nil, "", err
+	} else if err == nil {
 		marks, err := mcpPageTrash(app, page)
 		if err != nil {
 			return nil, "", err
@@ -112,6 +114,9 @@ func mcpRowPageAbove(app core.App, row *core.Record) (string, error) {
 		return above, err
 	}
 	authority, readErr := readDatabaseRowPageAuthorityWhere(app, row.Id, "TRUE")
+	if storageFailure(readErr) {
+		return "", readErr
+	}
 	if readErr != nil || authority.ContainerPageID == "" {
 		return "", err
 	}

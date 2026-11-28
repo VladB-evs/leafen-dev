@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Bu seçim silinsin?",
   "defaultOptionKept": "Standart seçimi silmək mümkün deyil.",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Bu adı artıq başqa bir seçim daşıyır.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Seçim təsviri",
   "optionDescriptionPlaceholder": "Təsvir əlavə et…",
   "addOptionDescription": "Təsvir əlavə et",

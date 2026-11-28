@@ -6,9 +6,9 @@ import (
 	"errors"
 	"slices"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Official dashboard widgets are views created with the dashboard's view_id

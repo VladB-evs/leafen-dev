@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var errNotionDatabaseRowPageProjectionInvalid = errors.New("invalid Notion database row-page projection")
@@ -467,7 +467,7 @@ func projectNotionDatabaseRowPageProperty(
 		}
 		value = map[string]any{}
 	case graphValueTypeLastVisitedTime:
-		// Nothing fills a last visited time in (decided 2026-10-16), so it
+		// Nothing fills a last visited time in, so it
 		// reads as Notion's API reads one its connection never visited: null.
 	case graphValueTypePlace:
 		if stored.Value.Valid {
@@ -603,7 +603,7 @@ func normalizeNotionDatabaseRowPagePropertyType(value string) string {
 
 // notionDatabaseRowPagePropertyVisible reports whether Notion's API shows a
 // property of the type. Leafen's own location, which Notion's API doesn't
-// name, is left out (user decision 2026-09-25); a last visited time is
+// name, is left out; a last visited time is
 // Notion's API's own (seen 2026-11-12: a data source reads it as
 // {"last_visited_time": {}}, a page as null).
 func notionDatabaseRowPagePropertyVisible(value string) bool {

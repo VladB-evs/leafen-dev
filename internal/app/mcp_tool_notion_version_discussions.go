@@ -8,15 +8,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/types"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
 // view-version writes each run of words a discussion was left on in
 // <span discussion-urls="…">, as fetch with include_discussions does, as
-// Notion's view-version does (seen 2026-11-22 through Notion's MCP, worker
-// w2328, twice): the discussions marking the page's words at that time — one
+// Notion's view-version does (seen 2026-11-22 through Notion's MCP, twice):
+// the discussions marking the page's words at that time — one
 // left after the page's last edit before it too, a resolved one, and one
 // deleted since, by the address it had — and not one deleted by then, whose
 // words lost their mark, nor one left after. get-version-changes writes none,
@@ -30,6 +30,7 @@ import (
 // no edit.
 func mcpVersionMarkedAt(app core.App, pageID string, versions mcpHistoryVersions, at time.Time) string {
 	marked := ""
+	// dropped read: words only; unread, no version is marked
 	if err := app.DB().NewQuery(`
 		SELECT [[id]] FROM {{leafen_page_history_versions}}
 		WHERE [[page_id]]={:pageId} AND [[source]]={:source} AND [[version_cursor]]>{:after}
@@ -135,10 +136,12 @@ func mcpVersionThreadsStarted(app core.App, pageID string, addressed map[string]
 		CreatedAt string `db:"created_at"`
 	}
 	made := []thread{}
-	_ = app.DB().NewQuery(`
+	// dropped read: how a version's discussions are ordered in its words
+	// only; unread, they keep the order they are listed in.
+	_ = queryAll(app.DB().NewQuery(`
 		SELECT [[id]],[[created_at]] FROM {{leafen_comments}} WHERE [[page_id]]={:pageId} AND [[parent_id]]=''
 		UNION ALL SELECT [[id]],[[created_at]] FROM {{leafen_comment_tombstones}} WHERE [[page_id]]={:pageId}
-	`).Bind(dbx.Params{"pageId": pageID}).All(&made)
+	`).Bind(dbx.Params{"pageId": pageID}), &made)
 	made = slices.DeleteFunc(made, func(one thread) bool {
 		_, named := addressed[one.ID]
 		return !named

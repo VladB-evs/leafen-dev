@@ -63,7 +63,8 @@
   white-space: normal;
 }
 
-.tip strong {
+/* Words a tip holds in <strong> are 600; at no weight, so a part it holds keeps its own (a template's sketch). */
+:where(.tip strong) {
   font-weight: 600;
 }
 

@@ -629,6 +629,20 @@
         "uncertainEffect": "Hindi makumpirma ng Leafen kung natapos ang pagbabago sa passkey.",
         "stateCheckAction": "I-refresh ang listahan ng passkey bago subukang muli. Tingnan ang key manager ng device mo kung may bagong key na nagawa pero hindi na-save dito."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "I-load ang setting ng panlabas na koneksyon",
+        "deniedEffect": "Hindi na-load ang setting ng panlabas na koneksyon; walang nabago.",
+        "uncertainEffect": "Hindi matiyak ng Leafen kung naka-on ang panlabas na koneksyon.",
+        "stateCheckAction": "I-reload ang setting bago ito baguhin."
+      },
+      "save": {
+        "operation": "I-on o i-off ang panlabas na koneksyon",
+        "deniedEffect": "Nanatili ang panlabas na koneksyon sa dati.",
+        "uncertainEffect": "Hindi matiyak ng Leafen kung na-save ang pagbabago.",
+        "stateCheckAction": "I-reload ang setting para makita kung naka-on ang panlabas na koneksyon bago ito baguhin muli."
+      }
     }
   },
   "correctable": {

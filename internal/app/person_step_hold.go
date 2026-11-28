@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 )
 
-// An agent that may not handle secrets leaves them to its person (user
-// decision 2026-11-22, 10:2x: only for such an agent — one that may puts a
+// An agent that may not handle secrets leaves them to its person (only for
+// such an agent — one that may puts a
 // secret in itself with `leafen mcp secret`, never seeing it,
 // mcp_secret_command.go). Its call to an operation a person step holds
 // (person_step_operations.go), sent with its key or through leafen_call and
@@ -188,10 +188,12 @@ var (
 // newer step for it takes over as it takes the older step's place.
 func notifyPersonStep(app core.App, step storedPersonStep, operation personStepOperation) {
 	workspaceID, err := personNoticeWorkspace(app, step.OwnerID, "")
+	// dropped read: a notice only; unread, the step stands without it
 	if err != nil || workspaceID == "" {
 		return
 	}
 	language, err := serverTextLanguage(app, step.OwnerID, nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}

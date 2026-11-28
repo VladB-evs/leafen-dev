@@ -39,7 +39,7 @@ steps are for administrators. To report a problem that isn't here, see
 | **This server doesn't send mail, so it can't send you a reset link.** | Ask an administrator for a temporary password; or, on the server's computer, `leafen account reset-password`. |
 | **Passkeys work only on an https address.** | Open the server at its https address; see [Outside address](outside-address.md). |
 | **Sign-up on this server is closed …** | Ask for an invitation; a server set up now lets in only invited people, people from allowed email domains and SSO. |
-| **This account has reached its session limit** | An account is logged in on at most 25 devices. Log out the least recently used one, or log out devices you no longer use in Settings → your name → **Devices**. |
+| **This account has reached its session limit** | An account is logged in on at most 25 devices. Log out the least recently used one, or log out devices you no longer use in Settings → Account (the row with your name) → **Devices**. |
 | **Your login expired or was ended.** | Log in again; you go back to where you were. Someone logged this device out, or an organization's session length ran out. |
 
 ## Other devices and the outside
@@ -49,7 +49,7 @@ steps are for administrators. To report a problem that isn't here, see
 | **Only this computer can open this address** under a QR code or link. | The server has no outside address yet. An administrator turns one on in Settings → Server → **Access from outside** ([Outside address](outside-address.md)). |
 | A phone can't open the address in the QR code. | The phone must reach that address: on the same network for a local one, or through the outside address. |
 | **Couldn't start it** or **The tunnel hasn't opened yet, and it keeps trying.** | The network may block Tailscale or Cloudflare. Go back and choose another way, such as your own domain. |
-| Agents and links stopped working after the address changed. | The old address forwards to the new one for 90 days. Agents connected through a quick tunnel, or showing **Reconnect**, need a new connection text from Settings → **Agents**. |
+| Agents and links stopped working after the address changed. | The old address forwards to the new one for 90 days. Agents connected through a quick tunnel, or showing **Reconnect**, need a new connection text from Settings → Features → **Agents**. |
 | Windows Explorer won't connect to the Drive. | Windows connects only to https addresses. Turn on an outside address, or use Finder or another WebDAV program ([File apps](file-apps.md)). |
 
 ## Agents
@@ -60,7 +60,7 @@ steps are for administrators. To report a problem that isn't here, see
 | **You've reached the agent connection limit** | Each person has up to 32 agent connections. Disconnect ones you no longer use under **Connected agents**. |
 | **The organization's key policy doesn't allow this key.** | Choose a sooner expiry, or ask an organization owner. |
 | **An admin hasn't approved this connection in …** | The organization allows only approved MCP clients; ask an admin to approve it in Settings → **Identity**. |
-| The agent can't see a page. | It works as you, in the workspaces you chose, and only in pages that let agents in; by default only people with full access let them in ([Agents](agents.md)). |
+| The agent can't see a page. | It works as you, in all your workspaces (an MCP token: in its one workspace), and only in pages that let agents in; by default only people with full access let them in ([Agents](agents.md)). |
 
 ## Backups and restores
 

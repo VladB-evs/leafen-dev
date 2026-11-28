@@ -1,14 +1,14 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's new title is an edit of it in Notion's workspace updates, never a
 // line of its own: "〈x〉 페이지를 편집했습니다" with "Aa 제목" over the new
 // title first under it, and a database's row its title property's name, "Aa
-// 이름" (seen 2026-11-17 04:0x by worker w1582 and 04:1x again: new pages at
+// 이름" (seen 2026-11-17, twice: new pages at
 // the top R1–R3 and T1 titled as they were made — the made line and that edit
 // line, each by the final name — a sub-page S1 made by "/페이지" and titled,
 // its own edit line alone, a row DR named, its made line and that edit line,

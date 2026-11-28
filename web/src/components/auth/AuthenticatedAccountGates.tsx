@@ -160,8 +160,8 @@ export function AuthenticatedAccountGates({
   }, [cachedLanguage, fresh, freshAccount, session]);
 
   // A language an agent chose from the terminal (`leafen setup language`)
-  // finishes the step while it shows, as choosing it here does (user
-  // decision 2026-11-09). It is looked for only while an agent goes through
+  // finishes the step while it shows, as choosing it here does. It is looked
+  // for only while an agent goes through
   // the first run by commands, as the server says (lib/firstRunSteps.ts
   // `follow`, read ahead as the account opens), and again as the person comes
   // back to the window (2026-11-13: the step read the language every two

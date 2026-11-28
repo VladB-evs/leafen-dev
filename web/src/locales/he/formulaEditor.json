@@ -34,7 +34,8 @@
     "date": "תאריך",
     "list": "רשימה",
     "people": "אנשים",
-    "special": "מיוחדות"
+    "special": "מיוחדות",
+    "variables": "משתנים"
   },
   "definition": "הגדרה",
   "showDefinition": "הצגת תיעוד",
@@ -90,6 +91,9 @@
     "argumentsMissing": "לפונקציה {{name}}() חסרים ארגומנטים: היא זקוקה ל-{{expected}} ויש לה {{given}}.",
     "argumentExtra": "יותר מדי ארגומנטים לפונקציה {{name}}().",
     "callFailed": "לא ניתן היה להריץ את הפונקציה {{name}}().",
+    "notCalled": "{{name}}() זקוק לסוגריים כדי לפעול.",
+    "noArguments": "{{name}}() לא מקבל ערכים, ולכן לא ניתן להשתמש בו אחרי ערך.",
+    "identifierExpected": "כאן אמור להופיע שם.",
     "roundNonInteger": "עיגול מחייב מספר שלם של ספרות עשרוניות, ולא {{precision}}.",
     "roundTooManyPlaces": "העיגול מוגבל ל-12 ספרות עשרוניות, ולכן {{precision}} לא יעבוד.",
     "toNumberList": "לא ניתן להעביר רשימה אל toNumber(); יש להשתמש ב-first() או ב-at() כדי לקבל פריט אחד, או ב-map() עבור כל פריט.",

@@ -35,6 +35,10 @@ const FORMULA_ARITY: Readonly<Record<string, readonly [number | "call", number]>
 
 export type FormulaCallProblem =
   | { code: "unknownMethod"; name: string; start?: number; end?: number }
+  // A function named but not called ("1.abs"), and one taking no values named on a value ("1.e"); a let() or lets()
+  // name that isn't one.
+  | { code: "notCalled" | "noArguments"; name: string; start?: number; end?: number }
+  | { code: "identifierExpected"; name: string; start?: number; end?: number }
   // `at` is where Notion's check comes to a call short of values: at its start, before its values are checked, or
   // a method's after its value, at its name's end.
   | { code: "argumentsMissing"; name: string; expected: number; given: number; start?: number; end?: number; at?: number }
@@ -58,6 +62,12 @@ export function formulaCallProblems(node: FormulaNode): FormulaCallProblem[] {
         if (method) visit(current.receiver);
         if (method && !FORMULA_FUNCTIONS.has(current.name)) {
           problems.push({ code: "unknownMethod", name: current.name, start: current.start, end: current.nameEnd });
+        } else if (current.kind === "method" && current.bare) {
+          // Seen 2026-11-28 in Chrome, two tabs: "1.abs" [0,5] and "1.e" [0,3] — e() then too as taking no values.
+          problems.push({ code: "notCalled", name: current.name, start: current.start, end: current.end });
+          if (FORMULA_ARITY[current.name]?.[1] === 0) problems.push({ code: "noArguments", name: current.name, start: current.start, end: current.end });
+        } else if (current.name === "let" || current.name === "lets") {
+          checkNames(current.name, current.args, current, problems);
         } else {
           checkArity(current.name, current.args, method ? 1 : 0, current, problems);
         }
@@ -94,4 +104,15 @@ function checkArity(name: string, args: readonly FormulaNode[], before: number, 
   }
   args.slice(Math.max(0, most - before)).forEach((arg) => problems.push({ code: "argumentExtra", name, start: arg.start, end: arg.end,
     ...(arg.missingAt === undefined ? {} : { at: arg.missingAt }) }));
+}
+
+// let() and lets() name each value that has one after it; one of those not a
+// name is named where it stands, and without what they work out after their
+// names (an even count of values) they fail, as Notion's (seen 2026-11-28 in
+// Chrome, two tabs: let(1, 2, 3) [4,5], let(x, 2, x * 3, 9) [10,15],
+// let(x, 1), lets(a, 1) and let() failed calls; let(x) works out x).
+function checkNames(name: string, args: readonly FormulaNode[], call: FormulaNode, problems: FormulaCallProblem[]) {
+  const notName = args.find((arg, index) => index % 2 === 0 && index + 1 < args.length && arg.kind !== "identifier");
+  if (notName) problems.push({ code: "identifierExpected", name, start: notName.start, end: notName.end });
+  else if (args.length % 2 === 0) problems.push({ code: "callFailed", name, start: call.start, end: call.end });
 }

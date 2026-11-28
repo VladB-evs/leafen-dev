@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // Leafen's own upkeep of the pages it keeps under their owner's authority
 // (contentGraphMutationHooks.LeafenOwn) is no one's act from its start, not

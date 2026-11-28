@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Some addresses carry a credential in their query — a collaboration

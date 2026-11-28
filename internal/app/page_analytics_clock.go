@@ -3,7 +3,7 @@ package app
 import (
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The day a view falls on in analytics — a page's, a database row page's, a

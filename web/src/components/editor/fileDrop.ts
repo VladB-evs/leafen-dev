@@ -23,7 +23,7 @@ export type FileDropBounds = {
  * taken: page blocks and file cells. A pick or drop adds every file it holds. */
 export const FILE_DROP_BOUNDS: FileDropBounds = { types: 32 };
 
-export type UploadErrorIdentity = "too_large" | "unsafe" | "unknown";
+export type UploadErrorIdentity = "too_large" | "unknown";
 
 function validDropBound(bound: number) {
   return Number.isSafeInteger(bound) && bound >= 0;
@@ -47,7 +47,6 @@ export function blockUploadErrorMessage(
   identity: UploadErrorIdentity,
 ) {
   if (identity === "too_large") return i18next.t("blockItem:uploadFileTooLarge");
-  if (identity === "unsafe") return i18next.t("blockItem:uploadUnsafeFileType");
   // An upload isn't kept to send later: offline, it says so once, in words.
   if (isServerUnreachable(error)) return i18next.t("blockItem:uploadServerUnreachable", { fileName });
   const reason = uploadRefusalReason(error);

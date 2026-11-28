@@ -18,9 +18,13 @@ get the app's light view instead, to read: docx-preview, SheetJS and
 pptx-renderer (`ui/light.js`), which Leafen's built-in Document Viewer used
 before it became the PDF app. Wider touch screens, devices with less than 4 GB
 of memory (where the browser says so) and narrow windows get the light view
-first, with "Open in the editor". Each engine is a published build, unchanged, in
-`ui/vendor/<name>-<version>/` with its license and the licenses of what it
-bundles:
+first, with "Open in the editor". The light view is Leafen's own file
+preview's: its files — `light.js`, `light-sheet.js`, `light.css` and the
+engines — are kept once, in `internal/app/documentpreview/`, and the build
+puts them in the package's `ui/`. Each engine is a published build,
+unchanged, in `vendor/<name>-<version>/` with its license and the licenses of
+what it bundles (all of them listed, with their sources and checksums, in
+`scripts/vendored-libraries.json`):
 
 | Folder | From npm (tarball SHA-256) | Files |
 | --- | --- | --- |

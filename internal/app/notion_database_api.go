@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The official database object is a native database container. Its title and
@@ -383,6 +383,7 @@ func notionDatabaseShowsSourceTitle(app core.App, container notionDatabaseContai
 			SELECT [[config]] FROM {{leafen_database_views}} WHERE [[id]] = json_extract({:content}, '$.viewId')
 		`).Bind(dbx.Params{"content": container.DeletedContent})
 	}
+	// dropped read: words only; unread, the source's title is shown
 	if err := query.Row(&raw); err != nil {
 		return true
 	}

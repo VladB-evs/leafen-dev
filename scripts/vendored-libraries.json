@@ -1,0 +1,396 @@
+{
+  "about": "Other projects' builds kept in this tree as published, each once, in a <name>-<version> folder under a vendor/ folder with its license (scripts/check-vendored-libraries.mjs checks this list in the web build). from is where the files were taken from and fromSha256 that file's SHA-256; kept is what of it the folder holds; npm names the npm packages it holds, itself and what it bundles, which scripts/check-vulnerabilities.mjs looks up in npm's advisories; crates names the crates.io crates its WebAssembly is built from as its files name them (Rust keeps each crate's source path for its panic messages, so a crate that keeps none isn't named; --write takes them from the files), which the same check looks up in OSV; sha256 is the folder's own (each file's path, size and SHA-256 on a line, in path order).",
+  "libraries": [
+    {
+      "folder": "internal/app/documentpreview/vendor/docx-preview-0.4.1",
+      "name": "docx-preview",
+      "version": "0.4.1",
+      "usedBy": [
+        "the file preview",
+        "the Office Documents app's light view"
+      ],
+      "from": "https://registry.npmjs.org/docx-preview/-/docx-preview-0.4.1.tgz",
+      "fromSha256": "b5c34d9fb04b3d70ba8cde8a71e2d361325993652ea917817654ed9431750432",
+      "kept": "dist/docx-preview.min.js",
+      "npm": [
+        {
+          "name": "docx-preview",
+          "version": "0.4.1"
+        }
+      ],
+      "sha256": "198ace58d01bcc40f4aaf4351bc5e0564ec40241491f4fa93188358a0d6bfa00"
+    },
+    {
+      "folder": "internal/app/documentpreview/vendor/jszip-3.10.1",
+      "name": "jszip",
+      "version": "3.10.1",
+      "usedBy": [
+        "the file preview",
+        "the Office Documents app's light view"
+      ],
+      "from": "https://registry.npmjs.org/jszip/-/jszip-3.10.1.tgz",
+      "fromSha256": "5117f4a2a645aeb307bf3b829c575ad58135cc97e75291e594532ab5b5b21b23",
+      "kept": "dist/jszip.min.js",
+      "npm": [
+        {
+          "name": "jszip",
+          "version": "3.10.1"
+        },
+        {
+          "name": "pako",
+          "version": "1.0.11"
+        },
+        {
+          "name": "lie",
+          "version": "3.3.0"
+        },
+        {
+          "name": "immediate",
+          "version": "3.0.6"
+        },
+        {
+          "name": "setimmediate",
+          "version": "1.0.5"
+        }
+      ],
+      "sha256": "64041657ccab4dcec7163f8ab73a08d671ffa7bc7e81f57c93e505820afce373"
+    },
+    {
+      "folder": "internal/app/documentpreview/vendor/xlsx-0.20.3",
+      "name": "xlsx",
+      "version": "0.20.3",
+      "usedBy": [
+        "the file preview",
+        "the Office Documents app's light view"
+      ],
+      "from": "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+      "fromSha256": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
+      "kept": "dist/xlsx.full.min.js, SheetJS's full build (it reads Excel 97–2003 and Numbers files too); SheetJS publishes on its own CDN, not npm",
+      "npm": [
+        {
+          "name": "xlsx",
+          "version": "0.20.3"
+        },
+        {
+          "name": "codepage",
+          "version": "1.15.0"
+        }
+      ],
+      "sha256": "b0d914bd828a9297fa49d25db5389b074bbc84ede5490f01a53a76192b6c84fd"
+    },
+    {
+      "folder": "internal/app/documentpreview/vendor/pptx-renderer-1.3.0",
+      "name": "@aiden0z/pptx-renderer",
+      "version": "1.3.0",
+      "usedBy": [
+        "the file preview",
+        "the Office Documents app's light view"
+      ],
+      "from": "https://registry.npmjs.org/@aiden0z/pptx-renderer/-/pptx-renderer-1.3.0.tgz",
+      "fromSha256": "f867ce7e814454ac048c3857b0db689f884dea633a66e73648860a44cacf0422",
+      "kept": "dist/aiden0z-pptx-renderer.browser.es.js; it bundles mtx-decompressor 1.4.2 under MPL-2.0, whose source is https://github.com/ChristopherVR/mtx-decompressor/archive/refs/tags/v1.4.2.tar.gz",
+      "npm": [
+        {
+          "name": "@aiden0z/pptx-renderer",
+          "version": "1.3.0"
+        },
+        {
+          "name": "echarts",
+          "version": "6.0.0"
+        },
+        {
+          "name": "zrender",
+          "version": "6.0.0"
+        },
+        {
+          "name": "tslib",
+          "version": "2.3.0"
+        },
+        {
+          "name": "jszip",
+          "version": "3.10.1"
+        },
+        {
+          "name": "pako",
+          "version": "1.0.11"
+        },
+        {
+          "name": "lie",
+          "version": "3.3.0"
+        },
+        {
+          "name": "immediate",
+          "version": "3.0.6"
+        },
+        {
+          "name": "setimmediate",
+          "version": "1.0.5"
+        },
+        {
+          "name": "mtx-decompressor",
+          "version": "1.4.2"
+        }
+      ],
+      "sha256": "6259613d0e1c40be9ccea61b97a4c749dd03484ddd306967660e75f9be24ed31"
+    },
+    {
+      "folder": "internal/app/builtinapps/document-viewer/ui/vendor/pdfjs-dist-6.5.438",
+      "name": "pdfjs-dist",
+      "version": "6.5.438",
+      "usedBy": [
+        "the PDF Documents app",
+        "the file preview's PDFs"
+      ],
+      "from": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz",
+      "fromSha256": "7461aefcd27c4ef0dd76f9ca5760f09466eb6b3f934432670c12132e7b3d6faa",
+      "kept": "build/pdf.min.mjs, build/pdf.worker.min.mjs, web/pdf_viewer.mjs, web/pdf_viewer.css, web/images/, cmaps/, wasm/ (the .wasm modules and their licenses), iccs/",
+      "npm": [
+        {
+          "name": "pdfjs-dist",
+          "version": "6.5.438"
+        }
+      ],
+      "crates": [
+        {
+          "name": "qcms",
+          "version": "0.3.0"
+        },
+        {
+          "name": "wasm-bindgen",
+          "version": "0.2.126"
+        }
+      ],
+      "sha256": "b26a7c9d6d38a1b11dc4d6181802a971bd8dd78731e5680cc128602fe2481c42"
+    },
+    {
+      "folder": "internal/app/builtinapps/document-viewer/ui/vendor/pdfjs-locale-6.5.438",
+      "name": "pdfjs-locale",
+      "version": "6.5.438",
+      "usedBy": [
+        "the PDF Documents app",
+        "the file preview's PDFs"
+      ],
+      "from": "https://github.com/mozilla/pdf.js/releases/download/v6.5.438/pdfjs-6.5.438-dist.zip",
+      "fromSha256": "fcbe9ba21d9911843e3502adc178a7f549a524a4055f887bedc942e5490c6ba1",
+      "kept": "web/locale/<language>/viewer.ftl but en-US: pdf.js's own words, no code",
+      "npm": [],
+      "sha256": "4b589652a397473034c72376d125a7e441123a774e4bb1284754860bdda66dd3"
+    },
+    {
+      "folder": "internal/app/builtinapps/hwp-viewer/ui/vendor/rhwp-core-0.8.6",
+      "name": "@rhwp/core",
+      "version": "0.8.6",
+      "usedBy": [
+        "the Hangul Documents app"
+      ],
+      "from": "https://registry.npmjs.org/@rhwp/core/-/core-0.8.6.tgz",
+      "fromSha256": "4e1f5aeceed38f72cade226b291977f35a9bf76da0f4f4138d1ae5113f6b1933",
+      "kept": "rhwp.js; its WebAssembly is rhwp-studio-0.8.6/assets/rhwp_bg.wasm, which the reader and the editor share (builtin-apps/hwp-viewer/build-rhwp.mjs)",
+      "npm": [
+        {
+          "name": "@rhwp/core",
+          "version": "0.8.6"
+        }
+      ],
+      "sha256": "e5fc89f25db59f5f579ce58c4e444b19a999e3f084f3d2d71231dde82767333f"
+    },
+    {
+      "folder": "internal/app/builtinapps/hwp-viewer/ui/vendor/rhwp-editor-0.8.6",
+      "name": "@rhwp/editor",
+      "version": "0.8.6",
+      "usedBy": [
+        "the Hangul Documents app"
+      ],
+      "from": "https://registry.npmjs.org/@rhwp/editor/-/editor-0.8.6.tgz",
+      "fromSha256": "c0b11162c7849152c0f20d13698dbb081177fb386c9527ace17f4d8f6198743c",
+      "kept": "the package as published",
+      "npm": [
+        {
+          "name": "@rhwp/editor",
+          "version": "0.8.6"
+        }
+      ],
+      "sha256": "067607563c0c01ef34124638609916095292eda3bee7957e51014444d02786dc"
+    },
+    {
+      "folder": "internal/app/builtinapps/hwp-viewer/ui/vendor/rhwp-studio-0.8.6",
+      "name": "rhwp-studio",
+      "version": "0.8.6",
+      "usedBy": [
+        "the Hangul Documents app"
+      ],
+      "from": "https://github.com/edwardkim/rhwp/tree/v0.8.6 (commit f1f9c6ae58344ee9368996d3543f76b9345cf227), built by builtin-apps/hwp-viewer/build-rhwp.mjs",
+      "fromSha256": "",
+      "kept": "rhwp-studio built from that tag with @rhwp/core's WebAssembly, as builtin-apps/hwp-viewer/README.md says; THIRD_PARTY_LICENSES.md names its direct Rust crates, and crates those the WebAssembly names",
+      "npm": [
+        {
+          "name": "@rhwp/core",
+          "version": "0.8.6"
+        }
+      ],
+      "crates": [
+        {
+          "name": "aes",
+          "version": "0.9.2"
+        },
+        {
+          "name": "base64",
+          "version": "0.23.1"
+        },
+        {
+          "name": "blake3",
+          "version": "1.8.7"
+        },
+        {
+          "name": "bumpalo",
+          "version": "3.20.3"
+        },
+        {
+          "name": "cfb",
+          "version": "0.14.0"
+        },
+        {
+          "name": "console_error_panic_hook",
+          "version": "0.1.7"
+        },
+        {
+          "name": "crc32fast",
+          "version": "1.5.1"
+        },
+        {
+          "name": "encoding_rs",
+          "version": "0.8.35"
+        },
+        {
+          "name": "fax",
+          "version": "0.2.7"
+        },
+        {
+          "name": "fdeflate",
+          "version": "0.3.7"
+        },
+        {
+          "name": "flate2",
+          "version": "1.1.9"
+        },
+        {
+          "name": "hashbrown",
+          "version": "0.17.1"
+        },
+        {
+          "name": "image",
+          "version": "0.25.10"
+        },
+        {
+          "name": "indexmap",
+          "version": "2.14.0"
+        },
+        {
+          "name": "itoa",
+          "version": "1.0.18"
+        },
+        {
+          "name": "memchr",
+          "version": "2.8.3"
+        },
+        {
+          "name": "once_cell",
+          "version": "1.21.4"
+        },
+        {
+          "name": "pcx",
+          "version": "0.2.5"
+        },
+        {
+          "name": "png",
+          "version": "0.18.1"
+        },
+        {
+          "name": "quick-xml",
+          "version": "0.42.0"
+        },
+        {
+          "name": "roxmltree",
+          "version": "0.21.1"
+        },
+        {
+          "name": "rustybuzz",
+          "version": "0.20.1"
+        },
+        {
+          "name": "serde_core",
+          "version": "1.0.229"
+        },
+        {
+          "name": "serde_json",
+          "version": "1.0.151"
+        },
+        {
+          "name": "smallvec",
+          "version": "1.15.2"
+        },
+        {
+          "name": "svgtypes",
+          "version": "0.16.1"
+        },
+        {
+          "name": "tiff",
+          "version": "0.11.3"
+        },
+        {
+          "name": "ttf-parser",
+          "version": "0.25.1"
+        },
+        {
+          "name": "unicode-bidi-mirroring",
+          "version": "0.4.0"
+        },
+        {
+          "name": "unicode-properties",
+          "version": "0.1.4"
+        },
+        {
+          "name": "unicode-script",
+          "version": "0.5.8"
+        },
+        {
+          "name": "unicode-segmentation",
+          "version": "1.13.3"
+        },
+        {
+          "name": "unicode-width",
+          "version": "0.2.2"
+        },
+        {
+          "name": "wasm-bindgen",
+          "version": "0.2.127"
+        },
+        {
+          "name": "weezl",
+          "version": "0.1.12"
+        },
+        {
+          "name": "zip",
+          "version": "8.6.0"
+        },
+        {
+          "name": "zlib-rs",
+          "version": "0.6.7"
+        },
+        {
+          "name": "zopfli",
+          "version": "0.8.3"
+        },
+        {
+          "name": "zune-core",
+          "version": "0.5.3"
+        },
+        {
+          "name": "zune-jpeg",
+          "version": "0.5.15"
+        }
+      ],
+      "sha256": "3f06dd77c780372639bec1cfb1a12b9f8ae89f1935dbaa97d9cda7b83fc45cf4"
+    }
+  ]
+}

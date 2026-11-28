@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, CheckIcon, CodeIcon, FileText, PdfFileIcon, TableIcon, WordDocumentIcon, X } from "@/icons/leafen";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import doneStyles from "./CsvImportDialog.module.css";
+import finishedStyles from "./ImportFinishedWindow.module.css";
 import styles from "./ImportKindWindow.module.css";
 
 /** The kind's mark the windows begin with, as Notion's: its files' own kind, or a page. */
@@ -17,19 +18,38 @@ function KindMark({ names }: { names?: readonly string[] }) {
   return <FileText size="regular" />;
 }
 
+// How many names of the files that didn't come in the window spells out.
+const MISSING_SHOWN = 5;
+
 /**
  * The window a finished file import ends in, as Notion's Text & Markdown import
  * does (seen 2026-11-04 in the audit's side by side): "가져오기를 완료했습니다"
- * and "가져오기로 이동하기", which opens what it made.
+ * and "가져오기로 이동하기", which opens what it made. When files its
+ * documents used didn't come in it says so in their place, names them and
+ * where their places are, and sends them again where they are still at hand.
  */
-export function ImportFinishedWindow({ names, onClose, onOpen }: {
+export function ImportFinishedWindow({ names, onClose, onOpen, missing = [], tried = false, retrying = false, onRetry }: {
   /** The files' names, whose kind the window's first mark shows. */
   names?: readonly string[];
   onClose(): void;
   /** Opens what it made; without it the button closes the window. */
   onOpen?: () => void;
+  /** The names of the files its documents used that didn't come in. */
+  missing?: readonly string[];
+  /** A "try again" answered: none missing now says they came in. */
+  tried?: boolean;
+  retrying?: boolean;
+  /** Sends the missing files again; without it the window only names them. */
+  onRetry?: () => Promise<void>;
 }) {
   const { t } = useTranslation(["importDialog", "common"]);
+  const shown = missing.slice(0, MISSING_SHOWN).join(", ");
+  const hint = missing.length
+    ? t("importDialog:batch.filesMissing", {
+      count: missing.length,
+      names: missing.length > MISSING_SHOWN ? t("importDialog:batch.moreNames", { names: shown, count: missing.length - MISSING_SHOWN }) : shown,
+    })
+    : t(tried ? "importDialog:batch.filesAllIn" : "importDialog:job.fileImported");
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
   const { zIndex } = useOverlayLayer(true, {
@@ -49,7 +69,12 @@ export function ImportFinishedWindow({ names, onClose, onOpen }: {
             <img src="/mark-128.png" alt="" width={48} height={48} />
           </div>
           <h2 id={titleId} className={doneStyles.doneTitle}>{t("importDialog:csvWindow.doneTitle")}</h2>
-          <p className={doneStyles.doneHint}>{t("importDialog:job.fileImported")}</p>
+          <p className={doneStyles.doneHint} data-import-files-missing={missing.length || undefined} title={missing.join("\n") || undefined}>{hint}</p>
+          {onRetry && missing.length ? (
+            <button type="button" className={finishedStyles.retry} data-import-files-retry disabled={retrying} onClick={() => void onRetry()}>
+              {t(retrying ? "importDialog:batch.filesRetrying" : "importDialog:batch.filesRetry")}
+            </button>
+          ) : null}
           <button type="button" className={doneStyles.doneOpen} data-import-finished-open onClick={onOpen ?? onClose}>
             {onOpen ? t("importDialog:csvWindow.openImport") : t("common:actions.close")}
           </button>

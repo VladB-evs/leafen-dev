@@ -17,19 +17,13 @@ import (
 
 // addQueries adds the query each route's handler reads to what it binds,
 // for every handler a route names: functions and methods that take a
-// request, and closures registered for a route.
+// request, closures registered for a route, and a wrapper's or a maker's
+// route, which the operation list names for its route as a closure's
+// (nativeOperationHandler) — a page's comments, by commentsOfRowPage, were
+// answered as though their limit and cursor went unread.
 func (code source) addQueries(inputs map[string]input, files []*ast.File) {
 	add := func(name string, body *ast.BlockStmt, params *ast.FieldList) {
-		query := code.queries(body, params, map[string]bool{}, 0)
-		if len(query) == 0 {
-			return
-		}
-		found := inputs[name]
-		if found.Records == nil {
-			found.Records = map[string][]field{}
-		}
-		found.Query = query
-		inputs[name] = found
+		code.setQuery(inputs, name, code.queries(body, params, map[string]bool{}, 0))
 	}
 	for name, function := range code.functions {
 		if function.Recv == nil && readsRequest(function) {
@@ -41,11 +35,85 @@ func (code source) addQueries(inputs map[string]input, files []*ast.File) {
 			add(name, method.Body, method.Type.Params)
 		}
 	}
-	code.eachRoute(files, func(method, path string, handler ast.Expr, _ *ast.FuncDecl) {
-		if literal, isClosure := handler.(*ast.FuncLit); isClosure {
-			add(closureName(method, path), literal.Body, literal.Type.Params)
+	code.eachRoute(files, func(method, path string, handler ast.Expr, scope *ast.FuncDecl) {
+		switch handler := handler.(type) {
+		case *ast.FuncLit:
+			add(closureName(method, path), handler.Body, handler.Type.Params)
+		case *ast.CallExpr:
+			code.setQuery(inputs, closureName(method, path), code.wrappedQueries(handler, method, path, scope))
 		}
 	})
+}
+
+// setQuery gives a handler's entry the query it reads, when it reads one.
+func (code source) setQuery(inputs map[string]input, name string, query []field) {
+	if len(query) == 0 {
+		return
+	}
+	found := inputs[name]
+	if found.Records == nil {
+		found.Records = map[string][]field{}
+	}
+	found.Query = query
+	inputs[name] = found
+}
+
+// wrappedQueries is the query a wrapper's or a maker's route reads: what
+// the maker's own body reads, and every handler it is given, each name
+// once with the values any of them compares it with.
+func (code source) wrappedQueries(call *ast.CallExpr, method, path string, scope *ast.FuncDecl) []field {
+	read := map[string]field{}
+	keep := func(query []field) {
+		for _, each := range query {
+			kept, seen := read[each.Name]
+			if !seen {
+				read[each.Name] = each
+				continue
+			}
+			for _, value := range each.Values {
+				if !slices.Contains(kept.Values, value) {
+					kept.Values = append(kept.Values, value)
+				}
+			}
+			sort.Strings(kept.Values)
+			kept.Required = kept.Required && each.Required
+			read[each.Name] = kept
+		}
+	}
+	if maker, named := call.Fun.(*ast.Ident); named && code.functions[maker.Name] != nil && code.functions[maker.Name].Body != nil {
+		function := code.functions[maker.Name]
+		keep(code.queries(function.Body, function.Type.Params, map[string]bool{}, 0))
+	}
+	for _, argument := range call.Args {
+		switch argument := argument.(type) {
+		case *ast.FuncLit:
+			keep(code.queries(argument.Body, argument.Type.Params, map[string]bool{}, 0))
+		case *ast.CallExpr:
+			keep(code.wrappedQueries(argument, method, path, scope))
+		default:
+			name, body := code.handler(argument, method, path, scope)
+			if body == nil {
+				continue
+			}
+			var params *ast.FieldList
+			if function := code.functions[name]; function != nil {
+				params = function.Type.Params
+			} else if handler := code.methods[name]; handler != nil {
+				params = handler.Type.Params
+			}
+			keep(code.queries(body, params, map[string]bool{}, 0))
+		}
+	}
+	names := make([]string, 0, len(read))
+	for name := range read {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	query := make([]field, 0, len(names))
+	for _, name := range names {
+		query = append(query, read[name])
+	}
+	return query
 }
 
 // queries reads the query names a body reads, following the functions it

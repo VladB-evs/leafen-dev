@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen kunde inte bekräfta om ändringen av inloggningsnyckeln slutfördes.",
         "stateCheckAction": "Uppdatera listan med inloggningsnycklar innan du försöker igen. Kontrollera enhetens nyckelhanterare om en ny nyckel skapades men inte sparades här."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Läs in inställningen för externa anslutningar",
+        "deniedEffect": "Inställningen för externa anslutningar lästes inte in. Ingenting har ändrats.",
+        "uncertainEffect": "Leafen kunde inte bekräfta om externa anslutningar är på.",
+        "stateCheckAction": "Läs in inställningen igen innan du ändrar den."
+      },
+      "save": {
+        "operation": "Aktivera eller inaktivera externa anslutningar",
+        "deniedEffect": "Externa anslutningar förblev oförändrade.",
+        "uncertainEffect": "Leafen kunde inte bekräfta om ändringen sparades.",
+        "stateCheckAction": "Läs in inställningen igen för att se om externa anslutningar är på innan du ändrar den igen."
+      }
     }
   },
   "correctable": {

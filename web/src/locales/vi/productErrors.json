@@ -629,6 +629,20 @@
         "uncertainEffect": "Không thể xác nhận liệu thay đổi mã khóa đã hoàn tất hay chưa.",
         "stateCheckAction": "Làm mới danh sách mã khóa trước khi thử lại. Nếu một khóa mới đã được tạo nhưng chưa được lưu tại đây, hãy kiểm tra trình quản lý khóa trên thiết bị của bạn."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Tải cài đặt kết nối bên ngoài",
+        "deniedEffect": "Chưa tải được cài đặt kết nối bên ngoài; không có thay đổi nào được thực hiện.",
+        "uncertainEffect": "Leafen không thể xác nhận liệu kết nối bên ngoài có đang bật hay không.",
+        "stateCheckAction": "Hãy tải lại cài đặt trước khi thay đổi lại."
+      },
+      "save": {
+        "operation": "Bật hoặc tắt kết nối bên ngoài",
+        "deniedEffect": "Kết nối bên ngoài vẫn giữ nguyên.",
+        "uncertainEffect": "Leafen không thể xác nhận liệu thay đổi đã được lưu hay chưa.",
+        "stateCheckAction": "Hãy tải lại cài đặt để xem kết nối bên ngoài có đang bật không trước khi thay đổi lại."
+      }
     }
   },
   "correctable": {

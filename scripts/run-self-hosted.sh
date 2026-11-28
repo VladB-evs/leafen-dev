@@ -2,6 +2,9 @@
 # Runs Leafen's published image (or --image's) as one container with a finite
 # memory limit, the "leafen-data" volume and the "leafen-backups" volume its
 # backups go to (/backups; docs/self-hosting.md, "Docker" and "Backup").
+# The container runs on its own, and this window shows what opens Leafen
+# once its server answers: the setup link on a new server (`leafen setup
+# link`), as the one-line Compose install does.
 set -eu
 
 image=ghcr.io/leafen-org/leafen:latest
@@ -88,12 +91,13 @@ done
 
 printf '%s\n' "Leafen memory policy: $memory_limit (hard and swap limits are equal)." >&2
 if [ "$print_only" = true ]; then
-  printf 'docker run --name %s --restart unless-stopped --memory %s --memory-swap %s -p %s:8090 --env LEAFEN_PUBLISHED_PORT=%s -v %s:/data -v %s:/backups%s %s\n' \
+  printf 'docker run -d --name %s --restart unless-stopped --memory %s --memory-swap %s -p %s:8090 --env LEAFEN_PUBLISHED_PORT=%s -v %s:/data -v %s:/backups%s %s\n' \
     "$name" "$memory_limit" "$memory_limit" "$port" "$port" "$volume" "$backups" "$cover_key_option" "$image"
+  printf 'docker exec %s leafen setup link\n' "$name"
   exit 0
 fi
 
-exec docker run \
+docker run -d \
   --name "$name" \
   --restart unless-stopped \
   --memory "$memory_limit" \
@@ -103,4 +107,5 @@ exec docker run \
   -v "$volume:/data" \
   -v "$backups:/backups" \
   "$@" \
-  "$image"
+  "$image" >/dev/null
+exec docker exec "$name" leafen setup link

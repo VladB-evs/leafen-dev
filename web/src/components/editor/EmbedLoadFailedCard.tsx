@@ -6,7 +6,7 @@ import styles from "./EmbedLoadFailedCard.module.css";
  * Whether an embed's address is one its frame never loads, so the block
  * shows EmbedLoadFailedCard instead, as Notion's does (measured 2026-11-16
  * in Chrome at 1440 dark, in two tabs some 15 minutes apart, on 33 embeds
- * the block API made; one made in its link window by w1367): an address
+ * the block API made; one made in its link window): an address
  * that names a scheme other than https — "http://example.com/" as much as
  * "http://abc", "http://localhost/" or "http://a example.dev", "ftp://",
  * and "example.com:8080", whose "example.com:" reads as a scheme; "ws:" and

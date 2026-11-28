@@ -8,9 +8,9 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/crewjam/saml"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -230,7 +230,7 @@ func authorizeSAMLIdentity(
 		return nil, err
 	}
 	if err := requireVerifiedOrganizationDomain(app, provider.OrganizationID, email); err != nil {
-		return nil, errSAMLIdentityDenied
+		return nil, leafen.RefusedUnlessStorage(errSAMLIdentityDenied, err)
 	}
 	return user, nil
 }
@@ -270,7 +270,7 @@ func consumeSAMLCompletion(
 		}
 		user, err := txApp.FindRecordById("users", completion.UserID)
 		if err != nil {
-			return errSAMLCompletionInvalid
+			return leafen.RefusedUnlessStorage(errSAMLCompletionInvalid, err)
 		}
 		result, err := txApp.DB().NewQuery(`
 			UPDATE {{leafen_saml_completions}} SET [[consumed_at]] = {:now}
@@ -332,7 +332,7 @@ func provisionSAMLAccount(app core.App, provider storedSAMLProvider, email strin
 		return nil, errSAMLAccountCreationOff
 	}
 	if err := requireVerifiedOrganizationDomain(app, provider.OrganizationID, email); err != nil {
-		return nil, errSAMLIdentityDenied
+		return nil, leafen.RefusedUnlessStorage(errSAMLIdentityDenied, err)
 	}
 	name, _, _ := strings.Cut(email, "@")
 	user, err := findOrCreateSCIMUser(app, email, name, unknown)

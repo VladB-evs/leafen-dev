@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/benbjohnson/litestream"
-	"github.com/pocketbase/pocketbase/core"
 )
 
-// A standby server (decided 2026-10-17): a second Leafen server given the
+// A standby server: a second Leafen server given the
 // primary's connection code follows the primary's continuous replica — the
 // database through Litestream's following restore, the files through the
 // replica's list — into a folder of its own, beats beside it, and watches the
@@ -476,7 +476,7 @@ func announceTakeover(app core.App) {
 		return
 	}
 	settings, err := loadAdministratorSettings(app)
-	if err != nil || !notificationEmailConfigured(settings) {
+	if err != nil || !notificationEmailConfigured(settings) { // dropped read: a mail only; unread, none is sent this time and the takeover stands
 		return
 	}
 	from, _ := takeover["from"].(string)

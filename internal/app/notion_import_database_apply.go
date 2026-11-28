@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"github.com/google/uuid"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
 )
 
 func applyNotionGraphOperations(

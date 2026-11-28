@@ -10,14 +10,14 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"golang.org/x/text/unicode/norm"
 )
 
 // Leafen's entry in an agent's settings is named after the server, the same
 // in every folder and on every computer, so a person's rules, skills and
-// allow lists that name its tools (mcp__leafen-maple-kdr__…) hold everywhere
-// (user 2026-11-27): leafen-<server>-<code>, its name in plain letters and
+// allow lists that name its tools (mcp__leafen-maple-kdr__…) hold everywhere:
+// leafen-<server>-<code>, its name in plain letters and
 // its code (server_code.go, from the server's own ID, kept through backups,
 // restores and moves), so two servers of one name differ — leafen-<code>
 // when the name has no plain letters. Only where the settings hold that name
@@ -30,8 +30,8 @@ import (
 // cutting the server's name alone. An entry there already is never renamed.
 // In Leafen, the connections list tells them apart by program and computer
 // (and folder): the name a connection is listed under carries them
-// (agentConnectionListName). The web's text takes the same names
-// (web/src/lib/agentEntryNames.ts).
+// (agentConnectionListName). The web takes the same names
+// (web/src/lib/agentEntryNames.ts), and so do the connection text's scripts.
 
 const (
 	// agentToolNameLimit is what a tool's name may be in Claude, and
@@ -125,11 +125,13 @@ func agentPersonLatinWord(text string) string {
 // ("" names no one).
 func agentEntryNamesHere(app core.App, ownerID string) []string {
 	person := ""
+	// dropped read: names only; unread, the entry goes without the person's name
 	if user, err := app.FindRecordById("users", ownerID); ownerID != "" && err == nil {
 		person = agentPersonLatinName(user.GetString("name"), user.Email(), user.Id)
 	}
-	code, _ := loadServerCode(app)
+	code, _ := loadServerCode(app) // dropped read: names only; unread, they go without the code
 	settings, err := loadAdministratorSettings(app)
+	// dropped read: names only; unread, the entry goes without the server's names
 	if err != nil {
 		return agentEntryNames("", code, person)
 	}
@@ -163,8 +165,8 @@ func agentConnectionListName(program, folder string) string {
 // command names it by its program, the computer it runs on (uname -n, its
 // first part; Environment.MachineName in PowerShell) and, kept to one
 // folder, that folder, each in plain letters, after " · " — written in the
-// trade's JSON as ·, so no shell or PowerShell changes it. The web's
-// text names them the same (agentTradeName in web/src/lib/agentEntryNames.ts).
+// trade's JSON as ·, so no shell or PowerShell changes it. The connection
+// text's scripts name them the same (agentListNameWordsEscaped, psListName).
 const (
 	// agentListNameComputer sets U, in a POSIX shell, to this computer's name;
 	// agentListNameFolder sets D to this folder's.

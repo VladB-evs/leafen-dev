@@ -3,7 +3,7 @@ package app
 import (
 	"fmt"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A window of a block move or copy changes its pages' blocks alone, and says

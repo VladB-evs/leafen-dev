@@ -1,4 +1,6 @@
 import { request } from "@/apiTransport";
+import { keptRowPageRole } from "@/lib/keptRowPage";
+import { pageAccessWrittenDown } from "@/lib/pageAccessWrittenDown";
 import { madeHereBy } from "@/lib/pageMadeHere";
 import { localFirstProductCache } from "@/lib/localFirstProductCache";
 import { serverIdentity } from "@/lib/serverOrigin";
@@ -22,11 +24,17 @@ export function createPageActionAccess(session: Session) {
   let retired = false, snapshot = 0;
   const changed = () => { for (const listener of listeners) listener(); };
   // Whether this device keeps a copy of the page that may be changed (a copy
-  // read before that said nothing allows it, as the copy itself does).
+  // read before that said nothing allows it, as the copy itself does): its
+  // body's, what its read said written down until that is kept
+  // (pageAccessWrittenDown.ts), or a database page's own, as a wiki's pages are.
   const copyAllowsEditing = async (pageId: string) => {
     try {
       const copy = await localFirstProductCache.graph.readCache({ key: pageId, principalId: session.user.id, serverKey: serverIdentity() });
-      return copy !== null && copy.value.canEdit !== false;
+      if (copy !== null) return copy.value.canEdit !== false;
+      const written = pageAccessWrittenDown(session.user.id, pageId);
+      if (written !== undefined) return written;
+      const role = await keptRowPageRole(session, pageId);
+      return role === "edit" || role === "full_access";
     } catch {
       return false;
     }

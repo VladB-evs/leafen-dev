@@ -17,25 +17,36 @@ administration routes as a separate service.
 
 ## Docker
 
-Run Leafen's published image with the launcher, from the repository root:
+Install with Compose as the [install guide](install.md#docker) shows: Leafen's
+`compose.yaml` in a new folder, then `docker compose up -d` there — the same
+command the site gives. [Docker Compose](#docker-compose) below covers its
+settings and updates. Keep the server's port closed to the internet until its
+first administrator is made ([First administrator](#first-administrator)).
+
+The image, `ghcr.io/leafen-org/leafen`, is published for amd64 and arm64 with
+each release. The container listens on port `8090`, runs as the non-root
+uid/gid `65532`, and stores durable state under `/data`. Preserve the complete
+`leafen-data` volume. Leafen's commands run in the container work on `/data`
+without `--dir`: `docker compose exec leafen leafen <command>` with Compose,
+`docker exec -it leafen leafen <command>` for the launcher's container (below).
+
+### Without Compose: the launcher in a copy of the repository
+
+In a copy of the repository, its launcher runs the same published image
+without Compose, from the repository root:
 
 ```sh
 ./scripts/run-self-hosted.sh
 ```
 
-It pulls `ghcr.io/leafen-org/leafen:latest`, published for amd64 and arm64 with
-each release; `--image ghcr.io/leafen-org/leafen:<version>` stays on one
-release. The container listens on port `8090`, runs as the non-root uid/gid
-`65532`, and stores durable state under `/data`. Preserve the complete
-`leafen-data` volume. Leafen's commands run in the container work on `/data`
-without `--dir`: `docker compose exec leafen leafen <command>` with Compose,
-`docker exec -it leafen leafen <command>` for the launcher's container.
+It pulls `ghcr.io/leafen-org/leafen:latest`;
+`--image ghcr.io/leafen-org/leafen:<version>` stays on one release.
 
 The published image is a release build (`LEAFEN_BUILD_TAGS=leafen_release` and
 the release's version): it trusts only the production signing keys, reads the
 update notice and sponsor list from Leafen's list address and lists the
 official app catalog. An image built from the source is a development build
-(version `0.2.0-dev`), which does none of these by itself:
+(version `0.2.1-dev`), which does none of these by itself:
 
 ```sh
 docker build -t leafen:local .
@@ -80,6 +91,12 @@ docker compose up -d
 - `LEAFEN_IMAGE` names another image or tag
   (`ghcr.io/leafen-org/leafen:<version>` stays on one release), and
   `LEAFEN_PORT` the port it is served on (`8090` by default).
+- The image's tag is `latest` by default, so that an update is one
+  `docker compose pull` with nothing to edit, and a NAS's container manager
+  sees the new version by itself (Synology's marks **Update available** only
+  for `latest`). An update can't lose the data: before it changes how data is
+  stored, Leafen keeps a copy of the data folder, and a failed update says
+  which release to go back to and how ([Upgrades](#upgrades)).
 - Write these in a `.env` file beside `compose.yaml`, one `NAME=value` a
   line: Compose reads it each time, run with `sudo` too. A variable set in
   the shell isn't enough there — `sudo` drops it, and
@@ -133,7 +150,8 @@ one, why and what it uses instead, and `leafen doctor` lists the same under
 ## First administrator
 
 On a fresh data directory, Leafen prints a setup URL that carries a one-time
-code (after `#code=`). Open it — or, from the server's own network, `/setup`
+code (after `#code=`), and `leafen setup link` prints the same at any time,
+waiting for a server that is starting. Open it — or, from the server's own network, `/setup`
 without it — and give the first administrator a name. That's all: an email
 and a password are optional and set later in Settings → Account as a backup
 login. On a server that sends no mail an address is added there
@@ -159,16 +177,23 @@ anything they send. Nothing is set up for this. A proxy that passes no
 original address at all makes everyone look like its own network, so add one
 (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` in Nginx;
 Caddy, Traefik and Synology's reverse proxy add it themselves); so does a port
-mapping that hides the client's address (rootless Podman's, or Docker's own
-proxy for IPv6 visitors) on a server the internet reaches directly — open its
+mapping that hides the client's address (rootless Podman's, Docker Desktop's
+and Colima's, or Docker's own proxy for IPv6 visitors) on a server the internet reaches directly — open its
 setup before its port is opened to the internet.
 
 From the outside internet nobody becomes the administrator just by opening a
 new server first, as bots look for new servers: the setup page shows no code
 field there but says where to go instead — the server's own network (with an
-address there, when the server knows one), or the setup link in the server
-log (Synology: Container Manager → Container → the Leafen container → Log;
-`docker compose logs leafen`; `docker logs <container>`). Under "Other ways"
+address there, when the server knows one), or the setup link. The window the
+install command ran in shows it: Compose's install line and
+`scripts/run-self-hosted.sh` end with `leafen setup link`. The page says
+where it shows again — `docker compose exec leafen leafen setup link`,
+`docker exec <container> leafen setup link`, `leafen setup link` for the
+program alone, and where to click on a NAS or a desktop, whose container
+screen shows what the server printed (Synology: Container Manager →
+Container → the Leafen container → Log; Docker Desktop: Containers → the
+Leafen container → Logs) — and that an agent can be asked for it. Under
+"Other ways"
 it takes the code itself: the link's, or the one given in `LEAFEN_SETUP_CODE`
 (at least eight characters; hosting templates make one,
 [Hosting templates](hosting-templates.md#the-first-administrator-on-each-platform)).
@@ -194,11 +219,11 @@ codes' links and the MCP address for agents here say the same; behind another
 port mapping, open the same path on the mapped address. From another
 computer, open it with the server's name or IP address in place of
 `127.0.0.1`, or over SSH (`ssh -L 8090:127.0.0.1:8090 <server>`) as printed.
-For a container, retrieve the URL with `docker compose logs leafen` (with
-Compose) or:
+For a container, this prints it (with Compose; `docker exec leafen leafen
+setup link` for the launcher's container):
 
 ```sh
-docker logs leafen
+docker compose exec leafen leafen setup link
 ```
 
 To always print the URL during a native run, use:
@@ -228,7 +253,7 @@ that person only; anyone from the server's machine:
 
 `--name` names the account by its name where no other account has it, and
 `--id` by its ID. On the desktop app on a Mac or Windows and the phone app on
-an iPhone, the app's own server's login page also offers **Log in as this
+an iPhone (once released), the app's own server's login page also offers **Log in as this
 device's owner**: Touch ID, Face ID or the device's password on Apple devices,
 Windows Hello or the Windows account's password on Windows, and the app makes
 the code itself (no page can ask for one without that check). The code signs
@@ -243,13 +268,17 @@ the same command on its own server's data, run as its program:
 on a Mac.
 
 An administrator is never kept out of their own server, even one made with a
-name alone and no password. While none of a server's administrators has it
-open on a device, the login page opened on the server's own network (this
-computer, a private network, a link-local address or Tailscale, the same rule
-as the first setup's) says so in one line under **Log in with a code**, with
-**Show how** for where to look, and the server prints a one-time code for its
-first administrator in its own log — the terminal it runs in, or `docker
-compose logs leafen` — and `leafen setup status` shows the same code. A
+name alone and no password. A device still logged in gives a code under
+**Log in with a code**, and an agent connected to Leafen as them logs a
+browser in with **Log in with AI**. With neither, while none of a server's
+administrators has it open on a device, the login page opened on the
+server's own network (this computer, a private network, a link-local address
+or Tailscale, the same rule as the first setup's) says so in one line after
+those two, with **Show how** for the rest: `leafen setup link` on the server
+(`docker compose exec leafen leafen setup link`) prints a one-time code for
+its first administrator, as `leafen setup status` does; the server prints the
+same in its own output, which Synology's and Docker Desktop's container
+screens show; and an agent that runs the server can be asked for it. A
 login page opened from outside says nothing of it and makes no code. The
 code logs one device in, once, within ten minutes, and is never put in an
 address; asking again after that prints a new one, and the server audit log
@@ -366,9 +395,9 @@ setting to make:
 
 ## How much one server holds
 
-One 10-core server holds up to a 300,000-person organization under
-Microsoft's typical capacity-planning user model — about 300 requests a
-second, p95 48 ms — and about 180,000 people under its heavy model.
+On a Mac Studio (M1 Max, 10 cores), one server answered 295 requests a
+second at p95 48 ms for 30,000 simulated people, with synthetic data, the load
+made on the same machine and the request limits off (2026-10-22).
 [The benchmark](benchmark.md) has how it was measured, what it leaves out, and
 how to measure your own machine with `bench/`.
 These are measured guides, not promises: your people's use differs, so watch
@@ -421,6 +450,48 @@ under 95%.
 log keeps every failed request and every one that took a second or more
 ([Request log](#request-log)): more slow requests, and refusals with
 `LEAFEN_SERVER_BUSY`, are the sign.
+
+## Outside connections
+
+Leafen sends your workspace data nowhere on its own. The server opens a
+connection outside this computer and its network only for what this table
+lists: a few checks it makes by itself, and what a person's action or an
+administrator's setting starts. Nothing else goes out, and no use or
+analytics data is sent anywhere.
+
+| Address | When | What it fetches or sends | Turn it off |
+|---|---|---|---|
+| `https://leafen.org/lists` | Once a day (24 hours, give or take 2) | The two signed lists, the release notice and the sponsor list ([release lists](release-lists.md)); a plain request asking whether each changed | Settings → Server → Updates, or `LEAFEN_UPDATE_CHECK=off` |
+| `https://github.com/leafen-org/leafen/releases` | The app catalog every 6 hours; an app's package when an administrator installs or updates it | The signed app catalog, and the package chosen (checked against the catalog's SHA-256) | The switch below |
+| `https://github.com/dani-garcia/bw_web_builds` | Once, when the password vault app's web pages are first opened | Its pinned web pages, checked against their SHA-256 | Don't install that app |
+| `https://tile.openstreetmap.org` (or the tile server set) | When a person opens a map view — fetched by their browser, not the server | Map tiles for the area shown | Settings → Server → Map, or `LEAFEN_MAP_TILES_DISABLED=1` |
+| `https://github.com/cloudflare/cloudflared/releases` | Once, the first time a Cloudflare tunnel is turned on with no `cloudflared` installed | The pinned `cloudflared` release, checked against its SHA-256 before it runs | Install `cloudflared` yourself, or set `LEAFEN_CLOUDFLARED` |
+| Cloudflare's network | While a quick tunnel or your own Cloudflare tunnel is on | The tunnel `cloudflared` keeps open | Settings → Server → Access from outside |
+| Tailscale's coordination servers and relays | While the Tailscale address is on | Tailscale's own connection | Settings → Server → Access from outside |
+| `https://crt.sh`, and your own address | While your own address is on, and when you check it | Certificates issued for the address, and whether it answers | Settings → Server → Access from outside |
+| `https://www.cloudflare.com`, `https://1.1.1.1`, `https://www.google.com`, `https://controlplane.tailscale.com` | When Access from outside is opened | Whether the internet and Tailscale can be reached, to suggest a way in | `LEAFEN_REACH_INTERNET_URLS`, `LEAFEN_REACH_TAILSCALE_URL` |
+| The address of a link | When a person pastes a link or an agent reads one | The page's title, picture and description for the preview, or the file | The switch below |
+| `https://api.unsplash.com` | When a person searches for a cover image, and only with `LEAFEN_UNSPLASH_ACCESS_KEY` set | The search words ([cover image search](#cover-image-search)) | Leave the key unset |
+| The place search provider set | When a person searches for a place, and only when an administrator turned it on | The search words ([place search](#place-search)) | Settings → Server → Map |
+| `https://api.notion.com` and Notion's file addresses | While a person moves a Notion workspace in | That workspace, read with the person's own Notion connection | Don't start a Notion import |
+| The mail server, sign-in providers, backup targets, a replica or standby, another server to move to | As an administrator set them | Mail, sign-ins, backups and moves, to the places named | Each one's own setting |
+| Webhooks, Slack, browsers' push services, the remote services you connect, apps' declared addresses | As a workspace, an administrator or an installed app set them | The events, notifications and requests they were set up for | Each one's own setting |
+| `https://api.github.com` | When a person files a bug report | The report's title words, to find similar reports | Don't file one from Leafen |
+
+The desktop app also checks Leafen's GitHub releases for a newer version of
+itself every 6 hours (Settings → Server → Updates → Update the Leafen app
+automatically, or `LEAFEN_DESKTOP_AUTO_UPDATE=off`).
+
+For a closed network, one switch turns every one of them off: Settings →
+Server → Access from outside → Outside connections, or
+`LEAFEN_OUTWARD_CONNECTIONS=off` for the whole deployment. The server then
+reaches nothing past this computer and its network — its loopback, private,
+link-local and tailnet addresses, and the names that resolve to them — so a
+mail server, sign-in provider, proxy, backup target or tile server inside the
+network keeps working; the update notice uses the list bundled with the
+release, maps show the bundled outline, link previews and image searches stop,
+and the Cloudflare and Tailscale tunnels don't start. Every connection out of
+the server passes this one switch (a build check refuses one that doesn't).
 
 ## Update notice and sponsor list
 
@@ -504,7 +575,7 @@ don't depend on the address at all. What was handed out before — a mail, a
 saved link — goes on through the redirect, and an agent set up with the old
 address goes on there: its key or OAuth token works at both addresses, and
 the OAuth issuer and resource it checks stay the old address's while it
-forwards. Settings › Agents marks such an agent as one that can move to the
+forwards. Settings › Features › Agents marks such an agent as one that can move to the
 new address, and says to connect it again only once the address it came
 through no longer forwards. About 14 days before an old address stops
 forwarding, and again when it stops, each person whose agents, programs with
@@ -698,7 +769,7 @@ Workspace members can read the workspace's People list. When member additions
 require an owner's approval, they send requests from People and owners decide
 in Requests. Guests never read that list while awaiting membership.
 
-A new organization starts where Notion's paid plans do: members may ask to
+A new organization starts with both open: members may ask to
 add other members, and anyone, guests included, may request membership. An
 organization owner can narrow either in Settings → Security → Members &
 guests (to owners adding members themselves; to existing guests, people who
@@ -713,7 +784,7 @@ An organization's login rules come before device registration. Where its
 SAML single sign-on is required, its members log in only through it: a
 device code is refused, when made and when used, with that reason. Its owner
 may instead require a password and 2-step verification in Security → Members
-and guests → Login: the devices its members joined with a code are signed
+& guests → Login: the devices its members joined with a code are signed
 out, and codes for them are refused. Owners and guests are not asked, so no
 owner is locked out.
 
@@ -864,8 +935,8 @@ A logged-in device adds another from the workspace menu (the workspace name in
 the sidebar) → Add a device, or Settings → Account → Add a device: it
 shows a QR code of the server's address with a one-time code, and the same
 code to type under "Log in with a code" on the login screen; that
-step's "Scan a QR code" also reads the QR with the phone app's scanner or, on an
-https address, the browser's camera. A code
+step's "Scan a QR code" also reads the QR with the browser's camera, on an
+https address. A code
 works once, for ten minutes; failed tries are limited by address and across
 the server. A device that joins stays logged in until it is logged out in
 the devices list, and an organization that requires SSO refuses it. The QR
@@ -932,6 +1003,20 @@ registration and login. The server stores public credentials in its database;
 the private keys stay with the user's device or password manager, and a full
 instance backup preserves the server side of those credentials.
 
+Behind a proxy, limits count each visitor by their own address, not the
+proxy's. Where the connection comes from the same computer or a private
+network, the server reads the nearest address on the right of
+`X-Forwarded-For` that isn't such a proxy again (without it, `Forwarded`'s
+`for=`, and then `X-Real-IP`), so what a visitor writes in those headers
+themselves is never read; requests through Leafen's own tunnels come with the
+visitor's address already. Nothing is set for a proxy on the same computer or
+the local network, Docker's, or a `cloudflared` of your own. A proxy on a
+public address — a CDN, or a proxy on another server — is named in
+`LEAFEN_TRUSTED_PROXIES` (addresses or ranges separated by commas, such as
+`203.0.113.7,198.51.100.0/24`); until then every request through it counts as
+the proxy's. So does a request whose headers disagree, such as an
+`X-Real-IP` naming neither the address read nor a proxy after it.
+
 ## Health check
 
 ```sh
@@ -941,6 +1026,11 @@ curl --fail http://127.0.0.1:8090/api/leafen/v1/health
 A healthy server returns JSON with `status: "ok"`.
 
 ## Backup
+
+A backup file made by `leafen backup` holds the whole server, its secret keys
+included: whoever has it can read everything on the server. Keep it as you
+keep the server itself. Scheduled backups can be sealed with a recovery code
+or a password ([Backup protection](#scheduled-backups-to-a-folder-a-webdav-server-or-s3)).
 
 Write backups outside the active data directory:
 
@@ -1299,8 +1389,8 @@ and no failed backups are counted against it: those the restored data held
 were the runs before its backup, so the band and mails about failing backups
 or replication wait for the restored server's own runs.
 Stopping a server makes no backup. Restore refuses a populated target, and a refused restore leaves the target as
-it found it: a folder it had to make goes again, and a data folder keeps its
-own files.
+it found it: a folder it had to make goes again, with the folders above it
+that it had to make too, and a data folder keeps its own files.
 
 A folder snapshot restores the same way, naming the snapshot's folder; its
 SHA-256 is that of its `snapshot.json`, shown with the last backup in the
@@ -1478,12 +1568,17 @@ a page saying Leafen is updating, which opens Leafen once it is done, and the
 API answers `503` for a moment. A script waiting for the new release takes
 `migrating` for progress; once the update is done the health check answers
 `200` as always. An update that fails answers `{"status":"failed","code":"…"}`
-with the way back — `previousRelease`, the release the data ran before;
-`dataChanged`, whether the update had changed the data; `dataBefore`, the
-folder it kept; and `wayBack`, the steps in a sentence — and the page says the
-same. The server doesn't stop: it goes on saying so until it is stopped, and
-its log gives the error in full. Behind HTTPS, or on its own domains, the
-address stays silent until the server serves, and the log alone says so.
+with why in a few words — `reasonKind` (`no-room`, `no-write`, `no-copy`,
+`shape` or `step`) and `reason`, its sentence — and the way back —
+`previousRelease`, the release the data ran before; `dataChanged`, whether the
+update had changed the data; `dataBefore`, the folder it kept; and `wayBack`,
+the steps in a sentence — and the page says the same, with where the whole
+reason is. The server doesn't stop: it goes on saying so until it is stopped.
+`leafen update-failure` on the server prints the whole of it — the error as it
+came, the schemas and the way back — from the note the start left
+(`docker compose exec leafen leafen update-failure` with Compose). Behind
+HTTPS, or on its own domains, the address stays silent until the server
+serves, and that command is where to read why.
 
 A failed update isn't tried again by the same build on the same data: started
 again — by Docker's `restart: unless-stopped` or a service manager — the
@@ -1526,16 +1621,22 @@ serving on the new schema, the folders (and the zips of earlier releases) of
 updates the data has gone past go; one left by an update that failed stays
 until a later update has started.
 
-Follow the release notes for the supported source and target versions. Never
-downgrade a live data root unless those notes explicitly provide a downgrade
-procedure. A data root, backup, folder snapshot or replica made by a Leafen
-from before its schema baseline — whose schema history runs migration by
-migration from version 1 — is refused and left unchanged: start the new release
-with a new data root and bring the pages over by moving or exporting each
-workspace from the earlier one. Leafen does not open data from Hanji, the product it was before
-(including Hanji's earlier EdgeBase-based installations): a Hanji data
-directory, backup or archive is refused and left unchanged, with no in-place
-conversion; use Notion import to bring content into Leafen.
+From 0.2 on, your data carries over when you update Leafen, data made with
+0.1.0 included. Follow the release notes for the supported source and target
+versions. Never downgrade a live data root unless those notes explicitly
+provide a downgrade procedure.
+
+Two kinds of data from before Leafen's first release (0.1.0) are outside that
+promise; each is refused and left unchanged:
+
+- A data root, backup, folder snapshot or replica made by a development build
+  from before the schema baseline, whose schema history runs migration by
+  migration from version 1. Start the new release with a new data root and
+  bring the pages over by moving or exporting each workspace from the earlier
+  one.
+- Data from Hanji, the project's name before Leafen (including Hanji's earlier
+  EdgeBase-based installations): a data directory, backup or archive. There is
+  no in-place conversion; use Notion import to bring content into Leafen.
 
 ### The desktop app updates itself
 
@@ -1597,8 +1698,8 @@ a browser that set a server up — goes on through a few steps, each of which
 can wait: its address for other devices, how outside agents connect (a text
 with a one-time code to paste into Claude Code, Codex or another agent, or
 the address a Claude or ChatGPT app's custom connector takes — Leafen runs no
-agents of its own). The workspace then opens on its Getting Started page, as
-Notion's does; other devices are added in Settings → Account. Settings → Preferences → Install → **Finish what was
+agents of its own). The workspace then opens on its Getting Started page;
+other devices are added in Settings → Account. Settings → Preferences → Install → **Finish what was
 skipped at install** brings back what waited. An app that already has its own workspace
 keeps it and isn't asked.
 
@@ -1636,8 +1737,8 @@ There it answers as any server does:
   logged in to the account as a new device by a one-time device code.
 - **A phone or another computer.** The workspace menu's **Add a device** (also in
   Settings → Account) shows
-  a QR code of the outside address with a one-time code, which the phone app
-  scans, or the code to type on the other device's login screen.
+  a QR code of the outside address with a one-time code, which the phone's
+  camera opens, or the code to type on the other device's login screen.
 - **Other people.** An invitation by name or email, or a workspace's invite
   link, lets them in with a name; sign-up stays closed to anyone else, as on a
   server set up now. Their devices, backup logins and two-step verification
@@ -1653,11 +1754,12 @@ move it to an always-on server.
 
 A server in Docker never replaces itself: changing its own
 container would need control of Docker from inside it. Administrators get the
-update notice above. To update:
+update notice above. To update, back up, pull the new image and recreate the
+container on the same data volume, following the steps above: with Compose,
+as [Docker Compose](#docker-compose) shows, with the commands that show the
+image and build that run, or on a NAS with its own presses, as
+[Updating](install.md#updating) in the install guide shows.
 
-- with an outside tool that follows the image, such as Watchtower, after a
-  backup;
-- or by hand: back up, pull the new image and recreate the container on the
-  same data volume, following the steps above; with Compose, as
-  [Docker Compose](#docker-compose) shows, with the commands that show the
-  image and build that run.
+We don't suggest an automatic image updater beside Leafen: it updates without
+the administrators knowing, and Watchtower, the best known, has been archived
+since December 2025.

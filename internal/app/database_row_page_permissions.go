@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database row page shared on its own opens by its share for someone the
@@ -127,6 +127,7 @@ func loadDatabaseRowPagePermissions(app core.App, principalID, rowID, cursor, op
 	}
 	for _, row := range rows {
 		label, email := row.PrincipalID, ""
+		// dropped read: names only; unread, the person goes by their id
 		if user, err := app.FindRecordById("users", row.PrincipalID); err == nil {
 			label, email = user.GetString("name"), user.Email()
 			if strings.TrimSpace(label) == "" {

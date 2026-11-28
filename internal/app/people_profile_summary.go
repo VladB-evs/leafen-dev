@@ -3,7 +3,7 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A person's profile answers with their newest activity and pages, a few of

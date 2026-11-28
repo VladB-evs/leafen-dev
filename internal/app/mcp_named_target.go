@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A tool given a page or database by its ID or address that the account it
@@ -157,6 +157,7 @@ func mcpAccountOpensPage(app core.App, authority mcpAuthority, target mcpNamedTa
 			containerID = id
 		}
 		location, err := loadMCPDatabaseContainerLocationWith(app, containerID, true)
+		// dropped read: unread, the target is told as one the account can't open, the narrower side
 		if err != nil {
 			return "", true
 		}
@@ -173,7 +174,9 @@ func mcpAccountOpensPage(app core.App, authority mcpAuthority, target mcpNamedTa
 func authorizeMCPPageRead(app core.App, principalID, pageID string) (pageAuthorization, error) {
 	authorization, err := authorizePage(app, principalID, pageID, permissionWorkspaceRead)
 	if isPermissionDenied(err) {
-		if template, templateErr := isDatabaseTemplatePageID(app, pageID); templateErr == nil && template {
+		if template, templateErr := isDatabaseTemplatePageID(app, pageID); templateErr != nil {
+			return authorization, templateErr
+		} else if template {
 			authorization, err = authorizeDatabaseTemplateBody(app, principalID, pageID, pageAccessRoleView)
 		}
 	}

@@ -152,8 +152,8 @@ function join(editor: Editor, earlier: NativeProjectedBlock | Spot, later: Nativ
   // columns. Notion's, measured in Chrome with no script before the key and a
   // letter typed after it: two columns of one line each, ⌦ at the first's end
   // and ⌫ at the second's start, caret at the joined line's start (2026-11-15,
-  // worker w1132 4 of 4, and w1249 in another tab at another time); with three,
-  // one going, where the texts met (w1132 2 of 2).
+  // four of four, and again in another tab at another time); with three,
+  // one going, where the texts met (two of two).
   const options = mergeOptions(editor);
   if (options && holdsItsHolder(state.doc, later)) {
     const caret = endsColumns(state.doc, earlier, later) ? earlier.contentFrom : at;

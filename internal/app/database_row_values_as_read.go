@@ -5,7 +5,7 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A value can be written on the condition that the row still holds it as its

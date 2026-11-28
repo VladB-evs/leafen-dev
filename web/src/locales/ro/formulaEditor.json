@@ -34,7 +34,8 @@
     "date": "Dată",
     "list": "Listă",
     "people": "Persoane",
-    "special": "Special"
+    "special": "Special",
+    "variables": "Variabile"
   },
   "definition": "Definiție",
   "showDefinition": "Afișează documentația",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() nu are destule argumente: îi trebuie {{expected}} și are {{given}}.",
     "argumentExtra": "Prea multe argumente pentru {{name}}().",
     "callFailed": "{{name}}() nu a putut rula.",
+    "notCalled": "{{name}}() are nevoie de paranteze pentru a rula.",
+    "noArguments": "{{name}}() nu acceptă valori, așa că nu poate fi folosită după una.",
+    "identifierExpected": "Aici trebuie să fie un nume.",
     "roundNonInteger": "Rotunjirea are nevoie de un număr întreg de zecimale, nu {{precision}}.",
     "roundTooManyPlaces": "Rotunjirea se oprește la 12 zecimale, așa că {{precision}} nu funcționează.",
     "toNumberList": "O listă nu poate fi dată funcției toNumber(); folosiți first() sau at() pentru un singur element, ori map() pentru fiecare.",

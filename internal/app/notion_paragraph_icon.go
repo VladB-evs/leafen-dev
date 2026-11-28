@@ -3,7 +3,7 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notionParagraphIconRefused is what Notion says of an icon on a paragraph

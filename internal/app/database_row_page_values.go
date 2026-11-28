@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -59,9 +59,12 @@ func databaseRowPageMutationAuthorization(
 // databaseRowRelationsWritable is whether the person writes a row's
 // relations: they edit the database's page itself, so the rows a relation
 // reaches are theirs to reach.
-func databaseRowRelationsWritable(app core.App, principalID, containerPageID string) bool {
+func databaseRowRelationsWritable(app core.App, principalID, containerPageID string) (bool, error) {
 	_, err := authorizePageBody(app, principalID, containerPageID, permissionWorkspaceWrite)
-	return err == nil
+	if storageFailure(err) {
+		return false, err
+	}
+	return err == nil, nil
 }
 
 // planDatabaseRowPageValues checks the values a request writes against the
@@ -162,8 +165,11 @@ func writeDatabaseRowPageValues(ygo *pocketBaseYgoPersistence) func(*core.Reques
 					if err := databaseRowValuesAsRead(txApp, current, input.Expected); err != nil {
 						return contentGraphMutationPreparation{}, err
 					}
-					values, err := planDatabaseRowPageValues(txApp, current, input.Values,
-						databaseRowRelationsWritable(txApp, user.Id, current.ContainerPageID))
+					relationsWritable, err := databaseRowRelationsWritable(txApp, user.Id, current.ContainerPageID)
+					if err != nil {
+						return contentGraphMutationPreparation{}, err
+					}
+					values, err := planDatabaseRowPageValues(txApp, current, input.Values, relationsWritable)
 					if err != nil {
 						return contentGraphMutationPreparation{}, err
 					}
@@ -192,7 +198,9 @@ func writeDatabaseRowPageValues(ygo *pocketBaseYgoPersistence) func(*core.Reques
 					// rename box or heading, a mention they can't open in marks —
 					// keeps the mention as stored, as a graph write does
 					// (content_graph_writer_mentions.go).
-					restoreGraphWriteAsStored(txApp, &written)
+					if err := restoreGraphWriteAsStored(txApp, &written); err != nil {
+						return contentGraphMutationPreparation{}, err
+					}
 					return contentGraphMutationPreparation{Operations: written.Operations}, nil
 				},
 			},

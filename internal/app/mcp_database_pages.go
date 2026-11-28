@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // MCP's page tools write database pages through the Public API's database

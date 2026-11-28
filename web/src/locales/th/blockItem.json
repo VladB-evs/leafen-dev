@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "การอัพโหลดไฟล์ล้มเหลว",
   "uploadServerUnreachable": "อัพโหลด {{fileName}} ไม่ได้: เชื่อมต่อเซิร์ฟเวอร์ไม่ได้",
   "uploadFileTooLarge": "ไฟล์ใหญ่เกินไป ขีดจำกัดการอัพโหลดปัจจุบันคือ 5 GB",
-  "uploadUnsafeFileType": "ไม่สามารถอัพโหลดไฟล์เว็บแบบแอคทีฟ เช่น HTML, SVG, XML และ JavaScript ได้",
   "uploadFinalizing": "กำลังสรุปผล",
   "uploadingFile": "กำลังอัพโหลด {{fileName}}",
   "uploadPreparing": "กำลังเตรียม",
@@ -303,6 +302,10 @@
     "removeAllConfirm": "บล็อคที่ซิงค์นี้มีสำเนามากกว่า 10 ชุด การยกเลิกการซิงค์ทั้งหมดจะลบทุกสำเนา และไม่สามารถเลิกทำได้ ต้องการดำเนินการต่อหรือไม่",
     "removedAll_other": "ลบ {{count}} สำเนาแล้ว",
     "unavailable": "บล็อคต้นฉบับไม่พร้อมใช้งาน",
+    "noAccess": "ไม่มีสิทธิเข้าถึง",
+    "noAccessBody": "เฉพาะผู้ที่เปิดหน้าของต้นฉบับได้เท่านั้นจึงจะเห็นเนื้อหาที่อยู่ในนั้น",
+    "accessRequested": "ขอสิทธิเข้าถึงแล้ว",
+    "accessRequestLater": "ลองอีกครั้งในภายหลัง",
     "unsyncAllKept_other": "สำเนา {{count}} ชุดยังคงอยู่ตามเดิม: คุณไม่สามารถเปลี่ยนหน้าหรือเนื้อหาของสำเนาเหล่านั้นได้",
     "unsyncedAll_other": "ยกเลิกการซิงค์ {{count}} สำเนาแล้ว",
     "removeAllConfirmAction": "ยกเลิกการซิงค์ทั้งหมด",
@@ -572,6 +575,7 @@
     "openInLeafen": "เปิดใน Leafen"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” ไม่ได้ถูกนำเข้ามาพร้อมกับการนำเข้า — เพิ่มได้ที่นี่",
     "upload": "อัพโหลด",
     "link": "ลิงค์",
     "chooseFile": "เลือกไฟล์",

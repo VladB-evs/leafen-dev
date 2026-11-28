@@ -6,8 +6,8 @@ import (
 	"hash/fnv"
 	"sort"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A query reads through its relations to the data sources they point to: a

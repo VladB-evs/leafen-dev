@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A running migration's time left is one number wherever it shows — the
@@ -316,6 +316,7 @@ func notionMigrationStageKindsNoticed() []string {
 // migration notices, if a migration ran it.
 func settleNotionMigrationNoticeHeadsOfJob(app core.App, jobID, ownerID string) {
 	job, err := loadStoredJob(app, jobID, ownerID)
+	// dropped read: notice heads only; unread, they settle at the next notice
 	if err != nil {
 		return
 	}

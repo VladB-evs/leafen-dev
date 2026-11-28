@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -239,7 +239,7 @@ func (p *pocketBaseYgoPersistence) applyDatabaseRelationPairWork(
 	}
 	workspace, err := p.app.FindRecordById(workspacesCollection, work.WorkspaceID)
 	if err != nil {
-		return true, nil
+		return !storageFailure(err), refusedUnlessStorage(nil, err)
 	}
 	system := systemJobSubjectFor(workspace)
 	// Its rows' values are the other side of the person's change and pass as

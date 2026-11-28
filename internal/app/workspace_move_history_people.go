@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -208,8 +208,10 @@ func workspaceMovedPeopleProfiles(app core.App, actorIDs []string, known map[str
 			continue
 		}
 		name := ""
-		if err := app.DB().NewQuery(`SELECT [[name]] FROM {{leafen_workspace_moved_people}} WHERE [[person_id]] = {:person} LIMIT 1`).
-			Bind(dbx.Params{"person": actorID}).Row(&name); err != nil || name == "" {
+		if _, err := queryRow(app.DB().NewQuery(`SELECT [[name]] FROM {{leafen_workspace_moved_people}} WHERE [[person_id]] = {:person} LIMIT 1`).
+			Bind(dbx.Params{"person": actorID}), &name); err != nil {
+			return nil, err
+		} else if name == "" {
 			continue
 		}
 		known[actorID] = true

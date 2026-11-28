@@ -45,6 +45,40 @@ export function pageMenuOffers(row: PageMenuRowKey, canEdit: boolean): boolean {
   return canEdit || READER_ROWS.has(row);
 }
 
+/**
+ * Whether one may archive or unarchive a page — a page, a database row's
+ * page, a database, wherever "보관" or "보관 취소" is offered: the
+ * workspace's own people, never a guest, whatever they may do on it; the
+ * server refuses a guest's (page_metadata_guest.go). Notion's "보관" goes
+ * with its plan: on the Business plan its owner's page "⋯" has it between
+ * "페이지 잠금" and "휴지통으로 이동", on the free plan no one's does (seen
+ * 2026-11-28 in Chrome at 1440, two tabs at different times each);
+ * Leafen, which has no plans, offers it as the Business plan does, to the
+ * workspace's people, in the same place. No guest's has it — a guest's row
+ * page "⋯", opened whole or in its peek, given edit or full access (seen
+ * 2026-11-28 in Chrome at 1054 wide, two tabs at different times).
+ */
+export function archivesPages(guest: boolean): boolean {
+  return !guest;
+}
+
+/**
+ * The rows a guest's page "⋯" leaves out — a page's and a database row's
+ * page's, opened whole or in its peek, alike (seen 2026-11-16 on a page, and
+ * 2026-11-28 on a row's page given edit, then full access, two tabs each):
+ * "보관" (archivesPages), "더 보기 › 실행 취소", and Leafen's read log but
+ * with full access, which it takes (read_log_routes.go). "옮기기" is dimmed
+ * without full access, a guest's or a member's, as the server's move asks it.
+ * "더 보기 › 위키로 전환" and its undoing are a guest's with full access alone,
+ * a page's (a row's page has none), as Notion's (seen 2026-11-28 in Chrome, two
+ * tabs at different times: it made the wiki, and undid it) and the server's
+ * (wiki_guest.go).
+ */
+export function pageMenuGuestRows(guest: boolean, fullAccess: boolean) {
+  return { archive: archivesPages(guest), undo: !guest, readLog: !guest || fullAccess, move: fullAccess,
+    contents: copiesPageContents(guest, fullAccess), wiki: !guest || fullAccess };
+}
+
 /** Whether the page's "⋯" ends with when and by whom it was last edited: only for one who may edit it. */
 export function pageMenuShowsEditedFoot(canEdit: boolean): boolean {
   return canEdit;
@@ -70,12 +104,14 @@ export function shareAsksEdit({ guest, restricted, appManaged }: { guest: boolea
  * Whether "페이지 내용 복사하기" and "내보내기" are offered (not dimmed) to
  * whoever reads the page: to the workspace's own people whatever they may do
  * on it — a member given read or comment copies its Markdown and exports it —
- * and dimmed for a guest, one allowed to edit too, as Notion's (seen
- * 2026-11-28 in Chrome at 1440, dpr 1, two tabs at different times: the
- * workspace's owner given read and comment had both, the copy taking the
- * body's Markdown; a guest given edit, comment or read had them dimmed). The
- * server reads a page's Markdown and export for anyone who may read it.
+ * and to a guest only with the page's full access, dimmed for one allowed to
+ * edit, comment or read, as Notion's (seen 2026-11-28 in Chrome, two tabs at
+ * different times each: the workspace's owner given read and comment had
+ * both, the copy taking the body's Markdown; a guest given edit, comment or
+ * read had them dimmed, one given full access had them on, a page's "⋯" and
+ * a row's page's alike). The server exports a guest's page by the same rule
+ * (workspace_export_guest.go).
  */
-export function copiesPageContents(guest: boolean): boolean {
-  return !guest;
+export function copiesPageContents(guest: boolean, fullAccess: boolean): boolean {
+  return !guest || fullAccess;
 }

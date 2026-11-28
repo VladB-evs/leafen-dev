@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A Leafen archive, of a workspace or of a page, carries where each sub-page
 // hangs as the page keeps it (mention_anchored_pages.go): the line, table

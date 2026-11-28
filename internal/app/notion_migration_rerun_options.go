@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A select's, multi-select's or status's options follow Notion's when the
-// same plan runs again, as the property's name does (decision "설계 우선
-// Notion 이사" 3절 원칙 4; 2026-11-24: an option renamed or recoloured in
+// same plan runs again, as the property's name does (what changed in Notion
+// during the move comes; 2026-11-24: an option renamed or recoloured in
 // Notion kept its old name and colour, one Notion deleted stayed, and one
 // Notion added came into no property, its rows holding an option the
 // property didn't have). An option is the same one by its ID, so the rows,

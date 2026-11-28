@@ -75,7 +75,7 @@ type PagesKept = WeakMap<readonly GraphRow[], Kept>;
 // every row's page again over the others', and every card of each drew
 // again for a row made in the table beside them (2026-11-27: a table's
 // "+ 새 페이지" with its board, list, gallery, calendar and timeline on the
-// page drew some 6,900 parts for 50 rows, 290 ms on the NAS and CPU ×2).
+// page drew some 6,900 parts for 50 rows, 290 ms on a NAS and CPU ×2).
 const pagesKept = new WeakMap<PagePresenting, PagesKept>(), rowPagesKept: PagesKept = new WeakMap();
 function pagesKeptFor(presenting: PagePresenting) {
   let store = pagesKept.get(presenting);

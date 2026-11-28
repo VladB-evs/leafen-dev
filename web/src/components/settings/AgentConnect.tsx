@@ -10,7 +10,7 @@ import { serverOrigin } from "@/lib/serverOrigin";
 import {
   agentConnectionPrompt, agentEntryNames, agentInstallLinks, agentInstructionLines, agentServerAddress,
 } from "@/lib/agentConnection";
-import { CODE_EXCHANGE_PATH, makeAgentConnection } from "@/lib/agentConnectionText";
+import { makeAgentConnection } from "@/lib/agentConnectionText";
 import { agentServerLatinName } from "@/lib/agentEntryNames";
 import { agentConnectThisComputerText } from "@/lib/agentConnectThisComputer";
 import { claudeConnectorBlockingPort } from "@/lib/claudeConnector";
@@ -27,8 +27,7 @@ import { KEY_LIFETIME_KEYS, keyLifetimeEnd } from "./KeyLifetimeRow";
 const CODE_LIFETIME_MS = 10 * 60_000;
 
 /**
- * "Connect an agent" (the agents-outside decision's addition of 2026-11-04;
- * the first-run guides decision of 2026-11-08, 2): one thing shows first —
+ * "Connect an agent": one thing shows first —
  * "Copy text", the one text to paste into any agent, and a moving guide of
  * pasting it into one under it. An agent that adds servers itself connects
  * by it, and one that can't tells the person where to put what. Everything
@@ -87,7 +86,7 @@ export function AgentConnect({
   // last code (agent_start_offer.go); until one is made, the first run's yes.
   const [offerStart, setOfferStart] = useState(firstRun);
   // How long the key an agent trades the text's code for lives, said beside
-  // what it may do (agent key decision of 2026-11-16); another choice makes
+  // what it may do; another choice makes
   // a new text.
   const [lifetime, setLifetime] = useState<PersonalAccessTokenLifetime>("1y");
   // The agent connection a text's code makes works as its person, with
@@ -144,11 +143,10 @@ export function AgentConnect({
   // What the guide shows the agent getting before a text is made here: one
   // made the same way, with a stand-in for the code.
   const shownPrompt = useMemo(() => prompt || agentConnectionPrompt({
-    localOrigin: serverOrigin(), publicOrigin: address.outside ? address.origin : "", linesOrigin: address.origin, code: "lcc_…",
-    exchangePath: CODE_EXCHANGE_PATH, expiresAt: Date.now() + CODE_LIFETIME_MS,
-    canTurnOnPublic: address.outside ? undefined : mayChooseAddress, serverName, serverCode, person: session.user,
+    localOrigin: serverOrigin(), publicOrigin: address.outside ? address.origin : "", code: "lcc_…",
+    expiresAt: Date.now() + CODE_LIFETIME_MS, canTurnOnPublic: address.outside ? undefined : mayChooseAddress,
     keyEnds: keyLifetimeEnd(lifetime), offerStart,
-  }), [prompt, address, mayChooseAddress, serverName, serverCode, session.user, lifetime, offerStart]);
+  }), [prompt, address, mayChooseAddress, lifetime, offerStart]);
 
   // A copy button keeps its label and a toast says it copied (lib/copyNotice;
   // 2026-10-16: "명령 복사" copied and said nothing).
@@ -278,6 +276,8 @@ export function AgentConnect({
       <div className={styles.securityRow} data-agent-key-line={lifetime}>
         <div className={styles.securityInstruction}>
           <span>{t("agents.keyLine", { date: keyLifetimeEnd(lifetime) })}</span>
+          {/* The way to give an agent less, where it is made: the usual way reaches all its person reaches. */}
+          <span data-agent-narrow-line>{t("agents.narrowLine")}</span>
         </div>
         <AppSelect look="value" plain="ticked" menuWidth={180} menuGap={8} menuAlign="end" aria-label={t("personalAccessTokenExpiryLabel")}
           value={lifetime} onChange={(event) => { setLifetime(event.target.value as PersonalAccessTokenLifetime); setPrompt(""); }}>

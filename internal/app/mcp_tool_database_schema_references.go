@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's CREATE TABLE also writes columns that refer to something (its
@@ -139,7 +139,7 @@ func resolveMCPDatabaseSchemaReferences(app core.App, principalID, workspaceID, 
 						"notion-fetch gives (collection://…). A database being made has none yet, so for a relation to itself make it first, then add the relation with notion-update-data-source.")
 				}
 				if _, err := authorizePageBody(app, principalID, location.PageID, permissionWorkspaceRead); err != nil {
-					return graphInputError(errorCodeGraphReferenceInvalid, "The relation's data source isn't in this workspace.")
+					return refusedUnlessStorage(graphInputError(errorCodeGraphReferenceInvalid, "The relation's data source isn't in this workspace."), err)
 				}
 			}
 			// DUAL makes the matching property, on its own data source a

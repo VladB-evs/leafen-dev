@@ -11,9 +11,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A workspace's members subscribe to its events. Each sees and changes the
@@ -120,8 +120,10 @@ func eventWebhookWireFor(app core.App, subscription storedEventWebhookSubscripti
 		OwnerID: subscription.OwnerID, CreatedAt: subscription.Created, UpdatedAt: subscription.Updated,
 	}
 	if subscription.ConnectionID != "" {
-		_ = app.DB().NewQuery(`SELECT [[client_name]] FROM {{leafen_mcp_connections}} WHERE [[id]] = {:id}`).
-			Bind(dbx.Params{"id": subscription.ConnectionID}).Row(&wire.ConnectionName)
+		// dropped read: the connection's name only labels the webhook; unread,
+		// it shows without one.
+		_, _ = queryRow(app.DB().NewQuery(`SELECT [[client_name]] FROM {{leafen_mcp_connections}} WHERE [[id]] = {:id}`).
+			Bind(dbx.Params{"id": subscription.ConnectionID}), &wire.ConnectionName)
 	}
 	last := struct {
 		State      string `db:"state"`

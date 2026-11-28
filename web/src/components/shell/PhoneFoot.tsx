@@ -38,8 +38,8 @@ function watchFocus(changed: () => void) {
 /**
  * A page's foot on a phone, while nothing is being typed: the app's goes as a
  * line is edited, its caret tools standing on the keyboard instead, and
- * comes back as the keyboard goes (keyboardDownEndsEditing.ts), as w2270 saw
- * (2026-11-21, twice). Over the page, not in it: it scrolls with nothing.
+ * comes back as the keyboard goes (keyboardDownEndsEditing.ts), as seen on a
+ * phone (2026-11-21, twice). Over the page, not in it: it scrolls with nothing.
  */
 export function PhonePageFoot({ children }: { children: ReactNode }) {
   const pathname = usePathname();

@@ -14,11 +14,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Credentials people give an app (the mail decision of 2026-10-07): an app
+// Credentials people give an app: an app
 // declares what it needs — a mail account's user name and password — and a
 // person types it into a window Leafen draws outside the app's frame. Leafen
 // seals it like an outside sign-in's token. The app never sees it: its

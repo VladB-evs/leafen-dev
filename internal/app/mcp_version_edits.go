@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a page's versions changed, as the notion-get-version-changes tool
@@ -105,7 +105,7 @@ func readMCPVersionEdits(
 			}
 			// Only the range's versions count: the one it starts from is the
 			// page as it stood then, whose changes came before it, as
-			// Notion's ranges start (seen 2026-11-22, worker w2345: a title an
+			// Notion's ranges start (seen 2026-11-22: a title an
 			// integration renamed seconds before the start and the agent
 			// after it lists the agent's rename alone, first edited then, and
 			// the other way round the integration's).
@@ -201,7 +201,7 @@ func mcpVersionBlockListEdits(edits map[string]*mcpVersionEdits, before, after p
 // page was made with its title, so its first change in the range — a later
 // edit of its words — is no making of a block in the page's list
 // (mcpVersionBlockListEdits): Notion's title stays at the making and its
-// contributors leave that edit's maker out (seen 2026-11-22, worker w2345,
+// contributors leave that edit's maker out (seen 2026-11-22,
 // twice: an agent's later edits of a line an integration made the page with).
 func mcpVersionMadeWith(edits map[string]*mcpVersionEdits, made pageHistoryVersionWire, creation pageHistorySnapshotResponse) {
 	mark := func(key string) {

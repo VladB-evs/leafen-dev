@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -180,7 +180,7 @@ func queryMCPDataSourceView(
 		DataSourceID: view.DataSourceID, PageID: view.PageID, SourcePageID: source.PageID, Config: view.Config,
 	})
 	if err != nil {
-		return nil, notionMCPQueryDataSourcesOutput{}, failedBecause(errMCPToolFailed, err)
+		return nil, notionMCPQueryDataSourcesOutput{}, mcpReasoned(err)
 	}
 	limit := input.PageSize
 	if limit == 0 {
@@ -357,7 +357,7 @@ func queryMCPDataSourceRows(
 	page, err := authorizePage(app, authority.PrincipalID, location.PageID, permissionWorkspaceRead)
 	if err != nil || page.Workspace.WorkspaceID != location.WorkspaceID ||
 		page.Workspace.OwnerID != location.OwnerID {
-		return nil, notionMCPQueryDataSourcesOutput{}, notionImportFillingRefusal(ctx, app, errMCPCantRead, dataSourceID)
+		return nil, notionMCPQueryDataSourcesOutput{}, mcpRefusedUnlessStorage(notionImportFillingRefusal(ctx, app, errMCPCantRead, dataSourceID), err)
 	}
 	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
 		WorkspaceID: location.WorkspaceID,
@@ -681,7 +681,7 @@ func mcpDataSourceQueryError(err error) error {
 		errorCodeDatabaseQueryDependencyLimit:
 		return mcpInvalid("the query didn't read: check its filter and sorts against the data source's properties (notion-fetch), or start_cursor against the one it gave")
 	default:
-		return failedBecause(errMCPToolFailed, err)
+		return mcpReasoned(err)
 	}
 }
 

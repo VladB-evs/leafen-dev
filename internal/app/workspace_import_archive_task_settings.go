@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A workspace archive brings a database's sub-item, dependency and task
@@ -60,6 +60,7 @@ func workspaceImportArchiveTaskSettings(
 		len(binding.DataKey) <= maxWorkspaceImportArchiveDataKey && strings.TrimSpace(binding.DataKey) == binding.DataKey {
 		predecessor, predecessorErr := workspaceImportArchiveReference(db, binding.PredecessorPropertyID, workspaceExportItemProperty)
 		successor, successorErr := workspaceImportArchiveReference(db, binding.SuccessorPropertyID, workspaceExportItemProperty)
+		// dropped read: a read of the archive's own file: one that fails is the archive's, refused as its input
 		if predecessorErr == nil && successorErr == nil && predecessor != successor {
 			settings.Binding = &archiveDependencyBinding{
 				PredecessorPropertyID: predecessor, SuccessorPropertyID: successor, DataKey: binding.DataKey,
@@ -93,6 +94,7 @@ func workspaceImportArchiveTaskSetting(db workspaceImportArchiveQueryer, raw jso
 			continue
 		}
 		mapped, err := workspaceImportArchiveReference(db, id, workspaceExportItemProperty)
+		// dropped read: a read of the archive's own file: one that fails is the archive's, its setting left out
 		if err != nil {
 			return nil
 		}

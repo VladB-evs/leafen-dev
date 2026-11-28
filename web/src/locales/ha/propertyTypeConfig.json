@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "A share wannan zaɓin?",
   "defaultOptionKept": "Ba za a iya share zaɓin na asali ba",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Wani zaɓi ya riga yana da wannan suna.",
+  "optionNameTakenOk": "To",
   "optionDescription": "Bayanin zaɓi",
   "optionDescriptionPlaceholder": "Ƙara bayani…",
   "addOptionDescription": "Ƙara bayani",

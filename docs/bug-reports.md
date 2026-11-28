@@ -12,9 +12,9 @@ Not in an issue:
   [Discussions](https://github.com/leafen-org/leafen/discussions).
 - Security weaknesses are reported privately, as [SECURITY.md](../SECURITY.md)
   describes.
-- Code. Describe the fix you think of in words; we write the fix ourselves,
-  and pull requests from outside the team are not accepted yet, translation
-  fixes aside ([Translations](../CONTRIBUTING.md#translations)).
+- Code. A report describes the fix you think of in words; code comes as a
+  pull request, under the rule
+  [Pull requests](../CONTRIBUTING.md#pull-requests) describes.
 
 ## For agents
 
@@ -63,13 +63,15 @@ The form asks for these six, and each is required.
 4. **Steps.** Numbered, from a known state (a new workspace, or the data
    above just imported), one action each.
 5. **Expected and actual.** What you expected, and what happened instead:
-   the exact message, and the reference (`LF-…`) when one shows; whether it
-   happens every time.
+   the exact message, and whether it happens every time.
 6. **The fix you think of.** In words: where you think it goes wrong and what
-   should happen instead. No code, patches or diffs.
+   should happen instead. No code, patches or diffs here: code comes as a
+   pull request.
 
-Screenshots and logs are welcome in the form's last field, with personal data
-and secrets taken out. Keep one problem in each report, and search the issues
+The form's last field, **Error reference, logs and screenshots**, is
+optional: the error's reference (`LF-…`) when one shows — Leafen's **Report
+issue** puts it there — and screenshots and logs, with personal data and
+secrets taken out. Keep one problem in each report, and search the issues
 for the same symptom first.
 
 ## After it is posted

@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A row's values are written by property as a caller knows it: by its ID —
 // Leafen's own, as GET /pages/{id}/content-graph names it, or the public one

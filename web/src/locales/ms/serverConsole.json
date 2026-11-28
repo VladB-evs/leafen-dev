@@ -274,7 +274,8 @@
     "meta": "Versi pelayan ini dan semakan untuk versi baharu.",
     "currentTitle": "Versi semasa",
     "securityBand": "Kemas kini keselamatan {{version}} telah tersedia. Kemas kini pelayan ini.",
-    "securityBandOpen": "Lihat kemas kini"
+    "securityBandOpen": "Lihat kemas kini",
+    "checkOutwardOff": "Dimatikan semasa sambungan luar pelayan ini tidak aktif (Akses dari luar), jadi hanya maklumat yang disertakan bersama pelepasan digunakan."
   },
   "map": {
     "title": "Latar belakang peta",
@@ -287,7 +288,8 @@
     "attribution": "Teks atribusi",
     "attributionPlaceholder": "Atribusi yang diperlukan penyedia jubin",
     "attributionUrl": "Pautan atribusi",
-    "otherServers": "Untuk pelayan jubin lain, masukkan alamat dengan pemegang tempat {z}, {x} dan {y} berserta atribusi yang diperlukan penyedianya."
+    "otherServers": "Untuk pelayan jubin lain, masukkan alamat dengan pemegang tempat {z}, {x} dan {y} berserta atribusi yang diperlukan penyedianya.",
+    "outwardOff": "Sambungan luar pelayan ini tidak aktif (Akses dari luar), jadi hanya pelayan jubin dalam rangkaiannya yang melukis peta; jika tidak, peta memaparkan garis besar terbina dalam."
   },
   "schedule": {
     "title": "Sandaran berjadual",
@@ -1212,7 +1214,8 @@
       "heldMoved": "Data pelayan ini telah berpindah ke pelayan lain, yang kini menjawab pada alamat ini.",
       "heldWaiting": "Pelayan ini membuka alamatnya setelah ia mengesahkan bahawa ia masih memegang datanya; pelayan siap sedia mungkin telah mengambil alih.",
       "heldReplicaUnreachable": "Pelayan ini tidak dapat menghubungi replikanya, jadi alamatnya menunggu pelayan siap sedia, atau menunggu replika itu menjawab semula.",
-      "unknown": "Alamat itu tidak terbuka. Butiran menyatakan sebabnya."
+      "unknown": "Alamat itu tidak terbuka. Butiran menyatakan sebabnya.",
+      "outwardOff": "Sambungan luar pelayan ini tidak aktif, jadi terowong tidak dapat mencapai perkhidmatannya. Hidupkannya di bawah Sambungan luar."
     },
     "tokenInvalid": "Semak token terowong dan alamatnya, yang bermula dengan https://.",
     "addressInvalid": "Masukkan alamat yang bermula dengan https://, seperti https://wiki.example.com",
@@ -1572,5 +1575,11 @@
     "changesUnknown": "Komit binaan sebelumnya tiada dalam senarai perubahan binaan ini, jadi apa yang berubah tidak dapat diketahui.",
     "changesShow": "Tunjukkan komit",
     "changesNewest_other": "Hanya {{count}} yang terbaharu ditunjukkan."
+  },
+  "outward": {
+    "title": "Sambungan luar",
+    "switch": "Sambung ke luar rangkaian ini",
+    "help": "Pelayan hanya menghubungi ke luar rangkaiannya untuk perkara yang disenaraikan dalam panduan pengehosan sendiri: pemeriksaan harian untuk versi baharu dan senarai penaja, katalog aplikasi, jubin peta dalam pelayar, pratonton pautan, terowong dan perkhidmatan yang anda sambungkan. Data ruang kerja tidak dihantar ke mana-mana daripadanya dengan sendirinya. Untuk rangkaian tertutup, matikan ini: pelayan kemudian tidak mencapai apa-apa di luar komputer ini dan rangkaiannya, dan pelayan mel, penyedia log masuk serta sandaran di dalamnya terus berfungsi.",
+    "environmentOff": "Dimatikan untuk keseluruhan pelaksanaan oleh pemboleh ubah persekitaran pelayan LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

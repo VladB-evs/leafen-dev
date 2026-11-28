@@ -146,8 +146,8 @@ function leaveCaret(adapter: NativeEditorGraphAdapter, blockId: string, def: Blo
 }
 
 // What a block without text leaves, as Notion's, measured in Chrome by keys
-// with no script in the page and one letter typed after (2026-11-15 by
-// worker w1126, and again in another tab at another time by w1249): "/표"
+// with no script in the page and one letter typed after (2026-11-15, and
+// again in another tab at another time): "/표"
 // (a simple table) is selected even with an empty line right after it, the
 // letter going nowhere; "/목차" and "/이동 경로" put the caret at the start
 // of the next line that takes words, passing another table of contents (an

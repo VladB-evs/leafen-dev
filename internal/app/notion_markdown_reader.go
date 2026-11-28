@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // notionMarkdownReader is who reads a page's Markdown: where its links point,
 // whether it names things by their Leafen IDs, as the MCP tools do, and which

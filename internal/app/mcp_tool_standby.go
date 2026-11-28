@@ -5,12 +5,12 @@ import (
 	"errors"
 	"net/url"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_standby lets an agent of the server's administrator set up a
-// standby server with the person (the agent decision of 2026-10-19 09:33):
+// standby server with the person:
 // how backups, the replica and a pair stand on this server, what is left to
 // do, and the way through — candidates, the place, the connection code the
 // person pastes themselves, a rehearsed takeover and back, and a page on
@@ -79,7 +79,10 @@ func registerMCPStandbyTool(server *mcp.Server, app core.App) {
 			return nil, leafenMCPStandbyOutput{}, err
 		}
 		administrator, err := isAdministrator(app, authority.owner())
-		if err != nil || !administrator || authority.Scope < userKeyScopeAdmin {
+		if err != nil {
+			return nil, leafenMCPStandbyOutput{}, failedBecause(errMCPToolFailed, err)
+		}
+		if !administrator || authority.Scope < userKeyScopeAdmin {
 			return nil, leafenMCPStandbyOutput{}, errors.New("a standby server is for the server's administrator, on a connection whose tools and organizations leave it everything")
 		}
 		stored, err := loadScheduledBackup(app)
@@ -87,9 +90,15 @@ func registerMCPStandbyTool(server *mcp.Server, app core.App) {
 			return nil, leafenMCPStandbyOutput{}, err
 		}
 		projected := projectScheduledBackupWithRestore(app, stored)
-		output := leafenMCPStandbyOutput{Role: projected.Standby.Role, Release: ReleaseVersion(), Holds: countServerContents(app),
+		holds, err := countServerContents(app)
+		if err != nil {
+			return nil, leafenMCPStandbyOutput{}, err
+		}
+		output := leafenMCPStandbyOutput{Role: projected.Standby.Role, Release: ReleaseVersion(), Holds: holds,
 			Replication: projected.Replication, Standby: projected.Standby, Instructions: leafenMCPStandbyInstructions(mcpScreenLanguage(app, authority.owner())), ToDo: []string{}}
-		_ = app.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`).Row(&output.SchemaVersion)
+		if output.SchemaVersion, err = dataSchemaVersion(app); err != nil {
+			return nil, leafenMCPStandbyOutput{}, err
+		}
 		if free, _, ok := dataDiskSpace(app.DataDir()); ok {
 			output.DiskFreeMB = free >> 20
 		}

@@ -3,7 +3,7 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A two-way relation and its other side name each other. A copy whose

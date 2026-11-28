@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api } from "@/api";
 import type { GraphBlock } from "@/contentGraph";
 import { fileTransferBounds } from "@/fileTransferWire.generated";
-import { isUnsafeWorkspaceFileError } from "@/lib/fileSecurity";
 import { uploadWorkspaceFile, type UploadedWorkspaceFile } from "@/lib/storage";
 import { blockItemText } from "./blockItemLabels";
 import {
@@ -194,10 +193,8 @@ function managedMediaContent(uploaded: UploadedWorkspaceFile, block: GraphBlock)
   return content;
 }
 
-function uploadErrorIdentity(error: unknown, file: File) {
-  return isUnsafeWorkspaceFileError(error)
-    ? "unsafe"
-    : file.size > fileTransferBounds.maxFileBytes ? "too_large" : "unknown";
+function uploadErrorIdentity(file: File) {
+  return file.size > fileTransferBounds.maxFileBytes ? "too_large" : "unknown";
 }
 
 /**
@@ -243,7 +240,7 @@ export function sendBlockFile(current: NativeEditorGraphAdapter, blockId: string
   }).catch((failure: unknown) => {
     if (controller.signal.aborted) return;
     pendingBlockFiles.delete(blockId);
-    const identity = uploadErrorIdentity(failure, file);
+    const identity = uploadErrorIdentity(file);
     update({ error: blockUploadErrorMessage(failure, file.name, identity), retryable: identity === "unknown" });
   }).finally(endTurn);
   return true;

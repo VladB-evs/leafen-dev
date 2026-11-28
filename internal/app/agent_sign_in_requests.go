@@ -10,20 +10,20 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// A browser signs in by the person's agent (user decision 2026-11-16, from
+// A browser signs in by the person's agent (from
 // the report of a person's agent moving their Notion: people didn't know
 // which of the QR and the code to press, and an agent's own browser stood at
 // the sign-in screen). As a device's sign-in in OAuth (RFC 8628), turned
 // round: the sign-in screen asks with no account and shows a short code; the
 // person gives it to an agent already connected — or, in a browser the agent
-// works in, the agent presses for it there itself after asking them once
-// (2026-11-22, the user) —, which shows them the
+// works in, the agent presses for it there itself after asking them once —,
+// which shows them the
 // browser's device, address and time (leafen_sign_in_requests, asking them
 // as person_ask.go does) and approves it as the person it works for. The
 // agent never makes a code: it approves only one a screen shows, so an agent
@@ -359,10 +359,12 @@ func agentSignInRequestDevice(request agentSignInRequest, language string) strin
 // browser; it opens Settings › Account, where the device can be signed out.
 func notifyAgentSignInApproved(app core.App, request agentSignInRequest, ownerID, clientName string) {
 	workspaceID, err := personNoticeWorkspace(app, ownerID, "")
+	// dropped read: a notice only; unread, the sign-in stands without it
 	if err != nil || workspaceID == "" {
 		return
 	}
 	language, err := serverTextLanguage(app, ownerID, nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}

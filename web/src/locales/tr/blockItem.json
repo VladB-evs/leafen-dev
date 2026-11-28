@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Dosya yüklenemedi.",
   "uploadServerUnreachable": "{{fileName}} yüklenemedi: sunucuya ulaşılamıyor.",
   "uploadFileTooLarge": "Dosya çok büyük. Mevcut yükleme sınırı 5 GB.",
-  "uploadUnsafeFileType": "HTML, SVG, XML ve JavaScript gibi etkin web içeriği dosyaları yüklenemez.",
   "uploadFinalizing": "Tamamlanıyor",
   "uploadingFile": "{{fileName}} yükleniyor",
   "uploadPreparing": "Hazırlanıyor",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} kopya kaldırıldı.",
     "removedAll_other": "{{count}} kopya kaldırıldı.",
     "unavailable": "Orijinal blok kullanılamıyor.",
+    "noAccess": "Erişim yok",
+    "noAccessBody": "Yalnızca orijinalin sayfasını açabilen kişiler içeriğini görebilir.",
+    "accessRequested": "Erişim istendi",
+    "accessRequestLater": "Sonra tekrar deneyin",
     "unsyncAllKept_one": "{{count}} kopya olduğu gibi bırakıldı: sayfasını veya içeriğini değiştiremezsiniz.",
     "unsyncAllKept_other": "{{count}} kopya olduğu gibi bırakıldı: sayfalarını veya içeriklerini değiştiremezsiniz.",
     "unsyncedAll_one": "{{count}} kopyanın senkronizasyonu kaldırıldı.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen'de aç"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” içe aktarmayla gelmedi — buraya ekleyin",
     "upload": "Yükle",
     "link": "Bağlantı",
     "chooseFile": "Dosya seç",

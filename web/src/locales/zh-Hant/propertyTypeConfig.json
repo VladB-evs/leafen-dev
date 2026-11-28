@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "要刪除此選項嗎？",
   "defaultOptionKept": "無法刪除預設選項",
   "defaultOptionKeptOk": "好的",
+  "optionNameTaken": "其他選項已使用此名稱。",
+  "optionNameTakenOk": "好的",
   "optionDescription": "選項說明",
   "optionDescriptionPlaceholder": "新增說明…",
   "addOptionDescription": "新增說明",

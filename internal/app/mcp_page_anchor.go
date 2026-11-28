@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Content an agent places by an anchor (notion_page_markdown_anchor.go) is

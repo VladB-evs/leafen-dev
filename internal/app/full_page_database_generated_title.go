@@ -3,7 +3,7 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The linked starter gives navigation a name while its large title invites

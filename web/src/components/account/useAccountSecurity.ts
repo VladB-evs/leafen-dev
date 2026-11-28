@@ -18,6 +18,7 @@ import { loadSession, sameSessionSignIn } from "@/lib/authSessionStore";
 import type { Session } from "@/types";
 import { withLoadDeadline } from "@/lib/lazyScreen";
 import { passwordAcceptable } from "@/lib/passwordRule";
+import { errorField } from "@/lib/errorField";
 
 type SecurityBusy =
   | ""
@@ -170,7 +171,7 @@ export function useAccountSecurity(
     } catch (caught) {
       if (!isCurrent(lifecycle, context)) return false;
       setError(productErrorMessage(caught, "accountSecurity.password"));
-      if ((caught as { code?: unknown } | null)?.code === authErrorCodes.invalidCredentials) setPasswordInvalid("current");
+      if (errorField(caught, "code") === authErrorCodes.invalidCredentials) setPasswordInvalid("current");
       return false;
     } finally {
       if (isCurrent(lifecycle, context)) setBusy("");

@@ -557,7 +557,8 @@ func workspaceImportManagedImageContent(fileID, name, words string) json.RawMess
 }
 
 // workspaceImportMediaLine reads a line holding only an image (a web
-// address or an uploaded file) or an uploaded file link into its block.
+// address, an uploaded file or one that didn't come in) or a file's link
+// into its block.
 func workspaceImportMediaLine(line string) (string, json.RawMessage, bool) {
 	trimmed := strings.TrimSpace(line)
 	if match := workspaceImportFileLinePattern.FindStringSubmatch(trimmed); match != nil &&
@@ -570,7 +571,7 @@ func workspaceImportMediaLine(line string) (string, json.RawMessage, bool) {
 	}
 	match := workspaceImportImagePattern.FindStringSubmatch(trimmed)
 	if match == nil {
-		return "", nil, false
+		return workspaceImportMissingFileLine(trimmed)
 	}
 	if fileID, uploaded := strings.CutPrefix(match[2], workspaceImportFileReference); uploaded {
 		if !workspaceImportReferenceIDPattern.MatchString(fileID) {
@@ -582,8 +583,7 @@ func workspaceImportMediaLine(line string) (string, json.RawMessage, bool) {
 		}
 		return graphBlockTypeImage, workspaceImportManagedImageContent(fileID, name, ""), true
 	}
-	content, image := workspaceImportImageLine(match[2])
-	return graphBlockTypeImage, content, image
+	return workspaceImportImageOrMissing(match[2], match[1])
 }
 
 // workspaceImportImageLine reads an image's web address into an image

@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "¿Eliminar esta opción?",
   "defaultOptionKept": "No se puede eliminar la opción predeterminada",
   "defaultOptionKeptOk": "Entendido",
+  "optionNameTaken": "Otra opción ya tiene este nombre.",
+  "optionNameTakenOk": "Entendido",
   "optionDescription": "Descripción de la opción",
   "optionDescriptionPlaceholder": "Agregar una descripción…",
   "addOptionDescription": "Agregar descripción",

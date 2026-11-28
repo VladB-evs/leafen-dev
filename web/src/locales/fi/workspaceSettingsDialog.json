@@ -1921,6 +1921,7 @@
     "copyText": "Kopioi teksti",
     "pasteHint": "Kopioi teksti ja liitä se palvelijaan, kuten Claude Codeen tai Codexiin: se yhdistyy itsestään.",
     "keyLine": "Palvelijan saama avain: omat käyttöoikeuteni · {{date}} asti (chat-sovellusten liittimet uusiutuvat itsestään käytön aikana)",
+    "narrowLine": "Palvelija yltää oletuksena kaikkialle, minne sinäkin. Jos haluat antaa sille vähemmän, tee siitä sen sijaan MCP-tunnus (Asetukset → Ominaisuudet → Palvelijat → MCP-osoite ja avaimet → Luo avain): yksi työtila, ja vain ne sivut ja työkalut, jotka valitset sen sivulla.",
     "workspacesLegend": "Yhdistettävät työtilat",
     "defaultWorkspaceLine": "Oletustyötila: missä palvelija työskentelee, kun se ei nimeä työtilaa",
     "defaultWorkspaceLabel": "Oletustyötila",
@@ -1930,7 +1931,7 @@
     "cursor": "Yhdistä Cursor",
     "vscode": "Lisää VS Codeen",
     "instructionTitle": "Rivit ohjetiedostoosi",
-    "instructionHint": "Lisää ne koko käyttäjän laajuiseen ohjetiedostoon (~/.claude/CLAUDE.md tai ~/.codex/AGENTS.md), jotta palvelija käyttää Leafenia muistinasi kaikkialla; jos haluat myöhemmin rajata ne yhteen kansioon, siirrä ne kyseisen kansion omaan tiedostoon (CLAUDE.md, AGENTS.md). Kirjoita mukaan vain osoite, ei koskaan avainta.",
+    "instructionHint": "Lisää ne itse valitsemaasi paikkaan, sillä mikään ei tee sitä puolestasi: käyttäjänlaajuiseen ohjetiedostoosi (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md tai palvelijasi omaan tiedostoon), jolloin palvelija hakee Leafenistä ennen kuin vastaa työtäsi koskeviin kysymyksiin kaikissa projekteissa; tai yhden projektin omaan tiedostoon (sen kansiossa olevat CLAUDE.md ja AGENTS.md), jolloin se hakee tietoja vain kyseisen projektin töistä. Sisällytä vain osoite, ei koskaan avainta.",
     "httpsRequired": "Tätä osoitetta ({{origin}}) ei ole salattu, joten palvelijat eivät voi muodostaa siihen yhteyttä.",
     "httpsRequiredChoose": "Ota julkinen osoite käyttöön, jotta yhteys voi muodostua HTTPS:n yli. Jos palvelija on tällä tietokoneella, voit myös avata Leafenin sen localhost-osoitteessa ja muodostaa yhteyden siellä.",
     "httpsRequiredAsk": "Pyydä palvelimen ylläpitäjää ottamaan julkinen osoite käyttöön. Jos palvelija on palvelimen omalla tietokoneella, voit myös avata Leafenin sen localhost-osoitteessa ja muodostaa yhteyden siellä.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} muu asetus",
   "auditSettingOthers_other": "{{count}} muuta asetusta",
   "emailRemove": "Poista",
-  "emailRemoved": "Sähköpostiosoite poistettu"
+  "emailRemoved": "Sähköpostiosoite poistettu",
+  "auditOutwardConnectionsUpdate": "Ulkoiset yhteydet otettu käyttöön tai poistettu käytöstä"
 }

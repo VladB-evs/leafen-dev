@@ -276,7 +276,8 @@
     "meta": "This server’s version, and checking for new ones.",
     "currentTitle": "Current version",
     "securityBand": "Security update {{version}} is out. Update this server.",
-    "securityBandOpen": "See the update"
+    "securityBandOpen": "See the update",
+    "checkOutwardOff": "Off while this server’s outside connections are off (Access from outside), so only the information bundled with the release is used."
   },
   "map": {
     "title": "Map background",
@@ -289,7 +290,8 @@
     "attribution": "Attribution text",
     "attributionPlaceholder": "Attribution the tile provider requires",
     "attributionUrl": "Attribution link",
-    "otherServers": "For another tile server, enter an address with {z}, {x} and {y} placeholders together with the attribution its provider requires."
+    "otherServers": "For another tile server, enter an address with {z}, {x} and {y} placeholders together with the attribution its provider requires.",
+    "outwardOff": "This server’s outside connections are off (Access from outside), so only a tile server inside its network draws; otherwise maps show the bundled outline."
   },
   "schedule": {
     "title": "Scheduled backups",
@@ -1229,7 +1231,8 @@
       "heldMoved": "This server’s data moved to another server, which now answers at this address.",
       "heldWaiting": "This server opens its address once it confirms it still holds its data; its standby may have taken over.",
       "heldReplicaUnreachable": "This server can’t reach its replica, so its address waits for the standby, or for the replica to answer again.",
-      "unknown": "The address isn’t open. Details says why."
+      "unknown": "The address isn’t open. Details says why.",
+      "outwardOff": "This server’s outside connections are off, so the tunnel can’t reach its service. Turn them on under Outside connections below."
     },
     "tokenInvalid": "Check the tunnel’s token and its address, which starts with https://.",
     "addressInvalid": "Enter an address that starts with https://, such as https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Show commits",
     "changesNewest_one": "Only the newest {{count}} is shown.",
     "changesNewest_other": "Only the newest {{count}} are shown."
+  },
+  "outward": {
+    "title": "Outside connections",
+    "switch": "Connect outside this network",
+    "help": "The server reaches outside its network only for what the self-hosting guide lists: the daily check for a new version and the sponsor list, the app catalog, map tiles in browsers, link previews, tunnels and the services you connect. Workspace data goes to none of them on its own. For a closed network, turn this off: the server then reaches nothing past this computer and its network, and its mail server, login provider and backups there keep working.",
+    "environmentOff": "Turned off for the whole deployment by the server environment variable LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

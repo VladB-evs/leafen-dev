@@ -4,7 +4,7 @@ import styles from "./BackupFailureNotice.module.css";
 
 /**
  * A security release the server's daily check found, told to its
- * administrators in the band over the app (user decision 2026-11-05): only a
+ * administrators in the band over the app: only a
  * security one; an ordinary new version stays in 설정 › 서버 › 업데이트. As the
  * backup band, it comes in with a page, not under a pointer about to press
  * (useSteadyBand).

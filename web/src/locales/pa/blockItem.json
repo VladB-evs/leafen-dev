@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "ਫਾਈਲ ਅੱਪਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।",
   "uploadServerUnreachable": "{{fileName}} ਨੂੰ ਅੱਪਲੋਡ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ: ਸਰਵਰ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕੀ।",
   "uploadFileTooLarge": "ਫਾਈਲ ਬਹੁਤ ਵੱਡੀ ਹੈ। ਮੌਜੂਦਾ ਅੱਪਲੋਡ ਸੀਮਾ 5 GB ਹੈ।",
-  "uploadUnsafeFileType": "HTML, SVG, XML ਅਤੇ JavaScript ਵਰਗੀਆਂ ਸਰਗਰਮ ਵੈੱਬ ਸਮੱਗਰੀ ਵਾਲੀਆਂ ਫਾਈਲਾਂ ਨੂੰ ਅੱਪਲੋਡ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।",
   "uploadFinalizing": "ਮੁਕੰਮਲ ਕੀਤਾ ਜਾ ਰਿਹਾ",
   "uploadingFile": "{{fileName}} ਅੱਪਲੋਡ ਹੋ ਰਹੀ ਹੈ",
   "uploadPreparing": "ਤਿਆਰੀ ਹੋ ਰਹੀ ਹੈ",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} ਕਾਪੀ ਹਟਾਈ।",
     "removedAll_other": "{{count}} ਕਾਪੀਆਂ ਹਟਾਈਆਂ।",
     "unavailable": "ਅਸਲੀ ਬਲਾਕ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+    "noAccess": "ਪਹੁੰਚ ਨਹੀਂ",
+    "noAccessBody": "ਸਿਰਫ਼ ਉਹੀ ਲੋਕ ਜੋ ਮੂਲ ਦੇ ਪੰਨੇ ਨੂੰ ਖੋਲ੍ਹ ਸਕਦੇ ਹਨ, ਇਸ ਵਿੱਚ ਮੌਜੂਦ ਸਮੱਗਰੀ ਦੇਖ ਸਕਦੇ ਹਨ।",
+    "accessRequested": "ਪਹੁੰਚ ਦੀ ਬੇਨਤੀ ਕੀਤੀ ਗਈ",
+    "accessRequestLater": "ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
     "unsyncAllKept_one": "{{count}} ਕਾਪੀ ਜਿਵੇਂ ਦੀ ਤਿਵੇਂ ਰਹਿ ਗਈ: ਤੁਸੀਂ ਇਸਦਾ ਪੰਨਾ ਜਾਂ ਇਸਦੀ ਸਮੱਗਰੀ ਨਹੀਂ ਬਦਲ ਸਕਦੇ।",
     "unsyncAllKept_other": "{{count}} ਕਾਪੀਆਂ ਜਿਵੇਂ ਦੀਆਂ ਤਿਵੇਂ ਰਹਿ ਗਈਆਂ: ਤੁਸੀਂ ਉਨ੍ਹਾਂ ਦੇ ਪੰਨੇ ਜਾਂ ਉਨ੍ਹਾਂ ਦੀ ਸਮੱਗਰੀ ਨਹੀਂ ਬਦਲ ਸਕਦੇ।",
     "unsyncedAll_one": "{{count}} ਕਾਪੀ ਦਾ ਸਿੰਕ ਹਟਾਇਆ।",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen ਵਿੱਚ ਖੋਲ੍ਹੋ"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” ਇੰਪੋਰਟ ਵਿੱਚ ਨਹੀਂ ਆਇਆ — ਇਸਨੂੰ ਇੱਥੇ ਸ਼ਾਮਲ ਕਰੋ",
     "upload": "ਅੱਪਲੋਡ",
     "link": "ਲਿੰਕ",
     "chooseFile": "ਫਾਈਲ ਚੁਣੋ",

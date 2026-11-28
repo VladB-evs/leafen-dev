@@ -34,7 +34,7 @@ func mcpFetchTitleLine(kind, title string) string {
 // listed after its line as its own fetch gives it. Notion's adds that each
 // one's own fetch gives it whole (seen 2026-09-30); Leafen's doesn't, as
 // it is already whole there and an agent that fetched it again read the
-// same table twice (user 2026-11-26, an agent's real use).
+// same table twice.
 var (
 	mcpFetchDataSourcesLines = []string{"The database's data sources:"}
 	mcpFetchViewsLines       = []string{"The database's views:"}

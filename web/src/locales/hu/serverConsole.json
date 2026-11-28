@@ -276,7 +276,8 @@
     "meta": "A szerver verziója és az új verziók ellenőrzése.",
     "currentTitle": "Jelenlegi verzió",
     "securityBand": "Megjelent a {{version}} biztonsági frissítés. Frissítse ezt a szervert.",
-    "securityBandOpen": "Frissítés megtekintése"
+    "securityBandOpen": "Frissítés megtekintése",
+    "checkOutwardOff": "Amíg a szerver külső kapcsolatai ki vannak kapcsolva (Hozzáférés kívülről), nem ellenőriz, így csak a kiadáshoz mellékelt információk használatosak."
   },
   "map": {
     "title": "Térkép háttere",
@@ -289,7 +290,8 @@
     "attribution": "Forrásmegjelölés",
     "attributionPlaceholder": "A csempeszolgáltató által előírt forrásmegjelölés",
     "attributionUrl": "Forrásmegjelölés linkje",
-    "otherServers": "Másik csempeszerver használatához adja meg a {z}, {x} és {y} helyőrzőket tartalmazó címet, valamint a szolgáltató által előírt forrásmegjelölést."
+    "otherServers": "Másik csempeszerver használatához adja meg a {z}, {x} és {y} helyőrzőket tartalmazó címet, valamint a szolgáltató által előírt forrásmegjelölést.",
+    "outwardOff": "A szerver külső kapcsolatai ki vannak kapcsolva (Hozzáférés kívülről), ezért csak a saját hálózatán belüli csempeszerver rajzol; egyébként a térképek a beépített körvonalat jelenítik meg."
   },
   "schedule": {
     "title": "Ütemezett biztonsági mentések",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Ennek a szervernek az adatai átkerültek egy másik szerverre, amely most ezen a címen válaszol.",
       "heldWaiting": "Ez a szerver csak azt követően nyitja meg a címét, hogy megerősítette: továbbra is nála vannak az adatai; lehet, hogy közben a tartalék szerver vette át.",
       "heldReplicaUnreachable": "Ez a szerver nem éri el a replikáját, ezért a címe a tartalékra vár, vagy arra, hogy a replika újra válaszoljon.",
-      "unknown": "A cím nincs megnyitva. Az okot a Részletek mutatják."
+      "unknown": "A cím nincs megnyitva. Az okot a Részletek mutatják.",
+      "outwardOff": "A szerver külső kapcsolatai ki vannak kapcsolva, ezért az alagút nem éri el a szolgáltatását. Kapcsolja be őket alább a Külső kapcsolatok alatt."
     },
     "tokenInvalid": "Ellenőrizze az alagút tokenjét és a https:// előtaggal kezdődő címét.",
     "addressInvalid": "Adjon meg egy https:// előtaggal kezdődő címet, például https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Commitok megjelenítése",
     "changesNewest_one": "Csak a legújabb {{count}} commit látható.",
     "changesNewest_other": "Csak a legújabb {{count}} commit látható."
+  },
+  "outward": {
+    "title": "Külső kapcsolatok",
+    "switch": "Csatlakozás a hálózaton kívülre",
+    "help": "A szerver csak azért lép ki a hálózatából, amit az önálló üzemeltetési útmutató felsorol: a naponta végzett újverzió-ellenőrzés és a támogatók listája, az alkalmazáskatalógus, a böngészők térképcsempéi, a hivatkozás-előnézetek, az alagutak és az Ön által csatlakoztatott szolgáltatások. A munkaterület adatai maguktól egyikhez sem kerülnek el. Zárt hálózat esetén kapcsolja ki: a szerver ekkor ezen a számítógépen és annak hálózatán kívül semmit nem ér el, a benne lévő levelezőszerver, bejelentkezési szolgáltató és biztonsági mentések pedig tovább működnek.",
+    "environmentOff": "A LEAFEN_OUTWARD_CONNECTIONS=off szerverkörnyezeti változó a teljes telepítésben kikapcsolta."
   }
 }

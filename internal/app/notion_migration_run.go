@@ -11,13 +11,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// Carrying out a migration's plan (decision "설계 우선 Notion 이사" 3절 원칙
-// 1·3·4, 4절): a plan that passes its check runs on the Notion import engine
+// Carrying out a migration's plan: a plan that passes its check runs on the
+// Notion import engine
 // as one import job, which keeps the revision it was started with. The
 // person runs the revision they saw; the job's end ends the migration, and
 // with it the agent's migration rights (mcp_migration_scope.go).
@@ -54,7 +54,9 @@ func runNotionMigration(
 		return notionMigration{}, err
 	}
 	requestHash := notionMigrationRunRequestHash(workspaceID, stored.ID, input.PlanRevision, requestID)
-	if existing, err := loadStoredJobByRequest(app, ownerID, requestID); err == nil {
+	if existing, err := loadStoredJobByRequest(app, ownerID, requestID); storageFailure(err) {
+		return notionMigration{}, err
+	} else if err == nil {
 		if existing.ID != stored.ImportJobID || existing.RequestHash != requestHash {
 			return notionMigration{}, errNotionMigrationRequestIDUsed
 		}
@@ -230,7 +232,9 @@ func finishNotionMigrationRun(app core.App, payload notionImportJobPayload, jobI
 	}
 	// The person hears it is done (notion_migration_notices.go), and the
 	// import screen says where the people it kept are matched later.
-	if job, err := loadStoredJob(app, jobID, ""); err == nil {
+	if job, err := loadStoredJob(app, jobID, ""); storageFailure(err) {
+		return false, err
+	} else if err == nil {
 		if err := recordNotionMigrationPeopleKept(app, job, payload.MigrationID); err != nil {
 			logDurableJobDiagnostic(app, errorCodeJobRunnerFailed, "", jobID, "notion-migration.people", "kept", err)
 		}

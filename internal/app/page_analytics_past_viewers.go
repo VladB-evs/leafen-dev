@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -101,6 +101,7 @@ func readPagePastViewers(event *core.RequestEvent) error {
 		if row.UserID == user.Id {
 			continue
 		}
+		// dropped read: a listing only; unread, the viewer isn't listed, never one who can't edit
 		if _, err := authorizePage(event.App, row.UserID, input.PageID, permissionWorkspaceWrite); err != nil {
 			continue
 		}

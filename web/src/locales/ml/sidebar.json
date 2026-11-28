@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "വർക്ക്സ്പേസ് മെനു അടയ്ക്കുക",
   "workspaceMenu": "വർക്ക്സ്പേസ് മെനു",
   "workspaceExportDialogTitle": "എക്സ്പോർട്ട്",
-  "workspaceExportNativeDescription": "ഈ വർക്ക്സ്പേസ് നീക്കാനോ പുനഃസ്ഥാപിക്കാനോ ഉള്ള സമ്പൂർണ്ണ Leafen ബാക്കപ്പ്. ഈ ഫോർമാറ്റ് Leafen ഘടനയും മെറ്റാഡാറ്റയും നിലനിർത്തുന്നു.",
+  "workspaceExportNativeDescription": "ഫയലുകളും കമന്റുകളും ഉൾപ്പെടെ ഈ വർക്ക്സ്പേസിന്റെ നഷ്ടമില്ലാത്ത ഒരു പകർപ്പ്; ഇത് Leafen ശൂന്യമായ ഒരു വർക്ക്സ്പേസിലേക്ക് ഇറക്കുമതി ചെയ്യാനാകും.",
   "workspaceExportCurrentJob": "നിലവിലെ വർക്ക്സ്പേസ് എക്സ്പോർട്ട്",
   "workspaceExportStarting": "ആരംഭിക്കുന്നു...",
   "workspaceExportRetry": "വീണ്ടും ശ്രമിക്കുക",

@@ -87,8 +87,8 @@ export function createNativeFormProductAdapter({
       name,
       config,
     );
-    // Shown at once and saved behind it, as a setting is (user decision
-    // 2026-11-12: a press answers on the next frame); one the server refuses
+    // Shown at once and saved behind it, as a setting is (a press answers on the
+    // next frame); one the server refuses
     // goes as the page is read again. Shown once saved, a form's new question
     // took 208 ms on a NAS's 100 ms round trip (2026-11-13).
     const saved = persistGraphOperations(authorityPageId, created.operations);

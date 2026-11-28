@@ -3,7 +3,7 @@ package app
 import (
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Migration 855 keeps, on an agent's request to connect, the connection it

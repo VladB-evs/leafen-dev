@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A discussion left on words stands where its marks stand now, as Notion's
 // MCP and Markdown place one (seen 2026-11-22 through Notion's MCP and its
-// public API, worker w2339, after update_content moved marks: a span added
+// public API, after update_content moved marks: a span added
 // in another block naming a discussion, its first one taken away):
 //
 //   - In a page's Markdown each <span discussion-urls> names the block it
@@ -64,12 +64,14 @@ func mcpPlaceDiscussions(app core.App, room string, roots []commentRecord) mcpDi
 	}
 	ids := []string{}
 	if len(places.words) > 0 {
+		// dropped read: places discussions in the text only; unread, they are listed without their places
 		if err := app.DB().NewQuery(`
 			SELECT [[id]] FROM {{leafen_blocks}} INDEXED BY [[idx_leafen_blocks_search_projection]]
 			WHERE [[page_id]]={:pageId} AND ` + blockStandsSQL("") + `
 		`).Bind(dbx.Params{"pageId": room}).Column(&ids); err != nil {
 			ids = nil
 		}
+		// dropped read: places discussions in the text only; unread, they are listed without their places
 		if document, found, err := loadYgoDoc(app, room); err == nil && found {
 			for _, id := range ids {
 				for _, part := range document.GetText(ygoBlockTextRootPrefix + id).ToDelta() {

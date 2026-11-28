@@ -3,11 +3,11 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Where each account of the server console's list is (user 2026-11-23:
+// Where each account of the server console's list is (because
 // an agent read workspaceCount 0 as "in no workspace" twice, when it counted
 // only the workspaces the account owns and the person was a member of one):
 // the workspaces it owns or is a member of, with its role there, and those

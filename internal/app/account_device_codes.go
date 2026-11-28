@@ -7,24 +7,25 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // A signed-in device lets another join the same account with a one-time code
-// (the multi-server decision's 2026-10-20 change: devices join by a QR or a
+// (devices join by a QR or a
 // code from a signed-in device, as Signal and WhatsApp link theirs). The
 // code shows as a QR of <server>/device/<code> and as twelve digits to type;
 // it lasts ten minutes and is used once. A device that joins stays signed in
-// until it is cut off, and carries the second factor of the device that
-// made its code. Failed tries are limited by address and across the server,
+// until it is cut off — its token changes as it is used, out of sight, so an
+// old copy of it stops working (auth_session_token_rotation.go) — and
+// carries the second factor of the device that made its code. Failed tries are limited by address and across the server,
 // so no code can be guessed in its ten minutes.
 
 const (
 	// Digits only, so that a phone opens its number pad for them: a page
 	// can't choose the language of a letters keyboard, and an iPhone whose
-	// keyboard was Korean typed letters as Hangul (2026-11-06 decision).
+	// keyboard was Korean typed letters as Hangul.
 	// Twelve digits are more than the eight of thirty letters and digits
 	// before (10^12 > 30^8); a typed O, I or L still reads as 0 or 1.
 	deviceCodeLength   = 12
@@ -37,7 +38,9 @@ const (
 	// authSessionMethodDevice is a sign-in a device made by joining with a
 	// code; it lasts until it is cut off.
 	authSessionMethodDevice = "device"
-	// authDeviceSessionLifetime is a joined device's sign-in: until cut off.
+	// authDeviceSessionLifetime is a joined device's sign-in: until cut off,
+	// as no idle end shorter than Notion's could be measured; what limits an
+	// old token is its rotation.
 	authDeviceSessionLifetime = 100 * 365 * 24 * time.Hour
 
 	deviceCodeFailuresByAddress = 10

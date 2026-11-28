@@ -11,7 +11,7 @@ type SignInPolicy = { passwordTwoStep: boolean };
 const signInPolicyPath = (organizationId: string) => `/organizations/${encodeURIComponent(organizationId)}/sign-in-policy`;
 
 /**
- * The organization's sign-in rule (the multi-server decision of 2026-10-20:
+ * The organization's sign-in rule (
  * an organization's policy comes before device registration): its owner may
  * ask members to sign in with a password and 2-step verification instead of
  * joining devices with a code. Single sign-on only is the SAML provider's

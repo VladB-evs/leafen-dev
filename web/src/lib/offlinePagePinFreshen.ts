@@ -10,7 +10,8 @@ import {
 import { cacheBehind, pageGraphCache } from "./cacheStaleness";
 import { localFirstProductCache } from "./localFirstProductCache";
 import { serverIdentity } from "./serverOrigin";
-import { appendYgoRecoveryUpdate, compactYgoRecoveryUpdates, replayYgoRecoveryUpdates } from "./ygoRecoveryLog";
+import { appendYgoRecoveryUpdate, compactYgoRecoveryUpdates } from "./ygoRecoveryLog";
+import { replayYgoRecoveryUpdates } from "./pageTextLeaving";
 import { serverAway } from "./serverAnswers";
 import { isPageBusyRefusal } from "./pageBusy";
 

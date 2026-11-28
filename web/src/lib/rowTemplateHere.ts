@@ -30,8 +30,8 @@ import type { Session } from "@/types";
 // the row leaves empty from the template (content_graph_row_templates.go;
 // rowTemplateToMakeFrom). As the server's copy for the app
 // does (database_row_page_body_copy.go): a synced block original comes as a
-// copy of it, its blocks left out (the decision's 3A for the app's template
-// use), and template mentions take their value for this use. A body this
+// copy of it, its blocks left out for the app's template use, and template
+// mentions take their value for this use. A body this
 // device can't copy as the server would — a database or a sub-page in it,
 // which the server copies after the rest (database_row_page_sub_page_copies.go),
 // more than one read's window, not read yet — goes the server's way, as before.

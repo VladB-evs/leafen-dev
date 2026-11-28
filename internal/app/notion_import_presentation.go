@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // A page or database source keeps the Notion icon and cover Leafen can store
@@ -389,7 +389,7 @@ func notionImportCopiedPresentationFile(app core.App, jobID, workspaceID, fileSo
 	}
 	file, err := app.FindRecordById(filesCollection, task.FileID)
 	if err != nil || !workspaceFileRecordBelongsTo(file, workspaceID) {
-		return "", errors.New(errorCodeNotionImportFileCopyRequired)
+		return "", refusedUnlessStorage(errors.New(errorCodeNotionImportFileCopyRequired), err)
 	}
 	return file.Id, nil
 }

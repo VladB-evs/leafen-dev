@@ -34,7 +34,7 @@ import (
 // workspace by it — a page or database with none, an upload — and, on a
 // connection reaching several, tools/list lists it on those tools
 // (mcpWorkspaceChoosingTools), so a client that sends only what a schema has
-// can choose (user 2026-11-24: notion-create-pages' description named
+// can choose (notion-create-pages' description once named
 // workspace_id and its schema didn't have it, and such a client's pages went
 // to the default workspace; anything with a target takes its target's, and
 // no call needs the workspace). A call to Leafen's tools under another name for
@@ -46,11 +46,12 @@ import (
 // 2026-11-13), which an agent following Notion's setup may send with any
 // call: instructions_version, its setup instructions' version, and skill, the
 // skill it follows. Leafen's tools take them too and keep neither: Notion's
-// list them, described in Leafen's words, and a call to any tool may carry
-// them.
+// list them, described in Leafen's words as briefly as an agent needs them
+// (they come with every notion-* tool: mcp_tool_list_weight.go), and a call to any
+// tool may carry them.
 var mcpTrackingArguments = map[string]string{
-	"instructions_version": "Which version of Notion's setup instructions the agent goes by, as 0.0.2, or left out when not known; Leafen doesn't store it.",
-	"skill":                "The name of the agent skill this task goes by, or left out without one; it is for tracking alone, and Leafen doesn't store it.",
+	"instructions_version": "Notion's tracking field, as 0.0.2; optional, not stored.",
+	"skill":                "Notion's tracking field; optional, not stored.",
 }
 
 // mcpArgumentRenames are the names Leafen's tools don't use for an argument,
@@ -285,7 +286,9 @@ func mcpListedArguments(ctx context.Context, result mcp.Result, takes map[string
 		names, known := takes[tool.Name]
 		workspace := several && known && !names["workspace_id"] && mcpWorkspaceChoosingTools[tool.Name]
 		held := several && known && !names["workspace_id"] && !workspace
-		if !strings.HasPrefix(tool.Name, "notion-") && !workspace && !held {
+		// Its schema as listed (mcp_tool_list_weight.go).
+		schema, lighter := mcpListedSchema(tool)
+		if !strings.HasPrefix(tool.Name, "notion-") && !workspace && !held && !lighter {
 			continue
 		}
 		each := *tool
@@ -293,11 +296,7 @@ func mcpListedArguments(ctx context.Context, result mcp.Result, takes map[string
 			each.Description += mcpHeldWorkspaceLine
 		}
 		tracked.Tools[index] = &each
-		if !strings.HasPrefix(tool.Name, "notion-") && !workspace {
-			continue
-		}
-		schema := map[string]any{}
-		if data, err := json.Marshal(tool.InputSchema); err != nil || json.Unmarshal(data, &schema) != nil {
+		if !strings.HasPrefix(tool.Name, "notion-") && !workspace && !lighter || schema == nil {
 			continue
 		}
 		properties, _ := schema["properties"].(map[string]any)

@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func registerAppCredentialRoutes(event *core.ServeEvent) {
@@ -195,10 +195,12 @@ func listPersonAppCredentialsRoute(event *core.RequestEvent) error {
 	response := appPersonCredentialListResponse{Credentials: []appPersonCredentialWire{}}
 	for _, row := range rows {
 		install, err := loadAppInstall(event.App, row.InstallID)
+		// dropped read: a listing only; unread, the app's saved details aren't listed this time
 		if err != nil {
 			continue
 		}
 		_, manifest, err := loadAppPackage(event.App, install.PackageHash)
+		// dropped read: a listing only; unread, the app's saved details aren't listed this time
 		if err != nil {
 			continue
 		}
@@ -276,8 +278,7 @@ func setAppCredentialsPolicyRoute(event *core.RequestEvent) error {
 
 // setAppCredentialPolicy lets people give the app their own account details,
 // or stops them: the administrator's switch, or their install's approval,
-// which turns it on unless they turned it off there (the person credentials
-// decision of 2026-11-05).
+// which turns it on unless they turned it off there.
 func setAppCredentialPolicy(tx core.App, install storedAppInstall, enabled bool, actorID string) error {
 	if _, err := tx.DB().NewQuery(`INSERT INTO {{leafen_app_credential_policies}} ([[install_id]], [[enabled]], [[updated_by]], [[updated_at]])
 		VALUES ({:install}, {:enabled}, {:actor}, {:now})

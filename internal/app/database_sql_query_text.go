@@ -41,7 +41,7 @@ func databaseSQLComposed(value any) any {
 // as the Markdown fetch and rows mode give it (mcpTextCellMarkdown) — its
 // words, and each mention, link, equation and mark as fetch writes them —
 // so an agent sees what it names and, writing it back as it read it, keeps
-// it (user 2026-11-26 "추천대로": an agent tidying some 200 rows read the
+// it (an agent tidying some 200 rows read the
 // mentions in its memos as blanks, and lost the links of the memos it wrote
 // back from SQL). A query compares the value as it gives it.
 

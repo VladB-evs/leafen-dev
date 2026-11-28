@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafenはパスキーの変更が完了したかどうかを確認できませんでした。",
         "stateCheckAction": "パスキーリストを更新してから、もう一度お試しください。新しいキーを作成したのにここに保存されていない場合は、デバイスのキー管理ツールを確認してください。"
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "外部接続設定を読み込む",
+        "deniedEffect": "外部接続設定は読み込まれませんでした。変更は行われていません。",
+        "uncertainEffect": "Leafenは、外部接続がオンになっているかどうかを確認できませんでした。",
+        "stateCheckAction": "設定を変更する前に、再読み込みしてください。"
+      },
+      "save": {
+        "operation": "外部接続をオンまたはオフにする",
+        "deniedEffect": "外部接続はそのままです。",
+        "uncertainEffect": "Leafenは、変更が保存されたかどうかを確認できませんでした。",
+        "stateCheckAction": "もう一度変更する前に設定を再読み込みして、外部接続がオンになっているかどうかを確認してください。"
+      }
     }
   },
   "correctable": {

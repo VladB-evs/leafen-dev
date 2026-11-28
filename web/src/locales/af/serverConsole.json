@@ -276,7 +276,8 @@
     "meta": "Hierdie bediener se weergawe, en om na nuwes te soek.",
     "currentTitle": "Huidige weergawe",
     "securityBand": "Sekuriteitsopdatering {{version}} is beskikbaar. Dateer hierdie bediener op.",
-    "securityBandOpen": "Sien die opdatering"
+    "securityBandOpen": "Sien die opdatering",
+    "checkOutwardOff": "Af terwyl hierdie server se buiteverbindings af is (Toegang van buite), so word net die inligting gebruik wat by die vrystelling ingesluit is."
   },
   "map": {
     "title": "Kaartagtergrond",
@@ -289,7 +290,8 @@
     "attribution": "Erkenningsteks",
     "attributionPlaceholder": "Erkenning wat die teëlverskaffer vereis",
     "attributionUrl": "Erkenningskakel",
-    "otherServers": "Vir 'n ander teëlbediener, voer 'n adres met {z}, {x} en {y} plekhouers in, saam met die erkenning wat die verskaffer vereis."
+    "otherServers": "Vir 'n ander teëlbediener, voer 'n adres met {z}, {x} en {y} plekhouers in, saam met die erkenning wat die verskaffer vereis.",
+    "outwardOff": "Hierdie server se buiteverbindings is af (Toegang van buite), so teken net 'n teëlbediener binne sy netwerk; andersins wys kaarte die ingeboude buitelyn."
   },
   "schedule": {
     "title": "Rugsteunskedule",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Hierdie bediener se data het na 'n ander bediener geskuif, wat nou by hierdie adres antwoord.",
       "heldWaiting": "Hierdie bediener maak sy adres oop sodra dit bevestig dat dit steeds sy data het; sy reserwe het dalk oorgeneem.",
       "heldReplicaUnreachable": "Hierdie bediener kan nie sy replika bereik nie, so die adres wag vir die reserwe, of vir die replika om weer te antwoord.",
-      "unknown": "Die adres is nie oop nie. Details sê waarom."
+      "unknown": "Die adres is nie oop nie. Details sê waarom.",
+      "outwardOff": "Hierdie server se buiteverbindings is af, so die tonnel kan nie sy diens bereik nie. Skakel dit aan onder Buiteverbindings hieronder."
     },
     "tokenInvalid": "Kontroleer die tonnel se token en sy adres, wat met https:// begin.",
     "addressInvalid": "Voer 'n adres in wat met https:// begin, soos https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Wys commits",
     "changesNewest_one": "Net die nuutste {{count}} word gewys.",
     "changesNewest_other": "Net die nuutste {{count}} word gewys."
+  },
+  "outward": {
+    "title": "Buiteverbindings",
+    "switch": "Verbind buite hierdie netwerk",
+    "help": "Die bediener reik net buite sy netwerk vir wat die selfhosting-gids lys: die daaglikse kontrole vir 'n nuwe weergawe en die borglys, die app-katalogus, kaartteëls in blaaiers, skakelvoorskoue, tonnels en die dienste waarmee jy verbind. Werkruimtedata gaan nie vanself na enige van hulle nie. Vir 'n geslote netwerk, skakel dit af: die bediener reik dan niks anderkant hierdie rekenaar en sy netwerk nie, en sy e-posbediener, aanmeldverskaffer en rugsteune daar bly werk.",
+    "environmentOff": "Afgeskakel vir die hele ontplooiing deur die bediener-omgewingsveranderlike LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

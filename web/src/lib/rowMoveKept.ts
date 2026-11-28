@@ -10,6 +10,7 @@ import { whenKeptChangeWent } from "./keptChangeWent";
 import type { NativeRowMove } from "./nativePageLaneEntries";
 import { pageLeaving } from "./pageLeaving";
 import { pageRowMadeOn, whenRowSaved } from "./rowMadeHere";
+import { errorField } from "@/lib/errorField";
 
 // A row's page moved — out under a page or to the top of a place, or into
 // another database — goes to the server this one way, as rows going to the
@@ -44,8 +45,7 @@ export async function sendRowMove(session: Session, rowId: string, target: Nativ
 // How many times a row met changed since it was read is read and sent again.
 const ROW_CHANGED_TRIES = 3;
 
-const changedMeanwhile = (error: unknown) => Boolean(error && typeof error === "object"
-  && Reflect.get(error, "code") === databaseRowPageErrorCodes.conflict);
+const changedMeanwhile = (error: unknown) => errorField(error, "code") === databaseRowPageErrorCodes.conflict;
 
 /**
  * Whether a row's page is where its move sends it already — by a send whose

@@ -9,9 +9,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 var errSetupAlreadyClaimed = errors.New(errorCodeSetupClosed)
@@ -118,8 +118,8 @@ func claimAdministrator(event *core.RequestEvent) error {
 	// Whoever set the server up goes on to the first run's steps (first_run_state.go).
 	setupKeeperOf(event.App).begin(event.App, administrator.Id)
 	// The language the person chose on the setup's first screen is their
-	// account's, over one a command chose before (the multi-server decision
-	// of 2026-10-19, 1): the language step is not asked again. One the
+	// account's, over one a command chose before: the language step is not
+	// asked again. One the
 	// account can't take is left, and the step asks.
 	if input.Language != "" {
 		_ = saveSetupLanguage(event.App, administrator.Id, input.Language)
@@ -258,22 +258,33 @@ func readAdministratorSettings(event *core.RequestEvent) error {
 }
 
 func authorizeAdministratorRequest(event *core.RequestEvent) bool {
-	user, ok := authenticatedUser(event)
+	user, ok := administratorOfRequest(event)
 	if !ok {
-		_ = apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
-		return false
-	}
-	administrator, err := isAdministrator(event.App, user.Id)
-	if err != nil {
-		_ = apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorReadFailed, "Couldn't check administrator permission.", err)
-		return false
-	}
-	if !administrator {
-		_ = apiError(event, http.StatusNotFound, errorCodeAdministratorNotFound, "Administrator settings not found.")
 		return false
 	}
 	noteAdministratorAddress(event, user.Id)
 	return true
+}
+
+// administratorOfRequest is the server's administrator a call is made as, or
+// false once it answered why not: the one refusal the administration's
+// routes give, at their boundary (route_classes.go) and in their handlers.
+func administratorOfRequest(event *core.RequestEvent) (*core.Record, bool) {
+	user, ok := authenticatedUser(event)
+	if !ok {
+		_ = apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
+		return nil, false
+	}
+	administrator, err := isAdministrator(event.App, user.Id)
+	if err != nil {
+		_ = apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorReadFailed, "Couldn't check administrator permission.", err)
+		return nil, false
+	}
+	if !administrator {
+		_ = apiError(event, http.StatusNotFound, errorCodeAdministratorNotFound, "Administrator settings not found.")
+		return nil, false
+	}
+	return user, true
 }
 
 func isAdministrator(app core.App, userID string) (bool, error) {

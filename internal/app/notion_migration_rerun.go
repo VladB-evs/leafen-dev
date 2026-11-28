@@ -8,12 +8,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
-// The same plan run again (decision "설계 우선 Notion 이사" 3절 원칙 4): a
+// The same plan run again (what changed in Notion during the move comes): a
 // migration keeps a ledger of what each Notion object it moved became, past
 // the import job's own records. A run after the first starts from it, so the
 // engine passes by what it already made and brings what is new; a row or a
@@ -209,7 +209,7 @@ func syncNotionMigrationPageTitle(
 	}
 	page, err := app.FindRecordById(pagesCollection, pageID)
 	if err != nil {
-		return false, nil
+		return false, refusedUnlessStorage(nil, err)
 	}
 	spans := []graphTextSpan{}
 	if !strings.HasPrefix(source.SourceID, notionDatabaseRootPageSourceID("")) {
@@ -261,7 +261,9 @@ func pointNotionMigrationMentionsAtMade(app core.App, jobID string, spans []grap
 		} else {
 			span.DatabaseID = nativeID
 		}
-		if words, named := notionImportSourceMentionWords(app, attribute, nativeID); named {
+		if words, named, err := notionImportSourceMentionWords(app, attribute, nativeID); err != nil {
+			return err
+		} else if named {
 			span.Text = words
 		}
 	}
@@ -273,6 +275,9 @@ func pointNotionMigrationMentionsAtMade(app core.App, jobID string, spans []grap
 // keeping those of the words it keeps when none are.
 func renameNotionMigrationPage(app core.App, job storedJob, pageID, current, title string, spans *[]graphTextSpan) error {
 	page, err := app.FindRecordById(pagesCollection, pageID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || page.GetBool("in_trash") || strings.TrimSpace(page.GetString("title")) != strings.TrimSpace(current) {
 		return nil
 	}

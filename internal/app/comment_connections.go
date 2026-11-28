@@ -4,14 +4,14 @@ import (
 	"context"
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A comment names the connection it was written through — an MCP client's,
 // a key's, a public connection's or a personal access token's — as a version
 // of the page does (page_history_connections.go), so that what counts it
 // names the agent beside its person, as Notion's get-version-changes does
-// (seen 2026-11-22, workers w2334 and w2339: a page comment and a block
+// (seen 2026-11-22: a page comment and a block
 // comment an agent left through Notion's MCP count as {author, source mcp,
 // source_name} for the title or the block they were left on, and an
 // integration's page comment as the integration, {source_name}). A comment

@@ -34,7 +34,8 @@
     "date": "Datum",
     "list": "Lista",
     "people": "Personer",
-    "special": "Special"
+    "special": "Special",
+    "variables": "Variabler"
   },
   "definition": "Definition",
   "showDefinition": "Visa dokumentation",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() har för få argument: det behövs {{expected}} men {{given}} angavs.",
     "argumentExtra": "För många argument till {{name}}().",
     "callFailed": "Det gick inte att köra {{name}}().",
+    "notCalled": "{{name}}() måste ha sina parenteser för att köras.",
+    "noArguments": "{{name}}() tar inga värden och kan därför inte användas efter ett värde.",
+    "identifierExpected": "Här ska det stå ett namn.",
     "roundNonInteger": "Avrundning kräver ett helt antal decimaler, inte {{precision}}.",
     "roundTooManyPlaces": "Avrundning går till högst 12 decimaler, så {{precision}} fungerar inte.",
     "toNumberList": "En lista kan inte läggas i toNumber(); använd first() eller at() för ett objekt, eller map() för var och en.",

@@ -5,14 +5,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a Notion move reads or makes now, by the items' own names, for
-// Leafen's import window to show live (user decision 2026-11-23 "묶어서
-// 올려", a screen of Leafen's own apart from Notion's import window, which
-// shows a bar alone): every stage — the scan, the settings reading in the
+// Leafen's import window to show live (a screen of Leafen's own apart from
+// Notion's import window, which shows a bar alone): every stage — the scan,
+// the settings reading in the
 // person's Notion, the run's reading, making, comments and check — the names
 // passing about a second apart, as a copy window's do, with what is left
 // under them. The person follows the move there, where an agent relayed its
@@ -135,6 +135,7 @@ func noteNotionMigrationLivePage(app core.App, migrationID, stage, kind, pageID 
 		return
 	}
 	var title string
+	// dropped read: a live note only; unread, none is noted
 	if err := app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]]={:id}`).
 		Bind(dbx.Params{"id": pageID}).Row(&title); err != nil {
 		return
@@ -164,6 +165,7 @@ func noteNotionMigrationLiveSource(app core.App, migrationID, jobID, sourceID, k
 		return
 	}
 	var title string
+	// dropped read: a live note only; unread, none is noted
 	if err := app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_notion_import_sources}} WHERE [[job_id]]={:jobId} AND [[source_id]]={:sourceId}`).
 		Bind(dbx.Params{"jobId": jobID, "sourceId": sourceID}).Row(&title); err != nil {
 		return

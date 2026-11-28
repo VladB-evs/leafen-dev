@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Fayl yuklanmadi.",
   "uploadServerUnreachable": "{{fileName}} yuklanmadi: serverga ulanib bo'lmadi.",
   "uploadFileTooLarge": "Fayl juda katta. Joriy yuklash chegarasi 5 GB.",
-  "uploadUnsafeFileType": "HTML, SVG, XML va JavaScript kabi faol veb-kontent fayllarini yuklash mumkin emas.",
   "uploadFinalizing": "Yakunlanmoqda",
   "uploadingFile": "{{fileName}} yuklanmoqda",
   "uploadPreparing": "Tayyorlanmoqda",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} ta nusxa oʻchirildi.",
     "removedAll_other": "{{count}} ta nusxa oʻchirildi.",
     "unavailable": "Asl blok mavjud emas.",
+    "noAccess": "Kirish yo‘q",
+    "noAccessBody": "Faqat asl nusxa joylashgan sahifani ocha oladigan odamlar uning mazmunini ko‘ra oladi.",
+    "accessRequested": "Kirish so‘raldi",
+    "accessRequestLater": "Keyinroq qayta urining",
     "unsyncAllKept_one": "{{count}} ta nusxa oʻz holicha qoldi: uning sahifasini yoki kontentini oʻzgartirib boʻlmaydi.",
     "unsyncAllKept_other": "{{count}} ta nusxa oʻz holicha qoldi: ularning sahifasini yoki kontentini oʻzgartirib boʻlmaydi.",
     "unsyncedAll_one": "{{count}} ta nusxa sinxrondan chiqarildi.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen’da ochish"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” import paytida kelmadi — uni shu yerga qo‘shing",
     "upload": "Yuklash",
     "link": "Havola",
     "chooseFile": "Fayl tanlang",

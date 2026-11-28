@@ -3,8 +3,8 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The databases in a workspace's trash that an active legal hold keeps: one
@@ -140,8 +140,12 @@ func refuseHeldTrashedDatabase(app core.App, userID, workspaceID, blockID string
 		SELECT [[page_id]] FROM {{leafen_deleted_databases}} WHERE [[block_id]]={:blockId} AND [[workspace_id]]={:workspaceId}
 	`).Bind(dbx.Params{"blockId": blockID, "workspaceId": workspaceID}).One(&stored); err == nil {
 		pageID = stored.PageID
+	} else if storageFailure(err) {
+		return err
 	} else if item, err := loadTrashedDatabaseContainer(app, userID, workspaceID, blockID); err == nil {
 		pageID = item.PageID
+	} else if storageFailure(err) {
+		return err
 	}
 	if pageID == "" {
 		return nil

@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "වැඩ අවකාශ මෙනුව වසන්න",
   "workspaceMenu": "වැඩ අවකාශ මෙනුව",
   "workspaceExportDialogTitle": "අපනයනය",
-  "workspaceExportNativeDescription": "මෙම වැඩ අවකාශය ගෙනයාමට හෝ ප්‍රතිසාධනය කිරීමට සම්පූර්ණ Leafen උපස්ථයක්. මෙම ආකෘතිය Leafen ව්‍යුහය සහ මෙටාදත්ත සුරකියි.",
+  "workspaceExportNativeDescription": "මෙය මෙම වැඩබිමේ ගොනු සහ අදහස් ද ඇතුළත්ව කිසිදු දත්තයක් අහිමි නොවන පිටපතක් වන අතර, Leafen හට එය හිස් වැඩබිමකට ආයාත කළ හැක.",
   "workspaceExportCurrentJob": "වර්තමාන වැඩ අවකාශ අපනයනය",
   "workspaceExportStarting": "ආරම්භ කරමින්...",
   "workspaceExportRetry": "නැවත උත්සාහ කරන්න",

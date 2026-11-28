@@ -119,7 +119,7 @@ HTML**.
 | Server administrator log | Settings → **Security** → **Server administrator log** | The workspace's owners and its organization's admins: what server administrators opened or changed in this workspace. |
 | Request log | Settings → Server → **Audit log** → **Request log** | Server administrators, to find out what went wrong. |
 | Read log | Turned on with **Record reads** in Settings → Server → **Audit log** | People with full access and the organization's compliance admins: who read each page, item and file, when and how. |
-| Login history | Settings → your name → **Login history** | The account's own login attempts. |
+| Login history | Settings → Account (the row with your name) → **Login history** | The account's own login attempts. |
 
 The request log keeps entries for 5 days by default and one in a hundred
 successful requests; failed requests, requests that take a second or more,

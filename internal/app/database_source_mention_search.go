@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The @ menu offers each source of a database holding several as a row of
@@ -97,6 +97,7 @@ func readDatabaseSourceMentionCandidates(
 // leaves empty for one closed to them too.
 func pageReadableIn(app core.App, readerID, workspaceID, pageID string) bool {
 	readable, err := authorizePage(app, readerID, pageID, permissionWorkspaceRead)
+	// dropped read: a search list only; unread, the page isn't offered, never one closed
 	return err == nil && readable.Workspace.WorkspaceID == workspaceID
 }
 

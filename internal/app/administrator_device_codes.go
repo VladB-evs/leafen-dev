@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An administrator gives a member a one-time code that signs one device in
-// to the member's account (the multi-server decision of 2026-10-20: a member
+// to the member's account (a member
 // who lost every device asks an administrator), as a code from a signed-in
 // device does. It is done signed in, not with a key, and the server audit
 // log keeps it.

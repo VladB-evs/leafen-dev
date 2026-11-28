@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // An agent's call to a service's tool that asks first (by its person's
@@ -41,14 +41,14 @@ func mcpServiceInputHash(serviceID, tool string, arguments map[string]any) (stri
 }
 
 // mcpServiceAllowedForHour says the person allowed the tool on this
-// connection for an hour that hasn't ended.
-func mcpServiceAllowedForHour(app core.App, authority mcpAuthority, serviceID, tool string) bool {
+// connection for an hour that hasn't ended; err is that not read.
+func mcpServiceAllowedForHour(app core.App, authority mcpAuthority, serviceID, tool string) (bool, error) {
 	found := 0
-	_ = app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_mcp_service_approvals}} WHERE [[service_id]] = {:service} AND [[tool]] = {:tool}
+	_, err := queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_mcp_service_approvals}} WHERE [[service_id]] = {:service} AND [[tool]] = {:tool}
 		AND [[connection_id]] = {:connection} AND [[person_id]] = {:person} AND [[allow_until]] > {:now}`).Bind(dbx.Params{
 		"service": serviceID, "tool": tool, "connection": authority.ConnectionID, "person": authority.owner(), "now": time.Now().UnixMilli(),
-	}).Row(&found)
-	return found > 0
+	}), &found)
+	return found > 0, err
 }
 
 // mcpApprovalRequests are one call's requests to its person — a service's
@@ -108,6 +108,7 @@ func (requests mcpApprovalRequests) status(id string) string {
 		Status    string `db:"status"`
 		ExpiresAt int64  `db:"expires_at"`
 	}{}
+	// dropped read: words of a status only; unread, none is told
 	if err := requests.app.DB().NewQuery(`SELECT [[status]], [[expires_at]] FROM {{leafen_mcp_service_approvals}}
 		WHERE [[id]] = {:id} AND ` + mcpApprovalRequestMatch).Bind(requests.params(dbx.Params{"id": id})).One(&found); err != nil {
 		return ""

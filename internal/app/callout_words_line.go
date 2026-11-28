@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A callout holds its words as its first line, as the screen's does
 // (notion_block_callout_line.go), and a page made from their "@" hangs on that

@@ -6,10 +6,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/cron"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/cron"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // Schedules (docs/app-platform.md 11): each minute, a schedule whose turn it
@@ -30,6 +30,9 @@ func queueDueAppSchedules(app core.App, now time.Time) error {
 	}
 	for _, install := range installs {
 		_, manifest, err := loadAppPackage(app, install.PackageHash)
+		if storageFailure(err) {
+			return err
+		}
 		if err != nil || len(manifest.Schedules) == 0 {
 			continue
 		}
@@ -106,7 +109,9 @@ func appScheduledPeople(app core.App, installID, tenancyKey string) ([]string, e
 		if err != nil {
 			return nil, err
 		}
-		if active, err := accountMayAct(app, userID); err == nil && active && granted {
+		if active, err := accountMayAct(app, userID); err != nil {
+			return nil, err
+		} else if active && granted {
 			people = append(people, userID)
 		}
 	}
@@ -131,15 +136,21 @@ func appPersonAuthority(app core.App, install storedAppInstall, manifest appMani
 		JOIN {{leafen_mcp_connections}} [[connection]] ON [[connection]].[[id]] = [[link]].[[connection_id]] AND [[connection]].[[revoked_at]] = 0
 		WHERE [[link]].[[install_id]] = {:install} AND [[link]].[[tenancy_key]] = {:tenancy} AND [[link]].[[user_id]] = {:user}`).
 		Bind(dbx.Params{"install": install.ID, "tenancy": tenancyKey, "user": userID}).One(&stored); err != nil {
-		return nil, errors.New("the person has no connection to the app here")
+		return nil, refusedUnlessStorage(errors.New("the person has no connection to the app here"), err)
 	}
 	scope, known := parseUserKeyScope(stored.Scope)
 	granted, err := appGranted(app, install.ID, tenancyKey, userID)
-	if err != nil || !known || !granted {
+	if err != nil {
+		return nil, err
+	}
+	if !known || !granted {
 		return nil, errors.New("the person is no longer granted the app")
 	}
 	workspaces, err := appPersonWorkspaces(app, userID, tenancyKey)
-	if err != nil || len(workspaces) == 0 {
+	if err != nil {
+		return nil, err
+	}
+	if len(workspaces) == 0 {
 		return nil, errors.New("the person has no workspace in the organization")
 	}
 	return &userKeyAuthority{ConnectionID: stored.ConnectionID, Name: stored.Name, OwnerID: userID, Scope: scope, WorkspaceIDs: workspaces,

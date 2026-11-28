@@ -449,7 +449,7 @@ export function createNativeDatabaseViewProductAdapter({
         config: config ? { ...parts.config, ...config } : parts.config,
       };
       // A view added shows at once and is saved behind it, as a setting is
-      // (saveShownAtOnce; user decision 2026-11-12: a press answers on the
+      // (saveShownAtOnce; a press answers on the
       // next frame), a step of the page's ⌘Z, a new board's "상태" with it.
       // One the server refuses goes as the page is read again. Shown only
       // after the server answered, a new tab took 290–315 ms on a NAS's 100

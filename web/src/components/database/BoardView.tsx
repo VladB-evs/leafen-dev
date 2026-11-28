@@ -30,7 +30,7 @@ import { useViewAddsGroups, viewGroupAddedKey, viewGroupAddKind } from "./viewGr
 import { viewShowsPageIcons } from "./CardTitleIcon";
 import { GroupOptionsMenu } from "./GroupOptionsMenu";
 import { BoardGroupMenu } from "./BoardGroupMenu";
-import { GroupRename } from "./GroupNameField";
+import { BoardGroupChipWindow, chipPerson, givePersonGroup } from "./BoardGroupChipWindow";
 import { optionNamed } from "./optionNameText";
 import type { PageContentPreviewTransport, WorkspaceFileHook } from "./CardPreviewMedia";
 import {
@@ -41,7 +41,7 @@ import {
   type BoardGroupingBounds,
   type BoardMainGroupProperty,
 } from "./boardGrouping";
-import { boardBlockNeighbours } from "./boardCardOwnPlace"; import { boardListSwap } from "./viewGroupMove";
+import { boardBlockNeighbours } from "./boardCardOwnPlace"; import { boardListSwap, type ViewRowsWrite } from "./viewGroupMove";
 import {
   boardMoveGroupValue,
   reorderBoardOptionsById,
@@ -130,7 +130,7 @@ export interface BoardViewOperationContext {
 
 /** Where a card moved goes and the values it takes there. */
 export type BoardCardChange = { propertyId: string; value: unknown; beforeId: string | null; afterId: string | null; subgroupPropertyId?: string; subgroupValue?: unknown; keepPosition?: boolean; view?: GraphView };
-export interface BoardViewOperations {
+export interface BoardViewOperations extends ViewRowsWrite<BoardViewOperationContext> {
   openGroupSettings?(trigger: HTMLElement, subgroup?: boolean): void;
   openFilterSettings?(trigger: HTMLElement): void;
   clearSearch?(): void;
@@ -368,10 +368,10 @@ function GroupedBoardView({ snapshot, operations, readOnly = false }: { snapshot
     if (mode === "default") operations.openRow(rowId, context); else operations.openRowIn(rowId, mode, context);
   }
   function closeMenu() { setMenu(null); setEditGroupMenu(false); }
-  // Its name chip renames an option's group in place (GroupRename); a group of no option of its own, or a locked one, opens nothing there.
+  // Its name chip renames an option's group in place, or gives a person's another person (BoardGroupChipWindow); a group of no option or person of its own, or a locked one, opens nothing there.
   const groupGraphProperty = snapshot.properties.find((candidate) => candidate.id === activeGroupProperty.id);
   function openGroupMenu(option: BoardOption, element: HTMLElement, naming = false) {
-    if (readOnly || naming && !(groupEditable && optionNamed(groupGraphProperty?.config, option.id))) return;
+    if (readOnly || naming && !(groupEditable && optionNamed(groupGraphProperty?.config, option.id)) && (structureLocked || !chipPerson(groupGraphProperty, option.id))) return;
     const position = popoverAnchorOf(element);
     setEditGroupMenu(false); setMenu({ option, position, returnTo: element, naming });
   }
@@ -595,7 +595,7 @@ function GroupedBoardView({ snapshot, operations, readOnly = false }: { snapshot
   ) : (
     // A person's columns have no wash, as Notion's (seen 2026-11-12).
     <div ref={boardRef} className={styles.board} data-board-scroll data-cards-carry={operations.moveCards ? "" : undefined} data-column-colors={valueGroups || activeGroupProperty.type === "person" ? undefined : String(view.config?.boardColumnColors !== false)} data-size={cardSize} data-card-layout={view.config?.cardLayout === "compact" ? "compact" : undefined}>
-      {lanes && subLanes ? <BoardLanes columns={windowColumns} lanes={lanes} laneKeysOf={subLanes.keysOf} folded={laneFolds} onFold={foldLane} counted={laneCounts}
+      {lanes && subLanes ? <BoardLanes columns={windowColumns} lanes={lanes} laneKeysOf={subLanes.keysOf} folded={laneFolds} onFold={foldLane} counted={laneCounts} people={subgroupProperty?.type === "person"}
         onLaneMenu={readOnly ? undefined : openLaneMenu}
         onLaneAdd={readOnly ? undefined : (laneKey) => addOpenRow(ownSubgroup ? laneKey : "__none", laneKey)}
         addLane={laneAdd && ((className) => <ViewGroupAdd kind={laneAdd} property={subgroupProperty!} environment={snapshot.propertyCellEnvironment} className={className} marker="board-add-lane"
@@ -611,8 +611,8 @@ function GroupedBoardView({ snapshot, operations, readOnly = false }: { snapshot
         onUnpin={readOnly || structureLocked ? undefined : (key) => void writeView(boardConfigAfterGroupPinned(snapshot.view.config ?? {}, key, false))} />
       {operations.rowContextMenu}
       {laneMenuElement}
-      {menu?.naming && groupGraphProperty && <GroupRename property={groupGraphProperty} optionId={menu.option.id} name={menu.option.name} returnTo={menu.returnTo}
-        onRename={(options) => void writeOptions(options, `group-option:${menu.option.id}`)} onClose={closeMenu} />}
+      {menu?.naming && groupGraphProperty && <BoardGroupChipWindow property={groupGraphProperty} optionId={menu.option.id} name={menu.option.name} returnTo={menu.returnTo} environment={snapshot.propertyCellEnvironment} has={(id) => columns.some((column) => column.key === id)}
+        onRename={(options) => void writeOptions(options, `group-option:${menu.option.id}`)} onGive={(to) => void runMutation(`group-person:${menu.option.id}`, (context) => givePersonGroup(operations, context, { property: groupGraphProperty, rows: columns.find((column) => column.key === menu.option.id)?.rows ?? [], from: menu.option.id, to }))} onClose={closeMenu} />}
       {menu && !menu.naming && !editGroupMenu && <GroupOptionsMenu name={menu.option.name} position={menu.position} returnTo={menu.returnTo}
         countShown={!countHidden(menu.option.id)} structureLocked={structureLocked}
         color={chosenOptionColor(menu.option)}

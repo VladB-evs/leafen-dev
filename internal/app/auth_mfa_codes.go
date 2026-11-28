@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // The pure codes of two-step verification: TOTP secrets and codes, recovery

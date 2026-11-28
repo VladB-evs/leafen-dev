@@ -13,7 +13,7 @@ import { ListNotice, TableRowNotice } from "./SettingsRowNotice";
 
 /**
  * "모든 에이전트 연결 키" under the connections' "관리", beside Notion's "모든
- * 개인 액세스 토큰" (agent key decision of 2026-11-16): every agent key that
+ * 개인 액세스 토큰": every agent key that
  * reaches the workspace — whose, what it may do, made, last used, when it
  * ends or that it renews itself — each ended at once; never a key's value.
  */

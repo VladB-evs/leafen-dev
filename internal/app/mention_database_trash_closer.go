@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A reading that leaves the trash out (readablePageIDs: a person's search;
 // an agent's reads as its Markdown does, mention_agent_trash_closer.go)
@@ -39,15 +39,18 @@ func trashedDatabasesClosed(app core.App, closes searchMentionCloser) searchMent
 func mentionedDatabaseInTrash(app core.App, databaseID string) bool {
 	containerID := databaseID
 	sourceID, sourceContainerID, _, found, err := mentionedDataSource(app, databaseID)
+	// dropped read: words only; unread, the database isn't said to be in the trash
 	if err != nil {
 		return false
 	}
 	if found {
+		// dropped read: words only; unread, the database isn't said to be in the trash
 		if inTrash, err := databaseSourceIsTrashed(app, sourceID); err == nil && inTrash {
 			return true
 		}
 		containerID = sourceContainerID
 	}
 	trashed, err := trashedDatabaseContainerIDs(app, []string{containerID})
+	// dropped read: words only; unread, the database isn't said to be in the trash
 	return err == nil && trashed[containerID]
 }

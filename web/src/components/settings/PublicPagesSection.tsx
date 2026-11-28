@@ -56,7 +56,7 @@ const KINDS: Array<{ kind: Kind; title: string; empty: string }> = [
  * are left out. A workspace moved to another server says above them that
  * what it made public still opens here until the same page is made public
  * there, and each site or link can be taken down here (workspace_move_
- * follow.go on the server, user decision 2026-11-07).
+ * follow.go on the server).
  */
 export function PublicPagesSection({
   session,

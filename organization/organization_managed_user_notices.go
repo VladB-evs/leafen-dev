@@ -2,6 +2,7 @@ package organization
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"mime"
 	"net/mail"
@@ -10,9 +11,9 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // Notion tells managed users by email when their organization resets their
@@ -130,6 +131,11 @@ func sendDueNotices(ctx context.Context, app core.App, now time.Time) error {
 			continue
 		}
 		user, err := app.FindRecordById("users", row.UserID)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			// A recipient not read is no missing one: it is tried again.
+			turnErrors = append(turnErrors, retry(row, "recipient_unreadable"))
+			continue
+		}
 		if err != nil || strings.TrimSpace(user.Email()) == "" {
 			turnErrors = append(turnErrors, settle(row, "skipped", "recipient_missing", row.Attempts, 0))
 			continue

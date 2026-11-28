@@ -18,6 +18,7 @@ import { serverIdentity } from "@/lib/serverOrigin";
 import { graphAsShown } from "@/lib/keptGraph";
 import { graphReadAheadOr } from "@/lib/graphReadAhead";
 import { forgetShownGraph, holdShownGraph, shownGraph } from "@/lib/shownGraphs";
+import { writeDownPageAccess } from "@/lib/pageAccessWrittenDown";
 import type { PageGraphStore } from "@/lib/pageGraphStore";
 import { useAccessRevision } from "@/lib/workspaceChangeCheck";
 import { LeafenApiError, request } from "@/apiTransport";
@@ -80,17 +81,11 @@ const HANDOVER_READ_AGAIN_MS = 2_000;
 
 export function useLocalFirstContentGraph(input: {
   bootstrapRevision: number;
-  /**
-   * The page's place in the list — its parent, teamspace and kind —
-   * which reads it again when it changes; other changes of the list don't.
-   */
+  /** The page's place in the list — its parent, teamspace and kind — which reads it again when it changes; other changes of the list don't. */
   pageEntryKey?: string;
   /** The graph on screen, which is kept as the page's cached copy as it changes. */
   graph: ContentGraph;
-  /**
-   * Where the page's graph is held apart from `graph` (lib/pageGraphStore.ts),
-   * whose rows' values change without it: the copy kept is the store's.
-   */
+  /** Where the page's graph is held apart from `graph` (lib/pageGraphStore.ts), whose rows' values change without it: the copy kept is the store's. */
   graphStore?: Pick<PageGraphStore, "get" | "subscribe">;
   /** The page revision the graph shows, which its writes follow. */
   graphRevision: MutableRefObject<number>;
@@ -102,19 +97,18 @@ export function useLocalFirstContentGraph(input: {
   /** The operation holding the page for now (copied, blocks moved, …), or null. */
   onBusy?(busy: string | null): void;
   onLoading(loading: boolean): void;
-  /**
-   * The page whose own read has ended showing it (from the server, or its
-   * cached copy when the server couldn't answer), or null while a page is
-   * still being read: what changed after it is followed from then.
-   */
+  /** The page whose own read has ended showing it (from the server, or its cached copy when the server couldn't answer), or null while a page is still being read: what changed after it is followed from then. */
   onRead?(pageId: string | null): void;
   /** Whether the open page couldn't be read and nothing of it shows; it is read again. */
   onUnavailable?(unavailable: boolean): void;
-  /**
-   * Whether the page's organization keeps it from the reader until they turn
-   * on 2-step verification, as the server last said.
-   */
+  /** Whether the page's organization keeps it from the reader until they turn on 2-step verification, as the server last said. */
   onGuestMFARequired?(required: boolean): void;
+  /**
+   * The page the server answered isn't the reader's (lib/readDenial.ts), or null once a read shows it: asked again only as
+   * their access may change, and not said as an error where the caller shows it itself (`answersDenial`).
+   */
+  onDenied?(pageId: string | null): void;
+  answersDenial?: boolean;
   onStatus: ProductStatusSink;
   pageId: string | null;
   /**
@@ -150,7 +144,7 @@ export function useLocalFirstContentGraph(input: {
   // A page that couldn't be read is read again: soon, then less often, and at
   // once when the browser is back online.
   const [retry, setRetry] = useState(0);
-  const failed = useRef<{ pageId: string; times: number } | null>(null);
+  const failed = useRef<{ pageId: string; times: number } | null>(null), deniedPage = useRef<string | null>(null);
   useEffect(() => {
     const again = () => { if (failed.current) setRetry((current) => current + 1); };
     window.addEventListener("online", again);
@@ -216,10 +210,10 @@ export function useLocalFirstContentGraph(input: {
       held: rereading || prepared ? undefined : () => shownGraph(input.session.user.id, input.pageId!),
       isCurrent: () => !cancelled,
       key: input.pageId,
-      // The server's answer is the cached copy now, once the store took it;
-      // one it refused is kept as a change made here is.
+      // The server's answer is the cached copy now, once the store took it, which says what the reader may do from
+      // then (written down till then: pageAccessWrittenDown.ts); one it refused is kept as a change made here is.
       onNetworkKept: (kept, value) => {
-        if (kept) clearCacheBehind(input.session.user.id, pageGraphCache(input.pageId!), loadStarted);
+        if (kept) { clearCacheBehind(input.session.user.id, pageGraphCache(input.pageId!), loadStarted); writeDownPageAccess(input.session.user.id, input.pageId!, null); }
         else if (!cancelled && readGraph.current === value.graph) {
           readGraph.current = null;
           setKeepAgain((current) => current + 1);
@@ -229,6 +223,7 @@ export function useLocalFirstContentGraph(input: {
         forgetShownGraph(input.session.user.id, input.pageId!);
         shownPageId.current = null;
         input.onGraph(emptyContentGraph);
+        input.onDenied?.(deniedPage.current = input.pageId); writeDownPageAccess(input.session.user.id, input.pageId!, null);
       },
       onSnapshot(next, source) {
         if (cancelled) return;
@@ -238,7 +233,7 @@ export function useLocalFirstContentGraph(input: {
         graphRevision.current = next.graphRevision;
         readGraph.current = next.graph;
         shownAccess.current = { canEdit: next.canEdit, canSuggest: next.canSuggest };
-        if (source === "network") showWordsWithBlocks(input.pageId!, readWords);
+        if (source === "network") { showWordsWithBlocks(input.pageId!, readWords); writeDownPageAccess(input.session.user.id, input.pageId!, next.canEdit !== false); }
         const pageId = input.pageId!;
         // What the outbox keeps for the page shows on top of a copy here and
         // of the server's answer alike, read beside the answer (snapshotKeptWrites.ts).
@@ -253,6 +248,7 @@ export function useLocalFirstContentGraph(input: {
         input.onLoading(false);
         failed.current = null;
         input.onUnavailable?.(false);
+        if (deniedPage.current !== null) input.onDenied?.(deniedPage.current = null);
         if (source !== "held") input.onStatus(
           source === "cache" ? i18next.t("syncStatusBadge:status.pageOpenedFromCache") : i18next.t("syncStatusBadge:status.synced"),
         );
@@ -326,7 +322,8 @@ export function useLocalFirstContentGraph(input: {
       // comes back. Neither reports a failure (2026-11-11: a copy open on
       // screen said it couldn't open as its server stopped).
       const unreachable = isServerUnreachable(error) && !isDefinitiveReadDenial(error);
-      if (times === 0 && !unreachable) input.onStatus(authenticatedProductErrorMessage(error, "contentGraphRead"), "error");
+      const answered = input.answersDenial && isDefinitiveReadDenial(error);
+      if (times === 0 && !unreachable && !answered) input.onStatus(authenticatedProductErrorMessage(error, "contentGraphRead"), "error");
       if (unreachable) stopWaiting = retryWhenServerMayAnswer(() => { stopWaiting?.(); stopWaiting = undefined; setRetry((current) => current + 1); });
       if (unreachable && shownPageId.current === pageId) return;
       if (isDefinitiveReadDenial(error) || shownPageId.current === pageId) return;
@@ -408,17 +405,17 @@ export function useLocalFirstContentGraph(input: {
 
   // When the person's access may have changed, the page's own access is
   // asked — one small read — and the whole page is read again only if it
-  // differs from what it shows, or can't be read.
+  // differs from what it shows, or can't be read; a page the server refused, once that read says it is the reader's now.
   const accessSeen = useRef(accessRevision);
   useEffect(() => {
     if (accessSeen.current === accessRevision) return;
     accessSeen.current = accessRevision;
-    const pageId = input.pageId;
-    if (!pageId || shownPageId.current !== pageId) return;
+    const pageId = input.pageId, denied = pageId !== null && deniedPage.current === pageId;
+    if (!pageId || shownPageId.current !== pageId && !denied) return;
     let cancelled = false;
     void request<PageActionAccess>(`/pages/${encodeURIComponent(pageId)}?accessOnly=1`, {}, input.session).then((access) => {
-      if (cancelled || shownPageId.current !== pageId) return;
-      if (access.canEdit !== (shownAccess.current.canEdit !== false) || (access.canSuggest === true) !== (shownAccess.current.canSuggest === true)) {
+      if (cancelled || (denied ? deniedPage.current !== pageId : shownPageId.current !== pageId)) return;
+      if (denied || access.canEdit !== (shownAccess.current.canEdit !== false) || (access.canSuggest === true) !== (shownAccess.current.canSuggest === true)) {
         setRetry((current) => current + 1);
       }
     }, () => {

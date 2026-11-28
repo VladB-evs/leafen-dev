@@ -11,7 +11,7 @@ export function automationVariableNamesOf(actions: readonly AutomationAction[]) 
  * Notion's numbers them across all its actions (seen 2026-11-21 in Chrome at
  * 1440: a second action's first "변수 3" after "변수 1" and "변수 2", the
  * first action's next "변수 5" after a second's "변수 3" and "변수 4", "변수 1"
- * again once the first was renamed "x"; w2249's "변수 4" and "변수 5" too).
+ * again once the first was renamed "x"; "변수 4" and "변수 5" too).
  */
 export function freshAutomationVariableName(taken: readonly string[], nameOf: (number: number) => string) {
   let number = 1;

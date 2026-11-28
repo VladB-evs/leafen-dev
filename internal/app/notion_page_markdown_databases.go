@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // A <database> tag without an address in Markdown written to a page makes a

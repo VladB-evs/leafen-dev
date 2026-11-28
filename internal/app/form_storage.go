@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -132,14 +132,16 @@ func prepareFormConfiguration(
 	return prepared, err
 }
 
-func currentFormViewSnapshot(app core.App, pageID string, source formSource) (databaseViewAuthority, bool) {
+// currentFormViewSnapshot is the form's view now and whether it is the one
+// the form was read with; err is that not read.
+func currentFormViewSnapshot(app core.App, pageID string, source formSource) (databaseViewAuthority, bool, error) {
 	current, exists, err := loadDatabaseViewRecord(app, pageID, source.View.ID)
 	if err != nil || !exists {
-		return databaseViewAuthority{}, false
+		return databaseViewAuthority{}, false, err
 	}
 	return current, current.DataSourceID == source.View.DataSourceID &&
 		current.Type == source.View.Type && current.Name == source.View.Name &&
-		reflect.DeepEqual(current.Config, source.ViewConfig)
+		reflect.DeepEqual(current.Config, source.ViewConfig), nil
 }
 
 func saveFormLink(
@@ -259,7 +261,10 @@ func configureForm(
 		contentGraphMutationHooks{
 			EnforcePageLock: true,
 			BeforeApply: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) error {
-				current, matches := currentFormViewSnapshot(txApp, input.PageID, prepared.Source)
+				current, matches, err := currentFormViewSnapshot(txApp, input.PageID, prepared.Source)
+				if err != nil {
+					return err
+				}
 				if !matches {
 					return errFormConflict
 				}

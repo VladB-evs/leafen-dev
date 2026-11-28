@@ -12,11 +12,11 @@ import { leafenDocsUrl } from "@/lib/legalLinks";
 const DO_IT_YOURSELF = leafenDocsUrl("self-hosting.md#do-it-yourself");
 
 /**
- * The address choice when Tailscale can't be used (the built-in tunnel
- * decision's changes of 2026-10-19): the one large button hands it to an
+ * The address choice when Tailscale can't be used: the one large button
+ * hands it to an
  * agent — a text with what the server measured, to work out with the person;
- * the other ways are folded under "다른 방법" as the choice's are (the
- * one-thing-per-screen decision of 2026-11-09): the do-it-yourself guide and
+ * the other ways are folded under "다른 방법" as the choice's are: the
+ * do-it-yourself guide and
  * Tailscale itself, which only says why it can't be used. A closed network
  * hides Tailscale. A company's server, which could use it, has it there with
  * its own settings. "나중에" is small, with what waiting costs. No retrying

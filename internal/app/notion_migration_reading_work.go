@@ -3,8 +3,8 @@ package app
 import (
 	"math"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How much a migration's reading has done, of all it will do. Reading takes

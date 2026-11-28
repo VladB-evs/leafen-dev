@@ -5,7 +5,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The sidebar's Private and Shared sections as the server reads them, for a

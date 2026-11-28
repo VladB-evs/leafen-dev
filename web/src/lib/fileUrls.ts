@@ -10,6 +10,7 @@ import { SHOWN_PICTURE_WIDTH, cachedWorkspaceFileObjectUrl, evictCachedWorkspace
 import { usePublicFileUrl } from "./publicFileUrls";
 import { subscribeSessionGenerationReset } from "./sessionGeneration";
 import { createWorkspaceFileDownloadUrl } from "./storage";
+import { errorField } from "./errorField";
 import { NOT_ANSWERED, answeredWithin, isServerUnreachable, retryWhenServerMayAnswer } from "./serverReach";
 import { serverPath } from "./serverOrigin";
 import { safeStoredFileUrl } from "./urls";
@@ -53,13 +54,9 @@ type WorkspaceFileUrlServiceOptions = {
 
 function fileAccessErrorStatus(error: unknown): number | null {
   if (!error || typeof error !== "object") return null;
-  const record = error as {
-    code?: unknown;
-    response?: { status?: unknown };
-    status?: unknown;
-    statusCode?: unknown;
-  };
-  for (const value of [record.status, record.statusCode, record.response?.status, record.code]) {
+  const values = [errorField(error, "status"), errorField(error, "statusCode"),
+    errorField(errorField(error, "response"), "status"), errorField(error, "code")];
+  for (const value of values) {
     const parsed = typeof value === "number" ? value : Number(value);
     if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 599) return parsed;
   }

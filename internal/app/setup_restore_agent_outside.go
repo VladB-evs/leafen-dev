@@ -5,12 +5,12 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 )
 
 // The outside way a first-setup restore left to an agent elsewhere (Claude
-// on the web, ChatGPT) opens first (user decision 2026-11-19): the
+// on the web, ChatGPT) opens first: the
 // built-in tunnel's one-time link, or Tailscale, run for the restore alone.
 // It is no setting of the server's: nothing is saved, it isn't the server's
 // address for links, and it closes when the restore code ends — the
@@ -40,6 +40,7 @@ type setupRestoreOutside struct {
 // (server_tunnel_follow.go) isn't taken as changed.
 func openSetupRestoreOutside(app core.App, mode string) {
 	current, err := loadServerTunnelSettings(app)
+	// dropped read: unread, the outside way before the restore is taken as off; closing reads the settings again
 	if err != nil {
 		current = serverTunnelSettings{Mode: serverTunnelOff}
 	}
@@ -61,7 +62,11 @@ func closeSetupRestoreOutside(app core.App) {
 	tunnel.restoreScoped = false
 	tunnel.mu.Unlock()
 	_ = os.RemoveAll(filepath.Join(app.DataDir(), tailscaleFolderName, setupRestoreTailscaleState))
-	if settings, err := loadServerTunnelSettings(app); err == nil && settings.Mode != serverTunnelOff {
+	if settings, err := loadServerTunnelSettings(app); err != nil {
+		// Unread, the outside way the settings keep isn't brought back now:
+		// said in the log, and the next start or settings change brings it.
+		app.Logger().Warn("leafen outside address not brought back after the restore", "error", err)
+	} else if settings.Mode != serverTunnelOff {
 		_ = tunnel.apply(settings)
 	}
 }

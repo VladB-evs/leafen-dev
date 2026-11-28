@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Nie udało się przesłać pliku.",
   "uploadServerUnreachable": "Nie udało się przesłać {{fileName}}: serwer jest nieosiągalny.",
   "uploadFileTooLarge": "Plik jest za duży. Bieżący limit przesyłania to 5 GB.",
-  "uploadUnsafeFileType": "Nie można przesyłać aktywnych plików z zawartością internetową, takich jak HTML, SVG, XML i JavaScript.",
   "uploadFinalizing": "Finalizowanie",
   "uploadingFile": "Przesyłanie {{fileName}}",
   "uploadPreparing": "Przygotowywanie",
@@ -324,6 +323,10 @@
     "removedAll_many": "Usunięto {{count}} kopii.",
     "removedAll_other": "Usunięto {{count}} kopii.",
     "unavailable": "Oryginalny blok jest niedostępny.",
+    "noAccess": "Brak dostępu",
+    "noAccessBody": "Tylko osoby, które mogą otworzyć stronę oryginału, mogą zobaczyć jego zawartość.",
+    "accessRequested": "Poproszono o dostęp",
+    "accessRequestLater": "Spróbuj później",
     "unsyncAllKept_one": "Pozostawiono {{count}} kopię bez zmian: nie można zmienić jej strony ani zawartości.",
     "unsyncAllKept_few": "Pozostawiono {{count}} kopie bez zmian: nie można zmienić ich stron ani zawartości.",
     "unsyncAllKept_many": "Pozostawiono {{count}} kopii bez zmian: nie można zmienić ich stron ani zawartości.",
@@ -635,6 +638,7 @@
     "openInLeafen": "Otwórz w Leafen"
   },
   "blockEmpty": {
+    "missing": "„{{name}}” nie zostało zaimportowane — dodaj je tutaj",
     "upload": "Prześlij",
     "link": "Link",
     "chooseFile": "Wybierz plik",

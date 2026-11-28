@@ -274,7 +274,8 @@
     "meta": "Versi server ini, serta pemeriksaan versi baru.",
     "currentTitle": "Versi saat ini",
     "securityBand": "Pembaruan keamanan {{version}} telah tersedia. Perbarui server ini.",
-    "securityBandOpen": "Lihat pembaruan"
+    "securityBandOpen": "Lihat pembaruan",
+    "checkOutwardOff": "Nonaktif selama koneksi eksternal server ini dimatikan (Akses dari luar), jadi hanya informasi yang disertakan dalam rilis yang digunakan."
   },
   "map": {
     "title": "Latar peta",
@@ -287,7 +288,8 @@
     "attribution": "Teks atribusi",
     "attributionPlaceholder": "Atribusi yang diwajibkan oleh penyedia tile",
     "attributionUrl": "Tautan atribusi",
-    "otherServers": "Untuk server tile lain, masukkan alamat dengan placeholder {z}, {x}, dan {y} serta atribusi yang diwajibkan penyedianya."
+    "otherServers": "Untuk server tile lain, masukkan alamat dengan placeholder {z}, {x}, dan {y} serta atribusi yang diwajibkan penyedianya.",
+    "outwardOff": "Koneksi eksternal server ini dimatikan (Akses dari luar), jadi hanya server tile di dalam jaringannya yang menggambar; jika tidak, peta menampilkan garis besar bawaan."
   },
   "schedule": {
     "title": "Pencadangan terjadwal",
@@ -1212,7 +1214,8 @@
       "heldMoved": "Data server ini dipindahkan ke server lain, yang kini menjawab di alamat ini.",
       "heldWaiting": "Server ini membuka alamatnya setelah memastikan datanya masih dipegangnya; server cadangannya mungkin sudah mengambil alih.",
       "heldReplicaUnreachable": "Server ini tidak dapat menjangkau replikanya, sehingga alamatnya menunggu server cadangan, atau menunggu replika menjawab lagi.",
-      "unknown": "Alamatnya tidak terbuka. Alasannya ada di Detail."
+      "unknown": "Alamatnya tidak terbuka. Alasannya ada di Detail.",
+      "outwardOff": "Koneksi eksternal server ini dimatikan, sehingga tunnel tidak dapat menjangkau layanannya. Aktifkan di bagian Koneksi eksternal di bawah."
     },
     "tokenInvalid": "Periksa token terowongan dan alamatnya, yang diawali dengan https://.",
     "addressInvalid": "Masukkan alamat yang diawali dengan https://, seperti https://wiki.example.com",
@@ -1572,5 +1575,11 @@
     "changesUnknown": "Commit dari build sebelumnya tidak ada dalam daftar perubahan build ini, jadi perubahannya tidak dapat diketahui.",
     "changesShow": "Tampilkan commit",
     "changesNewest_other": "Hanya {{count}} terbaru yang ditampilkan."
+  },
+  "outward": {
+    "title": "Koneksi eksternal",
+    "switch": "Hubungkan ke luar jaringan ini",
+    "help": "Server hanya menghubungi ke luar jaringannya untuk hal-hal yang tercantum di panduan self-hosting: pemeriksaan harian versi baru dan daftar sponsor, katalog aplikasi, tile peta di browser, pratinjau tautan, tunnel, dan layanan yang Anda hubungkan. Data ruang kerja tidak dikirim ke sana dengan sendirinya. Untuk jaringan tertutup, nonaktifkan ini: server kemudian tidak menghubungi apa pun di luar komputer ini dan jaringannya, dan server email, penyedia login, serta cadangannya di sana tetap berfungsi.",
+    "environmentOff": "Dinonaktifkan untuk seluruh deployment oleh variabel lingkungan server LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

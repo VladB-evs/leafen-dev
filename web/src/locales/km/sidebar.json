@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "បិទម៉ឺនុយកន្លែងធ្វើការ",
   "workspaceMenu": "ម៉ឺនុយកន្លែងធ្វើការ",
   "workspaceExportDialogTitle": "នាំចេញ",
-  "workspaceExportNativeDescription": "ការបម្រុងទុក Leafen ពេញលេញសម្រាប់ការផ្លាស់ទី ឬការស្ដារកន្លែងធ្វើការនេះ។ ទម្រង់នេះរក្សាទុករចនាសម្ព័ន្ធ និងមេតាដេតារបស់ Leafen។",
+  "workspaceExportNativeDescription": "ច្បាប់ចម្លងគ្មានការបាត់បង់នៃកន្លែងធ្វើការនេះ រួមទាំងឯកសារ និងមតិយោបល់ ដែល Leafen អាចនាំចូលទៅក្នុងកន្លែងធ្វើការទទេបាន។",
   "workspaceExportCurrentJob": "ការនាំចេញកន្លែងធ្វើការបច្ចុប្បន្ន",
   "workspaceExportStarting": "កំពុងចាប់ផ្តើម...",
   "workspaceExportRetry": "ព្យាយាមម្តងទៀត",

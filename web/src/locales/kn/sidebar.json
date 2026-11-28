@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "ವರ್ಕ್ಸ್ಪೇಸ್ ಮೆನು ಮುಚ್ಚಿ",
   "workspaceMenu": "ವರ್ಕ್ಸ್ಪೇಸ್ ಮೆನು",
   "workspaceExportDialogTitle": "ರಫ್ತು",
-  "workspaceExportNativeDescription": "ಇದು ಈ ವರ್ಕ್ಸ್ಪೇಸ್ ಅನ್ನು ಸ್ಥಳಾಂತರಿಸಲು ಅಥವಾ ಮರುಸ್ಥಾಪಿಸಲು ಸಂಪೂರ್ಣ Leafen ಬ್ಯಾಕಪ್ ಆಗಿದೆ. ಈ ಫಾರ್ಮ್ಯಾಟ್ Leafen ರಚನೆ ಮತ್ತು ಮೆಟಾಡೇಟಾವನ್ನು ಸಂರಕ್ಷಿಸುತ್ತದೆ.",
+  "workspaceExportNativeDescription": "ಫೈಲ್‌ಗಳು ಮತ್ತು ಕಾಮೆಂಟ್‌ಗಳು ಸೇರಿದಂತೆ ಈ ವರ್ಕ್‌ಸ್ಪೇಸ್‌ನ ನಷ್ಟರಹಿತ ಪ್ರತಿ, ಇದನ್ನು Leafen ಖಾಲಿ ವರ್ಕ್‌ಸ್ಪೇಸ್‌ಗೆ ಆಮದು ಮಾಡಿಕೊಳ್ಳಬಹುದು.",
   "workspaceExportCurrentJob": "ಪ್ರಸ್ತುತ ವರ್ಕ್ಸ್ಪೇಸ್ ರಫ್ತು",
   "workspaceExportStarting": "ಪ್ರಾರಂಭಿಸಲಾಗುತ್ತಿದೆ...",
   "workspaceExportRetry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",

@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Every write of a block checks the files it names by one rule, the graph's

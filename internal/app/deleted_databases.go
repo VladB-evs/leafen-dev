@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -247,7 +247,9 @@ func deleteDeletedDatabaseForever(event *core.RequestEvent) error {
 	// a key's call asks its person once the database is found and theirs to
 	// change, and any other once its deletion would go through
 	// (user_key_acting_ask.go).
-	if item, err := loadTrashedDatabaseContainer(event.App, user.Id, workspaceID, blockID); err == nil && item.InTrashedPage {
+	if item, err := loadTrashedDatabaseContainer(event.App, user.Id, workspaceID, blockID); storageFailure(err) {
+		return err
+	} else if err == nil && item.InTrashedPage {
 		persistence, ok := event.App.Store().Get(ygoPersistenceStoreKey).(*pocketBaseYgoPersistence)
 		if !ok || persistence == nil {
 			return deletedDatabaseRouteError(event, errors.New("no content persistence"), "delete-persistence")
@@ -331,6 +333,7 @@ func restoreDeletedDatabase(event *core.RequestEvent) error {
 		if item.InPlace {
 			// A source kept in its database names its first view there, which
 			// the trash opens that database at, as Notion's (seen 2026-11-13).
+			// dropped read: where the restored database opens only; unread, it opens at its database
 			if view, err := firstViewOfSourceIn(event.App, item.ContainerID, item.DataSourceID); err == nil {
 				restored.ViewID = view
 			}

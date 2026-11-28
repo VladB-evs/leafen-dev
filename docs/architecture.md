@@ -52,13 +52,23 @@ in one ID space:
 
 ## Authorization
 
-HTTP routes, files, collaboration rooms, jobs, administration, and MCP share a
-central workspace-scoped policy boundary. Missing, stale, or ambiguous
-authority is denied. Individual routes do not define weaker local permission
-rules.
+Every route under `/api/leafen/v1` has one class in a single table: public,
+its own credential (a code, token, link or signature the call carries), signed
+in, a workspace's, an organization's, or the server administrator's. One
+boundary admits each call by its class before the route's handler runs: a
+route for a signed-in person refuses a call without one, and the
+administration refuses anyone who isn't the server's administrator. A route
+without a class is refused, and a development build does not start with one.
 
-MCP is a Leafen product interface. Each connection has fixed workspace scope and
-is checked against current authorization when used. See [MCP.md](../MCP.md).
+Within its class, HTTP routes, files, collaboration rooms, jobs,
+administration, and MCP share a central workspace-scoped policy for the role a
+call needs where it acts. Missing, stale, or ambiguous authority is denied.
+Individual routes do not define weaker local permission rules.
+
+MCP is a Leafen product interface. An agent connection reaches all its
+person's workspaces, those they come to be in later too; an MCP token reaches
+one workspace. Each is checked against the person's current authorization when
+used. See [MCP.md](../MCP.md).
 
 A person logged in on several Leafen servers in one browser sees all their
 workspaces in the switcher. Each server's page holds, for every other server,
@@ -115,3 +125,44 @@ independent request, collaboration, file, and background work across available
 CPU resources; bounded queues, continuations, and SQLite transaction boundaries
 keep heavy work from becoming an unbounded request. The server does not depend
 on a separate application node, cache, message broker, or database service.
+
+## Dependencies and PocketBase updates
+
+Leafen's Go dependencies are the modules its `go.mod` files name (the server's,
+`desktop/go.mod` and `third_party/ygo/go.mod`), fetched through the Go module
+proxy (`GOPROXY`, proxy.golang.org unless set otherwise) and checked against
+`go.sum` and the Go checksum database (sum.golang.org): nothing is vendored.
+`third_party/ygo` is Leafen's modified copy of Ygo, a module of its own the
+server's `go.mod` joins with a `replace`. The browser libraries kept in the
+tree as published are listed with their sources and checksums in
+`scripts/vendored-libraries.json`.
+
+PocketBase is linked as `ganigeorgiev.com/pocketbase/pocketbase` v0.42.3, with
+PocketBase's `dbx`, `ozzo-validation` and `fexpr` as
+`ganigeorgiev.com/pocketbase/dbx`, `ganigeorgiev.com/pocketbase/ozzo-validation/v4`
+and `ganigeorgiev.com/fexpr`. The project moved to its author's own host and
+archived its GitHub repository: v0.40.6 was the last version published as
+`github.com/pocketbase/pocketbase`, and from v0.41.0 (October 2026) the module
+is named for the new host, found through the host's `go-import` page, whose
+repository is `https://ganigeorgiev.com/git/pocketbase/pocketbase`. The host
+serves the older versions too, but under their old module names, so the path
+changed with the first update past v0.40.6 (every import of the modules, then
+`go mod tidy`). The module proxy and the checksum database carry the new
+path's versions as they did GitHub's, so an update is fetched and checked the
+same way, and go.sum holds its checksums. An update is read against the
+changelog's notes on what changed before it goes in. Two of PocketBase's
+newer defaults are kept as they were up to v0.40.6
+(`internal/app/pocketbase_defaults_kept.go`): v0.42.0 answers 401 to an
+`Authorization` header PocketBase itself doesn't recognize, on every route,
+and much of what Leafen is called with there is its own — the
+Notion-compatible API's tokens, MCP connection tokens, app passwords, the
+move-in secrets — so the server takes that refusal off and its routes judge
+those as before; and v0.41.0 lowered the pixel limit of PocketBase's
+thumbnails, which Leafen's image previews are made with, so the server gives
+them the earlier limit unless `PB_THUMBS_MAX_SOURCE_PIXELS` sets one.
+
+Security fixes are looked for twice: the public CI's known-vulnerability job
+reads the Go vulnerability database for the modules as linked, and before each
+release the maintainers read PocketBase's changelog (`CHANGELOG.md` at its
+host) since the version `go.mod` names and the advisories published for it
+(GitHub's advisory database, under both module paths).

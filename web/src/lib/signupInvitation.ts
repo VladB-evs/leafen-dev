@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import { authErrorCodes } from "@/authWire.generated";
 import { authLine, type AuthLine, type AuthText } from "@/lib/authLine";
 import { isPageBusyRefusal } from "@/lib/pageBusy";
+import { errorField } from "@/lib/errorField";
 
 const INVITATION_IN_HASH = /(?:^#|&)invitation=([^&]+)/u;
 const JOIN_PATH = /^\/join\/?$/u;
@@ -77,7 +78,7 @@ export function invitationInvalidText(caught: unknown, t: TFunction): string {
 /** The cause the server named for an invitation that ended, "" where it named none. */
 export function invitationEndedText(caught: unknown, t: TFunction): string {
   // The API error's typed cause (apiTransport.ts), never its prose.
-  const cause = (caught as { causeKey?: unknown } | null)?.causeKey;
+  const cause = errorField(caught, "causeKey");
   const key = typeof cause === "string" ? INVITATION_ENDED[cause] : undefined;
   return key ? t(key) : "";
 }
@@ -94,7 +95,7 @@ const GUEST_LINK_PAGE_HELD = new Set(["moving", "copying", "wiki"]);
  */
 export function guestLinkHeldText(caught: unknown, t: TFunction): string {
   if (!isPageBusyRefusal(caught)) return "";
-  const cause = (caught as { causeKey?: unknown }).causeKey;
+  const cause = errorField(caught, "causeKey");
   return t(`authGate:guestLinkPageHeld.${typeof cause === "string" && GUEST_LINK_PAGE_HELD.has(cause) ? cause : "other"}`);
 }
 
@@ -127,7 +128,7 @@ export function signupRefusal(
   mail: boolean,
   failure: () => AuthLine,
 ): AuthText {
-  const code = (caught as { code?: unknown } | null)?.code;
+  const code = errorField(caught, "code");
   if (code === authErrorCodes.signupRestricted) return authLine((t) => signupClosedNotice(t, contact, mail));
   if (code === authErrorCodes.signupInvitationInvalid) return authLine((t) => invitationInvalidText(caught, t));
   if (isPageBusyRefusal(caught)) return authLine((t) => guestLinkHeldText(caught, t));

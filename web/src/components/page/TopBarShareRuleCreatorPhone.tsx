@@ -12,7 +12,7 @@ type RuleRole = "view" | "comment" | "edit";
 
 /**
  * A phone's "새 규칙 추가" in a database's share "고급", as Notion's (read
- * 2026-11-18 on a Galaxy A90's Chrome at 411 in a Business database, w1949):
+ * 2026-11-18 on a Galaxy A90's Chrome at 411 in a Business database):
  * the window a computer opens laid in a whole sheet with no head under the
  * grip, 8px in — "사용자 속성 선택" and the person properties, a ✓ at the one
  * chosen, then under a line the words, the role ("편집 허용 ⌄", which opens

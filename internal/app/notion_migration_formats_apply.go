@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A migration's run matches what the reader read in the person's Notion
@@ -174,7 +174,7 @@ func (matcher *notionMigrationFormatsMatcher) page(notionID string, format notio
 	}
 	page, err := matcher.app.FindRecordById(pagesCollection, pageID)
 	if err != nil {
-		return false, nil
+		return false, refusedUnlessStorage(nil, err)
 	}
 	if page.GetString("font") == font && page.GetBool("small_text") == smallText && page.GetBool("full_width") == fullWidth {
 		return true, nil
@@ -285,7 +285,7 @@ func (matcher *notionMigrationFormatsMatcher) database(notionID string, format n
 		}
 		parsed, err := parseDatabasePageLayout(matcher.app, raw, pageID, dataSourceID, matcher.job.WorkspaceID)
 		if err != nil {
-			return false, nil
+			return false, refusedUnlessStorage(nil, err)
 		}
 		encoded, err := json.Marshal(parsed)
 		if err != nil {
@@ -428,6 +428,7 @@ func (matcher *notionMigrationFormatsMatcher) groups(
 		return false
 	}
 	var configText string
+	// dropped read: unread, the groups are told as not matched and the reading lists them as left
 	if err := matcher.app.DB().NewQuery(`SELECT [[config]] FROM {{leafen_database_properties}} WHERE [[id]]={:id}`).
 		Bind(dbx.Params{"id": groupBy}).Row(&configText); err != nil {
 		return false
@@ -441,6 +442,8 @@ func (matcher *notionMigrationFormatsMatcher) groups(
 	if json.Unmarshal([]byte(configText), &property) != nil {
 		return false
 	}
+	// dropped read: as the reads above, one that failed reads as a view not
+	// matching yet, whose format is applied again.
 	notionNames, _ := notionStagedOptionNames(matcher.app, matcher.job.ID, notionPropertySourceID(databaseID, groups[0].Property))
 	keyOf := map[string]string{}
 	for _, option := range property.Options {

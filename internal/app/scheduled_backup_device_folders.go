@@ -10,7 +10,7 @@ import (
 )
 
 // A phone keeps a folder a person picks through its document providers,
-// not as a path the server can open (user decision 2026-10-03: the mobile
+// not as a path the server can open (the mobile
 // apps pick backup folders with the system's file picker). The phone app
 // that embeds the server names such a folder by a string of its own (an iOS
 // bookmark, an Android document tree) and opens it here; backups to it, the

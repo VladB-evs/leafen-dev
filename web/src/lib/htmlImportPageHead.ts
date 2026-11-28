@@ -54,7 +54,8 @@ function headerIcon(box: Element, article: Element, references?: ImportReference
 function pictureName(picture: Element, references?: ImportReferenceMap) {
   const source = picture.getAttribute("src")?.trim() ?? "";
   const kept = references?.get(source);
-  if (kept && kept.kind !== "page") return `leafen-file:${kept.fileId}`;
+  // An icon or a cover that didn't come in is none: its file is reported with the page's.
+  if (kept && kept.kind !== "page") return kept.missing ? "" : `leafen-file:${kept.fileId}`;
   return /^https?:\/\/\S+$/i.test(source) ? source : "";
 }
 

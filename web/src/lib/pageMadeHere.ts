@@ -62,7 +62,7 @@ tellPagesNotYetMade({
 /**
  * Opens a page that a change to its parent's body makes on the server (a
  * line turned into a page, "/페이지") before the server has it, as a page
- * made here opens (user decision 2026-11-12: a press answers
+ * made here opens (a press answers
  * on the next frame — the page waited for the change to be saved and the
  * page list read again, 460 ms on a NAS): what asks the server about it waits
  * until `reached` settles (pagesNotYetMade). Its empty body is its copy unless
@@ -92,7 +92,7 @@ export function tellParentEditedHere(session: Session, page: Pick<Page, "parentI
  * Shows a page made on this device in the press's own frame, as Notion's new
  * page shows at once, though the server can't be reached (2026-11-07: on a
  * stalled network a new page waited for the server, gave up after 12
- * seconds, and its typed title went; user decision 2026-11-12: a press
+ * seconds, and its typed title went; a press
  * answers on the next frame — the add window's "빈 페이지" stayed up while
  * the server made the page, some 0.18 s on a NAS, and a page kept here
  * first waited for the keeping): it is the person's to edit, its body draws from `shown` (empty

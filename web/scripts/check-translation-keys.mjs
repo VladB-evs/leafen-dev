@@ -32,8 +32,8 @@
 // (`node scripts/check-translation-keys.mjs`), as the private repository's
 // i18n guard counts it: a plural English key is there when the language has
 // its `_other` form. It stops nothing: a language past English and Korean
-// shows English there until the translation passes fill it in (user
-// decisions of 2026-11-04 and 2026-11-09), and Korean is held complete by
+// shows English there until the translation passes fill it in, and Korean
+// is held complete by
 // check-korean-catalog.mjs.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'

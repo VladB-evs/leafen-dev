@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "ปิดเมนูพื้นที่ทำงาน",
   "workspaceMenu": "เมนูพื้นที่ทำงาน",
   "workspaceExportDialogTitle": "ส่งออก",
-  "workspaceExportNativeDescription": "การสำรองข้อมูล Leafen แบบสมบูรณ์สำหรับการย้ายหรือคืนค่าพื้นที่ทำงานนี้ รูปแบบนี้จะรักษาโครงสร้างและเมตาดาต้าของ Leafen ไว้",
+  "workspaceExportNativeDescription": "สำเนาพื้นที่ทำงานนี้แบบไม่สูญเสียข้อมูล รวมไฟล์และความคิดเห็นไว้ด้วย ซึ่ง Leafen สามารถนำเข้าสู่พื้นที่ทำงานที่ว่างเปล่าได้",
   "workspaceExportCurrentJob": "การส่งออกพื้นที่ทำงานปัจจุบัน",
   "workspaceExportStarting": "กำลังเริ่ม…",
   "workspaceExportRetry": "ลองอีกครั้ง",

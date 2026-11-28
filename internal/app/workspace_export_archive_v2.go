@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type workspaceExportStreamDescriptor struct {
@@ -351,6 +351,9 @@ func writeWorkspaceExportFileData(
 	buffer := make([]byte, workspaceExportReaderWindowBytes)
 	return walkWorkspaceExportFileSnapshots(app, jobID, func(snapshot workspaceExportFileSnapshot) error {
 		record, err := app.FindRecordById(filesCollection, snapshot.RecordID)
+		if storageFailure(err) {
+			return err
+		}
 		if err != nil || !workspaceFileRecordBelongsTo(record, workspaceID) ||
 			record.BaseFilesPath()+"/"+record.GetString("blob") != snapshot.StorageKey ||
 			record.GetString("original_name") != snapshot.Name || record.GetString("content_type") != snapshot.ContentType ||

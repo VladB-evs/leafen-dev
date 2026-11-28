@@ -3,8 +3,8 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The workspace's Notion-compatible connections in a page's "연결" menu, as
@@ -50,6 +50,9 @@ func pageNotionClimb(app core.App, page *core.Record, throughUnlinked bool) ([]s
 			return chain, err
 		}
 		parent, err := app.FindRecordById(pagesCollection, parentID)
+		if storageFailure(err) {
+			return chain, err
+		}
 		if err != nil || parent.GetString("workspace") != page.GetString("workspace") {
 			return chain, nil
 		}
@@ -88,6 +91,7 @@ func withPageNotionConnectionSource(app core.App, connection *publicMutationNoti
 		IconType   string `db:"icon_type"`
 		HasContent bool   `db:"has_content"`
 	}{}
+	// dropped read: words only; unread, the connection goes without its source's names
 	if err := app.DB().NewQuery(`
 		SELECT [[page]].[[title]], [[page]].[[kind]], ` + viewBlockDatabasePageSQL + ` AS [[view_block]],
 			[[page]].[[icon]], [[page]].[[icon_type]], ` + pageHasContentSQL + ` AS [[has_content]]
@@ -99,6 +103,7 @@ func withPageNotionConnectionSource(app core.App, connection *publicMutationNoti
 		}
 		if page.Kind == pageKindDatabase && page.Title == "" && !page.ViewBlock {
 			titles, err := untitledFullPageDatabaseSourceTitles(app, []string{id})
+			// dropped read: words only; unread, the connection goes without its source's names
 			if err == nil {
 				connection.SourceTitles = titles[id]
 			}

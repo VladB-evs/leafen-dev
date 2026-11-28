@@ -19,7 +19,7 @@ import { keptAppsList, useAppsListReading } from "@/lib/appsChangedEvents";
 const PASSWORDS_NOTICE_LEFT = 3;
 
 /**
- * App passwords (document apps decision of 2026-10-10, 8): for each app with
+ * App passwords: for each app with
  * endpoints the person may use, the addresses programs outside Leafen reach
  * and the person's passwords for them — named, shown once when made, taken
  * back whenever they like.

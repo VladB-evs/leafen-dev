@@ -24,6 +24,7 @@ import { useAppPlatformMissing } from "@/lib/appPlatformAvailability";
 import { AdministratorAuditLog } from "./AdministratorAuditLog";
 import { AdministratorRequestLog } from "./AdministratorRequestLog";
 import { AdministratorNetworkProxy } from "./AdministratorNetworkProxy";
+import { AdministratorOutwardConnections } from "./AdministratorOutwardConnections";
 import { AdministratorDataManagement } from "./AdministratorDataManagement";
 import { AdministratorPlaceSearchSettings } from "./AdministratorPlaceSearchSettings";
 import { AdministratorMapSettings } from "./AdministratorMapSettings";
@@ -237,6 +238,7 @@ export function AdministratorSettingsContent({
         <>
           <AdministratorTunnel key={session.user.id} session={session} />
           <AdministratorNetworkProxy key={`proxy-${session.user.id}:${stepsDone}`} session={session} />
+          <AdministratorOutwardConnections key={`outward-${session.user.id}:${stepsDone}`} session={session} />
         </>
       ) : (
       <form onSubmit={(event) => void save(event)}>
@@ -252,6 +254,7 @@ export function AdministratorSettingsContent({
         </>) : section === "updates" ? (<>
           <AdministratorUpdateSettings
             status={settings.updates}
+            outwardOff={settings.outwardConnectionsOff}
             value={draft.updates ?? { enabled: settings.updates.enabled }}
             busy={busy}
             onChange={(change) => setDraft((current) => ({
@@ -265,6 +268,7 @@ export function AdministratorSettingsContent({
             searchSettings={<AdministratorPlaceSearchSettings value={draft.placeSearch??placeSearchDraft(settings)} status={settings.placeSearch} busy={busy} onChange={change=>setDraft(current=>({...current,placeSearch:{...(current.placeSearch??placeSearchDraft(settings)),...change}}))}/>}
             value={draft.map ?? mapDraft(settings)}
             environmentDisabled={settings.map.environmentDisabled}
+            outwardOff={settings.outwardConnectionsOff}
             busy={busy}
             onChange={(change) => setDraft((current) => ({
               ...current,

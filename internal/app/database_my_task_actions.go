@@ -13,8 +13,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -157,7 +157,7 @@ func markMyTaskDone(event *core.RequestEvent, ygo *pocketBaseYgoPersistence) err
 	dataSourceID := ""
 	if err := event.App.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_database_rows}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": rowID}).Row(&dataSourceID); err != nil {
-		return apiError(event, http.StatusNotFound, databaseMyTasksNotFound, "Task not found.")
+		return refusalUnlessStorage(err, func() error { return apiError(event, http.StatusNotFound, databaseMyTasksNotFound, "Task not found.") })
 	}
 	source, found, err := loadMyTaskSource(event.App, user.Id, workspace, dataSourceID)
 	if err != nil {
@@ -206,8 +206,12 @@ func markMyTaskDone(event *core.RequestEvent, ygo *pocketBaseYgoPersistence) err
 				Bind(dbx.Params{"id": rowID}).Row(&position); err != nil {
 				return nil, err
 			}
+			parent, err := storedRowParent(txApp, rowID)
+			if err != nil {
+				return nil, err
+			}
 			return []graphOperation{{Kind: graphOperationKindUpsertRow, Row: &graphDatabaseRow{
-				ID: rowID, DataSourceID: dataSourceID, Position: position, SubitemParentID: storedRowParent(txApp, rowID),
+				ID: rowID, DataSourceID: dataSourceID, Position: position, SubitemParentID: parent,
 				Values: map[string]graphRowValue{source.roles.StatusPropertyID: value},
 			}}}, nil
 		}); err != nil {

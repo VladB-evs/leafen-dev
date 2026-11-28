@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An ordinary page's title keeps its mentions, links and formatting, as
@@ -169,11 +169,23 @@ func setPageTitleAsKept(page *core.Record, title, encodedSpans string) {
 // pageTitleInputAsStored is a title an app writer sends as they read it, as
 // it is stored (pageTitleWrittenAsStored): with spans, each mention they
 // read in marks named again, as a database's name is (restoreNameAsStored).
-func pageTitleInputAsStored(app core.App, writerID, pageID string, input pageMetadataInput) pageMetadataInput {
-	if input.TitleSpans == nil {
-		input.Title = pageTitleWrittenAsStored(app, writerID, pageID, input.Title)
-		return input
+// A change that sends no title (sent false) is as written; err is a
+// mention's target not read.
+func pageTitleInputAsStored(app core.App, writerID, pageID string, input pageMetadataInput, sent bool) (pageMetadataInput, error) {
+	var err error
+	switch {
+	case !sent:
+	case input.TitleSpans == nil:
+		input.Title, err = pageTitleWrittenAsStored(app, writerID, pageID, input.Title)
+	default:
+		input, err = pageTitleSpansInputAsStored(app, writerID, pageID, input)
 	}
+	return input, err
+}
+
+// pageTitleSpansInputAsStored is pageTitleInputAsStored for a title written
+// with its spans.
+func pageTitleSpansInputAsStored(app core.App, writerID, pageID string, input pageMetadataInput) (pageMetadataInput, error) {
 	// Words and spans written one trimmed and the other not are both
 	// trimmed, as they read alike; written alike, both keep their spaces. No
 	// spans are plain words, kept as written: one of spaces alone too.
@@ -189,15 +201,18 @@ func pageTitleInputAsStored(app core.App, writerID, pageID string, input pageMet
 		// nothing of its mentions: it is written as words alone, the marks
 		// as stored, never in its text.
 		if holdsMentionMarks(input.Title) {
-			input.Title, input.TitleSpans = pageTitleWrittenAsStored(app, writerID, pageID, input.Title), nil
-			return input
+			var err error
+			input.Title, err = pageTitleWrittenAsStored(app, writerID, pageID, input.Title)
+			input.TitleSpans = nil
+			return input, err
 		}
 		input.TitleSpans = &spans
-		return input
+		return input, nil
 	}
-	words, restored := restoreNameAsStored(app, map[string]string{}, nil, input.Title, spans)
+	names := newRestoredNames()
+	words, restored := restoreNameAsStored(app, names, nil, input.Title, spans)
 	input.Title, input.TitleSpans = words, &restored
-	return input
+	return input, names.failed
 }
 
 // validPageTitleSpansInput reports spans written with a title spelling it,
@@ -274,6 +289,7 @@ func ordinaryPagesTitleSpansAsReadBy(app core.App, closer func() searchMentionCl
 		Title string `db:"title"`
 		Spans string `db:"title_spans"`
 	}{}
+	// dropped read: names only; unread, the titles go as kept
 	if app.DB().NewQuery(`
 		SELECT [[id]], [[title]], [[title_spans]] FROM {{leafen_pages}}
 		WHERE [[id]] IN (SELECT [[value]] FROM json_each({:ids})) AND [[title_spans]] <> ''
@@ -331,6 +347,7 @@ func namedPagesTitleSpansAsReadBy(app core.App, closer func() searchMentionClose
 		ids = append(ids, id)
 	}
 	named, err := pagesNamedWith(app, ids, anyMentionSpansSQL)
+	// dropped read: names only; unread, the titles go as kept
 	if err != nil {
 		return
 	}
@@ -361,6 +378,7 @@ func titleSpansAsReadFor(app core.App, closer func() searchMentionCloser, titles
 		}
 	}
 	named, err := pagesNamedWith(app, ids, anyMentionSpansSQL)
+	// dropped read: names only; unread, the titles go as kept
 	if err != nil {
 		return found
 	}
@@ -409,6 +427,7 @@ func rowTitleSpansAsPageTitle(app core.App, rowID string) string {
 		Title string `db:"title"`
 		Spans string `db:"spans"`
 	}{}
+	// dropped read: names only; unread, the title goes as kept
 	if app.DB().NewQuery(`
 		SELECT [[page]].[[title]], [[value]].[[spans]] FROM {{leafen_pages}} [[page]]
 		JOIN {{leafen_database_row_values}} [[value]] ON [[value]].[[row_id]] = [[page]].[[id]]

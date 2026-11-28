@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // "이메일로 사본 받기" after a form is sent, as Notion's submit screen offers
@@ -27,6 +27,7 @@ func formResponseCopyAvailable(app core.App, principalID string) bool {
 		return false
 	}
 	settings, err := loadAdministratorSettings(app)
+	// dropped read: an offer only; unread, the response copy isn't offered this time
 	return err == nil && notificationEmailConfigured(settings)
 }
 
@@ -89,8 +90,10 @@ func sendFormResponseCopy(ctx context.Context, app core.App, principalID string,
 	}
 	if strings.TrimSpace(source.Form.Title) == "" {
 		// A form without its own title goes by its database's name.
-		_ = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_data_sources}} WHERE [[id]] = {:source}`).
-			Bind(dbx.Params{"source": link.DataSourceID}).Row(&source.Form.Title)
+		// dropped read: the name only heads the respondent's copy; unread, it
+		// goes without one.
+		_, _ = queryRow(app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_data_sources}} WHERE [[id]] = {:source}`).
+			Bind(dbx.Params{"source": link.DataSourceID}), &source.Form.Title)
 	}
 	subject, body := formResponseCopyContent(app, source, rowID, language)
 	password, err := decryptAdministratorSetting(app, settings.SMTPPasswordCipher)
@@ -157,6 +160,7 @@ func formResponseCopyAnswer(app core.App, rowID string, property storedFormPrope
 		return appEventRowValueText(app, rowID, property.ID, property.Type, property.Config)
 	}
 	var raw string
+	// dropped read: a copy's words only; unread, the answer reads empty in the copy
 	if err := app.DB().NewQuery(`SELECT [[value]] FROM {{leafen_database_row_values}} WHERE [[row_id]] = {:row} AND [[property_id]] = {:property}`).
 		Bind(dbx.Params{"row": rowID, "property": property.ID}).Row(&raw); err != nil {
 		return ""
@@ -172,12 +176,13 @@ func formResponseCopyAnswer(app core.App, rowID string, property storedFormPrope
 	names := make([]string, 0, len(ids))
 	for _, id := range ids {
 		name := ""
+		// dropped read: names only word the respondent's copy of their answer;
+		// one unread is left out of it.
+		query := app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`)
 		if property.Type == graphValueTypePerson {
-			_ = app.DB().NewQuery(`SELECT COALESCE(NULLIF(trim([[name]]), ''), [[email]]) FROM {{users}} WHERE [[id]] = {:id}`).
-				Bind(dbx.Params{"id": id}).Row(&name)
-		} else {
-			_ = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": id}).Row(&name)
+			query = app.DB().NewQuery(`SELECT COALESCE(NULLIF(trim([[name]]), ''), [[email]]) FROM {{users}} WHERE [[id]] = {:id}`)
 		}
+		_, _ = queryRow(query.Bind(dbx.Params{"id": id}), &name) // dropped read: as above
 		if name = strings.TrimSpace(name); name != "" {
 			names = append(names, name)
 		}

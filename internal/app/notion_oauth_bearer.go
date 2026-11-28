@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The Notion-compatible API and MCP stay at the Notion API versions they
@@ -154,7 +154,7 @@ func serveNotionOAuthUsersMe(event *core.RequestEvent) error {
 	}
 	user, err := event.App.FindRecordById("users", identity.PrincipalID)
 	if err != nil {
-		return notionUnauthorized(event)
+		return refusalUnlessStorage(err, func() error { return notionUnauthorized(event) })
 	}
 	// The owner's email shows to a token that may read people's emails
 	// (notionIdentityReadsPeople), as Notion's user information capability

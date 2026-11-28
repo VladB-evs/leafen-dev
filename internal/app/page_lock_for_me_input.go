@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A page's or database page's lock for me takes {unlocked} as its state for
 // the person asking, or {locked}, as the lock itself names it (PUT

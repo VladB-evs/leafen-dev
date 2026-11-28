@@ -276,7 +276,8 @@
     "meta": "Die Version dieses Servers und die Prüfung auf neue Versionen.",
     "currentTitle": "Aktuelle Version",
     "securityBand": "Sicherheitsupdate {{version}} ist verfügbar. Aktualisiere diesen Server.",
-    "securityBandOpen": "Update ansehen"
+    "securityBandOpen": "Update ansehen",
+    "checkOutwardOff": "Aus, solange die externen Verbindungen dieses Servers ausgeschaltet sind (Zugriff von außen); es werden nur die mit dem Release gebündelten Informationen verwendet."
   },
   "map": {
     "title": "Kartenhintergrund",
@@ -289,7 +290,8 @@
     "attribution": "Quellenangabe",
     "attributionPlaceholder": "Die vom Kachelanbieter geforderte Quellenangabe",
     "attributionUrl": "Quellenangabe-Link",
-    "otherServers": "Für einen anderen Kachelserver gib eine Adresse mit den Platzhaltern {z}, {x} und {y} sowie die vom Anbieter geforderte Quellenangabe ein."
+    "otherServers": "Für einen anderen Kachelserver gib eine Adresse mit den Platzhaltern {z}, {x} und {y} sowie die vom Anbieter geforderte Quellenangabe ein.",
+    "outwardOff": "Die externen Verbindungen dieses Servers sind ausgeschaltet (Zugriff von außen), daher zeichnet nur ein Tile-Server in seinem Netzwerk; andernfalls zeigen Karten den mitgelieferten Umriss."
   },
   "schedule": {
     "title": "Geplante Backups",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Die Daten dieses Servers wurden auf einen anderen Server verschoben, der jetzt unter dieser Adresse antwortet.",
       "heldWaiting": "Dieser Server öffnet seine Adresse, sobald er bestätigt hat, dass er seine Daten noch hält; möglicherweise hat sein Standby übernommen.",
       "heldReplicaUnreachable": "Dieser Server kann seine Replik nicht erreichen, daher wartet seine Adresse auf das Standby oder darauf, dass die Replik wieder antwortet.",
-      "unknown": "Die Adresse ist nicht geöffnet. Details nennt den Grund."
+      "unknown": "Die Adresse ist nicht geöffnet. Details nennt den Grund.",
+      "outwardOff": "Die externen Verbindungen dieses Servers sind ausgeschaltet, daher kann der Tunnel seinen Dienst nicht erreichen. Schalte sie unten unter „Externe Verbindungen“ ein."
     },
     "tokenInvalid": "Überprüfe das Token des Tunnels und seine Adresse, die mit https:// beginnt.",
     "addressInvalid": "Gib eine Adresse ein, die mit https:// beginnt, z. B. https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Commits anzeigen",
     "changesNewest_one": "Nur der neueste {{count}} wird angezeigt.",
     "changesNewest_other": "Nur die neuesten {{count}} werden angezeigt."
+  },
+  "outward": {
+    "title": "Externe Verbindungen",
+    "switch": "Verbindungen nach außen erlauben",
+    "help": "Der Server verbindet sich nur für die Dinge nach außen, die der Leitfaden zum Selbst-Hosting auflistet: die tägliche Prüfung auf eine neue Version und die Sponsorenliste, den App-Katalog, Kartenkacheln in Browsern, Linkvorschauen, Tunnel und die Dienste, die du verbindest. Workspace-Daten gehen von sich aus an keinen dieser Dienste. Für ein geschlossenes Netzwerk schalte dies aus: Dann erreicht der Server nichts jenseits dieses Computers und seines Netzwerks, und sein Mailserver, sein Login-Anbieter und seine Backups dort funktionieren weiter.",
+    "environmentOff": "Für das gesamte Deployment deaktiviert durch die Server-Umgebungsvariable LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

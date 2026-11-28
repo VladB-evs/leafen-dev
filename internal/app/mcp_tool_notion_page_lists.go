@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's lists around pages (seen 2026-11-13): a page's backlinks, the
@@ -150,17 +150,17 @@ func mcpOffsetCursor(cursor string, limit, fallback, maximum int) (int, int, err
 // as a list names it; false for one they can't read.
 func mcpListedPage(app core.App, authority mcpAuthority, pageID string) (notionMCPPageListItem, *core.Record, bool) {
 	page, err := app.FindRecordById(pagesCollection, pageID)
-	if err != nil || page == nil || page.GetBool("in_trash") || !mcpAuthorityReachesPage(app, authority, page) {
+	if err != nil || page == nil || page.GetBool("in_trash") || !mcpAuthorityReachesPage(app, authority, page) { // dropped read: a listing only; unread, the page isn't listed this time, never one out of reach
 		return notionMCPPageListItem{}, nil, false
 	}
 	workspaceID := page.GetString("workspace")
 	if isDatabaseRowPageRecord(page) {
 		row, err := authorizeDatabaseRowPage(app, authority.PrincipalID, pageID, permissionWorkspaceRead)
-		if err != nil {
+		if err != nil { // dropped read: a listing only; unread, the page isn't listed this time, never one out of reach
 			return notionMCPPageListItem{}, nil, false
 		}
 		workspaceID = row.WorkspaceID
-	} else if current, err := authorizePage(app, authority.PrincipalID, pageID, permissionWorkspaceRead); err != nil {
+	} else if current, err := authorizePage(app, authority.PrincipalID, pageID, permissionWorkspaceRead); err != nil { // dropped read: a listing only; unread, the page isn't listed this time, never one out of reach
 		return notionMCPPageListItem{}, nil, false
 	} else {
 		workspaceID = current.Workspace.WorkspaceID
@@ -181,7 +181,7 @@ func mcpListedPage(app core.App, authority mcpAuthority, pageID string) (notionM
 // mcpListedDatabase is an inline database as a list names it.
 func mcpListedDatabase(app core.App, authority mcpAuthority, pageID, containerID string) notionMCPPageListItem {
 	workspaceID := ""
-	_ = app.DB().NewQuery(`SELECT [[workspace]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": pageID}).Row(&workspaceID)
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[workspace]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": pageID}), &workspaceID) // dropped read: the title's words only; unread, its mentions show closed
 	return notionMCPPageListItem{Type: "database", URL: mcpDatabaseAddress(authority, containerID),
 		Title: mcpListedDatabaseTitle(app, authority, workspaceID, containerID, "")}
 }
@@ -191,7 +191,7 @@ func mcpListedDatabase(app core.App, authority mcpAuthority, pageID, containerID
 // "New database" for none (mcpDatabaseShownTitle).
 func mcpListedDatabaseTitle(app core.App, authority mcpAuthority, workspaceID, containerID, title string) string {
 	names, err := databaseContainerNames(app, []string{containerID})
-	if name, found := names[containerID]; err == nil && found {
+	if name, found := names[containerID]; err == nil && found { // dropped read: names only; unread, the database goes by its own title
 		title = mcpDatabaseNameShown(app, authority, workspaceID, name)
 	}
 	return mcpDatabaseShownTitle(app, authority.PrincipalID, title)
@@ -297,7 +297,7 @@ func listMCPPageBacklinks(ctx context.Context, app core.App, input notionMCPBack
 	}
 	pageID := mcpLocalID(app, input.PageID)
 	if containerID, found := resolveMCPDatabaseID(app, pageID); found {
-		if location, err := loadMCPDatabaseContainerLocation(app, containerID); err == nil && mcpFullPageDatabaseContainer(app, location.PageID) == containerID {
+		if location, err := loadMCPDatabaseContainerLocation(app, containerID); err == nil && mcpFullPageDatabaseContainer(app, location.PageID) == containerID { // dropped read: reads an address only; unread, the id is read as a page's
 			pageID = location.PageID
 		}
 	}
@@ -484,7 +484,7 @@ func viewMCPPage(ctx context.Context, app core.App, input notionMCPPageViewInput
 	}
 	pageID := mcpLocalID(app, input.PageID)
 	if containerID, found := resolveMCPDatabaseID(app, pageID); found {
-		if location, err := loadMCPDatabaseContainerLocation(app, containerID); err == nil {
+		if location, err := loadMCPDatabaseContainerLocation(app, containerID); err == nil { // dropped read: reads an address only; unread, the id is read as a page's
 			if _, _, readable := mcpListedPage(app, authority, location.PageID); readable {
 				return nil, notionMCPPageViewOutput{URL: mcpDatabaseAddress(authority, containerID),
 					Title: mcpListedDatabase(app, authority, location.PageID, containerID).Title}, nil

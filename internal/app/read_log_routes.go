@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A scope's read log as the people with full access to it read it, or only
@@ -122,7 +122,9 @@ func readLogReadersOf(app core.App, scope readLogScope) (string, string, error) 
 func readLogPlaceName(app core.App, place string) string {
 	_, id, _ := strings.Cut(place, ":")
 	var name string
-	_ = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": id}).Row(&name)
+	// dropped read: words only; unread, the row's title names it, as for one
+	// with none.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": id}), &name)
 	if strings.TrimSpace(name) == "" {
 		name = databaseRowPageTitle(app, id)
 	}
@@ -279,6 +281,7 @@ func readLogTitlesAsRead(app core.App, readerID string, scope readLogScope, resp
 	for id := range titles {
 		ids = append(ids, id)
 	}
+	// dropped read: words only; unread, the scope reads as a page
 	if kinds, err := loadPageNameKinds(app, ids); err == nil {
 		if kind := kinds[scope.ID]; kind.Kind == pageKindDatabase {
 			response.PageKind, response.ViewBlock, response.SourceTitles = kind.Kind, kind.ViewBlock, kind.SourceTitles

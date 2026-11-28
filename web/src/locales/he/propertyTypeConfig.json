@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "למחוק את האפשרות הזו?",
   "defaultOptionKept": "לא ניתן למחוק את אפשרות ברירת המחדל",
   "defaultOptionKeptOk": "אישור",
+  "optionNameTaken": "אפשרות אחרת כבר משתמשת בשם הזה.",
+  "optionNameTakenOk": "אישור",
   "optionDescription": "תיאור האפשרות",
   "optionDescriptionPlaceholder": "הוספת תיאור…",
   "addOptionDescription": "הוספת תיאור",

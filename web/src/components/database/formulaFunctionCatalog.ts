@@ -13,9 +13,10 @@ export type FormulaReturnType = "number" | "text" | "boolean" | "date" | "list" 
 /**
  * A kind of value the editor tells apart where the cursor follows one; "numbers" is a list of numbers, "unknown" one
  * whose type it can't tell, which only the functions taking any value take (Notion's, seen 2026-11-27: after
- * [1, "a"].first() no operator, and(), or(), not(), empty(), format(), equal(), unequal() and toNumber()).
+ * [1, "a"].first() no operator, and(), or(), not(), empty(), format(), equal(), unequal() and toNumber()), and
+ * "undefined" what empty() gives, which takes those and == and != (seen 2026-11-28 in Chrome, two tabs).
  */
-export type FormulaValueKind = "number" | "text" | "boolean" | "date" | "person" | "page" | "list" | "numbers" | "unknown";
+export type FormulaValueKind = "number" | "text" | "boolean" | "date" | "person" | "page" | "list" | "numbers" | "unknown" | "undefined";
 
 export type FormulaCatalogEntry = {
   // key names the entry's description; for a function it is its name.
@@ -83,8 +84,8 @@ export const FORMULA_CATALOG: readonly FormulaCatalogEntry[] = [
   operator("greaterOrEqual", ">=", "boolean", ["3 >= 2", `now() >= ${date("2040-01-01")}`], { after: ["number", "text", "date"] }),
   operator("less", "<", "boolean", ["3 < 2", `now() < ${date("2040-01-01")}`], { after: ["number", "text", "date"] }),
   operator("lessOrEqual", "<=", "boolean", ["3 <= 2", `now() <= ${date("2040-01-01")}`], { after: ["number", "text", "date"] }),
-  operator("equal", "==", "boolean", ["3 == 2", 'equal("A", "A")'], { after: ANY }),
-  operator("notEqual", "!=", "boolean", ["3 != 2", 'unequal("A", "A")'], { after: ANY }),
+  operator("equal", "==", "boolean", ["3 == 2", 'equal("A", "A")'], { after: [...ANY, "undefined"] }),
+  operator("notEqual", "!=", "boolean", ["3 != 2", 'unequal("A", "A")'], { after: [...ANY, "undefined"] }),
   operator("and", "and", "boolean", ["3 > 2 and 2 > 3", 'prop("Naughty") && prop("Nice")'], { after: ["boolean"] }),
   operator("or", "or", "boolean", ["3 > 2 or 2 > 3", 'prop("Naughty") || prop("Nice")'], { after: ["boolean"] }),
   operator("not", "not", "boolean", ["not true", "not (2 > 3)", '!prop("Checked")'], { start: true }, "not |"),

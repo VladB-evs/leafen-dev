@@ -11,7 +11,7 @@ import (
 
 // A tool's description keeps within what Claude Code keeps of it, as the
 // instructions do: 2,048 characters, counted in UTF-16 units, the rest cut
-// (mcpInstructionsLimit; 2026-11-26, the gate's lap 13: leafen_operations'
+// (mcpInstructionsLimit; 2026-11-26: leafen_operations'
 // had come to 2,646, and its last 598 — how a call marked confirm is carried
 // out after 428 — never reached an agent). The server checks every tool's at
 // the longest a connection lists it — with the line a connection reaching

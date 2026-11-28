@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Row-level triggers (docs/app-platform.md 11): an app's data-change event
@@ -14,19 +14,19 @@ import (
 // queue its worker.
 
 // appEventRowMatches says the change is to a row of the event's data
-// source that meets its conditions.
-func appEventRowMatches(app core.App, installID, tenancy string, event appManifestEvent, input eventWebhookEventInput) bool {
+// source that meets its conditions; err is what it decides on not read.
+func appEventRowMatches(app core.App, installID, tenancy string, event appManifestEvent, input eventWebhookEventInput) (bool, error) {
 	if event.DataSource == "" {
-		return true
+		return true, nil
 	}
 	var sourceID string
-	if app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_database_rows}} WHERE [[id]] = {:row} AND [[workspace_id]] = {:workspace}`).
-		Bind(dbx.Params{"row": input.EntityID, "workspace": input.WorkspaceID}).Row(&sourceID) != nil || sourceID == "" {
-		return false
+	if _, err := queryRow(app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_database_rows}} WHERE [[id]] = {:row} AND [[workspace_id]] = {:workspace}`).
+		Bind(dbx.Params{"row": input.EntityID, "workspace": input.WorkspaceID}), &sourceID); err != nil || sourceID == "" {
+		return false, err
 	}
-	spec, known := appDataSourceSpec(app, installID, tenancy, event.DataSource, sourceID)
-	if !known {
-		return false
+	spec, known, err := appDataSourceSpec(app, installID, tenancy, event.DataSource, sourceID)
+	if err != nil || !known {
+		return false, err
 	}
 	// The event names columns and options as the app wrote them.
 	written := appDataWritten(spec)
@@ -37,10 +37,10 @@ func appEventRowMatches(app core.App, installID, tenancy string, event appManife
 		Type   string `db:"type"`
 		Config string `db:"config"`
 	}{}
-	if app.DB().NewQuery(`SELECT [[id]], [[name]], [[type]], [[config]] FROM {{leafen_database_properties}}
+	if err := queryAll(app.DB().NewQuery(`SELECT [[id]], [[name]], [[type]], [[config]] FROM {{leafen_database_properties}}
 		WHERE [[data_source_id]] = {:source} AND `+databasePropertyNotTrashedSQL("[[id]]")).
-		Bind(dbx.Params{"source": sourceID}).All(&rows) != nil {
-		return false
+		Bind(dbx.Params{"source": sourceID}), &rows); err != nil {
+		return false, err
 	}
 	for _, row := range rows {
 		properties[appDataWrittenName(written, row.Name)] = struct{ id, kind, config string }{row.ID, row.Type, appDataWrittenConfig(row.Config, written)}
@@ -56,23 +56,23 @@ func appEventRowMatches(app core.App, installID, tenancy string, event appManife
 			}
 		}
 		if !touched {
-			return false
+			return false, nil
 		}
 	}
 	for _, condition := range event.Where {
 		property, ok := properties[condition.Property]
 		if !ok {
-			return false
+			return false, nil
 		}
 		value := appEventRowValueText(app, input.EntityID, property.id, property.kind, property.config)
 		switch {
 		case condition.Equals != nil && value != strings.TrimSpace(*condition.Equals),
 			condition.NotEquals != nil && value == strings.TrimSpace(*condition.NotEquals),
 			condition.Empty != nil && (value == "") != *condition.Empty:
-			return false
+			return false, nil
 		}
 	}
-	return true
+	return true, nil
 }
 
 // appEventRowValueText is a row's value as it reads: options by name.
@@ -119,10 +119,11 @@ func appEventRowValueText(app core.App, rowID, propertyID, kind, config string) 
 	return strings.TrimSpace(databaseQueryValueText(value))
 }
 
-// appWorkspaceTenancy names the organization of one of the app's workspaces.
-func appWorkspaceTenancy(app core.App, installID, workspaceID string) string {
+// appWorkspaceTenancy names the organization of one of the app's
+// workspaces, none for a workspace that isn't one.
+func appWorkspaceTenancy(app core.App, installID, workspaceID string) (string, error) {
 	tenancy := ""
-	_ = app.DB().NewQuery(`SELECT [[tenancy_key]] FROM {{leafen_app_workspaces}} WHERE [[install_id]] = {:install} AND [[workspace_id]] = {:workspace}`).
-		Bind(dbx.Params{"install": installID, "workspace": workspaceID}).Row(&tenancy)
-	return tenancy
+	_, err := queryRow(app.DB().NewQuery(`SELECT [[tenancy_key]] FROM {{leafen_app_workspaces}} WHERE [[install_id]] = {:install} AND [[workspace_id]] = {:workspace}`).
+		Bind(dbx.Params{"install": installID, "workspace": workspaceID}), &tenancy)
+	return tenancy, err
 }

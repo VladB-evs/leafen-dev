@@ -11,9 +11,9 @@ import { styles } from "./sidebarStyles";
 type ConnectWindow = "device" | "agent";
 
 /**
- * The workspace menu's ways in for people and agents (2026-11-12, the
- * user's own findings on the NAS: the code a new device signs in with and
- * the text an agent connects with lay three levels down in the settings):
+ * The workspace menu's ways in for people and agents (the code a new device
+ * signs in with and the text an agent connects with had lain three levels
+ * down in the settings):
  * "새 기기 로그인" shows the account's QR and one-time code at once, "AI
  * 에이전트 연결" the one text an agent connects with, each in a window of
  * its own. The sign-in screen's hints name the first. The same rows stand

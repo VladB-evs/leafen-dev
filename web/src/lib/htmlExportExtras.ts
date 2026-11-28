@@ -18,7 +18,7 @@ export function withoutRowPropertyTable(html: string) {
  * then the words — an inline one after the words it was left on ("블록 텍스트:
  * <mark>…</mark>"), a divider after each; its Markdown export has none.
  * Notion's own import keeps them in the page, as no discussion (seen
- * 2026-11-22 by the command session through its MCP fetch, the same export):
+ * 2026-11-22 through Notion's MCP fetch, the same export):
  * under a divider at the body's end, the two toggles, their titles bold; each
  * comment an item of a bulleted list, its line the initial as a letter, the
  * name bold and the time, its words a paragraph under it, formatted as

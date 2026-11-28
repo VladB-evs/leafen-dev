@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type linkedDatabaseReferenceRow struct {
@@ -72,6 +72,9 @@ func authorizeLinkedDatabaseReadScope(
 			authorized, err := authorizePageBody(
 				app, principalID, candidate.SourcePageID, permissionWorkspaceRead,
 			)
+			if storageFailure(err) {
+				return linkedDatabaseReadScope{}, err
+			}
 			allowed = err == nil && authorized.Workspace.OwnerID == current.Workspace.OwnerID &&
 				authorized.Workspace.WorkspaceID == current.Workspace.WorkspaceID
 			pageAccess[candidate.SourcePageID] = allowed
@@ -139,7 +142,7 @@ func authorizeLinkedDatabaseReadScope(
 			scope.relationSourcePages[target.DataSourceID] = target.SourcePageID
 		}
 	}
-	return scope, nil
+	return scope, access.failed
 }
 
 // authorizeLinkedDatabaseReferences admits the other-page source a linked
@@ -199,6 +202,9 @@ func authorizeLinkedDatabaseReferences(
 				return row, graphInputError(errorCodeGraphReferenceInvalid, "The database to link was not found.")
 			}
 			authorized, authErr := authorizePageBody(app, principalID, row.SourcePageID, permissionWorkspaceRead)
+			if storageFailure(authErr) {
+				return row, authErr
+			}
 			if authErr != nil || authorized.Workspace.OwnerID != current.Workspace.OwnerID ||
 				authorized.Workspace.WorkspaceID != current.Workspace.WorkspaceID {
 				// An import builds its pages out of sight and links them as it

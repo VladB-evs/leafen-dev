@@ -298,7 +298,7 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
     });
   }
 
-  // A member who lost every device joins one with a code (the multi-server decision of 2026-10-20).
+  // A member who lost every device joins one with a code.
   async function makeDeviceCode(account: AdministratorManagedAccount) {
     const label = account.email || account.name;
     // Nothing to undo: the code lasts ten minutes, once, and its panel says

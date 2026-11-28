@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Sluit werkruimtekieslys",
   "workspaceMenu": "Werkruimtekieslys",
   "workspaceExportDialogTitle": "Uitvoer",
-  "workspaceExportNativeDescription": "'n Volledige Leafen-rugsteunkopie om hierdie werkruimte te skuif of te herstel. Hierdie formaat behou Leafen se struktuur en metadata.",
+  "workspaceExportNativeDescription": "’n Verlieslose kopie van hierdie werkruimte, lêers en kommentaar ingesluit, wat Leafen in ’n leë werkruimte kan invoer.",
   "workspaceExportCurrentJob": "Huidige werkruimte-uitvoer",
   "workspaceExportStarting": "Begin tans...",
   "workspaceExportRetry": "Probeer weer",

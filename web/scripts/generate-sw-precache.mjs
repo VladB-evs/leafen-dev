@@ -17,12 +17,12 @@ export function writeServiceWorkerPrecache(dist) {
     '/favicon.ico', '/favicon-16.png', '/favicon-32.png',
     '/icon-48.png', '/icon-96.png', '/mark-128.png', '/icon-192.png', '/icon-512.png',
     '/icon-maskable-192.png', '/icon-maskable-512.png',
-    '/apple-touch-icon.png', '/manifest.webmanifest',
+    '/apple-touch-icon.png', '/manifest.webmanifest', '/manifest-dark.webmanifest',
   ];
   const bootAssets = new Set(
     [
       // The loading screen's mark is the page's own (page-own-parts.mjs).
-      '/favicon.ico', '/manifest.webmanifest',
+      '/favicon.ico', '/manifest.webmanifest', '/manifest-dark.webmanifest',
       ...[...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((match) => match[1]),
       // Synchronous root scripts (for example the CSP-safe pre-paint theme
       // initializer) are part of the app shell just as much as hashed modules.

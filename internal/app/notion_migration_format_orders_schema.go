@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Migration 852 lets a migration's kept reading hold each rows' order once,

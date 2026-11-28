@@ -275,6 +275,10 @@ func urlMetadataContentTypeAdmitted(value string) bool {
 }
 
 func classifyURLMetadataFetchError(ctx context.Context, err error) error {
+	// The server's outside connections are off: said as that (outward_connections.go).
+	if errors.Is(err, errOutwardConnectionsOff) {
+		return err
+	}
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) || errors.Is(err, context.DeadlineExceeded) {
 		return fmt.Errorf("%w: %v", errURLMetadataTimeout, err)
 	}

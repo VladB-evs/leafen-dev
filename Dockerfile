@@ -10,6 +10,10 @@
 FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm AS go-toolchain
 
 FROM --platform=$BUILDPLATFORM node:22.22.0-bookworm-slim AS web-builder
+# A build asked for an SBOM (the release workflow's) lists this stage too: the
+# npm packages bundled into the web build, which the server embeds, are found
+# here and not in the image. Without an SBOM it changes nothing.
+ARG BUILDKIT_SBOM_SCAN_STAGE=true
 COPY --from=go-toolchain /usr/local/go /usr/local/go
 ENV PATH="/usr/local/go/bin:${PATH}"
 # One build check is a Go program run from the module root
@@ -26,6 +30,9 @@ RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts
 # no build reads.
 COPY . /src
 RUN npm run build
+# The server reads the database starters' words from the screens' catalogs
+# (web/starter_words.go): those files go on to its build, in their folders.
+RUN mkdir -p /starter-words && cd /src/web && find src/locales -name databaseStarters.json -exec cp --parents {} /starter-words \;
 
 # The server is pure Go (SQLite is modernc's), so it is built where the build
 # runs, for the image's platform, with no C toolchain and no target libraries.
@@ -45,7 +52,8 @@ COPY internal ./internal
 # The organization features, kept apart from the core.
 COPY organization ./organization
 COPY sdk/app ./sdk/app
-COPY web/embed.go web/notices.go web/notices_noapps.go ./web/
+COPY web/embed.go web/notices.go web/notices_noapps.go web/starter_words.go ./web/
+COPY --from=web-builder /starter-words/src ./web/src
 COPY web/notices ./web/notices
 COPY --from=web-builder /src/web/dist ./web/dist
 COPY cmd/leafen ./cmd/leafen
@@ -55,7 +63,7 @@ COPY cmd/leafen ./cmd/leafen
 # it is a development build, its version marked "-dev": a release version
 # without the tag would trust the development keys, and refuses to start.
 ARG LEAFEN_BUILD_TAGS=""
-ARG LEAFEN_VERSION="0.2.0-dev"
+ARG LEAFEN_VERSION="0.2.1-dev"
 RUN --mount=type=cache,target=/root/.cache/go-build --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
     go build -trimpath -buildvcs=false -tags "$LEAFEN_BUILD_TAGS" \

@@ -3,7 +3,7 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's own block: Notion's workspace updates tell a page coming back from
@@ -25,8 +25,8 @@ import (
 // updates list "〈x〉 블록을 삭제했습니다" beside the page's own line
 // ("개인 페이지인 〈x〉 페이지를 삭제했습니다", which says no place), the block's
 // placed as its page's line is — "· 〈teamspace〉" for a teamspace's page,
-// none for a private one (seen 2026-11-17 04:0x by worker w1582 and 04:1x
-// again: private pages A, D, R1–R3 and teamspace pages B, T1). A sub-page's is
+// none for a private one (seen 2026-11-17, twice: private pages A, D, R1–R3
+// and teamspace pages B, T1). A sub-page's is
 // its block alone, deleted from the page that held it
 // (workspace_activity_graph.go), and a database's row its page line alone.
 //

@@ -11,9 +11,9 @@ import (
 	"net/url"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The hosted MCP server answers at mcpRoutePath, and over server-sent
@@ -62,6 +62,7 @@ func registerMCPRoutes(event *core.ServeEvent, sseSessions *mcpSSESessionRuntime
 	event.Router.Route(mcpConnectionCodeCreateMethod, apiRoot+mcpConnectionCodeCreatePath, createMCPConnectionCode)
 	event.Router.Route(mcpConnectionCodeExchangeMethod, apiRoot+mcpConnectionCodeExchangePath, exchangeMCPConnectionCode).
 		Bind(apis.BodyLimit(maxMCPOAuthRequestBytes))
+	registerAgentConnectScriptRoute(event)
 	registerMCPDeviceConnectionRoutes(event)
 	event.Router.Route(mcpOAuthReadConsentMethod, apiRoot+mcpOAuthReadConsentPath, readMCPOAuthConsent)
 	event.Router.Route(mcpOAuthApproveConsentMethod, apiRoot+mcpOAuthApproveConsentPath, approveMCPOAuthConsent)

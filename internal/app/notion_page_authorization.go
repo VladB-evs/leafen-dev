@@ -3,7 +3,7 @@ package app
 import (
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type notionPageAuthorization struct {
@@ -126,6 +126,7 @@ func notionOAuthIdentityAllowsPage(
 		if kind, selected := identity.ResourceIDs[current.Id]; selected && (kind == "page" || kind == "database") {
 			return true
 		}
+		// dropped read: unread, the page is taken as outside the connection's pages, the narrower side
 		if unlinked, err := pageShareUnlinked(app, current.Id); err != nil || unlinked {
 			return false
 		}
@@ -137,10 +138,12 @@ func notionOAuthIdentityAllowsPage(
 			}
 		}
 		parentID, err := pageAncestryParentID(app, current)
+		// dropped read: unread, the page is taken as outside the connection's pages, the narrower side
 		if err != nil || parentID == "" {
 			return false
 		}
 		parent, err := app.FindRecordById(pagesCollection, parentID)
+		// dropped read: unread, the page is taken as outside the connection's pages, the narrower side
 		if err != nil || parent.GetString("workspace") != identity.WorkspaceID {
 			return false
 		}

@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen tidak dapat mengonfirmasi apakah perubahan kunci sandi telah selesai.",
         "stateCheckAction": "Segarkan daftar kunci sandi sebelum mencoba lagi. Jika kunci baru dibuat tetapi tidak tersimpan di sini, periksa pengelola kunci di perangkat Anda."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Muat pengaturan koneksi eksternal",
+        "deniedEffect": "Pengaturan koneksi eksternal tidak dimuat; tidak ada yang diubah.",
+        "uncertainEffect": "Leafen tidak dapat mengonfirmasi apakah koneksi eksternal aktif.",
+        "stateCheckAction": "Muat ulang pengaturan sebelum mengubahnya."
+      },
+      "save": {
+        "operation": "Aktifkan atau nonaktifkan koneksi eksternal",
+        "deniedEffect": "Koneksi eksternal tetap seperti semula.",
+        "uncertainEffect": "Leafen tidak dapat mengonfirmasi apakah perubahan telah disimpan.",
+        "stateCheckAction": "Muat ulang pengaturan untuk melihat apakah koneksi eksternal aktif sebelum mengubahnya lagi."
+      }
     }
   },
   "correctable": {

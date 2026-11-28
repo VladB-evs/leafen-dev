@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Vil du slette denne valgmulighed?",
   "defaultOptionKept": "Standardvalgmuligheden kan ikke slettes",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "En anden mulighed har allerede dette navn.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Valgmulighedsbeskrivelse",
   "optionDescriptionPlaceholder": "Tilføj en beskrivelse …",
   "addOptionDescription": "Tilføj en beskrivelse",

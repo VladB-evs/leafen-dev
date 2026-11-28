@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Çalışma alanı menüsünü kapat",
   "workspaceMenu": "Çalışma alanı menüsü",
   "workspaceExportDialogTitle": "Dışa aktar",
-  "workspaceExportNativeDescription": "Bu çalışma alanını taşımak veya geri yüklemek için eksiksiz bir Leafen yedeği. Bu biçim Leafen yapısını ve meta verileri korur.",
+  "workspaceExportNativeDescription": "Dosyalar ve yorumlar dahil olmak üzere bu çalışma alanının, Leafen'in boş bir çalışma alanına aktarabileceği kayıpsız bir kopyası.",
   "workspaceExportCurrentJob": "Geçerli çalışma alanı dışa aktarımı",
   "workspaceExportStarting": "Başlatılıyor…",
   "workspaceExportRetry": "Yeniden dene",

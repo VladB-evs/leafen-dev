@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page duplicate or a database block copy takes the databases' templates
@@ -234,6 +234,8 @@ func remapDatabaseTemplateCopyProperties(app core.App, jobID, raw string) (strin
 		default:
 			if remapped, err := remapPageDuplicationDatabaseJSON(app, jobID, []json.RawMessage{value}); err == nil {
 				value = remapped[0]
+			} else if storageFailure(err) {
+				return "", err
 			}
 		}
 		result[target] = value

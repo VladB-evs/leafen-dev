@@ -234,15 +234,19 @@ export function NativeActionMenuItem({ children, onClick, disabled, type: _type,
   };
   // Lit, or held lit in a list beside a row its light has gone out of (besideLightHeld).
   const lit = (focused: boolean) => focused || !access?.state.current?.selectionManager.isFocused && besideLightHeld(mounted.current) ? "true" : undefined;
+  // Keys that lead nothing (typing in the search, Escape) after the pointer led ring no row (menuInputLead.ts). A list
+  // beside a row opened while a key came since the last press is ringed all the same: Escape or a letter among those
+  // keys, as a block menu's lists beside its rows are (BlockMenuSubmenu; RowMenuBesideSubmenu).
+  const ringed = (engine: { isFocusVisible: boolean; isFocused: boolean }) =>
+    engine.isFocusVisible && !pointerKeptLead() || keysLead && engine.isFocused ? "true" : undefined;
   return <MenuItem {...props} id={focusKey} ref={itemRef} textValue={textValue ?? props["aria-label"] ?? actionText(children)} isDisabled={disabled}
     onAction={onClick} shouldCloseOnSelect={false}
-    // Keys that lead nothing (typing in the search, Escape) after the pointer led ring no row (menuInputLead.ts).
     render={(domProps, engine) => "href" in domProps ? <a {...domProps} id={domId} onPointerEnter={stillEnter(domProps.onPointerEnter)} onClickCapture={stopOpeningPressRelease}
       data-native-menu-item data-focused={lit(engine.isFocused)}
-      data-focus-visible={(engine.isFocusVisible || keysLead && engine.isFocused) && !pointerKeptLead() ? "true" : undefined} />
+      data-focus-visible={ringed(engine)} />
       : <div {...domProps} id={domId} role={role ?? domProps.role} onPointerEnter={stillEnter(domProps.onPointerEnter)} onClickCapture={stopOpeningPressRelease}
       aria-checked={props["aria-checked"]} data-native-menu-item data-focused={lit(engine.isFocused)}
-      data-focus-visible={(engine.isFocusVisible || keysLead && engine.isFocused) && !pointerKeptLead() ? "true" : undefined} />}>{children}</MenuItem>;
+      data-focus-visible={ringed(engine)} />}>{children}</MenuItem>;
 }
 
 export function NativeMenuSection({ role, ...props }: Omit<MenuSectionProps<unknown>, "render"> & { role?: AriaRole }) {

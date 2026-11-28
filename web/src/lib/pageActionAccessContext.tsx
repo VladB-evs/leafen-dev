@@ -115,7 +115,7 @@ export function usePageActionAccess(pageId: string, active = false) {
 
 /** The longest a menu waits unseen for the access its rows follow, from its
  * opening: it still answers its press within the press's 150 ms, a frame left
- * to draw it (user decision 2026-11-12: a press answers on the next frame).
+ * to draw it (a press answers on the next frame).
  * Over a 100 ms round trip an access read takes some 240 ms, so there it shows
  * what it has by then and grows as the answer comes (2026-11-21, NAS
  * condition, CPU ×2: a sidebar row right-pressed as the pointer came to it

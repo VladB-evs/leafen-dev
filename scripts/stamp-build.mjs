@@ -18,7 +18,9 @@ import { gzipSync } from 'node:zlib'
 //
 // A source put out with git archive carries its commit and the commit's time
 // without this (build_stamp/archive.txt, export-subst), but no change list.
-// Only the commits' subjects go in: the product's history is public.
+// Only the commits' subjects go in, of the commit stamped and those before
+// it: a release stamps the public repository's commit, whose history is the
+// public one (scripts/package-desktop.mjs --commit, scripts/publish-image.sh).
 
 const productRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const argument = (name) => {

@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -26,7 +26,8 @@ import (
 
 // notionCommentOriginals tells, for one answer, whether comments'
 // discussions lost what they were left on, each page's text read once and
-// each discussion told once.
+// each discussion told once. It only reads, writing nothing, so it tells
+// them in a read snapshot too (a page's comment list).
 type notionCommentOriginals struct {
 	documents   map[string]*crdt.Doc
 	captions    map[string]*commentCaptionMarks
@@ -108,7 +109,7 @@ func (originals *notionCommentOriginals) marked(app core.App, room string, place
 		}
 		marks := originals.captions[room]
 		if marks == nil {
-			marks = &commentCaptionMarks{pageID: room}
+			marks = &commentCaptionMarks{pageID: room, readOnly: true}
 			originals.captions[room] = marks
 		}
 		runs, _, found, err := marks.fieldRuns(app, place.blockID, place.cell)
@@ -123,7 +124,7 @@ func (originals *notionCommentOriginals) marked(app core.App, room string, place
 	document := originals.documents[room]
 	if document == nil {
 		var err error
-		if document, err = loadPageTextDocument(app, room); err != nil {
+		if document, err = readPageTextDocument(app, room); err != nil {
 			return false, err
 		}
 		originals.documents[room] = document

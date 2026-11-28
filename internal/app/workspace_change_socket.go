@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/gorilla/websocket"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The change check's wait goes over a socket (measured 2026-10-30, approved
@@ -55,7 +55,9 @@ func serveWorkspaceChangeSocket(event *core.RequestEvent) error {
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
 	if _, member := workspacePageListSince(event.App, user.Id, workspaceID); !member {
 		if _, err := readGuestWorkspaceChangeSnapshot(event.App, user.Id, workspaceID, true); err != nil {
-			return apiError(event, http.StatusNotFound, errorCodeWorkspaceNotFound, "Workspace not found.")
+			return refusalUnlessStorage(err, func() error {
+				return apiError(event, http.StatusNotFound, errorCodeWorkspaceNotFound, "Workspace not found.")
+			})
 		}
 	}
 	release, _, admitted := rooms.admitPersonSocket(event.Request)
@@ -183,6 +185,7 @@ func waitGuestWorkspaceChange(
 	if seen.moved(readGuestSeen(app, userID, workspaceID)) {
 		return end, true
 	}
+	// dropped read: unread, the guest's list is taken as unreadable and read again at the next change
 	end = watch.waitHeld(ctx, app, waiter, 0, false, access, accessErr == nil, workspaceGuestNoticeWait)
 	if ctx.Err() != nil {
 		return end, false
@@ -201,6 +204,7 @@ func readGuestSeen(app core.App, userID, workspaceID string) guestSeen {
 	// The server's access revision moves for sharing anywhere; the rest of
 	// the snapshot says what of the guest's did.
 	snapshot.AccessRevision = 0
+	// dropped read: unread, the guest's list is taken as unreadable and read again at the next change
 	return guestSeen{snapshot: snapshot, readable: err == nil}
 }
 

@@ -15,8 +15,8 @@ section.wide {
   flex-direction: column;
 }
 
-/* The first screen's question over its two ways, as a step's title (user
-   decision 2026-11-11: a question, not "처음입니다"). */
+/* The first screen's question over its two ways, as a step's title (a
+   question, not "처음입니다"). */
 .choiceHead {
   margin: 0 0 4px;
   font-size: 20px;

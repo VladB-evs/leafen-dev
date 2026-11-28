@@ -3,7 +3,7 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A linked database without a name of its own goes by its source's name

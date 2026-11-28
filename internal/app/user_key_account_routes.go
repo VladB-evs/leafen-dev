@@ -39,8 +39,7 @@ var userKeyKeylessRules = slices.Concat(
 	// A token's key shown again goes to its person's own screen alone, as
 	// its value would pass through the conversation: an agent gets a key of
 	// its own by a connection code. Its pages — Notion's content access —
-	// its person chooses there (user decision of 2026-11-10, 3, under
-	// review with them).
+	// its person chooses there.
 	userKeyEach(func(methods, path string) userKeyRule {
 		return userKeyRoute(methods, path, userKeyScopeClosed, userKeyPlacePerson, "").
 			closedBecause("A token's page is changed by its person, logged in.")
@@ -97,8 +96,8 @@ var userKeyCodeRules = userKeyEach(func(methods, path string) userKeyRule {
 
 // userKeyOwnRules are the person's own across their workspaces — signing in,
 // credentials, keys and connections, the first run, joining, their outside
-// services and apps — done with a key for all of them (agent full-permission
-// decision of 2026-10-16, 1–2); an app's token never does them.
+// services and apps — done with a key for all of them; an app's token never
+// does them.
 var userKeyOwnRules = slices.Concat(
 	// The person's steps an agent made, read or cancelled by any of their
 	// keys: what was typed or shown is never in them (person_steps.go).
@@ -117,11 +116,11 @@ var userKeyOwnRules = slices.Concat(
 	// A connection's page and what it reaches beside Leafen — its person's
 	// outside services and apps, each service's tools and how they run —
 	// are its person's to set through any of their connections that reach
-	// all they do, as on their screen (user decision of 2026-11-26: no way
-	// is the person's screen's alone). What turns off a question to them —
+	// all they do, as on their screen (no way is the person's screen's alone).
+	// What turns off a question to them —
 	// a token's "모두 맡기기", a service's tool run without asking or all of
-	// its tools always allowed — asks them once in the conversation (the
-	// 2026-11-13 decision on "모두 맡기기"); a key made again ends the one
+	// its tools always allowed — asks them once in the conversation; a key
+	// made again ends the one
 	// before, which can't be undone.
 	userKeyEach(func(methods, path string) userKeyRule {
 		return userKeyRoute(methods, path, userKeyScopeRead, userKeyPlacePerson, "").crossing()
@@ -169,7 +168,7 @@ var userKeyOwnRules = slices.Concat(
 		"POST /setup/restore/agent/find", "POST /setup/restore/agent/run", "GET POST DELETE /setup/restore/mcp",
 		"POST /first-run/steps", "POST /first-run/finish", "POST /first-run/reopen",
 		"POST /workspace-invites/read", "POST /workspace-invites/join",
-		"POST /mcp/connection-codes", "POST /mcp/connection-codes/exchange", "POST /mcp/connections",
+		"POST /mcp/connect/{script}", "POST /mcp/connection-codes", "POST /mcp/connection-codes/exchange", "POST /mcp/connections",
 		"DELETE /mcp/connections/{id}",
 		"POST /mcp/oauth/requests/{request}/approve", "POST /mcp/oauth/requests/{request}/deny",
 		"POST /mcp-services", "POST /mcp-services/probe",
@@ -192,7 +191,7 @@ var userKeyOwnRules = slices.Concat(
 	// off, its recovery codes made again (the saved ones stop working and the
 	// agent gets the new ones), a sign-in email taken away — and their
 	// account deleted, with every workspace they own, ask them every time,
-	// whatever the token's switch and with no hour (decided 2026-11-13),
+	// whatever the token's switch and with no hour,
 	// once their handlers checked the request (user_key_acting_ask.go); no
 	// key adds or takes away a passkey (above). Adding the others, making a
 	// primary email of one already theirs and ending sessions go ahead as

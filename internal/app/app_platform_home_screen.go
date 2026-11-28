@@ -18,8 +18,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"leafen.org/leafen/web"
 )
@@ -78,26 +78,27 @@ func appHomeScreenManifestURL(app core.App, install storedAppInstall) (string, e
 }
 
 // appHomeScreenInstall is the running app a manifest or icon address names,
-// when its value is right and home screen apps are on.
-func appHomeScreenInstall(event *core.RequestEvent) (storedAppInstall, appManifest, string, bool) {
+// when its value is right and home screen apps are on; err is what it
+// decides on not read.
+func appHomeScreenInstall(event *core.RequestEvent) (storedAppInstall, appManifest, string, bool, error) {
 	installs, err := loadAppInstalls(event.App, "[[slug]] = {:slug} AND [[status]] = 'active' AND [[removed_at]] = 0",
 		dbx.Params{"slug": event.Request.PathValue("slug")})
 	if err != nil || len(installs) != 1 {
-		return storedAppInstall{}, appManifest{}, "", false
+		return storedAppInstall{}, appManifest{}, "", false, err
 	}
 	settings, err := loadAppPlatformSettings(event.App)
 	if err != nil || settings.HomeScreenAppsOff {
-		return storedAppInstall{}, appManifest{}, "", false
+		return storedAppInstall{}, appManifest{}, "", false, err
 	}
 	token, err := appHomeScreenToken(event.App, installs[0].ID)
 	if err != nil || !hmac.Equal([]byte(token), []byte(event.Request.URL.Query().Get("t"))) {
-		return storedAppInstall{}, appManifest{}, "", false
+		return storedAppInstall{}, appManifest{}, "", false, err
 	}
 	_, manifest, err := loadAppPackage(event.App, installs[0].PackageHash)
 	if err != nil {
-		return storedAppInstall{}, appManifest{}, "", false
+		return storedAppInstall{}, appManifest{}, "", false, err
 	}
-	return installs[0], manifest, token, true
+	return installs[0], manifest, token, true, nil
 }
 
 func appHomeScreenNotFound(event *core.RequestEvent) error {
@@ -105,7 +106,10 @@ func appHomeScreenNotFound(event *core.RequestEvent) error {
 }
 
 func appHomeScreenManifestRoute(event *core.RequestEvent) error {
-	install, manifest, token, ok := appHomeScreenInstall(event)
+	install, manifest, token, ok, err := appHomeScreenInstall(event)
+	if err != nil {
+		return err
+	}
 	if !ok {
 		return appHomeScreenNotFound(event)
 	}
@@ -142,7 +146,10 @@ func appHomeScreenManifestRoute(event *core.RequestEvent) error {
 }
 
 func appHomeScreenIconRoute(event *core.RequestEvent) error {
-	install, manifest, _, ok := appHomeScreenInstall(event)
+	install, manifest, _, ok, err := appHomeScreenInstall(event)
+	if err != nil {
+		return err
+	}
 	if !ok {
 		return appHomeScreenNotFound(event)
 	}
@@ -159,6 +166,7 @@ func appHomeScreenIconRoute(event *core.RequestEvent) error {
 // or SVG file, else its first letter on its color.
 func appHomeScreenIcon(app core.App, install storedAppInstall, manifest appManifest) ([]byte, string) {
 	if kind := appIconKind(manifest.Icon); kind != "" {
+		// dropped read: an icon only; unread, the app shows its letter
 		if data, err := loadAppPackageFile(app, install.PackageHash, manifest.Icon); err == nil && len(data) > 0 {
 			return data, kind
 		}

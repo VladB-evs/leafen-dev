@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's page versions (seen 2026-11-13): view-version reads a page as it
@@ -109,6 +109,7 @@ func registerMCPVersionTools(server *mcp.Server, app core.App, readOnly *mcp.Too
 func mcpHistoryPage(app core.App, authority mcpAuthority, raw string) (string, *core.Record, error) {
 	pageID := mcpLocalID(app, raw)
 	if containerID, found := resolveMCPDatabaseID(app, pageID); found {
+		// dropped read: reads an address only; unread, the id is read as a page's
 		if location, err := loadMCPDatabaseContainerLocation(app, containerID); err == nil && mcpFullPageDatabaseContainer(app, location.PageID) == containerID {
 			pageID = location.PageID
 		}

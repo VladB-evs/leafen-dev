@@ -1,6 +1,7 @@
 import { i18next } from "@/i18n";
 import type { GraphOperation } from "@/contentGraph";
 import { graphWireErrorCodes } from "@/contentGraphWire.generated";
+import { errorField } from "@/lib/errorField";
 
 /**
  * Why the server refused a change to a database's properties that the app
@@ -13,8 +14,8 @@ import { graphWireErrorCodes } from "@/contentGraphWire.generated";
  * elsewhere can overtake.
  */
 export function propertyWriteRefusalReason(error: unknown, operations?: readonly GraphOperation[]): string {
-  const code = error && typeof error === "object" ? Reflect.get(error, "code") : undefined;
-  const status = error && typeof error === "object" ? Reflect.get(error, "status") : undefined;
+  const code = errorField(error, "code");
+  const status = errorField(error, "status");
   if (code !== graphWireErrorCodes.changeInvalid) return "";
   const ids = (operations ?? []).flatMap((operation) => (
     operation.kind === "upsertProperty" && operation.property.type === "unique_id" ? [operation.property] : []

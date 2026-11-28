@@ -34,7 +34,8 @@
     "date": "Datum",
     "list": "Seznam",
     "people": "Lidé",
-    "special": "Speciální"
+    "special": "Speciální",
+    "variables": "Proměnné"
   },
   "definition": "Definice",
   "showDefinition": "Zobrazit dokumentaci",
@@ -90,6 +91,9 @@
     "argumentsMissing": "Funkce {{name}}() nemá dost argumentů: potřebuje {{expected}}, ale má {{given}}.",
     "argumentExtra": "Funkce {{name}}() má příliš mnoho argumentů.",
     "callFailed": "Funkci {{name}}() se nepodařilo spustit.",
+    "notCalled": "{{name}}() ke spuštění potřebuje závorky.",
+    "noArguments": "{{name}}() nepřijímá žádné hodnoty, a proto se nedá použít za hodnotou.",
+    "identifierExpected": "Sem patří název.",
     "roundNonInteger": "Počet desetinných míst pro zaokrouhlení musí být celé číslo, ne {{precision}}.",
     "roundTooManyPlaces": "Zaokrouhlovat lze nejvýše na 12 desetinných míst, takže {{precision}} nelze použít.",
     "toNumberList": "Seznam nelze předat do toNumber(); pro jeden prvek použijte first() nebo at(), pro každý prvek map().",

@@ -14,19 +14,19 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// A guest invite link (2026-11-23, the user bringing a Notion page's guest
-// into Leafen with the same access: "그냥 한번 주면 코드도 있어서 바로 접속되는
-// 계정으로 줘야지", "응 개선도하고" — an approved difference: Notion has no such
-// link) lets whoever opens it in as a guest of the pages it names, with the
+// A guest invite link (Leafen's own, a difference from Notion, which has no
+// such link: a guest is brought in with the same access, with an account that
+// gets in at once by its code) lets whoever opens it in as a guest of the
+// pages it names, with the
 // role it gives, until it expires, and once only unless it is made for
 // several people. Someone without an account gives a name and is in on that
-// device, as every invitation lets people in (the main loop
-// 2026-11-23: no password asked, one is set later in settings); someone
+// device, as every invitation lets people in (no password asked, one is set
+// later in settings); someone
 // signed in takes it into their account, an account an administrator made
 // among them once its first sign-in has set its password.
 //

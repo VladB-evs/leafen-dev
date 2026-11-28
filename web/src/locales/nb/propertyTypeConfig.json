@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Vil du slette dette alternativet?",
   "defaultOptionKept": "Kan ikke slette standardalternativet",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Et annet alternativ har allerede dette navnet.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Alternativbeskrivelse",
   "optionDescriptionPlaceholder": "Legg til en beskrivelse …",
   "addOptionDescription": "Legg til en beskrivelse",

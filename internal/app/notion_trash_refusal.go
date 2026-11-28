@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's API refuses a change to what is in the trash, and a change under

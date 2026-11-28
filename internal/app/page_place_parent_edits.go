@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page a person puts in another place in the app — dragged in the
@@ -36,6 +36,7 @@ type pageHeldPlace struct {
 
 func pageHeldPlaceOf(app core.App, pageID string) pageHeldPlace {
 	page, err := app.FindRecordById(pagesCollection, pageID)
+	// dropped read: words only; unread, no held place is told
 	if err != nil {
 		return pageHeldPlace{}
 	}

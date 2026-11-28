@@ -79,7 +79,7 @@
    the secondary text color from 41px, icons in the secondary icon color —
    26px for home, library and trash, 22px for members and settings — in the
    same 33px place. */
-/* A phone drawer's bottom bar (the one-sidebar decision of 2026-10-29, 10):
+/* A phone drawer's bottom bar:
    home, the inbox and search, each an icon over its
    name, and a round "+" at the end, above the safe area. */
 .phoneTabBar { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom));

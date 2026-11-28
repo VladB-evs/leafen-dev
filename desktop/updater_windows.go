@@ -10,7 +10,7 @@ import (
 	"leafen.org/leafen/internal/app"
 )
 
-// Windows updates only through the Microsoft Store (decided 2026-11-17).
+// Windows updates only through the Microsoft Store.
 // Leafen buys no Windows code signing certificate, so no check here could
 // tell a program Leafen made from any other signed one, and the zip outside
 // the store doesn't install a newer version by itself: when the list names

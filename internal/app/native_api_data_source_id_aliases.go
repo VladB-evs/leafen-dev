@@ -3,8 +3,8 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The native API takes a database's data source by every ID the MCP tools
@@ -66,6 +66,7 @@ func nativeDataSourceExists(app core.App, id string) bool {
 	var found int
 	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": id}).Row(&found)
+	// dropped read: reads an id only; unread, the id goes on as written and the route reading it answers for itself
 	return err == nil && found > 0
 }
 
@@ -78,8 +79,10 @@ func nativeDataSourcePage(app core.App, value string) string {
 		return ""
 	}
 	pageID := ""
-	_ = app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": id}).Row(&pageID)
+	// dropped read: an address's alias only; unread, the value goes on as
+	// written, as one that names none — as the reads before it fold theirs.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": id}), &pageID)
 	return pageID
 }
 

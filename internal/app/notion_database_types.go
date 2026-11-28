@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The official database types name a database after the type and give it these
@@ -230,6 +230,7 @@ func notionStoredDatabaseType(app core.App, dataSourceID string) any {
 	} else if err == nil && origin == databaseStarterMeetings {
 		return notionDatabaseTypeMeetingNotes
 	}
+	// dropped read: a label only; unread, the database is told as a plain one
 	if task, err := databaseIsTaskDatabase(app, dataSourceID); err == nil && task {
 		return notionDatabaseTypeTasks
 	}

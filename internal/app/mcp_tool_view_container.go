@@ -6,8 +6,8 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // mcpViewTarget is where a view change is written: views of a database's own

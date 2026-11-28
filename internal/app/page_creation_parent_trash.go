@@ -3,7 +3,7 @@ package app
 import (
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // No page is made inside the trash: under a page in the trash, under a page

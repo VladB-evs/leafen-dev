@@ -92,21 +92,22 @@ function rowMoveOf(value: unknown, bounds: NativePageMutationBounds): NativeRowM
  * A row's values as its row page's route takes them (`input`,
  * DatabaseRowPageValuesInput), a task's status as 내 작업 sets it
  * (`taskStatus`, markMyTaskDone — by group or name, for the server to find
- * in the task's database), or its page's icon, cover or style
- * (`presentation`, written over the row as the server holds it when it
- * goes); the kept change's ID is its write's. One of the three.
+ * in the task's database; `shows`, the value of its database's status that
+ * this device draws on the task's table and page meanwhile), or its page's
+ * icon, cover or style (`presentation`, written over the row as the server
+ * holds it when it goes); the kept change's ID is its write's. One of the three.
  */
 export interface NativeRowValues {
   rowId: string;
   input?: Omit<DatabaseRowPageValuesInput, "mutationId">;
-  taskStatus?: { workspaceId: string; done: boolean; group?: string; statusName?: string };
+  taskStatus?: { workspaceId: string; done: boolean; group?: string; statusName?: string; shows?: DatabaseRowPageValuesInput["values"] };
   presentation?: Omit<DatabaseRowPagePresentationInput, "expectedAuthorityRevision">;
 }
 
 function rowValuesOf(value: unknown, bounds: NativePageMutationBounds): NativeRowValues {
   const kept = recordOf(value), input = recordOf(kept?.input), task = recordOf(kept?.taskStatus), look = recordOf(kept?.presentation);
   if (!kept || [input, task, look].filter(Boolean).length !== 1 || (input && !recordOf(input.values))
-    || (task && (typeof task.workspaceId !== "string" || typeof task.done !== "boolean"))) {
+    || (task && (typeof task.workspaceId !== "string" || typeof task.done !== "boolean" || (task.shows !== undefined && !recordOf(task.shows))))) {
     throw new RangeError("Row values are not one row's.");
   }
   const rowId = boundedIdentity(kept.rowId, bounds.maxPageIdCharacters, "rowId");

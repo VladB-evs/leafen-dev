@@ -28,7 +28,7 @@ import { sandboxedHtmlContentType } from "@/fileSecurityPolicy.generated";
 import { ManagedFileBlock } from "./ManagedFileBlock";
 import { fileKindIcon, fileRowKindOf } from "./fileKindIcon";
 import { useBlockDocumentApp } from "./useBlockDocumentApp";
-import { emptyText, MediaUploadForm, UploadingMedia } from "./MediaUploadForm";
+import { emptyText, MediaUploadForm, missingFileRow, UploadingMedia } from "./MediaUploadForm";
 import { blockUploadRunning, useBlockUploadJob, useTakeFinishedBlockUpload } from "./mediaBlockUpload";
 import { PdfBlock } from "./PdfBlock";
 import { fileBlockAlignment, uploadedFrameBox } from "./blockFileMenuModel";
@@ -160,8 +160,8 @@ export function ImageBlock({ adapter, block, nested = false }: { adapter: Native
       <div ref={frameRef} className={styles.imageFrame} data-failed="true"><ImageLoadFailure url="about:blank" /></div></figure>;
   }
   if (!url && !managed) {
-    if (adapter.readOnly) return <BlockEmptyRow name="image" icon={emptyRowMark("image")} label={emptyText("image").row} />;
-    return <MediaUploadForm adapter={adapter} block={block} kind="image" accept="image/*" icon={emptyRowMark("image")}
+    if (adapter.readOnly) return <BlockEmptyRow name="image" icon={emptyRowMark("image")} label={missingFileRow(block) ?? emptyText("image").row} />;
+    return <MediaUploadForm adapter={adapter} block={block} kind="image" accept="image/*" icon={emptyRowMark("image")} row={missingFileRow(block)}
       initialLink={url} onLink={(value) => giveMediaLink(adapter, block, value, "image.invalidLink")} />;
   }
 
@@ -321,10 +321,10 @@ export function MediaBlock({ adapter, block, nested = false }: { adapter: Native
     </figure>;
   }
   if (!url) {
-    if (adapter.readOnly) return <BlockEmptyRow name={video ? "video" : "audio"} label={emptyText(video ? "video" : "audio").row}
+    if (adapter.readOnly) return <BlockEmptyRow name={video ? "video" : "audio"} label={missingFileRow(block) ?? emptyText(video ? "video" : "audio").row}
       icon={emptyRowMark(video ? "video" : "audio")} />;
     return <MediaUploadForm adapter={adapter} block={block} kind={video ? "video" : "audio"} accept={video ? "video/*" : ""}
-      icon={emptyRowMark(video ? "video" : "audio")} initialLink={url}
+      icon={emptyRowMark(video ? "video" : "audio")} initialLink={url} row={missingFileRow(block)}
       onLink={(value) => giveMediaLink(adapter, block, value, video ? "media.invalidVideoLink" : "media.invalidAudioLink")} />;
   }
   // A video from a streaming site plays in that site's player; a link that is
@@ -452,8 +452,8 @@ function FileBlock({ adapter, block }: { adapter: NativeEditorGraphAdapter; bloc
       </div>
     </figure>;
   }
-  if (adapter.readOnly) return <BlockEmptyRow name="file" icon={emptyRowMark("file")} label={emptyText("file").row} />;
-  return <MediaUploadForm adapter={adapter} block={block} kind="file" accept="" icon={emptyRowMark("file")}
+  if (adapter.readOnly) return <BlockEmptyRow name="file" icon={emptyRowMark("file")} label={missingFileRow(block) ?? emptyText("file").row} />;
+  return <MediaUploadForm adapter={adapter} block={block} kind="file" accept="" icon={emptyRowMark("file")} row={missingFileRow(block)}
     initialLink={url} onLink={(value) => {
       const link = givenWebLink(value);
       if (!link) return blockItemText("file.invalidLink");

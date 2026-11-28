@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An internal connection's token made again can leave the one it replaces

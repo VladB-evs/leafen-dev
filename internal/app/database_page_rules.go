@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Page-level rules (schema_baseline.json): people with full access
@@ -26,8 +26,7 @@ import (
 // invitation (databasePageRuleReachesSQL). Like Notion's, every data source
 // also offers "생성자" — who made each row page — with no property for it.
 // Adding, changing and taking away a rule is a permission change in the
-// organization's audit log, with the role before and after (the audit
-// decision of 2026-10-21 20:05, 5).
+// organization's audit log, with the role before and after.
 
 // databasePageRuleCreator is the property ID of the built-in "생성자".
 const databasePageRuleCreator = "created_by"

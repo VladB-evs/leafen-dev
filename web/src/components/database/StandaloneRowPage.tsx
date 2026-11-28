@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "@/api";
 import type { GraphOperation, GraphProperty, GraphRow } from "@/contentGraph";
 import {
-  readDatabaseRowPage, setDatabaseRowPageFavorite, setDatabaseRowPageLock, setDatabaseRowPageLockForMe, writeDatabaseRowPageValues,
+  setDatabaseRowPageFavorite, setDatabaseRowPageLock, setDatabaseRowPageLockForMe, writeDatabaseRowPageValues,
 } from "@/databaseRowPageApi";
 import type { DatabaseRowPageNewOption, DatabaseRowPageSnapshot, DatabaseRowPageValue } from "@/databaseRowPageWire.generated";
 import { databaseRowCommentServiceFor } from "@/lib/commentService";
@@ -70,9 +70,9 @@ import { useRowPageReadAgain } from "./useRowPageReadAgain";
 import { propertyDeletion } from "@/lib/relatedPropertyDeletion";
 import { answeredUnlessAway, isServerUnreachable } from "@/lib/serverReach";
 import { readGraphAhead } from "@/lib/graphReadAhead";
-import { keepRowPage, rowPageInPlaceOf } from "@/lib/keptRowPage";
+import { keepRowPage } from "@/lib/keptRowPage";
 import { readOverMadeHere, rowPageWhileNotYetMade } from "@/lib/rowMadeHere";
-import { sendRowValues } from "@/lib/rowValuesKept";
+import { readRowPageWithKept, rowPageInPlaceWithKept, sendRowValues } from "@/lib/rowValuesKept";
 import { HANDED_PAGE_READ_AFTER_MS, rowPageHandedOver } from "@/lib/rowPageHandoff";
 import { useReadAgainWhenAnswered } from "@/lib/unansweredRead";
 import { holdTypedRowValue } from "@/lib/rowValuesTyped";
@@ -80,6 +80,7 @@ import { RowPageUnavailable } from "./RowPageUnavailable"; import { RowPageReadi
 import { PageMoveKey, RowPeekAddTo } from "./RowPeekAddTo";
 import type { MovePopoverAnchor } from "../movePopoverPlacement";
 import { PageLayoutTabHolderContext } from "./pageLayoutTabEnvironment";
+import { standaloneRowPages } from "./standaloneRowPages";
 
 const standaloneSchemaReadOwner = Object.freeze({ request: () => false, retire: () => {} });
 
@@ -182,7 +183,7 @@ export function StandaloneRowPage({
   } | null>(null);
   // The row page read is a visit, as a page's is.
   usePageVisitRecorder(session, snapshot?.row.id === rowId ? rowId : null);
-  const load = useCallback((signal?: AbortSignal) => answeredUnlessAway(readDatabaseRowPage(signIn(), rowId, { signal }))
+  const load = useCallback((signal?: AbortSignal) => answeredUnlessAway(readRowPageWithKept(signIn(), rowId, { signal }))
     .then((next) => {
       if (signal?.aborted || !isCurrent()) return false;
       setSnapshot((current) => readOverMadeHere(current, next));
@@ -193,7 +194,7 @@ export function StandaloneRowPage({
     .catch(async (error: unknown) => {
       if (signal?.aborted || !isCurrent()) return false;
       // Without the server it shows as kept here, if it was (keptRowPage.ts).
-      const kept = await rowPageInPlaceOf(signIn(), rowId, error);
+      const kept = await rowPageInPlaceWithKept(signIn(), rowId, error);
       if (signal?.aborted || !isCurrent()) return false;
       if (isServerUnreachable(error)) {
         setUnanswered(true);
@@ -272,17 +273,13 @@ export function StandaloneRowPage({
     // Away from its database a row's relations are named by its own read.
     hydratedRelationTargetIds: addRelationTargetIds(snapshot.row.values,
       new Set(properties.filter(({ type }) => type === "relation").map(({ id }) => id)), new Set(relationRows.hydratedIds)),
-    pagesById: {
-      ...Object.fromEntries((snapshot.relatedPages ?? []).map((page) => [page.id, {
-        ...page, inTrash: false, iconType: page.iconType || undefined,
-      } as unknown as Page])),
-      ...relationRows.pagesById,
-    },
+    // The rows its read names, each in its database as a view holds it, and the row itself (standaloneRowPages.ts).
+    pagesById: standaloneRowPages(snapshot, valueRow, relationRows.pagesById),
     propsByDatabaseId: { ...relationRows.propertiesByDataSourceId, [snapshot.row.dataSourceId]: properties.map(galleryPresentationProperty) },
     schemaReadOwner: standaloneSchemaReadOwner,
     snapshotIdentity: snapshot.snapshotIdentity,
     userId: session.user.id,
-  } : null, [properties, relationRows.hydratedIds, relationRows.pagesById, relationRows.propertiesByDataSourceId, session.user.id, snapshot]);
+  } : null, [properties, relationRows.hydratedIds, relationRows.pagesById, relationRows.propertiesByDataSourceId, session.user.id, snapshot, valueRow]);
 
   // The page's other properties save as their cells do, through the row
   // page's values; a person picks from the organization's people. An option

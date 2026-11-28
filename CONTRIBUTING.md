@@ -13,15 +13,12 @@ Leafen is made by one person with Claude, so for now we take part in it this way
   The [bug report guide](docs/bug-reports.md) is the same document a person
   can follow by hand.
 - **Questions and ideas** go to the repository's GitHub Discussions.
-- **Translation fixes** come as a pull request or an issue, as
-  [Translations](#translations) below describes.
-- **Pull requests from outside the team are not accepted yet**, translation
-  fixes aside. Describe the fix you think of in your report, in words, not as
-  code: we write the fix ourselves. We will say so here when pull requests
-  open. Every contribution comes under the
-  [contributor license agreement](CLA.md), below.
+- **Pull requests** are welcome under the same rule as bug reports, as
+  [Pull requests](#pull-requests) below describes. Translation fixes come as
+  a pull request or an issue ([Translations](#translations)). Every
+  contribution comes under the [contributor license agreement](CLA.md), below.
 - **Security weaknesses** are reported privately, as [SECURITY.md](SECURITY.md)
-  describes — never in an issue or a discussion.
+  describes — never in an issue, a discussion or a pull request.
 
 We can't answer every post; we fix what reproduces first. When a release
 fixes a reported bug, its public commit names the issue number and the
@@ -39,6 +36,28 @@ think of, in words.
 Keep real workspace content, credentials, tokens and personal data out of
 every report and attachment: made-up data shows the same problem. Keep one
 problem in each report, and search the issues for the same symptom first.
+
+## Pull requests
+
+A pull request follows the same rule as a bug report:
+
+- Say what you want to change and why, and link the issue or discussion it
+  comes from, if there is one.
+- Show the problem with made-up data: a file, or the steps that make it from
+  a known state. Say what you expected and what happened. Keep real workspace
+  content, credentials, tokens and personal data out of the pull request, its
+  files and its tests.
+- Keep to one problem in each pull request and, where you can, add a public
+  test that fails before your change and passes after it ([Checks](#checks)
+  says where the public tests are and how to run them).
+- Bigger changes and new features start in Discussions first; a large pull
+  request nobody agreed on beforehand may be closed.
+
+Leafen may merge a pull request as it is, or fix the problem itself from it;
+either way the public commit names you. Security weaknesses never come as a
+pull request: report them privately, as [SECURITY.md](SECURITY.md)
+describes. The pull request form asks you to agree to the
+[contributor license agreement](CLA.md).
 
 ## Questions and ideas
 
@@ -58,18 +77,48 @@ it should say.
 
 A merged fix by a person comes first: machine translation does not overwrite
 it. When the English line behind it changes, the line is translated again
-with your wording as the guide. In the languages Notion offers, the core
-words — page, database, workspace, view, trash and the like — keep Notion's
-terms, and a fix that changes one is answered with Notion's term; the rest of
-the sentence follows your fix. In a language Notion doesn't offer, your fix
-stands as it is.
+with your wording as the guide. Where a language already has settled words
+for the core things — page, database, workspace, view, trash and the like —
+they keep those words, and a fix that changes one is answered with the
+settled word; the rest of the sentence follows your fix. Where it has none
+yet, your fix stands as it is.
 
 ## Checks
 
-The public CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) covers
-the build and the core path (the smoke tests in `internal/smoke`); the full
-Notion-compatibility suite is kept privately by the maintainers and run
-before every release.
+The public CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds
+Leafen from this repository, checks that its generated files are up to date,
+and runs the public tests, which hold Leafen to its own promises. The smoke
+tests in [`internal/smoke`](internal/smoke) run the built server as its own
+process and reach it only as a person's commands and an agent's API and MCP
+calls do: the core path; data folders the published versions made, opened as
+an update opens them; backup and restore; the MCP and native API contracts;
+the guard that keeps an agent's SQL query to the data sources it names;
+imports from a Notion export and from Notion's API, served by a made-up
+Notion the test runs itself; permissions and sharing; and a new server's
+first setup and an administrator getting back in. The tests in [`e2e`](e2e)
+walk the web screens in a headless browser: the first setup, a page typed,
+shared and seen live by a second person, a shared table, and a Notion export
+brought in on the import screen.
+
+A fix or a feature comes with the public test that holds its behaviour: for
+the server, the API and MCP in `internal/smoke`, for the screens in `e2e`.
+
+To run the public tests on your computer:
+
+- Smoke tests: `npm --prefix web run build`, then `go test ./internal/smoke`.
+  It builds the server from the checkout; `LEAFEN_SMOKE_BINARY` names one
+  built already (such as `dist/leafen`), and `LEAFEN_SMOKE_PORTS`
+  (`<http>,<door>`) two loopback ports to serve on instead of free ones.
+- Browser walks: after the web build, `go build -o dist/leafen ./cmd/leafen`;
+  in `e2e/`, `npm ci --ignore-scripts` and
+  `npx playwright-core install --only-shell chromium`; then
+  `npm --prefix e2e test`. `LEAFEN_E2E_BINARY`, `LEAFEN_E2E_PORTS` and
+  `LEAFEN_E2E_BROWSER` name another server program, other ports or another
+  Chromium.
+- A change that adds, removes or renames an MCP tool, or changes the inputs
+  one requires, writes `internal/smoke/testdata/contract/mcp-tools.json`
+  again in the same commit:
+  `LEAFEN_SMOKE_REWRITE=1 go test -run TestMCPContract ./internal/smoke`.
 
 ## Contributor license agreement
 

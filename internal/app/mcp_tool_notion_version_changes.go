@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // get-version-changes (Notion's, seen 2026-11-13): each block or property
@@ -389,10 +389,12 @@ func mcpVersionDatabaseTag(app core.App, authority mcpAuthority, pageID string, 
 // mcpBlockDatabaseContainer is the database a page's block shows.
 func mcpBlockDatabaseContainer(app core.App, pageID, blockID string) string {
 	containerID := blockID
-	_ = app.DB().NewQuery(`
+	// dropped read: an address in the changes' words only; unread, the
+	// block's own stands for it.
+	_, _ = queryRow(app.DB().NewQuery(`
 		SELECT [[id]] FROM {{leafen_database_containers}} WHERE [[page_id]] = {:pageId} AND [[block_id]] = {:blockId}
 		ORDER BY [[id]] LIMIT 1
-	`).Bind(dbx.Params{"pageId": pageID, "blockId": blockID}).Row(&containerID)
+	`).Bind(dbx.Params{"pageId": pageID, "blockId": blockID}), &containerID)
 	return containerID
 }
 

@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database row's page is a page whose id is its row's id, and its own
@@ -25,29 +25,41 @@ import (
 func commentsOfRowPage(page, row func(*core.RequestEvent) error) func(*core.RequestEvent) error {
 	return func(event *core.RequestEvent) error {
 		id := strings.TrimSpace(event.Request.PathValue("pageId"))
-		if user, ok := authenticatedUser(event); ok && readableDatabaseRowPage(event.App, user.Id, id) {
-			event.Request.SetPathValue("rowId", id)
-			return row(event)
+		if user, ok := authenticatedUser(event); ok {
+			if readable, err := readableDatabaseRowPage(event.App, user.Id, id); err != nil {
+				return err
+			} else if readable {
+				event.Request.SetPathValue("rowId", id)
+				return row(event)
+			}
 		}
 		return page(event)
 	}
 }
 
 // readableDatabaseRowPage says the id names a database row's page (or a
-// template's) the person reads.
-func readableDatabaseRowPage(app core.App, personID, id string) bool {
-	if !databaseRowPageID(app, id) {
-		return false
+// template's) the person reads; err is that not read.
+func readableDatabaseRowPage(app core.App, personID, id string) (bool, error) {
+	if row, err := databaseRowPageID(app, id); err != nil || !row {
+		return false, err
 	}
 	_, _, err := authorizeDatabaseRowPageRead(app, personID, id)
-	return err == nil
+	if storageFailure(err) {
+		return false, err
+	}
+	return err == nil, nil
 }
 
-// databaseRowPageID says the id is a database row's page.
-func databaseRowPageID(app core.App, id string) bool {
+// databaseRowPageID says the id is a database row's page; err is that not
+// read.
+func databaseRowPageID(app core.App, id string) (bool, error) {
+	if id == "" {
+		return false, nil
+	}
 	var dataSourceID string
-	return id != "" && app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": id}).Row(&dataSourceID) == nil && dataSourceID != ""
+	_, err := queryRow(app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": id}), &dataSourceID)
+	return dataSourceID != "", err
 }
 
 // rowPageDeletedOnItsOwnPath answers a page's permanent deletion given a
@@ -55,12 +67,14 @@ func databaseRowPageID(app core.App, id string) bool {
 // by naming that path, for one who reads the row, in the trash too; it says
 // whether it answered.
 func rowPageDeletedOnItsOwnPath(event *core.RequestEvent, personID, id string) (bool, error) {
-	if !databaseRowPageID(event.App, id) {
+	if row, err := databaseRowPageID(event.App, id); err != nil {
+		return true, err
+	} else if !row {
 		return false, nil
 	}
 	if _, _, err := authorizeDatabaseRowPageRead(event.App, personID, id); err != nil {
 		if _, err := authorizeDatabaseRowPageInTrash(event.App, personID, id, permissionWorkspaceRead); err != nil {
-			return false, nil
+			return false, refusedUnlessStorage(nil, err)
 		}
 	}
 	page := strings.Replace(databaseRowPageReadPath, "{rowId}", id, 1)

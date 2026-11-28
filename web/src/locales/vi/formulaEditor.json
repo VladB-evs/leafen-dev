@@ -34,7 +34,8 @@
     "date": "Ngày",
     "list": "Danh sách",
     "people": "Người dùng",
-    "special": "Đặc biệt"
+    "special": "Đặc biệt",
+    "variables": "Biến"
   },
   "definition": "Định nghĩa",
   "showDefinition": "Hiển thị tài liệu",
@@ -90,6 +91,9 @@
     "argumentsMissing": "Hàm {{name}}() thiếu đối số: cần {{expected}} nhưng chỉ có {{given}}.",
     "argumentExtra": "Hàm {{name}}() có quá nhiều đối số.",
     "callFailed": "Không thể chạy hàm {{name}}().",
+    "notCalled": "{{name}}() cần dấu ngoặc đơn để chạy.",
+    "noArguments": "{{name}}() không nhận giá trị nào nên không thể dùng sau một giá trị.",
+    "identifierExpected": "Ở đây phải là một tên.",
     "roundNonInteger": "Số chữ số thập phân khi làm tròn phải là số nguyên, không thể là {{precision}}.",
     "roundTooManyPlaces": "Làm tròn chỉ hỗ trợ tối đa 12 chữ số thập phân, nên không thể dùng {{precision}}.",
     "toNumberList": "Không thể đưa danh sách vào toNumber(); hãy dùng first() hoặc at() để lấy một mục, hoặc map() để xử lý từng mục.",

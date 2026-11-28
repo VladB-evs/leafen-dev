@@ -12,11 +12,11 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The library's "문서" tab (document apps decision of 2026-10-11, 12):
+// The library's "문서" tab:
 // the docx, xlsx, pptx, pdf, HWP and HWPX file blocks on the pages
 // a person can read, and those a database page's file properties hold, latest change or name first, found by name or by the
 // words the server read from them, one kind at a time. The list walks the

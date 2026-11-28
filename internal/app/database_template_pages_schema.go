@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database template is a page of its data source, as in Notion: a page

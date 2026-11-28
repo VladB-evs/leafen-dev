@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A person, or their agent, may go on working in the workspace while a run

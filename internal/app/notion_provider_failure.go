@@ -11,7 +11,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How a request to Notion failed, and what the person and an agent are told

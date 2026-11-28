@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen nu a putut confirma dacă modificarea cheii de acces s-a finalizat.",
         "stateCheckAction": "Reîmprospătează lista de chei de acces înainte de a încerca din nou. Verifică managerul de chei al dispozitivului dacă a fost creată o cheie nouă, dar nu a fost salvată aici."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Încărcarea setării de conexiuni externe",
+        "deniedEffect": "Setarea de conexiuni externe nu a fost încărcată; nimic nu a fost modificat.",
+        "uncertainEffect": "Leafen nu a putut confirma dacă conexiunile externe sunt activate.",
+        "stateCheckAction": "Reîncarcă setarea înainte de a o modifica."
+      },
+      "save": {
+        "operation": "Activarea sau dezactivarea conexiunilor externe",
+        "deniedEffect": "Conexiunile externe au rămas neschimbate.",
+        "uncertainEffect": "Leafen nu a putut confirma dacă modificarea a fost salvată.",
+        "stateCheckAction": "Reîncarcă setarea pentru a vedea dacă conexiunile externe sunt activate înainte de a o modifica din nou."
+      }
     }
   },
   "correctable": {

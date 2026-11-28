@@ -17,8 +17,8 @@ import (
 // it, `account` helps an account back in — a one-time code that signs a
 // device in (device-code) or a one-time password (reset-password);
 // `tailscale` and `address` give it an outside address; `setup` goes
-// through its first run from a terminal, the first screen included (user
-// decision 2026-11-09). Whoever runs the app's program as the computer's
+// through its first run from a terminal, the first screen included.
+// Whoever runs the app's program as the computer's
 // user can read that data anyway. They work while the app runs. This is the
 // desktop program's command line (server_command.go), so it is built where
 // that is: a phone has none (server_command_mobile.go).

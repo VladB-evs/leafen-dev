@@ -5,8 +5,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var errOrganizationSharingSecurityBlocked = errors.New(errorCodeOrganizationSharingSecurityBlocked)
@@ -54,14 +54,15 @@ func publicSharingTurnedOff(app core.App, organizationID string) (bool, error) {
 	return false, err
 }
 
-// enforceSharingSecurityWorkspaceExports refuses a member's export of a
-// workspace's content while its organization has exports turned off.
+// enforceSharingSecurityWorkspaceExports refuses a member's or a guest's
+// export of a workspace's content while its organization has exports
+// turned off.
 func enforceSharingSecurityWorkspaceExports(app core.App, principalID, workspaceID string) error {
-	authorization, err := authorizeWorkspace(app, principalID, workspaceID, permissionWorkspaceRead)
+	organizationID, err := workspaceExportOrganization(app, principalID, workspaceID)
 	if err != nil {
 		return err
 	}
-	return enforceSharingSecurityExports(app, authorization.Organization.OrganizationID)
+	return enforceSharingSecurityExports(app, organizationID)
 }
 
 // sharingSecurityOptions are what the organization lets a page's share

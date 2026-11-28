@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A Notion-compatible file upload's events, as Notion's webhooks send them:
@@ -39,14 +39,17 @@ func recordFileUploadWebhookEvent(
 		}{}
 		// An upload's events are in its workspace under these types, as the
 		// pending events' index leads with them.
-		_ = app.DB().NewQuery(`SELECT [[authors_json]], [[data_json]] FROM {{leafen_webhook_events}}
+		// dropped read: recorded beside the upload, never failing it
+		// (recordEventWebhookEvent); unread, no connection is named and the
+		// event isn't recorded, as for an upload no connection made.
+		_, _ = queryOne(app.DB().NewQuery(`SELECT [[authors_json]], [[data_json]] FROM {{leafen_webhook_events}}
 			WHERE [[workspace_id]] = {:workspace} AND [[type]] IN ({:created}, {:completed}, {:expired}, {:failed})
 				AND [[entity_id]] = {:upload} AND [[entity_type]] = 'file_upload' ORDER BY [[sequence]] LIMIT 1`).
 			Bind(dbx.Params{
 				"workspace": upload.WorkspaceID, "upload": upload.UploadID,
 				"created": eventWebhookFileUploadCreated, "completed": eventWebhookFileUploadCompleted,
 				"expired": eventWebhookFileUploadExpired, "failed": eventWebhookFileUploadFailed,
-			}).One(&first)
+			}), &first)
 		authors, made := []eventWebhookAuthor{}, map[string]any{}
 		if json.Unmarshal([]byte(first.AuthorsJSON), &authors) == nil && len(authors) > 0 {
 			connection.Name = authors[0].Connection
@@ -76,6 +79,7 @@ func recordFileUploadWebhookEvent(
 // its expiry to be told when it comes.
 func recordFileUploadAdmittedWebhookEvents(app core.App, upload storedProductFileUpload, identity notionOAuthBearerIdentity) {
 	connection := pageHistoryConnection{}
+	// dropped read: names the event's connection only; unread, it goes unnamed
 	if grant, found, err := findNotionOAuthGrantByID(app, notionConnectionGrant(identity)); err == nil && found {
 		connection = pageHistoryConnection{Name: pageHistoryConnectionLabel(grant.ClientName, "API"), ID: "notion:" + grant.ID}
 	}
@@ -98,6 +102,7 @@ func notionFileUploadEventStands(app core.App, event storedEventWebhookEvent) bo
 		return true
 	}
 	upload, err := loadProductFileUploadByUploadID(app, event.EntityID)
+	// dropped read: unread, the upload's expiry isn't told this time — never one attached or failed
 	if err != nil || upload.NotionAttachedAt > 0 || upload.Status == fileUploadStatusFailed {
 		return false
 	}

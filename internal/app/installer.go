@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -30,10 +30,8 @@ func nativeInstaller(configuredMode string) func(core.App, *core.Record, string)
 			return nil
 		}
 
-		setupURL := fmt.Sprintf(
-			"%s/setup%s",
-			strings.TrimRight(setupBaseURL(baseURL), "/"), setupLinkFragment(app),
-		)
+		setupURL := setupLinkAt(app, baseURL)
+		setupKeeperOf(app).servedAt(baseURL)
 		opened := mode == setupOpenModeBackground && openSetupURLWithoutFocus(setupURL)
 
 		if opened {
@@ -44,6 +42,13 @@ func nativeInstaller(configuredMode string) func(core.App, *core.Record, string)
 		fmt.Println(setupURL)
 		return nil
 	}
+}
+
+// setupLinkAt is the setup link of a server serving at serveURL: the one it
+// prints as it starts and the one `leafen setup link` prints
+// (setup_link_command.go), the code after "#code=" where one is asked.
+func setupLinkAt(app core.App, serveURL string) string {
+	return strings.TrimRight(setupBaseURL(serveURL), "/") + "/setup" + setupLinkFragment(app)
 }
 
 // publishedPortEnvironment is the host side of a container's port mapping

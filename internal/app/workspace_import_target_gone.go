@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An import that adds to a page someone already has — Markdown added to its
@@ -117,7 +117,7 @@ func workspaceImportTargetGoneWords(app core.App, job storedJob, code string) st
 	locale := workspaceImportLocaleEnglish
 	if payload, err := decodeWorkspaceImportPayload(job); err == nil && payload.Locale != "" {
 		locale = payload.Locale
-	} else if language, err := serverTextLanguage(app, job.Owner, nil); err == nil && language == accountLanguageKo {
+	} else if language, err := serverTextLanguage(app, job.Owner, nil); err == nil && language == accountLanguageKo { // dropped read: words' language only; unread, the English words are used
 		locale = workspaceImportLocaleKorean
 	}
 	text := workspaceImportTargetGoneText[workspaceImportLocaleEnglish]

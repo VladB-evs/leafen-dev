@@ -11,8 +11,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A query's table is the one fetch describes for the data source, the page's
@@ -122,7 +122,8 @@ func authorizeDatabaseSQLQueryPlanTransaction(
 			authorized.WorkspaceID = location.WorkspaceID
 		} else if authorized.OrganizationID != page.Workspace.Organization.OrganizationID ||
 			authorized.OwnerID != location.OwnerID || authorized.WorkspaceID != location.WorkspaceID {
-			return databaseSQLAuthorizedPlan{}, mcpInvalid("one query reads data sources of one workspace")
+			return databaseSQLAuthorizedPlan{}, mcpOtherWorkspace("one query reads the data sources of one workspace, and data_source_urls " +
+				"names data sources of more than one: query each workspace's data sources in a query of its own")
 		}
 		containerID, err := mcpQueriedSourceContainerID(app, location)
 		if err != nil {
@@ -272,6 +273,11 @@ func databaseSQLLogicalColumns(
 	return columns, nil
 }
 
+// databaseSQLAuthorizedPlanError is a SQL query's step failure as its tool
+// says it: what an ID names gone or unread, a query its reading refused by
+// why, a refusal of the query's own by its words (a query of two workspaces'
+// data sources was told the tool couldn't finish, so its agent sent it
+// again), and only what is no refusal as the tool's failure.
 func databaseSQLAuthorizedPlanError(err error) error {
 	if err == nil {
 		return nil
@@ -288,5 +294,5 @@ func databaseSQLAuthorizedPlanError(err error) error {
 	if errors.Is(err, errDatabaseSQLQueryInvalid) {
 		return mcpSQLQueryInvalid(err)
 	}
-	return failedBecause(errMCPToolFailed, err)
+	return mcpReasoned(err)
 }

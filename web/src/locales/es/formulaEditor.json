@@ -34,7 +34,8 @@
     "date": "Fecha",
     "list": "Lista",
     "people": "Personas",
-    "special": "Especial"
+    "special": "Especial",
+    "variables": "Variables"
   },
   "definition": "Definición",
   "showDefinition": "Mostrar documentación",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() no tiene suficientes argumentos: necesita {{expected}} y tiene {{given}}.",
     "argumentExtra": "Hay demasiados argumentos para {{name}}().",
     "callFailed": "No se pudo ejecutar {{name}}().",
+    "notCalled": "{{name}}() necesita sus paréntesis para ejecutarse.",
+    "noArguments": "{{name}}() no toma valores, así que no se puede usar después de un valor.",
+    "identifierExpected": "Aquí va un nombre.",
     "roundNonInteger": "El redondeo necesita un número entero de decimales, no {{precision}}.",
     "roundTooManyPlaces": "El redondeo llega hasta 12 decimales, así que {{precision}} no es válido.",
     "toNumberList": "Una lista no puede entrar en toNumber(); usa first() o at() para un elemento, o map() para cada uno.",

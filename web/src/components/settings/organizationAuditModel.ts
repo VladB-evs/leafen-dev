@@ -12,7 +12,7 @@ const NAMED_TARGETS = new Set([
 ]);
 
 // A person whose account is gone keeps no name on the log's lines but their
-// own deletion's (user decision 2026-11-07): they are "알 수 없는 사용자", as
+// own deletion's: they are "알 수 없는 사용자", as
 // the person who did something is. A line about a member keeps their account
 // (metadata's userId, a group's memberId); the server takes the name
 // it kept off it once that account is gone (organization_audit_gone_people.go).
@@ -57,8 +57,7 @@ export function organizationAuditKindLabel(event: OrganizationSettingsAuditEvent
 }
 
 // What a key's call reached, by its path's part after the version, in a
-// person's words: the method and path are a developer's, and stay in the CSV
-// (decided 2026-11-06).
+// person's words: the method and path are a developer's, and stay in the CSV.
 const CALL_TARGETS: Readonly<Record<string, string>> = {
   pages: "page", blocks: "block", databases: "database", data_sources: "database", "data-sources": "database",
   comments: "comment", files: "file", file_uploads: "file", "file-uploads": "file", users: "person",

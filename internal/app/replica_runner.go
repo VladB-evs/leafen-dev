@@ -10,10 +10,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Continuous replication (decided 2026-10-17): with backups on, an
+// Continuous replication: with backups on, an
 // administrator can have every change go out within seconds to the same
 // place — the database through Litestream, the files and the secrets
 // through the replica's file list — so another server can come back a few
@@ -214,7 +214,7 @@ func (runner *replicationRunner) run(ctx context.Context, done chan struct{}) {
 		switch fence := readReplicaFence(dataDir); {
 		// A moved server may follow the server that took its data over, as
 		// its standby, still taking no changes of its own until it takes
-		// over (the standby decision: an old primary goes down to standby).
+		// over (an old primary goes down to standby).
 		case fence != nil && (err != nil || !stored.StandbyEnabled):
 			stop()
 			stopStandby()
@@ -373,7 +373,7 @@ func (runner *replicationRunner) notePause(session *replicationSession) {
 		paused = session.paused()
 	} else if holder, err := loadReplicaHolder(runner.app.DataDir()); err == nil {
 		stored, loadErr := loadScheduledBackup(runner.app)
-		paused = loadErr == nil && replicationWanted(stored) &&
+		paused = loadErr == nil && replicationWanted(stored) && // dropped read: notes the pause for the screen only; unread, it isn't noted this time
 			runner.lease.pausedWithout(holder.Paired, runner.started, time.Now())
 	}
 	runner.setStatus(func(status *replicationStatus) { status.Paused = paused && status.State != replicationStateMoved })

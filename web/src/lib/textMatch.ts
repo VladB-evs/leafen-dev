@@ -41,7 +41,7 @@ export function foldSearchText(value: string) {
  * A word of the scripts written without spaces between words, or that join
  * them — Hangul, Han, kana, Thai, Lao, Khmer, Myanmar, Tibetan — which
  * search finds anywhere in a run of it (searchPairedScript in
- * workspace_search_language.go; the 2026-10-14 search language decision).
+ * workspace_search_language.go).
  */
 export const SEARCH_PAIRED = /^[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}\p{M}]+$/u;
 

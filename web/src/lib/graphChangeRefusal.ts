@@ -4,6 +4,7 @@ import { enterpriseDLPErrorCodes } from "@/enterpriseDLPWire.generated";
 import { authenticatedProductErrorMessage } from "@/lib/authenticatedProductErrors";
 import type { ProductStatusSink } from "@/lib/productStatus";
 import { propertyWriteRefusalReason } from "@/lib/propertyWriteRefusal";
+import { errorField } from "@/lib/errorField";
 
 // Pages whose block change was refused for the text written with it, and
 // when: a change made on top of it (a line split from the refused one) is
@@ -21,7 +22,7 @@ const FOLLOWING_REFUSAL_MS = 10_000;
  * A property change says why (propertyWriteRefusal.ts).
  */
 export function sayGraphChangeRefusal(say: ProductStatusSink, error: unknown, operations?: readonly GraphOperation[], wordsRode = false, pageId = "") {
-  const code = (error as { code?: unknown } | null)?.code;
+  const code = errorField(error, "code");
   if (wordsRode && code === enterpriseDLPErrorCodes.policyBlocked) {
     if (pageId) textRefusedAt.set(pageId, performance.now());
     return;

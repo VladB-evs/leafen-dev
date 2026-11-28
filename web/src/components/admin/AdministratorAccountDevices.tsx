@@ -35,7 +35,7 @@ function formatWhen(value: string): string {
  * An account's way in and its devices, for the server's administrator
  * (account_joins.go): which invitation it came in by, from whom and when,
  * and each signed-in device with its last use and address, ended one at a
- * time at once (the multi-server decision's 2026-10-20 change).
+ * time at once.
  */
 export function AdministratorAccountDevices({ session, account, onAccount, onStale }: {
   session: Session;

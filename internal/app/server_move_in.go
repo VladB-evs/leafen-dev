@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"golang.org/x/net/webdav"
 )
 
@@ -77,9 +77,9 @@ func (in *serverMoveIn) project() administratorServerMoveIn {
 func (in *serverMoveIn) projectHeld() administratorServerMoveIn {
 	if note := readServerMovedIn(in.app.DataDir()); note != nil {
 		return administratorServerMoveIn{State: serverMoveInMoved, From: note.From, MovedAt: time.UnixMilli(note.At).UTC().Format(time.RFC3339),
-			Expected: note.Expected, Actual: countServerContents(in.app)}
+			Expected: note.Expected, Actual: serverContentsShown(in.app)}
 	}
-	projected := administratorServerMoveIn{State: serverMoveInNone, People: countServerContents(in.app).People, ErrorCode: in.refused}
+	projected := administratorServerMoveIn{State: serverMoveInNone, People: serverContentsShown(in.app).People, ErrorCode: in.refused}
 	if slot := in.current(); slot != nil {
 		projected.State, projected.Restart, projected.ErrorCode = slot.state, slot.restart, slot.failed
 		projected.ExpiresAt = time.UnixMilli(slot.code.Expires).UTC().Format(time.RFC3339)
@@ -104,7 +104,10 @@ func (in *serverMoveIn) open(event *core.RequestEvent) error {
 	if !authorizeAdministratorRequest(event) {
 		return nil
 	}
-	if countServerContents(event.App).People > 1 {
+	// Who uses it decides: not read, nothing is opened.
+	if counts, err := countServerContents(event.App); err != nil {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeServerMoveFailed, "Couldn't read who uses this server.", err)
+	} else if counts.People > 1 {
 		return apiError(event, http.StatusConflict, errorCodeServerMoveNotEmpty,
 			"Other people use this server; a whole server moves only to one no one else uses yet.")
 	}
@@ -112,7 +115,9 @@ func (in *serverMoveIn) open(event *core.RequestEvent) error {
 		serverMoveOutOf(event.App).busy() {
 		return apiError(event, http.StatusConflict, errorCodeServerMoveBusy, "This server is moving or restoring now.")
 	}
-	if backups, err := loadScheduledBackup(event.App); err == nil && backups.StandbyEnabled {
+	if backups, err := loadScheduledBackup(event.App); err != nil {
+		return err
+	} else if backups.StandbyEnabled {
 		return apiError(event, http.StatusConflict, errorCodeServerMoveBusy, "This server is a standby; stop following first.")
 	}
 	// A key's call asks its person once this server can take one (user_key_acting_ask.go).
@@ -191,8 +196,10 @@ func (in *serverMoveIn) info(event *core.RequestEvent) error {
 	if slot == nil {
 		return serverMoveRefused(event)
 	}
-	schema := 0
-	_ = event.App.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`).Row(&schema)
+	schema, err := dataSchemaVersion(event.App)
+	if err != nil {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeServerMoveFailed, "Couldn't read this server's version.", err)
+	}
 	return event.JSON(http.StatusOK, map[string]any{"release": ReleaseVersion(), "schemaVersion": schema, "state": slot.state})
 }
 

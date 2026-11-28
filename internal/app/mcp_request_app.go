@@ -10,8 +10,8 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // An MCP call that may write writes through its request's own app, as every

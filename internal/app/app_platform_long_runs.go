@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Long-running workers (docs/app-platform.md 12): a worker the manifest
@@ -107,6 +107,7 @@ func reconcileAppLongRuns(app core.App, now time.Time) error {
 	}
 	for _, install := range installs {
 		_, manifest, err := loadAppPackage(app, install.PackageHash)
+		// dropped read: a turn of the long-run upkeep; unread, this app's runs wait for the next turn
 		if err != nil {
 			continue
 		}

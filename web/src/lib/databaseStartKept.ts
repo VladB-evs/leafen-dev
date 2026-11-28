@@ -20,6 +20,7 @@ import { showPageMadeHere, withServerMadePage, type PageMadeHereOutbox } from ".
 import { showPageAhead } from "./pagesShownAhead";
 import type { ProductStatusSink } from "./productStatus";
 import type { Page, Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 // A database a page starts as that only the server makes — a template's
 // content, a linked view of an existing source's rows, a form — kept in the
@@ -97,7 +98,7 @@ export async function sendKeptDatabaseStart(session: Session, input: { mutationI
         ...(dataSourceId ? { replaceDataSourceId: dataSourceId } : {}), basePageCursor: cursor, baseGraphRevision,
       }, signal));
     } catch (error) {
-      const code = error && typeof error === "object" ? Reflect.get(error, "code") : undefined;
+      const code = errorField(error, "code");
       // Its ID is this start's alone: known to the server, it was taken
       // already (keptChangeTaken.ts). The page's database is then the one
       // just read, whose ID is its address, not the one this try made up.
@@ -114,7 +115,7 @@ export async function sendKeptDatabaseStart(session: Session, input: { mutationI
 /**
  * A new page made a database from a template or an existing source — the
  * add window's templates and "기존 데이터 소스" — shown in the press's own
- * frame (user decision 2026-11-12: a press answers on the next frame; the
+ * frame (a press answers on the next frame; the
  * window stayed up while the server made the page and its database, some
  * 0.6–0.9 s on a NAS): the page is listed as the database it will be and
  * opens at once with its name over an empty body that takes nothing yet. It

@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's Markdown read what it names a page at a time: a page naming its
@@ -32,8 +32,10 @@ func notionMarkdownSubPagesAhead(app core.App, blocks []workspaceExportMarkdownB
 			pageIDs = append(pageIDs, block.ID)
 		}
 	}
+	// dropped read: reads ahead only; what they miss is read one by one, as
+	// said above.
 	_ = primeRecordsRemembered(app, pagesCollection, pageIDs)
-	_ = primeWikiDatabasesOfPages(app, pageIDs)
+	_ = primeWikiDatabasesOfPages(app, pageIDs) // dropped read: as above
 }
 
 type wikiDatabaseOfPageMemoKey struct{ pageID string }

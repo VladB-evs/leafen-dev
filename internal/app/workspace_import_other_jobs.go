@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A workspace's imports (GET /workspaces/{workspaceId}/imports/{jobId}) are
 // its files' and archives' imports; an import from Notion is a job of its
@@ -15,5 +15,6 @@ const workspaceImportIsNotionImport = "This is an import from Notion: GET /works
 // from Notion into the workspace.
 func workspaceImportFromNotion(app core.App, jobID, ownerID, workspaceID string) bool {
 	job, err := loadStoredJob(app, jobID, ownerID)
+	// dropped read: words only; unread, the not-found answer says nothing of a Notion import
 	return err == nil && job.Kind == notionImportJobKind && job.WorkspaceID == workspaceID
 }

@@ -232,7 +232,7 @@
 }
 
 /* A rule's mark fills its tile, 31.2px (Notion's, 4.4px in from the 40px
-   tile's edge; read 2026-11-18 on a Galaxy A90's Chrome at 411, w1949). */
+   tile's edge; read 2026-11-18 on a Galaxy A90's Chrome at 411). */
 .phoneTile > svg {
   width: 31.2px;
   height: 31.2px;

@@ -231,7 +231,10 @@ func notionFormulaTokens(expression string, singleQuotes, legacy bool) ([]databa
 		case databaseFormulaASCIIDigit(current) ||
 			legacy && current == '.' && !valueEnds() && index+1 < len(runes) && databaseFormulaASCIIDigit(runes[index+1]):
 			start := index
-			index = databaseFormulaNumberEnd(runes, index, legacy)
+			if index = databaseFormulaNumberEnd(runes, index, legacy); !legacy {
+				// Today's reads a 0 before another digit as a number of its own (database_formula_grammar.go).
+				index = databaseFormulaNumberRead(runes, start)
+			}
 			tokens = append(tokens, databaseFormulaToken{kind: databaseFormulaTokenNumber, value: string(runes[start:index])})
 		case unicode.IsLetter(current) || current == '_':
 			start := index

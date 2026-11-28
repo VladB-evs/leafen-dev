@@ -163,8 +163,8 @@ export function createNativeTimelineProductAdapter({
         {},
       );
       const nextView: GraphView = { ...view, config: { ...view.config, timelineBy: created.property.id } };
-      // Shown in the press and saved behind it, as a setting is (user decision
-      // 2026-11-12: a press answers on the next frame); one the server refuses
+      // Shown in the press and saved behind it, as a setting is (a press answers
+      // on the next frame); one the server refuses
       // goes as the page is read again. Shown once saved, the timeline stayed
       // on "날짜 속성 없음" for the server's round trip.
       if (!await saveShownAtOnce(graph, pageId, [...created.operations, { kind: "upsertView", view: nextView }], persist, isCurrent, () => setGraph((current) => ({

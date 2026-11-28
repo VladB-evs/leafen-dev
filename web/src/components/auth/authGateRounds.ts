@@ -1,6 +1,7 @@
 import { authErrorCodes, type AuthMFAChallenge } from "@/authWire.generated";
 import type { AuthText } from "@/lib/authLine";
 import type { Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 // What the sign-in screen (AuthGate) reads off the server's answers, and its
 // round of signing in through the system's browser.
@@ -11,13 +12,18 @@ export function isMFAChallenge(result: Session | AuthMFAChallenge): result is Au
   return "mfaRequired" in result;
 }
 
+/** The code a sign-in's failure carries, read as errorField reads it; "" for none. */
+export function authFailureCode(caught: unknown): string {
+  const code = errorField(caught, "code");
+  return typeof code === "string" ? code : "";
+}
+
 export function isSessionCapacity(error: unknown) {
-  return typeof error === "object" && error !== null
-    && Reflect.get(error, "code") === authErrorCodes.sessionCapacity;
+  return authFailureCode(error) === authErrorCodes.sessionCapacity;
 }
 
 export function deadResetLink(caught: unknown) {
-  const code = (caught as { code?: unknown } | null)?.code;
+  const code = authFailureCode(caught);
   return code === authErrorCodes.authTokenInvalid || code === authErrorCodes.authTokenConsumed;
 }
 

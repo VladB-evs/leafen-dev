@@ -28,7 +28,7 @@ export function graphsDrawn(store: PageGraphStore | null): ContentGraph[] {
  * (holdRowsShown), wherever the press was made: a row moved or sent to the
  * trash from the open page's table, a peek beside it, a favorite or another
  * section leaves the section at the press too, and comes back if the server
- * refuses (user decision 2026-11-12: a press answers on the next frame —
+ * refuses (a press answers on the next frame —
  * the section showed such a row until it read its rows again, at the next
  * change of address, or past it when that read came before the server's
  * answer). Each graph `read` gives is shown so; null while there is none.
@@ -60,7 +60,7 @@ export function useRowsShownBeside(read: ContentGraph | null): ContentGraph | nu
  * Database rows a press sends to the trash or the archive, or brings back —
  * or a rename's name or icon (lib/renameShownAtPress.ts) — shown so on the
  * open page at once while the server is still to answer
- * (user decision 2026-11-12: a press answers on the next frame, the server
+ * (a press answers on the next frame, the server
  * is reconciled last). `shown` makes the change on a graph, answering the
  * same graph when it holds nothing to change; every graph the page takes
  * meanwhile — read again, or changed from elsewhere — shows it too, until

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The Tailscale device's name, what the server says of it, and the
@@ -42,6 +42,7 @@ func tailscaleHostname(app core.App) string {
 // "leafen", and a person's or computer's name would show in the address).
 func tailscaleHostnameFromServerName(app core.App) string {
 	settings, err := loadAdministratorSettings(app)
+	// dropped read: a device's name only; unread, it is named leafen, as a server of no name
 	if err != nil {
 		return "leafen"
 	}
@@ -57,6 +58,7 @@ func tailscaleHostnameFromServerName(app core.App) string {
 // (server_identity.go).
 func tailscaleAddressServed(app core.App) string {
 	settings, err := loadServerTunnelSettings(app)
+	// dropped read: an address offered only; unread, none is offered this time
 	if err != nil || settings.Mode != serverTunnelTailscale {
 		return ""
 	}

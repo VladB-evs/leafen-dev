@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Unsyncing a copy of a synced block leaves ordinary blocks in its place: a
@@ -69,7 +69,7 @@ func (p *pocketBaseYgoPersistence) unsyncSyncedCopy(
 ) ([]string, int, error) {
 	authorization, err := authorizePageBody(app, actorID, pageID, permissionWorkspaceWrite)
 	if err != nil {
-		return nil, 0, graphNotFoundError()
+		return nil, 0, refusedUnlessStorage(graphNotFoundError(), err)
 	}
 	input, roots, err := planSyncedBlockUnsync(app, actorID, authorization, blockID)
 	if err != nil {
@@ -109,8 +109,10 @@ func planSyncedBlockUnsync(
 	if strings.TrimSpace(sourcePageID) == "" {
 		// A copy written in Markdown names only its original's block, on any page.
 		sourcePageID = page.Id
-		_ = app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_blocks}} WHERE [[id]] = {:id} LIMIT 1`).
-			Bind(dbx.Params{"id": sourceID}).Row(&sourcePageID)
+		if _, err := queryRow(app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_blocks}} WHERE [[id]] = {:id} LIMIT 1`).
+			Bind(dbx.Params{"id": sourceID}), &sourcePageID); err != nil {
+			return graphMutationInput{}, nil, err
+		}
 	}
 	source, err := authorizePageBody(app, principalID, sourcePageID, permissionWorkspaceRead)
 	if err != nil {

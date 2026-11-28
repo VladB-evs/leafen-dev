@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A notice keeps the words its page's title and its line had when it was
@@ -140,6 +140,7 @@ func noticeRowTitleSpans(app core.App, ids []any) map[string][]graphTextSpan {
 			pages = append(pages, pageID)
 		}
 	}
+	// dropped read: names in a notice only; unread, the titles go as kept
 	if named, err := pagesNamedWithMentions(app, pages); err == nil {
 		for _, pageID := range named {
 			if spans, mentions := pageNameSpans(app, pageID); mentions {
@@ -238,6 +239,7 @@ func notificationEmailItemsAsRead(app core.App, readerID string, items []storedN
 		ids = append(ids, named(item))
 	}
 	kinds, err := loadPageNameKinds(app, ids)
+	// dropped read: words of a mail only; unread, the lines keep their kept words
 	if err != nil {
 		return
 	}

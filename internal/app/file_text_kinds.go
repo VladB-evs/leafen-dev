@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // fileTextTypes and fileTextExtensions are the files whose words are read,

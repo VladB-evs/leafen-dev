@@ -5,13 +5,13 @@ import (
 	_ "embed"
 	"encoding/json"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
-// The migration guide Leafen gives an agent (decision "설계 우선 Notion 이사"
-// 4절): the flow, the plan format, the tools and the principles, as an MCP
+// The migration guide Leafen gives an agent: the flow, the plan format, the
+// tools and the principles, as an MCP
 // resource and a tool for clients that don't read resources.
 
 //go:embed notion_migration_guide.md
@@ -64,6 +64,9 @@ func notionMigrationImportTop(app core.App, stored storedNotionMigration) (strin
 			` + notionMigrationTopShows + `
 			WHERE [[top]].[[migration_id]]={:migrationId} AND [[top]].[[source_id]]={:sourceId} AND [[top]].[[kind]]='page'
 		`).Bind(dbx.Params{"migrationId": stored.ID, "sourceId": sourceID}).Row(&pageID)
+		if storageFailure(err) {
+			return "", err
+		}
 		if err == nil && pageID != "" {
 			return pageID, nil
 		}

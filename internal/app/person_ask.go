@@ -8,9 +8,9 @@ import (
 
 // One boundary asks the person behind an agent's request before it goes on,
 // inside their conversation with the agent and never through a link to a
-// Leafen page (decided 2026-11-13), and always the one way: the agent asks
+// Leafen page, and always the one way: the agent asks
 // its person in the conversation in the words Leafen gives and passes their
-// yes on with the request's id (decided 2026-11-21: no MCP elicitation form
+// yes on with the request's id (no MCP elicitation form
 // — a program that says it takes forms may close one by itself unseen, as
 // the Claude desktop app's Code tab did within a second, and Leafen can't
 // tell that from a person's no). Leafen can't tell a yes passed on from the

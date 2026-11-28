@@ -13,6 +13,7 @@ import styles from "./DeveloperSettings.module.css";
 import own from "./PersonalAccessTokenDialog.module.css";
 import { KeyLifetimeRow } from "./KeyLifetimeRow";
 import { useCopyNotice } from "@/lib/copyNotice";
+import { errorField } from "@/lib/errorField";
 
 /**
  * Notion's "새 개인 액세스 토큰" (seen 2026-10-02 and 2026-11-13): a name, a
@@ -60,7 +61,7 @@ export function PersonalAccessTokenDialog({
       setSecret(created.secret);
       onCreated(created.token);
     } catch (failure) {
-      const code = (failure as { code?: unknown } | null)?.code;
+      const code = errorField(failure, "code");
       setError(code === "LEAFEN_PERSONAL_ACCESS_TOKEN_LIMIT"
         ? t("personalAccessTokenLimit")
         : settingsErrorMessage(failure, t("personalAccessTokenCreateFailed")));

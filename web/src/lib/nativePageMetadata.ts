@@ -10,6 +10,7 @@ import { type TitleValue } from "@/lib/titleMerge";
 import { sendTitleOverBase } from "@/lib/typedTitleSend";
 import { sendKeepingList } from "@/lib/workspaceListToken";
 import type { Page, Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 export type NativePageMetadataChange = Partial<Pick<
   Page,
@@ -61,7 +62,7 @@ export function pageMetadataBaseline(page: Page): PageMetadataBaseline {
 }
 
 export function isCursorConflict(error: unknown) {
-  return typeof error === "object" && error !== null && Reflect.get(error, "code") === "LEAFEN_CURSOR_CONFLICT";
+  return errorField(error, "code") === "LEAFEN_CURSOR_CONFLICT";
 }
 
 function metadataInput(page: PageMetadataBaseline, change: NativePageMetadataChange, mutationId: string,
@@ -276,7 +277,7 @@ async function keptAsWikiPage(session: Session, pageId: string, baseline: PageMe
   try {
     duplicate = (await commitWikiPageMetadata(session, { ...baseline, id: pageId }, change, signal, baseline, mutationId)).duplicate;
   } catch (error) {
-    if (Reflect.get(Object(error), "status") !== 404) throw error;
+    if (errorField(error, "status") !== 404) throw error;
     const now = await api.readPage(session, pageId, signal).catch(() => null);
     if (!now || isWikiDatabasePage(now)) throw error;
     return pageMetadataBaseline(now);

@@ -117,8 +117,8 @@ function isSwitch(node: ReactNode) {
  * — a page locked, its text made small, its width full, each drawing the
  * whole page again (2026-11-13: a lock pressed on a page with a table of 40
  * rows took 650–900 ms to show, on a NAS's 100 ms round trip) — follows once
- * that frame is painted, as a transition a newer press can pass (user
- * decision 2026-11-12: a press answers on the next frame). It then shows
+ * that frame is painted, as a transition a newer press can pass (a press
+ * answers on the next frame). It then shows
  * what the page holds: turned, or back where it was.
  */
 function PageMenuSwitchItem({ checked, content, onPress, ...props }: {

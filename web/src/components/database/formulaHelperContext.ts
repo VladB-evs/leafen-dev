@@ -1,7 +1,7 @@
 import { parseFormulaTokensRecovering, type FormulaNode } from "./formulaAst";
-import { formulaBlankInvalidCharacters, formulaNameCalled, tokenizeFormula, type FormulaToken } from "./formulaSyntax";
+import { formulaBlankInvalidCharacters, formulaCommentEnd, formulaNameCalled, tokenizeFormula, type FormulaToken } from "./formulaSyntax";
 import type { FormulaValueKind } from "./formulaFunctionCatalog";
-import { formulaPropertyValueType, formulaValueTypeOf, type FormulaValueType } from "./formulaTypes";
+import { formulaPropertyShape, formulaValueTypeOf, type FormulaPropertyType, type FormulaValueType } from "./formulaTypes";
 import { formulaScopeNameType, type FormulaScopeName } from "./formulaScopeNames";
 
 // Where the caret stands, as the formula editor's helper tells it apart to
@@ -21,12 +21,14 @@ import { formulaScopeNameType, type FormulaScopeName } from "./formulaScopeNames
  */
 export type FormulaHelperContext =
   | { kind: "none" }
-  | { kind: "start" }
-  | { kind: "operand" }
+  // values: which of not, true and false stand there with no name typed (formulaStartValues).
+  | { kind: "start" | "operand"; values: readonly string[] }
   | {
     kind: "value"; spaced: boolean; dotted: boolean; operatorsOnly?: true;
     of: readonly FormulaValueKind[] | null; operators: readonly FormulaValueKind[] | null;
     unchained: readonly string[];
+    // page: the database a page before the "." or the caret is of, whose properties come first there.
+    page?: string;
   };
 
 /**
@@ -56,36 +58,98 @@ export type FormulaHelperContext =
  */
 export function formulaHelperContext(
   before: string, propertyType: (name: string) => string | undefined, names: readonly FormulaScopeName[] = [],
+  shapes: FormulaPropertyType = (name) => formulaPropertyShape(propertyType(name)),
 ): FormulaHelperContext {
   const text = formulaBlankInvalidCharacters(before);
   const trimmed = text.trimEnd();
   const reading = formulaReading(trimmed);
   if (reading === null || reading.faults.some((fault) => !fault.ended)) return { kind: "none" };
-  if (trimmed === "" || /[(,[]$/.test(trimmed)) return { kind: "start" };
-  if (/[-+*/%^=!<>&|?:]$/.test(trimmed) || /\b(?:and|or|not)$/.test(trimmed)) return { kind: "operand" };
-  const kinds = (source: string, inside = false) => formulaTrailingKinds(source, propertyType, names, inside);
+  if (trimmed === "" || /[(,[]$/.test(trimmed)) return { kind: "start", values: formulaStartValues(trimmed) };
+  if (/[-+*/%^=!<>&|?:]$/.test(trimmed) || /\b(?:and|or|not)$/.test(trimmed)) return { kind: "operand", values: formulaStartValues(trimmed) };
+  const kinds = (source: string, inside = false) => formulaTrailingKinds(source, propertyType, names, inside, shapes);
   if (trimmed.endsWith(".")) {
-    const of = kinds(trimmed.slice(0, -1));
-    return { kind: "value", spaced: false, dotted: true, of, operators: of, unchained: [] };
+    const found: { source?: string } = {};
+    const of = formulaTrailingKinds(trimmed.slice(0, -1), propertyType, names, false, shapes, found);
+    // current in a function for each item over a relation's pages is one of them (prop("Rel").map(current. lists
+    // their properties, seen 2026-11-28 in Chrome, two tabs).
+    const current = found.source ? undefined : formulaCurrentPage(trimmed.slice(0, -1), propertyType, names, shapes);
+    const page = found.source ?? current, kinds: FormulaValueKind[] | null = current ? ["page"] : of;
+    return { kind: "value", spaced: false, dotted: true, of: kinds, operators: kinds, unchained: [], ...(page ? { page } : {}) };
   }
-  const of = kinds(trimmed);
+  const found: { source?: string } = {};
+  const of = formulaTrailingKinds(trimmed, propertyType, names, false, shapes, found), page = found.source ? { page: found.source } : {};
   const unchained = formulaOpenComparisons(reading.node, trimmed.length);
   if (trimmed.length < text.length) {
     const joined = formulaJoinedInParentheses(reading.node, trimmed.length);
-    const operators = joined ? formulaOperandKinds(trimmed.slice(joined.start ?? 0, joined.end), propertyType, names) : kinds(trimmed, true);
+    const operators = joined ? formulaOperandKinds(trimmed.slice(joined.start ?? 0, joined.end), propertyType, names, shapes) : kinds(trimmed, true);
     return { kind: "value", spaced: true, dotted: false, of, operators, unchained };
   }
   const node = formulaNodeEndingAt(reading.node, trimmed.length);
   if (!node) return { kind: "value", spaced: true, dotted: false, of, operators: kinds(trimmed, true), unchained };
   const slice = (part: FormulaNode) => kinds(trimmed.slice(part.start ?? 0, part.end ?? trimmed.length));
-  if (node.kind === "binary") {
-    return { kind: "value", spaced: false, dotted: false, operatorsOnly: true, of: null, operators: slice(node.right), unchained };
+  // An operation or ?: whose last value is in parentheses ("1 + (2)", "true ? 1 : (false ? 2 : 3)") takes operators alone.
+  if (node.kind === "binary" || node.kind === "ternary") {
+    const right = node.kind === "binary" ? node.right : node.whenFalse;
+    return { kind: "value", spaced: false, dotted: false, operatorsOnly: true, of: null, operators: slice(right), unchained };
   }
-  // A property read by prop("Name") is its value, not a call (Notion's chip).
-  if ((node.kind === "call" || node.kind === "method") && node.name !== "prop" && node.args.length) {
-    return { kind: "value", spaced: false, dotted: false, of, operators: slice(node.args[node.args.length - 1]), unchained };
+  // A call's operators take its last value, but one giving a list a list's
+  // and let() or lets() what they give, their last value as they read it; a
+  // property read by prop("Name") is its value (Notion's chip), one it can't
+  // read a call like any other; a value called with parentheses is of no
+  // type known (seen 2026-11-28 in Chrome, two tabs: slice([1, 2, 3], 1),
+  // filter([1, 2], current > 1) and concat([1], [2], 9) offer == and !=,
+  // lets(a, 1, b, 2, a + b) "*" first, prop("Nope") "+", abs(1)(2) the
+  // number operators and no function).
+  const last = (node.kind === "call" || node.kind === "method" || node.kind === "called") ? node.args.at(-1) : undefined;
+  if (node.kind === "called") return { kind: "value", spaced: false, dotted: false, of: null, operators: last ? slice(last) : null, unchained };
+  if ((node.kind === "call" || node.kind === "method") && last && !(node.name === "prop" && of)) {
+    const result = of?.includes("list") || node.name === "let" || node.name === "lets";
+    return { kind: "value", spaced: false, dotted: false, of, operators: result ? of : slice(last), unchained, ...page };
   }
-  return { kind: "value", spaced: false, dotted: false, of, operators: of, unchained };
+  return { kind: "value", spaced: false, dotted: false, of, operators: of, unchained, ...page };
+}
+
+// Which of not, true and false stand where a value starts with no name typed,
+// as Notion's (seen 2026-11-28 in Chrome, two tabs): all three where the
+// formula or a parenthesis starts and after == or !=; true and false after a
+// sign or not, which no other sign or not may follow; none after a comma, a
+// list's "[" or any other operator ("1 + ", "true and ", "1 < ").
+function formulaStartValues(trimmed: string): readonly string[] {
+  if (trimmed === "" || trimmed.endsWith("(") || /(?:==|!=)$/.test(trimmed)) return ["not", "true", "false"];
+  if (/(?:^|[-+*/%^=!<>&|?:(,[]\s*)(?:-|!)$/.test(trimmed) || /(?:^|[^\p{L}\p{N}_])not$/u.test(trimmed)) return ["true", "false"];
+  return [];
+}
+
+/**
+ * The text before the caret with its comments as spaces (formulaSyntax.ts
+ * formulaCommentEnd), and whether one closed right before the caret: Notion's
+ * helper reads a comment as a space, but after a closed one offers no
+ * operator (seen 2026-11-28 in Chrome, two tabs: "/* c *\/" lists what
+ * starts a formula, "1 /* c" what follows "1 ", "1 /* c *\/" no operator).
+ */
+export function formulaBlankComments(text: string): { text: string; closed: boolean } {
+  let out = "", closed = false;
+  for (let index = 0; index < text.length;) {
+    if (text[index] === "\"") {
+      let end = index + 1;
+      while (end < text.length && text[end] !== "\"") end += text[end] === "\\" ? 2 : 1;
+      out += text.slice(index, end + 1);
+      index = end + 1;
+      closed = false;
+      continue;
+    }
+    const end = text.startsWith("/*", index) ? formulaCommentEnd(text, index) : -1;
+    if (end > index) {
+      out += " ".repeat(end - index);
+      closed = text.slice(index + 2, end).endsWith("*/");
+      index = end;
+      continue;
+    }
+    out += text[index];
+    if (text[index].trim()) closed = false;
+    index += 1;
+  }
+  return { text: out, closed };
 }
 
 // Comparisons don't chain, as Notion's reading takes them (formulaAst.ts):
@@ -167,7 +231,7 @@ function formulaNodeChildren(node: FormulaNode): FormulaNode[] {
 }
 
 const KIND_OF_TYPE: Partial<Record<FormulaValueType, FormulaValueKind>> = {
-  number: "number", text: "text", boolean: "boolean", date: "date", array: "list", block: "page", person: "person",
+  number: "number", text: "text", boolean: "boolean", date: "date", array: "list", block: "page", person: "person", undefined: "undefined",
 };
 
 // The kinds of the value the text ends with: the last operand, with the
@@ -179,6 +243,7 @@ const KIND_OF_TYPE: Partial<Record<FormulaValueType, FormulaValueKind>> = {
 // the whole ((1 > 2). offers the true or false ones).
 function formulaTrailingKinds(
   text: string, propertyType: (name: string) => string | undefined, names: readonly FormulaScopeName[] = [], inside = false,
+  shapes: FormulaPropertyType = (name) => formulaPropertyShape(propertyType(name)), found: { source?: string; items?: string } = {},
 ): FormulaValueKind[] | null {
   let tokens: FormulaToken[];
   try {
@@ -203,6 +268,8 @@ function formulaTrailingKinds(
       if (lastOpen < 0 && token === tokens[tokens.length - 1] && token.value === ")") lastOpen = index;
       index -= 1;
       if (formulaNameCalled(tokens, index)) index -= 1;
+      // A value called with parentheses is of no type known (abs(1)(2)).
+      else if (token.value === ")" && (["number", "string"].includes(tokens[index]?.type ?? "") || [")", "]"].includes(tokens[index]?.value ?? ""))) return null;
     } else if (token.type === "number" || token.type === "string" || token.type === "identifier") {
       index -= 1;
     } else {
@@ -213,27 +280,36 @@ function formulaTrailingKinds(
   }
   const operand = text.slice(tokens[index + 1]?.start ?? 0);
   if (inside && lastOpen >= 0 && index + 1 === lastOpen) {
-    return formulaTrailingKinds(text.slice(tokens[lastOpen].end ?? 0, tokens[tokens.length - 1].start), propertyType, names, true);
+    return formulaTrailingKinds(text.slice(tokens[lastOpen].end ?? 0, tokens[tokens.length - 1].start), propertyType, names, true, shapes);
   }
-  return formulaOperandKinds(operand, propertyType, names);
+  return formulaOperandKinds(operand, propertyType, names, shapes, found);
 }
 
-// The kinds of a value written as `operand`.
+// The kinds of a value written as `operand`, read with its properties' shapes
+// (a person property's first() is a person, a related page's prop() of its
+// database's property, seen 2026-11-28 in Chrome: name(prop("People").first())
+// offers == and !=). A value of no type, as empty(), takes == and != alone.
 function formulaOperandKinds(
   operand: string, propertyType: (name: string) => string | undefined, names: readonly FormulaScopeName[],
+  shapes: FormulaPropertyType = (name) => formulaPropertyShape(propertyType(name)), found: { source?: string; items?: string } = {},
 ): FormulaValueKind[] | null {
   const name = names.find((candidate) => candidate.name === operand.trim());
   if (name && !name.shape) return name.page ? ["page"] : name.type === "person" ? ["person"] : propertyKind(name.type);
   const named = /^prop\(("(?:[^"\\]|\\.)*")\)$/.exec(operand.trim());
   if (named) {
     const kind = propertyKind(propertyType(JSON.parse(named[1]) as string));
+    const held = shapes(JSON.parse(named[1]) as string);
+    if (held && typeof held === "object" && held.item?.type === "block" && held.item.source) found.items = held.item.source;
     if (kind) return kind;
   }
   // A name holding what its type doesn't say (an automation's variable) is read as it holds it.
-  const shape = formulaValueTypeOf(operand, (name) => formulaPropertyValueType(propertyType(name)), formulaScopeNameType(names));
+  const shape = formulaValueTypeOf(operand, shapes, formulaScopeNameType(names));
   if (!shape) return null;
+  if (shape.type === "block" && shape.source) found.source = shape.source;
+  if (shape.type === "array" && shape.item?.type === "block" && shape.item.source) found.items = shape.item.source;
   const kind = KIND_OF_TYPE[shape.type];
   if (!kind) return null;
+  if (kind === "undefined") return ["undefined", "unknown"];
   return kind === "list" && shape.items === "number" ? ["list", "numbers"] : [kind];
 }
 
@@ -269,4 +345,78 @@ export function formulaEnclosingCall(expression: string, cursor: number): string
     }
   });
   return open.reverse().find(Boolean) ?? "";
+}
+
+const EACH_ITEM = new Set(["map", "filter", "find", "findIndex", "some", "every", "count", "sort"]);
+
+/**
+ * The names a value may use where the caret is, the last given first, as
+ * Notion's helper lists them under "변수" (seen 2026-11-28 in Chrome, two
+ * tabs): the names of the let() and lets() it is in, each with its value
+ * before the caret's place ("let(x, 1, " x, "lets(a, 1, b, 2, " b and a, in
+ * a call in their last value too), and current and index right in a function
+ * that runs for each item ("[1].map(" and "[1].map(current + ", but not
+ * "[1].map(abs(").
+ */
+export function formulaVariablesAt(before: string): string[] {
+  let tokens: FormulaToken[];
+  try {
+    tokens = tokenizeFormula(before);
+  } catch {
+    return [];
+  }
+  type Open = { name: string; method: boolean; args: FormulaToken[][] };
+  const open: Open[] = [];
+  tokens.forEach((token, index) => {
+    const top = open.at(-1);
+    if ((token.type === "paren" && token.value === "(") || (token.type === "bracket" && token.value === "[")) {
+      top?.args.at(-1)?.push(token);
+      const called = token.value === "(" && formulaNameCalled(tokens, index - 1);
+      open.push({ name: called ? tokens[index - 1].value : "", method: called && tokens[index - 2]?.type === "dot", args: [[]] });
+    } else if (token.type === "paren" || token.type === "bracket") {
+      open.pop();
+      open.at(-1)?.args.at(-1)?.push(token);
+    } else if (token.type === "comma" && top) top.args.push([]);
+    else top?.args.at(-1)?.push(token);
+  });
+  const names: string[] = [];
+  for (const call of open) {
+    if (call.name !== "let" && call.name !== "lets") continue;
+    const at = call.args.length - 1;
+    for (let index = 0; index + 1 < at; index += 2) {
+      const [name, ...rest] = call.args[index];
+      if (name?.type === "identifier" && !rest.length) names.unshift(name.value);
+    }
+  }
+  const innermost = open.at(-1);
+  if (innermost && EACH_ITEM.has(innermost.name) && innermost.args.length - 1 === (innermost.method ? 0 : 1)) names.unshift("current", "index");
+  return [...new Set(names)];
+}
+
+// The database of the pages current goes through where the text ends with
+// current right in a function for each item over a relation's pages.
+function formulaCurrentPage(
+  text: string, propertyType: (name: string) => string | undefined, names: readonly FormulaScopeName[], shapes: FormulaPropertyType,
+): string | undefined {
+  if (!/(?:^|[^\p{L}\p{N}_.])current$/u.test(text)) return undefined;
+  let tokens: FormulaToken[];
+  try {
+    tokens = tokenizeFormula(text);
+  } catch {
+    return undefined;
+  }
+  const open: { at: number; name: string; method: boolean }[] = [];
+  tokens.forEach((token, index) => {
+    if (token.type === "paren" && token.value === "(") {
+      const called = formulaNameCalled(tokens, index - 1);
+      open.push({ at: index, name: called ? tokens[index - 1].value : "", method: called && tokens[index - 2]?.type === "dot" });
+    } else if (token.type === "paren" && token.value === ")") open.pop();
+  });
+  const call = open.at(-1);
+  if (!call || !EACH_ITEM.has(call.name)) return undefined;
+  const comma = tokens.findIndex((token, index) => index > call.at && token.type === "comma");
+  const list = call.method ? text.slice(0, tokens[call.at - 2].start) : text.slice(tokens[call.at].end, comma < 0 ? undefined : tokens[comma].start);
+  const found: { items?: string } = {};
+  formulaTrailingKinds(list.trim(), propertyType, names, false, shapes, found);
+  return found.items;
 }

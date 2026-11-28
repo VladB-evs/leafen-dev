@@ -25,8 +25,7 @@ import { coverDocumentChrome } from "@/lib/documentChrome";
 const AGENT_REQUEST_EVERY = 1500;
 
 // The app's first start asks its language first, chosen ahead from the
-// device's (the multi-server decision of 2026-10-19, 1; user 2026-11-19),
-// then how to start (user decisions 2026-11-09 and 2026-11-11): start new on
+// device's, then how to start: start new on
 // this computer — which makes this device the server, movable later; on a
 // phone a trial for one person that stops with the app — or sign in to a
 // Leafen used already, on a company or team server, another device or run
@@ -34,7 +33,7 @@ const AGENT_REQUEST_EVERY = 1500;
 // or its address (on a phone, also by the QR code another device shows),
 // which runs no server here. Signing in opens that server's own sign-in,
 // where the app can also sign in with the browser. The rest is the browser's
-// flow too (the one-program decision of 2026-10-27, 5): the name, which takes
+// flow too: the name, which takes
 // the language chosen here, then the outside address and agents
 // (FirstRunSteps); a server signed in to keeps its accounts' own language. An
 // agent going through the first run from the terminal (`leafen setup start`
@@ -121,7 +120,7 @@ export function FirstInstall({ onStartHere }: { onStartHere: () => void }) {
   }
 
   // An agent's sign-in with the one-time code the person got from a device
-  // signed in there (user decision 2026-11-13): it signs in as the code's
+  // signed in there: it signs in as the code's
   // link would and opens that server, and tells the agent's command how it
   // went. A refused code leaves this screen as it was, with why, for the
   // agent to hand another.
@@ -196,7 +195,7 @@ export function FirstInstall({ onStartHere }: { onStartHere: () => void }) {
   if (!languageChosen) return <FirstRunLanguageStep onChosen={() => setLanguageChosen(true)} />;
 
   // The first screen asks how to start, each way a button with who it is
-  // for under it (user decisions 2026-11-09 and 2026-11-11): on a computer
+  // for under it: on a computer
   // starting new is the big one, focused, signing in the outlined one under
   // it; on a phone signing in is the big one, trying it on the phone the
   // outlined one. Signing in opens its screen in their place, with "뒤로"; a

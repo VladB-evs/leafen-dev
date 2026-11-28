@@ -4,11 +4,11 @@ import (
 	"context"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // startFirstWorkspace makes a first administrator's workspace and its
-// welcome page — for an agent's start (user decision 2026-11-13: the first
+// welcome page — for an agent's start (the first
 // run can be done in an agent's conversation alone) and in the setup screen's
 // claim (claimFirstPage): what the window's language step makes as it ends
 // (AuthenticatedAccountGates' prepareInitialWorkspace), named after the

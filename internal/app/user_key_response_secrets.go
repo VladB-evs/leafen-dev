@@ -12,13 +12,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a key's call is answered with leaves out what a person's screen shows
 // them and an agent has no use for, which in the wrong hands reaches further
-// or finds a person (agent key decision of 2026-11-16): a session's ID, by
+// or finds a person: a session's ID, by
 // which it is ended — a handle stands for it, made for that key alone, and
 // ending a session takes the handle —, an IP address and its country, a
 // browser's own string, the server's public IP, and the change tokens the
@@ -126,6 +126,7 @@ func userKeySessionOfHandle(app core.App, key userKeyAuthority, ownerID, handle 
 		return userKeySessionHandlePrefix
 	}
 	ids := []string{}
+	// dropped read: unread, the handle is kept as given in the answer
 	if err := app.DB().NewQuery(`SELECT [[id]] FROM {{leafen_auth_sessions}} WHERE [[owner_id]] = {:owner} AND [[revoked_at]] = 0`).
 		Bind(dbx.Params{"owner": ownerID}).Column(&ids); err != nil {
 		return handle

@@ -114,8 +114,8 @@ export function MyTasksDatabaseView({ session, workspaceId, tasks, sources, newR
   latestProperties.current = properties;
   // A task without a title goes by its own database's default template's name.
   useMemo(() => rememberRowUntitledNames(tasks.map((task) => ({ id: task.rowId, untitledName: task.untitledName }))), [tasks]);
-  // Tasks sent to the trash leave the list at the press (user decision
-  // 2026-11-12: a press answers on the next frame — they stayed until the
+  // Tasks sent to the trash leave the list at the press (a press answers on
+  // the next frame — they stayed until the
   // server had trashed each), until the list read again leaves them out.
   const [gone, setGone] = useState<ReadonlySet<string>>(() => new Set());
   useEffect(() => setGone((current) => {
@@ -263,7 +263,7 @@ export function MyTasksDatabaseView({ session, workspaceId, tasks, sources, newR
       ...(showing[DUE] ? { dueStart: shownDue?.start ?? "", dueEnd: shownDue?.end ?? "" } : {}),
     };
     // Each write kept in the outbox behind the task's making, on the page holding its database (rowValuesKept.ts).
-    const steps: Array<() => Promise<unknown>> = [], holder = sources.find(({ dataSourceId }) => dataSourceId === read.dataSourceId)?.pageId;
+    const steps: Array<() => Promise<unknown>> = [], source = sources.find(({ dataSourceId }) => dataSourceId === read.dataSourceId), holder = source?.pageId;
     const shown: GraphRow["values"] = {};
     // The status goes as the option itself, so ⌘Z puts back the one the task
     // had, not its group's first (useMyTasksUndo; a check's group's own goes as ownOption says).
@@ -271,7 +271,7 @@ export function MyTasksDatabaseView({ session, workspaceId, tasks, sources, newR
     const status = typeof showing[STATUS]?.value === "string" ? showing[STATUS].value : statusOptionOf(read);
     if (typeof asked === "string" && statusChanges(asked, status)) {
       const written = ownOption(read.dataSourceId, asked);
-      const input = statusWrite(written, newId());
+      const input = statusWrite(written, newId(), source);
       shown[STATUS] = { type: "status", value: written };
       steps.push(() => sendTaskStatus(session, workspaceId, task.rowId, input, holder));
     }
@@ -396,7 +396,7 @@ export function MyTasksDatabaseView({ session, workspaceId, tasks, sources, newR
       // A column of an option gives the card that option, one of a group its database's first there (ownOption).
       const option = propertyId === STATUS && typeof value === "string" && statusChanges(value, statusOptionOf(task)) ? ownOption(task.dataSourceId, value) : null;
       onTaskMade(task);
-      const input = option ? statusWrite(option, newId()) : null;
+      const input = option ? statusWrite(option, newId(), target) : null;
       if (option && input) writeShown(task.rowId, { [STATUS]: { type: "status", value: option } }, [() => sendTaskStatus(session, workspaceId, task.rowId, input, target.pageId)]);
       else void afterPageMade(task.rowId).then(onChanged, onChanged);
       return remember(taskRow(task, sourceId, "z", option ? { [STATUS]: { type: "status", value: option } } : undefined));

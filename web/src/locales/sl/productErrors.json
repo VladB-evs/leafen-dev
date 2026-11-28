@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen ni mogel potrditi, ali je bila sprememba pristopnega ključa dokončana.",
         "stateCheckAction": "Osvežite seznam pristopnih ključev, preden poskusite znova. Če je bil nov ključ ustvarjen, vendar tukaj ni shranjen, preverite upravitelja ključev naprave."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Nalaganje nastavitve zunanjih povezav",
+        "deniedEffect": "Nastavitev zunanjih povezav ni bila naložena; nič ni bilo spremenjeno.",
+        "uncertainEffect": "Leafen ni mogel potrditi, ali so zunanje povezave vklopljene.",
+        "stateCheckAction": "Znova naložite nastavitev, preden jo spremenite."
+      },
+      "save": {
+        "operation": "Vklop ali izklop zunanjih povezav",
+        "deniedEffect": "Zunanje povezave so ostale nespremenjene.",
+        "uncertainEffect": "Leafen ni mogel potrditi, ali je bila sprememba shranjena.",
+        "stateCheckAction": "Znova naložite nastavitev, da preverite, ali so zunanje povezave vklopljene, preden jo znova spremenite."
+      }
     }
   },
   "correctable": {

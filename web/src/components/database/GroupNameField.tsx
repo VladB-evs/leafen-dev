@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { ContentGraph } from "@/contentGraph";
@@ -8,7 +8,7 @@ import { useOverlayLayer } from "@/lib/overlayLayer";
 import { POPOVER_MARGIN } from "@/lib/popoverPlacement";
 import { useTypedName } from "@/lib/typedName";
 import type { SelectOption } from "@/lib/types";
-import { dropOptionNameCommas, optionNameWithoutCommas, optionRenameChange, optionsRenamed, otherOptionNames } from "./optionNameText";
+import { dropOptionNameCommas, optionNameTaken, optionRenameChange, optionsRenamed } from "./optionNameText";
 import styles from "./databaseSheet";
 
 // The name field's size, as its stylesheet's, to keep it inside the window.
@@ -22,9 +22,10 @@ const GROUP_NAME_HEIGHT = 36;
  * at 1440, dpr 1: 300 by 36, the field 14px, "완료 ↵" 24 high, 14px/500,
  * 6px in from each side, 6 between its word and its sign) — `gap` under what
  * opened it, its left on that one's, or over it where it would come within
- * 12px of the window's foot. A name another group has is refused with
- * "그룹이 이미 존재합니다." and the name stays to change, as Notion's says it
- * (seen 2026-10-30 adding, 2026-11-28 renaming a select's group twice);
+ * 12px of the window's foot. A name another group has (`taken`) is refused
+ * with "그룹이 이미 존재합니다." and the name stays to change, as Notion's
+ * says it (seen 2026-10-30 adding, 2026-11-28 renaming a select's and a
+ * status's group, in a table and on a board);
  * answered, the focus goes back where it was when the notice opened (the
  * notice's own return): the field after Enter in it, "완료 ↵" after a press of
  * it. `done` takes the name and says whether the focus goes back to what
@@ -33,7 +34,7 @@ const GROUP_NAME_HEIGHT = 36;
  * going back.
  */
 function GroupNameBox({ anchor, gap, initial = "", placeholder, label, taken, escapeFromField = false, returnTo, onInput, done, leave }: {
-  anchor: DOMRect; gap: number; initial?: string; placeholder: string; label: string; taken: readonly string[];
+  anchor: DOMRect; gap: number; initial?: string; placeholder: string; label: string; taken(name: string): boolean;
   escapeFromField?: boolean; returnTo?: HTMLElement; onInput?(field: HTMLInputElement): void;
   done(name: string): boolean; leave(): void;
 }) {
@@ -52,7 +53,7 @@ function GroupNameBox({ anchor, gap, initial = "", placeholder, label, taken, es
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const value = name.trim();
-    if (!value || !taken.includes(value)) {
+    if (!value || !taken(value)) {
       returns.current = done(value);
       if (!returns.current) inputRef.current?.blur();
       return;
@@ -82,8 +83,8 @@ function GroupNameBox({ anchor, gap, initial = "", placeholder, label, taken, es
  * press, the focus on "완료". Added or left with Escape, it gives the focus
  * back to what held it as it opened (ViewGroupAdd).
  */
-export function NewGroupName({ anchor, taken = [], onDone }: {
-  anchor: DOMRect; taken?: readonly string[]; onDone(name: string | null): void;
+export function NewGroupName({ anchor, taken = () => false, onDone }: {
+  anchor: DOMRect; taken?(name: string): boolean; onDone(name: string | null): void;
 }) {
   const { t } = useTranslation("tableView");
   return <GroupNameBox anchor={anchor} gap={0} placeholder={t("newGroupName")} label={t("newGroupName")} taken={taken}
@@ -101,8 +102,9 @@ export function NewGroupName({ anchor, taken = [], onDone }: {
  * empty name keeps the old one. Escape from the field and a press outside
  * let the words go, the focus back on the chip, ringed after Escape; Tab
  * goes to "완료 ↵", where Escape does nothing. A select's, multi-select's or
- * status's option alike; a status renamed to another of its options' names
- * is refused here as a select's is (Notion's merges the two). While it is
+ * status's option alike; another option's name is refused, whatever the case
+ * of its letters (optionNameAmong — Notion's chip takes one differing by case
+ * alone and then moves the cards between the two). While it is
  * open the words are kept on this device at each key as the change saving
  * them makes, and saved should the page go first (useTypedName).
  */
@@ -119,9 +121,9 @@ export function GroupRename({ property, optionId, name, returnTo, onRename, onCl
 }) {
   const { t } = useTranslation("boardView");
   const [anchor] = useState(() => returnTo.getBoundingClientRect());
-  const taken = useMemo(() => otherOptionNames(property.config, optionId), [optionId, property.config]);
-  // A name another group has is never kept nor saved: it is refused as it is pressed.
-  const renamed = (typed: string) => taken.includes(optionNameWithoutCommas(typed).trim()) ? null : optionsRenamed(property.config, optionId, typed);
+  // A name another group has is never kept nor saved (optionsRenamed): it is refused as it is pressed.
+  const taken = (typed: string) => optionNameTaken(property.config, optionId, typed);
+  const renamed = (typed: string) => optionsRenamed(property.config, optionId, typed);
   const named = useTypedName(optionId, "option", (typed) => { const next = renamed(typed); if (next) onRename(next); },
     (typed: string, graph: ContentGraph) => {
       const next = renamed(typed);

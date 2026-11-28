@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { request } from "@/apiTransport";
 import { PUBLIC_CONTENT_CHANGED_EVENT } from "@/components/page/pageShareEvents";
 import { useGuestEditsPageAbove } from "@/lib/pageActionAccessContext";
+import { pageMenuGuestRows } from "@/lib/pageReaderChrome";
 import { useProductToast } from "@/lib/productToast";
 import type { Page, Session } from "@/types";
 import { type GuestCopyChoice, useGuestDuplicateToWorkspace } from "./useGuestDuplicateToWorkspace";
@@ -60,7 +61,7 @@ export function useGuestRowMenu({ session, page, pages, guest, canEdit, fullAcce
     duplicateTo: full && !editsAbove ? copy.groups.find((places) => places.length > 0) : undefined,
     move: full && editsAbove,
     trash: canEdit && editsAbove,
-    wiki: full,
+    wiki: pageMenuGuestRows(guest, full).wiki,
     restrictedFoot: !canEdit && editsAbove,
   } : undefined;
   return { editsAbove, copy, leave, rows };

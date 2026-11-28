@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const pagePermanentDeleteMaxBodyBytes = 4096
@@ -168,6 +168,8 @@ func pagePermanentDeleteReady(app core.App, actorID, pageID string) error {
 	if _, err := authorizePage(app, actorID, pageID, permissionWorkspaceOwner); err != nil {
 		if _, jobErr := loadPagePermanentDeleteByRoot(app, actorID, pageID); jobErr == nil {
 			return nil
+		} else if storageFailure(jobErr) {
+			return jobErr
 		}
 		return err
 	}

@@ -50,8 +50,9 @@ differences in wording or help links are left out here.
   service fills in.
 - **The HTML block has no AI to write it.** An uploaded HTML file renders in a
   sealed frame with no access to Leafen, under a "User HTML" mark, and
-  **User HTML** in Settings → **Security** turns it off. Other active file
-  types, such as SVG and JavaScript, are refused at upload. The image window
+  **User HTML** in Settings → **Security** turns it off. Any other file
+  uploads as in Notion; scripts, style sheets and XML open only as downloads,
+  and an SVG shows without its scripts and outside links. The image window
   has no GIPHY tab.
 - **The "/" menu offers only the service embeds a link can draw.**
 

@@ -4,8 +4,8 @@ import (
 	"context"
 	"slices"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafenMCPCreatePagesInput is the Leafen-native endpoint's create: a new

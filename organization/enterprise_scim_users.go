@@ -11,10 +11,10 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/elimity-com/scim"
 	scimErrors "github.com/elimity-com/scim/errors"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 	filterParser "github.com/scim2/filter-parser/v2"
 )
 

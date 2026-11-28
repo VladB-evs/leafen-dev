@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Diese Option löschen?",
   "defaultOptionKept": "Die Standardoption kann nicht gelöscht werden",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Eine andere Option hat bereits diesen Namen.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Optionsbeschreibung",
   "optionDescriptionPlaceholder": "Beschreibung hinzufügen …",
   "addOptionDescription": "Beschreibung hinzufügen",

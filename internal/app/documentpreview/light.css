@@ -1,6 +1,6 @@
 /* The light view (light.js) on the page's own colors (--ink, --muted, --line, --back, --bar): docx-preview's pages,
-   a sheet's grid or pptx-renderer's slides, to read. Leafen's document preview gets a copy
-   (scripts/generate-document-preview-assets.mjs), so the Office app and the preview draw a file alike. */
+   a sheet's grid or pptx-renderer's slides, to read. The Office app's package carries this file as its own
+   (catalog-apps/office/build-onlyoffice.mjs), so the Office app and the preview draw a file alike. */
 /* Office's own faces, where a computer lacks them, drawn in the nearest one it has, as Notion's preview draws
    Cambria in a serif and Calibri in a sans (seen 2026-11-06); a computer that has them uses its own. */
 @font-face { font-family: "Cambria"; src: local("Cambria"), local("Caladea"), local("Times New Roman"), local("Georgia"); }

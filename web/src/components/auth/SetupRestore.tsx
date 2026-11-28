@@ -87,7 +87,7 @@ export function SetupRestore({ setupCode, setupCodeNeeded, setSetupCode, onBack 
 
   // The server starts again on what was restored: once it says it is set up,
   // this browser signs in once with the restore's pass as the restored
-  // server's owner (user decision 2026-11-07), and the page opens afresh — at
+  // server's owner, and the page opens afresh — at
   // the sign-in when the pass doesn't take. A server started again by hand is
   // waited for the same way.
   useEffect(() => {

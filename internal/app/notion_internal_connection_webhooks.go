@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An internal connection's webhook subscriptions, as Notion's "웹훅" tab
@@ -252,7 +252,10 @@ func createInternalConnectionWebhook(event *core.RequestEvent) error {
 		return internalConnectionError(event, internalConnectionWebhookVersionRefused(version), "webhook-create-validate")
 	}
 	grant, found, err := findNotionOAuthGrantByID(event.App, connection.GrantID)
-	if err != nil || !found {
+	if err != nil {
+		return internalConnectionError(event, err, "webhook-create-grant")
+	}
+	if !found {
 		return internalConnectionError(event, errInternalConnectionNotFound, "webhook-create-grant")
 	}
 	typesJSON, _ := json.Marshal(types)

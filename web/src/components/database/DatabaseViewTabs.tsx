@@ -278,7 +278,7 @@ export function DatabaseViewTabs({
   }
 
   // A view made shows at once, chosen on the press's own frame, and is saved
-  // behind it (user decision 2026-11-12); `made` follows it once, from the
+  // behind it; `made` follows it once, from the
   // adapter as it shows it, else (a list that shows it only once saved) then.
   function makeView(requestKey: string, type: GraphViewType, made: (created: GraphView) => void) {
     let shown = false;

@@ -1921,6 +1921,7 @@
     "copyText": "Nakili maandishi",
     "pasteHint": "Nakili maandishi na ubandike kwenye wakala kama Claude Code au Codex: atajiunganisha mwenyewe.",
     "keyLine": "Ufunguo ambao wakala anapata: ruhusa zangu mwenyewe · hadi {{date}} (viunganishi vya programu za gumzo hujisasisha vinapotumika)",
+    "narrowLine": "Kwa chaguo-msingi wakala hufikia kila unachofikia. Ili kumpa uwezo mdogo, ifanye kuwa tokeni ya MCP badala yake (Mipangilio → Vipengele → Wakala → Anwani na funguo za MCP → Tengeneza ufunguo): nafasi moja ya kazi, ikiwa na kurasa na zana unazochagua kwenye ukurasa wake.",
     "workspacesLegend": "Nafasi za kazi za kuunganisha",
     "defaultWorkspaceLine": "Nafasi ya kazi chaguomsingi: mahali ambapo wakala hufanya kazi asipotaja nafasi yoyote ya kazi",
     "defaultWorkspaceLabel": "Nafasi ya kazi chaguomsingi",
@@ -1930,7 +1931,7 @@
     "cursor": "Unganisha Cursor",
     "vscode": "Ongeza kwenye VS Code",
     "instructionTitle": "Mistari ya faili lako la maagizo",
-    "instructionHint": "Ongeza mistari hiyo kwenye faili lako la maagizo la mtumiaji mzima (~/.claude/CLAUDE.md au ~/.codex/AGENTS.md) ili wakala atumie Leafen kama kumbukumbu yako kila mahali; ili kuibakiza kwenye folda moja baadaye, ihamishe kwenye faili la folda hiyo (CLAUDE.md, AGENTS.md). Jumuisha anwani pekee, kamwe usijumuishe ufunguo.",
+    "instructionHint": "Ongeza unapochagua—hakuna kinachofanya hivi kwa ajili yako: kwenye faili yako ya maagizo ya mtumiaji wote (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md au faili ya wakala wako mwenyewe), na wakala hutafuta Leafen kabla ya kujibu kuhusu kazi yako katika kila mradi; au kwenye faili ya mradi mmoja (CLAUDE.md, AGENTS.md katika folda yake), na ni kazi ya hapo pekee inayofanya hivyo. Weka anwani pekee, kamwe usiweke ufunguo.",
     "httpsRequired": "Anwani hii ({{origin}}) haijasimbwa kwa njia fiche, kwa hivyo mawakala hawawezi kuungana nayo.",
     "httpsRequiredChoose": "Washa anwani ya umma ili kuungana kupitia HTTPS. Kwa wakala aliye kwenye kompyuta hii, unaweza pia kufungua Leafen kwenye anwani yake ya localhost na kuungana hapo.",
     "httpsRequiredAsk": "Omba msimamizi wa seva awashe anwani ya umma. Kwa wakala aliye kwenye kompyuta ya seva yenyewe, unaweza pia kufungua Leafen kwenye anwani yake ya localhost na kuungana hapo.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "Mpangilio mwingine {{count}}",
   "auditSettingOthers_other": "Mipangilio mingine {{count}}",
   "emailRemove": "Ondoa",
-  "emailRemoved": "Anwani ya barua pepe imeondolewa"
+  "emailRemoved": "Anwani ya barua pepe imeondolewa",
+  "auditOutwardConnectionsUpdate": "Miunganisho ya nje yamewashwa au kuzimwa"
 }

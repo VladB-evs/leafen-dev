@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/tools/types"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
 // The archive item encoder turns staged pages and graph operations into
@@ -127,7 +127,7 @@ func workspaceImportArchivePageItem(
 	}
 	movedDatabase := ""
 	if value.MovedDatabase != nil && *value.MovedDatabase != "" && value.InTrash {
-		if block, err := workspaceImportArchiveReference(db, *value.MovedDatabase, workspaceExportItemBlock); err == nil {
+		if block, err := workspaceImportArchiveReference(db, *value.MovedDatabase, workspaceExportItemBlock); err == nil { // dropped read: a read of the archive's own file: one that fails is the archive's, read as no moved database
 			movedDatabase = block
 		}
 	}
@@ -692,11 +692,11 @@ func workspaceImportArchiveRowHostPage(db *sql.DB, rowSourceID string) (string, 
 	hostSourceID := rowSourceID
 	for seen := map[string]bool{}; !seen[hostSourceID]; {
 		seen[hostSourceID] = true
-		if err := db.QueryRow(`SELECT page_id FROM entities WHERE kind = ? AND source_id = ?`,
+		if err := db.QueryRow(`SELECT page_id FROM entities WHERE kind = ? AND source_id = ?`, // dropped read: a read of the archive's own file: one that fails is the archive's, refused as its input
 			workspaceExportItemRow, hostSourceID).Scan(&hostSourceID); err != nil {
 			return "", workspaceImportInputError()
 		}
-		if page, err := workspaceImportArchiveReference(db, hostSourceID, workspaceExportItemPage); err == nil {
+		if page, err := workspaceImportArchiveReference(db, hostSourceID, workspaceExportItemPage); err == nil { // dropped read: a read of the archive's own file: one that fails is the archive's, read as no page there
 			return page, nil
 		}
 	}

@@ -1,25 +1,33 @@
 import { useEffect } from "react";
-import type { GraphProperty } from "@/contentGraph";
+import type { GraphProperty, GraphRow } from "@/contentGraph";
 import type { PopoverRect } from "@/lib/popoverPlacement";
 import type { SelectOption } from "@/lib/types";
 import { GroupRename } from "./GroupNameField";
 import { GroupOptionsMenu } from "./GroupOptionsMenu";
+import { chipPerson, GroupPersonPicker } from "./GroupPersonPicker";
 import { optionNamed } from "./optionNameText";
+import type { PropertyCellEnvironment } from "./propertyCellTypes";
 import { tableConfigAfterGroupShown, tableGroupOptionIds } from "./tableGroupSettingsModel";
+import { personGroupGiven } from "./viewGroupMove";
 
-/** A group's "⋯" pressed, or its name chip (`naming`): an option's group renamed in place (GroupRename). */
-export type ViewGroupMenuAt = { group: { key: string; label?: string; color?: string; statusStage?: unknown; rows: ReadonlyArray<{ row: { id: string } }> };
+/** A group's "⋯" pressed, or its name chip (`naming`): an option's group renamed in place (GroupRename), a person's given another (GroupPersonPicker). */
+export type ViewGroupMenuAt = { group: { key: string; label?: string; color?: string; statusStage?: unknown; rows: ReadonlyArray<{ row: { id: string; values: GraphRow["values"] } }> };
   position: PopoverRect; returnTo: HTMLElement; naming?: boolean };
+
+/** What a person's group needs to be given another person: the people to list, which have groups, and the rows' write. */
+export type ViewGroupPeople = { environment?: PropertyCellEnvironment; has(personId: string): boolean; write(rows: readonly GraphRow[]): void };
 
 /**
  * A table's or a list's group "⋯": the board's group menu, as Notion's table
  * and list have it (seen 2026-10-25 at 1280px) — its counts shown or hidden
  * for every group of the view at once, and the group without a value with
  * neither colors nor "휴지통으로 이동" — or, from its name chip, the option's
- * name window (GroupRename), its options written as `onProperty` writes them.
+ * name window (GroupRename), its options written as `onProperty` writes them,
+ * or a person's group's people (GroupPersonPicker), its pages written as
+ * `people` writes them.
  */
-export function ViewGroupOptions({ at, property, config, structureLocked, onConfig, onProperty, onTrash, onOpenSettings, onClose }: {
-  at: ViewGroupMenuAt; property: GraphProperty; config: Readonly<Record<string, unknown>>; structureLocked: boolean;
+export function ViewGroupOptions({ at, property, config, structureLocked, people, onConfig, onProperty, onTrash, onOpenSettings, onClose }: {
+  at: ViewGroupMenuAt; property: GraphProperty; config: Readonly<Record<string, unknown>>; structureLocked: boolean; people?: ViewGroupPeople;
   onConfig(next: Record<string, unknown>): void;
   onProperty(next: GraphProperty): void;
   onTrash?(rowIds: readonly string[]): void;
@@ -29,7 +37,13 @@ export function ViewGroupOptions({ at, property, config, structureLocked, onConf
   const { group } = at;
   // Its name chip renames an option's group in place; one of no option of its own, or a locked database's, opens nothing (Notion's, seen 2026-11-28).
   const nameable = at.naming === true && !structureLocked && group.key !== "__no_group__" && optionNamed(property.config, group.key);
-  useEffect(() => { if (at.naming && !nameable) onClose(); }, [at.naming, nameable, onClose]);
+  // A person's chip gives its group another person; the group of no one opens nothing (Notion's, seen 2026-11-28).
+  const person = at.naming === true && !structureLocked && people?.environment ? chipPerson(property, group.key) : null;
+  useEffect(() => { if (at.naming && !nameable && !person) onClose(); }, [at.naming, nameable, person, onClose]);
+  if (person && people?.environment) {
+    return <GroupPersonPicker environment={people.environment} personId={person} returnTo={at.returnTo} has={people.has} onClose={onClose}
+      onGive={(to) => people.write(personGroupGiven(property, group.rows.map(({ row }) => row), person, to))} />;
+  }
   if (at.naming) {
     return nameable ? <GroupRename property={property} optionId={group.key} name={group.label ?? group.key} returnTo={at.returnTo} onClose={onClose}
       onRename={(options) => onProperty({ ...property, config: { ...(property.config as object), options } } as GraphProperty)} /> : null;

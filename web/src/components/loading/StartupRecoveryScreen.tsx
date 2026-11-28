@@ -20,8 +20,8 @@ export type StartupProblem = {
 const LOG_NAME = "leafen-startup-log.txt";
 
 /**
- * The desktop and phone apps' startup recovery screen (user decision
- * 2026-10-21, after PI-Desktop's StartupRecovery): when the app's own server
+ * The desktop and phone apps' startup recovery screen: when the app's own
+ * server
  * couldn't start, or is slow to, it says why in words a person acts on and
  * offers what works without the server — trying again, copying the details,
  * saving the log, opening the data folder and, for data that won't open,

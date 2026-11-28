@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's way to connect an integration: it sends the person to
@@ -88,7 +88,9 @@ func beginNotionOAuthAuthorization(event *core.RequestEvent) error {
 	if reason != "" {
 		target, err := notionOAuthErrorRedirect(redirectURI, reason, state)
 		if err != nil {
-			return notionOAuthAuthorizeFailure(event, "invalid_request", "The redirect URI is invalid.")
+			return refusalUnlessStorage(err, func() error {
+				return notionOAuthAuthorizeFailure(event, "invalid_request", "The redirect URI is invalid.")
+			})
 		}
 		return event.Redirect(http.StatusSeeOther, target)
 	}

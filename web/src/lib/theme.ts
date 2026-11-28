@@ -28,6 +28,13 @@ export function applyTheme(pref: ThemePref) {
   const theme = resolveTheme(pref);
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
+  // What the head names by the look follows it (theme-init.js): the manifest, and an installed app's bar color.
+  // A manifest an app's screen names instead (useAppHomeScreenManifest) stays until that screen goes.
+  for (const named of document.head.querySelectorAll<HTMLElement>("[data-light][data-dark]")) {
+    const link = named.localName === "link", now = named.getAttribute(link ? "href" : "content");
+    if (link && now !== named.dataset.light && now !== named.dataset.dark) continue;
+    named.setAttribute(link ? "href" : "content", named.dataset[theme] ?? "");
+  }
 }
 
 // ── single shared source of truth ──────────────────────────────────────────

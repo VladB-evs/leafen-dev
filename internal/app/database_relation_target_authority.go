@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A relation may reach a database on another page the actor can read, and
@@ -39,6 +39,8 @@ type relationTargetPageAccess struct {
 	current     pageAuthorization
 	pageID      string
 	allowed     map[string]bool
+	// failed is a read that decided nothing; whoever asked fails with it.
+	failed error
 }
 
 func newRelationTargetPageAccess(
@@ -60,13 +62,26 @@ func (access *relationTargetPageAccess) readable(pageID string) bool {
 	allowed := false
 	if access.principalID == "" {
 		page, err := access.app.FindRecordById(pagesCollection, pageID)
+		if storageFailure(err) {
+			access.failed = err
+			return false
+		}
 		allowed = err == nil && page.GetString("workspace") == access.current.Workspace.WorkspaceID
 	} else {
 		authorized, err := authorizePage(access.app, access.principalID, pageID, permissionWorkspaceRead)
+		if storageFailure(err) {
+			access.failed = err
+			return false
+		}
 		allowed = err == nil && authorized.Workspace.OwnerID == access.current.Workspace.OwnerID &&
 			authorized.Workspace.WorkspaceID == access.current.Workspace.WorkspaceID
 		if !allowed && pageStagedByImport(access.app, access.current.Page) {
-			allowed, _ = pagesStagedTogether(access.app, access.current, access.pageID, pageID)
+			staged, err := pagesStagedTogether(access.app, access.current, access.pageID, pageID)
+			if err != nil {
+				access.failed = err
+				return false
+			}
+			allowed = staged
 		}
 	}
 	access.allowed[pageID] = allowed
@@ -135,6 +150,9 @@ func authorizeRelationTargetReferences(
 			sources[target.ID] = graphEntityReference{ID: target.ID, Owner: target.Owner, PageID: target.PageID}
 		}
 	}
+	if access.failed != nil {
+		return nil, 0, access.failed
+	}
 	// A relation to a data source of another workspace is refused as such
 	// (other_workspace_refusal.go), not as one not found.
 	for id := range sourceIDs {
@@ -180,6 +198,9 @@ func authorizeRelationTargetReferences(
 		case elsewhere:
 			rows[target.ID] = reference
 		}
+	}
+	if access.failed != nil {
+		return nil, 0, access.failed
 	}
 	dropped, err := keepHeldRelationTargets(
 		app, current.Workspace.OwnerID, pageID, operations, rows, unreadable, gone,

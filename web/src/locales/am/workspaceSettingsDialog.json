@@ -1921,6 +1921,7 @@
     "copyText": "ጽሑፍ ይቅዱ",
     "pasteHint": "ጽሑፉን ይቅዱ እና እንደ Claude Code ወይም Codex ባለ ኤጀንት ውስጥ ይለጥፉ፤ ኤጀንቱ ራሱን ያገናኛል።",
     "keyLine": "ኤጀንት የሚያገኘው ቁልፍ፡ የራሴ ፈቃዶች · እስከ {{date}} (የውይይት መተግበሪያ አገናኞች በሚጠቀሙበት ጊዜ ራሳቸውን ያድሳሉ)",
+    "narrowLine": "በነባሪ ኤጀንት እርስዎ የሚደርሱበትን ሁሉ ይደርሳል። ያነሰ ለመስጠት፣ በምትኩ MCP ቶከን ይፍጠሩ (ቅንብሮች → ባህሪያት → ኤጀንቶች → MCP አድራሻ እና ቁልፎች → ቁልፍ ይፍጠሩ)፦ አንድ የሥራ ቦታ ብቻ፣ በገጹ ላይ የመረጡት ገጾችና መሳሪያዎች ይኖሩታል።",
     "workspacesLegend": "የሚገናኙ የስራ ቦታዎች",
     "defaultWorkspaceLine": "ነባሪ የስራ ቦታ፦ ኤጀንቱ የስራ ቦታ ሳይጠቅስ የሚሰራበት",
     "defaultWorkspaceLabel": "ነባሪ የስራ ቦታ",
@@ -1930,7 +1931,7 @@
     "cursor": "Cursorን ያገናኙ",
     "vscode": "ወደ VS Code ያክሉ",
     "instructionTitle": "የመመሪያ ፋይልዎ መስመሮች",
-    "instructionHint": "እነዚህን በተጠቃሚው አጠቃላይ የመመሪያ ፋይል (~/.claude/CLAUDE.md ወይም ~/.codex/AGENTS.md) ውስጥ ያክሉ፤ ኤጀንቱ በሁሉም ቦታ Leafenን እንደ ትውስታዎ ይጠቀማል። በኋላ በአንድ አቃፊ ብቻ ለማቆየት ወደዚያ አቃፊ የራሱ (CLAUDE.md, AGENTS.md) ያዛውሩዋቸው። አድራሻውን ብቻ ያካትቱ፤ ቁልፍን ፈጽሞ አያካትቱ።",
+    "instructionHint": "የሚያስገቡበትን ቦታ ራስዎ ይምረጡ (በራስ-ሰር አይገባም)፦ በተጠቃሚ አጠቃላይ መመሪያ ፋይልዎ (~/.claude/CLAUDE.md፣ ~/.codex/AGENTS.md ወይም የኤጀንትዎ) ውስጥ ካስገቡ፣ ኤጀንቱ በእያንዳንዱ ፕሮጀክት ስለ ስራዎ ከመመለሱ በፊት Leafen ውስጥ ይፈልጋል፤ ወይም የአንድ ፕሮጀክት የራሱ (በአቃፊው ውስጥ CLAUDE.md፣ AGENTS.md) ውስጥ ካስገቡ፣ ስራው እዚያ ብቻ ይሰራል። አድራሻውን ብቻ ያካትቱ፤ ቁልፍን ፈጽሞ አያካትቱ።",
     "httpsRequired": "ይህ አድራሻ ({{origin}}) የተመሰጠረ አይደለም፣ ስለዚህ ኤጀንቶች ሊገናኙበት አይችሉም።",
     "httpsRequiredChoose": "በHTTPS ለመገናኘት ይፋዊ አድራሻ ያብሩ። በዚህ ኮምፒውተር ላይ ላለ ኤጀንት Leafenን በlocalhost አድራሻው ከፍተው እዚያ መገናኘትም ይችላሉ።",
     "httpsRequiredAsk": "የአገልጋዩ አስተዳዳሪ ይፋዊ አድራሻ እንዲያበራ ይጠይቁ። በአገልጋዩ የራሱ ኮምፒውተር ላይ ላለ ኤጀንት Leafenን በlocalhost አድራሻው ከፍተው እዚያ መገናኘትም ይችላሉ።",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} ሌላ ቅንብር",
   "auditSettingOthers_other": "{{count}} ሌሎች ቅንብሮች",
   "emailRemove": "አስወግድ",
-  "emailRemoved": "የኢሜይል አድራሻ ተወግዷል"
+  "emailRemoved": "የኢሜይል አድራሻ ተወግዷል",
+  "auditOutwardConnectionsUpdate": "ውጫዊ ግንኙነቶች በርተዋል ወይም ጠፍተዋል"
 }

@@ -3,7 +3,7 @@ package app
 import (
 	"fmt"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Every table a workspace's deletion reads by its workspace keeps an index

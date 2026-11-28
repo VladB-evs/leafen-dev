@@ -4,8 +4,8 @@ import (
 	"database/sql"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A notice about a database item — a person property naming someone, a
@@ -126,7 +126,8 @@ func databasePersonLine(app core.App, propertyName string, people []string) (str
 			ID   string `db:"id"`
 			Name string `db:"name"`
 		}{}
-		_ = app.DB().Select("id", accountNameSQL("users")+" AS name").From("users").Where(dbx.In("id", ids...)).All(&found)
+		// dropped read: the notice's words only; unread, its people go unnamed.
+		_ = queryAll(app.DB().Select("id", accountNameSQL("users")+" AS name").From("users").Where(dbx.In("id", ids...)).Build(), &found)
 		for _, person := range found {
 			names[person.ID] = person.Name
 		}

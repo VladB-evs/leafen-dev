@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var (
@@ -173,6 +173,9 @@ func admitProductFileManualCleanup(
 	existing, loadErr := loadProductFileManualCleanupByRequest(
 		ctx, app, request.ActorID, request.RequestID,
 	)
+	if storageFailure(loadErr) {
+		return storedProductFileManualCleanupJob{}, false, loadErr
+	}
 	if loadErr == nil {
 		if validProductFileManualCleanupJob(existing) && existing.RequestHash == hash &&
 			existing.WorkspaceID == request.WorkspaceID {
@@ -184,6 +187,7 @@ func admitProductFileManualCleanup(
 	countErr := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_file_manual_cleanup_jobs}}
 		WHERE [[workspace_id]]={:workspaceId} AND [[status]]='running'`,
 	).WithContext(ctx).Bind(dbx.Params{"workspaceId": request.WorkspaceID}).Row(&active)
+	// dropped read: chooses the refusal's words only; unread, the insert's own failure is answered
 	if countErr == nil && active > 0 {
 		return storedProductFileManualCleanupJob{}, false, errFileManualCleanupUnavailable
 	}

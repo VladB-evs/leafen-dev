@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type storedGraphMutation struct {
@@ -163,8 +163,12 @@ func (p *pocketBaseYgoPersistence) createContentGraphMutation(event *core.Reques
 		return writeGraphChangeError(event, err, "mutation", errorCodeGraphInvalid, "Check the content change details.")
 	}
 	// What the writer's reading left out is put back (content_graph_writer_mentions.go), an app's names as made.
-	restoreGraphWriteAsStored(p.app, &input)
-	appGraphWriteInMadeNames(p.app, event.Get(userKeyAuthorityKey), &input)
+	if err := restoreGraphWriteAsStored(p.app, &input); err != nil {
+		return writeGraphChangeError(event, err, "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
+	}
+	if err := appGraphWriteInMadeNames(p.app, event.Get(userKeyAuthorityKey), &input); err != nil {
+		return writeGraphChangeError(event, err, "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")
+	}
 	keptCopies, err := p.letDeletedSyncedOriginalsGo(event.Request.Context(), user.Id, pageID, input.Operations)
 	if err != nil {
 		return writeGraphChangeError(event, err, "mutation", errorCodeGraphMutationFailed, "Couldn't save the content.")

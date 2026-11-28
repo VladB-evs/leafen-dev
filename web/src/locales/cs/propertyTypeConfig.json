@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Smazat tuto možnost?",
   "defaultOptionKept": "Výchozí možnost nelze smazat",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Jiná možnost už tento název používá.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Popis možnosti",
   "optionDescriptionPlaceholder": "Přidat popis…",
   "addOptionDescription": "Přidat popis",

@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The server administrator's app routes: upload a package to review what
@@ -239,11 +239,9 @@ func installAppRoute(event *core.RequestEvent) error {
 	} else if revoked {
 		return apiError(event, http.StatusConflict, errorCodeAppRevoked, "That version was revoked by its catalog.")
 	}
-	// Whether the app is already here, before this install: an update.
-	previous := false
-	if _, manifest, err := loadAppPackage(event.App, input.PackageHash); err == nil {
-		existing, err := loadAppInstalls(event.App, "[[app_id]] = {:appId}", dbx.Params{"appId": manifest.ID})
-		previous = err == nil && len(existing) > 0
+	previous, err := appInstalledBefore(event.App, input.PackageHash)
+	if err != nil {
+		return appPlatformFailure(event, err)
 	}
 	install, err := installAppPackage(event.App, input.PackageHash, input.AcceptPermissionsHash, user.Id, input.AcceptDataRemovals)
 	if err != nil {
@@ -253,7 +251,9 @@ func installAppRoute(event *core.RequestEvent) error {
 	// its review asked, unless the administrator turned that off there; an
 	// update keeps what was chosen.
 	if !previous {
-		if _, manifest, err := loadAppPackage(event.App, input.PackageHash); err == nil && len(manifest.Credentials) > 0 {
+		if _, manifest, err := loadAppPackage(event.App, input.PackageHash); err != nil {
+			return appPlatformFailure(event, err)
+		} else if len(manifest.Credentials) > 0 {
 			if err := setAppCredentialPolicy(event.App, install, input.PersonCredentials == nil || *input.PersonCredentials, user.Id); err != nil {
 				return appPlatformFailure(event, err)
 			}
@@ -472,13 +472,8 @@ func projectAppInstall(app core.App, install storedAppInstall) (appInstallWire, 
 		UpdatedAt: install.UpdatedAt, RemovedAt: install.RemovedAt, PurgeAt: appPurgeAt(install.RemovedAt),
 		IconURL: appIconURL(app, install, manifest),
 	}
-	if install.Status == "revoked" {
-		_ = app.DB().NewQuery(`SELECT [[revoked_reason]] FROM {{leafen_app_installs}} WHERE [[id]] = {:id}`).
-			Bind(dbx.Params{"id": install.ID}).Row(&wire.RevokedReason)
-	}
-	if install.Status == "stopped" {
-		_ = app.DB().NewQuery(`SELECT [[paused_reason]] FROM {{leafen_app_installs}} WHERE [[id]] = {:id}`).
-			Bind(dbx.Params{"id": install.ID}).Row(&wire.PausedReason)
+	if err := showAppInstallStopReason(app, install, &wire); err != nil {
+		return appInstallWire{}, err
 	}
 	showAppDataFailures(app, install, &wire)
 	return wire, nil

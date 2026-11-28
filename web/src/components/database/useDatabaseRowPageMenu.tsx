@@ -4,7 +4,6 @@ import {
   ArchiveIcon, Bell, ClipboardIcon, UpdatesClockIcon, ConnectionsIcon, Copy, DotsHorizontal, ExportIcon, EyeIcon, ImportIcon, LinkIcon, PageLayoutIcon, SendIcon,
   LockIcon, PresentIcon, TableOfContentsIcon, SuggestEditIcon, Trash, UndoIcon, UnlockIcon, VersionHistoryIcon,
 } from "@/icons/leafen";
-import { copyText } from "@/lib/copyText";
 import { shortcutCompactLabel } from "@/lib/keyboardShortcuts";
 import { canPresentPage, requestPresentation } from "@/lib/pageSlides";
 import { useProductToast } from "@/lib/productToast";
@@ -35,7 +34,8 @@ import { useProductPages } from "@/components/product/productPagesContext";
 import { menuKeyHint } from "@/lib/menuKeyHint";
 import { pageMenuRows } from "../lockedPageMenu";
 import { noteUnlockedInThisTab } from "@/lib/pageUnlockSession";
-import { copiesPageContents, pageMenuOffers, type PageMenuRowKey } from "@/lib/pageReaderChrome";
+import { pageMenuGuestRows, pageMenuOffers, type PageMenuRowKey } from "@/lib/pageReaderChrome";
+import { usePageFullAccess } from "@/lib/pageActionAccessContext";
 
 /** The open row page the menu acts on. */
 export type RowPageMenuPage = { id: string; title: string; workspaceId: string; session: Session; dataSourceId?: string; sendable?: boolean;
@@ -53,7 +53,9 @@ const ROW_NOTIFY_LEVELS = ["all_updates", "all_comments", "replies_and_mentions"
 
 /**
  * A database page's shares, as its own share menu reads and changes them; only its owners change them.
- * The workspace's Notion-compatible connections are the page's connections, as any page's.
+ * The workspace's Notion-compatible connections are the page's connections, as any page's, and so are the
+ * apps it may connect, which a guest can't list from the workspace. One who edits it but can't change its
+ * shares reads them as the page's connections name them, as a page's editor does (publicPageShares).
  */
 function rowPageShares(session: Session, rowId: string): PageConnectionShares {
   let revision = 0;
@@ -71,10 +73,10 @@ function rowPageShares(session: Session, rowId: string): PageConnectionShares {
   return {
     read: async (signal) => {
       const read = await all(signal);
-      if (!read) return null;
       const connections = await publicMutationService.appConnections(session, rowId, signal);
       revision = connections.revision;
-      return { shares: read, manageable: true, notion: connections.notionConnections };
+      const shares = read ?? connections.connections.map(({ shareId, principalId }) => ({ id: shareId, principalId }));
+      return { shares, manageable: read !== null, apps: connections.apps, notion: connections.notionConnections };
     },
     changeNotion: async (grantId, connect) => {
       const state = await publicMutationService.changeAppConnection(session, rowId,
@@ -142,8 +144,11 @@ export function useDatabaseRowPageMenu({
   const { t } = useTranslation(["rowMenu", "topBar", "databaseView"]);
   const { notify } = useProductToast();
   const menu = usePageMenu(query);
-  // As a page's menu: a guest, one who edits too, doesn't copy or export the contents; a member who reads does (copiesPageContents).
+  // As a page's menu: a guest without full access, one who edits too, doesn't copy or export the contents; a member who reads does (copiesPageContents).
   const guest = useProductPages()?.workspaces?.find(({ id }) => id === page?.workspaceId)?.guest === true;
+  // Moving it, a guest's read log, contents and export take full access, as a page's "⋯" asks (pageMenuGuestRows).
+  const fullAccess = usePageFullAccess(page?.id ?? "", Boolean(page) && !readOnly);
+  const guestRows = pageMenuGuestRows(guest, !readOnly && (fullAccess ?? true));
   // A template keeps no shares of its own: its connections are read as a page's, all from its database page.
   const shares = useMemo(() => (page && !page.template ? rowPageShares(page.session, page.id) : undefined), [page?.id, page?.session, page?.template]);
   // Read as it changes, so "페이지 사용자 지정" shows a change at its press, made here or on another of the database's pages.
@@ -193,15 +198,12 @@ export function useDatabaseRowPageMenu({
   const copyContents = async () => {
     onClose();
     try {
-      const { readPageMarkdown } = await withLoadDeadline(import("../nativeExport"));
-      const markdown = (await readPageMarkdown(page, { session: page.session, signal: new AbortController().signal }))
-        .replace(/^# .*\n\n?/u, "");
-      // An empty page has nothing to copy, which isn't a failure.
-      if (!markdown.trim()) {
+      // Its blocks as their copy gives them (pageContentsCopy.ts), as a page's "⋯" copies.
+      const { copyPageContents } = await withLoadDeadline(import("../pageContentsCopy"));
+      if (!(await copyPageContents(page.session, page, new AbortController().signal))) {
         notify(t("rowMenu:toast.nothingToCopy"));
         return;
       }
-      if (!(await copyText(markdown))) throw new Error("Copy failed.");
       notify(t("rowMenu:toast.copiedContents"), "success");
     } catch {
       notify(t("rowMenu:toast.couldntCopyContents"), "error");
@@ -245,24 +247,25 @@ export function useDatabaseRowPageMenu({
           canPresentPage(page.id) ? item(show, "present", t("rowMenu:actions.presentationMode"), <PresentIcon size="regular" aria-hidden="true" />,
             () => { onClose(); requestPresentation({ pageId: page.id }); },
             { hint: shortcutCompactLabel("presentPage"), badge: t("rowMenu:actions.beta"), data: { "data-page-present-action": "" } }) : null,
-          readOnly || !lockRows.undo ? null : item(show, "undo", t("rowMenu:actions.undo"), <UndoIcon size="regular" aria-hidden="true" />,
+          readOnly || !lockRows.undo || !guestRows.undo ? null : item(show, "undo", t("rowMenu:actions.undo"), <UndoIcon size="regular" aria-hidden="true" />,
             () => { onClose(); requestPageUndo(page.id); }, { hint: menuKeyHint("⌘Z"), data: { "data-page-undo-action": "" } }),
           onImport && lockRows.import && offers("import") ? item(show, "import", t("rowMenu:actions.import"), <ImportIcon size="regular" aria-hidden="true" />, () => { onClose(); onImport(); },
             { disabled: readOnly, data: { "data-row-page-import": "" } }) : null,
           onExport ? item(show, "export", t("rowMenu:actions.export"), <ExportIcon size="regular" aria-hidden="true" />, () => { onExport(); onClose(); },
-            { disabled: !copiesPageContents(guest), data: { "data-page-export-action": "" } }) : null,
+            { disabled: !guestRows.contents, data: { "data-page-export-action": "" } }) : null,
           // Leafen's read log follows the export, as in a page's menu (RowMenuActions).
-          !page.template && !readOnly ? item(show, "read-log", t("rowMenu:actions.readLog"), <EyeIcon size="regular" aria-hidden="true" />,
+          !page.template && !readOnly && guestRows.readLog ? item(show, "read-log", t("rowMenu:actions.readLog"), <EyeIcon size="regular" aria-hidden="true" />,
             () => { onClose(); requestReadLogDialog({ workspaceId: page.workspaceId, scope: `page:${page.id}` }); },
             { data: { "data-row-page-read-log": "page" } }) : null,
         ],
       },
       {
-        rows: [!readOnly && (connections.manageable || page.template) && lockRows.connections ? {
+        // To whoever edits it, "없음" or how many with nothing connected or read yet, as Notion's guest's (seen 2026-11-28).
+        rows: [!readOnly && lockRows.connections ? {
           submenu: "connections", label: t("rowMenu:actions.connections"), search: pageMenuSearchWords("connections"),
           icon: <ConnectionsIcon size="regular" aria-hidden="true" />, width: 350,
           value: connections.value, disabled: busy, data: { "data-page-connections-action": "" },
-          panel: (row, close) => <RowMenuConnectionsSubmenu row={row} connections={connections} onClose={close} />,
+          panel: (row, close) => <RowMenuConnectionsSubmenu row={row} connections={connections} guest={guest} onClose={close} />,
         } satisfies PageMenuSubmenu : null],
       },
     ],
@@ -274,12 +277,12 @@ export function useDatabaseRowPageMenu({
       sendable ? item(visible, "send", t("rowMenu:actions.send"), <SendIcon size="regular" aria-hidden="true" />,
         () => { onClose(); requestSendItemDialog({ rowId: page.id, title: page.title, workspaceId: page.workspaceId, dataSourceId: page.dataSourceId ?? "" }); }, { data: { "data-row-page-send": "" } }) : null,
       item(visible, "contents", t("rowMenu:actions.copyContents"), <ClipboardIcon size="regular" aria-hidden="true" />, () => void copyContents(),
-        { disabled: !copiesPageContents(guest), data: { "data-page-copy-contents": "" } }),
+        { disabled: !guestRows.contents, data: { "data-page-copy-contents": "" } }),
       onDuplicate && lockRows.duplicate && offers("duplicate") ? item(visible, "duplicate", t("rowMenu:actions.duplicate"), <Copy size="regular" aria-hidden="true" />, () => void onDuplicate(),
         { hint: menuKeyHint("⌘D"), disabled: readOnly }) : null,
       // A locked page can't move, nor go back to an earlier version, as a page's menu (lockedPageMenu.ts).
       onMove && lockRows.move && offers("move") ? (
-        <DatabaseRowMoveSubmenu key="move" data-menu-label={t("rowMenu:actions.moveTo")} busy={busy} disabled={readOnly} hint={menuKeyHint("⌘⇧P")} moveTargets={moveTargets}
+        <DatabaseRowMoveSubmenu key="move" data-menu-label={t("rowMenu:actions.moveTo")} busy={busy} disabled={readOnly || !guestRows.move} hint={menuKeyHint("⌘⇧P")} moveTargets={moveTargets}
           searchMoveTargets={searchMoveTargets} onMove={onMove} onPreviewMove={onPreviewMove} onOpen={onOpenMove} />
       ) : null,
       // The history and the updates are found by their own words too (pageMenuSearchWords: "2.0", "수정").
@@ -301,8 +304,8 @@ export function useDatabaseRowPageMenu({
       shownLock && lockRows.lock && offers("lock") ? item(visible, "lock", t("rowMenu:actions.pageLock"), shownLock.locked ? <LockIcon size="regular" aria-hidden="true" /> : <UnlockIcon size="regular" aria-hidden="true" />,
         turnLock,
         { disabled: readOnly, role: "menuitemcheckbox", checked: shownLock.locked, trailing: menuSwitch(shownLock.locked), data: { "data-row-page-lock": "" } }) : null,
-      // No 보관 on a locked page, as a page's menu; an archived one can still come back.
-      onArchive && offers("archive") && !(locked && !archived) ? item(visible, "archive", t(archived ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"),
+      // No 보관 on a locked page, as a page's menu; an archived one can still come back. A guest archives nothing (archivesPages).
+      onArchive && offers("archive") && guestRows.archive && !(locked && !archived) ? item(visible, "archive", t(archived ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"),
         <ArchiveIcon size="regular" aria-hidden="true" />, () => void onArchive(!archived),
         { disabled: readOnly, data: { "data-row-archive-action": archived ? "archived" : "active" } }) : null,
       onTrash && offers("trash") ? item(visible, "trash", t("rowMenu:actions.moveToTrash"), <Trash size="regular" aria-hidden="true" />, () => void onTrash(),
@@ -312,7 +315,7 @@ export function useDatabaseRowPageMenu({
   ];
   // A phone's sheet holds the same actions as Notion's "작업" sheet does a database's page (seen 2026-10-27).
   const phone: RowPagePhoneActions = {
-    kind: "row", canEdit: !readOnly, canExport: copiesPageContents(guest), busy, lockedForMe: locked,
+    kind: "row", canEdit: !readOnly, canExport: guestRows.contents, busy, lockedForMe: locked,
     style: { ...(pageStyle?.value ?? page.shownStyle), ...pageLayoutCommentsStyle(layout) },
     onStyle: pageStyle ? (change) => pageStyle.onChange(change as PageStyleChange) : undefined,
     // The comments its database's layout shows, every page's, changed from "페이지 사용자 지정" while that database's lock holds the rest.
@@ -326,17 +329,18 @@ export function useDatabaseRowPageMenu({
       sheet: (close) => <DatabaseRowMovePhoneList busy={busy} moveTargets={moveTargets} searchMoveTargets={searchMoveTargets}
         onMove={onMove} onPreviewMove={onPreviewMove} onDone={() => { close(); onClose(); }} />,
     } : undefined,
+    moveDisabled: readOnly || !guestRows.move,
     onTrash: onTrash ? () => void onTrash() : undefined,
     onCustomizeLayout: onCustomizeLayout ? () => { onClose(); onCustomizeLayout(); } : undefined, layoutHeld: page.layoutHeld,
     // Unlocked for the reader alone from "페이지 사용자 지정" as from the top bar's "잠금", for this tab (pageUnlockSession).
     lock: lock && shownLock ? { on: shownLock.locked, label: t("rowMenu:actions.pageLock"), onToggle: turnLock, forMe: {
       unlockedForMe: shownLock.unlockedForMe, change: (unlocked: boolean) => { noteUnlockedInThisTab(page.id, unlocked); lock.onLockForMe(unlocked); },
     } } : undefined,
-    archive: onArchive && (!locked || archived) ? { label: t(archived ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onToggle: () => void onArchive(!archived) } : undefined,
+    archive: onArchive && guestRows.archive && (!locked || archived) ? { label: t(archived ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onToggle: () => void onArchive(!archived) } : undefined,
     onExport: onExport ? () => { onExport(); onClose(); } : undefined,
     onAnalytics,
     onHistory: onHistory ? () => { onHistory(); onClose(); } : undefined,
-    onReadLog: !readOnly ? () => {
+    onReadLog: !readOnly && guestRows.readLog ? () => {
       onClose();
       requestReadLogDialog({ workspaceId: page.workspaceId, scope: `page:${page.id}` });
     } : undefined,

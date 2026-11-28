@@ -79,6 +79,13 @@ rmSync(stage, { recursive: true, force: true })
 mkdirSync(stage, { recursive: true })
 cpSync(join(here, 'leafen-app.json'), join(stage, 'leafen-app.json'))
 cpSync(join(here, 'ui'), join(stage, 'ui'), { recursive: true })
+// The light view — light.js, its sheet view and style, and the engines it
+// loads in vendor/, each beside its license — is the server's file preview's
+// (internal/app/documentpreview): one copy in the source, which the package
+// carries as its own, so the app and the preview draw a file alike.
+for (const item of ['light.js', 'light-sheet.js', 'light.css', 'vendor']) {
+  cpSync(join(product, 'internal/app/documentpreview', item), join(stage, 'ui', item), { recursive: true })
+}
 // The blank documents "새 문서" starts from.
 cpSync(join(here, 'templates'), join(stage, 'templates'), { recursive: true })
 cpSync(join(product, 'sdk/app/dist/index.js'), join(stage, 'ui/leafen-app-sdk.js'))

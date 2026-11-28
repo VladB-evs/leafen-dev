@@ -274,7 +274,8 @@
     "meta": "Phiên bản của máy chủ này và việc kiểm tra phiên bản mới.",
     "currentTitle": "Phiên bản hiện tại",
     "securityBand": "Đã có bản cập nhật bảo mật {{version}}. Hãy cập nhật máy chủ này.",
-    "securityBandOpen": "Xem bản cập nhật"
+    "securityBandOpen": "Xem bản cập nhật",
+    "checkOutwardOff": "Tắt khi kết nối bên ngoài của máy chủ này đang tắt (Truy cập từ bên ngoài), nên chỉ thông tin đi kèm bản phát hành được dùng."
   },
   "map": {
     "title": "Nền bản đồ",
@@ -287,7 +288,8 @@
     "attribution": "Văn bản ghi nguồn",
     "attributionPlaceholder": "Ghi nguồn mà nhà cung cấp ô bản đồ yêu cầu",
     "attributionUrl": "Liên kết ghi nguồn",
-    "otherServers": "Với máy chủ ô bản đồ khác, nhập địa chỉ có các placeholder {z}, {x} và {y} cùng ghi nguồn mà nhà cung cấp yêu cầu."
+    "otherServers": "Với máy chủ ô bản đồ khác, nhập địa chỉ có các placeholder {z}, {x} và {y} cùng ghi nguồn mà nhà cung cấp yêu cầu.",
+    "outwardOff": "Kết nối bên ngoài của máy chủ này đang tắt (Truy cập từ bên ngoài), nên chỉ máy chủ tile bản đồ trong mạng của nó mới vẽ; nếu không, bản đồ chỉ hiển thị đường viền đi kèm."
   },
   "schedule": {
     "title": "Bản sao lưu theo lịch",
@@ -1212,7 +1214,8 @@
       "heldMoved": "Dữ liệu của máy chủ này đã chuyển sang một máy chủ khác, và giờ máy chủ đó trả lời tại địa chỉ này.",
       "heldWaiting": "Máy chủ này mở địa chỉ sau khi xác nhận rằng nó vẫn giữ dữ liệu; máy chủ dự phòng có thể đã tiếp quản.",
       "heldReplicaUnreachable": "Máy chủ này không kết nối được với bản sao của nó, nên địa chỉ chờ máy chủ dự phòng, hoặc chờ bản sao trả lời lại.",
-      "unknown": "Địa chỉ chưa mở. Mục Chi tiết cho biết lý do."
+      "unknown": "Địa chỉ chưa mở. Mục Chi tiết cho biết lý do.",
+      "outwardOff": "Kết nối bên ngoài của máy chủ này đang tắt nên tunnel không thể đến dịch vụ của nó. Hãy bật chúng trong mục Kết nối bên ngoài ở bên dưới."
     },
     "tokenInvalid": "Hãy kiểm tra token của đường hầm và địa chỉ của nó, địa chỉ này bắt đầu bằng https://.",
     "addressInvalid": "Nhập địa chỉ bắt đầu bằng https://, ví dụ như https://wiki.example.com",
@@ -1572,5 +1575,11 @@
     "changesUnknown": "Commit của bản dựng trước không có trong danh sách thay đổi của bản dựng này nên không thể biết đã thay đổi những gì.",
     "changesShow": "Hiển thị commit",
     "changesNewest_other": "Chỉ hiển thị {{count}} commit mới nhất."
+  },
+  "outward": {
+    "title": "Kết nối bên ngoài",
+    "switch": "Kết nối ra ngoài mạng này",
+    "help": "Máy chủ chỉ kết nối ra ngoài mạng của nó cho những mục mà hướng dẫn tự lưu trữ liệt kê: kiểm tra phiên bản mới và danh sách nhà tài trợ hằng ngày, danh mục ứng dụng, tile bản đồ trong trình duyệt, bản xem trước liên kết, tunnel và các dịch vụ bạn kết nối. Dữ liệu không gian làm việc không tự động được gửi đến bất kỳ mục nào trong số đó. Với mạng đóng, hãy tắt tùy chọn này: khi đó máy chủ không kết nối đến bất cứ đâu ngoài máy tính này và mạng của nó, còn máy chủ email, nhà cung cấp đăng nhập và các bản sao lưu trong đó vẫn hoạt động bình thường.",
+    "environmentOff": "Đã tắt cho toàn bộ triển khai bằng biến môi trường máy chủ LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

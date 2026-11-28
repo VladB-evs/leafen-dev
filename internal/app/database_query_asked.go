@@ -3,7 +3,7 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // databaseQueryAsAsked reads a query sent to the database query route as the
@@ -14,9 +14,21 @@ import (
 // 03:00 in Seoul for today's rows was given yesterday's (2026-11-26). The
 // screen names its viewer's zone; an installed app's token names its own or
 // reads UTC, as the app's data runner does.
-func databaseQueryAsAsked(event *core.RequestEvent, userID string, input *databaseQueryRequest) {
-	appQueryInMadeNames(event.App, event.Get(userKeyAuthorityKey), input)
+func databaseQueryAsAsked(event *core.RequestEvent, userID string, input *databaseQueryRequest) error {
+	if err := appQueryInMadeNames(event.App, event.Get(userKeyAuthorityKey), input); err != nil {
+		return err
+	}
 	if strings.TrimSpace(input.TimeZone) == "" && !appTokenCall(event) {
 		input.TimeZone = personLocation(event.App, userID).String()
 	}
+	return nil
+}
+
+// databaseQuerySourcePageAsAsked reads the query as its asker means it, then
+// the page whose source's rows it reads (databaseQuerySourcePage).
+func databaseQuerySourcePageAsAsked(event *core.RequestEvent, userID, pageID string, input *databaseQueryRequest) (string, error) {
+	if err := databaseQueryAsAsked(event, userID, input); err != nil {
+		return "", err
+	}
+	return databaseQuerySourcePage(event.App, userID, pageID, *input)
 }

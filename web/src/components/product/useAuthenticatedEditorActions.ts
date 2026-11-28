@@ -265,8 +265,8 @@ export function useAuthenticatedEditorActions({
       : { kind: "view", view }, lineIds, templateName);
   }
 
-  // A template's, a source's or a form's database shows at once too (user
-  // decision 2026-11-12: a press answers on the next frame — the starter's
+  // A template's, a source's or a form's database shows at once too (a press
+  // answers on the next frame — the starter's
   // window stayed up and the page empty while the server made it, ~0.6–0.9 s
   // on a NAS): the page is listed as the database it will be and its empty
   // line put away, its body taking nothing meanwhile (a full-page database's
@@ -382,8 +382,8 @@ export function useAuthenticatedEditorActions({
   }
 
   /**
-   * A source linked here shows in the press's own frame (user decision
-   * 2026-11-12: a press answers on the next frame — the chooser or the start
+   * A source linked here shows in the press's own frame (a press answers on
+   * the next frame — the chooser or the start
    * panel stayed, and the page as it was, until the server took the link and
    * the page was read again, 0.6–0.7 s on a NAS): the linked view stands
    * where it goes, its source drawn from what the page holds, or from another
@@ -406,7 +406,7 @@ export function useAuthenticatedEditorActions({
   /**
    * The start panel's suggestion: the template's database takes the place of
    * the new, still empty one (the server refuses one with rows or columns).
-   * The panel closes at the press (user decision 2026-11-12: a press answers
+   * The panel closes at the press (a press answers
    * on the next frame — it stayed up while the server made it); the
    * template's content, which only the server makes, comes as the page is
    * read again, its start kept in the outbox behind the page's changes, as an

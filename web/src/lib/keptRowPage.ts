@@ -2,6 +2,7 @@ import { LeafenApiError } from "@/apiTransport";
 import { databaseRowPageBounds, type DatabaseRowPageSnapshot } from "@/databaseRowPageWire.generated";
 import type { Session } from "@/types";
 import { localFirstProductCache, type KeptRowPage } from "./localFirstProductCache";
+import { writeDownPageAccess } from "./pageAccessWrittenDown";
 import { isServerUnreachable } from "./serverReach";
 import { serverIdentity } from "./serverOrigin";
 
@@ -26,19 +27,30 @@ function identity(session: Pick<Session, "user">, rowId: string) {
   return { key: rowId, principalId: session.user.id, serverKey: serverIdentity() };
 }
 
+// Whether the copy took them.
+const keepReads = (session: Pick<Session, "user">, rowId: string, reads: KeptRowPage) =>
+  localFirstProductCache.rowPage.keep(identity(session, rowId), reads).then(() => true, () => false);
+
 /** Keeps these reads of a page as its copy here. */
 export function keepRowPageReads(session: Pick<Session, "user">, rowId: string, reads: KeptRowPage): void {
-  void localFirstProductCache.rowPage.keep(identity(session, rowId), reads).catch(() => undefined);
+  void keepReads(session, rowId, reads);
 }
 
-/** Keeps a row page's own read as its copy here. */
+/** Keeps a row page's own read as its copy here, what the reader may do there written down at once until it is kept. */
 export function keepRowPage(session: Session, snapshot: DatabaseRowPageSnapshot): void {
-  keepRowPageReads(session, snapshot.row.id, { page: {
+  const rowId = snapshot.row.id;
+  writeDownPageAccess(session.user.id, rowId, snapshot.accessRole === "edit" || snapshot.accessRole === "full_access");
+  void keepReads(session, rowId, { page: {
     ...snapshot,
     body: snapshot.body.slice(0, databaseRowPageBounds.bodyPageSize),
     hasMore: false,
     nextCursor: null,
-  } });
+  } }).then((kept) => { if (kept) writeDownPageAccess(session.user.id, rowId, null); });
+}
+
+/** What the reader may do on a row page, as its copy here says; null when none is kept. */
+export async function keptRowPageRole(session: Pick<Session, "user">, rowId: string): Promise<DatabaseRowPageSnapshot["accessRole"] | null> {
+  return (await readKeptRowPage(session, rowId))?.page?.accessRole ?? null;
 }
 
 /** A page's reads as kept here, or none. */
@@ -53,6 +65,7 @@ export function readKeptRowPage(session: Pick<Session, "user">, rowId: string): 
  */
 export async function rowPageInPlaceOf(session: Session, rowId: string, error: unknown): Promise<DatabaseRowPageSnapshot | null> {
   if (error instanceof LeafenApiError && (error.status === 403 || error.status === 404)) {
+    writeDownPageAccess(session.user.id, rowId, null);
     void localFirstProductCache.rowPage.drop(identity(session, rowId)).catch(() => undefined);
     return null;
   }

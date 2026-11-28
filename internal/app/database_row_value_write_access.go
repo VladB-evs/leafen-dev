@@ -3,7 +3,7 @@ package app
 import (
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a person may change in a database's rows, asked once for the rows a

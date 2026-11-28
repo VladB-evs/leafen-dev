@@ -6,6 +6,7 @@ import { pagePermanentDeleteErrorCodes } from "@/pagePermanentDeleteWire.generat
 import type { Session } from "@/types";
 import { keepRelativeSprints, markSprintBoardPage, nameCurrentSprintView, type DatabaseSprintOutcome, type DatabaseSprintRequest, type DatabaseSprintSurface } from "./databaseSprintContext";
 import { useSettingsReadUnanswered, useSettingsWriteUnanswered } from "./useSettingsWriteUnanswered";
+import { errorField } from "@/lib/errorField";
 
 function browserTimeZone() {
   try {
@@ -75,7 +76,7 @@ export function useDatabaseSprintSurface({
     } catch (error) {
       if (unanswered(error)) return { outcome: "unanswered" };
       readAgain();
-      const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined;
+      const code = errorField(error, "code");
       return { outcome: code === pagePermanentDeleteErrorCodes.legalHold ? "legal-hold" : "failed" };
     }
   }, [dataSourceId, pageId, readAgain, session, unanswered]);

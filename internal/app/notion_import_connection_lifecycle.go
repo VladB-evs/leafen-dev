@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -99,6 +99,7 @@ func relabelOldNotionConnections(event *core.RequestEvent, owner, workspaceID st
 			continue
 		}
 		connection, err := loadNotionConnection(event.App, items[index].ID, owner, workspaceID)
+		// dropped read: labels only; unread, that connection keeps its label this time
 		if err != nil {
 			continue
 		}
@@ -237,6 +238,7 @@ func notionConnectionTokensRefused(ctx context.Context, app core.App, owner, wor
 		go func() {
 			defer wait.Done()
 			connection, err := loadNotionConnection(app, id, owner, workspaceID)
+			// dropped read: unread, the connection isn't marked refused; its own use tells
 			if err != nil {
 				return
 			}

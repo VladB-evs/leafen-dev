@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var errAdministratorSettingsConflict = errors.New(errorCodeAdministratorSettingsConflict)
@@ -70,10 +70,11 @@ func loadAdministratorSettings(app core.App) (storedAdministratorSettings, error
 // the server's address the request sees, which the sign-in providers' return
 // addresses are made from (none when it can't be read).
 func projectAdministratorSettings(app core.App, settings storedAdministratorSettings, origin string) administratorSettingsResponse {
-	// The server's own number shows to its administrators; one unread shows empty.
+	// dropped read: the server's own number shows to its administrators; one
+	// unread shows empty.
 	serverID, _ := loadServerID(app)
-	// Policies the data keeps that this server, without the organization
-	// module, doesn't enforce; none read shows none.
+	// dropped read: policies the data keeps that this server, without the
+	// organization module, doesn't enforce; none read shows none.
 	unenforced, _ := unenforcedOrganizationPolicies(app)
 	googleReturn := authProviderRedirectURI(origin, authProviderGoogle)
 	oidcReturn := authProviderRedirectURI(origin, authProviderOIDC)
@@ -114,6 +115,8 @@ func projectAdministratorSettings(app core.App, settings storedAdministratorSett
 		Updates:       projectAdministratorUpdateSettings(app, settings),
 		SwitcherLists: administratorSwitcherListSettings{Enabled: settings.SwitcherListsEnabled},
 		ReadLog:       administratorReadLogSettings{Enabled: settings.ReadLogEnabled},
+		// What the update check and the map say when the server keeps to its network.
+		OutwardConnectionsOff: outwardConnectionsOff(),
 	}
 }
 

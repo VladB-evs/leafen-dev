@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 	ygowebsocket "github.com/reearth/ygo/provider/websocket"
 )
@@ -221,6 +221,7 @@ func storeAttributedYgoUpdatesIn(
 					return
 				}
 				mark, marked, err := loadYgoStreamMark(txApp, ygoCollaborationStream, room)
+				// dropped read: only keeps the document for reuse; unread, it is read whole next time
 				if err != nil || !marked {
 					return
 				}

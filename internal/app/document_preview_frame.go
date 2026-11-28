@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Leafen's own preview of a Word, Excel, PowerPoint or PDF file, as Notion's file
@@ -20,9 +20,9 @@ import (
 // adds a document app for the format (2026-11-05, built-in document viewing).
 // The page reads nothing by itself: the Leafen page that frames it posts the
 // file's bytes, and it draws them with the light engines the Office app also
-// falls back on (docx-preview, SheetJS, pptx-renderer; a copy of the Office
-// app's, scripts/generate-document-preview-assets.mjs), and a PDF with the PDF
-// app's pdf.js. It has no origin
+// falls back on (docx-preview, SheetJS, pptx-renderer; documentpreview's
+// light view, which the Office app's package carries as its own), and a PDF
+// with the PDF app's pdf.js. It has no origin
 // (sandbox), loads only its own files and is framed only by Leafen's pages.
 const documentPreviewPath = "/document-preview/"
 

@@ -13,8 +13,8 @@ import {
  * read before the row was titled on its page, a relation's row renamed in
  * another table, a row being titled in a sidebar rename — is drawn with the
  * name known now, so its table cell, card, relation chip, filter page and
- * group read it with no place of their own following it (user, 2026-11-20 on
- * the NAS: the page made from a template, titled "테스트22", still named "새
+ * group read it with no place of their own following it (a page made from a
+ * template, titled "테스트22", once still named "새
  * 페이지" in its own body's filter, as Notion names it at once).
  */
 

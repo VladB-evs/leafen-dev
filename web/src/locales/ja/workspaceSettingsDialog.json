@@ -1882,6 +1882,7 @@
     "copyText": "テキストをコピー",
     "pasteHint": "テキストをコピーして、Claude CodeやCodexなどのエージェントに貼り付けると、自動的に接続します。",
     "keyLine": "エージェントが受け取るキー：自分の権限のまま · {{date}} まで（チャットアプリのコネクターは使用中に自動更新）",
+    "narrowLine": "エージェントはデフォルトで、あなたがアクセスできるすべての場所にアクセスできます。権限を狭めるには、代わりにMCPトークンを作成してください（設定 → 機能 → エージェント → MCPアドレスとキー → キーを作成）。MCPトークンは1つのワークスペースだけにアクセスでき、トークンのページで選択したページとツールのみを利用できます。",
     "workspacesLegend": "接続するワークスペース",
     "defaultWorkspaceLine": "デフォルトのワークスペース：エージェントがワークスペースを指定しない場合に作業する場所",
     "defaultWorkspaceLabel": "デフォルトのワークスペース",
@@ -1891,7 +1892,7 @@
     "cursor": "Cursorに接続",
     "vscode": "VS Codeに追加",
     "instructionTitle": "指示ファイルに書く行",
-    "instructionHint": "ユーザー全体の指示ファイル（~/.claude/CLAUDE.mdまたは~/.codex/AGENTS.md）に追加すると、エージェントはどこでもLeafenを自分のメモリーとして使えます。後で1つのフォルダーだけに限定するには、そのフォルダー専用のファイル（CLAUDE.md、AGENTS.md）に移動してください。アドレスだけを記載し、キーは記載しないでください。",
+    "instructionHint": "追加先はご自身で選択してください（自動では追加されません）。ユーザー全体の指示ファイル（~/.claude/CLAUDE.md、~/.codex/AGENTS.md、またはお使いのエージェント固有のファイル）に追加すると、エージェントはすべてのプロジェクトでご自身の作業について答える前にLeafenを検索します。1つのプロジェクト固有のファイル（そのフォルダ内のCLAUDE.md、AGENTS.md）に追加した場合は、そのプロジェクトの作業でのみ検索します。アドレスのみを記載し、キーは記載しないでください。",
     "httpsRequired": "このアドレス（{{origin}}）は暗号化されていないため、エージェントは接続できません。",
     "httpsRequiredChoose": "HTTPSで接続するには、公開アドレスを有効にしてください。このコンピューター上のエージェントの場合は、Leafenをlocalhostアドレスで開いて接続することもできます。",
     "httpsRequiredAsk": "サーバーの管理者に公開アドレスを有効にするよう依頼してください。サーバー自身のコンピューター上のエージェントの場合は、Leafenをlocalhostアドレスで開いて接続することもできます。",
@@ -2767,5 +2768,6 @@
   "auditStatusActive": "アクティブ",
   "auditSettingOthers_other": "他{{count}}件の設定",
   "emailRemove": "削除",
-  "emailRemoved": "メールアドレスを削除しました"
+  "emailRemoved": "メールアドレスを削除しました",
+  "auditOutwardConnectionsUpdate": "外部接続をオンまたはオフにする"
 }

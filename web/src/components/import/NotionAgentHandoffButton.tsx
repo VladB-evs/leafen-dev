@@ -12,7 +12,7 @@ import own from "./NotionImportAgentFirst.module.css";
 
 /**
  * "에이전트에게 맡기기" of the Notion window, at its start and at the end of
- * an import made by hand (decision of 2026-11-12, "6의 보탬"): a card with
+ * an import made by hand: a card with
  * one short line and one button. With an agent connected the button copies
  * the move's first words. Without one, two steps show — ① connect the
  * agent, ② start the move — and the button is the step's own: ① copies the

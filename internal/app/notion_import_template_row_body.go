@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A row an import makes a template of goes once the template has copies of
@@ -31,7 +31,10 @@ func clearNotionImportTemplateRowBody(app core.App, job storedJob, payload notio
 	if err := forgetNotionImportTemplateRowDatabases(app, job, payload, rowID); err != nil {
 		return err
 	}
-	sourceID := rowSourceOf(app, job.ID, rowID)
+	sourceID, err := rowSourceOf(app, job.ID, rowID)
+	if err != nil {
+		return err
+	}
 	params := dbx.Params{
 		"jobId": job.ID, "rowId": rowID, "sourceId": sourceID, "migrationId": payload.MigrationID, "template": notionMigrationLedgerTemplate,
 		"templateBody": notionMigrationLedgerTemplateBody, "templateId": templateID, "copy": templateID + ":",
@@ -180,12 +183,13 @@ func forgetNotionImportTemplateRowDatabases(app core.App, job storedJob, payload
 	return err
 }
 
-// rowSourceOf is the staged row an imported row came from, or "".
-func rowSourceOf(app core.App, jobID, rowID string) string {
+// rowSourceOf is the staged row an imported row came from, or ""; err is
+// that not read.
+func rowSourceOf(app core.App, jobID, rowID string) (string, error) {
 	sourceID := ""
-	_ = app.DB().NewQuery(`
+	_, err := queryRow(app.DB().NewQuery(`
 		SELECT [[source_id]] FROM {{leafen_notion_import_mappings}}
 		WHERE [[job_id]]={:jobId} AND [[kind]]='row' AND [[native_id]]={:rowId}
-	`).Bind(dbx.Params{"jobId": jobID, "rowId": rowID}).Row(&sourceID)
-	return sourceID
+	`).Bind(dbx.Params{"jobId": jobID, "rowId": rowID}), &sourceID)
+	return sourceID, err
 }

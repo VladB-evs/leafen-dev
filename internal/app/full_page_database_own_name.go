@@ -6,8 +6,8 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A full-page database of one source of its own shows its source's name, its
@@ -55,6 +55,9 @@ func keepFullPageDatabaseOwnName(
 	app core.App, ownerID, pageID, sourceID, renamed string, operations []graphOperation,
 ) ([]graphOperation, error) {
 	page, err := app.FindRecordById(pagesCollection, pageID)
+	if storageFailure(err) {
+		return operations, err
+	}
 	if err != nil || !isFullPageDatabase(page) {
 		return operations, nil
 	}

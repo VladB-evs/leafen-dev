@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A callout's icon in a page's Markdown names a picture stored for it the way

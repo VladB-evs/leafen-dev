@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How a copy ends, the runner's last turn (page_duplication_runner.go):

@@ -111,7 +111,7 @@
 }
 
 /* A phone row's content, as the app's (measured 2026-11-21 on the A90 at
-   411 from w2270's reminder row, glyph advances read against Leafen's own on
+   411 from a reminder row, glyph advances read against Leafen's own on
    that phone): the words and the line under them 16px on 24 lines, 12.5
    apart; the time 13px and its unread dot 6 round, 4 after it, both at the
    line's top; a reminder's alarm in a 24 round of rgb(240, 239, 237), its

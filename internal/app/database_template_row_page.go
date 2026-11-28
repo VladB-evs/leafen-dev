@@ -4,12 +4,12 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database template opens in the row page window, as Notion's opens as a
-// page (decided 2026-10-30): its page record, look and body are a page's,
+// page: its page record, look and body are a page's,
 // while its values stay the template's own (database_toolbar_config.go) and
 // it stays out of the rows, so nothing that reads rows or their values
 // meets it. Only what a person does in that window takes a template — its
@@ -80,6 +80,7 @@ func authorizeDatabaseRowOrTemplatePage(
 // template opened lately under its name (seen 2026-11-11).
 func databaseTemplatePageTitle(app core.App, templateID string) string {
 	title := ""
+	// dropped read: a title only; unread, the template goes untitled
 	if err := app.DB().NewQuery(`SELECT ` + databaseTemplateNameSQL("[[template]]") +
 		` FROM {{leafen_database_templates}} AS [[template]] WHERE [[template]].[[id]] = {:id}`).
 		Bind(dbx.Params{"id": templateID}).Row(&title); err != nil {

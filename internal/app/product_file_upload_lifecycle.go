@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const fileUploadJSONBodyBytes = 4096
@@ -375,12 +375,8 @@ func fileUploadError(event *core.RequestEvent, err error, stage string) error {
 		return writeDLPPolicyError(event, err, "file-upload-metadata")
 	}
 	if code := storedFileTypeAdmissionCode(err); code != "" {
-		message := "Check the file type."
-		if code == errorCodeFileUnsafeType {
-			message = "Executable web files can't be uploaded."
-		}
 		return writeAPIError(
-			event, http.StatusBadRequest, code, message, "file_upload", stage, code, err,
+			event, http.StatusBadRequest, code, "Check the file type.", "file_upload", stage, code, err,
 			diagnosticSourcePosition(1),
 		)
 	}

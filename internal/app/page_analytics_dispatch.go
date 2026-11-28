@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const maxPageAnalyticsRequestBytes = 64 << 10
@@ -119,6 +119,7 @@ func rowPageAnalyticsTarget(app core.App, pageID, rowID, containerID string) (st
 		return pageID, rowID
 	}
 	holder := ""
+	// dropped read: counts a view only; unread, the view is counted on the page as given
 	if err := app.DB().NewQuery(`
 		SELECT [[page_id]] FROM {{leafen_database_rows}} WHERE [[id]] = {:id}
 		UNION ALL

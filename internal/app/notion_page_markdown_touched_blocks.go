@@ -9,7 +9,7 @@ import (
 // A line a page's Markdown write gives a <span discussion-urls="…"> naming
 // a discussion the page doesn't have, its words as they were, edits its
 // block, as Notion's MCP and public API update_content do (seen 2026-11-22,
-// worker w2339 twice and worker w2345 by MCP and the API: the block's
+// by MCP and the API: the block's
 // last_edited_time and last_edited_by, its fetch's time and the page's last
 // edit become the write's, on a page with discussions or none). Its words
 // stay unmarked (notionMarkdownSitePages.discussionThreads); the block is

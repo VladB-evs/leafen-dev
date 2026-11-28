@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -250,6 +250,9 @@ func mutateNotionAdminSpaceGroup(
 		return event.JSON(http.StatusOK, response)
 	}
 	transferID, err := notionAdminSpaceGroupTransferQuery(event.Request)
+	if storageFailure(err) {
+		return notionAdminSpaceGroupError(event, err)
+	}
 	if err != nil || event.Request.ContentLength > 0 {
 		return notionAdminSpaceGroupError(event, notionAdminInvalid(errNotionAdminSpaceGroupInvalid, "Deleting a group takes no body, and transfer_to_owner_id once if given."))
 	}
@@ -346,6 +349,9 @@ func notionAdminSpaceGroupTransferQuery(request *http.Request) (string, error) {
 		return "", nil
 	}
 	userID, err := resolveNotionCompatibleUserID(strings.TrimSpace(raw))
+	if storageFailure(err) {
+		return "", err
+	}
 	if err != nil {
 		return "", notionAdminInvalid(errNotionAdminSpaceGroupInvalid, "transfer_to_owner_id isn't a user ID.")
 	}

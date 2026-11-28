@@ -11,8 +11,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/spf13/cobra"
 )
 
@@ -196,6 +196,7 @@ func rewrapScheduledBackupKey(app core.App, by, given string) error {
 // place out of reach takes it with its next backup.
 func publishBackupKeyRecord(ctx context.Context, app core.App) {
 	stored, err := loadScheduledBackup(app)
+	// dropped read: unread, the key record waits for the next backup, as one out of reach does
 	if err != nil || stored.SetByEnvironment || !stored.targetSet() {
 		return
 	}

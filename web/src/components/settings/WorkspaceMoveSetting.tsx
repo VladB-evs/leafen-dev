@@ -33,8 +33,8 @@ const COUNTS: (keyof WorkspaceMoveCounts)[] = ["pages", "files", "comments"];
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 /**
- * Moving this workspace to another Leafen server, or one here (the agent
- * decision of 2026-10-19 09:31, its B): the new workspace's owner makes a
+ * Moving this workspace to another Leafen server, or one here: the new
+ * workspace's owner makes a
  * code there; here its owner checks it, pairs the workspace's people with the
  * accounts there (the same email offered), and moves — the workspace stops
  * taking changes, its pages, files and comments go, and the counts on both
@@ -206,7 +206,7 @@ export function WorkspaceMoveSetting({ session, workspace }: { session: Session;
         </div>
       ) : null}
 
-      {/* What a move here left to do (the decision of 2026-11-05 19:41): invite the people
+      {/* What a move here left to do: invite the people
           who weren't paired with an account here, and turn public again what was public there. */}
       {moveIn.moved ? <WorkspaceMovedFollowUp session={session} workspaceId={workspace.id} moved={moveIn.moved} /> : null}
 

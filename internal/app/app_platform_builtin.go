@@ -15,8 +15,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Built-in apps (docs/app-platform.md 16): the apps Leafen ships inside its
@@ -62,7 +62,7 @@ func init() {
 	if err != nil {
 		panic(err)
 	}
-	useAppBuiltinSource(source)
+	useAppBuiltinSource(appBuiltinSourceWithSDK(source))
 }
 
 // useAppBuiltinSource reads built-in apps from source from now on.
@@ -131,7 +131,7 @@ var appPackageTops = map[string]bool{appManifestFile: true, appSignatureFile: tr
 // their files are stored rather than compressed: a package's hash is its
 // files', not its archive's, and compressing 60 MB to unpack it again was
 // most of the seconds the first look at them took after a start (2026-11-16:
-// the first "앱 둘러보기" after a start waited 9 s on the NAS).
+// the first "앱 둘러보기" after a start waited 9 s on a NAS).
 func packAppFolder(source fs.FS, folder string) ([]byte, error) {
 	buffer := &bytes.Buffer{}
 	if err := writeAppFolderPackageWith(buffer, source, folder, zip.Store); err != nil {
@@ -273,4 +273,16 @@ func fetchAppBuiltinPackage(app core.App, appID, actorID string) (string, error)
 		return builtin.Package.Hash, nil
 	}
 	return "", errAppCatalogAppMissing
+}
+
+// appInstallBuiltin says whether an install is one of the apps Leafen ships:
+// screens say "리펜 제공" for it, as its card does.
+func appInstallBuiltin(app core.App, install storedAppInstall) bool {
+	var trust string
+	// dropped read: unread, the app shows as not one of Leafen's own — its
+	// label goes and it isn't told whether the person administers the
+	// server; it gains nothing.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[trust]] FROM {{leafen_app_packages}} WHERE [[hash]] = {:hash}`).
+		Bind(dbx.Params{"hash": install.PackageHash}), &trust)
+	return trust == appTrustBuiltin
 }

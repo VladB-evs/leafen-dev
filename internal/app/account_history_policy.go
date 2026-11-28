@@ -4,24 +4,27 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Whether those with full access to a teamspace or a page see the
-// part of another's history in what they hold (the audit decision of
-// 2026-10-21 20:05, 1): on until the organization's audit managers turn it
+// part of another's history in what they hold: on until the organization's
+// audit managers turn it
 // off (account_history.go).
 
-// accountHistoryPolicyOf is an organization's policy, on when never set.
-func accountHistoryPolicyOf(app core.App, organizationID string) accountHistoryPolicyResponse {
+// accountHistoryPolicyOf is an organization's policy, on when never set — a
+// policy that couldn't be read is an error, not that default.
+func accountHistoryPolicyOf(app core.App, organizationID string) (accountHistoryPolicyResponse, error) {
 	stored := struct {
 		ScopedView bool `db:"scoped_view"`
 		Revision   int  `db:"revision"`
 	}{ScopedView: true}
-	_ = app.DB().NewQuery(`SELECT [[scoped_view]], [[revision]] FROM {{leafen_organization_account_history_policies}}
-		WHERE [[organization_id]] = {:organization}`).Bind(dbx.Params{"organization": organizationID}).One(&stored)
-	return accountHistoryPolicyResponse{OrganizationID: organizationID, ScopedView: stored.ScopedView, Revision: stored.Revision}
+	if _, err := queryOne(app.DB().NewQuery(`SELECT [[scoped_view]], [[revision]] FROM {{leafen_organization_account_history_policies}}
+		WHERE [[organization_id]] = {:organization}`).Bind(dbx.Params{"organization": organizationID}), &stored); err != nil {
+		return accountHistoryPolicyResponse{}, err
+	}
+	return accountHistoryPolicyResponse{OrganizationID: organizationID, ScopedView: stored.ScopedView, Revision: stored.Revision}, nil
 }
 
 func readAccountHistoryPolicyRoute(event *core.RequestEvent) error {
@@ -29,7 +32,11 @@ func readAccountHistoryPolicyRoute(event *core.RequestEvent) error {
 	if !ok {
 		return nil
 	}
-	return event.JSON(http.StatusOK, accountHistoryPolicyOf(event.App, authorization.OrganizationID))
+	policy, err := accountHistoryPolicyOf(event.App, authorization.OrganizationID)
+	if err != nil {
+		return organizationAuditError(event, err, "account-history-policy")
+	}
+	return event.JSON(http.StatusOK, policy)
 }
 
 // updateAccountHistoryPolicyRoute sets the policy, by those who keep the
@@ -45,7 +52,10 @@ func updateAccountHistoryPolicyRoute(event *core.RequestEvent) error {
 	}
 	var response accountHistoryPolicyResponse
 	change := func(txApp core.App) error {
-		current := accountHistoryPolicyOf(txApp, authorization.OrganizationID)
+		current, err := accountHistoryPolicyOf(txApp, authorization.OrganizationID)
+		if err != nil {
+			return err
+		}
 		if current.Revision != input.Revision {
 			return errOrganizationPolicyRevisionChanged
 		}

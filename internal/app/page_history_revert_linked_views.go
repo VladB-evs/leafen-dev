@@ -5,8 +5,8 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A linked database is a view of a database, not a database of the page's

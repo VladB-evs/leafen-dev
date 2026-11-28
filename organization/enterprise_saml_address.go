@@ -8,12 +8,11 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// An organization's SAML sign-in after the server's address changes (the
-// multi-server decision's 2026-10-20 change "서버 주소는 바뀔 수 있다"): the
+// An organization's SAML sign-in after the server's address changes: the
 // identity provider holds the server's entity ID and ACS at the old address,
 // so while that forwards here the service provider keeps them — a sign-in
 // starts under the old entity ID, and the answer, posted to the old ACS and

@@ -6,9 +6,9 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 )
 
 // A person's own request — a screen's, as a browser or the apps' web view
@@ -95,6 +95,8 @@ func serverTextLanguageIn(ctx context.Context, app core.App, userID string) (str
 // personLanguageCodeIn is personLanguageCode for the person whose own
 // request, where there is one, ctx carries.
 func personLanguageCodeIn(ctx context.Context, app core.App, personID string) string {
+	// dropped read: words only; an unread preference takes the rule's next
+	// step, the request's, last screen's or server's language.
 	stored, _ := storedAccountLanguage(app, personID)
 	requested, _ := requestLanguageFor(ctx, personID)
 	return languageCodeFor(app, personID, stored.LanguagePreference, requested)

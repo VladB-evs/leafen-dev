@@ -9,6 +9,7 @@ import type { Session } from "@/types";
 import { styles } from "./accountSettingsStyles";
 import devices from "./AccountDevices.module.css";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
+import { errorField } from "@/lib/errorField";
 
 /**
  * "새 기기 로그인" above the account's devices (account_device_codes.go): a QR
@@ -99,7 +100,7 @@ export function AccountAddDevice({ session, sessions, onToggle, standing = false
         <div className={devices.addDevicePanel} role="group" aria-label={t("addDevice")}>
           {joined ? <p className={devices.addDeviceJoined} role="status">{t("addDeviceJoined")}</p> : failed ? (
             // Single sign-on only isn't a failure here: the new device signs in with the company account.
-            (failed as { code?: unknown }).code === enterpriseSAMLErrorCodes.required
+            errorField(failed, "code") === enterpriseSAMLErrorCodes.required
               ? <p className={devices.addDeviceJoined} role="status" data-account-device-sso>{t("addDeviceSSO")}</p>
               // It tries again by itself; nothing for the person to reload.
               : <p className={styles.errorText} role="alert">{t("addDeviceRetrying")}</p>

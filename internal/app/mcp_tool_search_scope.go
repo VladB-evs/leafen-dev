@@ -6,14 +6,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Where an agent's search looks, on a connection reaching several
-// workspaces, is the agent's to choose each time (2026-11-23, the user: "어디를
-// 검색할지는 그때그때 에이전트가 정하게"; "진행해. 이건 노션하고 달라지는거긴하잖아" —
-// Notion's connection reaches one workspace): leafen_search takes one
+// workspaces, is the agent's to choose each time (a difference from Notion,
+// whose connection reaches one workspace): leafen_search takes one
 // workspace (workspace_id), several (workspace_ids) or, naming none, every
 // one the connection reaches — so an agent that doesn't know where a page
 // is doesn't answer that it's nowhere because it looked in the default one

@@ -9,17 +9,17 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Before an action the key rules confirm (user_key_routes.go) — something
 // deleted for good, sharing, permissions or publishing, members and guests,
 // accounts and backups, an organization — an MCP token waits for its
-// person's yes (decided 2026-11-10), whether its agent calls through
+// person's yes, whether its agent calls through
 // Leafen's MCP (leafen_call) or sends the API request itself: a code the
 // agent sends back by itself is no person's yes. The person is asked inside
-// their conversation with the agent (person_ask.go, decided 2026-11-13), in
+// their conversation with the agent (person_ask.go), in
 // their words (mcp_action_approval_words.go) — called one that can't be
 // undone only when it can't: the agent asks them and passes the yes on with
 // the request's id. A yes is for once, or for an hour on that token. The
@@ -136,6 +136,7 @@ var (
 // what it does, to what, each value it sets with what it is now.
 func mcpActionAsk(app core.App, current func(path string) map[string]any, personID, operation, preview string) personAsk {
 	language, err := serverTextLanguage(app, personID, nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}
@@ -167,8 +168,12 @@ func requireMCPActionApproval(event *core.RequestEvent, key userKeyAuthority, ru
 	authority := mcpActionAuthority(event, key)
 	operation := event.Request.Method + " " + rule.path
 	request := event.Request.Method + " " + strings.TrimPrefix(event.Request.URL.RequestURI(), apiRoot)
-	if !rule.everyTime && mcpServiceAllowedForHour(app, authority, "", operation) {
-		return false, nil
+	if !rule.everyTime {
+		if allowed, err := mcpServiceAllowedForHour(app, authority, "", operation); err != nil {
+			return true, apiErrorFrom(event, http.StatusInternalServerError, errorCodeUserKeyFailed, "Couldn't ask the person.", err)
+		} else if allowed {
+			return false, nil
+		}
 	}
 	// The request as the person reads it and as it is kept, its secrets hidden.
 	preview := request

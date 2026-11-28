@@ -6,8 +6,8 @@ import (
 	"errors"
 	"sort"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A version's inline database shows its table then, as Notion's version
@@ -161,7 +161,7 @@ func pageHistoryRowStateAt(app core.App, rowID string, at int64) (pageHistoryPag
 	if errors.Is(err, sql.ErrNoRows) {
 		page, findErr := app.FindRecordById(pagesCollection, rowID)
 		if findErr != nil {
-			return pageHistoryPageState{Values: map[string]pageHistoryRowValue{}}, nil
+			return pageHistoryPageState{Values: map[string]pageHistoryRowValue{}}, refusedUnlessStorage(nil, findErr)
 		}
 		state, stateErr := pageHistoryPageStateFor(app, page)
 		if state.Values == nil {

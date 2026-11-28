@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func loadDatabaseRowPageGraphValues(
@@ -277,9 +277,11 @@ func databaseRowPageRelatedPages(ctx context.Context, app core.App, principalID 
 			if err != nil {
 				return nil, err
 			}
+			// Named with its database, as its database's read names its rows.
 			page := databaseRowPageRelatedPageWire{
-				ID: authority.RowID, Title: rowTitleAsRead(app, principalID, authority.RowID, databaseRowPageTitle(app, authority.RowID)),
-				Icon: authority.Icon, IconType: authority.IconType,
+				ID: authority.RowID, DataSourceID: authority.DataSourceID,
+				Title: rowTitleAsRead(app, principalID, authority.RowID, databaseRowPageTitle(app, authority.RowID)),
+				Icon:  authority.Icon, IconType: authority.IconType,
 			}
 			// A related row is called after its database's default template, as the row is.
 			if !authority.Template {

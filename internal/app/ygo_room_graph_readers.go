@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's database rows are read in more places than its own room: a row's
@@ -133,6 +133,7 @@ func (watch *graphReaderWatch) look(authorization *ygoRoomAuthorization) {
 		return
 	}
 	rowRooms, readers, err := graphReaderRooms(app, rooms)
+	// dropped read: a look of the readers only; unread, the next look reads them again
 	if err != nil {
 		return
 	}

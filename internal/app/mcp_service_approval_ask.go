@@ -3,8 +3,8 @@ package app
 import (
 	"fmt"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A service's tool that waits for the person asks them inside their
@@ -38,6 +38,7 @@ var (
 // language.
 func mcpServiceAsk(app core.App, authority mcpAuthority, service MCPService, tool MCPServiceTool, canonical string) personAsk {
 	language, err := serverTextLanguage(app, authority.owner(), nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}

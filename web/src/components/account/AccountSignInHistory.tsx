@@ -18,7 +18,7 @@ function moment(value: string) {
 }
 
 /**
- * One's own sign-ins (the audit decision of 2026-10-21 20:05, 2), beside the
+ * One's own sign-ins, beside the
  * devices: each attempt's way, whether it went in and why not, the device
  * and when, newest first (the server's auth_audit.go). It reads again when
  * the devices beside it do (2026-10-26: a device that joined showed in the

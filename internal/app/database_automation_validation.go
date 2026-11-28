@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var (
@@ -43,6 +43,22 @@ func normalizeDatabaseAutomationDefinition(
 	// A view as leafen_catalog and notion-fetch write it, view://<ID>
 	// (native_api_data_source_id_aliases.go).
 	input.Scope.ViewID = nativeIDWithDashes(nativeViewID(strings.TrimSpace(input.Scope.ViewID)))
+	input.Trigger = typedDatabaseAutomationTrigger(input.Trigger)
+	// What every automation is made of — where it runs, when, and what it
+	// does — named when it is left out, so its description gives each as
+	// required and the refusal's fields name them (api_missing_input.go).
+	if input.Scope.Type == "" {
+		return normalizedDatabaseAutomationDefinition{}, databaseAutomationRefused(
+			`scope is where the automation runs: {"type": "database"}, or {"type": "view", "viewId": …}`)
+	}
+	if input.Trigger.Type == "" {
+		return normalizedDatabaseAutomationDefinition{}, databaseAutomationRefused(
+			`trigger is when it runs: {"type": "events", "mode": "any", "conditions": […]} or {"type": "schedule", …}`)
+	}
+	if len(input.ActionDocument) == 0 {
+		return normalizedDatabaseAutomationDefinition{}, databaseAutomationRefused(
+			"actionDocument is what it does: its steps, as the operation's actionDocument record describes them")
+	}
 	if err := databaseAutomationNameAndScopeRefusal(input.Name, input.Scope); err != nil {
 		return normalizedDatabaseAutomationDefinition{}, err
 	}
@@ -63,8 +79,12 @@ func normalizeDatabaseAutomationDefinition(
 	}
 	for _, action := range normalized.ActionDocument.Actions {
 		// An app's action the person may run there, unattended.
-		if action.Type == interactiveAutomationActionRunAppAction &&
-			!automationAppActionAllowed(app, authorization, action) {
+		if action.Type != interactiveAutomationActionRunAppAction {
+			continue
+		}
+		if allowed, err := automationAppActionAllowed(app, authorization, action); err != nil {
+			return normalizedDatabaseAutomationDefinition{}, err
+		} else if !allowed {
 			return normalizedDatabaseAutomationDefinition{}, databaseAutomationRefused("actionDocument runs an app's action that isn't one the workspace's apps let this person run unattended")
 		}
 	}
@@ -84,12 +104,7 @@ func normalizeDatabaseAutomationDefinition(
 func normalizeDatabaseAutomationRule(
 	trigger databaseAutomationTrigger, actionDocument json.RawMessage, now time.Time,
 ) (normalizedDatabaseAutomationDefinition, error) {
-	input := databaseAutomationDefinitionInput{Trigger: trigger, ActionDocument: actionDocument}
-	input.Trigger.Type = strings.TrimSpace(input.Trigger.Type)
-	input.Trigger.Mode = strings.TrimSpace(input.Trigger.Mode)
-	if input.Trigger.Type == "" && input.Trigger.Mode != "" {
-		input.Trigger.Type = databaseAutomationTriggerEvents
-	}
+	input := databaseAutomationDefinitionInput{Trigger: typedDatabaseAutomationTrigger(trigger), ActionDocument: actionDocument}
 	nextRunAt := int64(0)
 	switch input.Trigger.Type {
 	case databaseAutomationTriggerEvents:
@@ -231,4 +246,15 @@ func databaseAutomationSourceRefusal() error {
 		"data source's collection://… ID), with pageId the page it is on (a full-page database's own address); "+
 		"GET /workspaces/{workspaceId}/automation-targets/{dataSourceId} gives the two.",
 		apiErrorField{Name: "databaseId", Problem: "no database on this page"})
+}
+
+// typedDatabaseAutomationTrigger is a trigger with its type and mode
+// trimmed: one given by its mode alone is an events trigger.
+func typedDatabaseAutomationTrigger(trigger databaseAutomationTrigger) databaseAutomationTrigger {
+	trigger.Type = strings.TrimSpace(trigger.Type)
+	trigger.Mode = strings.TrimSpace(trigger.Mode)
+	if trigger.Type == "" && trigger.Mode != "" {
+		trigger.Type = databaseAutomationTriggerEvents
+	}
+	return trigger
 }

@@ -236,7 +236,7 @@ const engineFocusLookBack = 20;
  * a press's selection only at its selectionchange, which came after it: a
  * press made meanwhile lost its choice — words double-pressed at once after
  * typing into a new page that its start panel's Escape had focused went back
- * to the caret at the line's end, and no toolbar came (2026-11-21, gate lap 6:
+ * to the caret at the line's end, and no toolbar came (2026-11-21:
  * 3 of 20 new pages, the double press some 15 ms after the last key). So the
  * selection of a press made after a focus, before that look back has run, is
  * taken in as the press is released, and the engine then finds it its own.

@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // signedInPerson is the person signed in for something done signed in
@@ -53,6 +53,7 @@ func accountNameSQL(alias string) string {
 
 // userDisplayName is an account's name, or its email without one.
 func userDisplayName(app core.App, userID string) string {
+	// dropped read: a name only; unread, the account is named by its email or id
 	if record, err := app.FindRecordById("users", userID); err == nil {
 		if name := record.GetString("name"); name != "" {
 			return name

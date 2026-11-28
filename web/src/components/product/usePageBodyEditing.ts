@@ -76,6 +76,9 @@ export function usePageBodyEditing(input: {
   mutationOutbox?: NativeGraphMutationOutbox;
   /** The databases the pages hold in their bodies, which the @ menu offers too. */
   inlineDatabases?: readonly InlineDatabaseProjection[];
+  /** A page drawn inside another that may not be the reader's (a synced copy's original): its room, which the server would refuse again
+   *  every few seconds, opens once a read shows it, and the answer that it isn't theirs is the caller's to show (graphDenied), not an error. */
+  mayBeRefused?: boolean;
 }) {
   const { graph, graphStore, onStatus, page, session, setData, setGraph } = input;
   const pageId = page?.id ?? null;
@@ -88,8 +91,8 @@ export function usePageBodyEditing(input: {
   const [graphLoading, setGraphLoading] = useState(false);
   // The page whose own read ended showing it, which changes are followed after.
   const [readPageId, setReadPageId] = useState<string | null>(null);
-  // The page that couldn't be read, which shows a note instead of an editor.
-  const [unavailablePageId, setUnavailablePageId] = useState<string | null>(null);
+  // The page that couldn't be read, which shows a note instead of an editor, and the one the server answered isn't the reader's.
+  const [unavailablePageId, setUnavailablePageId] = useState<string | null>(null), [deniedPageId, setDeniedPageId] = useState<string | null>(null);
   // The page's organization keeps it until the reader, a guest, turns on
   // 2-step verification.
   const [guestMFARequired, setGuestMFARequired] = useState(false);
@@ -223,7 +226,7 @@ export function usePageBodyEditing(input: {
     onCanSuggest: setGraphCanSuggest,
     onLoading: setGraphLoading,
     onRead: setReadPageId,
-    onUnavailable: onGraphUnavailable,
+    onUnavailable: onGraphUnavailable, onDenied: setDeniedPageId, answersDenial: input.mayBeRefused,
     onGuestMFARequired: setGuestMFARequired,
     onStatus,
     pageId,
@@ -288,7 +291,7 @@ export function usePageBodyEditing(input: {
   // connection opens (lib/roomTextOnJoin.ts); told as each graph is drawn,
   // before it is painted: the editor takes the graph in the same frame.
   const blocksDrawnAt = useRef(0);
-  const collaboration = usePageCollaboration(session, pageId, {
+  const collaboration = usePageCollaboration(session, input.mayBeRefused && readPageId !== pageId ? null : pageId, {
     blocksShownAt: () => blocksDrawnAt.current,
     editable: canEditPage === accessKey ? graphCanEdit : undefined,
     held: Boolean(busy),
@@ -486,9 +489,8 @@ export function usePageBodyEditing(input: {
   return {
     addGraphProperty, applyConfiguredFormView, boardAdapter, collaboration, databaseViewAdapter, editorActions,
     editorBridge, formService: pageFormService, graphLoading: graphLoading || filling, graphFilling: filling, graphRevision, graphWrites, guestMFARequired,
-    graphCanEdit: accessKnown ? graphCanEdit : true,
-    graphCanSuggest: accessKnown ? graphCanSuggest : false,
-    graphUnavailable: unavailablePageId !== null && unavailablePageId === pageId,
+    graphCanEdit: accessKnown ? graphCanEdit : true, graphCanSuggest: accessKnown ? graphCanSuggest : false,
+    graphUnavailable: unavailablePageId !== null && unavailablePageId === pageId, graphDenied: deniedPageId !== null && deniedPageId === pageId,
     // Until the page shown says what this reader may do, the last page's answer is not its own.
     graphAccessPending: !accessKnown,
     mentionSnapshot, pendingToolbarDataSourceIds, tableAdapter, timelineAdapter,

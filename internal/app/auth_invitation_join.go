@@ -9,13 +9,13 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// An invitation lets its person in with a name (the multi-server decision of
-// 2026-10-20: members are as the first administrator is): whoever opens an
+// An invitation lets its person in with a name (members are as the first
+// administrator is): whoever opens an
 // email invitation's link, or a workspace's or teamspace's invite link,
 // gives the name others see and is in on that device, with no email or
 // password asked. An email invitation's address, which its token proves,

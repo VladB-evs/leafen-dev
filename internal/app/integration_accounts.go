@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // An app registered to act as itself gets, in each workspace whose owner
@@ -78,14 +78,6 @@ func integrationAccountUsers(app core.App, userIDs []string) (map[string]bool, e
 // an integration account, for queries that list people.
 func integrationAccountSQL(column string) string {
 	return `EXISTS (SELECT 1 FROM {{leafen_integration_accounts}} [[integration]] WHERE [[integration]].[[user_id]] = ` + column + `)`
-}
-
-// integrationGuestOf reports whether a user is a guest integration account
-// installed in a workspace: it reaches the workspace's pages shared with it
-// without being a member.
-func integrationGuestOf(app core.App, userID, workspaceID string) bool {
-	account, found, err := integrationAccountOf(app, userID)
-	return err == nil && found && account.RemovedAt == 0 && account.Role == integrationRoleGuest && account.WorkspaceID == workspaceID
 }
 
 // ensureIntegrationAccount installs an app in a workspace as its own
@@ -223,7 +215,9 @@ func listWorkspaceApps(event *core.RequestEvent) error {
 	}
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
 	if _, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceRead); err != nil {
-		return apiError(event, http.StatusNotFound, errorCodeWorkspaceNotFound, "Workspace not found.")
+		return refusalUnlessStorage(err, func() error {
+			return apiError(event, http.StatusNotFound, errorCodeWorkspaceNotFound, "Workspace not found.")
+		})
 	}
 	rows := []struct {
 		storedIntegrationAccount
@@ -255,15 +249,31 @@ func loadInstalledWorkspaceApp(event *core.RequestEvent) (string, storedIntegrat
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
 	appID := strings.TrimSpace(event.Request.PathValue("appId"))
 	account := storedIntegrationAccount{}
-	if _, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceOwner); err != nil ||
-		event.App.DB().NewQuery(`SELECT * FROM {{leafen_integration_accounts}} WHERE [[app_id]] = {:app}
-			AND [[workspace_id]] = {:workspace} AND [[removed_at]] = 0`).
-			Bind(dbx.Params{"app": appID, "workspace": workspaceID}).One(&account) != nil {
+	failed := func(err error) (string, storedIntegrationAccount, storedAppRegistration, bool) {
+		_ = apiErrorFrom(event, http.StatusInternalServerError, errorCodeAppRegistrationFailed, "Couldn't read the app.", err)
+		return "", storedIntegrationAccount{}, storedAppRegistration{}, false
+	}
+	notFound := func() (string, storedIntegrationAccount, storedAppRegistration, bool) {
 		_ = apiError(event, http.StatusNotFound, errorCodeAppRegistrationNotFound, "App not found.")
 		return "", storedIntegrationAccount{}, storedAppRegistration{}, false
 	}
+	if _, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceOwner); storageFailure(err) {
+		return failed(err)
+	} else if err != nil {
+		return notFound()
+	}
+	if found, err := queryOne(event.App.DB().NewQuery(`SELECT * FROM {{leafen_integration_accounts}} WHERE [[app_id]] = {:app}
+			AND [[workspace_id]] = {:workspace} AND [[removed_at]] = 0`).
+		Bind(dbx.Params{"app": appID, "workspace": workspaceID}), &account); err != nil {
+		return failed(err)
+	} else if !found {
+		return notFound()
+	}
 	registration, found, err := findAppRegistration(event.App, appID)
-	if err != nil || !found {
+	if err != nil {
+		return failed(err)
+	}
+	if !found {
 		registration = storedAppRegistration{ID: appID}
 	}
 	return user.Id, account, registration, true

@@ -13,7 +13,7 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -178,7 +178,10 @@ func createNotionAdminLegalHold(
 		rows, err := loadStoredLegalHolds(
 			txApp, current.OrganizationID, "", 0, created.ID,
 		)
-		if err != nil || len(rows) != 1 {
+		if err != nil {
+			return err
+		}
+		if len(rows) != 1 {
 			return leafen.ErrLegalHoldUnavailable
 		}
 		workspaceIDs, err := loadNotionAdminWorkspaceIDs(ctx, txApp, current)

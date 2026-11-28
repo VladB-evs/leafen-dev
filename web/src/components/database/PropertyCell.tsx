@@ -142,7 +142,7 @@ function LeafenPropertyCell({
       return <VerificationCell prop={prop} value={value} currentUserId={environment.snapshot.userId} onCommit={(next) => void setValue(next)} />;
     case "location":
     case "last_visited_time":
-      // Kept for the columns that have one, but nothing fills it in: it says so (decided 2026-10-16).
+      // Kept for the columns that have one, but nothing fills it in: it says so.
       return <span className={styles.cellReadonly} data-structured-property={prop.type} title={t("propertyCell:notFilledIn")}>
         {runtimeOwnedPropertySummary(prop.type, value)}</span>;
     case "person":
@@ -197,7 +197,7 @@ const OWN_VALUE_CELLS = new Set([
 
 // Whether a cell showing its own value alone shows the same of its row
 // now: a press that changes one value of a row draws that value's cell, not
-// the row's every cell (user decision 2026-11-12).
+// the row's every cell.
 function ownValueSame(previous: PropertyCellProps, next: PropertyCellProps) {
   const prop = next.prop, before = previous.row, after = next.row;
   if (!OWN_VALUE_CELLS.has(prop.type) || prop.config?.appEditor || before.id !== after.id) return false;

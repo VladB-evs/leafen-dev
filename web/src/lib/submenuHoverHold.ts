@@ -275,7 +275,7 @@ export function pointerHeadsFor(list: Element, x: number, y: number) {
  * stays however long the pointer rests there; moving on into another row not
  * on its way to the list hands the pointer to that row as before
  * (useSubmenuOtherRowTakes) — Notion's sidebar "단축키 추가 › 페이지 ›"
- * (seen 2026-11-18 at 1440 in Chrome by worker w1891 twice and again, the
+ * (seen 2026-11-18 at 1440 in Chrome twice and again, the
  * pointer moved in steps toward the list onto "채팅 스레드": the list stayed
  * 4 s and more, both rows grey; moved in steps down and away, that row's own
  * list took its place at once; once held, a few px back along the row kept

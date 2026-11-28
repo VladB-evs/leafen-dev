@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var errWorkspaceChangeBaselineAmbiguous = errors.New(workspaceChangeReasonRefreshBaselineAmbiguous)
@@ -86,7 +86,7 @@ func probeWorkspaceChange(event *core.RequestEvent) error {
 			answering = whileWaiting(event.Request, func() {
 				notified = workspacePageListWatchFor(event.App).wait(ctx, event.App, workspaceID, user.Id, since, true, workspacePageListWaitLimit).notified
 			})
-		} else if _, err := readGuestWorkspaceChangeSnapshot(event.App, user.Id, workspaceID, true); err == nil {
+		} else if _, err := readGuestWorkspaceChangeSnapshot(event.App, user.Id, workspaceID, true); err == nil { // dropped read: unread, the probe answers at once and the client asks again
 			answering = whileWaiting(event.Request, func() {
 				notified = workspacePageListWatchFor(event.App).wait(ctx, event.App, workspaceID, user.Id, 0, false, workspaceGuestNoticeWait).notified
 			})

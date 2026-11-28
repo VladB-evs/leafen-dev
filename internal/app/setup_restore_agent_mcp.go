@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The agent's side of a first-setup restore (setup_restore_agent.go) over

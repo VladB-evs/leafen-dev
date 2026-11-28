@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const importedPeopleDiscoveryPageLimit = 32
@@ -101,6 +101,9 @@ func admitImportedPeopleMappingJob(
 			return err
 		}
 		replayed, replayErr := loadImportedPeopleMappingJobByRequest(txApp, principalID, requestID)
+		if storageFailure(replayErr) {
+			return replayErr
+		}
 		if replayErr == nil && replayed.WorkspaceID == workspaceID && replayed.RequestHash == requestHash {
 			job = replayed
 			return nil

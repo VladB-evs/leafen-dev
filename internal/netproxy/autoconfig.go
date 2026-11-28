@@ -145,10 +145,16 @@ func readAutoScript(address string) (string, error) {
 	case "http", "https":
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
+		// The script is fetched straight, not by a proxy it would name, so
+		// it passes the guard here.
+		if Guard(ctx, parsed.Hostname()) != nil {
+			return "", errAutoScript
+		}
 		request, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 		if err != nil {
 			return "", errAutoScript
 		}
+		// outward: the script's own address passed Guard just above.
 		client := &http.Client{Transport: &http.Transport{Proxy: nil, DialContext: (&net.Dialer{Timeout: 10 * time.Second}).DialContext}}
 		response, err := client.Do(request)
 		if err != nil {

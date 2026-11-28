@@ -7,8 +7,8 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An inline database's own lock is its block's "locked", as the app's

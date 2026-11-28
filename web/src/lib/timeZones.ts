@@ -31,7 +31,7 @@ const CLDR_ZONE_KEYS: Readonly<Record<string, string>> = {
 
 /**
  * A zone's place in the reader's language, as every zone list names it:
- * Unicode CLDR's exemplar city (user decisions 2026-09-30 and 2026-11-21;
+ * Unicode CLDR's exemplar city (
  * Notion names some places its own way, Leafen keeps CLDR's) — the
  * language's places (locales/<language>/timeZones.json: English, Korean,
  * Arabic, Hebrew, scripts/generate-zone-city-names.mjs) or its zone city
@@ -163,8 +163,7 @@ export type TimeZoneSearchTexts = { offset: string; place: string; zone: string 
  * read as typed, spaces too ("lon " finds London's "lon" followed by a word).
  * A zone whose texts hold what is typed only with accents aside answers
  * too, in every zone list, below one that holds it as typed: "Sao Paulo"
- * finds São Paulo, "Zurich" Zürich, "Kobenhavn" København (user decision
- * 2026-11-21; notionSearch.ts).
+ * finds São Paulo, "Zurich" Zürich, "Kobenhavn" København (notionSearch.ts).
  */
 export function timeZoneSearchRank(texts: TimeZoneSearchTexts, typed: string): number {
   const score = notionSearchScore(typed, `${texts.zone} ${texts.place} ${texts.offset}`);

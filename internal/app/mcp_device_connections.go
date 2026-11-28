@@ -10,14 +10,14 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // An agent on another computer connects to Leafen without its person
-// opening Leafen (user decision 2026-11-13: Leafen is set up and used in
+// opening Leafen (Leafen is set up and used in
 // the conversation with an agent; a program's own browser sign-in, MCP's
 // standard, stays for the programs that start it). As in OAuth's device
 // authorization (RFC 8628), the agent asks with no key and its name, and

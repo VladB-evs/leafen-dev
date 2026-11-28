@@ -4,6 +4,7 @@ import { administratorWorkspaceContent } from "@/administratorWorkspaceContentAp
 import type { Session } from "@/types";
 import { AdministratorWorkspaceContentLog } from "../admin/AdministratorWorkspaceContentLog";
 import { styles } from "./workspaceSettingsOverviewStyles";
+import { errorField } from "@/lib/errorField";
 
 /**
  * "서버 관리자 기록" at the end of the workspace's security settings (Leafen's
@@ -18,7 +19,7 @@ export function WorkspaceServerAdministratorLog({ session, workspaceId }: { sess
     try {
       return await administratorWorkspaceContent.ownerLog(session, workspaceId, cursor, signal);
     } catch (cause) {
-      if ((cause as { status?: unknown } | null)?.status === 404) setHidden(true);
+      if (errorField(cause, "status") === 404) setHidden(true);
       throw cause;
     }
   }, [session, workspaceId]);

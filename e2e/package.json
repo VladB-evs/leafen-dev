@@ -1,0 +1,15 @@
+{
+  "name": "leafen-web-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Leafen's web core path walked in a headless browser against the built server program.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}

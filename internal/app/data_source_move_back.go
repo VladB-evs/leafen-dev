@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -269,6 +269,9 @@ func moveDatabaseDataSourceBack(event *core.RequestEvent, ygo *pocketBaseYgoPers
 	pageID := strings.TrimSpace(event.Request.PathValue("pageId"))
 	dataSourceID := strings.TrimSpace(event.Request.PathValue("dataSourceId"))
 	page, err := authorizePageBody(event.App, user.Id, pageID, permissionWorkspaceWrite)
+	if storageFailure(err) {
+		return databaseDataSourceError(event, err, "move")
+	}
 	if err != nil || dataSourceID == "" {
 		return databaseDataSourceNotFound(event)
 	}
@@ -282,6 +285,9 @@ func moveDatabaseDataSourceBack(event *core.RequestEvent, ygo *pocketBaseYgoPers
 		return databaseDataSourceError(event, err, "move")
 	}
 	origin, err := authorizeDataSourceMoveContainer(event.App, identity, strings.TrimSpace(input.DatabaseID))
+	if storageFailure(err) {
+		return databaseDataSourceError(event, err, "move")
+	}
 	if err != nil || origin.PageID != pageID {
 		return databaseDataSourceNotFound(event)
 	}

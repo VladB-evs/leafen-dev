@@ -1,7 +1,7 @@
 // A code typed by hand — the device and recovery codes — is digits
 // (account_device_codes.go), so a phone opens its number pad: a page can't
 // choose a letters keyboard's language, and an iPhone whose keyboard was
-// Korean opened it for letters whatever the field asked (2026-11-06 decision).
+// Korean opened it for letters whatever the field asked.
 export const CODE_KEYBOARD = { inputMode: "numeric", autoCapitalize: "off", autoCorrect: "off", spellCheck: false } as const;
 
 // Digits typed on a number pad, which has no hyphen, come in fours as the

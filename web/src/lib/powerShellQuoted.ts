@@ -9,9 +9,3 @@ export function psQuoted(value: string): string {
   return `'${value.replace(/['‘’‚‛]/gu, (quote) => quote + quote)}'`;
 }
 
-// The type a request's JSON body goes with: Windows PowerShell 5.1 sends a
-// body whose type names no charset as ISO-8859-1, and a name in it
-// ("June’s 시험") reached Leafen as "June's ??" (2026-11-25); with
-// charset=utf-8 it goes as UTF-8, in PowerShell 7 too (psJSONBody in
-// internal/app/agent_connect_powershell.go).
-export const PS_JSON_BODY = "-ContentType 'application/json; charset=utf-8'";

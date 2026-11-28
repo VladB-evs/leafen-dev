@@ -44,8 +44,7 @@ const TABS: readonly Tab[] = ["config", "access", "webhooks"];
  * "공유" (InternalConnectionShare), as Notion's since 2026-11-21. Its token
  * shows only as it is made (notion_internal_connections.go). Notion's 에이전트
  * 사용 권한 tab (the Notion agents the connection may act for) and the 기능
- * card's "에이전트 기능" group aren't here: Leafen holds no agent (decided
- * 2026-10-29).
+ * card's "에이전트 기능" group aren't here: Leafen holds no agent.
  */
 export function InternalConnectionPage({ session, connectionId }: { session: Session; connectionId: string }) {
   const { t } = useTranslation(["workspaceSettingsDialog", "common"]);

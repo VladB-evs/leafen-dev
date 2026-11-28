@@ -4,14 +4,14 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // Who could open what, carried along when a workspace moves to another
-// Leafen server (the decision of 2026-11-05 19:41, "옮길 때 사람·공유를
-// 옮길까"): the people paired with accounts there keep their page shares and
+// Leafen server: the people paired with accounts there keep their page
+// shares and
 // teamspace places, a page shared with every member or with an address
 // stays so, and the public links and sites are told to the new server to
 // offer turning on again at its address — none goes public by itself. The
@@ -201,13 +201,16 @@ type workspaceMovedPage struct {
 // last move's finished job; nil when the workspace didn't move here.
 func readWorkspaceMovedSummary(app core.App, workspaceID string) *workspaceMovedSummary {
 	summary := workspaceMovedSummary{People: []workspaceMovedPerson{}, Links: []workspaceMovedPage{}, Sites: []workspaceMovedPage{}}
-	_ = app.DB().NewQuery(`
+	// dropped read: what a moved workspace's screen shows only; unread, it
+	// lists none of the people left to invite.
+	_ = queryAll(app.DB().NewQuery(`
 		SELECT m.[[name]] AS name, m.[[email]] AS email FROM {{leafen_workspace_moved_people}} m
 		WHERE m.[[workspace_id]] = {:workspace} AND m.[[email]] != ''
 			AND NOT EXISTS (SELECT 1 FROM {{users}} u WHERE lower(u.[[email]]) = m.[[email]]
 				AND EXISTS (SELECT 1 FROM {{leafen_workspace_memberships}} w WHERE w.[[workspace_id]] = {:workspace} AND w.[[user_id]] = u.[[id]]))
-		ORDER BY m.[[name]], m.[[email]]`).Bind(dbx.Params{"workspace": workspaceID}).All(&summary.People)
+		ORDER BY m.[[name]], m.[[email]]`).Bind(dbx.Params{"workspace": workspaceID}), &summary.People)
 	var raw string
+	// dropped read: a summary's words only; unread, it goes without the move's
 	if err := app.DB().NewQuery(`
 		SELECT [[payload_json]] FROM {{leafen_jobs}}
 		WHERE [[workspace_id]] = {:workspace} AND [[kind]] = {:kind} AND [[request_id]] LIKE 'workspace-move:%' AND [[status]] = 'completed'
@@ -223,12 +226,15 @@ func readWorkspaceMovedSummary(app core.App, workspaceID string) *workspaceMoved
 			var value string
 			err := app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id} AND [[workspace]] = {:workspace}`).
 				Bind(dbx.Params{"id": pageID, "workspace": workspaceID}).Row(&value)
+			// dropped read: words only; unread, the page goes untitled in the summary
 			return value, err == nil
 		}
 		on := func(table, pageID, live string) bool {
 			var count int
-			_ = app.DB().NewQuery(`SELECT COUNT(*) FROM {{` + table + `}} WHERE [[root_page_id]] = {:id} AND [[workspace_id]] = {:workspace} AND ` + live).
-				Bind(dbx.Params{"id": pageID, "workspace": workspaceID}).Row(&count)
+			// dropped read: shown only, as above; unread, the page is listed
+			// as one whose sharing is left to open again.
+			_, _ = queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{`+table+`}} WHERE [[root_page_id]] = {:id} AND [[workspace_id]] = {:workspace} AND `+live).
+				Bind(dbx.Params{"id": pageID, "workspace": workspaceID}), &count)
 			return count > 0
 		}
 		for _, link := range payload.MoveAccess.Links {

@@ -12,6 +12,7 @@ import { AccountPasskeysSection } from "../account/AccountPasskeysSection";
 import { AuthGate } from "./AuthGate";
 import { useViewEntryFocus } from "@/lib/viewEntryFocus";
 import styles from "../AuthGate.module.css";
+import { errorField } from "@/lib/errorField";
 
 // A native app's RP lives on its server's browser origin. This page never
 // stores the app login's bearer credential; only a PKCE-bound completion
@@ -77,9 +78,9 @@ export function PasskeyBrowserPage({ initialSession }: { initialSession: Session
       window.location.assign(result.returnUrl);
     } catch (failure) {
       if (!mounted.current || controller.signal.aborted) return;
-      if ((failure as { code?: string })?.code === authErrorCodes.sessionCapacity) setCapacity(true);
+      if (errorField(failure, "code") === authErrorCodes.sessionCapacity) setCapacity(true);
       else {
-        if ((failure as { code?: string })?.code === authErrorCodes.passkeyInvalid) pending.current = null;
+        if (errorField(failure, "code") === authErrorCodes.passkeyInvalid) pending.current = null;
         setError(passkeyErrorMessage(failure, (key) => t(key), "auth.passkey"));
       }
     } finally { if (mounted.current) setBusy(false); }

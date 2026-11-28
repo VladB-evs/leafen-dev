@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Избрисати ову опцију?",
   "defaultOptionKept": "Није могуће избрисати подразумевану опцију.",
   "defaultOptionKeptOk": "У реду",
+  "optionNameTaken": "Друга опција већ има ово име.",
+  "optionNameTakenOk": "У реду",
   "optionDescription": "Опис опције",
   "optionDescriptionPlaceholder": "Додај опис…",
   "addOptionDescription": "Додај опис",

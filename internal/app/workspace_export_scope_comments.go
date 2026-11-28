@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // loadWorkspaceExportScopedCommentWindow captures the discussions of the
 // exported pages: always for a page's archive, which keeps what the page holds

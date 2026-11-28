@@ -46,9 +46,9 @@ function overwritesLines(before: EditorState, transaction: Transaction) {
  * however the choice was made. As Notion's, measured in Chrome with no script
  * before the action, the screen after ⌘Z and then one key: "q" typed over a
  * ⇧↓ choice came back chosen from the first line's start, and the next letter
- * replaced that (2026-11-15, worker w1132); one typed over a ⇧↑ choice came
+ * replaced that (2026-11-15); one typed over a ⇧↑ choice came
  * back with its moving end at the bottom, ⇧→ and ⇧← after ⌘Z moving the lower
- * end (w1132 2 of 2, and w1249 2 of 2 in another tab at another time; once
+ * end (two of two, and two of two in another tab at another time; once
  * of those Notion's came back from where the choice began rather than from
  * the line's start). Typed letters undone leave the caret where they went in,
  * as Notion's (2 of 3 the same day; once, after a run of undos, Notion's

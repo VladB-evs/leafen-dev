@@ -7,7 +7,7 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // validAuditRetentionDays takes 0, keeping the audit log (the default:

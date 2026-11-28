@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var (
@@ -72,6 +72,9 @@ func registerAccount(event *core.RequestEvent) error {
 		if !matchedAccountEmailVerified(existing, input.Email) {
 			existingPassword = checkPassword(existing, input.Password)
 		}
+	} else if storageFailure(err) {
+		// An account not read is the server's failure, never a new address.
+		return err
 	} else {
 		password = preparePassword(event.App, "users", input.Password)
 	}
@@ -223,7 +226,9 @@ func loginAccount(event *core.RequestEvent) error {
 	// account that guessing slowed waits first, answered without a hash
 	// (password_backoff.go).
 	var password passwordCheck
-	if account, err := findAccountByEmail(event.App, input.Email); err == nil {
+	if account, err := findAccountByEmail(event.App, input.Email); storageFailure(err) {
+		return apiErrorFrom(event, http.StatusServiceUnavailable, errorCodeServerBusy, "Leafen couldn't check the login; try again.", err)
+	} else if err == nil {
 		wait, err := passwordSignInWait(event.App, account.Id, time.Now())
 		if err != nil {
 			return apiErrorFrom(event, http.StatusServiceUnavailable, errorCodeServerBusy, "Leafen couldn't check the login; try again.", err)

@@ -7,13 +7,17 @@ import { escapeImportMarkdown, importParagraphText } from "./importMarkdownText"
  * reads [text](leafen-page:<page ID>) as a mention, a line holding only
  * ![alt](leafen-file:<file ID>) or [name](leafen-file:<file ID>) as an image
  * or file block, and a line holding only [title](leafen-subpage:<page ID>) as
- * the place of the document's own sub-page.
+ * the place of the document's own sub-page. A file that couldn't be uploaded
+ * keeps its place: ![alt](leafen-file-missing:<its name>) or
+ * [name](leafen-file-missing:<its name>) is an empty image or file block
+ * naming it, which the file can be added into again.
  */
 
 export type ImportReference =
   // `sub`: the document's own sub-page, which a line naming it alone puts there.
   | { kind: "page"; pageId: string; sub?: boolean }
-  | { kind: "image" | "file"; fileId: string; name: string };
+  // `missing`: a file that couldn't be brought in, its fileId "", whose place stays.
+  | { kind: "image" | "file"; fileId: string; name: string; missing?: true };
 
 export type ImportReferenceMap = ReadonlyMap<string, ImportReference>;
 
@@ -66,9 +70,18 @@ export function pageReference(reference: Extract<ImportReference, { kind: "page"
   return `${reference.sub ? "leafen-subpage" : "leafen-page"}:${reference.pageId}`;
 }
 
+/** A file that couldn't be brought in, an image or a file by its name's kind: its place stays, named. */
+export function missingFileReference(name: string): Extract<ImportReference, { fileId: string }> {
+  return { kind: importAssetContentType(name).startsWith("image/") ? "image" : "file", fileId: "", name, missing: true };
+}
+
 /** The importer's line for an uploaded image or file; an image's `words` show under it and are its alt text. */
 export function importFileLine(reference: Extract<ImportReference, { fileId: string }>, text: string, words = "") {
   const label = escapeImportMarkdown(text.trim() || reference.name);
+  if (reference.missing) {
+    const place = `leafen-file-missing:${encodeURIComponent(reference.name).replace(/[()]/g, (mark) => (mark === "(" ? "%28" : "%29"))}`;
+    return reference.kind === "image" ? `![${label}](${place})` : `[${label}](${place})`;
+  }
   if (reference.kind !== "image") return `[${label}](leafen-file:${reference.fileId})`;
   const title = words.trim() ? ` "${words.trim().replace(/["\\]/g, "\\$&")}"` : "";
   return `![${label}](leafen-file:${reference.fileId}${title})`;

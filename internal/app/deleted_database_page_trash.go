@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A full-page database is its page: the trash holds it as a page, not among
@@ -28,10 +28,14 @@ func deletedDatabaseNotFound(app core.App, userID, workspaceID, id string, err e
 	if !errors.Is(err, sql.ErrNoRows) && !isPermissionDenied(err) && !errors.Is(err, errDatabaseRowPageNotFound) {
 		return err
 	}
-	pageID, found := fullPageDatabasePageIn(app, workspaceID, id)
+	pageID, found, readErr := fullPageDatabasePageIn(app, workspaceID, id)
+	if readErr != nil {
+		return readErr
+	}
 	if !found {
 		return err
 	}
+	// dropped read: chooses the not-found answer only; unread, the plain one is told
 	if _, denied := authorizePage(app, userID, pageID, permissionWorkspaceWrite); denied != nil {
 		return err
 	}
@@ -79,12 +83,12 @@ func deletedDatabasePageInTrash(app core.App, pageID string, err error) error {
 // fullPageDatabasePageIn is the page of the workspace's full-page database
 // an ID names — the database's, its page's or its own data source's — in the
 // trash or not.
-func fullPageDatabasePageIn(app core.App, workspaceID, id string) (string, bool) {
+func fullPageDatabasePageIn(app core.App, workspaceID, id string) (string, bool, error) {
 	if id == "" {
-		return "", false
+		return "", false, nil
 	}
 	pageID := ""
-	err := app.DB().NewQuery(`
+	_, err := queryRow(app.DB().NewQuery(`
 		SELECT [[container]].[[page_id]] FROM {{leafen_database_containers}} AS [[container]]
 		JOIN {{leafen_pages}} AS [[page]] ON [[page]].[[id]] = [[container]].[[page_id]]
 		WHERE [[container]].[[workspace_id]] = {:workspaceId} AND [[container]].[[kind]] = 'source'
@@ -98,6 +102,6 @@ func fullPageDatabasePageIn(app core.App, workspaceID, id string) (string, bool)
 				WHERE [[membership]].[[data_source_id]] = {:id} AND [[membership]].[[source_container_id]] = ''
 			)
 		ORDER BY [[container]].[[position]], [[container]].[[id]] LIMIT 1
-	`).Bind(dbx.Params{"workspaceId": workspaceID, "id": id, "databaseKind": pageKindDatabase}).Row(&pageID)
-	return pageID, err == nil && pageID != ""
+	`).Bind(dbx.Params{"workspaceId": workspaceID, "id": id, "databaseKind": pageKindDatabase}), &pageID)
+	return pageID, pageID != "", err
 }

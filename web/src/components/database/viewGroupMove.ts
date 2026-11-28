@@ -62,3 +62,22 @@ export function groupMoveValues(property: GraphProperty | null | undefined, rowI
   });
   return values.length ? Object.fromEntries(values) as Record<string, Record<string, unknown>> : undefined;
 }
+
+/** A view's write of several rows together (personGroupGiven's), as one step of ⌘Z. */
+export interface ViewRowsWrite<Context> { commitRows?(rows: readonly GraphRow[], context: Context): Promise<void> }
+
+/**
+ * The rows of one person's group (`from`) as its chip gives the group another
+ * person (`to`, GroupPersonPicker): each row holding the one has them swapped
+ * for the other, the rest of its people kept (swappedMember), so every page
+ * of the group then holds the person picked, as Notion's (seen 2026-11-28 in
+ * Chrome, a table's group and a board's column alike); rows not holding the
+ * one are left out.
+ */
+export function personGroupGiven(property: GraphProperty, rows: readonly { id: string; values: GraphRow["values"] }[], from: string, to: string): GraphRow[] {
+  return rows.flatMap((row) => {
+    const current = row.values[property.id]?.value;
+    return Array.isArray(current) && current.some((member) => memberOf(member) === from)
+      ? [{ ...row, values: { ...row.values, [property.id]: { type: property.type, value: swappedMember(current, from, to) } } } as GraphRow] : [];
+  });
+}

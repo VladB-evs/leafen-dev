@@ -10,8 +10,8 @@ import type { Session } from "@/types";
 import styles from "../AuthGate.module.css";
 
 /**
- * "회사 계정으로 로그인" (the multi-server decision's 2026-10-20 "같은 날 다듬음",
- * as Notion's "Continue with SSO"): a work email's domain finds the
+ * "회사 계정으로 로그인" (as Notion's "Continue with SSO"): a work email's
+ * domain finds the
  * organization whose SAML sign-in it starts. An address with none gets one
  * line, whatever domains the server has (organization/enterprise_saml_find.go).
  * A packaged app on another server signs in in the system's browser, as with

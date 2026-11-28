@@ -1,6 +1,6 @@
 // A change a press makes to a setting shows at once and goes to its owner
 // (the server, or the desktop app) behind it, the control free all the while
-// (user decision 2026-11-12: a press answers on the next frame; the settings
+// (a press answers on the next frame; the settings
 // of a page, a workspace or an account aren't among the exceptions the server
 // decides first). The one way back: a refused change puts back what its owner
 // holds — the value shown before, or an earlier change's answer — and its

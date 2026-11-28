@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var (
@@ -128,8 +128,8 @@ func resetAdministratorManagedAccountPassword(event *core.RequestEvent) error {
 	}
 	input.RequestID = strings.TrimSpace(input.RequestID)
 	// Left out, Leafen makes the temporary password and answers it this once,
-	// as a new account's (user 2026-11-23: an agent resets one and hands it
-	// over without seeing it, agent_secret_notes.go).
+	// as a new account's (so an agent resets one and hands it over without
+	// seeing it, agent_secret_notes.go).
 	password, disclosed, err := administratorTemporaryPassword(input.Password)
 	if err != nil || targetID == "" || input.RequestID == "" || input.ExpectedRevision < 1 ||
 		len([]rune(input.RequestID)) > administratorAccountRequestIDRunes {
@@ -262,8 +262,8 @@ func administratorResetPasswordAsked(made *string, password string) string {
 
 // administratorTemporaryPassword is the password given, or — none given,
 // or an empty one — a temporary one Leafen makes for a person who holds
-// none yet, answered once (a new account, a reset, the reset command; user
-// 2026-11-23, agent_secret_notes.go).
+// none yet, answered once (a new account, a reset, the reset command;
+// agent_secret_notes.go).
 func administratorTemporaryPassword(input *string) (string, *string, error) {
 	if input != nil && *input != "" {
 		password := *input

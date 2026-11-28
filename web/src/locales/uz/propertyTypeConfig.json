@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Bu variant o‘chirilsinmi?",
   "defaultOptionKept": "Standart variantni o‘chirish mumkin emas",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Bu nomni boshqa variant allaqachon ishlatmoqda.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Variant tavsifi",
   "optionDescriptionPlaceholder": "Tavsif qo'shish…",
   "addOptionDescription": "Tavsif qo‘shish",

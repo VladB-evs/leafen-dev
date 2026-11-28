@@ -3,7 +3,7 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's or a database's mention written through the MCP tools' Markdown
@@ -23,7 +23,7 @@ import (
 //     its ID that a link to it would keep as written (notionAddressHere), a
 //     link to that address, its words the tag's or, when it holds none, the
 //     address — Notion keeps an "Untitled" mention of the ID, which opens
-//     nothing here; the user decided on 2026-11-21 that it is the link a link
+//     nothing here; Leafen makes it the link a link
 //     to that address is, which opens the page in Notion;
 //   - else — an ID alone, of no web address, or a page here whose block is
 //     gone — as before, the "Untitled" mention of the ID Notion keeps.

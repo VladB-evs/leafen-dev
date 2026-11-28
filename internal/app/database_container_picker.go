@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -188,10 +188,12 @@ func databaseContainerPickerShows(
 		return databaseContainerPickerItem{}, false
 	}
 	page, err := authorizePage(judge, readerID, candidate.PageID, permissionWorkspaceRead)
+	// dropped read: a picker's list only; unread, the database isn't offered this time, never one closed
 	if err != nil || page.Workspace.OwnerID != workspace.OwnerID ||
 		page.Workspace.WorkspaceID != workspaceID || candidate.ViewID == "" {
 		return databaseContainerPickerItem{}, false
 	}
+	// dropped read: a picker's list only; unread, the database isn't offered this time, never one closed
 	if trashed, err := pageInTrashPath(judge, candidate.PageID); err != nil || trashed {
 		return databaseContainerPickerItem{}, false
 	}
@@ -206,6 +208,7 @@ func databaseContainerPickerShows(
 		Name   string `db:"name"`
 		Config string `db:"config"`
 	}{}
+	// dropped read: a picker's list only; unread, the view isn't offered this time
 	if err := judge.DB().NewQuery(`
 		SELECT [[type]], [[name]], [[config]] FROM {{leafen_database_views}} WHERE [[id]]={:id}
 	`).Bind(dbx.Params{"id": candidate.ViewID}).One(&view); err != nil {

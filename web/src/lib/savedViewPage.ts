@@ -62,7 +62,7 @@ async function makeSavedView(session: Session, page: Page, source: SavedViewSour
 }
 
 /**
- * The same, shown at once (user decision 2026-11-12: a press answers on the
+ * The same, shown at once (a press answers on the
  * next frame — the page opened once the server had made it, made its
  * database and the page list was read again, ~1 s on a NAS): the page is made
  * on this device first, listed under the chosen page as the database it

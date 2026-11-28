@@ -5,8 +5,8 @@ import (
 	"errors"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // An agent puts a page it may change in the trash, and takes it back out,
@@ -26,6 +26,7 @@ func trashMCPPage(ctx context.Context, app core.App, workspaceID, pageID string,
 		return nil, mcpPageMutationOutput{}, mcpInvalid("page_id names the page")
 	}
 	// A database page goes as its row does (mcp_row_page_writes.go).
+	// dropped read: unread, it goes the page's way, which reads the page again and fails as such
 	if record, err := app.FindRecordById(pagesCollection, pageID); err == nil && isDatabaseRowPageRecord(record) {
 		return trashMCPRowPage(ctx, app, authority, workspaceID, record, inTrash, mutationID, base)
 	}

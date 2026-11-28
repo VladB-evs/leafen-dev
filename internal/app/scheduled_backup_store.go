@@ -13,7 +13,7 @@ import (
 )
 
 // scheduledBackupStore is where scheduled backups go: a folder the server
-// writes (user decision 2026-10-03, first), or a WebDAV server (second).
+// writes, or a WebDAV server.
 // Paths are slash-separated and relative to the store's root; a missing
 // path answers fs.ErrNotExist.
 //

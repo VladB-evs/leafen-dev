@@ -34,12 +34,15 @@ export function createNativeKeptChangeReads(options: {
 }) {
   const { currentOpening, openedOrHeld, leaving } = options;
   // What the store keeps for the page, then what was kept past it and isn't
-  // in it yet; rows going to or out of the trash as they show (rowTrashShown).
+  // in it yet; rows going to or out of the trash as they show (rowTrashShown),
+  // and a row's values written by its own route with them (keptRowChanges.ts).
   const pendingGraphWrites = async (pageId: string) => {
     const result = await openedOrHeld();
     const kept = result?.kind === "ready" ? (await result.owner.pendingGraph()).get(pageId) ?? [] : [];
     const past = (await leaving.keptChanges()).flatMap((change) => change.kind === "graph" && change.input.pageId === pageId ? [change.input] : []);
-    return keptPastStoreAfter(kept, past).map(({ mutationId, operations, rowTrash }) => ({ mutationId, operations: rowTrash ? rowTrashShown(rowTrash) : operations }));
+    return keptPastStoreAfter(kept, past).map(({ mutationId, operations, rowTrash, rowValues }) => ({
+      mutationId, operations: rowTrash ? rowTrashShown(rowTrash) : operations, ...(rowValues ? { rowValues } : {}),
+    }));
   };
   return {
     async pendingNewPages(): Promise<Page[]> {

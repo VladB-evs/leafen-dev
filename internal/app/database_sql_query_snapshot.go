@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // runDatabaseSQLQueryStep runs one step of a SQL query's snapshot in its own
 // transaction, keeping its access decisions as a rows query's steps do

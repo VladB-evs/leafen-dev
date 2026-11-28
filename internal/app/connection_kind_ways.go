@@ -3,8 +3,8 @@ package app
 import (
 	"net/http"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a connection hears of what it can do, and of the way to do more, is
@@ -12,8 +12,8 @@ import (
 // tells a key a way on — the refusal of what crosses its person's
 // workspaces, a refusal of a tool or an operation its scope doesn't reach,
 // leafen_operations' connection, a key's request to connect, leafen_services
-// and the instructions' services, leafen_standby's steps (2026-11-27, the
-// gate's lap 13: an MCP token, kept to one workspace since 2026-11-26, was
+// and the instructions' services, leafen_standby's steps (2026-11-27: an MCP
+// token, kept to one workspace since 2026-11-26, was
 // refused what crosses them with "this key reaches only some of your
 // workspaces … your person chooses all their workspaces on Leafen's
 // connection screen", a step no screen has now, and leafen_services told it
@@ -80,6 +80,7 @@ func connectionKindOf(app core.App, key userKeyAuthority) connectionKind {
 	// A key sent to the API itself: its connection says whether an OAuth
 	// client was granted it.
 	client := ""
+	// dropped read: the kind words a refusal's way only; unread, it is told as a token's
 	if err := app.DB().NewQuery(`SELECT [[oauth_client_id]] FROM {{leafen_mcp_connections}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": key.ConnectionID}).Row(&client); err != nil {
 		client = ""
@@ -131,7 +132,7 @@ func connectionCrossingRefusal(kind connectionKind, doing string) string {
 
 // mcpServerAdministrationTools are the MCP tools that do the server's
 // administration, each by the /admin/ route whose work it does and whose key
-// rule it follows (user decision of 2026-11-27, "응 맞춰": as those routes,
+// rule it follows (as those routes,
 // only an agent connection does it; an MCP token is refused with the way to
 // one). A tool that reads only what any connection may — the server's
 // version (leafen_server_version) — isn't one.
@@ -178,8 +179,8 @@ func serverAdministrationToolRefusal(kind connectionKind, reachesAll bool, name 
 
 // connectionKindsGroup is the operations' group of the person's connections,
 // whose own answer opens with connectionKindsToSuggest, and whose line in
-// the map, which keeps its budget, says only that it does (2026-11-27, the
-// gate's lap 13: the three kinds in the map took it past its 2,600 tokens;
+// map, which keeps its budget, says only that it does (2026-11-27: the three
+// kinds in the map took it past its 2,600 tokens;
 // native_operation_map_room.go).
 const connectionKindsGroup = "agent-connections"
 
@@ -197,7 +198,7 @@ func connectionKindsAbout(about string, opened bool) string {
 
 // connectionKindsToSuggest is which connection an agent suggests when its
 // person asks for one — "a connection just for this folder", "just for this
-// tool" — by what it is for (user 2026-11-27, "그건 당연히 해야하는데"): an
+// tool" — by what it is for: an
 // agent working for them is an agent connection, a narrowed key handed to
 // another program an MCP token, an external service on the Notion-compatible
 // API an internal integration. An agent connection belongs to one computer

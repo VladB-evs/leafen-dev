@@ -6,6 +6,7 @@ import { keptItems } from "@/lib/rowsReplaced";
 import type { BoardBucket } from "./boardViewModel";
 import { chipStyle } from "./colors";
 import { GroupPageGlyph } from "./GroupPageGlyph";
+import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useViewOffersNewRows } from "./databaseArchivedRowsContext";
 import styles from "./databaseSheet";
 import laneStyles from "./BoardLanes.module.css";
@@ -38,7 +39,7 @@ export function laneCell<Row extends { id: string }>(columnRows: readonly Row[],
  * menu, and "+", a page made in it (Notion's, seen 2026-11-03, 11-04), after
  * its name and the count its menu shows.
  */
-export function BoardLanes<Row extends { id: string }>({ columns, lanes, laneKeysOf, folded, onFold, addLane, counted, onLaneMenu, onLaneAdd, renderColumn }: {
+export function BoardLanes<Row extends { id: string }>({ columns, lanes, laneKeysOf, folded, onFold, addLane, counted, people = false, onLaneMenu, onLaneAdd, renderColumn }: {
   columns: readonly BoardBucket<Row>[];
   lanes: readonly BoardBucket<Row>[];
   /** The keys of the sub-groups a card is in. */
@@ -49,13 +50,16 @@ export function BoardLanes<Row extends { id: string }>({ columns, lanes, laneKey
   addLane?: (className: string) => ReactNode;
   /** The sub-groups whose count shows, hidden until their menu shows it. */
   counted?: ReadonlySet<string>;
-  /** A sub-group's "⋯", or its name chip (`naming`): an option's sub-group renamed in place (useBoardLanes). */
+  /** Its sub-groups are people: each named after their avatar, as a person's column (BoardColumn). */
+  people?: boolean;
+  /** A sub-group's "⋯", or its name chip (`naming`): an option's sub-group renamed in place, a person's given another (useBoardLanes). */
   onLaneMenu?: (lane: BoardBucket<Row>, element: HTMLElement, naming?: boolean) => void;
   onLaneAdd?: (laneKey: string) => void;
   renderColumn(column: BoardBucket<Row>, part: "head" | "cell", laneKey?: string): ReactNode;
 }) {
   const { t } = useTranslation(["pageTreeItem", "boardView", "propValue"]);
   const offersNewRows = useViewOffersNewRows();
+  const person = (lane: BoardBucket<Row>) => people && lane.key !== "__none" && !lane.key.startsWith("unknown:");
   return (
     <div className={laneStyles.lanes} data-board-lanes>
       <div className={laneStyles.row}>{columns.map((column) => renderColumn(column, "head"))}</div>
@@ -76,11 +80,11 @@ export function BoardLanes<Row extends { id: string }>({ columns, lanes, laneKey
                   </span>
                   {lane.label}
                 </span>
-              ) : onLaneMenu && !lane.statusStage && (lane.statusOption || lane.color) && lane.key !== "__none" ? (
-                // An option's chip is pressed to rename it in place, as a column's (BoardColumn; Notion's, seen 2026-11-28).
+              ) : onLaneMenu && lane.key !== "__none" && (person(lane) || !lane.statusStage && (lane.statusOption || lane.color)) ? (
+                // An option's chip is pressed to rename it in place, a person's to give the sub-group another person, as a column's (BoardColumn; Notion's, seen 2026-11-28).
                 <button type="button" className={`${styles.boardGroupBtn} ${laneStyles.laneName}`} data-lane-name onClick={(event) => onLaneMenu(lane, event.currentTarget, true)}>
-                  {laneName(lane)}</button>
-              ) : laneName(lane)}
+                  {laneName(lane, person(lane))}</button>
+              ) : laneName(lane, person(lane))}
               {counted?.has(lane.key) ? <span className={laneStyles.count}>{lane.rows.length}</span> : null}
               {onLaneMenu ? <button type="button" className={styles.boardGroupMore} data-lane-action aria-label={t("boardView:groupActions", { groupName: lane.label })}
                 onClick={(event) => onLaneMenu(lane, event.currentTarget)}><DotsHorizontal size="small" aria-hidden="true" /></button> : null}
@@ -101,7 +105,8 @@ export function BoardLanes<Row extends { id: string }>({ columns, lanes, laneKey
 }
 
 /** A sub-group's name as its head shows it: a status's mark or option, an option's chip, no value's words, or its value's. */
-function laneName<Row>(lane: BoardBucket<Row>) {
+function laneName<Row>(lane: BoardBucket<Row>, person = false) {
+  if (person) return <span className={styles.boardValueGroup}><PersonAvatar className={styles.personAvatar} userId={lane.key} name={lane.label} size={20} /><span className={styles.boardColName}>{lane.label}</span></span>;
   return statusGroupTitle(lane, lane.label) ?? (lane.color ? <span className={styles.chip} style={chipStyle(lane.color)}><span className={styles.chipText}>{lane.label}</span></span>
     : lane.key === "__none" ? <span className={styles.boardNoGroup}>{lane.label}</span>
     : <span className={styles.boardValueGroup}><GroupPageGlyph page={lane.page} pixels={18} />{lane.label}</span>);

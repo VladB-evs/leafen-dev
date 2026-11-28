@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "إغلاق قائمة مساحة العمل",
   "workspaceMenu": "قائمة مساحة العمل",
   "workspaceExportDialogTitle": "تصدير",
-  "workspaceExportNativeDescription": "نسخة احتياطية كاملة من Leafen لنقل مساحة العمل هذه أو استعادتها. يحافظ هذا التنسيق على بنية Leafen وبياناتها الوصفية.",
+  "workspaceExportNativeDescription": "نسخة بلا فقدان من مساحة العمل هذه، بما في ذلك الملفات والتعليقات، يمكن لـ Leafen استيرادها إلى مساحة عمل فارغة.",
   "workspaceExportCurrentJob": "تصدير مساحة العمل الحالي",
   "workspaceExportStarting": "جارٍ البدء...",
   "workspaceExportRetry": "إعادة المحاولة",

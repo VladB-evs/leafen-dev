@@ -10,7 +10,7 @@ import (
 // PowerShell too, beside the one for a POSIX shell, under the same rules: an
 // entry Claude Code holds at this Leafen that works is kept; otherwise
 // Leafen goes in under the first name free, beside what is there, and the
-// key shows in no output (user 2026-11-21: on a Windows PC without bash,
+// key shows in no output (on a Windows PC without bash,
 // Claude Code rewrote the connection text's bash command into PowerShell
 // itself, and the key's save broke on how Windows PowerShell 5.1 passes
 // quotes to a program). So no line hands a program JSON in an argument:
@@ -19,8 +19,8 @@ import (
 // header, is kept back), and requests go through PowerShell's own web
 // commands. They run in Windows PowerShell 5.1 and PowerShell 7 alike. What
 // fails says so in plain words, never as PowerShell's error record
-// (psNativeText, psReason). The web's text says the same
-// (web/src/lib/agentConnection.ts).
+// (psNativeText, psReason). The connection text's scripts say the same
+// (agent_connect_script.go).
 
 // psQuoted is PowerShell's single-quoted string, typographic single quotes
 // doubled with the ASCII one (commandline.PowerShellQuoted).

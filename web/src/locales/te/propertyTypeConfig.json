@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "ఈ ఎంపికను తొలగించాలా?",
   "defaultOptionKept": "డిఫాల్ట్ ఎంపికను తొలగించలేరు",
   "defaultOptionKeptOk": "సరే",
+  "optionNameTaken": "ఈ పేరు ఇప్పటికే మరో ఎంపికకు ఉంది.",
+  "optionNameTakenOk": "సరే",
   "optionDescription": "ఎంపిక వివరణ",
   "optionDescriptionPlaceholder": "వివరణ జోడించండి…",
   "addOptionDescription": "వివరణ జోడించండి",

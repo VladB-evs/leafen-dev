@@ -1,14 +1,14 @@
 package app
 
 // How an agent signs one of the person's outside services in again
-// (2026-11-22, the user: everything a person can do, an agent does to the
-// end): it makes the sign-in address itself with the key's own route
+// (everything a person can do, an agent does to the end): it makes the
+// sign-in address itself with the key's own route
 // (POST /mcp-services/{id}/sign-in), opens it in a browser it works in, so
 // that the service's own sign-in there is the person's one step, and reads
 // the result through MCP. A service signed in with a token has no sign-in
 // page: the agent connects it again at its address with the new token put
 // in by `leafen mcp secret` from where it is kept, never reading it
-// (mcp_secret_command.go; decision corrected 2026-11-22 10:2x); only an
+// (mcp_secret_command.go); only an
 // agent not allowed to handle secrets leaves the token to its person, who
 // types it on their own screen (secretsFromPerson, person_steps.go).
 

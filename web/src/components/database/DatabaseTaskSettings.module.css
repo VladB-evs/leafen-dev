@@ -586,7 +586,7 @@
 }
 
 /* A phone's settings sheet, as Notion's sub-items and dependencies (seen 2026-10-23 at 375px): 14px gray words 14px in
-   (Notion's end 12 short of the sheet's padding; the bundled font runs ~3% wider, font decision B, so they run on into
+   (Notion's end 12 short of the sheet's padding; the bundled font runs ~3% wider, so they run on into
    it, A90 411 2026-11-18, rather than break a line Notion keeps whole — as the import cards' words do),
    a white picture 4px round, the blue 32px button 12px in, 14px/500. A field's name ("날짜 자동 이동") is a sheet's group
    heading on the shared line, 8 over its picture; the dependency picture and the ways are the desktop's (the picture 10

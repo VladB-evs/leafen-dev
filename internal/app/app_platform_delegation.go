@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // An app's screen acts on a person's data with a short-lived token its host
@@ -133,6 +133,7 @@ func usableApps(app core.App, userID string) ([]usableApp, error) {
 // such app.
 func appStoppedFor(app core.App, userID, installID string) bool {
 	stopped, err := grantedApps(app, userID, "[[status]] != 'active' AND [[removed_at]] = 0")
+	// dropped read: words only; unread, a stopped app is refused as one not found
 	return err == nil && slices.ContainsFunc(stopped, func(usable usableApp) bool { return usable.Install.ID == installID })
 }
 
@@ -270,7 +271,10 @@ func mintAppSession(app core.App, userID, installID, tenancyKey string, opened a
 	}
 	filePageID, fileBlocks := "", "[]"
 	if session.App.Manifest.PersonAccess == appOpenedFileAccess {
-		blockID, ok := appOpenedFileBlock(app, userID, opened)
+		blockID, ok, err := appOpenedFileBlock(app, userID, opened)
+		if err != nil {
+			return appSession{}, err
+		}
 		if opened.PageID == "" || !ok {
 			return session, nil
 		}

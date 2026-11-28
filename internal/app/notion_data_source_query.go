@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // POST /v1/data_sources/{id}/query returns the row pages the official filter

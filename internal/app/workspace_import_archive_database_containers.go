@@ -143,6 +143,7 @@ func validateWorkspaceImportArchiveDatabaseContainer(
 	}
 
 	block, trashed, err := workspaceImportArchiveDatabaseContainerBlock(db, value.BlockID, value.PageID)
+	// dropped read: a read of the archive's own file: one that fails is the archive's, refused as its input
 	if err != nil || block.ID != value.ID || block.Type != "inline_database" ||
 		(!trashed && block.Position != value.Position) ||
 		!sameWorkspaceImportArchiveOptionalID(block.ParentID, value.ParentBlockID) {
@@ -166,6 +167,7 @@ func validateWorkspaceImportArchiveDatabaseContainer(
 	// Every linked member must come from a source database in the archive.
 	for dataSourceID, sourceContainerID := range content.linkedSourceContainers() {
 		var sourceJSON string
+		// dropped read: a read of the archive's own file: one that fails is the archive's, refused as its input
 		if err := db.QueryRow(`
 			SELECT value_json FROM entities WHERE kind = ? AND source_id = ?
 		`, workspaceExportItemDatabaseContainer, sourceContainerID).Scan(&sourceJSON); err != nil {
@@ -233,6 +235,7 @@ func workspaceImportArchiveDatabaseContainerBlock(
 		LIMIT 2
 	`, workspaceExportItemRowBlockTrash, workspaceExportItemBlockTrash, workspaceExportItemRowBlockTrash,
 		blockID).Scan(&trashPageID, &storedJSON)
+	// dropped read: a read of the archive's own file: one that fails is the archive's, refused as its input
 	if err != nil || trashPageID != pageID {
 		return archiveBlockValue{}, false, workspaceImportInputError()
 	}

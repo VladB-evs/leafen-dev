@@ -34,7 +34,8 @@
     "date": "Date",
     "list": "Liste",
     "people": "Personnes",
-    "special": "Spécial"
+    "special": "Spécial",
+    "variables": "Variables"
   },
   "definition": "Définition",
   "showDefinition": "Afficher la documentation",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() manque d’arguments : {{expected}} attendus, {{given}} fournis.",
     "argumentExtra": "Trop d’arguments pour {{name}}().",
     "callFailed": "Impossible d’exécuter {{name}}().",
+    "notCalled": "{{name}}() a besoin de ses parenthèses pour s’exécuter.",
+    "noArguments": "{{name}}() n’accepte aucune valeur : il ne peut donc pas suivre une valeur.",
+    "identifierExpected": "Un nom est attendu ici.",
     "roundNonInteger": "L’arrondi nécessite un nombre entier de décimales, pas {{precision}}.",
     "roundTooManyPlaces": "L’arrondi s’arrête à 12 décimales : {{precision}} ne fonctionnera pas.",
     "toNumberList": "Une liste ne peut pas être passée à toNumber(). Utilisez first() ou at() pour un élément, ou map() pour chacun.",

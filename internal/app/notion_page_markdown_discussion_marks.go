@@ -4,7 +4,7 @@ import "strings"
 
 // A page's Markdown names the discussions runs of words were left on in
 // <span discussion-urls="…">, and a write of it reads them back, as Notion's
-// MCP does (seen 2026-11-22, worker w2334: update_content's old_str is
+// MCP does (seen 2026-11-22: update_content's old_str is
 // matched against the Markdown with those spans, so "charlie." finds nothing
 // when "bravo charlie" holds a discussion; a change inside a span keeps its
 // mark on the new words, "india"→"india2 x" in "hotel india juliet" marking

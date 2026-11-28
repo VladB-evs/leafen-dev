@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -124,7 +124,7 @@ func notionPersonID(id string) string {
 }
 
 // notionPersonSQLPrefix starts a page's creator and last editor in an SQL
-// query's rows, as Notion's do (seen 2026-11-22, worker w2369, twice:
+// query's rows, as Notion's do (seen 2026-11-22, twice:
 // "notion_user-<UUID>" where fetch, view rows and the version tools give
 // user://<UUID>); Notion takes it back as the same person in a people value.
 const notionPersonSQLPrefix = "notion_user-"

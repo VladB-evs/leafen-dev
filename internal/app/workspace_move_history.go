@@ -10,12 +10,12 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A workspace moved from another Leafen server brings its pages' history
-// (the edit history decision of 2026-10-18: a page's history is never cut).
+// (a page's history is never cut).
 // The move keeps the bundle's IDs (workspaceImportKeepIDsSalt), so the
 // history the old server sends after the bundle — each page's and database
 // page's versions, events, checkpoints, history spans and bookmarks as it

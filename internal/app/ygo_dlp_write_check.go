@@ -58,6 +58,7 @@ func (a *ygoRoomAuthorization) roomWorkspace(room string) (string, bool) {
 		return binding.workspaceID, true
 	}
 	page, err := findRecordRemembered(a.app, pagesCollection, room)
+	// dropped read: unread, the room is taken as no workspace's and its check refuses, the narrower side
 	if err != nil || page.GetString("workspace") == "" {
 		return "", false
 	}
@@ -82,6 +83,7 @@ func (a *ygoRoomAuthorization) dlpPolicy(workspaceID string) organizationDLPCont
 		return policy.scanner
 	}
 	workspace, err := findRecordRemembered(a.app, workspacesCollection, workspaceID)
+	// dropped read: unread, the policy read before is kept and read again at the next write
 	if err != nil {
 		return policy.scanner
 	}

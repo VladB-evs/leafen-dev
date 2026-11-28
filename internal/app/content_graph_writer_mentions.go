@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a writer sends back of what they read: a page's graph reaches its
@@ -18,12 +18,32 @@ import (
 // linked one's own name, and the name a page-named database's block keeps
 // are put back as a block's text is.
 
+// restoredNames are the names of mentions' targets one write read, by
+// target, and the first read of one that failed: a change isn't saved with
+// "Untitled" or a page link without its title for what couldn't be read.
+type restoredNames struct {
+	byTarget map[string]string
+	failed   error
+}
+
+func newRestoredNames() *restoredNames {
+	return &restoredNames{byTarget: map[string]string{}}
+}
+
+// fail keeps the first read that failed.
+func (names *restoredNames) fail(err error) {
+	if err != nil && names.failed == nil {
+		names.failed = err
+	}
+}
+
 // restoreGraphWriteAsStored puts back, in a change written through the app,
 // what its writer's reading left out. A page title written as a database's
 // name read with marks — the name its block or its source spells — takes
-// that name's words again.
-func restoreGraphWriteAsStored(app core.App, input *graphMutationInput) {
-	names := map[string]string{}
+// that name's words again. err is a target's name or a block not read: the
+// change is not saved then.
+func restoreGraphWriteAsStored(app core.App, input *graphMutationInput) error {
+	names := newRestoredNames()
 	respelled := map[string]string{}
 	for index := range input.TextUpdates {
 		restoreClosedMentionSpans(app, names, input.TextUpdates[index].Spans)
@@ -66,6 +86,7 @@ func restoreGraphWriteAsStored(app core.App, input *graphMutationInput) {
 			input.PageTitle = &title
 		}
 	}
+	return names.failed
 }
 
 // restoreNameAsStored puts back the mentions of a database's name or
@@ -74,7 +95,7 @@ func restoreGraphWriteAsStored(app core.App, input *graphMutationInput) {
 // by the words it was written with. Other words with marks — a rename's,
 // whose formatting goes — keep each mention whose marks they still hold, in
 // its order, and none of the others' marks (renamedWithMentions).
-func restoreNameAsStored(app core.App, names, respelled map[string]string, words string, spans []graphTextSpan) (string, []graphTextSpan) {
+func restoreNameAsStored(app core.App, names *restoredNames, respelled map[string]string, words string, spans []graphTextSpan) (string, []graphTextSpan) {
 	spelled := spelledName(spans)
 	marked := append([]graphTextSpan(nil), spans...)
 	restored := restoreClosedMentionSpans(app, names, spans)
@@ -129,7 +150,7 @@ func renamedWithMentions(words string, marked, restored []graphTextSpan) (string
 
 // restoreClosedMentionSpans gives each mention written with marks for words
 // its target's name, and reports whether it gave any.
-func restoreClosedMentionSpans(app core.App, names map[string]string, spans []graphTextSpan) bool {
+func restoreClosedMentionSpans(app core.App, names *restoredNames, spans []graphTextSpan) bool {
 	restored := false
 	for index, span := range spans {
 		if !searchMentionHasNoWords(span.Mention) || !closedMentionText(span.Text) {
@@ -144,7 +165,7 @@ func restoreClosedMentionSpans(app core.App, names map[string]string, spans []gr
 // restoreBlockContentAsStored is a block's content as written, less the
 // marks its writer's reading carried and with a page link's title and icon
 // as its block keeps them.
-func restoreBlockContentAsStored(app core.App, names, respelled map[string]string, blockID string, raw json.RawMessage) json.RawMessage {
+func restoreBlockContentAsStored(app core.App, names *restoredNames, respelled map[string]string, blockID string, raw json.RawMessage) json.RawMessage {
 	text := string(raw)
 	if !strings.Contains(text, string(closedMentionMark)) && !strings.Contains(text, string(missingMentionMark)) &&
 		!strings.Contains(text, `"`+publicPageLinkUnavailableKey+`"`) &&
@@ -158,8 +179,9 @@ func restoreBlockContentAsStored(app core.App, names, respelled map[string]strin
 	if _, closed := content[publicPageLinkUnavailableKey]; closed {
 		delete(content, publicPageLinkUnavailableKey)
 		stored := ""
-		_ = app.DB().NewQuery(`SELECT [[content]] FROM {{leafen_blocks}} WHERE [[id]] = {:id} LIMIT 1`).
-			Bind(dbx.Params{"id": blockID}).Row(&stored)
+		_, err := queryRow(app.DB().NewQuery(`SELECT [[content]] FROM {{leafen_blocks}} WHERE [[id]] = {:id} LIMIT 1`).
+			Bind(dbx.Params{"id": blockID}), &stored)
+		names.fail(err)
 		kept := map[string]any{}
 		_ = json.Unmarshal([]byte(stored), &kept)
 		for _, key := range graphReaderPageLinkKeys {
@@ -229,38 +251,45 @@ func closedMentionText(text string) bool {
 // closedMentionTargetName is a mention's target's name now: a page's title,
 // or a database's, read from the page holding it; a block's words for a
 // mention of a block on a page (page_mention_block_anchor.go).
-func closedMentionTargetName(app core.App, names map[string]string, mention, pageID, blockID, databaseID string) string {
+func closedMentionTargetName(app core.App, names *restoredNames, mention, pageID, blockID, databaseID string) string {
 	key := mention + ":" + pageID + "#" + blockID + databaseID
-	if name, known := names[key]; known {
+	if name, known := names.byTarget[key]; known {
 		return name
 	}
 	if mention == "page" && blockID != "" {
 		name := ""
-		if block, there := pageMentionAnchorBlock(app, pageID, blockID); there {
+		block, there, err := pageMentionAnchorBlock(app, pageID, blockID)
+		names.fail(err)
+		if there {
 			name = pageMentionBlockWords(app, block, pageMentionBlockSayer(app, "", block.WorkspaceID))
 		}
 		if name == "" {
 			name = notionUnresolvedMentionTitle
 		}
-		names[key] = name
+		names.byTarget[key] = name
 		return name
 	}
 	target := pageID
 	if mention == "database" {
 		// A data source's mention is named by the source's name (data_source_mentions.go).
-		if dataSourceID, _, _, found, err := mentionedDataSource(app, databaseID); err == nil && found {
-			name, _ := mentionedDataSourceName(app, dataSourceID)
-			names[key] = name
+		dataSourceID, _, _, found, err := mentionedDataSource(app, databaseID)
+		names.fail(err)
+		if err == nil && found {
+			name, err := mentionedDataSourceName(app, dataSourceID)
+			names.fail(err)
+			names.byTarget[key] = name
 			return name
 		}
-		target = mcpDatabaseHolderPageID(app, databaseID)
+		target, err = mcpDatabaseHolderPageIDRead(app, databaseID)
+		names.fail(err)
 	}
 	name := ""
-	_ = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id} LIMIT 1`).
-		Bind(dbx.Params{"id": target}).Row(&name)
+	_, err := queryRow(app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id} LIMIT 1`).
+		Bind(dbx.Params{"id": target}), &name)
+	names.fail(err)
 	if name == "" {
 		name = notionUnresolvedMentionTitle
 	}
-	names[key] = name
+	names.byTarget[key] = name
 	return name
 }

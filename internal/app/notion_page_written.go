@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page a Notion-compatible write puts under a wiki's page, or under a page

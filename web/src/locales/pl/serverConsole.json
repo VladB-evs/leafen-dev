@@ -280,7 +280,8 @@
     "meta": "Wersja tego serwera i sprawdzanie nowszych wersji.",
     "currentTitle": "Bieżąca wersja",
     "securityBand": "Dostępna jest aktualizacja zabezpieczeń {{version}}. Zaktualizuj ten serwer.",
-    "securityBandOpen": "Zobacz aktualizację"
+    "securityBandOpen": "Zobacz aktualizację",
+    "checkOutwardOff": "Wyłączone, gdy połączenia zewnętrzne tego serwera są wyłączone (Dostęp z zewnątrz), więc używane są tylko informacje dołączone do wydania."
   },
   "map": {
     "title": "Tło mapy",
@@ -293,7 +294,8 @@
     "attribution": "Tekst atrybucji",
     "attributionPlaceholder": "Atrybucja wymagana przez dostawcę kafelków",
     "attributionUrl": "Link atrybucji",
-    "otherServers": "Aby użyć innego serwera kafelków, wpisz adres z symbolami zastępczymi {z}, {x} i {y} oraz atrybucję wymaganą przez jego dostawcę."
+    "otherServers": "Aby użyć innego serwera kafelków, wpisz adres z symbolami zastępczymi {z}, {x} i {y} oraz atrybucję wymaganą przez jego dostawcę.",
+    "outwardOff": "Połączenia zewnętrzne tego serwera są wyłączone (Dostęp z zewnątrz), więc rysuje tylko serwer kafelków w jego sieci; w przeciwnym razie mapy pokazują wbudowany kontur."
   },
   "schedule": {
     "title": "Zaplanowane kopie zapasowe",
@@ -1263,7 +1265,8 @@
       "heldMoved": "Dane tego serwera przeniesiono na inny serwer, który teraz odpowiada pod tym adresem.",
       "heldWaiting": "Ten serwer otworzy swój adres, gdy potwierdzi, że nadal ma swoje dane; być może przejął go serwer zapasowy.",
       "heldReplicaUnreachable": "Ten serwer nie może połączyć się ze swoją repliką, więc jego adres czeka na serwer zapasowy albo na to, aż replika znów odpowie.",
-      "unknown": "Adres nie jest otwarty. Powód znajdziesz w szczegółach."
+      "unknown": "Adres nie jest otwarty. Powód znajdziesz w szczegółach.",
+      "outwardOff": "Połączenia zewnętrzne tego serwera są wyłączone, więc tunel nie może dotrzeć do swojej usługi. Włącz je w sekcji Połączenia zewnętrzne poniżej."
     },
     "tokenInvalid": "Sprawdź token tunelu i jego adres, który zaczyna się od https://.",
     "addressInvalid": "Wpisz adres zaczynający się od https://, na przykład https://wiki.example.com",
@@ -1647,5 +1650,11 @@
     "changesNewest_few": "Pokazywane są tylko najnowsze {{count}} commity.",
     "changesNewest_many": "Pokazywane są tylko najnowsze {{count}} commitów.",
     "changesNewest_other": "Pokazywane są tylko najnowsze {{count}} commita."
+  },
+  "outward": {
+    "title": "Połączenia zewnętrzne",
+    "switch": "Zezwalaj na połączenia poza tą siecią",
+    "help": "Serwer łączy się z zewnątrz swojej sieci tylko w przypadkach wymienionych w przewodniku po samodzielnym hostowaniu: codzienne sprawdzanie nowej wersji i lista sponsorów, katalog aplikacji, kafelki map w przeglądarkach, podglądy linków, tunele oraz usługi, które połączysz. Dane obszaru roboczego nie są same z siebie wysyłane do żadnego z nich. W sieci zamkniętej wyłącz tę opcję: serwer nie będzie wtedy łączyć się z niczym poza tym komputerem i jego siecią, a jego serwer poczty, dostawca logowania i kopie zapasowe w tej sieci nadal działają.",
+    "environmentOff": "Wyłączone dla całego wdrożenia przez zmienną środowiskową serwera LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

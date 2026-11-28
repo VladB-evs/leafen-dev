@@ -7,12 +7,12 @@ import (
 	"slices"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database row page's own changes, as Notion's get-version-changes lists
-// them (seen 2026-11-22, worker w2369, rows an agent made in a synthetic
+// them (seen 2026-11-22, rows an agent made in a synthetic
 // database with and without values and edited after): its values as one
 // "properties" record, named by its title at the end of the range and by its
 // data source, without the url a database's changes give its rows
@@ -140,10 +140,13 @@ func mcpVersionRowPageAt(
 	sourceID := ""
 	err := app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_database_rows}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": pageID}).Row(&sourceID)
-	if errors.Is(err, sql.ErrNoRows) || err == nil && mcpOwningDatabaseContainer(app, sourceID) == "" {
+	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
 	if err != nil {
+		return false, err
+	}
+	if containerID, err := mcpOwningDatabaseContainer(app, sourceID); err != nil || containerID == "" {
 		return false, err
 	}
 	target, err := mcpHistoryTargetOf(app, authority, mcpDataSourceURLPrefix+sourceID)

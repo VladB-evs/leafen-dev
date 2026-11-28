@@ -1,14 +1,14 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An agent that has connected to Leafen asks its person how to start —
 // moving their Notion workspace here, or from an empty workspace — only
 // where nothing has come into their workspace yet: the first connection
-// after installing (user 2026-11-20, a hand test on a NAS: asking at the
+// after installing (a hand test on a NAS: asking at the
 // first connection is right, but an agent connected later "was just
 // connected", and one connected after the move asked again). The one
 // judgement is here; everything that offers the start follows it: the
@@ -32,10 +32,12 @@ func agentStartOffered(app core.App, workspaceIDs []string) bool {
 	}
 	for _, workspaceID := range workspaceIDs {
 		pages, err := workspaceArchiveTargetPages(app, workspaceID, false)
+		// dropped read: an offer only; unread, it isn't offered this time
 		if err != nil || pages > 1 {
 			return false
 		}
 		moves := 0
+		// dropped read: an offer only; unread, it isn't offered this time
 		if err := app.DB().NewQuery(`
 			SELECT COUNT(*) FROM {{leafen_notion_migrations}}
 			WHERE [[workspace_id]] = {:workspaceId} AND ([[status]] != 'failed' OR [[run_state]] != '')

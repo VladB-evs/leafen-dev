@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The path above a page, as Notion's bar, search and lists draw it (seen
@@ -238,12 +238,14 @@ func pagePathContainer(app core.App, containerID string) (string, []pagePathCont
 // pagePathView is the first view of a database, or of one of its sources.
 func pagePathView(app core.App, containerID, sourceID string) string {
 	var viewID string
-	_ = app.DB().NewQuery(`
+	// dropped read: which view an address opens at only; unread, it opens at
+	// the database's own first, as one naming none.
+	_, _ = queryRow(app.DB().NewQuery(`
 		SELECT [[place]].[[view_id]] FROM {{leafen_database_container_views}} [[place]]
 		JOIN {{leafen_database_views}} [[view]] ON [[view]].[[id]]=[[place]].[[view_id]]
 		WHERE [[place]].[[container_id]]={:id} AND ({:source}='' OR [[view]].[[data_source_id]]={:source})
 		ORDER BY [[place]].[[position]], [[place]].[[view_id]] LIMIT 1
-	`).Bind(dbx.Params{"id": containerID, "source": sourceID}).Row(&viewID)
+	`).Bind(dbx.Params{"id": containerID, "source": sourceID}), &viewID)
 	return viewID
 }
 

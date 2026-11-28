@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // View links: a short-lived, read-only address of one page, at a screen
@@ -108,7 +108,9 @@ func createViewLink(event *core.RequestEvent) error {
 	if err != nil {
 		return apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.")
 	}
-	if trashed, err := pageInTrashPath(event.App, pageID); err != nil || trashed {
+	if trashed, err := pageInTrashPath(event.App, pageID); err != nil {
+		return err
+	} else if trashed {
 		return apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.")
 	}
 	// The organization's view link rules: whether they are made at all, how
@@ -133,10 +135,12 @@ func createViewLink(event *core.RequestEvent) error {
 	// A view names one of the databases' views on this page.
 	if viewID != "" {
 		var found int
-		if err := event.App.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_database_views}}
+		if _, err := queryRow(event.App.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_database_views}}
 			WHERE [[id]] = {:view} AND [[page_id]] = {:page} AND [[workspace_id]] = {:workspace}`).Bind(dbx.Params{
 			"view": viewID, "page": pageID, "workspace": authorization.Workspace.WorkspaceID,
-		}).Row(&found); err != nil || found != 1 {
+		}), &found); err != nil {
+			return err
+		} else if found != 1 {
 			return apiError(event, http.StatusBadRequest, errorCodeViewLinkInvalid, "Choose a view of a database on this page.")
 		}
 	}

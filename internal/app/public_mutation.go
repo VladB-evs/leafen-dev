@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 type publicMutationTurn struct {
@@ -226,7 +226,7 @@ func grantPublicMutationPermission(
 			app, input.PrincipalID, authorization.Workspace.Organization.OrganizationID,
 			permissionOrganizationActive,
 		); err != nil {
-			return publicMutationRefused("principalId names no person of this workspace's organization; share by email to invite someone new")
+			return refusedUnlessStorage(publicMutationRefused("principalId names no person of this workspace's organization; share by email to invite someone new"), err)
 		}
 	}
 	stored, err := pageShareStoredPrincipal(app, authorization.Page.Id, input.PrincipalType, input.PrincipalID)

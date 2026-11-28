@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 func (r *durableJobRunner) discoverNotionFileChunk(
@@ -161,7 +161,9 @@ func loadNotionFileTask(app core.App, jobID, sourceID string) (storedNotionFileT
 // notionImportFileMadeBefore reports a file an earlier run of the migration
 // brought and this one won't use: what holds it was made then, and the source
 // hasn't changed its row's cell since (notion_migration_source_change.go). A
-// run again copying it anew would only leave a copy nothing points at.
+// run again copying it anew would only leave a copy nothing points at. A
+// block an earlier run left as the empty place of a file it couldn't copy
+// still waits for it: this run copies it (notion_import_file_place.go).
 func notionImportFileMadeBefore(app core.App, job storedJob, payload notionImportJobPayload, sourceID string) (bool, error) {
 	if payload.MigrationID == "" {
 		return false, nil
@@ -173,10 +175,11 @@ func notionImportFileMadeBefore(app core.App, job storedJob, payload notionImpor
 		holder = owner
 	}
 	made := []struct {
-		Kind string `db:"kind"`
+		Kind     string `db:"kind"`
+		NativeID string `db:"native_id"`
 	}{}
 	if err := app.DB().NewQuery(`
-		SELECT [[kind]] FROM {{leafen_notion_import_mappings}}
+		SELECT [[kind]], [[native_id]] FROM {{leafen_notion_import_mappings}}
 		WHERE [[job_id]]={:jobId} AND [[source_id]]={:holder} AND [[kind]] IN ('block','page','row','data_source')
 	`).Bind(dbx.Params{"jobId": job.ID, "holder": holder}).All(&made); err != nil {
 		return false, err
@@ -185,6 +188,11 @@ func notionImportFileMadeBefore(app core.App, job storedJob, payload notionImpor
 		return false, nil
 	}
 	for _, mapping := range made {
+		if mapping.Kind == "block" && cell == "" {
+			if waiting, err := notionFilePlaceWaiting(app, mapping.NativeID); err != nil || waiting {
+				return false, err
+			}
+		}
 		if mapping.Kind != "row" {
 			continue
 		}

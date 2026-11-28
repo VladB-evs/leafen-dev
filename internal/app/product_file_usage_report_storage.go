@@ -11,8 +11,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type authorizedProductFileUsageReportRequest struct {
@@ -208,7 +208,7 @@ func createProductFileUsageReportJob(
 	err = insert()
 	if err != nil {
 		existing, loadErr := loadProductFileUsageReportJob(ctx, app, request)
-		if loadErr == nil {
+		if loadErr == nil { // dropped read: chooses the answer only; unread, the insert's own failure is answered
 			return existing, nil
 		}
 		// A report is moved on by the screen that asked for it. One no screen
@@ -232,7 +232,7 @@ func createProductFileUsageReportJob(
 		activeErr := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_file_usage_report_jobs}}
 			WHERE [[lifecycle_key]]={:lifecycleKey} AND [[status]]='running'`).
 			WithContext(ctx).Bind(dbx.Params{"lifecycleKey": job.LifecycleKey}).Row(&activeCount)
-		if activeErr == nil && activeCount == 1 {
+		if activeErr == nil && activeCount == 1 { // dropped read: chooses the refusal's words only; unread, the insert's own failure is answered
 			return job, refusedUnlessStorage(errFileUsageReportUnavailable, err)
 		}
 		return job, err

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -21,9 +21,9 @@ import (
 // of its page say which blocks it changed, and they're listed in the order it
 // first changed them (workspaceActivityChangedBlocks) — not the page's: a
 // line typed later between two earlier ones comes after them, and a sub-page
-// duplicated later from its block's handle comes last (seen 2026-11-17 by
-// worker w1632 in two tabs, first account, test workspace: "one, A, two,
-// mid, A (1)" for a page of one, mid, A, A (1), two; and by w1625). Each
+// duplicated later from its block's handle comes last (seen 2026-11-17 in two
+// tabs, test workspace: "one, A, two, mid, A (1)" for a page of one, mid, A, A
+// (1), two). Each
 // block is read before the group's first version and at its last as a
 // version's snapshot reads it — its state, and its text from the checkpoint
 // with the typing since replayed.

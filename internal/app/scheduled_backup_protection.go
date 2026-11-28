@@ -15,8 +15,8 @@ import (
 	"unicode"
 )
 
-// Backups and the replica that leave the machine are sealed (decided
-// 2026-10-18, "모두 해줘, 백업은 비밀번호로도 복구 코드로도 할 수 있게"):
+// Backups and the replica that leave the machine are sealed, and restore
+// with a password or with a recovery code alike:
 // each backup place's data is sealed with a random backup key, and that key
 // is wrapped by a recovery code, a password, or both, kept in the place's
 // keys.json beside it. Either opens the backups; changing or dropping one

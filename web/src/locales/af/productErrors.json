@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen kon nie bevestig of die passkey-verandering voltooi is nie.",
         "stateCheckAction": "Verfris die passkey-lys voordat jy weer probeer. Gaan jou toestel se sleutelbestuurder na as ’n nuwe sleutel geskep is maar nie hier gestoor is nie."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Laai die buiteverbindings-instelling",
+        "deniedEffect": "Die buiteverbindings-instelling is nie gelaai nie; niks is verander nie.",
+        "uncertainEffect": "Leafen kon nie bevestig of buiteverbindings aan is nie.",
+        "stateCheckAction": "Laai die instelling weer voor jy dit verander."
+      },
+      "save": {
+        "operation": "Skakel buiteverbindings aan of af",
+        "deniedEffect": "Buiteverbindings het gebly soos dit was.",
+        "uncertainEffect": "Leafen kon nie bevestig of die verandering gestoor is nie.",
+        "stateCheckAction": "Laai die instelling weer om te sien of buiteverbindings aan is voordat jy dit weer verander."
+      }
     }
   },
   "correctable": {

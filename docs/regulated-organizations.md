@@ -1,7 +1,5 @@
 # Leafen in a regulated organization
 
-English · [한국어](regulated-organizations.ko.md)
-
 > This page is general information about Leafen's settings, not legal advice.
 > What a law firm, a clinic or a public body owes its clients, patients or
 > citizens differs by country and profession; check with your own counsel and
@@ -20,7 +18,10 @@ Leafen runs on a server you run ([self-hosting](self-hosting.md)): pages,
 databases, files and records stay on that server and its backups. No
 Leafen service sits between your people and it. Put it where your rules allow
 — your own office, your own cloud account, your country — and keep its
-backups there too.
+backups there too. The few connections the server opens outside its network
+on its own are all listed in [Outside connections](self-hosting.md#outside-connections);
+on a closed network, `LEAFEN_OUTWARD_CONNECTIONS=off` turns every one of them
+off.
 
 ## 2. Choose where the model reads
 
@@ -51,10 +52,13 @@ often in another country. Then, as most rules ask:
 ## 3. What an agent may reach
 
 An agent's connection works with its person's rights and no more: what they
-may not open, it may not either. A connection reaches only the workspaces its
-person gave it, with the scope they chose — read, content, structure or admin
-— and the person sees and ends it as Notion's connections are. What also holds
-it in:
+may not open, it may not either. Connected the usual way (`leafen connect`, or
+the text Settings → Features → Agents copies), an agent reaches what its person
+reaches, in all their workspaces. To give an agent less, give it an MCP token
+instead: one workspace, with the pages and tools chosen on its page (Settings →
+Features → Agents → MCP address and keys → **Create key**, then the token's
+page under the developer tools' **MCP tokens**). The person sees each
+connection and ends it. What also holds it in:
 
 - Settings → Enterprise controls → **Data loss prevention**: sensitive terms
   checked as pages, rows, comments and files are written, and **Block public
@@ -75,8 +79,8 @@ and a person moves or shares the finished piece into the client's.
 ## 4. Clients as guests
 
 Invite a client as a guest: a guest sees only the pages shared with them,
-never the rest of the workspace. Who sees what is set with the same tools as
-in Notion:
+never the rest of the workspace. Who sees what is set with these
+tools:
 
 - **Teamspaces.** Keep each practice group's or matter's pages in a
   teamspace of its own (Settings → Teamspaces → New teamspace): **Closed**
@@ -85,8 +89,8 @@ in Notion:
   people who must not see each other's matters. Add its people one by one or
   as a **group** (Settings → People → Groups).
 - **Sharing.** A page's Share menu gives the client a level on that page —
-  view, comment or edit — and the pages under it come with it, as Notion's
-  sub-pages take their parent's sharing. Sharing a page with the client
+  view, comment or edit — and the pages under it come with it, taking their
+  parent's sharing. Sharing a page with the client
   makes them the organization's guest.
 - **Page-level access.** In a database's Share menu, Page-level access → "Add
   new rule" gives everyone selected in a person property access to their own
@@ -115,7 +119,7 @@ in Notion:
   server's administrators can turn the read log off, for the whole server
   (Settings → Server → Audit log → Read log); keep it on.
 - **Who viewed, in page analytics** (Settings → Organization, under the audit
-  log): "Each person chooses", as Notion's "Show my view history"; "Show
+  log): "Each person chooses", by their own "Show my view history"; "Show
   everyone", so no one hides their views — a law firm's choice; or "Show no
   one", only view counts — where seniors' visits shouldn't show to their
   staff. The read log keeps every read whichever it is.

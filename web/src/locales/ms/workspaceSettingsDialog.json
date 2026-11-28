@@ -1882,6 +1882,7 @@
     "copyText": "Salin teks",
     "pasteHint": "Salin teks dan tampal dalam ejen seperti Claude Code atau Codex: ia akan menyambung sendiri.",
     "keyLine": "Kunci yang diterima ejen: kebenaran saya sendiri · sehingga {{date}} (penyambung aplikasi sembang memperbaharui diri semasa digunakan)",
+    "narrowLine": "Secara lalai, ejen mencapai semua yang anda capai. Untuk memberi akses yang lebih terhad, buat token MCP sebagai gantinya (Tetapan → Ciri → Ejen → Alamat dan kunci MCP → Cipta kunci): satu ruang kerja, dengan halaman dan alat yang anda pilih pada halaman token itu.",
     "workspacesLegend": "Ruang kerja untuk disambungkan",
     "defaultWorkspaceLine": "Ruang kerja lalai: tempat ejen bekerja apabila ia tidak menyebut ruang kerja",
     "defaultWorkspaceLabel": "Ruang kerja lalai",
@@ -1891,7 +1892,7 @@
     "cursor": "Sambungkan Cursor",
     "vscode": "Tambah ke VS Code",
     "instructionTitle": "Baris untuk fail arahan anda",
-    "instructionHint": "Tambahkan pada fail arahan seluruh pengguna anda (~/.claude/CLAUDE.md atau ~/.codex/AGENTS.md) supaya ejen menggunakan Leafen sebagai memori anda di mana-mana; untuk hadkannya pada satu folder kemudian, alihkannya ke fail folder itu sendiri (CLAUDE.md, AGENTS.md). Sertakan alamat sahaja, jangan sekali-kali kunci.",
+    "instructionHint": "Tambahkannya di tempat yang anda pilih, bukan secara automatik: dalam fail arahan seluruh pengguna anda (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md atau fail ejen anda sendiri), dan ejen akan mencari Leafen sebelum menjawab tentang kerja anda dalam setiap projek; atau dalam fail satu projek (CLAUDE.md, AGENTS.md dalam foldernya), dan hanya kerja di situ sahaja. Sertakan alamat sahaja, bukan kunci.",
     "httpsRequired": "Alamat ini ({{origin}}) tidak disulitkan, jadi ejen tidak dapat menyambung kepadanya.",
     "httpsRequiredChoose": "Hidupkan alamat awam untuk menyambung melalui HTTPS. Untuk ejen pada komputer ini, anda juga boleh membuka Leafen pada alamat localhostnya dan menyambung di sana.",
     "httpsRequiredAsk": "Minta pentadbir pelayan menghidupkan alamat awam. Untuk ejen pada komputer pelayan itu sendiri, anda juga boleh membuka Leafen pada alamat localhostnya dan menyambung di sana.",
@@ -2767,5 +2768,6 @@
   "auditStatusActive": "aktif",
   "auditSettingOthers_other": "{{count}} tetapan lain",
   "emailRemove": "Buang",
-  "emailRemoved": "Alamat e-mel dibuang"
+  "emailRemoved": "Alamat e-mel dibuang",
+  "auditOutwardConnectionsUpdate": "Sambungan luar dihidupkan atau dimatikan"
 }

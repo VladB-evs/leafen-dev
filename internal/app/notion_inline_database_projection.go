@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func notionInlineDatabaseTitle(
@@ -73,6 +73,7 @@ func notionInlineDatabaseTitleWith(
 			app, authorization.Identity.PrincipalID,
 			rows[0].SourcePageID, permissionWorkspaceRead,
 		)
+		// dropped read: names only; unread, the database goes by its own title
 		if err != nil || sourcePage.Workspace.OwnerID != authorization.Page.Workspace.OwnerID ||
 			sourcePage.Workspace.WorkspaceID != authorization.Page.Workspace.WorkspaceID ||
 			sourcePage.Page.GetBool("in_trash") ||
@@ -104,6 +105,7 @@ func inlineDatabaseOwnName(app core.App, sourceID string) []graphTextSpan {
 		Title string `db:"title"`
 		Spans string `db:"title_spans"`
 	}{}
+	// dropped read: names only; unread, the database goes by its own title
 	if app.DB().NewQuery(`SELECT [[title]], [[title_spans]] FROM {{leafen_data_sources}} WHERE [[id]]={:id}`).
 		Bind(dbx.Params{"id": sourceID}).One(&stored) != nil || stored.Title == "" {
 		return nil

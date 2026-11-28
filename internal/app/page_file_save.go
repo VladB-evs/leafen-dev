@@ -11,16 +11,16 @@ import (
 	"sync"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
 	"github.com/reearth/ygo/crdt"
 )
 
-// A file block's file is saved from the app that opened it (document apps
-// decision of 2026-10-10, 2, 3 and 11). Nobody holds a file: whoever may
+// A file block's file is saved from the app that opened it. Nobody holds a
+// file: whoever may
 // change the page edits it, and Leafen tells each of them who else has it
 // open, which holds nothing up. A save puts the new file in the block only
 // while the block still holds the version that person opened; over a newer
@@ -93,7 +93,9 @@ func pageFileBlock(event *core.RequestEvent, requirement permissionRequirement) 
 	}
 	pageID, blockID := strings.TrimSpace(event.Request.PathValue("pageId")), strings.TrimSpace(event.Request.PathValue("blockId"))
 	if _, err := authorizePageBody(event.App, user.Id, pageID, requirement); err != nil {
-		return "", storedNotionBlock{}, graphFileBlockContent{}, false, apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.")
+		return "", storedNotionBlock{}, graphFileBlockContent{}, false, refusalUnlessStorage(err, func() error {
+			return apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.")
+		})
 	}
 	// A block by its own id, or by the id the Notion-compatible API shows.
 	if resolved, ok := resolveNotionBlockID(event.App, blockID); ok {
@@ -120,7 +122,9 @@ func openPageBlockFileRoute(event *core.RequestEvent) error {
 		return err
 	}
 	name := ""
-	_ = event.App.DB().NewQuery(`SELECT [[name]] FROM {{users}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": personID}).Row(&name)
+	// dropped read: the name only tells the file's other openers who has it
+	// open; unread, they are told without it.
+	_, _ = queryRow(event.App.DB().NewQuery(`SELECT [[name]] FROM {{users}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": personID}), &name)
 	now := time.Now()
 	pageFileOpeners.Lock()
 	defer pageFileOpeners.Unlock()
@@ -163,6 +167,9 @@ func closePageBlockFileRoute(event *core.RequestEvent) error {
 // ok false when it answered instead.
 func pageFileUploaded(event *core.RequestEvent, personID string, block storedNotionBlock, fileID string) (*core.Record, bool, error) {
 	record, err := event.App.FindRecordById(filesCollection, strings.TrimSpace(fileID))
+	if storageFailure(err) {
+		return nil, false, err
+	}
 	if err != nil || record.GetString("workspace") != block.WorkspaceID || record.GetString("created_by") != personID ||
 		record.GetString("sha256") == productFileUploadPendingDigest {
 		return nil, false, apiError(event, http.StatusBadRequest, errorCodePageFileSaveInvalid, "Upload the file to this workspace first.")
@@ -390,10 +397,11 @@ func pageFileVersionOf(blockID string, content graphFileBlockContent) pageFileVe
 // pageFileSavedBy names who uploaded a file, as the page's people see them.
 func pageFileSavedBy(app core.App, fileID string) string {
 	name := ""
-	_ = app.DB().NewQuery(`
+	// dropped read: words only; unread, it names no one.
+	_, _ = queryRow(app.DB().NewQuery(`
 		SELECT COALESCE([[users]].[[name]], '') FROM {{leafen_files}} AS [[file]]
 		JOIN {{users}} AS [[users]] ON [[users]].[[id]] = [[file]].[[created_by]]
 		WHERE [[file]].[[id]] = {:id}
-	`).Bind(dbx.Params{"id": fileID}).Row(&name)
+	`).Bind(dbx.Params{"id": fileID}), &name)
 	return name
 }

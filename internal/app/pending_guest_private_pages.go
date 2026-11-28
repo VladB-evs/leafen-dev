@@ -3,8 +3,8 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A guest whose membership of a workspace is pending makes private pages
@@ -38,7 +38,7 @@ func pendingGuestPrivatePages(app core.App, principalID string, workspace *core.
 func pendingGuestPageCreationWorkspace(app core.App, principalID, workspaceID string) (workspaceAuthorization, error) {
 	workspace, err := app.FindRecordById(workspacesCollection, workspaceID)
 	if err != nil {
-		return workspaceAuthorization{}, permissionDenied()
+		return workspaceAuthorization{}, refusedUnlessStorage(permissionDenied(), err)
 	}
 	keeps, err := pendingGuestPrivatePages(app, principalID, workspace)
 	if err != nil {
@@ -82,7 +82,7 @@ func privatelyOwnedPageIDs(app core.App, principalID string, rows []storedBootst
 func pageGrantCreationWorkspace(app core.App, principalID, workspaceID string) (workspaceAuthorization, error) {
 	workspace, err := app.FindRecordById(workspacesCollection, workspaceID)
 	if err != nil {
-		return workspaceAuthorization{}, permissionDenied()
+		return workspaceAuthorization{}, refusedUnlessStorage(permissionDenied(), err)
 	}
 	return authorizePageGrantWorkspace(app, principalID, workspace)
 }

@@ -3517,10 +3517,10 @@ iframe.videoPlayer {
   background: transparent;
 }
 /* A document that will not draw keeps the frame the block's height inside
-   its line, as Notion's (seen 2026-11-15 at 1440, w1186: the block 372 for a
+   its line, as Notion's (seen 2026-11-15 at 1440: the block 372 for a
    Word file that would not draw, as for one drawn: 34 head, 320 + 2 frame),
    and says so as Notion's PDF view does for a document it can't draw (seen
-   2026-11-15, w1297, a .doc of random bytes: the frame on its element ground,
+   2026-11-15, a .doc of random bytes: the frame on its element ground,
    one 16/24 line 8px down and 16px in). A plain-table sheet's embed shows
    Notion's card instead (DocumentPreviewFailedCard). */
 .documentEmbedFailed {
@@ -4322,8 +4322,14 @@ button.fileInfo:focus-visible::after { content: ""; position: absolute; inset: 0
 /* Synced block: as Notion's (measured 2026-10-31 at 1280px), its blocks sit
    where they would without it. While the caret is in it a 2px frame, 6px
    round, goes round the block's column, and a toolbar hangs over its top
-   right 40px up: the pages it is synced to, copy and the block's menu. */
+   right 40px up: the pages it is synced to, copy and the block's menu. Its
+   box is a block's, 6px past the text on each side (--synced-block-outset),
+   as Notion's (seen 2026-11-28 in Chrome at 1440, two tabs, an original and a
+   copy: the box and its frame 720 wide where the text is 708): the frame and
+   what stands in the copy's place for one who can't open its original
+   (SyncedNoAccess) take it. */
 .syncedBlock {
+  --synced-block-outset: 6px;
   position: relative;
   width: 100%;
 }
@@ -4360,7 +4366,7 @@ button.fileInfo:focus-visible::after { content: ""; position: absolute; inset: 0
 .syncedBlock:is([data-caret-inside="true"], [data-chosen], :focus-within)::after {
   content: "";
   position: absolute;
-  inset: 0 -6px;
+  inset: 0 calc(-1 * var(--synced-block-outset));
   border: 2px solid var(--synced-block-frame);
   border-radius: 6px;
   pointer-events: none;

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An account's security changing — its password, its email addresses, its
@@ -76,6 +76,7 @@ func accountSecurityNoticeMail(app core.App, userID string, change accountSecuri
 func accountSecurityNoticeOf(app core.App, userID string, change accountSecurityChange, facts accountSecurityNoticeFacts,
 	request *http.Request, also ...string) (accountSecurityNoticeSent, bool) {
 	user, err := app.FindRecordById("users", userID)
+	// dropped read: a notice only; unread, none is sent and the change stands
 	if err != nil {
 		return accountSecurityNoticeSent{}, false
 	}
@@ -83,6 +84,7 @@ func accountSecurityNoticeOf(app core.App, userID string, change accountSecurity
 		return accountSecurityNoticeSent{}, false
 	}
 	language, err := serverTextLanguage(app, userID, request)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}

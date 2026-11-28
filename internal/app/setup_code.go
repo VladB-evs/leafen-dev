@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// The first setup from the outside internet takes a one-time code (the
-// multi-server decision's 2026-10-20 change: no one becomes the
+// The first setup from the outside internet takes a one-time code (no one
+// becomes the
 // administrator just by opening a new server first, as bots scan for them):
 // the code in the setup link the server prints, which lasts while it runs
 // unset, or the one the operator gave it in LEAFEN_SETUP_CODE (a hosting

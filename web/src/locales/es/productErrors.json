@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen no pudo confirmar si el cambio de passkey se completó.",
         "stateCheckAction": "Actualiza la lista de passkeys antes de volver a intentarlo. Si se creó una clave nueva pero no se guardó aquí, revisa el gestor de claves de tu dispositivo."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Cargar la configuración de conexiones externas",
+        "deniedEffect": "No se cargó la configuración de conexiones externas; no se cambió nada.",
+        "uncertainEffect": "Leafen no pudo confirmar si las conexiones externas están activadas.",
+        "stateCheckAction": "Vuelve a cargar la configuración antes de cambiarla."
+      },
+      "save": {
+        "operation": "Activar o desactivar las conexiones externas",
+        "deniedEffect": "Las conexiones externas se quedaron como estaban.",
+        "uncertainEffect": "Leafen no pudo confirmar si el cambio se guardó.",
+        "stateCheckAction": "Vuelve a cargar la configuración para ver si las conexiones externas están activadas antes de cambiarla de nuevo."
+      }
     }
   },
   "correctable": {

@@ -10,10 +10,10 @@ import (
 // every group a name, a line and its counts, the connection's grant and the
 // line on what to do next — is what an agent reads first of what Leafen
 // does, kept to about two thousand tokens, at most 2,600 (four characters a
-// token; the operations' map decision of 2026-11-26). The server checks it
+// token). The server checks it
 // as it makes its first MCP server, beside the instructions' room and the
 // tools' descriptions (checkedMCPToolArguments), and doesn't start when a
-// group's line has grown past it (2026-11-27, the gate's lap 13: the kinds of
+// group's line has grown past it (2026-11-27: the kinds of
 // connection to suggest, put in the connections' group's line, took the map
 // to 10,828 characters). It is measured as an MCP token of one workspace is
 // answered, the longest map a connection gets: every group of the data with

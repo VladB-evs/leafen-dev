@@ -59,7 +59,7 @@ func notionMarkdownMentionSaid(name string, attributes map[string]string) string
 // its data sources. An agent's names none: Notion refuses
 // one of a UUID no agent has, and of a person's ID (seen 2026-11-22, a
 // page's "v2" by insert_content and create-pages, a comment's by its MCP
-// and public API), and Leafen has no agents (user decision 2026-10-29) —
+// and public API), and Leafen has no agents —
 // an agent that works in it does so as the person who connected it. Any
 // other address names one as far as this can tell.
 func notionMarkdownMentionNamesOne(address string) bool {

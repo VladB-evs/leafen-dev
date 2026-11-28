@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func requestEmailVerification(event *core.RequestEvent) error {
@@ -89,7 +89,9 @@ func requestPasswordReset(event *core.RequestEvent) error {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodePasswordResetFailed, "Couldn't request a password reset.", err)
 	}
 	// An app's account has no mailbox and never signs in.
-	if _, integration, err := integrationAccountOf(event.App, user.Id); err != nil || integration {
+	if _, integration, err := integrationAccountOf(event.App, user.Id); err != nil {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodePasswordResetFailed, "Couldn't request a password reset.", err)
+	} else if integration {
 		return event.JSON(http.StatusAccepted, authAcceptedResponse{Accepted: true})
 	}
 	if err := createAndDeliverAuthMessageToRecipient(event, user, authMessagePasswordReset, input.Email); err != nil {
@@ -202,7 +204,10 @@ func createAndDeliverAuthMessage(event *core.RequestEvent, user *core.Record, ki
 
 func createAndDeliverAuthMessageToRecipient(event *core.RequestEvent, user *core.Record, kind, recipient string) error {
 	settings, err := loadAdministratorSettings(event.App)
-	if err != nil || !settings.SMTPEnabled {
+	if err != nil {
+		return err
+	}
+	if !settings.SMTPEnabled {
 		return errorCode(errorCodeEmailDeliveryFailed)
 	}
 	ttl := time.Duration(authVerificationTokenTTLSeconds) * time.Second
@@ -224,6 +229,7 @@ func createAndDeliverAuthMessageToRecipient(event *core.RequestEvent, user *core
 	}
 	outcome := smtpDeliverySettledFailure
 	language, languageErr := serverTextLanguage(event.App, user.Id, event.Request)
+	// dropped read: words' language only; unread, the request's language is used
 	if languageErr != nil {
 		language = requestTextLanguageIn(event.App, event.Request)
 	}

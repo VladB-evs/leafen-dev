@@ -6,8 +6,8 @@ import css from "./FirstInstall.module.css";
 import { pageMarkSource } from "@/lib/pageMark";
 
 /**
- * A first run step drawn as the language and name steps are (the user's word,
- * 2026-10-27): the sign-in screen's panel — the mark and "Leafen" over the
+ * A first run step drawn as the language and name steps are: the sign-in
+ * screen's panel — the mark and "Leafen" over the
  * step — on a layer of its own over the whole window (FirstRunLayer), wide as
  * the server step where its content is, with no close; the step's own
  * "나중에" passes it. It names the window and its tab after its title.

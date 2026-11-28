@@ -226,7 +226,7 @@ export function pageHistoryChangedDatabases(
 /**
  * A database page's properties whose values a version changed from the entry
  * before it, as Notion's preview outlines a row page's changed value and counts
- * it as a change ("1 / 1개", seen once by worker w1181 on 2026-11-15: a status
+ * it as a change ("1 / 1개", seen once on 2026-11-15: a status
  * set to "할 일"). Without the values before (the page's first entry, or a page
  * that isn't a database's), none.
  */

@@ -15,7 +15,7 @@ import dialogStyles from "@/components/settings/DeveloperSettings.module.css";
  * "+ 새 MCP 토큰" on its tab, as Notion makes one there (its documentation:
  * a token an MCP client sends as a bearer, with no sign-in): its name and
  * how long it lives, a year unless chosen, as Notion's personal access
- * tokens (agent key decision of 2026-11-16) — then straight to the token's
+ * tokens — then straight to the token's
  * page, as Notion goes (seen 2026-11-09), which shows the key until it is
  * left and chooses its tools. It acts as the person who makes it, with every
  * tool on, as the settings' manual tokens do.

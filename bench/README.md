@@ -35,9 +35,9 @@ it. With 500,000 accounts this took 75 minutes of sign-ups, 8 of members and
 ## 2. The levels
 
 ```sh
-LEAFEN_BIN=bench-run/leafen BENCH_DIR=bench-run sh bench/level.sh 300k 30000
-LEAFEN_BIN=bench-run/leafen BENCH_DIR=bench-run sh bench/level.sh 400k 40000
-LEAFEN_BIN=bench-run/leafen BENCH_DIR=bench-run sh bench/level.sh 500k 50000
+LEAFEN_BIN=bench-run/leafen BENCH_DIR=bench-run sh bench/level.sh 30k 30000
+LEAFEN_BIN=bench-run/leafen BENCH_DIR=bench-run sh bench/level.sh 40k 40000
+LEAFEN_BIN=bench-run/leafen BENCH_DIR=bench-run sh bench/level.sh 50k 50000
 ```
 
 Each level copies the stopped data (a clone where the disk can, so it costs

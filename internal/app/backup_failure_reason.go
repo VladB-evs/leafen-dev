@@ -16,11 +16,11 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Why a backup, a restore or a backup file failed, for the people and agents
-// who have to fix it (user 2026-11-22: a WebDAV server answering 301 left
+// who have to fix it (a WebDAV server answering 301 once left
 // only LEAFEN_SCHEDULED_BACKUP_FAILED in the status and a log line with no
 // words, and the cause was found by asking the server by hand). A failure
 // has a code — the common causes each their own: refused credentials, the
@@ -275,8 +275,8 @@ func scheduledBackupSecrets(app core.App, schedule storedScheduledBackup) []stri
 }
 
 // The common cause of what a place answered, one line beside the failure's
-// code and reason, at this one boundary for every place and channel (user
-// 2026-11-22: a pCloud WebDAV folder answered only 401 — its account wanted
+// code and reason, at this one boundary for every place and channel (a
+// pCloud WebDAV folder once answered only 401 — its account wanted
 // the new device confirmed from a mail — and the cause was found by reading
 // that mail): what the answer's status commonly means, for the screen to say
 // in its language, agents in words (backupFailureCauseSay) and the mail.

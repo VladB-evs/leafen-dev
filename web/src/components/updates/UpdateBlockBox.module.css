@@ -12,7 +12,7 @@
   line-height: 21px;
 }
 /* An added one's tint is Notion's rgba(35, 131, 226, .1) in light and dark alike, a shade under the added line's
-   band (.14) an added callout's box sits on (seen 2026-11-17 in a page's updates tab, both themes, worker w1670). */
+   band (.14) an added callout's box sits on (seen 2026-11-17 in a page's updates tab, both themes). */
 .box[data-change="added"] {
   background: rgba(35, 131, 226, 0.1);
   color: var(--c-accent-blue);

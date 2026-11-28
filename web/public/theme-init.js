@@ -3,18 +3,41 @@
 // Every page of the app runs this first, an older build's page too, before
 // any of the app's code: what it does can't wait for that code to come.
 
-// The person's light or dark look, before anything is drawn.
+// The person's light or dark look, before anything is drawn. What the head
+// names by the look follows it, here and as it changes (lib/theme.ts): each
+// element there with data-light and data-dark takes the look's. The manifest
+// (index.html), so an app installed now opens on a launch screen of its look
+// — Android's Chrome keeps the colors it was installed with, one of each;
+// and, opened as an installed app, the color of the status and navigation
+// bars, Leafen's soft ground of the look (index.html's bar strips), at once
+// as the look changes. A browser tab names none, keeping its own toolbar, as
+// Notion's page names none.
 (() => {
+  let theme = "light";
   try {
     const pref = localStorage.getItem("leafen:theme") || "system";
     const dark =
       pref === "dark" ||
       (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-    const theme = dark ? "dark" : "light";
+    theme = dark ? "dark" : "light";
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
   } catch {
     document.documentElement.dataset.theme = "light";
+  }
+  try {
+    if (matchMedia("(display-mode: standalone)").matches) {
+      const bars = document.createElement("meta");
+      bars.name = "theme-color";
+      bars.dataset.light = "#f9f8f7";
+      bars.dataset.dark = "#202020";
+      document.head.append(bars);
+    }
+    for (const named of document.head.querySelectorAll("[data-light][data-dark]")) {
+      named.setAttribute(named.localName === "link" ? "href" : "content", named.dataset[theme]);
+    }
+  } catch {
+    // The manifest stays the light one, and the bars the manifest's.
   }
 })();
 

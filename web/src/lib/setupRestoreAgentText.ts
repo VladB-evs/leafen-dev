@@ -4,7 +4,7 @@ import { SETUP_RESTORE_API_PATH, SETUP_RESTORE_MCP_PATH } from "./setupRestore";
 
 /**
  * The sentence the person pastes to the agent they leave a first-setup
- * restore to (user decision 2026-11-19, server: setup_restore_agent.go), in
+ * restore to (server: setup_restore_agent.go), in
  * the person's language, which the agent then speaks with them; the code,
  * addresses and names stay as they are. The restore MCP endpoint takes no
  * sign-in and its address holds no secret: the code goes in every call, so

@@ -28,6 +28,7 @@ import {
 } from "./commentPatches";
 import { showSuggestionSettling } from "./suggestionSettling";
 import { databaseRowCommentTransport } from "./commentRowTransport";
+import { errorField } from "@/lib/errorField";
 
 export type NativeComment = Comment & Pick<CommentRecord, "originalGone"> & {
   /** The workspace files the comment holds, as they are now. */
@@ -108,9 +109,8 @@ function nativeComment(record: CommentRecord): NativeComment {
 }
 
 function errorCode(error: unknown) {
-  return error && typeof error === "object" && typeof Reflect.get(error, "code") === "string"
-    ? String(Reflect.get(error, "code"))
-    : "";
+  const code = errorField(error, "code");
+  return typeof code === "string" ? code : "";
 }
 
 function byCreation(left: NativeComment, right: NativeComment) {

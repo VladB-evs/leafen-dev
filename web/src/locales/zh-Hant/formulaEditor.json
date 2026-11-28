@@ -34,7 +34,8 @@
     "date": "日期",
     "list": "列表",
     "people": "人員",
-    "special": "特殊"
+    "special": "特殊",
+    "variables": "變數"
   },
   "definition": "定義",
   "showDefinition": "顯示文件",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() 的引數不足：需要 {{expected}} 個，目前只有 {{given}} 個。",
     "argumentExtra": "{{name}}() 的引數過多。",
     "callFailed": "無法執行 {{name}}()。",
+    "notCalled": "{{name}}() 必須加上括號才能執行。",
+    "noArguments": "{{name}}() 不接受值，因此不能接在值後面使用。",
+    "identifierExpected": "這裡應為名稱。",
     "roundNonInteger": "四捨五入的小數位數必須是整數，不能是 {{precision}}。",
     "roundTooManyPlaces": "四捨五入最多支援 12 位小數，因此無法使用 {{precision}}。",
     "toNumberList": "清單不能放入 toNumber()；如要取出單一項目，請用 first() 或 at()，如要逐一處理，請用 map()。",

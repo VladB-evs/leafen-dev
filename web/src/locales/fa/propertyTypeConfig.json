@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "این گزینه حذف شود؟",
   "defaultOptionKept": "امکان حذف گزینه پیش‌فرض وجود ندارد",
   "defaultOptionKeptOk": "تأیید",
+  "optionNameTaken": "گزینه دیگری از قبل این نام را دارد.",
+  "optionNameTakenOk": "تأیید",
   "optionDescription": "توضیحات گزینه",
   "optionDescriptionPlaceholder": "افزودن توضیحات…",
   "addOptionDescription": "افزودن توضیحات",

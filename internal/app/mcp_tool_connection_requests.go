@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_connection_requests lets an agent already connected allow another
@@ -64,10 +64,12 @@ var (
 // how long.
 func mcpDeviceAsk(ctx context.Context, app core.App, request mcpDeviceConnection, plan mcpDevicePlan) personAsk {
 	language, err := serverTextLanguageIn(ctx, app, plan.OwnerID)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}
 	account := plan.OwnerID
+	// dropped read: a name only; unread, the account goes by its id
 	if user, err := app.FindRecordById("users", plan.OwnerID); err == nil {
 		account = firstNonempty(strings.TrimSpace(user.GetString("name")), user.Email(), plan.OwnerID)
 	}

@@ -22,6 +22,12 @@ export function isServerUnreachable(error: unknown): boolean {
     && (statusSaysServerAway(error.status, error.code !== REMOTE_ERROR_CODE) || isRefusedForNow(error));
 }
 
+/** A read's failure as nothing read (null) when the server just couldn't be reached; any other failure goes on. */
+export function nothingWhileAway(error: unknown): null {
+  if (isServerUnreachable(error)) return null;
+  throw error;
+}
+
 const RETRY_INTERVAL_MS = 30_000;
 
 /**

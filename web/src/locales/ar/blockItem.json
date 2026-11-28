@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "فشل تحميل الملف.",
   "uploadServerUnreachable": "تعذّر تحميل {{fileName}}: لا يمكن الوصول إلى الخادم.",
   "uploadFileTooLarge": "حجم الملف كبير جداً. الحد الحالي للتحميل هو 5 GB.",
-  "uploadUnsafeFileType": "لا يمكن تحميل ملفات محتوى الويب النشطة مثل HTML وSVG وXML وJavaScript.",
   "uploadFinalizing": "جارٍ الإنهاء",
   "uploadingFile": "جارٍ تحميل {{fileName}}",
   "uploadPreparing": "جارٍ التحضير",
@@ -338,6 +337,10 @@
     "removedAll_many": "تمت إزالة {{count}} من النسخ.",
     "removedAll_other": "تمت إزالة {{count}} من النسخ.",
     "unavailable": "الكتلة الأصلية غير متاحة.",
+    "noAccess": "لا يوجد وصول",
+    "noAccessBody": "لا يرى ما يحتويه إلا من يستطيعون فتح صفحة الأصل.",
+    "accessRequested": "تم طلب الوصول",
+    "accessRequestLater": "أعد المحاولة لاحقاً",
     "unsyncAllKept_zero": "بقيت {{count}} من النسخ كما هي: لا يمكنك تغيير صفحاتها أو محتواها.",
     "unsyncAllKept_one": "بقيت {{count}} نسخة كما هي: لا يمكنك تغيير صفحتها أو محتواها.",
     "unsyncAllKept_two": "بقيت {{count}} من النسخ كما هي: لا يمكنك تغيير صفحاتها أو محتواها.",
@@ -677,6 +680,7 @@
     "openInLeafen": "فتح في Leafen"
   },
   "blockEmpty": {
+    "missing": "لم يأتِ “{{name}}” مع الاستيراد — أضِفه هنا",
     "upload": "تحميل",
     "link": "الرابط",
     "chooseFile": "اختر ملفاً",

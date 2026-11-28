@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Vill du radera det här alternativet?",
   "defaultOptionKept": "Det går inte att radera standardalternativet",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Ett annat alternativ har redan det här namnet.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Alternativbeskrivning",
   "optionDescriptionPlaceholder": "Lägg till en beskrivning …",
   "addOptionDescription": "Lägg till en beskrivning",

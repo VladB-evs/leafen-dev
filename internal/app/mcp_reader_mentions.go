@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -213,15 +213,25 @@ func pageRecordExists(app core.App, pageID string) bool {
 // data source's mention, named by the source's address, stands as the page
 // holding the source's database does (data_source_mentions.go).
 func mcpDatabaseHolderPageID(app core.App, databaseID string) string {
+	// dropped read: a reader's mention, unread, reads as one of no page —
+	// closed to them, never opened wider; a write reads it apart
+	// (mcpDatabaseHolderPageIDRead).
+	pageID, _ := mcpDatabaseHolderPageIDRead(app, databaseID)
+	return pageID
+}
+
+// mcpDatabaseHolderPageIDRead is mcpDatabaseHolderPageID with the read that
+// failed.
+func mcpDatabaseHolderPageIDRead(app core.App, databaseID string) (string, error) {
 	if pageID, found := mentionedDataSourceHolderPage(app, databaseID); found {
-		return pageID
+		return pageID, nil
 	}
 	pageID := ""
-	_ = app.DB().NewQuery(`
+	_, err := queryRow(app.DB().NewQuery(`
 		SELECT [[page_id]] FROM {{leafen_database_containers}}
 		WHERE [[id]] = {:id} AND [[kind]] = 'source' LIMIT 1
-	`).Bind(dbx.Params{"id": databaseID}).Row(&pageID)
-	return pageID
+	`).Bind(dbx.Params{"id": databaseID}), &pageID)
+	return pageID, err
 }
 
 // mcpCellAsRead is a title or text cell as an agent reads it: its words
@@ -328,6 +338,7 @@ func mcpRowTitleAsRead(app core.App, closed searchMentionCloser, rowID, title st
 // hold a mention.
 func rowTitleSpans(app core.App, rowID string) ([]graphTextSpan, bool) {
 	spans := ""
+	// dropped read: names only; unread, the row's title is read without its mentions
 	if err := app.DB().NewQuery(`
 		SELECT [[value]].[[spans]] FROM {{leafen_database_row_values}} [[value]]
 		JOIN {{leafen_database_properties}} [[property]] ON [[property]].[[id]] = [[value]].[[property_id]]

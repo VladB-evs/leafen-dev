@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 const workspaceExportJobKind = "workspace-export"
@@ -117,9 +117,13 @@ func (r *durableJobRunner) createWorkspaceExport(event *core.RequestEvent) error
 	}
 
 	// The dates it writes are in the language its person asks in.
-	language, _ := serverTextLanguage(event.App, user.Id, event.Request)
+	// The files keep them: an export isn't written in another language when
+	// the person's can't be read.
+	language, err := serverTextLanguage(event.App, user.Id, event.Request)
+	if err != nil {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeWorkspaceExportCreateFailed, "Couldn't start the export.", err)
+	}
 	result := workspaceExportAdmissionResult{}
-	var err error
 	err = event.App.RunInTransaction(func(txApp core.App) error {
 		result, err = admitWorkspaceExportInTransaction(txApp, workspaceExportAdmissionInput{
 			ActorID: user.Id, WorkspaceID: workspaceID, Format: input.Format, Scope: scope, Options: options,
@@ -318,7 +322,7 @@ func authorizeWorkspaceExportRequest(event *core.RequestEvent) (*core.Record, st
 		return nil, "", false
 	}
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
-	if _, err := authorizeWorkspaceToExport(event.App, user.Id, workspaceID, permissionWorkspaceRead); isPermissionDenied(err) {
+	if _, err := workspaceExportOrganization(event.App, user.Id, workspaceID); isPermissionDenied(err) {
 		_ = apiError(event, http.StatusNotFound, errorCodeWorkspaceNotFound, "Workspace not found.")
 		return nil, "", false
 	} else if err != nil {

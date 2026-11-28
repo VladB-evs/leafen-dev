@@ -34,7 +34,8 @@
     "date": "ቀን",
     "list": "ዝርዝር",
     "people": "ሰዎች",
-    "special": "ልዩ"
+    "special": "ልዩ",
+    "variables": "ተለዋዋጮች"
   },
   "definition": "ፍቺ",
   "showDefinition": "ሰነዱን አሳይ",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() ነጋሪ እሴቶች ይጎድሉታል፦ {{expected}} ያስፈልገዋል፣ ያለው ግን {{given}} ነው።",
     "argumentExtra": "ለ{{name}}() ከመጠን በላይ ነጋሪ እሴቶች አሉ።",
     "callFailed": "{{name}}() ሊሰራ አልቻለም።",
+    "notCalled": "{{name}}() እንዲሠራ ቅንፎቹ ያስፈልጉታል።",
+    "noArguments": "{{name}}() ምንም እሴት አይወስድም፣ ስለዚህ ከእሴት በኋላ ሊጠቀምበት አይችልም።",
+    "identifierExpected": "እዚህ ስም ይገባል።",
     "roundNonInteger": "ማጠጋጋት ሙሉ ቁጥር የአስርዮሽ ቦታዎችን ይፈልጋል፣ {{precision}} አይሆንም።",
     "roundTooManyPlaces": "ማጠጋጋት እስከ 12 የአስርዮሽ ቦታዎች ብቻ ነው፣ ስለዚህ {{precision}} አይሰራም።",
     "toNumberList": "ዝርዝር ወደ toNumber() መግባት አይችልም፤ ለአንድ ንጥል first() ወይም at() ይጠቀሙ፣ ወይም ለእያንዳንዱ map() ይጠቀሙ።",

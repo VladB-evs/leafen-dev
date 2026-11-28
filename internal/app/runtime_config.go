@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const upstreamRepositoryURL = "https://github.com/leafen-org/leafen"
@@ -51,7 +51,7 @@ func readPublicRuntimeConfig(event *core.RequestEvent) error {
 	}
 	// The server's code names Leafen's entry in an agent's settings with its
 	// name (agent_entry_names.go); it is on the sign-in screens already.
-	serverCode, _ := loadServerCode(event.App)
+	serverCode, _ := loadServerCode(event.App) // dropped read: names only, as above; unread, none
 	return event.JSON(http.StatusOK, publicRuntimeConfig{
 		AllowAnonymousBootstrap: false,
 		OAuthProviders:          providers,

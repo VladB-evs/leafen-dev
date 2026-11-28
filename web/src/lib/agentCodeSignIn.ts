@@ -8,10 +8,11 @@ import { activeProfileId, addServerProfile, profileAt, serverProfileId } from ".
 import { openProfile } from "./profileSwitch";
 import { endSignIn } from "./serverAccounts";
 import { answeringServer, typedServerAddress } from "./typedServerAddress";
+import { errorField } from "@/lib/errorField";
 
 // An agent signs the app in with the one-time code the person got from a
 // device signed in there (`leafen setup sign-in --code`, desktop/first_run.go;
-// user decision 2026-11-13: signing in and adding an account go through the
+// signing in and adding an account go through the
 // agent's conversation): on the first screen (FirstInstall), or past it as
 // another Leafen beside the ones the app has, as the account menu's "Add an
 // account" does (followAgentSignIns). Either way the window answers the
@@ -69,7 +70,7 @@ export async function signInWithAgentCode(origin: string, code: string, signOutL
 
 /** Why a sign-in failed, as the agent's command reads it. */
 export function agentSignInRefusal(caught: unknown): string {
-  const code = (caught as { code?: unknown } | null)?.code;
+  const code = errorField(caught, "code");
   return typeof code === "string" && code ? code : "LEAFEN_TRANSPORT_UNAVAILABLE";
 }
 

@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -80,7 +80,7 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 					return false, pageBusyError(busy)
 				}
 				// A page they read is there: what stops them is that they only view it.
-				if _, readErr := authorizePageBody(txApp, principalID, pageID, permissionWorkspaceRead); readErr == nil {
+				if _, readErr := authorizePageBody(txApp, principalID, pageID, permissionWorkspaceRead); readErr == nil { // dropped read: words of the refusal only; unread, the general refusal is told
 					return false, &graphRequestError{status: http.StatusForbidden, code: errorCodePermissionDenied, message: "You can only view this page."}
 				}
 				return false, graphNotFoundError()
@@ -245,10 +245,9 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 				return false, err
 			}
 		}
-		if hooks.EnforcePageLock {
-			if err := refusePageLockedContent(txApp, contentOwnerID, authorization.Page, principalID, input.Operations); err != nil {
-				return false, err
-			}
+		// A page's lock in the app, and a guest's archive anywhere (page_metadata_guest.go).
+		if err := refuseLockedOrGuestContent(txApp, contentOwnerID, authorization, principalID, hooks.EnforcePageLock, input.Operations); err != nil {
+			return false, err
 		}
 		// What the databases' locks, property access rules, their unlinked
 		// items' sharing and People's own values keep this person from

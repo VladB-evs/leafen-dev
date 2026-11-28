@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A start whose migrations or schema changed checks every applied migration
@@ -120,7 +120,9 @@ func (twin *migrationSchemaTwin) copySchema(source core.App) error {
 		for _, name := range own {
 			var kind string
 			if err := tx.DB().NewQuery(`SELECT [[type]] FROM [[sqlite_master]] WHERE [[name]] = {:name}`).
-				Bind(dbx.Params{"name": name}).Row(&kind); err != nil {
+				Bind(dbx.Params{"name": name}).Row(&kind); storageFailure(err) {
+				return err
+			} else if err != nil {
 				continue // a virtual table's own table, gone with it
 			}
 			if _, err := tx.DB().NewQuery(fmt.Sprintf("DROP %s IF EXISTS [[%s]]", map[bool]string{true: "VIEW", false: "TABLE"}[kind == "view"], name)).Execute(); err != nil {

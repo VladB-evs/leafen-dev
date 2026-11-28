@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The role a web link gives the organization's people who open it signed in
@@ -52,7 +52,7 @@ func joinPageShareLink(event *core.RequestEvent) error {
 	}
 	authorization, err := authorizePublicSharePages(event.App, strings.TrimSpace(input.Token), pageIDs, now)
 	if err != nil {
-		return publicMutationRouteError(event, errPublicMutationNotFound, "share-link-join-link")
+		return publicMutationRouteError(event, refusedUnlessStorage(errPublicMutationNotFound, err), "share-link-join-link")
 	}
 	var role string
 	if err := event.App.DB().NewQuery(`SELECT [[role]] FROM {{leafen_public_share_links}} WHERE [[id]]={:id}`).
@@ -64,8 +64,10 @@ func joinPageShareLink(event *core.RequestEvent) error {
 	}
 	// Only the organization's people, members or guests, work in it.
 	if _, err := authorizePageGrantWorkspace(event.App, user.Id, authorization.Workspace); err != nil {
-		return apiError(event, http.StatusForbidden, errorCodePublicMutationDenied,
-			"Only people of the page's organization work in it through its link.")
+		return refusalUnlessStorage(err, func() error {
+			return apiError(event, http.StatusForbidden, errorCodePublicMutationDenied,
+				"Only people of the page's organization work in it through its link.")
+		})
 	}
 	if _, err := event.App.DB().NewQuery(`
 		INSERT INTO {{leafen_page_link_visitors}} ([[link_id]],[[workspace_id]],[[user_id]],[[visited_at]])

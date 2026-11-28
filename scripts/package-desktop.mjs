@@ -11,7 +11,16 @@
 // (desktop/store_appstore.go, leafen_noapps).
 // It needs the web build first (npm --prefix web run build).
 //
-//	node scripts/package-desktop.mjs [--target darwin-arm64] [--version 1.2.3] [--out dist/desktop] [--store] [--msix] [--development]
+//	node scripts/package-desktop.mjs [--target darwin-arm64] [--version 1.2.3] [--commit <rev>] [--out dist/desktop] [--store] [--msix] [--development]
+//
+// The server inside says which commit it is built from and what changed
+// since the build before it (internal/app/server_build.go). A release names a
+// commit of the public repository: --commit names the release's public commit,
+// which may be made before it is pushed and must hold this checkout's files
+// (its tree is HEAD's, with no change beside it). Without --commit a package
+// names HEAD, as a checkout of the public repository has it; a release from a
+// checkout that has the public repository as a remote but whose HEAD isn't on
+// it is refused, as it would name a commit nobody can fetch.
 //
 // The version defaults to web/package.json's, without a pre-release. A
 // package is a release (leafen_release), which trusts only the production
@@ -64,6 +73,7 @@ const version = option('--version', development ? `${baseVersion}-dev` : baseVer
 const out = resolve(product, option('--out', join('dist', 'desktop')))
 const store = args.includes('--store')
 const msix = args.includes('--msix')
+const releaseCommit = option('--commit', '')
 const appId = 'org.leafen.app'
 
 if (goos === 'linux') fail('Linux has no desktop app: Leafen runs there as the server alone, in Docker (scripts/publish-image.sh)')
@@ -78,6 +88,32 @@ function fail(message) {
   process.exit(1)
 }
 
+function git(...gitArgs) {
+  const result = spawnSync('git', ['-C', product, ...gitArgs], { encoding: 'utf8' })
+  return result.status === 0 ? result.stdout.trim() : ''
+}
+
+// The public repository's remotes in this checkout, whatever they are called.
+const publicRepository = /^(?:https:\/\/|git@|ssh:\/\/git@)github\.com[:/]leafen-org\/leafen(?:\.git)?$/u
+
+// stamp-build.mjs's arguments: the commit the package names (see the head).
+function stampedCommit() {
+  if (releaseCommit) {
+    const tree = git('rev-parse', '--verify', '--quiet', `${releaseCommit}^{tree}`)
+    if (!tree) fail(`--commit ${releaseCommit} is no commit of this repository`)
+    if (tree !== git('rev-parse', 'HEAD^{tree}')) fail(`--commit ${releaseCommit} doesn't hold this checkout's files: its tree isn't HEAD's`)
+    if (git('status', '--porcelain', '--untracked-files=no') !== '') fail(`this checkout has changes beside HEAD, which --commit ${releaseCommit} doesn't hold`)
+    return ['--commit', releaseCommit]
+  }
+  if (development) return []
+  const remotes = [...new Set(git('remote', '-v').split('\n')
+    .map((line) => line.split(/\s+/u)).filter(([, url]) => publicRepository.test(url ?? '')).map(([name]) => name))]
+  if (remotes.length > 0 && !remotes.some((name) => git('for-each-ref', '--contains', 'HEAD', '--format=%(refname)', `refs/remotes/${name}/`) !== '')) {
+    fail(`HEAD isn't a commit of the public repository (${remotes.join(', ')}): a release names its public commit, so pass --commit <the release's public commit>, whose tree is HEAD's`)
+  }
+  return []
+}
+
 function run(command, commandArgs, options = {}) {
   const result = spawnSync(command, commandArgs, { stdio: options.quiet ? 'pipe' : 'inherit', encoding: 'utf8', timeout: 1_800_000, ...options })
   if (result.status !== 0) fail(`${command} ${commandArgs.join(' ')} failed${result.error ? ` (${result.error.message})` : ''}${result.stderr ? `: ${result.stderr.trim()}` : ''}`)
@@ -90,6 +126,8 @@ function sizeOf(path) {
   return readdirSync(path).reduce((total, name) => total + sizeOf(join(path, name)), 0)
 }
 
+// Checked before anything is built or written.
+const stampArguments = stampedCommit()
 const megabytes = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`
 const work = join(tmpdir(), `leafen-desktop-${process.pid}`)
 rmSync(work, { recursive: true, force: true })
@@ -114,7 +152,7 @@ const macTarget = goos === 'darwin' ? {
   CGO_LDFLAGS: `${process.env.CGO_LDFLAGS ?? ''} -mmacosx-version-min=${macMinimum}`.trim(),
 } : {}
 // The server inside says what build it is and what changed since the one before (internal/app/server_build.go).
-run(process.execPath, [join(product, 'scripts', 'stamp-build.mjs')])
+run(process.execPath, [join(product, 'scripts', 'stamp-build.mjs'), ...stampArguments])
 // A Windows program says its version in its version resource — its file's
 // properties, the task manager — so the release's version goes into the
 // resource Go links (desktop/rsrc_windows_*.syso, made by go-winres from
@@ -127,7 +165,9 @@ try {
     run('go', ['run', 'github.com/tc-hib/go-winres@v0.3.3', 'make', '--in', join('build', 'windows', 'winres.json'), '--arch', goarch,
       '--out', 'rsrc', '--file-version', numeric, '--product-version', version], { cwd: join(product, 'desktop') })
   }
-  run('go', ['build', '-trimpath', ...(tags.length ? ['-tags', tags.join(',')] : []), '-ldflags', ldflags.join(' '), '-o', program, '.'], {
+  // Go would also write this checkout's own commit into the program's build
+  // information (vcs.revision): the stamp above names the commit instead.
+  run('go', ['build', '-trimpath', '-buildvcs=false', ...(tags.length ? ['-tags', tags.join(',')] : []), '-ldflags', ldflags.join(' '), '-o', program, '.'], {
     cwd: join(product, 'desktop'),
     env: { ...process.env, GOOS: goos, GOARCH: goarch, CGO_ENABLED: goos === 'windows' ? '0' : '1', ...macTarget },
   })

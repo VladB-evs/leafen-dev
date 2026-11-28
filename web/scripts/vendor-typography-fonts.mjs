@@ -69,7 +69,7 @@ const families = [
     requestClass: 'locale-on-demand',
     cssUrl: 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&display=swap',
   },
-  // The serif page's and the code's faces (font decision B, 2026-10-30):
+  // The serif page's and the code's faces:
   // Source Serif 4 for Notion's Lyon Text, which is not open, with Noto Serif
   // for each CJK script, and iA Writer Mono, Notion's own code face.
   {

@@ -15,8 +15,8 @@ import (
 	"time"
 )
 
-// webdavBackupStore keeps scheduled backups on a WebDAV server (user
-// decision 2026-10-03: Nextcloud, Synology and the like), in the same
+// webdavBackupStore keeps scheduled backups on a WebDAV server (Nextcloud,
+// Synology and the like), in the same
 // layout as a folder: collections for folders, PUT for whole files, MOVE
 // for the renames that publish a snapshot or a content. A file is spooled
 // beside the data and sent with its length, as some servers keep nothing of

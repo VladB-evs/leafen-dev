@@ -7,7 +7,7 @@ import { notePageTextDocument } from "./lib/pageTextStored";
 import { serverWebSocketUrl } from "./lib/serverOrigin";
 import { afterPageMade } from "./lib/pagesNotYetMade";
 import { afterKeptChangesWent, holdRoomTextBehindKeptChanges } from "./lib/pageTextBehindKeptChanges";
-import { forgetYgoRecoveryPage, listYgoRecoveryLocalEdits, replayYgoRecoveryUpdates } from "./offline";
+import { forgetYgoRecoveryPage, listYgoRecoveryLocalEdits, replayYgoRecoveryUpdates, writeDownPageText } from "./offline";
 import { recoveryIntake, tryingRecoveryAgain } from "./lib/collaborationRecovery";
 import { keepPageCopy, type PageCopyFailureStage } from "./lib/pageCopyKeeping";
 import { keepRoomConnectionAsked } from "./lib/pageRoomLiveness";
@@ -35,7 +35,8 @@ import {
   type PagePresenceConnectionStatus,
   type PagePresenceSnapshot,
 } from "./lib/pagePresenceView";
-import { checkServerDataEpochSoon, dataEpochFor, onServerRestored, serverWasRestored } from "./lib/dataEpoch";
+import { checkServerDataEpochSoon, onServerRestored, serverWasRestored } from "./lib/dataEpoch";
+import { roomParams } from "./lib/roomParams";
 import { ownLockFlip, takeOwnLockFlip } from "./lib/ownLockFlips";
 import { isLeavingPage } from "./lib/workspaceLeaving";
 import type { Session } from "./types";
@@ -74,12 +75,6 @@ type PageCollaboration = CollaborationState & {
 
 function collaborationUrl(): string {
   return serverWebSocketUrl("/api/leafen/v1/collaboration");
-}
-
-/** A room connection's parameters for a sign-in: its token, and the history its copy here is from. */
-function roomParams(signIn: Session): Record<string, string> {
-  const epoch = dataEpochFor(signIn.user.id);
-  return epoch ? { token: signIn.token, epoch } : { token: signIn.token };
 }
 
 export type { DateMentionChange } from "./lib/collaborativeMentions";
@@ -283,7 +278,7 @@ export function usePageCollaboration(
     const takeKeptText = () => void afterKeptChangesWent(pageId, roomWait.signal).then(() => replayYgoRecoveryUpdates(session.user.id, pageId, (update) => {
       if (!disposed) Y.applyUpdate(ydoc, update, recoveryOrigin);
     })).catch(() => undefined);
-    const flushForPageHide = () => { void recovery.flush(); };
+    const flushForPageHide = () => { const own = recovery.ownNotKept(); if (own) writeDownPageText(session.user.id, pageId, own); void recovery.flush(); };
 
     // A copy being let go is gone before the page opens from the server's.
     const forget = forgetBeforeOpen.current;
@@ -344,7 +339,7 @@ export function usePageCollaboration(
       holdRoomTextBehindKeptChanges(provider, pageId, roomWait.signal, () => { if (!disposed) setCatchUps((current) => current + 1); });
       // What the room brings as it opens waits for the page's blocks to stand where its did.
       joinGate.current = holdRoomTextOnJoin(provider, ydoc, () => blocksShownAt.current?.() ?? Number.MAX_SAFE_INTEGER);
-      // After the text held goes as the page goes, so the copy keeps it too.
+      // After the text held goes as the page goes: written down at once, the copy's store having no time (lib/pageTextLeaving.ts).
       window.addEventListener("pagehide", flushForPageHide);
       // What the server tells the room: block changes, comments and rows read (lib/pageRoomAnnouncements.ts).
       hearRoomAnnouncements(provider.awareness, pageId, graphCursor, () => disposed);

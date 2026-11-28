@@ -3,9 +3,7 @@ package app
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"path/filepath"
@@ -13,14 +11,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// Moving one workspace to a Leafen server that already has people (the agent
-// decision of 2026-10-19 09:31, its B), the receiving side; the sending side
+// Moving one workspace to a Leafen server that already has people, the
+// receiving side; the sending side
 // is workspace_move_out.go. The owner of an empty workspace here opens a code
 // for an hour. The old server, given it, reads which accounts here its
 // people may be paired with — the people of this workspace's organization —
@@ -151,7 +149,10 @@ func (in *workspaceMoveIn) owned(event *core.RequestEvent) (workspaceAuthorizati
 		return workspaceAuthorization{}, false
 	}
 	authorization, err := authorizeWorkspace(event.App, user.Id, strings.TrimSpace(event.Request.PathValue("workspaceId")), permissionWorkspaceOwner)
-	if err != nil {
+	if storageFailure(err) {
+		_ = apiErrorFrom(event, http.StatusInternalServerError, errorCodeWorkspaceMoveFailed, "Couldn't read the workspace.", err)
+		return workspaceAuthorization{}, false
+	} else if err != nil {
 		_ = apiError(event, http.StatusForbidden, errorCodePermissionDenied, "Only the workspace's owner moves a workspace.")
 		return workspaceAuthorization{}, false
 	}
@@ -162,7 +163,7 @@ func (in *workspaceMoveIn) project(app core.App, workspaceID string, slot *works
 	if slot == nil {
 		// Whether the workspace is empty, which alone takes a workspace moved here.
 		status := workspaceMoveInStatus{State: "none"}
-		status.Pages, status.Files, status.Comments = countWorkspaceMoveContents(app, workspaceID)
+		status.Pages, status.Files, status.Comments = workspaceMoveContentsShown(app, workspaceID)
 		if status.Pages > 0 {
 			status.Moved = readWorkspaceMovedSummary(app, workspaceID)
 		}
@@ -173,6 +174,7 @@ func (in *workspaceMoveIn) project(app core.App, workspaceID string, slot *works
 		status.Code = slot.encoded
 	}
 	if slot.jobID != "" {
+		// dropped read: a status's words only; unread, the job's state isn't added this time
 		if job, err := loadStoredJob(app, slot.jobID, slot.ownerID); err == nil {
 			status.JobStatus, status.ErrorCode = job.Status, job.ErrorCode
 			// A move that failed leaves nothing it made.
@@ -181,7 +183,7 @@ func (in *workspaceMoveIn) project(app core.App, workspaceID string, slot *works
 			}
 		}
 	}
-	status.Pages, status.Files, status.Comments = countWorkspaceMoveContents(app, slot.workspaceID)
+	status.Pages, status.Files, status.Comments = workspaceMoveContentsShown(app, slot.workspaceID)
 	if status.JobStatus == durableJobStatusCompleted {
 		status.Moved = readWorkspaceMovedSummary(app, slot.workspaceID)
 	}
@@ -206,7 +208,9 @@ func (in *workspaceMoveIn) open(event *core.RequestEvent) error {
 	if !ok {
 		return nil
 	}
-	if fresh, err := workspaceImportArchiveTargetFresh(event.App, authorization.WorkspaceID); err != nil || !fresh {
+	if fresh, err := workspaceImportArchiveTargetFresh(event.App, authorization.WorkspaceID); err != nil {
+		return err
+	} else if !fresh {
 		return apiError(event, http.StatusConflict, errorCodeWorkspaceMoveNotEmpty,
 			"Only an empty workspace takes a workspace moved here; make a new one first.")
 	}
@@ -292,18 +296,8 @@ func (in *workspaceMoveIn) accounts(event *core.RequestEvent) error {
 	if slot == nil || slot.state != workspaceMoveInWaiting {
 		return workspaceMoveRefused(event)
 	}
-	accounts := []workspaceMoveAccount{}
-	if err := event.App.DB().NewQuery(`
-		SELECT [[user]].[[id]], [[user]].[[name]], lower([[user]].[[email]]) AS [[email]]
-		FROM {{leafen_workspaces}} [[workspace]]
-		JOIN {{leafen_organization_memberships}} [[member]]
-			ON [[member]].[[organization]] = [[workspace]].[[organization]] AND [[member]].[[status]] = 'active'
-		JOIN {{users}} [[user]] ON [[user]].[[id]] = [[member]].[[user]]
-		WHERE [[workspace]].[[id]] = {:workspaceId} AND [[user]].[[id]] > {:after}
-		ORDER BY [[user]].[[id]] LIMIT {:limit}
-	`).Bind(dbx.Params{
-		"workspaceId": slot.workspaceID, "after": event.Request.URL.Query().Get("cursor"), "limit": workspaceMoveAccountsWindow + 1,
-	}).All(&accounts); err != nil {
+	accounts, err := workspaceMoveAccountsHere(event.App, slot.workspaceID, event.Request.URL.Query().Get("cursor"))
+	if err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeWorkspaceMoveFailed, "Couldn't read this server's people.", err)
 	}
 	next := ""
@@ -311,8 +305,10 @@ func (in *workspaceMoveIn) accounts(event *core.RequestEvent) error {
 		accounts = accounts[:workspaceMoveAccountsWindow]
 		next = accounts[len(accounts)-1].ID
 	}
-	schema := 0
-	_ = event.App.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`).Row(&schema)
+	schema, err := dataSchemaVersion(event.App)
+	if err != nil {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeWorkspaceMoveFailed, "Couldn't read this server's version.", err)
+	}
 	return event.JSON(http.StatusOK, map[string]any{
 		"release": ReleaseVersion(), "schemaVersion": schema, "state": slot.state, "accounts": accounts, "nextCursor": next,
 	})
@@ -486,23 +482,3 @@ func (in *workspaceMoveIn) status(event *core.RequestEvent) error {
 
 // errWorkspaceMoveCodeRefused is the other server saying the code opens nothing there now.
 var errWorkspaceMoveCodeRefused = errors.New("the move code isn't open there")
-
-// workspaceMoveError is a move step's refusal, with what the other server said.
-func workspaceMoveError(response *http.Response) error {
-	body, _ := io.ReadAll(io.LimitReader(response.Body, 64<<10))
-	answer := struct {
-		Error struct {
-			Code    string `json:"code"`
-			Message string `json:"message"`
-		} `json:"error"`
-	}{}
-	_ = json.Unmarshal(body, &answer)
-	refusal := answer.Error
-	if refusal.Message == "" {
-		refusal.Message = response.Status
-	}
-	if refusal.Code == errorCodeWorkspaceMoveCodeInvalid {
-		return fmt.Errorf("%w: %s", errWorkspaceMoveCodeRefused, refusal.Message)
-	}
-	return errors.New(strings.TrimSpace(refusal.Code + " " + refusal.Message))
-}

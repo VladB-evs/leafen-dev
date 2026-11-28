@@ -7,8 +7,8 @@ import (
 	"errors"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 type leafenMCPOperationsInput struct {
@@ -122,7 +122,7 @@ type leafenMCPCallInput struct {
 // the end of its description: what a call marked confirm answers comes
 // first, as an agent can't carry one out without it, and the description
 // stays within what Claude Code keeps (mcp_tool_description_limit.go;
-// 2026-11-26, the gate's lap 13: it had come to 2,646 and the confirm part,
+// 2026-11-26: it had come to 2,646 and the confirm part,
 // its last, never reached an agent). Waiting on a long job is leafen_call's
 // own (its description and wait_seconds).
 const leafenMCPOperationsUsage = "Run one with leafen_call: the method, the path with its values filled in and the JSON body. " +

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -422,6 +422,11 @@ func serveNotionDatabaseRowPageMove(
 func notionDatabaseRowPageMutationError(event *core.RequestEvent, err error) error {
 	if isDLPPolicyDecisionError(err) {
 		return notionDLPPolicyError(event, err)
+	}
+	// A guest's archive is refused as a page's place a connection may not take is (notionPageParentRefused).
+	if errors.Is(err, errDatabaseRowPageGuestArchive) {
+		return notionCompatibilityError(event, http.StatusForbidden, notionErrorRestrictedResource,
+			refusalMessage("The page can't be changed.", guestArchiveRefusal))
 	}
 	if errors.Is(err, errDatabaseRowPageNotFound) || isPermissionDenied(err) {
 		return notionPageNotFound(event)

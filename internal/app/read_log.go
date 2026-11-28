@@ -10,12 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Who opened what (the 2026-10-14 decision, 8; kept everywhere since the
-// audit decision of 2026-10-21, 22:42): the server records each page, item
+// Who opened what, kept everywhere: the server records each page, item
 // and file it gives someone, as it gives it — in the app, through the API,
 // to an agent's connection, through a share link or in an export — as the
 // edit history keeps every edit. Only the server's administrators turn it
@@ -75,6 +74,7 @@ func readLogRecording(app core.App) bool {
 		return cached
 	}
 	var enabled int
+	// dropped read: unread, the reads are still kept, as said there — the side that keeps the log whole
 	if err := app.DB().NewQuery(`SELECT [[read_log_enabled]] FROM {{leafen_server_settings}} WHERE [[id]] = 'default'`).Row(&enabled); err != nil {
 		// Unread, the reads are still kept.
 		return true
@@ -249,9 +249,9 @@ func (places *readPlaces) title(read contentRead) string {
 			title = row.title
 		}
 	case "page":
-		_ = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": read.ID}).Row(&title)
+		_, _ = queryRow(app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": read.ID}), &title) // dropped read: the record's label only; unread, none
 	case "file":
-		_ = app.DB().NewQuery(`SELECT [[original_name]] FROM {{leafen_files}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": read.ID}).Row(&title)
+		_, _ = queryRow(app.DB().NewQuery(`SELECT [[original_name]] FROM {{leafen_files}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": read.ID}), &title) // dropped read: as above
 	}
 	title = strings.TrimSpace(title)
 	if runes := []rune(title); len(runes) > readLogTitleRunes {

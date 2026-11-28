@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database item's tree is the item and every sub-item under it, read a
@@ -93,11 +93,12 @@ func databaseRowTreeRead(
 
 // storedRowParent is a row's sub-item parent as kept, for a change to its
 // values that leaves its place as it is: a row's change names its parent.
-func storedRowParent(app core.App, rowID string) *string {
+// err is that not read — never a row of no parent.
+func storedRowParent(app core.App, rowID string) (*string, error) {
 	var parent string
-	if err := app.DB().NewQuery(`SELECT [[subitem_parent_id]] FROM {{leafen_database_rows}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": rowID}).Row(&parent); err != nil || parent == "" {
-		return nil
+	if _, err := queryRow(app.DB().NewQuery(`SELECT [[subitem_parent_id]] FROM {{leafen_database_rows}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": rowID}), &parent); err != nil || parent == "" {
+		return nil, err
 	}
-	return &parent
+	return &parent, nil
 }

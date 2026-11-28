@@ -1,13 +1,13 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A cell Notion emptied since the run that last took its row — text, an
 // option, a number, a date, a link, a file, a person, a relation — is emptied
-// by a run again, as Notion holds it (decision "설계 우선 Notion 이사" 3절
-// 원칙 4: what changed during the move comes; 2026-11-24: an emptied number,
+// by a run again, as Notion holds it (what changed during the move comes;
+// 2026-11-24: an emptied number,
 // option, date, link or file kept the value Notion no longer had, and a
 // relation cut on both sides stayed on both). Notion gives no value of an
 // empty cell (notionImportRowValue), so the run tells an emptied one by the

@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const blockMoveMaxBodyBytes = 4096
@@ -95,7 +95,7 @@ func readBlockMove(event *core.RequestEvent) error {
 	if _, err := authorizeWorkspace(
 		event.App, user.Id, job.WorkspaceID, permissionWorkspaceWrite,
 	); err != nil {
-		return blockMoveError(event, errBlockMoveNotFound, "authorize-read")
+		return blockMoveError(event, refusedUnlessStorage(errBlockMoveNotFound, err), "authorize-read")
 	}
 	response, err := blockMoveResponseForJob(event.App, job, false)
 	if err != nil {

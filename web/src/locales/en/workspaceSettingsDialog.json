@@ -1921,6 +1921,7 @@
     "copyText": "Copy text",
     "pasteHint": "Copy the text and paste it into an agent such as Claude Code or Codex: it connects itself.",
     "keyLine": "The key an agent gets: my own permissions · until {{date}} (chat app connectors renew themselves while in use)",
+    "narrowLine": "By default an agent reaches all you reach. To give one less, make it an MCP token instead (Settings → Features → Agents → MCP address and keys → Create key): one workspace, with the pages and tools you choose on its page.",
     "workspacesLegend": "Workspaces to connect",
     "defaultWorkspaceLine": "Default workspace: where the agent works when it names no workspace",
     "defaultWorkspaceLabel": "Default workspace",
@@ -1930,7 +1931,7 @@
     "cursor": "Connect Cursor",
     "vscode": "Add to VS Code",
     "instructionTitle": "Lines for your instruction file",
-    "instructionHint": "Add them to your user-wide instruction file (~/.claude/CLAUDE.md or ~/.codex/AGENTS.md) so the agent uses Leafen as your memory everywhere; to keep it to one folder later, move them to that folder’s own (CLAUDE.md, AGENTS.md). Include only the address, never a key.",
+    "instructionHint": "Add them where you choose, which nothing does for you: to your user-wide instruction file (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md or your agent’s own), and the agent searches Leafen before answering about your work in every project; or to one project’s own (CLAUDE.md, AGENTS.md in its folder), and only work there does. Include only the address, never a key.",
     "httpsRequired": "This address ({{origin}}) isn’t encrypted, so agents can’t connect to it.",
     "httpsRequiredChoose": "Turn on a public address to connect over HTTPS. For an agent on this computer, you can also open Leafen at its localhost address and connect there.",
     "httpsRequiredAsk": "Ask the server’s administrator to turn on a public address. For an agent on the server’s own computer, you can also open Leafen at its localhost address and connect there.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} other setting",
   "auditSettingOthers_other": "{{count}} other settings",
   "emailRemove": "Remove",
-  "emailRemoved": "Email address removed"
+  "emailRemoved": "Email address removed",
+  "auditOutwardConnectionsUpdate": "Outside connections turned on or off"
 }

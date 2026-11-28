@@ -11,14 +11,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
-	"github.com/pocketbase/pocketbase/tools/osutils"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/osutils"
 )
 
-// Restoring a folder backup from the app (user decision 2026-10-03): the
+// Restoring a folder backup from the app: the
 // backup replaces what the server holds now, and what it held stays aside so
 // the restore can be undone. The running server only puts the backup together
 // and leaves a note; the next start, before the database opens, moves the

@@ -1,12 +1,12 @@
 import type { CommentApi } from "@/commentApi";
 import { commentBounds, commentErrorCodes, type CommentListResponse } from "@/commentWire.generated";
 import type { Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 const CHANGED_WHILE_READ = Symbol("comments changed while read");
 
 function changedWhileRead(error: unknown) {
-  return error === CHANGED_WHILE_READ || (!!error && typeof error === "object"
-    && Reflect.get(error, "code") === commentErrorCodes.snapshotChanged);
+  return error === CHANGED_WHILE_READ || errorField(error, "code") === commentErrorCodes.snapshotChanged;
 }
 
 /**

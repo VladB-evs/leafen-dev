@@ -2,11 +2,12 @@ package app
 
 import (
 	"encoding/json"
+	"errors"
 	"time"
 	"unicode/utf16"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -17,15 +18,25 @@ import (
 // open pages take it up, and leaves the block's last editor as it was.
 
 // commentCaptionMarks reads and marks the captions of one page's blocks, its
-// structure read once.
+// structure read once; reading only, it reads the structure without writing
+// (readStructuralDocument), as a read snapshot can, and marks nothing.
 type commentCaptionMarks struct {
-	pageID string
-	batch  *structuralMutationBatch
-	view   *structuralMetadataView
+	pageID   string
+	readOnly bool
+	batch    *structuralMutationBatch
+	view     *structuralMetadataView
 }
 
 func (marks *commentCaptionMarks) load(app core.App) error {
-	if marks.batch != nil {
+	if marks.view != nil {
+		return nil
+	}
+	if marks.readOnly {
+		doc, err := readStructuralDocument(app, marks.pageID)
+		if err != nil {
+			return err
+		}
+		marks.view = newStructuralMetadataView(doc)
 		return nil
 	}
 	batch, err := loadStructuralMutationBatch(app, marks.pageID, map[string]*structuralMutationBatch{})
@@ -163,6 +174,9 @@ func (marks *commentCaptionMarks) mark(
 func (marks *commentCaptionMarks) write(
 	app core.App, authorization commentAuthorization, actorID, changeKey string, changes []commentCaptionChange,
 ) error {
+	if marks.readOnly {
+		return errors.New("caption marks read to read only were asked to change")
+	}
 	changed := false
 	for _, change := range changes {
 		runs, entry, found, err := marks.fieldRuns(app, change.blockID, change.cell)

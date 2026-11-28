@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's public pages show a mentioned page or database by its current
@@ -16,8 +16,8 @@ import (
 // the same authority as a page link does, and a database's mention names the
 // page holding it, which opens too; any other mention keeps its place with
 // the "unavailable" mark and, for a page, the page's id alone — Notion links
-// such a mention to the page's own address, where it isn't found (user
-// decision 2026-10-01) — never its name or icon. A link to a page that does
+// such a mention to the page's own address, where it isn't found — never
+// its name or icon. A link to a page that does
 // not open keeps its words without the link.
 
 const (

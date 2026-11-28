@@ -12,11 +12,10 @@ const OTHER_SESSIONS_KEY = "leafen:v2:other-sessions";
 const sessionKey = () => serverScopedName(SESSION_KEY);
 const otherSessionsKey = () => serverScopedName(OTHER_SESSIONS_KEY);
 
-// Where sign-ins are kept: the origin's storage, or a packaged client's
-// window memory, which its shell signs in again on every start or which the
-// app keeps in the platform's secret storage, so that no credential of it
-// stays in the page's storage. There `kept` names the profile the window's
-// sign-ins are kept for and what the window last read or wrote there.
+// Where sign-ins are kept: the origin's storage, or a packaged client's window memory, which its shell signs in again
+// on every start or which the app keeps in the platform's secret storage, so that no credential of it stays in the
+// page's storage. There `kept` names the profile the window's sign-ins are kept for and what the window last read or
+// wrote there.
 let memory: Map<string, string> | null = null;
 let kept: { profile: string; known: string } | null = null;
 
@@ -37,18 +36,12 @@ export function otherSessionsIn(kept: Session | null): Session[] {
 }
 
 /**
- * Keeps the active server's sign-in in this window's memory only, starting
- * from one the app kept, and, given the profile the app keeps it for (with
- * what it read there), each change goes back there (lib/keptSignIns.ts) and
- * the window takes the accounts its other tabs sign in or out beside its own.
- * A tab of the app starts in the account it showed, while that one is still
- * kept (tabSignIn.ts), else in the one used last.
+ * Keeps the active server's sign-in in this window's memory only, starting from one the app kept, and, given the
+ * profile the app keeps it for (with what it read there), each change goes back there (lib/keptSignIns.ts) and the
+ * window takes the accounts its other tabs sign in or out beside its own. A tab of the app starts in the account it
+ * showed, while that one is still kept (tabSignIn.ts), else in the one used last.
  */
-export function keepSessionsInMemory(options: {
-  initial?: Session | null;
-  profile?: string;
-  kept?: string;
-} = {}): void {
+export function keepSessionsInMemory(options: { initial?: Session | null; profile?: string; kept?: string } = {}): void {
   if (memory) return;
   memory = new Map();
   if (options.initial) {
@@ -120,14 +113,19 @@ function keptValue(): string | null {
   return JSON.stringify(beside.length ? { ...first, otherSessions: beside } : first);
 }
 
-// What the app keeps changed elsewhere — in another of its tabs, or by an
-// agent's sign-in: this window goes on in its own account, with every
-// account kept there beside it.
+// What the app keeps changed elsewhere — in another of its tabs, or by an agent's sign-in: this window goes on in its
+// own account, with every account kept there beside it.
 function takeKept(now: string): void {
   const held = sessionFromStored(now);
   const active = loadSession();
   const all = held ? [...otherSessionsIn(held), { ...held, otherSessions: undefined }] : [];
   storeOthers(all.filter((other) => other.user.id !== active?.user.id));
+  // Its own sign-in renewed in another window takes the newer token, as a browser's tabs do (followSessionRenewals):
+  // the server stops taking the older one a short while after the newer one is used.
+  const renewed = active && all.find((other) => sameSignIn(other, active) && tokenGeneration(other.token) > tokenGeneration(active.token));
+  if (!active || !renewed) return;
+  storeValue(JSON.stringify({ ...active, token: renewed.token }));
+  window.dispatchEvent(new CustomEvent<Session>(SESSION_RENEWED_EVENT, { detail: { ...active, token: renewed.token } }));
 }
 
 const othersWatchers = new Set<() => void>();
@@ -138,9 +136,8 @@ export function followOtherSessions(change: () => void): () => void {
   return () => { othersWatchers.delete(change); };
 }
 
-// Another tab or window of the app changed what it keeps: this window takes
-// the accounts kept beside its own, read in turn with its own changes, and
-// the menu shows them when they are others than it showed.
+// Another tab or window of the app changed what it keeps: this window takes the accounts kept beside its own, read in
+// turn with its own changes, and the menu shows them when they are others than it showed.
 function followKeptChanges(into: { profile: string; known: string }): void {
   followKeptSignIn(into.profile, () => {
     const before = otherSessions().map((other) => other.user.id).join(" ");
@@ -157,10 +154,9 @@ function followKeptChanges(into: { profile: string; known: string }): void {
   });
 }
 
-// In the app a change of the window's sign-ins starts from what the app
-// keeps now and goes back there in one write, after the changes before it
-// (lib/keptSignIns.ts). One whose write fails stays in the window, and its
-// next change writes it again; one that must be kept rejects instead.
+// In the app a change of the window's sign-ins starts from what the app keeps now and goes back there in one write,
+// after the changes before it (lib/keptSignIns.ts). One whose write fails stays in the window, and its next change
+// writes it again; one that must be kept rejects instead.
 async function writeKept(apply: () => boolean, mustKeep = false): Promise<boolean> {
   const into = kept;
   if (!into) return apply();
@@ -249,9 +245,8 @@ async function withSessionWrite(write: () => boolean): Promise<boolean> {
   const scope = sessionKey();
   const apply = () => sessionKey() === scope && write();
   if (memory) return writeKept(apply);
-  // Holders run without pausing, so the lock comes quickly; one that doesn't
-  // within the wait (a tab frozen holding it) doesn't hold sign-in up: the
-  // write goes ahead (2026-10-17).
+  // Holders run without pausing, so the lock comes quickly; one that doesn't within the wait (a tab frozen holding
+  // it) doesn't hold sign-in up: the write goes ahead (2026-10-17).
   if (window.navigator.locks) {
     const signal = typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(3_000) : undefined;
     return window.navigator.locks.request(scope, signal ? { signal } : {}, apply)
@@ -367,15 +362,20 @@ export function dropOtherSession(userId: string): Promise<boolean> {
 
 const SESSION_RENEWED_EVENT = "leafen:session-renewed";
 
+// A token's claims: the sign-in it belongs to and its generation, the next at each renewal (0 from before those).
+function tokenClaims(token: string | undefined): { sessionId?: unknown; tokenGeneration?: unknown } {
+  try {
+    return JSON.parse(atob(((token ?? "").split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/"))) ?? {};
+  } catch {
+    return {};
+  }
+}
+const tokenGeneration = (token: string | undefined) => Number(tokenClaims(token).tokenGeneration) || 0;
+
 /** The sign-in a token belongs to (its session claim), or "" for none. */
 export function tokenSessionId(token: string | undefined): string {
-  try {
-    const payload = (token ?? "").split(".")[1] ?? "";
-    const claims = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))) as { sessionId?: unknown };
-    return typeof claims.sessionId === "string" ? claims.sessionId : "";
-  } catch {
-    return "";
-  }
+  const { sessionId } = tokenClaims(token);
+  return typeof sessionId === "string" ? sessionId : "";
 }
 
 function sameSignIn(next: Partial<Session> | null, session: Session): boolean {

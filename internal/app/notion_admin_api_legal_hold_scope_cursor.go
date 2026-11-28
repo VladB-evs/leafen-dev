@@ -9,7 +9,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var errInvalidNotionAdminLegalHoldScopeCursor = notionAdminInvalid(errors.New("invalid Notion Admin legal-hold scope cursor"), "start_cursor isn't one this list gave.")

@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A published page's data source mention (data_source_mentions.go) reads as
 // its database's mention does — the visitor reads it while the database's

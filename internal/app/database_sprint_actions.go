@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -384,12 +384,12 @@ func enableDatabaseSprints(
 	// turning them on.
 	names := generatedNamesFor(ctx, app, actorID).Sprints
 	statusType := ""
-	if err := app.DB().NewQuery(`
+	if _, err := queryRow(app.DB().NewQuery(`
 		SELECT [[type]] FROM {{leafen_database_properties}}
 		WHERE [[id]] = {:id} AND [[data_source_id]] = {:dataSourceId}
-	`).Bind(dbx.Params{"id": roles.StatusPropertyID, "dataSourceId": authority.DataSourceID}).Row(&statusType); err != nil ||
+	`).Bind(dbx.Params{"id": roles.StatusPropertyID, "dataSourceId": authority.DataSourceID}), &statusType); err != nil ||
 		(statusType != graphValueTypeStatus && statusType != graphValueTypeCheckbox) {
-		return databaseToolbarRefused("the task settings' status property is gone or isn't a status or checkbox")
+		return refusedUnlessStorage(databaseToolbarRefused("the task settings' status property is gone or isn't a status or checkbox"), err)
 	}
 	taskContainerID := ""
 	if err := app.DB().NewQuery(`
@@ -399,7 +399,7 @@ func enableDatabaseSprints(
 	`).Bind(dbx.Params{
 		"owner": authority.OwnerID, "workspaceId": authority.WorkspaceID, "dataSourceId": authority.DataSourceID,
 	}).Row(&taskContainerID); err != nil {
-		return databaseToolbarRefused("the data source has no database of its own to hold the sprints")
+		return refusedUnlessStorage(databaseToolbarRefused("the data source has no database of its own to hold the sprints"), err)
 	}
 	id := func(name string) string {
 		return databaseSprintDeterministicID("sprints", authority.DataSourceID, input.RequestID, name)

@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -43,13 +43,18 @@ func accountLanguageState(preference string) accountLanguageStateResponse {
 	}
 }
 
+// storedAccountLanguage is a person's stored language preference;
+// sql.ErrNoRows for one who stored none.
 func storedAccountLanguage(app core.App, ownerID string) (storedAccountLanguagePreference, error) {
 	var stored storedAccountLanguagePreference
-	err := app.DB().NewQuery(`
+	found, err := queryOne(app.DB().NewQuery(`
 		SELECT [[language_preference]]
 		FROM {{leafen_account_preferences}}
 		WHERE [[owner_id]] = {:ownerId}
-	`).Bind(dbx.Params{"ownerId": ownerID}).One(&stored)
+	`).Bind(dbx.Params{"ownerId": ownerID}), &stored)
+	if err == nil && !found {
+		err = sql.ErrNoRows
+	}
 	return stored, err
 }
 

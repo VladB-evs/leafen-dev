@@ -3,8 +3,8 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's API and Markdown keep a mention of a page or database that is not
@@ -34,6 +34,7 @@ func notionUnresolvedPageMention(app core.App, pageID string) bool {
 	found := 0
 	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": pageID}).Row(&found)
+	// dropped read: words only; unread, the mention is taken as resolved
 	return err == nil && found == 0
 }
 

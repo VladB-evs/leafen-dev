@@ -45,7 +45,24 @@ async function optionDeleteConfirmed(isDefault: boolean) {
   return confirmAction({ message: i18next.t("propertyTypeConfig:deleteOptionConfirm"), confirmLabel: i18next.t("propertyTypeConfig:deleteOption"), danger: true });
 }
 
-type OptionEditorProps = Parameters<typeof OptionEditorPopover>[0];
+/**
+ * Notion's notice for an option renamed to another option's name, whatever
+ * the case of its letters (seen 2026-11-28 in Chrome: Enter, Escape and a
+ * press outside alike, over a lone "확인"): the editor has closed and the
+ * option keeps its name.
+ */
+function tellOptionNameTaken() {
+  return confirmAction({
+    message: i18next.t("propertyTypeConfig:optionNameTaken"),
+    confirmLabel: i18next.t("propertyTypeConfig:optionNameTakenOk"),
+    cancelLabel: null,
+  });
+}
+
+type OptionEditorProps = Parameters<typeof OptionEditorPopover>[0] & {
+  /** Whether a name is another option's of the property (optionNameText.ts optionNameTaken): told, never saved. */
+  nameTaken?(name: string): boolean;
+};
 
 /**
  * An option's editor, as Notion's (seen 2026-10-05): its name with an "i"
@@ -53,11 +70,20 @@ type OptionEditorProps = Parameters<typeof OptionEditorPopover>[0];
  * named and the chosen one checked; on a phone a whole sheet
  * (PhoneSelectOptionEditor).
  */
-export function PropertySelectOptionEditor(props: OptionEditorProps) {
+export function PropertySelectOptionEditor({ nameTaken, ...props }: OptionEditorProps) {
   const { phone } = useSidebarLayout(true);
-  if (!phone) return <OptionEditorPopover {...props} />;
+  // A name another option has goes to no write: the notice says so once, however the editor closed.
+  const told = useRef(false);
+  const onRename = (name: string) => {
+    if (!nameTaken?.(name)) props.onRename(name);
+    else if (!told.current) {
+      told.current = true;
+      void tellOptionNameTaken();
+    }
+  };
+  if (!phone) return <OptionEditorPopover {...props} onRename={onRename} />;
   const { onDelete, isDefault = false, onClose } = props;
-  return <PhoneSelectOptionEditor {...props} onDelete={onDelete ? async () => {
+  return <PhoneSelectOptionEditor {...props} onRename={onRename} onDelete={onDelete ? async () => {
     const confirmed = await optionDeleteConfirmed(isDefault);
     if (confirmed) onDelete();
     if (confirmed || isDefault) onClose();

@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "ይህን አማራጭ ይሰርዙ?",
   "defaultOptionKept": "ነባሪ አማራጭን መሰረዝ አይቻልም",
   "defaultOptionKeptOk": "እሺ",
+  "optionNameTaken": "ሌላ አማራጭ ቀድሞውኑ ይህን ስም ይጠቀማል።",
+  "optionNameTakenOk": "እሺ",
   "optionDescription": "የአማራጭ መግለጫ",
   "optionDescriptionPlaceholder": "መግለጫ አክል…",
   "addOptionDescription": "መግለጫ አክል",

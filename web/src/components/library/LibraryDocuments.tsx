@@ -44,7 +44,7 @@ function DocumentKindIcon({ kind }: { kind: WorkspaceDocumentKind }) {
 }
 
 /**
- * The library's "문서" (document apps decision of 2026-10-11, 12):
+ * The library's "문서":
  * the docx, xlsx, pptx, PDF, HWP and HWPX files on the pages the reader can
  * see, as a Google Docs list in the library's table — each file's kind and
  * name over the start of its words, its page, who put it there and when it
@@ -151,7 +151,7 @@ export function LibraryDocuments({ session, workspace, pages, views, list, canCr
   );
   const actions = (
     <div className={panelStyles.tabActions} data-library-tab-actions>
-      {/* A phone only reads documents (document apps decision, 2026-11-14), so it starts none: a new one opened to an empty page read only. */}
+      {/* A phone only reads documents, so it starts none: a new one opened to an empty page read only. */}
       {phone ? null : <LibraryNewDocumentMenu choices={newChoices} pages={pages} session={session} workspaceId={workspace.id}
         busy={creating === "busy"} icon={(kind) => <DocumentKindIcon kind={kind} />} onCreate={createDocument} />}
       {phone ? <>{search}{kindChoice}{sortChoice}</> : <>{kindChoice}{sortChoice}{search}</>}

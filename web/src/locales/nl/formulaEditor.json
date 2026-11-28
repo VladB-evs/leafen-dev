@@ -34,7 +34,8 @@
     "date": "Datum",
     "list": "Lijst",
     "people": "Mensen",
-    "special": "Special"
+    "special": "Special",
+    "variables": "Variabelen"
   },
   "definition": "Definitie",
   "showDefinition": "Documentatie weergeven",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() heeft te weinig argumenten: er zijn er {{expected}} nodig, maar er zijn er {{given}}.",
     "argumentExtra": "Te veel argumenten voor {{name}}().",
     "callFailed": "{{name}}() kon niet worden uitgevoerd.",
+    "notCalled": "{{name}}() heeft zijn haakjes nodig om te kunnen worden uitgevoerd.",
+    "noArguments": "{{name}}() neemt geen waarden en kan dus niet achter een waarde worden gebruikt.",
+    "identifierExpected": "Hier hoort een naam.",
     "roundNonInteger": "Afronden vereist een heel aantal decimalen, niet {{precision}}.",
     "roundTooManyPlaces": "Afronden gaat tot 12 decimalen, dus {{precision}} werkt niet.",
     "toNumberList": "Een lijst kan niet in toNumber(); gebruik first() of at() voor één item, of map() voor elk item.",

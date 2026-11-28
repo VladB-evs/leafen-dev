@@ -6,13 +6,13 @@ import (
 	"reflect"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_call runs an API operation, or a tool by its name, which this
 // server answers as that tool, through the same scope and record checks as a
-// tool on the list (the full API and MCP decision's addition 6, 2026-10-28);
+// tool on the list;
 // leafen_operations finds the operations by words.
 
 // leafenMCPFoundTool is one of Leafen's tools as a search finds it.

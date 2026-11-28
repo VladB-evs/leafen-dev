@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // deletionInventories are the lists that say what a deletion does to each
 // table it reaches, read against the schema: every table kept by workspace

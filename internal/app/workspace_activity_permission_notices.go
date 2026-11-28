@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The workspace's updates list the reader's own permission lines among its
@@ -142,8 +142,8 @@ type workspaceActivityCandidate struct {
 // workspaceActivityOrder orders the feed's lines, the newest first: by
 // time, then a time's permission lines over its groups, then each as it was
 // first written (its rowid), the last first — as Notion's updates list lines
-// of one moment in the order they were written (seen 2026-11-17 by workers
-// w1596 and w1606 in two tabs each: a new database's "보기", "속성",
+// of one moment in the order they were written (seen 2026-11-17 in two tabs
+// each: a new database's "보기", "속성",
 // "컬렉션" lines from the top, written collection first). A group joined
 // again keeps the place of its first writing. The feed's and the permission
 // notices' queries keep the same order and cursor.

@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's title is spelled, where its name holds a page or database
@@ -71,6 +71,7 @@ func pageNameSpans(app core.App, pageID string) ([]graphTextSpan, bool) {
 // while they spell the title; none otherwise.
 func databasePageTitleSpans(app core.App, ownerID, pageID, title string) []graphTextSpan {
 	block, found, err := loadDatabasePageBlock(app, ownerID, pageID)
+	// dropped read: names only; unread, the title goes without its mentions
 	if err != nil || !found {
 		return nil
 	}
@@ -99,6 +100,7 @@ func pageTitlesAsReadBy(app core.App, closer func() searchMentionCloser, titles 
 		ids = append(ids, id)
 	}
 	named, err := pagesNamedWithMentions(app, ids)
+	// dropped read: names only; unread, the titles go as kept
 	if err != nil || len(named) == 0 {
 		return
 	}
@@ -276,6 +278,7 @@ func mcpSourceNameAsRead(app core.App, authority mcpAuthority, sourceID, title s
 // it: a page or database mention closed to it "Untitled".
 func sourceNameAsClosed(app core.App, closed searchMentionCloser, sourceID, title string) string {
 	encoded := ""
+	// dropped read: names only; unread, the name goes as kept
 	if app.DB().NewQuery(`SELECT [[title_spans]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": sourceID}).Row(&encoded) != nil || !strings.Contains(encoded, `"mention"`) {
 		return title
@@ -326,18 +329,21 @@ func withoutMentionMarks(words string) string {
 // as it stands is that title; other words keep none of the marks, as a
 // renamed name keeps no mention (database_page_name_spans.go), so a mention
 // the writer couldn't read is neither stored as marks nor named in words.
-func pageTitleWrittenAsStored(app core.App, writerID, pageID, written string) string {
+func pageTitleWrittenAsStored(app core.App, writerID, pageID, written string) (string, error) {
 	if !holdsMentionMarks(written) {
-		return written
+		return written, nil
 	}
+	// A title not read isn't written as one without its mentions.
 	stored := ""
-	_ = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": pageID}).Row(&stored)
+	if _, err := queryRow(app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": pageID}), &stored); err != nil {
+		return "", err
+	}
 	// Sent as read, the spaces at its ends too, or (from an older app) without them.
 	if read := rowTitleAsRead(app, writerID, pageID, stored); stored != "" && (read == written || strings.TrimSpace(read) == written) {
-		return stored
+		return stored, nil
 	}
-	return strings.TrimSpace(withoutMentionMarks(written))
+	return strings.TrimSpace(withoutMentionMarks(written)), nil
 }
 
 // searchPageTitleWords is a full-page database's or an ordinary page's title

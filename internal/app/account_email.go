@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func registerAccountEmailRoutes(event *core.ServeEvent) {
@@ -117,6 +117,8 @@ func requestAccountEmail(event *core.RequestEvent) error {
 		return accountEmailAPIError(event, err)
 	}
 	if claim.Dispatch {
+		// dropped read: the email's words only, sent once its challenge is
+		// kept; unread, they take the default language.
 		language, _ := serverTextLanguage(event.App, user.Id, event.Request)
 		if err := deliverAccountEmailChallenge(event, settings, claim, language); err != nil {
 			return authEmailDeliveryAPIError(event, "Couldn't send the verification email.", err)

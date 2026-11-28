@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An organization verifies the domains it manages accounts on in its

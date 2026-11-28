@@ -7,8 +7,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The move of a row between databases of one page is a single graph
@@ -324,7 +324,10 @@ func databaseRowPageMoveDependencyDeletions(
 		revision, known := revisions[edge.DataSourceID]
 		if !known {
 			binding, exists, err := loadDatabaseDependencyRecord(app, authority.ContainerPageID, edge.DataSourceID)
-			if err != nil || !exists {
+			if err != nil {
+				return nil, err
+			}
+			if !exists {
 				return nil, graphStructureAuthorityError()
 			}
 			revision = binding.Revision

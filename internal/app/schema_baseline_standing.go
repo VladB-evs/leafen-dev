@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // validateSchemaBaseline is the baseline's own check, as every migration

@@ -1,8 +1,14 @@
 import type { ContentGraph, GraphOperation } from "@/contentGraph";
+import { keptRowChange, rowsWithKeptChanges, type KeptRowChange } from "@/lib/keptRowChanges";
+import type { NativeRowValues } from "@/lib/nativePageLaneEntries";
 import { overlayPendingGraphOperations } from "./pendingGraphOverlay";
 
-/** The writes of a page's structure changes the outbox keeps for the server, oldest first. */
-export type KeptGraphWrites = readonly { mutationId: string; operations: readonly GraphOperation[] }[];
+/**
+ * The writes of a page's changes the outbox keeps for the server, oldest
+ * first: its structure changes, and a row's values or look written by the
+ * row's own route (`rowValues`), kept as the page's changes too.
+ */
+export type KeptGraphWrites = readonly { mutationId: string; operations: readonly GraphOperation[]; rowValues?: NativeRowValues }[];
 
 /** Those writes as read, or their read while it is still under way. */
 export type KeptWritesRead = KeptGraphWrites | Promise<KeptGraphWrites>;
@@ -51,11 +57,26 @@ export function readingKeptWrites<Value>(read: () => Promise<Value>, keptWrites:
  */
 function withKeptWrites(snapshot: { graph: ContentGraph; shown?: readonly string[] }, writes: KeptGraphWrites) {
   const shown = new Set(snapshot.shown);
-  const operations = writes.flatMap(({ mutationId, operations }) => shown.has(mutationId) ? [] : [operations]);
-  return {
-    graph: operations.length ? overlayPendingGraphOperations(snapshot.graph, operations) : snapshot.graph,
-    shown: writes.map(({ mutationId }) => mutationId),
+  // Each kind in the order made: the structure changes before a row's values
+  // laid on together, as the server places them, then those values.
+  let graph = snapshot.graph, operations: (readonly GraphOperation[])[] = [], rows: KeptRowChange[] = [];
+  const lay = () => {
+    if (operations.length) graph = overlayPendingGraphOperations(graph, operations);
+    if (rows.length) graph = { ...graph, rows: rowsWithKeptChanges(graph.rows, rows) };
+    operations = [];
+    rows = [];
   };
+  for (const { mutationId, operations: written, rowValues } of writes) {
+    if (shown.has(mutationId)) continue;
+    const row = keptRowChange(rowValues);
+    if (row) rows.push(row);
+    else if (written.length) {
+      if (rows.length) lay();
+      operations.push(written);
+    }
+  }
+  lay();
+  return { graph, shown: writes.map(({ mutationId }) => mutationId) };
 }
 
 /**

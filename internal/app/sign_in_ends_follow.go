@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Sign-ins another process ends — the command line's `leafen account
@@ -83,6 +83,7 @@ func followSignInEnds(app core.App, stop <-chan struct{}) {
 			Owner string `db:"owner_id"`
 			At    int64  `db:"ended"`
 		}{}
+		// dropped read: a look of the follow only; unread, the next look reads them again
 		if err := app.DB().NewQuery(`SELECT [[owner_id]], MAX([[revoked_at]]) AS [[ended]] FROM {{leafen_auth_sessions}}
 			WHERE [[revoked_at]] > {:from} GROUP BY [[owner_id]]`).Bind(dbx.Params{"from": from}).All(&ends); err != nil {
 			continue

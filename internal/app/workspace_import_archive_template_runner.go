@@ -7,8 +7,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type workspaceImportTemplateFiles struct {
@@ -159,6 +159,9 @@ func validateWorkspaceImportTemplateChunk(
 		app, "leafen_data_sources", "[[owner]]={:owner} AND [[workspace_id]]={:workspaceId}",
 		uniqueWorkspaceImportCommentIDs(dataSourceIDs), params,
 	)
+	if storageFailure(err) {
+		return nil, nil, err
+	}
 	if err != nil || len(sources) != len(uniqueWorkspaceImportCommentIDs(dataSourceIDs)) {
 		return nil, nil, workspaceImportStateErrorAt("archive-template-data-source-owner")
 	}
@@ -166,6 +169,9 @@ func validateWorkspaceImportTemplateChunk(
 		app, "leafen_database_properties", "[[owner]]={:owner} AND [[workspace_id]]={:workspaceId}",
 		uniqueWorkspaceImportCommentIDs(propertyIDs), params,
 	)
+	if storageFailure(err) {
+		return nil, nil, err
+	}
 	if err != nil || len(properties) != len(uniqueWorkspaceImportCommentIDs(propertyIDs)) {
 		return nil, nil, workspaceImportStateErrorAt("archive-template-property-owner")
 	}

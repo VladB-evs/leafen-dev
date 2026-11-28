@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"github.com/modelcontextprotocol/go-sdk/oauthex"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
 	"golang.org/x/oauth2"
 )
 
@@ -210,8 +210,13 @@ func CompleteMCPServiceSignIn(ctx context.Context, app core.App, state, code, is
 		ExpiresAt int64  `db:"state_expires_at"`
 	}{}
 	hash := mcpServiceStateHash(state)
-	if state == "" || app.DB().NewQuery(`SELECT [[id]], [[verifier]], [[state_expires_at]] FROM {{leafen_mcp_services}}
-		WHERE [[state_hash]] = {:hash}`).Bind(dbx.Params{"hash": hash}).One(&row) != nil {
+	if state == "" {
+		return storedMCPService{}, fmt.Errorf("%w: the login expired or was used", errMCPServiceFailed)
+	}
+	if found, err := queryOne(app.DB().NewQuery(`SELECT [[id]], [[verifier]], [[state_expires_at]] FROM {{leafen_mcp_services}}
+		WHERE [[state_hash]] = {:hash}`).Bind(dbx.Params{"hash": hash}), &row); err != nil {
+		return storedMCPService{}, err
+	} else if !found {
 		return storedMCPService{}, fmt.Errorf("%w: the login expired or was used", errMCPServiceFailed)
 	}
 	if _, err := app.DB().NewQuery(`UPDATE {{leafen_mcp_services}} SET [[state_hash]] = '', [[verifier]] = '', [[state_expires_at]] = 0

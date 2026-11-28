@@ -11,18 +11,17 @@
 // says those words (COPIED_AS_NOTION), and a failure ("couldn’t be copied")
 // is no confirmation (2026-11-22: the connection share's "Link copied" came
 // in beside Notion's "Copied link to clipboard" for the same button, seen by
-// the gate's test only).
+// a test only).
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const directory = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'locales', 'en')
 
-// Lines whose straight " is code: the agent text's JSON field and header for
-// another agent and its JSON-RPC request body, the device code command, the
-// restore API body and the recipient formula.
+// Lines whose straight " is code: the device code command, the restore API
+// body and the recipient formula.
 const CODE_QUOTED = new Set([
-  'agentPrompt.otherAgent', 'agentPrompt.httpHow', 'authGate.deviceCodeNoDeviceCommand',
+  'authGate.deviceCodeNoDeviceCommand',
   'authGate.setupRestoreAgentPromptApi', 'databaseView.recipientFormulaHelp',
   'workspaceSettingsDialog.apiKeyDesc',
 ])

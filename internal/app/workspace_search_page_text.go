@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -75,7 +75,7 @@ func buildSearchPage(app core.App, dirty storedSearchDirty, index bool, closed s
 	}
 	if blocks, reordered, changed := dirty.changedBlocks(); changed && memo != nil {
 		checking := memo.steps+1 >= searchMemoCheckEvery
-		markBefore, _, _ := loadYgoStreamMark(app, ygoCollaborationStream, page.Id)
+		markBefore, _, _ := loadYgoStreamMark(app, ygoCollaborationStream, page.Id) // dropped read: only for the check below, which only logs
 		projection, err := buildSearchPageIncrement(app, page, dirty, memo, blocks, reordered)
 		if !errors.Is(err, errSearchMemoMiss) {
 			if err != nil || !checking {
@@ -84,7 +84,7 @@ func buildSearchPage(app core.App, dirty storedSearchDirty, index bool, closed s
 			// Now and then made whole too, and compared, unless the page
 			// changed meanwhile.
 			whole, wholeErr := buildSearchPage(app, dirty, true, nil)
-			markAfter, _, _ := loadYgoStreamMark(app, ygoCollaborationStream, page.Id)
+			markAfter, _, _ := loadYgoStreamMark(app, ygoCollaborationStream, page.Id) // dropped read: as above
 			if wholeErr == nil && whole.memo != nil && markAfter == markBefore && !whole.memo.sameAs(memo) {
 				app.Logger().Warn("search index: a long page made from its changed blocks differed from the page made whole", "pageId", page.Id)
 			}
@@ -288,6 +288,7 @@ func searchFileBlockOrder(app core.App, pageID string, texts map[string]searchFi
 		return nil
 	}
 	ordered, _, err := searchPlacedBlocksInLineOrder(app, pageID)
+	// dropped read: search words only; unread, the files are listed in their own order
 	if err != nil {
 		return nil
 	}

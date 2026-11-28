@@ -9,12 +9,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// App passwords (document apps decision of 2026-10-10, 8): a program
+// App passwords: a program
 // outside Leafen — a file manager on WebDAV, a password manager's extension
 // — signs in to an app's endpoints with a password the person makes for that
 // app, since it can't open Leafen's sign-in. It reaches only what the person
@@ -102,7 +102,11 @@ func listAppPasswords(app core.App, userID, origin string) (appPasswordListRespo
 		if entry.StoredBytes, err = appEndpointStoredBytes(app, candidate.Install.ID, userID); err != nil {
 			return response, err
 		}
-		entry.StorageLimitBytes = int64(loadAppEndpointLimits(app, candidate.Install.ID).PersonStorageMB) << 20
+		limits, err := loadAppEndpointLimits(app, candidate.Install.ID)
+		if err != nil {
+			return response, err
+		}
+		entry.StorageLimitBytes = int64(limits.PersonStorageMB) << 20
 		response.Apps = append(response.Apps, entry)
 	}
 	return response, nil

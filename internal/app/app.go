@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 	"leafen.org/leafen/web"
 )
 
@@ -201,12 +201,15 @@ func NewWithDataDir(dataDir string) *pocketbase.PocketBase {
 		event.Router.BindFunc(redactRequestLogQuery)
 		registerRequestLogPolicy(event)
 		registerNetworkProxy(event)
+		registerOutwardConnections(event)
 		registerNativeIDAliases(event)
+		keepPocketBaseDefaults(event)
 		registerUserKeyAuthentication(event)
 		registerPersonRequestLanguage(event)
 		registerNativeOperationDispatcher(event)
 		registerReadBatchRoute(event)
 		registerBrowserSessionAuthority(event)
+		registerRouteClassBoundary(event)
 		registerOrganizationUserKeyPolicyRoutes(event)
 		registerEventWebhookRoutes(event)
 		registerAppRegistrationRoutes(event)
@@ -296,7 +299,7 @@ func NewWithDataDir(dataDir string) *pocketbase.PocketBase {
 			return err
 		}
 		// Every route is registered by now.
-		if err := checkUnclassifiedKeyRoutes(event.App, event.Router); err != nil {
+		if err := checkRouteClasses(event.App, event.Router); err != nil {
 			return err
 		}
 		logReadKeyWritesHeld(event.App, event.Router)
@@ -323,6 +326,8 @@ func NewWithDataDir(dataDir string) *pocketbase.PocketBase {
 		} else {
 			pb.Store().Set(readSnapshotPoolStoreKey, pool)
 		}
+		// The MCP SQL tool's statements read on connections of their own (database_sql_query_connection.go).
+		openDatabaseSQLReadPool(pb)
 		// The data's read pools keep connections open (sqlite_read_connections_kept.go).
 		readConnectionsKept.Start()
 		bootstrapVisibilityProjection.Start()
@@ -416,6 +421,7 @@ func NewWithDataDir(dataDir string) *pocketbase.PocketBase {
 				searchIndexer.Shutdown,
 				readConnectionsKept.Shutdown,
 				closeReadSnapshotPool(event.App),
+				closeDatabaseSQLReadPool(event.App),
 				bootstrapVisibilityProjection.Shutdown,
 				publicShareGraphUpkeep.Shutdown,
 				wikiVerification.Shutdown,

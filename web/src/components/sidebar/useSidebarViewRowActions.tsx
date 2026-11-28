@@ -82,7 +82,7 @@ export function useSidebarViewRowActions({ session, workspaceId, rowTitle, rowMa
   // row it takes out of the section (`leaves`) goes at once, from the open
   // page's databases and the sidebar's sections as they drew it — or,
   // `back`, comes back to them — and is as it was when the server refuses
-  // (user decision 2026-11-12: a press answers on the next frame; the open
+  // (a press answers on the next frame; the open
   // page's table showed it once the server had moved it, 988 ms on a NAS).
   // What it says it says at the press, as Notion's ("휴지통으로 이동됨 ·
   // 복원하기", seen 2026-11-13: it came after the server, 1.7–3.0 s on a

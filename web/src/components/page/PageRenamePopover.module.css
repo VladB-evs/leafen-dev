@@ -30,6 +30,9 @@
 
 .iconWrap {
   position: relative;
+  /* A box of its own, so its button leaves no line's descent under it and the
+     popover stays 36 high. */
+  display: flex;
   flex: 0 0 auto;
 }
 

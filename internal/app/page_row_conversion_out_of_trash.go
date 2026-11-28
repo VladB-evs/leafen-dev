@@ -3,7 +3,7 @@ package app
 import (
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database page in the trash, as a cut leaves it, comes out of the trash as

@@ -34,7 +34,7 @@ export function libraryNewDocumentChoices(apps: readonly UsableApp[], organizati
 }
 
 /**
- * "새 문서" in the documents' tab row (document apps decision 12):
+ * "새 문서" in the documents' tab row:
  * a menu of the kinds the reader's apps start, then where the new document
  * goes — the reader's own "문서" page until another is chosen.
  */

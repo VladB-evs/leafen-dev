@@ -5,6 +5,7 @@ import { askPageCopy, endPageCopy, setPageCopyProgress } from "@/lib/pageCopyPro
 import { pageDuplicationErrorCodes, pageDuplicationStatuses, type PageDuplicationResponse } from "@/pageDuplicationWire.generated";
 import type { Page, Session } from "@/types";
 import { pageTextStored } from "@/lib/pageTextStored";
+import { errorField } from "@/lib/errorField";
 
 // A copy goes beside its page, or into the page parentId names ("" for the
 // top of the page's place), in another workspace when workspaceId names one,
@@ -20,12 +21,12 @@ export type PageDuplicationOptions = {
 // pageDuplicationDestinationLocked tells whether a duplication failed because
 // the page the copy would go in is locked.
 export function pageDuplicationDestinationLocked(error: unknown) {
-  return (error as { code?: unknown } | null)?.code === pageDuplicationErrorCodes.destinationLocked;
+  return errorField(error, "code") === pageDuplicationErrorCodes.destinationLocked;
 }
 
 /** What a refused duplicate tells the person, by why it was refused. */
 export function pageDuplicationRefusal(error: unknown) {
-  const code = (error as { code?: unknown } | null)?.code;
+  const code = errorField(error, "code");
   if (code === pageDuplicationErrorCodes.destinationLocked) return "rowMenu:toast.cantDuplicateIntoLockedPage";
   return code === pageDuplicationErrorCodes.conflict ? "rowMenu:toast.alreadyDuplicatingPage" : "rowMenu:toast.couldntDuplicatePage";
 }
@@ -46,7 +47,7 @@ export function pageCopyTitle(title: string) {
 
 /**
  * The copy of a page as the list shows it until the server has made it
- * (user decision 2026-11-12: a press answers on the next frame): named and
+ * (a press answers on the next frame): named and
  * placed as the server makes it, right after its page beside it, or last in
  * the page it goes in, under an ID of its own until the server's.
  */

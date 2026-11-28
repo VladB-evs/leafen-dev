@@ -10,8 +10,8 @@ import type { Bootstrap, Page, Session } from "@/types";
 import { pageMapOf } from "@/lib/pageIndex";
 
 /**
- * Pages moved into a database, shown there at the press (user decision
- * 2026-11-12: a press answers on the next frame — the move popover stayed,
+ * Pages moved into a database, shown there at the press (a press answers on
+ * the next frame — the move popover stayed,
  * and the pages in the sidebar, until the server had moved each one, a
  * full-page database's source read first): they leave the sidebar with the
  * pages under them, and where the open page draws the database they stand
@@ -67,7 +67,7 @@ export async function movePagesIntoDatabaseShown(input: {
 
 /**
  * A database's page moved out as a page, shown in the sidebar at the press
- * (user decision 2026-11-12: a press answers on the next frame — a table
+ * (a press answers on the next frame — a table
  * row moved to "개인 페이지" showed there once the server answered, 0.6–0.8 s
  * on a NAS) where the server puts it (page_row_conversion.go): last under
  * the page it goes under, in that page's place, or at the top, last in the

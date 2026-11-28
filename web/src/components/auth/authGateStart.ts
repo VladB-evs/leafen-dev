@@ -162,7 +162,7 @@ export function startAuthGate(gate: AuthGateStart): () => void {
       // At the account's sign-in limit the step offers to end the oldest one.
       let deviceAtCapacity = false;
       // A phone's browser asks first: this browser, or the app with the
-      // code (the multi-server decision's 2026-10-20 "같은 날 다듬음").
+      // code.
       let deviceChoice = false;
       if (entry.pathname === "/device" && phoneBrowser()) {
         setDeviceCode(entry.credential);
@@ -243,7 +243,7 @@ export function startAuthGate(gate: AuthGateStart): () => void {
       // An invitation in the address opens sign-up, with the invited
       // address where it is an email invitation, as Notion's link does.
       if (!status?.setupAvailable && signupInvitation) {
-        // An invitation asks only a name (the multi-server decision of 2026-10-20).
+        // An invitation asks only a name.
         setDisplayName((current) => current || tabSuggestedName(i18next.language));
         setStep("invitation");
         api.signupInvitation(signupInvitation).then((found) => {

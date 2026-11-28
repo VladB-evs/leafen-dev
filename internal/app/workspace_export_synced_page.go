@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A synced copy showing a page's body (synced_block_page_original.go) is
 // exported as a link to that page where it stands, as Notion's export writes

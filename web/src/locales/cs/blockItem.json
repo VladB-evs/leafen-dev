@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Nahrání souboru se nezdařilo.",
   "uploadServerUnreachable": "Soubor {{fileName}} se nepodařilo nahrát: server je nedostupný.",
   "uploadFileTooLarge": "Soubor je příliš velký. Aktuální limit pro nahrávání je 5 GB.",
-  "uploadUnsafeFileType": "Soubory s aktivním webovým obsahem, jako jsou HTML, SVG, XML a JavaScript, nelze nahrát.",
   "uploadFinalizing": "Dokončování",
   "uploadingFile": "Nahrává se {{fileName}}",
   "uploadPreparing": "Příprava",
@@ -324,6 +323,10 @@
     "removedAll_many": "Odstraněno {{count}} kopií.",
     "removedAll_other": "Odstraněno {{count}} kopií.",
     "unavailable": "Původní blok není k dispozici.",
+    "noAccess": "Bez přístupu",
+    "noAccessBody": "Obsah vidí jen lidé, kteří mohou otevřít stránku s originálem.",
+    "accessRequested": "Přístup vyžádán",
+    "accessRequestLater": "Zkusit znovu později",
     "unsyncAllKept_one": "{{count}} kopie zůstala beze změny: nemůžete změnit její stránku ani obsah.",
     "unsyncAllKept_few": "{{count}} kopie zůstaly beze změny: nemůžete změnit jejich stránky ani obsah.",
     "unsyncAllKept_many": "{{count}} kopií zůstalo beze změny: nemůžete změnit jejich stránky ani obsah.",
@@ -635,6 +638,7 @@
     "openInLeafen": "Otevřít v Leafenu"
   },
   "blockEmpty": {
+    "missing": "„{{name}}“ s importem nepřišel — přidejte ho sem",
     "upload": "Nahrát",
     "link": "Odkaz",
     "chooseFile": "Vybrat soubor",

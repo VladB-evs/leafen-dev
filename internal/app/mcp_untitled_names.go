@@ -3,16 +3,16 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Where an MCP answer says where something is — a path, the steps of an
 // <ancestor-path>, a search result's (notion-search's and leafen_search's)
 // or a catalog's name — a page, database
 // or data source without a title is called what the screen calls it, in
-// its reader's language, never "" and never left out (user 2026-11-26, an
-// agent's real use: "A /  / C" read as a gap, where Notion's screen shows
+// its reader's language, never "" and never left out ("A /  / C" read as a
+// gap to an agent, where Notion's screen shows
 // an untitled one by its word): a page "새 페이지" ("New page"), a row by its
 // database's word for its untitled rows ("신규 작업", a task database's
 // "새 작업"), a database "새 데이터베이스" ("New database") — a view block's
@@ -47,6 +47,7 @@ func mcpUntitledPageNameIn(app core.App, language string, page *core.Record) str
 	}
 	kind := pageNameKind{Kind: pageKindPage}
 	if page != nil {
+		// dropped read: words only; unread, the page is named as a plain page
 		if read, err := pageNameKindOf(app, page); err == nil {
 			kind = read
 		}
@@ -78,6 +79,7 @@ func mcpNamedOr(title, untitled string) string {
 // for them, else its untitled default template's, else its kind's — a task
 // database's "새 작업"), or "".
 func mcpDatabaseUntitledWord(app core.App, dataSourceID, language string) string {
+	// dropped read: words only; unread, the kind's word is used
 	if name, err := databaseUntitledRowNameIn(app, dataSourceID, language); err == nil && strings.TrimSpace(name) != "" {
 		return name
 	}
@@ -95,8 +97,10 @@ func mcpDatabaseUntitledWord(app core.App, dataSourceID, language string) string
 // name: template_id is its ID or its address.
 func mcpUntitledTemplateName(app core.App, principalID, templateID string) string {
 	sourceID := ""
-	_ = app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_database_templates}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": templateID}).Row(&sourceID)
+	// dropped read: the name's words only; unread, it is a new page in the
+	// reader's language.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_database_templates}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": templateID}), &sourceID)
 	language := mcpReaderLanguage(app, principalID)
 	if name := mcpDatabaseUntitledWord(app, sourceID, language); name != "" {
 		return name

@@ -15,7 +15,7 @@ import { NotionSelect } from "./NotionSelect";
 import { PhonePropertySection, usePhonePropertySettings } from "./PhonePropertySettings";
 import phoneStyles from "./PhonePropertySettings.module.css";
 import { PropertySelectOptionEditor } from "./PropertySelectCellView";
-import { dropOptionNameCommas, optionRenameChange } from "./optionNameText";
+import { dropOptionNameCommas, optionNameTaken, optionRenameChange } from "./optionNameText";
 import { OPTION_SORTS, optionSortOf, sortedOptions, type OptionSort } from "./selectOptionSort";
 import {
   statusGroupColumns,
@@ -148,11 +148,11 @@ export function PropertySelectOptionsConfig({
       : patch.color === undefined ? { ...option, ...patch } : { ...recoloredOption(option, patch.color), ...patch })));
   }
 
-  // The options with one renamed as its name is saved, or null when it stays.
+  // The options with one renamed as its name is saved, or null when it stays or is another option's (optionNameTaken).
   function optionsNamed(id: string, name: string) {
     const trimmed = name.trim();
     const current = options.find((option) => option.id === id);
-    if (!current || trimmed === current.name) return null;
+    if (!current || trimmed === current.name || optionNameTaken(prop.config, id, trimmed)) return null;
     const named = { name: trimmed || uniqueOptionName(t("propertyTypeConfig:defaultOptionName")) };
     return sortedOptions(options.map((option) => (option.id === id ? { ...option, ...named } : option)), sort);
   }
@@ -323,6 +323,7 @@ export function PropertySelectOptionsConfig({
           anchor={editing.anchor}
           onClose={() => setEditing(null)}
           onRename={(name) => commitOptionName(editingOption.id, name)}
+          nameTaken={(name) => optionNameTaken(prop.config, editingOption.id, name)}
           typedChange={(name, graph) => {
             const next = optionsNamed(editingOption.id, name);
             return optionRenameChange(graph, prop.id, next && optionsConfig(next));

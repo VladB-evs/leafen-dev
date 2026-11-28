@@ -6,8 +6,8 @@ import (
 	"context"
 	_ "embed"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The guide an agent follows to help a person connect Gmail to Leafen's Mail

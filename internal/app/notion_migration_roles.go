@@ -4,8 +4,8 @@ import (
 	"strings"
 )
 
-// Several relations a plan gathers into one (the 2026-10-14 recommended
-// structure decision, 6): a relation's "into" names another relation of the
+// Several relations a plan gathers into one: a relation's "into" names
+// another relation of the
 // same database, relating to the same database once merged — the role
 // column, under its plan's name — and the import makes no column for it:
 // it stands for the role column, and each row's values of both go into the

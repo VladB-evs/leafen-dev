@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "លុបជម្រើសនេះឬ?",
   "defaultOptionKept": "មិនអាចលុបជម្រើសលំនាំដើមបានទេ",
   "defaultOptionKeptOk": "យល់ព្រម",
+  "optionNameTaken": "ជម្រើសមួយផ្សេងទៀតបានប្រើឈ្មោះនេះរួចហើយ។",
+  "optionNameTakenOk": "យល់ព្រម",
   "optionDescription": "ការពិពណ៌នាជម្រើស",
   "optionDescriptionPlaceholder": "បន្ថែមការពិពណ៌នា…",
   "addOptionDescription": "បន្ថែមការពិពណ៌នា",

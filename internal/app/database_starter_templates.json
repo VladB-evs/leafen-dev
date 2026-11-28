@@ -193,7 +193,7 @@
      "name": "Assignee",
      "position": "a00000002",
      "config": {
-      "description": "Who’s responsible for the project?"
+      "description": "The person who owns this project"
      }
     },
     {
@@ -283,7 +283,7 @@
         "name": "Large"
        }
       ],
-      "description": "How long will it take?",
+      "description": "Roughly how much work it needs",
       "icon": "hourglass:gray"
      }
     },
@@ -502,7 +502,7 @@
       },
       "property-description": {
        "type": "rich_text",
-       "value": "Change header text to better reflect our latest product offerings."
+       "value": "Rewrite the header so it matches what the product offers today."
       }
      },
      "icon": "",
@@ -544,7 +544,7 @@
       },
       "property-description": {
        "type": "rich_text",
-       "value": "Update support documents to reflect new product releases."
+       "value": "Bring the help articles up to date with the latest release."
       }
      },
      "icon": "📕",
@@ -586,7 +586,7 @@
       },
       "property-description": {
        "type": "rich_text",
-       "value": "Include product updates in next release note."
+       "value": "Put this release’s product changes in the next release note."
       }
      },
      "icon": "🗒️",
@@ -618,10 +618,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Provide an overview of the task and related details."
+        "text": "Sum up the task and what it takes to do it."
        }
       ],
-      "text": "Provide an overview of the task and related details."
+      "text": "Sum up the task and what it takes to do it."
      }
     },
     {
@@ -746,10 +746,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Provide an overview of the task and related details."
+        "text": "Sum up the task and what it takes to do it."
        }
       ],
-      "text": "Provide an overview of the task and related details."
+      "text": "Sum up the task and what it takes to do it."
      }
     },
     {
@@ -874,10 +874,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Provide an overview of the task and related details."
+        "text": "Sum up the task and what it takes to do it."
        }
       ],
-      "text": "Provide an overview of the task and related details."
+      "text": "Sum up the task and what it takes to do it."
      }
     },
     {
@@ -1007,10 +1007,10 @@
        "content": {
         "rich": [
          {
-          "text": "Provide an overview of the task and related details."
+          "text": "Sum up the task and what it takes to do it."
          }
         ],
-        "text": "Provide an overview of the task and related details."
+        "text": "Sum up the task and what it takes to do it."
        },
        "id": "templateBody-1",
        "parentId": null,
@@ -1172,7 +1172,7 @@
    "untitledName": "New project",
    "icon": "iterate:blue",
    "tone": "blue",
-   "description": "Manage projects start to finish.",
+   "description": "Run projects from kickoff to wrap-up.",
    "features": [
     {
      "key": "priority",
@@ -1288,7 +1288,7 @@
      "title": "Projects",
      "icon": "iterate:blue",
      "iconType": "icon",
-     "description": "Manage and execute projects from start to finish.",
+     "description": "Plan projects and see them through to the end.",
      "descriptionHidden": false
     }
    ],
@@ -1441,7 +1441,7 @@
      "name": "Assignee",
      "position": "a00000006",
      "config": {
-      "description": "Who’s responsible for the project?"
+      "description": "The person who owns this project"
      }
     },
     {
@@ -1797,10 +1797,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Provide an overview of the project’s goals and context"
+        "text": "Sum up what the project aims for and why"
        }
       ],
-      "text": "Provide an overview of the project’s goals and context"
+      "text": "Sum up what the project aims for and why"
      }
     },
     {
@@ -1909,10 +1909,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Provide an overview of the project’s goals and context"
+        "text": "Sum up what the project aims for and why"
        }
       ],
-      "text": "Provide an overview of the project’s goals and context"
+      "text": "Sum up what the project aims for and why"
      }
     },
     {
@@ -2021,10 +2021,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Provide an overview of the project’s goals and context"
+        "text": "Sum up what the project aims for and why"
        }
       ],
-      "text": "Provide an overview of the project’s goals and context"
+      "text": "Sum up what the project aims for and why"
      }
     },
     {
@@ -2138,10 +2138,10 @@
        "content": {
         "rich": [
          {
-          "text": "Provide an overview of the project’s goals and context"
+          "text": "Sum up what the project aims for and why"
          }
         ],
-        "text": "Provide an overview of the project’s goals and context"
+        "text": "Sum up what the project aims for and why"
        },
        "id": "templateBody-1",
        "parentId": null,
@@ -2421,7 +2421,7 @@
    "untitledName": "New doc",
    "icon": "document:red",
    "tone": "red",
-   "description": "Collaborate on docs in one hub.",
+   "description": "One home for your team’s documents.",
    "features": [
     {
      "key": "created",
@@ -2507,7 +2507,7 @@
      "title": "Document Hub",
      "icon": "document:red",
      "iconType": "icon",
-     "description": "Create and collaborate on documents in one place.",
+     "description": "A shared place where the team writes and reviews documents.",
      "descriptionHidden": false
     }
    ],
@@ -3788,10 +3788,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Why do you think it’s important?"
+        "text": "Why this idea matters"
        }
       ],
-      "text": "Why do you think it’s important?"
+      "text": "Why this idea matters"
      }
     },
     {
@@ -3841,10 +3841,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Link slack threads, data reports, etc."
+        "text": "Link the Slack threads, reports and other material behind it."
        }
       ],
-      "text": "Link slack threads, data reports, etc."
+      "text": "Link the Slack threads, reports and other material behind it."
      }
     },
     {
@@ -3856,10 +3856,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Link slack threads, data reports, etc."
+        "text": "Link the Slack threads, reports and other material behind it."
        }
       ],
-      "text": "Link slack threads, data reports, etc."
+      "text": "Link the Slack threads, reports and other material behind it."
      }
     },
     {
@@ -3909,10 +3909,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Why do you think it’s important?"
+        "text": "Why this idea matters"
        }
       ],
-      "text": "Why do you think it’s important?"
+      "text": "Why this idea matters"
      }
     },
     {
@@ -3955,10 +3955,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Link slack threads, data reports, etc."
+        "text": "Link the Slack threads, reports and other material behind it."
        }
       ],
-      "text": "Link slack threads, data reports, etc."
+      "text": "Link the Slack threads, reports and other material behind it."
      }
     },
     {
@@ -3970,10 +3970,10 @@
      "content": {
       "notionRichTextSpans": [
        {
-        "text": "Why do you think it’s important?"
+        "text": "Why this idea matters"
        }
       ],
-      "text": "Why do you think it’s important?"
+      "text": "Why this idea matters"
      }
     },
     {
@@ -4088,10 +4088,10 @@
        "content": {
         "rich": [
          {
-          "text": "Why do you think it’s important?"
+          "text": "Why this idea matters"
          }
         ],
-        "text": "Why do you think it’s important?"
+        "text": "Why this idea matters"
        },
        "id": "templateBody-2",
        "parentId": null,
@@ -4137,10 +4137,10 @@
        "content": {
         "rich": [
          {
-          "text": "Link slack threads, data reports, etc."
+          "text": "Link the Slack threads, reports and other material behind it."
          }
         ],
-        "text": "Link slack threads, data reports, etc."
+        "text": "Link the Slack threads, reports and other material behind it."
        },
        "id": "templateBody-7",
        "parentId": null,
@@ -4755,652 +4755,5 @@
    "rowBodies": [],
    "templates": []
   }
- ],
- "translations": {
-  "ko": {
-   "Tasks": "작업",
-   "Due": "마감일",
-   "Owner": "소유자",
-   "Dates": "날짜",
-   "Backlog": "백로그",
-   "Paused": "중단됨",
-   "Cancelled": "취소됨",
-   "Projects": "프로젝트",
-   "Task name": "작업 이름",
-   "Status": "상태",
-   "Assignee": "담당자",
-   "Due date": "마감일",
-   "Priority": "우선순위",
-   "Task type": "작업 유형",
-   "Description": "설명",
-   "Last updated time": "최종 업데이트 시간",
-   "Last updated": "업데이트 시간",
-   "Files": "파일 첨부",
-   "Project name": "프로젝트 이름",
-   "Team": "팀",
-   "Start date": "시작일",
-   "End date": "종료일",
-   "Start and end dates": "시작일과 종료일",
-   "Start value": "시작 값",
-   "End value": "종료 값",
-   "Progress": "진행 상황",
-   "Budget": "예산",
-   "Created by": "생성자",
-   "Created time": "생성 일시",
-   "Category": "카테고리",
-   "Last edited by": "최종 편집자:",
-   "Idea": "아이디어",
-   "Total votes": "총 투표 수",
-   "Meeting name": "회의 이름",
-   "Date": "날짜",
-   "Attendees": "참석자",
-   "High": "높음",
-   "Medium": "보통",
-   "Low": "낮음",
-   "Small": "작게",
-   "Large": "크게",
-   "🐞 Bug": "🐞 버그",
-   "💬 Feature request": "💬 기능 요청",
-   "💅 Polish": "💅 다듬기",
-   "Not started": "시작 전",
-   "In progress": "진행 중",
-   "To-do": "할 일",
-   "Complete": "완료",
-   "Proposal": "제안",
-   "Customer research": "고객 리서치",
-   "Planning": "계획 중",
-   "Top of funnel": "유입 경로 상단",
-   "Activation": "활성화",
-   "Conversion": "전환",
-   "Quick meeting": "짧은 회의",
-   "Presentation": "프레젠테이션",
-   "Retrospective": "회고",
-   "Customer call": "고객 전화",
-   "New idea": "새 아이디어",
-   "In review": "검토 중",
-   "Rejected": "거부됨",
-   "Archived": "보관됨",
-   "Checklist": "체크리스트",
-   "Gantt": "간트",
-   "By category": "카테고리별",
-   "All meetings": "모든 회의",
-   "My notes": "내 메모",
-   "New page": "새 페이지",
-   "Improve website copy": "웹사이트 카피 개선",
-   "Publish release notes": "릴리스 노트 게시",
-   "Launch the mobile app": "모바일 앱 공식 출시",
-   "Company mission and strategy": "회사의 미션과 전략",
-   "Customer feedback report": "고객 피드백 보고서",
-   "Product launch retrospective": "제품 출시 사후 검토",
-   "Weekly team meeting": "주간 팀 미팅",
-   "Go-to-market strategy": "GTM 전략 발표",
-   "Task description": "작업 설명",
-   "New task": "신규 작업",
-   "Supporting files": "지원 파일",
-   "Action items": "액션 아이템",
-   "Documents": "문서",
-   "Background": "배경",
-   "Analysis": "분석",
-   "Recommendations": "권장 사항",
-   "Describe your idea": "아이디어를 설명하세요.",
-   "Supporting data": "뒷받침하는 데이터",
-   "Agenda": "의제",
-   "Notes": "메모",
-   "Plan tasks, assign owners and follow progress.": "작업을 계획하고 담당자를 정해 진행 상황을 확인하세요.",
-   "Coordinate project owners, dates and milestones.": "프로젝트 담당자와 일정, 주요 목표를 관리하세요.",
-   "Keep team documents and their authors in one place.": "팀 문서와 작성자를 한곳에서 관리하세요.",
-   "Collect ideas, discuss them and show support.": "아이디어를 모으고 토론하며 동의를 표시하세요.",
-   "Record agendas, participants and decisions.": "회의 안건과 참석자, 결정 사항을 기록하세요.",
-   "Describe the outcome and the work required.": "목표와 필요한 작업을 적으세요.",
-   "Add relevant files and links here.": "관련 파일과 링크를 추가하세요.",
-   "Describe the project and its goals.": "프로젝트와 목표를 설명하세요.",
-   "Add the documents needed for this project.": "프로젝트에 필요한 문서를 추가하세요.",
-   "Explain the context and purpose.": "배경과 목적을 설명하세요.",
-   "Add the evidence and your findings.": "근거와 분석 내용을 적으세요.",
-   "Describe the proposed next steps.": "제안하는 다음 단계를 적으세요.",
-   "List the owners and milestones.": "담당자와 주요 일정을 적으세요.",
-   "Explain what you would like to try.": "시도하고 싶은 아이디어를 설명하세요.",
-   "Add evidence or links that support the idea.": "아이디어를 뒷받침하는 근거와 링크를 추가하세요.",
-   "List the topics to discuss.": "논의할 주제를 적으세요.",
-   "Record decisions and action items.": "결정 사항과 실행 항목을 적으세요.",
-   "Clarify the main message.": "핵심 메시지를 명확하게 하세요.",
-   "Answer common questions.": "자주 묻는 질문에 답하세요.",
-   "Share the latest improvements.": "최근 개선 사항을 공유하세요.",
-   "What topics should be discussed?": "논의할 주제는 무엇인가요?",
-   "Add notes that provide further context and details.": "추가 맥락과 상세정보를 제공하는 메모를 추가하세요.",
-   "Create and collaborate on documents in one place.": "한곳에서 문서를 작성하고 협업하세요.",
-   "Memory": "기억",
-   "All memories": "모든 기억",
-   "Recently remembered by agents": "최근 에이전트가 기억한 것",
-   "Title": "제목",
-   "Kind": "종류",
-   "Person": "사람",
-   "How to work": "작업 방식",
-   "Project": "프로젝트",
-   "Reference": "참고",
-   "Core": "핵심",
-   "Confirmation": "확인 상태",
-   "Inferred": "추론",
-   "Confirmed": "확인됨",
-   "Validity": "유효",
-   "Valid": "유효",
-   "Superseded": "대체됨",
-   "Supersedes": "대체한 기억",
-   "Source": "출처",
-   "Agent": "에이전트",
-   "Outside app": "외부 앱",
-   "Learned at": "알게 된 곳",
-   "Skills": "스킬",
-   "Store reusable instructions for agents.": "에이전트를 위한 재사용 가능한 지침을 저장하세요.",
-   "Store reusable instructions agents can apply across the workspace.": "에이전트가 워크스페이스 전체에서 적용할 수 있는 재사용 가능한 지침을 저장하세요.",
-   "All skills": "모든 스킬",
-   "Skill name": "스킬 이름",
-   "Tags": "태그",
-   "Journal": "일지",
-   "Line": "내용",
-   "Doing": "하는 중",
-   "Thought": "느낀 점",
-   "Work": "일",
-   "Written by": "쓴 이",
-   "Written at": "쓴 시각",
-   "Newest first": "최신순",
-   "Did": "한 일",
-   "How long will it take?": "시간이 얼마나 걸릴까요?",
-   "Table": "표",
-   "New project": "신규 프로젝트",
-   "New doc": "신규 문서",
-   "New meeting": "신규 회의",
-   "Flags tasks that missed their due date": "마감일을 놓친 작업에 플래그를 지정합니다",
-   "Calculated as start value divided by end value": "시작 값을 끝 값으로 나눠 계산됨",
-   "item:New idea": "신규  아이디어",
-   "Tasks Tracker": "작업 트래커",
-   "Stay organized with tasks, your way.": "나만의 방식으로 작업을 체계적으로 관리하세요.",
-   "Effort level": "노력 수준",
-   "Updated at": "업데이트 시간",
-   "Past due": "기한 경과",
-   "Attach file": "파일 첨부",
-   "All Tasks": "모든 작업",
-   "By Status": "상태별",
-   "My Tasks": "내 작업",
-   "Who’s responsible for the project?": "프로젝트 책임자는 누구인가요?",
-   "Change header text to better reflect our latest product offerings.": "최신 제품 제공사항을 더 잘 반영하도록 헤더 텍스트를 변경합니다.",
-   "Update help center & FAQ": "도움말 센터 및 자주 묻는 질문 업데이트",
-   "Update support documents to reflect new product releases.": "신제품 출시를 반영하도록 지원 문서를 업데이트합니다.",
-   "Include product updates in next release note.": "다음 릴리스 노트에 제품 업데이트를 포함합니다.",
-   "Provide an overview of the task and related details.": "작업에 대한 개요와 관련 상세정보를 제공하세요.",
-   "Sub-tasks": "하위 작업",
-   "Manage projects start to finish.": "프로젝트를 처음부터 끝까지 관리합니다.",
-   "Manage and execute projects from start to finish.": "프로젝트를 처음부터 끝까지 관리하고 실행합니다.",
-   "All Projects": "모든 프로젝트",
-   "My Projects": "내 프로젝트",
-   "Account Management": "계정 관리",
-   "Business Development": "사업 개발",
-   "Product Design": "프로덕트 디자인",
-   "Human Resources": "인사",
-   "Public launch of iOS app": "iOS 앱 공식 출시",
-   "Revamp new hire onboarding": "신입 사원 온보딩 개선",
-   "Quarterly sales planning": "분기별 영업 계획",
-   "About project": "프로젝트 정보",
-   "Provide an overview of the project’s goals and context": "프로젝트의 목표와 맥락에 대한 개요를 제공합니다.",
-   "Document Hub": "문서 허브",
-   "Collaborate on docs in one hub.": "하나의 허브에 있는 문서에서 협업하세요.",
-   "Reviewers": "검토자",
-   "All Docs": "모든 문서",
-   "My Docs": "내 문서",
-   "By Category": "카테고리별",
-   "Doc name": "문서 이름",
-   "Strategy doc": "전략 문서",
-   "Proposal for new year campaign": "새해 캠페인 제안",
-   "Context, objectives, and scope of the document": "문서의 맥락, 목표, 범위",
-   "Research findings, data insights, and key considerations": "연구 결과, 데이터 인사이트, 주요 고려 사항",
-   "Proposed solutions, strategies, and next steps": "제안된 솔루션, 전략 및 다음 단계",
-   "Implementation": "실행",
-   "Action items, timeline, and resource requirements": "액션 아이템, 타임라인, 리소스 요구 사항",
-   "Brainstorm Session": "브레인스토밍 세션",
-   "Spark new ideas together.": "함께 새로운 아이디어를 모색해 보세요.",
-   "Upvote": "동의",
-   "Upvoted by": "동의자:",
-   "All Ideas": "모든 아이디어",
-   "Top Ideas": "최상위 아이디어",
-   "Need more info": "추가 정보 필요",
-   "Under discussion": "토론 중",
-   "Committed": "확정됨",
-   "Launch back to school campaign": "학교 복귀 캠페인 론칭",
-   "Simplify onboarding experience": "온보딩 경험 간소화",
-   "Improve SEO": "SEO 개선",
-   "Provide a 2-3 sentence description.": "2~3문장으로 설명해 주세요.",
-   "Why do you think it’s important?": "어떤 이유로 중요하다고 생각하시나요?",
-   "Link slack threads, data reports, etc.": "Slack 스레드, 데이터 리포트 등을 연결합니다.",
-   "Meeting Notes": "회의록",
-   "Turn meetings into action.": "회의록을 액션 아이템으로 옮기세요."
-  },
-  "he": {
-   "Tasks": "משימות",
-   "Due": "תאריך יעד",
-   "Owner": "בעלים",
-   "Dates": "תאריכים",
-   "Backlog": "רשימת משימות",
-   "Paused": "מושהה",
-   "Cancelled": "בוטל",
-   "Projects": "פרויקטים",
-   "Task name": "שם המשימה",
-   "Status": "סטטוס",
-   "Assignee": "מקבל/ת ההקצאה",
-   "Due date": "תאריך יעד",
-   "Priority": "עדיפות",
-   "Task type": "סוג משימה",
-   "Description": "תיאור",
-   "Last updated time": "זמן עדכון אחרון",
-   "Last updated": "עדכון אחרון",
-   "Files": "קבצים",
-   "Project name": "שם הפרויקט",
-   "Team": "צוות",
-   "Start date": "תאריך התחלה",
-   "End date": "תאריך סיום",
-   "Start and end dates": "תאריכי התחלה וסיום",
-   "Start value": "ערך התחלתי",
-   "End value": "ערך סופי",
-   "Progress": "התקדמות",
-   "Budget": "תקציב",
-   "Created by": "נוצר על ידי",
-   "Created time": "נוצר בשעה",
-   "Category": "קטגוריה",
-   "Last edited by": "נערך לאחרונה על ידי",
-   "Idea": "רעיון",
-   "Total votes": "סה\"כ הצבעות",
-   "Meeting name": "שם הפגישה",
-   "Date": "תאריך",
-   "Attendees": "משתתפים",
-   "High": "גבוהה",
-   "Medium": "בינוני",
-   "Low": "נמוכה",
-   "Small": "קטן",
-   "Large": "גדול",
-   "🐞 Bug": "🐞 באג",
-   "💬 Feature request": "💬 בקשה לתכונה",
-   "💅 Polish": "✨ ליטוש",
-   "Not started": "לא התחיל",
-   "In progress": "בתהליך",
-   "To-do": "משימות לביצוע",
-   "Complete": "הושלם",
-   "Done": "סיום",
-   "Proposal": "הצעה",
-   "Customer research": "מחקר לקוחות",
-   "Planning": "תכנון",
-   "Top of funnel": "החלק העליון של המשפך",
-   "Activation": "הפעלה",
-   "Conversion": "המרה",
-   "Quick meeting": "פגישה קצרה",
-   "Presentation": "מצגת",
-   "Retrospective": "רטרוספקטיבה",
-   "Customer call": "שיחת לקוח/ה",
-   "New idea": "רעיון חדש",
-   "In review": "בבדיקה",
-   "Rejected": "נדחתה",
-   "Archived": "הועבר לארכיון",
-   "Checklist": "רשימת משימות",
-   "Gantt": "גאנט",
-   "By category": "לפי קטגוריה",
-   "All meetings": "כל הפגישות",
-   "My notes": "ההערות שלי",
-   "New page": "דף חדש",
-   "Improve website copy": "שיפור הטקסט באתר",
-   "Publish release notes": "פרסום הערות גרסה",
-   "Launch the mobile app": "השקת אפליקציה לנייד",
-   "Company mission and strategy": "הייעוד והאסטרטגיה של החברה",
-   "Customer feedback report": "דוח משוב לקוחות",
-   "Product launch retrospective": "רטרוספקטיבה על השקת המוצר",
-   "Weekly team meeting": "פגישת צוות שבועית",
-   "Go-to-market strategy": "אסטרטגיית יציאה לשוק",
-   "Task description": "תיאור משימה",
-   "New task": "משימה חדשה",
-   "Supporting files": "קבצים תומכים",
-   "Action items": "משימות",
-   "Documents": "מסמכים",
-   "Background": "רקע",
-   "Analysis": "ניתוח",
-   "Recommendations": "המלצות",
-   "Describe your idea": "יש לתאר את הרעיון",
-   "Supporting data": "נתונים תומכים",
-   "Agenda": "סדר יום",
-   "Notes": "הערות",
-   "Plan tasks, assign owners and follow progress.": "יש לתכנן משימות, להקצות בעלים ולעקוב אחר ההתקדמות.",
-   "Coordinate project owners, dates and milestones.": "יש לתאם בעלי פרויקטים, תאריכים ואבני דרך.",
-   "Keep team documents and their authors in one place.": "יש לשמור את מסמכי הצוות ואת מחבריהם במקום אחד.",
-   "Collect ideas, discuss them and show support.": "יש לאסוף רעיונות, לדון בהם ולהביע תמיכה.",
-   "Record agendas, participants and decisions.": "יש לתעד סדרי יום, משתתפים והחלטות.",
-   "Describe the outcome and the work required.": "יש לתאר את התוצאה ואת העבודה הנדרשת.",
-   "Add relevant files and links here.": "יש להוסיף כאן קבצים וקישורים רלוונטיים.",
-   "Describe the project and its goals.": "יש לתאר את הפרויקט ואת יעדיו.",
-   "Add the documents needed for this project.": "יש להוסיף את המסמכים הנדרשים לפרויקט הזה.",
-   "Explain the context and purpose.": "יש להסביר את ההקשר ואת המטרה.",
-   "Add the evidence and your findings.": "יש להוסיף את הראיות ואת הממצאים.",
-   "Describe the proposed next steps.": "יש לתאר את השלבים הבאים המוצעים.",
-   "List the owners and milestones.": "יש לפרט את הבעלים ואת אבני הדרך.",
-   "Explain what you would like to try.": "יש להסביר מה היית רוצה לנסות.",
-   "Add evidence or links that support the idea.": "יש להוסיף ראיות או קישורים התומכים ברעיון.",
-   "List the topics to discuss.": "יש לפרט את הנושאים לדיון.",
-   "Record decisions and action items.": "יש לתעד החלטות ומשימות לביצוע.",
-   "Clarify the main message.": "יש לנסח בבירור את המסר המרכזי.",
-   "Answer common questions.": "יש לענות על שאלות נפוצות.",
-   "Share the latest improvements.": "יש לשתף את השיפורים האחרונים.",
-   "What topics should be discussed?": "מה הם הנושאים לדיון?",
-   "Add notes that provide further context and details.": "יש להוסיף הערות המספקות הקשר ופרטים נוספים.",
-   "Create and collaborate on documents in one place.": "אפשר ליצור מסמכים ולבצע עריכה משותפת שלהם במקום אחד.",
-   "Memory": "זיכרון",
-   "All memories": "כל הזיכרונות",
-   "Recently remembered by agents": "נשמר בזיכרון לאחרונה על ידי סוכנים",
-   "Title": "כותרת",
-   "Kind": "סוג",
-   "Person": "אדם",
-   "How to work": "דרך העבודה",
-   "Project": "פרויקט",
-   "Reference": "מקור מידע",
-   "Core": "ליבה",
-   "Confirmation": "אישור",
-   "Inferred": "משוער",
-   "Confirmed": "אושר",
-   "Validity": "תקינות",
-   "Valid": "תקין",
-   "Superseded": "הוחלף",
-   "Supersedes": "מחליף את",
-   "Source": "מקור",
-   "Agent": "סוכן",
-   "Outside app": "מחוץ לאפליקציה",
-   "Learned at": "נלמד ב-",
-   "Skills": "מיומנויות",
-   "Store reusable instructions for agents.": "אפשר לשמור הוראות לשימוש חוזר עבור סוכנים.",
-   "Store reusable instructions agents can apply across the workspace.": "אפשר לשמור הוראות לשימוש חוזר שהסוכנים יוכלו להחיל בכל רחבי סביבת העבודה.",
-   "All skills": "כל המיומנויות",
-   "Skill name": "שם המיומנות",
-   "Tags": "תגיות",
-   "Journal": "יומן",
-   "Line": "קו",
-   "Doing": "בביצוע",
-   "Thought": "מחשבה",
-   "Work": "עבודה",
-   "Written by": "נכתב על ידי",
-   "Written at": "נכתב ב-",
-   "Newest first": "החדש ביותר קודם",
-   "Did": "בוצע",
-   "How long will it take?": "כמה זמן יהיה דרוש?",
-   "New project": "פרויקט חדש",
-   "New doc": "מסמך חדש",
-   "New meeting": "פגישה חדשה",
-   "Tasks Tracker": "מעקב אחר משימות",
-   "Stay organized with tasks, your way.": "אפשר לארגן משימות בדרך שלכם.",
-   "Effort level": "מאמץ",
-   "Updated at": "עדכון אחרון",
-   "Past due": "באיחור",
-   "Attach file": "קבצים",
-   "All Tasks": "כל המשימות",
-   "By Status": "לפי סטטוס",
-   "My Tasks": "המשימות שלי",
-   "Who’s responsible for the project?": "מי אחראי/ת על הפרויקט?",
-   "Change header text to better reflect our latest product offerings.": "אפשר לשנות את טקסט הכותרת העליונה כך שישקף בצורה טובה יותר את הצעות המוצרים העדכניות.",
-   "Update help center & FAQ": "עדכון מרכז העזרה והשאלות הנפוצות",
-   "Update support documents to reflect new product releases.": "אפשר לעדכן את מסמכי התמיכה כך שישקפו את השקת המוצר החדש.",
-   "Include product updates in next release note.": "יש לכלול עדכוני מוצר בהערות הגרסה הבאות.",
-   "Provide an overview of the task and related details.": "יש לספק סקירה כללית של המשימה ואת הפרטים הרלוונטיים לגביה.",
-   "Sub-tasks": "משימות משנה",
-   "Manage projects start to finish.": "ניהול פרויקטים מתחילתם ועד סופם.",
-   "Manage and execute projects from start to finish.": "ניהול והוצאה לפועל של פרויקטים מתחילתם ועד סופם.",
-   "All Projects": "כל הפרויקטים",
-   "My Projects": "הפרויקטים שלי",
-   "Account Management": "ניהול חשבון",
-   "Business Development": "פיתוח עסקי",
-   "Product Design": "עיצוב מוצר",
-   "Human Resources": "אנשים",
-   "Public launch of iOS app": "השקת אפליקציית iOS",
-   "Revamp new hire onboarding": "שיפור הצטרפות העובדים",
-   "Quarterly sales planning": "תוכנית מכירות רבעונית",
-   "About project": "פרטי הפרויקט",
-   "Provide an overview of the project’s goals and context": "יש לספק סקירה כללית של יעדי הפרויקט וההקשר שלו.",
-   "Document Hub": "מרכז המסמכים",
-   "Collaborate on docs in one hub.": "עריכת מסמכים משותפת במרכז אחד.",
-   "Reviewers": "בודק/ת",
-   "All Docs": "כל המסמכים",
-   "My Docs": "המסמכים שלי",
-   "By Category": "לפי קטגוריה",
-   "Doc name": "שם המסמך",
-   "Strategy doc": "מסמך אסטרטגיה",
-   "Proposal for new year campaign": "הצעה לקמפיין לשנה החדשה",
-   "Context, objectives, and scope of the document": "הקשר, יעדים והיקף המסמך",
-   "Research findings, data insights, and key considerations": "ממצאי המחקר, תובנות מתוך הנתונים ושיקולים מרכזיים",
-   "Proposed solutions, strategies, and next steps": "פתרונות מוצעים, אסטרטגיות והשלבים הבאים",
-   "Implementation": "ביצוע",
-   "Action items, timeline, and resource requirements": "משימות, צירי זמן ודרישות משאבים",
-   "Brainstorm Session": "סיעור מוחות",
-   "Spark new ideas together.": "אפשר לבחון רעיונות חדשים יחד.",
-   "Upvote": "הסכמה",
-   "Upvoted by": "הסכימו/ה:",
-   "All Ideas": "כל הרעיונות",
-   "Top Ideas": "רעיונות מובילים",
-   "Need more info": "נדרש מידע נוסף",
-   "Under discussion": "בדיון",
-   "Committed": "אושרו",
-   "Launch back to school campaign": "השקת קמפיין 'חזרה לבית הספר'",
-   "Simplify onboarding experience": "פישוט ההצטרפות",
-   "Improve SEO": "שיפור החשיפה בחיפוש",
-   "Provide a 2-3 sentence description.": "יש להסביר זאת בשניים או שלושה משפטים.",
-   "Why do you think it’s important?": "למה זה חשוב?",
-   "Link slack threads, data reports, etc.": "יש לקשר שרשורי Slack, דוחות נתונים ומידע תומך נוסף.",
-   "Meeting Notes": "סיכומי פגישה",
-   "Turn meetings into action.": "להפוך סיכומי פגישות למשימות לביצוע."
-  },
-  "ar": {
-   "Tasks": "المهام",
-   "Due": "مستحق",
-   "Owner": "المالك",
-   "Dates": "التواريخ",
-   "Backlog": "المهام غير المنجزة",
-   "Paused": "متوقف مؤقتاً",
-   "Cancelled": "تم الإلغاء",
-   "Projects": "المشاريع",
-   "Task name": "اسم المهمة",
-   "Status": "الحالة",
-   "Assignee": "المُكلف",
-   "Due date": "تاريخ الاستحقاق",
-   "Priority": "الأولوية",
-   "Task type": "نوع المهمة",
-   "Description": "الوصف",
-   "Last updated time": "توقيت آخر تحديث",
-   "Last updated": "آخر تحديث",
-   "Files": "الملفات",
-   "Project name": "اسم المشروع",
-   "Team": "الفريق",
-   "Start date": "تاريخ البدء",
-   "End date": "تاريخ الانتهاء",
-   "Start and end dates": "تواريخ البدء والانتهاء",
-   "Start value": "قيمة البدء",
-   "End value": "القيمة النهائية",
-   "Progress": "التقدم",
-   "Budget": "الميزانية",
-   "Created by": "تم الإنشاء بواسطة",
-   "Created time": "وقت الإنشاء",
-   "Category": "الفئة",
-   "Last edited by": "آخر تحرير بواسطة",
-   "Idea": "فكرة",
-   "Total votes": "إجمالي الأصوات",
-   "Meeting name": "اسم الاجتماع",
-   "Date": "التاريخ",
-   "Attendees": "المشاركون",
-   "High": "مرتفع",
-   "Medium": "متوسط",
-   "Low": "منخفض",
-   "Small": "صغير",
-   "Large": "كبير",
-   "🐞 Bug": "🐞 خطأ",
-   "💬 Feature request": "💬 طلب ميزة",
-   "💅 Polish": "💅 تحسين",
-   "Not started": "لم تبدأ",
-   "In progress": "قيد التنفيذ",
-   "To-do": "المهام",
-   "Complete": "مكتمل",
-   "Done": "تم",
-   "Proposal": "المقترح",
-   "Customer research": "بحث العملاء",
-   "Planning": "التخطيط",
-   "Top of funnel": "أعلى القمع",
-   "Activation": "التنشيط",
-   "Conversion": "التحويل",
-   "Quick meeting": "اجتماع سريع",
-   "Presentation": "عرض تقديمي",
-   "Retrospective": "مراجعة بأثر رجعي",
-   "Customer call": "مكالمة عميل",
-   "New idea": "فكرة جديدة",
-   "In review": "قيد المراجعة",
-   "Rejected": "مرفوض",
-   "Archived": "مؤرشف",
-   "Checklist": "قائمة التحقق",
-   "Gantt": "جانت",
-   "By category": "حسب الفئة",
-   "All meetings": "كل الاجتماعات",
-   "My notes": "ملاحظاتي",
-   "New page": "صفحة جديدة",
-   "Improve website copy": "تحسين نسخة الموقع الإلكتروني",
-   "Publish release notes": "نشر ملاحظات الإصدار",
-   "Launch the mobile app": "إطلاق تطبيق الهاتف المحمول",
-   "Company mission and strategy": "مهمة الشركة واستراتيجيتها",
-   "Customer feedback report": "تقرير ملاحظات العملاء",
-   "Product launch retrospective": "مراجعة بأثر رجعي لإطلاق المنتج",
-   "Weekly team meeting": "الاجتماع الأسبوعي للفريق",
-   "Go-to-market strategy": "استراتيجية دخول السوق",
-   "Task description": "وصف المهمة",
-   "New task": "مهمة جديدة",
-   "Supporting files": "الملفات الداعمة",
-   "Action items": "البحث عن بنود إجراء",
-   "Documents": "المستندات",
-   "Background": "الخلفية",
-   "Analysis": "التحليل",
-   "Recommendations": "التوصيات",
-   "Describe your idea": "صف فكرتك",
-   "Supporting data": "البيانات الداعمة",
-   "Agenda": "جدول الأعمال",
-   "Notes": "الملاحظات",
-   "Plan tasks, assign owners and follow progress.": "خطّط المهام، وعيّن المالكين، وتابع التقدم.",
-   "Coordinate project owners, dates and milestones.": "نسّق بين مالكي المشاريع والتواريخ والمراحل الرئيسية.",
-   "Keep team documents and their authors in one place.": "احتفظ بمستندات الفريق ومنشئيها في مكان واحد.",
-   "Collect ideas, discuss them and show support.": "اجمع الأفكار وناقشها وأظهر دعمك لها.",
-   "Record agendas, participants and decisions.": "سجّل جداول الأعمال والمشاركين والقرارات.",
-   "Describe the outcome and the work required.": "صف النتيجة والعمل المطلوب.",
-   "Add relevant files and links here.": "أضف هنا الملفات والروابط ذات الصلة.",
-   "Describe the project and its goals.": "صف المشروع وأهدافه.",
-   "Add the documents needed for this project.": "أضف المستندات المطلوبة لهذا المشروع.",
-   "Explain the context and purpose.": "اشرح السياق والغرض.",
-   "Add the evidence and your findings.": "أضف الأدلة ونتائجك.",
-   "Describe the proposed next steps.": "صف الخطوات التالية المقترحة.",
-   "List the owners and milestones.": "اذكر المالكين والمراحل الرئيسية.",
-   "Explain what you would like to try.": "اشرح ما تود تجربته.",
-   "Add evidence or links that support the idea.": "أضف أدلة أو روابط تدعم الفكرة.",
-   "List the topics to discuss.": "اذكر الموضوعات التي ستتم مناقشتها.",
-   "Record decisions and action items.": "سجّل القرارات وبنود الإجراءات.",
-   "Clarify the main message.": "وضّح الرسالة الرئيسية.",
-   "Answer common questions.": "أجب عن الأسئلة الشائعة.",
-   "Share the latest improvements.": "شارك أحدث التحسينات.",
-   "What topics should be discussed?": "ما هي الموضوعات التي ستتم مناقشتها؟",
-   "Add notes that provide further context and details.": "أضف ملاحظات توفر سياقاً وتفاصيل إضافية.",
-   "Create and collaborate on documents in one place.": "إنشاء المستندات والتعاون فيها في مكان واحد.",
-   "Memory": "الذاكرة",
-   "All memories": "كل الذكريات",
-   "Recently remembered by agents": "ما تذكّره الوكلاء مؤخراً",
-   "Title": "العنوان",
-   "Kind": "النوع",
-   "Person": "شخص",
-   "How to work": "طريقة العمل",
-   "Project": "المشروع",
-   "Reference": "المرجع",
-   "Core": "أساسي",
-   "Confirmation": "التأكيد",
-   "Inferred": "مستنتَج",
-   "Confirmed": "تم التأكيد",
-   "Validity": "الصلاحية",
-   "Valid": "صالح",
-   "Superseded": "تم الاستبدال",
-   "Supersedes": "يحل محل",
-   "Source": "المصدر",
-   "Agent": "الوكيل",
-   "Outside app": "خارج التطبيق",
-   "Learned at": "تم التعلّم في",
-   "Skills": "المهارات",
-   "Store reusable instructions for agents.": "احفظ التعليمات القابلة لإعادة الاستخدام للوكلاء.",
-   "Store reusable instructions agents can apply across the workspace.": "احفظ التعليمات القابلة لإعادة الاستخدام التي يمكن للوكلاء تطبيقها عبر مساحة العمل.",
-   "All skills": "كل المهارات",
-   "Skill name": "اسم المهارة",
-   "Tags": "العلامات",
-   "Journal": "دفتر اليومية",
-   "Line": "خط",
-   "Doing": "قيد التنفيذ",
-   "Thought": "تم التفكير",
-   "Work": "العمل",
-   "Written by": "كُتب بواسطة",
-   "Written at": "كُتب في",
-   "Newest first": "الأحدث أولاً",
-   "Did": "تم",
-   "How long will it take?": "كم سيستغرق ذلك؟",
-   "New project": "مشروع جديد",
-   "New doc": "مستند جديد",
-   "New meeting": "اجتماع جديد",
-   "Tasks Tracker": "متتبع المهام",
-   "Stay organized with tasks, your way.": "نظّم المهام بالطريقة التي تناسبك.",
-   "Effort level": "الجهد",
-   "Updated at": "آخر تحديث",
-   "Past due": "متأخر",
-   "Attach file": "الملفات",
-   "All Tasks": "كل المهام",
-   "By Status": "حسب الحالة",
-   "My Tasks": "مهامي",
-   "Who’s responsible for the project?": "من المسؤول عن المشروع؟",
-   "Change header text to better reflect our latest product offerings.": "تغيير نص الترويسة ليعكس بشكل أفضل أحدث عروض المنتجات.",
-   "Update help center & FAQ": "تحديث مركز المساعدة والأسئلة الشائعة",
-   "Update support documents to reflect new product releases.": "تحديث مستندات الدعم لتعكس إطلاق المنتج الجديد.",
-   "Include product updates in next release note.": "تضمين تحديثات المنتج في ملاحظات الإصدار التالية.",
-   "Provide an overview of the task and related details.": "قدّم لمحة عامة عن المهمة والتفاصيل ذات الصلة.",
-   "Sub-tasks": "المهام الفرعية",
-   "Manage projects start to finish.": "إدارة المشاريع من البداية إلى النهاية.",
-   "Manage and execute projects from start to finish.": "إدارة المشاريع وتنفيذها من البداية إلى النهاية.",
-   "All Projects": "كل المشاريع",
-   "My Projects": "مشاريعي",
-   "Account Management": "إدارة الحساب",
-   "Business Development": "تطوير الأعمال",
-   "Product Design": "تصميم المُنتج",
-   "Human Resources": "الأشخاص",
-   "Public launch of iOS app": "إطلاق تطبيق iOS",
-   "Revamp new hire onboarding": "تحسين تأهيل الموظفين الجدد",
-   "Quarterly sales planning": "خطة المبيعات ربع السنوية",
-   "About project": "معلومات المشروع",
-   "Provide an overview of the project’s goals and context": "قدّم لمحة عامة عن أهداف المشروع وسياقه.",
-   "Document Hub": "مركز المستندات",
-   "Collaborate on docs in one hub.": "التعاون في المستندات في مركز واحد.",
-   "Reviewers": "المراجع",
-   "All Docs": "كل المستندات",
-   "My Docs": "مستنداتي",
-   "By Category": "حسب الفئة",
-   "Doc name": "اسم المستند",
-   "Strategy doc": "مستند الاستراتيجية",
-   "Proposal for new year campaign": "اقتراح لحملة العام الجديد",
-   "Context, objectives, and scope of the document": "سياق المستند وأهدافه ونطاقه",
-   "Research findings, data insights, and key considerations": "نتائج البحث، ورؤى البيانات، والاعتبارات الرئيسية",
-   "Proposed solutions, strategies, and next steps": "الحلول المقترحة، والاستراتيجيات، والخطوات التالية",
-   "Implementation": "التنفيذ",
-   "Action items, timeline, and resource requirements": "بنود الإجراءات والخطوط الزمنية والموارد المطلوبة",
-   "Brainstorm Session": "تبادل الأفكار",
-   "Spark new ideas together.": "استكشفوا الأفكار الجديدة معاً.",
-   "Upvote": "موافقة",
-   "Upvoted by": "وافق عليه",
-   "All Ideas": "كل الأفكار",
-   "Top Ideas": "أفضل الأفكار",
-   "Need more info": "مطلوب المزيد من المعلومات",
-   "Under discussion": "قيد المناقشة",
-   "Committed": "تمت الموافقة",
-   "Launch back to school campaign": "إطلاق حملة العودة إلى المدرسة",
-   "Simplify onboarding experience": "تبسيط التأهيل",
-   "Improve SEO": "تحسين الظهور في البحث",
-   "Provide a 2-3 sentence description.": "اشرح ذلك في جملتين أو ثلاث جمل.",
-   "Why do you think it’s important?": "لماذا هذا مهم؟",
-   "Link slack threads, data reports, etc.": "اربط سلاسل رسائل Slack وتقارير البيانات وغيرها من المعلومات الداعمة.",
-   "Meeting Notes": "ملاحظات الاجتماع",
-   "Turn meetings into action.": "حوّل ملاحظات الاجتماع إلى بنود إجراءات."
-  }
- }
+ ]
 }

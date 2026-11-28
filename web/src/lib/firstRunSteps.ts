@@ -6,13 +6,13 @@ import { followAcrossTabs, hearTabs, tellTabs } from "./followAcrossTabs";
 import { isPackagedClient } from "./packagedClient";
 
 // The first run's steps after the name and the language, one flow in the app
-// and in a browser (the one-program decision of 2026-10-27, 5): the outside
-// address, then how outside agents connect (Leafen runs none of its own
-// since 2026-10-29); the workspace then opens on its welcome page, as
+// and in a browser: the outside address, then how outside agents connect
+// (Leafen runs none of its own); the workspace then opens on its welcome
+// page, as
 // Notion's, which asks for no other device at sign-up either (2026-10-29:
 // another device and a backup sign-in are set in Settings). They are the
-// server's, for whoever set it up (internal/app/first_run_state.go, user
-// decision 2026-11-09), so an agent's `leafen setup` and the screens go
+// server's, for whoever set it up (internal/app/first_run_state.go), so an
+// agent's `leafen setup` and the screens go
 // through the same ones: which are left, which were left for later and which
 // are done are read and written there, through here alone. A phone's own
 // Leafen, a trial, has no address to give and asks none. Settings brings back

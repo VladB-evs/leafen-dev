@@ -11,8 +11,8 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
 const LEFT_AFTER_MS = 15_000;
 
 /**
- * How far a backup, a restore or a backup file has got as it runs (user
- * 2026-11-22: a first backup to S3 ran 46 minutes saying only "백업하는 중"):
+ * How far a backup, a restore or a backup file has got as it runs (a first
+ * backup to S3 can run 46 minutes saying only "백업하는 중"):
  * a bar of the bytes gone through, and a line with the step, the bytes and
  * files of all it has, what went over new and about how long is left, as
  * the import's progress tells it.

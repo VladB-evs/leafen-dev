@@ -276,7 +276,8 @@
     "meta": "Ang bersyon ng server na ito, at ang pagsusuri para sa mga bagong bersyon.",
     "currentTitle": "Kasalukuyang bersyon",
     "securityBand": "Lumabas na ang update sa seguridad na {{version}}. I-update ang server na ito.",
-    "securityBandOpen": "Tingnan ang update"
+    "securityBandOpen": "Tingnan ang update",
+    "checkOutwardOff": "Naka-off habang naka-off ang panlabas na koneksyon ng server na ito (Pag-access mula sa labas), kaya ang impormasyong kasama lang ng release ang ginagamit."
   },
   "map": {
     "title": "Background ng mapa",
@@ -289,7 +290,8 @@
     "attribution": "Teksto ng attribution",
     "attributionPlaceholder": "Attribution na kailangan ng tile provider",
     "attributionUrl": "Link ng attribution",
-    "otherServers": "Para sa iba pang tile server, ilagay ang address na may {z}, {x} at {y} na mga placeholder kasama ang attribution na kailangan ng provider nito."
+    "otherServers": "Para sa iba pang tile server, ilagay ang address na may {z}, {x} at {y} na mga placeholder kasama ang attribution na kailangan ng provider nito.",
+    "outwardOff": "Naka-off ang panlabas na koneksyon ng server na ito (Pag-access mula sa labas), kaya tile server lang sa loob ng network nito ang gumuguhit; kung wala iyon, ang nakapaloob na outline ang ipinapakita ng mga mapa."
   },
   "schedule": {
     "title": "Mga naka-iskedyul na backup",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Inilipat ang data ng server na ito sa ibang server, at iyon na ngayon ang sumasagot sa address na ito.",
       "heldWaiting": "Binubuksan ng server na ito ang address nito kapag nakumpirma nitong hawak pa rin nito ang data nito; maaaring naagaw na ito ng standby nito.",
       "heldReplicaUnreachable": "Hindi maabot ng server na ito ang replica nito, kaya hinihintay ng address nito ang standby, o ang muling pagsagot ng replica.",
-      "unknown": "Hindi bukas ang address. Nasa Detalye ang dahilan."
+      "unknown": "Hindi bukas ang address. Nasa Detalye ang dahilan.",
+      "outwardOff": "Naka-off ang panlabas na koneksyon ng server na ito, kaya hindi maabot ng tunnel ang serbisyo nito. I-on ito sa ilalim ng Panlabas na koneksyon sa ibaba."
     },
     "tokenInvalid": "Tingnan ang token ng tunnel at ang address nito, na nagsisimula sa https://.",
     "addressInvalid": "Ilagay ang address na nagsisimula sa https://, tulad ng https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Ipakita ang commit",
     "changesNewest_one": "Ang pinakabagong {{count}} lang ang ipinapakita.",
     "changesNewest_other": "Ang pinakabagong {{count}} lang ang ipinapakita."
+  },
+  "outward": {
+    "title": "Panlabas na koneksyon",
+    "switch": "Kumonekta sa labas ng network na ito",
+    "help": "Lalabas lang ang server sa labas ng network nito para sa mga nakalista sa self-hosting guide: ang araw-araw na pagsusuri ng bagong bersyon at listahan ng sponsor, ang app catalog, mga map tile sa browser, mga link preview, mga tunnel at mga serbisyong kinokonekta mo. Walang workspace data na kusang napupunta sa alinman sa mga ito. Para sa saradong network, i-off ito: hindi na lalabas ang server sa anumang lampas sa computer na ito at sa network nito, at patuloy na gagana doon ang mail server, login provider at mga backup nito.",
+    "environmentOff": "Naka-off para sa buong deployment dahil sa server environment variable na LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

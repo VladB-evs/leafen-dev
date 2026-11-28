@@ -66,8 +66,8 @@ export function useSidebarNewMenu(button: RefObject<HTMLButtonElement | null>, c
 }
 
 /**
- * The top of the sidebar, as Notion's new one (the new-sidebar decision of
- * 2026-10-31, seen that day): the sidebar's close on the left, the inbox with
+ * The top of the sidebar, as Notion's new one: the sidebar's close on the
+ * left, the inbox with
  * its unread count and "새로" (a new page or database) on the right of a 28px
  * row, a search field with its keys under them (Notion's also asks its AI;
  * Leafen's searches), and home where Notion's tabs are (Leafen has none,

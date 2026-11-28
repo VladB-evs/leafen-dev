@@ -5,16 +5,16 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
 // A sub-page's block follows its page: it leaves its parent's body while
 // the page is in the trash and comes back last in the block it was in — at
 // the body's end from the top level — as Notion's restore puts it (the
-// blocks around its old place may be gone or moved by then; user decision
-// 2026-11-07, and inside a block seen 2026-11-18), it moves to the new
+// blocks around its old place may be gone or moved by then; Notion does the
+// same inside a block), it moves to the new
 // parent's body when the page moves, and the sidebar lists a page's
 // sub-pages in the order of their blocks in its body.
 

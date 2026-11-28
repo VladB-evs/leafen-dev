@@ -3,7 +3,7 @@ package app
 import (
 	"net/url"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A block's own address — /p/ and its ID, as notion-fetch's ancestor-path

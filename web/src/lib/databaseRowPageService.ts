@@ -20,12 +20,12 @@ import {
 import type { Session } from "@/types";
 import { lastRead } from "./contentGraphCollection";
 import { readGraphAhead } from "./graphReadAhead";
-import { keepRowPage, rowPageInPlaceOf } from "./keptRowPage";
+import { keepRowPage } from "./keptRowPage";
 import { keptSentFor } from "./keptSentFor";
 import { lockForMeShownFirst, withUnlockedForMe } from "./lockForMeShownFirst";
 import { pageWritesSent } from "./pageKindChange";
 import { sendRowMove } from "./rowMoveKept";
-import { sendRowPresentation } from "./rowValuesKept";
+import { rowPageInPlaceWithKept, rowPageWithKept, sendRowPresentation } from "./rowValuesKept";
 
 export type DatabaseRowPageOpenMode = "side" | "center" | "full";
 
@@ -157,16 +157,20 @@ export function createDatabaseRowPageService(
     const controller = new AbortController();
     const isCurrent = () => !controller.signal.aborted && alive() && newestOf(rowId) === generation;
     const promise = readCompleteSnapshot(rowId, controller.signal, isCurrent)
-      .then((snapshot) => {
-        if (!snapshot || !isCurrent()) return null;
+      .then(async (read) => {
+        if (!read || !isCurrent()) return null;
+        // Shown with what this device keeps of the row for the server on top
+        // (rowValuesKept.ts), and kept here as the server read it.
+        const snapshot = await rowPageWithKept(session, read);
+        if (!isCurrent()) return null;
         currentSnapshot = snapshot;
         show(snapshot);
-        keepRowPage(session, snapshot);
+        keepRowPage(session, read);
         return snapshot;
       }, async (error: unknown) => {
         // Without the server the page shows as kept here, and the read still
         // fails, so it is read again once the server answers (useRowPageRead).
-        const kept = await rowPageInPlaceOf(session, rowId, error);
+        const kept = await rowPageInPlaceWithKept(session, rowId, error);
         if (kept && isCurrent()) show(kept);
         throw error;
       })

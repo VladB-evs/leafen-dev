@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "यो विकल्प मेट्ने हो?",
   "defaultOptionKept": "पूर्वनिर्धारित विकल्प मेट्न सकिँदैन",
   "defaultOptionKeptOk": "ठीक छ",
+  "optionNameTaken": "अर्को विकल्पले पहिले नै यो नाम प्रयोग गरिसकेको छ।",
+  "optionNameTakenOk": "ठीक छ",
   "optionDescription": "विकल्प विवरण",
   "optionDescriptionPlaceholder": "विवरण थप्नुहोस्…",
   "addOptionDescription": "विवरण थप्नुहोस्",

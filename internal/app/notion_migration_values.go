@@ -4,11 +4,10 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A plan's option values (the 2026-10-14 recommended structure decision,
-// 6): the import makes a select's, a status's or a multi-select's options
+// A plan's option values: the import makes a select's, a status's or a multi-select's options
 // under the names the plan gives them, so a merged database's options join
 // its target's by those names. Options given one name — two renamed alike,
 // or one renamed to another kept as it is — become one: the first in

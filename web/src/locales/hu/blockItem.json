@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "A fájl feltöltése nem sikerült.",
   "uploadServerUnreachable": "{{fileName}} feltöltése nem sikerült: a szerver nem érhető el.",
   "uploadFileTooLarge": "A fájl túl nagy. A jelenlegi feltöltési korlát 5 GB.",
-  "uploadUnsafeFileType": "Az olyan aktív webes tartalmú fájlok, mint a HTML, SVG, XML és JavaScript, nem tölthetők fel.",
   "uploadFinalizing": "Véglegesítés",
   "uploadingFile": "{{fileName}} feltöltése",
   "uploadPreparing": "Előkészítés",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} másolat eltávolítva.",
     "removedAll_other": "{{count}} másolat eltávolítva.",
     "unavailable": "Az eredeti blokk nem érhető el.",
+    "noAccess": "Nincs hozzáférés",
+    "noAccessBody": "Csak azok láthatják a tartalmát, akik meg tudják nyitni az eredeti oldalát.",
+    "accessRequested": "Hozzáférés kérve",
+    "accessRequestLater": "Próbálja újra később",
     "unsyncAllKept_one": "{{count}} másolat változatlan maradt: nem módosíthatja az oldalát vagy a tartalmát.",
     "unsyncAllKept_other": "{{count}} másolat változatlan maradt: nem módosíthatja az oldalukat vagy a tartalmukat.",
     "unsyncedAll_one": "{{count}} másolat szinkronizálása megszüntetve.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Megnyitás a Leafenben"
   },
   "blockEmpty": {
+    "missing": "„{{name}}” nem érkezett meg az importálással — itt adja hozzá.",
     "upload": "Feltöltés",
     "link": "Hivatkozás",
     "chooseFile": "Fájl kiválasztása",

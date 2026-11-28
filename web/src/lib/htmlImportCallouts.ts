@@ -24,7 +24,8 @@ export function htmlCallout(element: Element, exported: boolean, references?: Im
     const picture = holder.matches("img") ? holder : holder.querySelector("img");
     const source = picture?.getAttribute("src")?.trim() ?? "";
     const kept = picture ? references?.get(source) : undefined;
-    if (kept && kept.kind === "image") return `leafen-file:${kept.fileId}`;
+    // An icon that didn't come in is none: its file is reported with the page's.
+    if (kept && kept.kind === "image") return kept.missing ? "" : `leafen-file:${kept.fileId}`;
     if (picture) return /^https?:\/\/\S+$/i.test(source) ? source : "";
     return (holder.getAttribute("data-emoji") ?? holder.textContent ?? "").trim();
   };

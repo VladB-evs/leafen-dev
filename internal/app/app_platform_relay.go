@@ -22,8 +22,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"leafen.org/leafen/internal/netproxy"
 )
@@ -58,7 +58,7 @@ var (
 	appRelayOwnPort atomic.Int32
 	// Lookups and dials, replaceable where a check needs a synthetic network.
 	appRelayLookup = net.DefaultResolver.LookupNetIP
-	appRelayDial   = (&net.Dialer{Timeout: 10 * time.Second}).DialContext
+	appRelayDial   = (&net.Dialer{Timeout: 10 * time.Second}).DialContext // outward: only what appRelayDialContext let through
 	appRelayTLS    *tls.Config
 
 	appRelayLimiter = newAppRelayLimits(appRelayPerMinute, appRelayConcurrent)
@@ -386,7 +386,7 @@ func appRelaySend(ctx context.Context, relay appManifestRelay, method string, ta
 		// the rest go by the proxy in force, as other public requests.
 		Proxy: func(request *http.Request) (*url.URL, error) {
 			if relay.PrivateNetwork {
-				return nil, nil
+				return nil, outwardDestinationRefused(request.Context(), request.URL.Hostname())
 			}
 			return outboundPublicProxy(request)
 		},

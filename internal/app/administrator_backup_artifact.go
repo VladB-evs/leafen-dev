@@ -15,10 +15,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 const (
@@ -333,6 +333,9 @@ func (r *durableJobRunner) downloadAdministratorBackup(event *core.RequestEvent)
 		return apiError(event, http.StatusConflict, errorCodeAdministratorBackupNotReady, "Only a completed backup can be downloaded.")
 	}
 	artifact, err := loadAdministratorBackupArtifact(event.App, jobID, user.Id)
+	if storageFailure(err) {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorBackupReadFailed, "Couldn't read the backup state.", err)
+	}
 	if err != nil || !validAdministratorBackupFilename(jobID, artifact.Filename) {
 		return apiError(event, http.StatusConflict, errorCodeAdministratorBackupArtifactInvalid, "Couldn't check the backup file.")
 	}

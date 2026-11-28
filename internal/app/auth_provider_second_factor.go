@@ -1,6 +1,6 @@
 package app
 
-// A sign-in provider's own 2-step assurance (user decision 2026-10-10: a
+// A sign-in provider's own 2-step assurance (a
 // session that went through a second factor counts, including one its sign-in
 // provider vouches for). Taken conservatively, only from what Leafen verified
 // itself: an OIDC ID token checked against the provider's keys, issuer and

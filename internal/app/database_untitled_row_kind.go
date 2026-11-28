@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database of one of Notion's kinds calls its rows without a title by its
@@ -115,6 +115,7 @@ func databaseUntitledRowNameFor(ctx context.Context, app core.App, principalID, 
 // rows in.
 func untitledRowReaderLanguage(ctx context.Context, app core.App, principalID string) string {
 	language, err := serverTextLanguageIn(ctx, app, principalID)
+	// dropped read: words' language only; unread, Korean is used
 	if err != nil {
 		return accountLanguageKo
 	}

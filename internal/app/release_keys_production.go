@@ -7,8 +7,8 @@ const releaseBuild = true
 // What a release trusts and reads by itself, written here once the
 // maintainers made the production keys (their private halves stay encrypted,
 // off this repository): the keys that sign the release notice and desktop
-// update list and the sponsor list without a person (the revenue decision of
-// 2026-10-17, 4 and 8), the address those lists are published under, and the
+// update list and the sponsor list without a person (each key signs only its
+// own lists: the sponsor key can't sign an update), the address those lists are published under, and the
 // official app catalog. Until the keys are here a release build trusts none
 // and won't start (release_keys.go).
 var (
@@ -26,8 +26,8 @@ var (
 const officialReleaseListURL = "https://leafen.org/lists"
 
 // The official app catalog: the catalog.json of Leafen's latest release and
-// the list key `leafen app catalog` printed (docs/apps.md; decision of
-// 2026-11-06). While either is empty no catalog is trusted by itself. They
+// the list key `leafen app catalog` printed (docs/apps.md). While either is
+// empty no catalog is trusted by itself. They
 // are variables so a trial build can name a local catalog with -ldflags -X.
 var (
 	appOfficialCatalogURL = "https://github.com/leafen-org/leafen/releases/latest/download/catalog.json"

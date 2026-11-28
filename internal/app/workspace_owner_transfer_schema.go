@@ -4,14 +4,15 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const workspaceOwnerTransferNotificationsTable = "leafen_workspace_owner_transfer_notifications"
 
 func workspacePermissionOwnerSQL(app core.App, workspaceAlias string) string {
 	workspaces, err := app.FindCollectionByNameOrId(workspacesCollection)
+	// dropped read: unread, the column's older form names the owner, which the data folder keeps too
 	if err == nil && workspaces.Fields.GetByName("workspace_owner") != nil {
 		return workspaceAlias + ".[[workspace_owner]]"
 	}

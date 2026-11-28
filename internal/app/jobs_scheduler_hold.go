@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // durableJobUnsettledHoldMax is the longest a job whose turns the store keeps

@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's MCP describes a data source by its configurable state and a
@@ -274,10 +274,10 @@ func mcpSQLiteStatusNote(property notionMCPDataSourceProperty, names string) str
 // rollup's target; "" when it is not there.
 func mcpPropertyTypeOf(app core.App, dataSourceID, propertyID string) string {
 	types := []string{}
-	_ = app.DB().NewQuery(`
+	_ = queryColumn(app.DB().NewQuery(`
 		SELECT [[type]] FROM {{leafen_database_properties}}
 		WHERE [[id]] = {:id} AND [[data_source_id]] = {:dataSourceId} LIMIT 1
-	`).Bind(dbx.Params{"id": propertyID, "dataSourceId": dataSourceID}).Column(&types)
+	`).Bind(dbx.Params{"id": propertyID, "dataSourceId": dataSourceID}), &types) // dropped read: a rollup target's words only; unread, as not there
 	if len(types) == 0 {
 		return ""
 	}

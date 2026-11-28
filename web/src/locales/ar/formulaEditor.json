@@ -34,7 +34,8 @@
     "date": "تاريخ",
     "list": "قائمة",
     "people": "أشخاص",
-    "special": "خاصة"
+    "special": "خاصة",
+    "variables": "المتغيرات"
   },
   "definition": "تعريف",
   "showDefinition": "إظهار الوثائق",
@@ -90,6 +91,9 @@
     "argumentsMissing": "وسائط {{name}}() غير كافية: تحتاج إلى {{expected}} ولديها {{given}}.",
     "argumentExtra": "وسائط {{name}}() أكثر من اللازم.",
     "callFailed": "تعذّر تشغيل {{name}}().",
+    "notCalled": "يحتاج {{name}}() إلى قوسيه ليعمل.",
+    "noArguments": "لا يأخذ {{name}}() أي قيم، لذا لا يمكن استخدامه بعد قيمة.",
+    "identifierExpected": "يجب أن يأتي اسم هنا.",
     "roundNonInteger": "يتطلب التقريب عدداً صحيحاً من المنازل العشرية، وليس {{precision}}.",
     "roundTooManyPlaces": "يتوقف التقريب عند 12 منزلة عشرية، لذا لا يمكن استخدام {{precision}}.",
     "toNumberList": "لا يمكن إدخال قائمة في toNumber()؛ استخدم first() أو at() للحصول على عنصر واحد، أو map() لكل عنصر.",

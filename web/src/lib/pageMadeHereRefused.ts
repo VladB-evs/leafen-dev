@@ -6,7 +6,7 @@ import { replaceRoute, ROUTE_CHANGE_EVENT, type RouteMove } from "@/lib/router";
  * (pageMadeHere.ts); one the server then refuses — a term the organization's
  * data loss prevention policy holds in its name, a place no longer theirs to
  * add to — leads back to where the person was, as a refused change rolls
- * back (user decision 2026-11-12: show first, roll back one shared way if
+ * back (show first, roll back one shared way if
  * the server refuses), and whoever opened it is told, to show itself again
  * as it was (the add window, its name typed). The refusal's one notice says
  * why (sendPageMadeHere); the page isn't read and isn't shown as not found

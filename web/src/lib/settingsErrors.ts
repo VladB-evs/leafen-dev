@@ -10,6 +10,7 @@ import { isSignedOutResponse } from "@/lib/signedOutResponse";
 import { isPageBusyRefusal, pageBusyNoticeKey } from "./pageBusy";
 import { optionRefusalText } from "./productErrorOptionMeaning";
 import { serverDiskRefusalText } from "./serverDiskRefusal";
+import { errorField } from "./errorField";
 
 // Well-known backend error messages (thrown as plain Errors by
 // backend/functions/workspace-mutation.ts and collaboration-mutation.ts)
@@ -71,17 +72,17 @@ const KNOWN_BACKEND_ERROR_CODES: Record<string, string> = {
   [nativeNotionImportErrorCodes.migrationMovedBefore]: "notionMigrationMovedBefore",
 };
 
+// A failure's fields are read as the product's error presentation reads them
+// (lib/errorField.ts): one whose fields throw reads as saying nothing.
 function statusCode(error: unknown) {
-  const record = error as { status?: unknown; code?: unknown } | null;
-  const status = record?.status ?? record?.code;
+  const status = errorField(error, "status") ?? errorField(error, "code");
   return typeof status === "number" ? status : undefined;
 }
 
 function messageText(error: unknown) {
-  if (error instanceof Error) return error.message;
   if (typeof error === "string") return error;
-  const record = error as { message?: unknown } | null;
-  return typeof record?.message === "string" ? record.message : "";
+  const message = errorField(error, "message");
+  return typeof message === "string" ? message : "";
 }
 
 function isRateLimitError(error: unknown) {
@@ -99,7 +100,7 @@ export class LocalizedError extends Error {
 
 /** Whether the server didn't answer the request at all. */
 export function isServerUnreachable(error: unknown) {
-  return (error as { code?: unknown } | null)?.code === "LEAFEN_TRANSPORT_UNAVAILABLE";
+  return errorField(error, "code") === "LEAFEN_TRANSPORT_UNAVAILABLE";
 }
 
 /**
@@ -112,7 +113,7 @@ export function isServerUnreachable(error: unknown) {
 export function userErrorText(error: unknown, fallback: string) {
   const known = knownErrorText(error);
   if (known !== null) return known;
-  const code = (error as { code?: unknown } | null)?.code;
+  const code = errorField(error, "code");
   if (!(typeof code === "string" && code.startsWith("LEAFEN_")) && messageText(error).trim()) {
     logProductError("warn", "settings.unlocalized-backend-error", error);
   }
@@ -128,15 +129,15 @@ function knownErrorText(error: unknown): string | null {
   if (isRefusedForNow(error)) return i18next.t("common:serverBusy");
   // A page an operation holds for a while says which, and that it takes changes once that's done (the server's page_held_refusal.go).
   if (isPageBusyRefusal(error)) {
-    const holder = (error as { causeKey?: unknown }).causeKey;
+    const holder = errorField(error, "causeKey");
     return i18next.t(pageBusyNoticeKey(typeof holder === "string" ? holder : "other"));
   }
   if (isRateLimitError(error)) {
     // A limit that named a longer wait says it, not "a moment" (lib/retryWait.ts).
-    const limited = limitWithWait((error as { retryAfter?: unknown } | null)?.retryAfter);
+    const limited = limitWithWait(errorField(error, "retryAfter"));
     return limited ? `${limited.cause} ${limited.wait}` : i18next.t("settingsErrors:rateLimited");
   }
-  const code = (error as { code?: unknown } | null)?.code;
+  const code = errorField(error, "code");
   // A refused change of a column's options says why, as the product's errors say it.
   const optionRefusal = optionRefusalText(code);
   if (optionRefusal) return optionRefusal;
@@ -197,7 +198,7 @@ export function userFailureText(
   const text = userErrorText(error, fallback);
   // A change the settings window says has nothing here (settingsNoAnswerText).
   if (!text) return text;
-  const reference = (error as { reference?: unknown } | null)?.reference;
+  const reference = errorField(error, "reference");
   const status = statusCode(error);
   // A change whose outcome isn't known is no failure to look up: it says so
   // in the secondary colour, which only its own words carry (2026-11-06: a
@@ -220,7 +221,7 @@ export function userFailureText(
  * refused comment said only that the policy blocks it).
  */
 export function dlpWriteRefusal(error: unknown): string | null {
-  if ((error as { code?: unknown } | null)?.code !== enterpriseDLPErrorCodes.policyBlocked) return null;
+  if (errorField(error, "code") !== enterpriseDLPErrorCodes.policyBlocked) return null;
   return `${i18next.t("productErrors:meanings.organizationDlpBlocksOperation")} ${i18next.t("productErrors:meanings.takeOutTermOrAskAboutDlp")}`;
 }
 
@@ -232,8 +233,7 @@ export function writeRefusalText(error: unknown, fallback: string) {
 export function userErrorToast(error: unknown, fallback: string) {
   // A request answered as signed out ends the sign-in (App shows the sign-in
   // screen); what it was loading isn't said as a failure as well.
-  const failure = error as { status?: unknown; code?: unknown } | null;
-  if (isSignedOutResponse(failure?.status, failure?.code)) return null;
+  if (isSignedOutResponse(errorField(error, "status"), errorField(error, "code"))) return null;
   return isServerUnreachable(error) ? null : userErrorText(error, fallback);
 }
 

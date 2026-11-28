@@ -14,8 +14,8 @@ import (
 // UUID's version 1 to 8 and its standard variant, in 32 hexadecimal digits
 // or a dashed UUID — is a mention of that page, of the page a Notion move
 // made from it, or where neither is here a link to the address as written
-// (notion_address_mentions_here.go: Notion keeps an "Untitled" mention, a
-// user decision of 2026-11-21 differs, as its links do); any other address
+// (notion_address_mentions_here.go: Notion keeps an "Untitled" mention, Leafen
+// a link, as its links are); any other address
 // there names no page and is a link to it, its words the tag's text or the
 // address as written when it holds none ("…/abc-0123456789abcdef0123456789abcdef",
 // "…/abc-00000000000000000000000000000000", an ID too short or not

@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Xóa tùy chọn này?",
   "defaultOptionKept": "Không thể xóa tùy chọn mặc định",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Một tùy chọn khác đã dùng tên này.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Mô tả tùy chọn",
   "optionDescriptionPlaceholder": "Thêm mô tả...",
   "addOptionDescription": "Thêm mô tả",

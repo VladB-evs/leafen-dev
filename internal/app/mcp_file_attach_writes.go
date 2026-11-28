@@ -9,8 +9,8 @@ import (
 	"regexp"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The MCP writes that place uploads bring those from other workspaces into
@@ -81,6 +81,8 @@ func createMCPDatabasePagesBringing(
 ) (notionMCPCreatePagesOutput, error) {
 	if location, err := loadMCPDataSourceLocation(app, dataSourceID); err == nil {
 		mcpBringMarkdownUploads(app, authority, location.WorkspaceID, mcpCreatePagesUploads(definitions)...)
+	} else if storageFailure(err) {
+		return notionMCPCreatePagesOutput{}, failedBecause(errMCPToolFailed, err)
 	}
 	var output notionMCPCreatePagesOutput
 	err := mcpWithBroughtUploads(app, authority, func() error {
@@ -107,11 +109,13 @@ func mcpBringOperationUploads(app core.App, authority mcpAuthority, method, path
 	workspaceID := ""
 	if pageID, onPage := strings.CutPrefix(path, "/pages/"); onPage {
 		pageID, _, _ = strings.Cut(pageID, "/")
+		// dropped read: brings uploads ahead only; unread, the operation goes as sent and names its uploads as it would without this
 		if page, err := authorizePage(app, authority.PrincipalID, pageID, permissionWorkspaceRead); err == nil {
 			workspaceID = page.Workspace.WorkspaceID
 		}
 	} else if rowID, onRow := strings.CutPrefix(path, "/database-rows/"); onRow {
 		rowID, _, _ = strings.Cut(rowID, "/")
+		// dropped read: brings uploads ahead only; unread, the operation goes as sent and names its uploads as it would without this
 		if row, err := authorizeDatabaseRowPage(app, authority.PrincipalID, nativeIDWithDashes(rowID), permissionWorkspaceRead); err == nil {
 			workspaceID = row.WorkspaceID
 		}

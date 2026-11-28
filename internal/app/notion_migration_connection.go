@@ -7,8 +7,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How long a run waits for Notion to answer whether a connection reaches the
@@ -58,6 +58,7 @@ func notionMigrationReachingConnection(ctx context.Context, app core.App, stored
 		return stored.ConnectionID
 	}
 	others := []storedNotionImportConnection{}
+	// dropped read: unread, the move keeps its own connection
 	if err := app.DB().NewQuery(`
 		SELECT [[id]], [[owner]], [[workspace_id]], [[request_id]], [[request_hash]],
 			[[label]], [[token_cipher]], [[active]]

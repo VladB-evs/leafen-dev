@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // Where a page shows its cover. Notion shows a cover no one has moved in its
 // middle (object-position center 50%, seen 2026-11-15 on a cover an

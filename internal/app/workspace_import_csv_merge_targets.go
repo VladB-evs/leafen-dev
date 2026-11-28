@@ -6,9 +6,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -92,6 +92,7 @@ func listWorkspaceCSVMergeTargets(event *core.RequestEvent) error {
 			break
 		}
 		// A database under a page in the trash takes no rows (workspace_import_target_gone.go).
+		// dropped read: a listing only; unread, the database isn't offered this time
 		if _, err := admitWorkspaceImportTarget(event.App, user.Id, workspaceID, candidate.PageID); err != nil {
 			continue
 		}

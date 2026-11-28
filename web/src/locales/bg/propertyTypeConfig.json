@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Да се изтрие ли тази опция?",
   "defaultOptionKept": "Опцията по подразбиране не може да бъде изтрита",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Друга опция вече използва това име.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Описание на опцията",
   "optionDescriptionPlaceholder": "Добавяне на описание…",
   "addOptionDescription": "Добавяне на описание",

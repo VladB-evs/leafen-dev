@@ -85,8 +85,8 @@ export function useInlineDatabaseShownIn(blockId: string | undefined): string | 
 
 /**
  * An inline database opened alone, moved to another page or back by its
- * notice's "실행 취소", shown where it goes at the press (user decision
- * 2026-11-12: a press answers on the next frame — the path above it named
+ * notice's "실행 취소", shown where it goes at the press (a press answers on
+ * the next frame — the path above it named
  * the page it left until the server had moved it, 0.3–1.9 s on a NAS-class
  * server, and then the page it went to drew whole until that page was read
  * with it): the path names that page at once while the database stays drawn

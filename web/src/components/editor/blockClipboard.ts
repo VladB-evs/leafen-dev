@@ -8,7 +8,8 @@ import { TOGGLE_BLOCK_TYPES } from "@/lib/blockSemantics";
 import { spansToPlainText, type Block, type TextSpan } from "@/lib/types";
 import { blocksClipboardHtml, blocksTreeHtml, blocksCopyMarkdown } from "./blockMarkdown";
 import { selectedRootsInOrder } from "./blockSelectionKeyboard";
-import { syncedBlockSource } from "./syncedBlockModel";
+import { syncedBlockSource, type SyncedBlockSource } from "./syncedBlockModel";
+import { syncedOriginalShown, type SyncedCopySide } from "./syncedCopyPlaces";
 import { contentWithOwnViews, withPastedViewCopies } from "./blockViewCopies";
 import { tidyColumns } from "./columnLayoutModel";
 import { editorBlockChildren, insertEditorBlock, insertEditorChildBlock, removeEditorBlocks } from "./editorGraphModel";
@@ -29,10 +30,38 @@ import {
 
 const textBlockTypes = new Set<string>(graphTextBlockTypes);
 
-function blockSpans(adapter: NativeEditorGraphAdapter, block: GraphBlock): TextSpan[] {
+function blockSpans(adapter: Pick<NativeEditorGraphAdapter, "collaborationDocument">, block: GraphBlock): TextSpan[] {
   const document = adapter.collaborationDocument;
   if (!textBlockTypes.has(block.type) || !document) return [];
   return yTextToRichText(document.getText(`block:${block.id}`)) ?? [];
+}
+
+/**
+ * What blocks are copied from: a page's graph, its lines' words and the
+ * names of the pages they name now — the open page's editor, or a page's
+ * graph read with its words for "페이지 내용 복사하기" (pageContentsCopy.ts).
+ */
+export type BlockCopySource = {
+  graph: ContentGraph;
+  pageId: string;
+  workspaceId: string;
+  spans(block: GraphBlock): TextSpan[];
+  pageTitle(pageId: string): string | undefined;
+  /** The page a synced copy here shows its original from, another page, as read: none where it can't be read. */
+  syncedOriginal?(copy: GraphBlock, source: SyncedBlockSource): BlockCopySource | undefined;
+};
+
+function editorCopySource(adapter: NativeEditorGraphAdapter): BlockCopySource {
+  const pageTitle = (pageId: string) => adapter.moveContext?.pages.find((page) => page.id === pageId)?.title.trim();
+  // A copy's original on another page as its editor shows it (SyncedOriginalEditor), copies in it as theirs do.
+  const shownFrom = (side: SyncedCopySide): BlockCopySource => ({
+    graph: side.graph, pageId: side.pageId, workspaceId: side.workspaceId, spans: (block) => blockSpans(side, block), pageTitle,
+    syncedOriginal: (copy) => {
+      const shown = syncedOriginalShown(side.pageId, copy.id);
+      return shown ? shownFrom(shown) : undefined;
+    },
+  });
+  return shownFrom(adapter);
 }
 
 /**
@@ -46,42 +75,80 @@ function blockSpans(adapter: NativeEditorGraphAdapter, block: GraphBlock): TextS
  */
 function editorBlockClipboard(adapter: NativeEditorGraphAdapter, blockIds: readonly string[], cut = false, line = false,
   chosen?: ReadonlyMap<string, TextSpan[] | null>) {
-  const graph = adapter.graph;
+  return blockClipboard(editorCopySource(adapter), blockIds, cut, line, chosen);
+}
+
+/**
+ * A page's blocks, every one of them in order, as other apps take their copy
+ * in words: what "페이지 내용 복사하기" copies, as Notion's is its ⌘C of
+ * every block of the page (seen 2026-11-28 in Chrome, two pages, each copied
+ * both ways: the same words). "" for a page with none.
+ */
+export function pageBlocksCopyText(source: BlockCopySource): string {
+  const ids = editorBlockChildren(source.graph, null).map((block) => block.id);
+  return ids.length ? blockClipboard(source, ids)?.markdown ?? "" : "";
+}
+
+function blockClipboard(from: BlockCopySource, blockIds: readonly string[], cut = false, line = false,
+  chosen?: ReadonlyMap<string, TextSpan[] | null>) {
+  const graph = from.graph;
   const roots = selectedRootsInOrder(graph, new Set(blockIds));
   if (roots.length === 0) return null;
   const modelBlocks: Block[] = [];
   // A page's line, or a link to one, copies as the page's title, which the
   // line shows from the workspace's pages rather than keeps.
-  const linkedPageTitle = (block: GraphBlock) => {
+  const linkedPageTitle = (src: BlockCopySource, block: GraphBlock) => {
     if (block.type !== "child_page" && block.type !== "link_to_page" && block.type !== "child_database") return undefined;
     const id = [block.content.childPageId, block.content.pageId].find((value): value is string => typeof value === "string" && value.trim() !== "");
-    return (id && adapter.moveContext?.pages.find((page) => page.id === id)?.title.trim()) || undefined;
+    return (id && src.pageTitle(id)) || undefined;
   };
-  // Each block names itself, for a paste on another server to link to it there (otherServerBlocks.ts).
-  const pasted = (block: GraphBlock, index: number): PastedBlock & { id: string } => ({ id: block.id, ...pastedBlock(block, index) });
-  const pastedBlock = (block: GraphBlock, index: number): PastedBlock => {
-    const rich = chosen?.get(block.id) ?? blockSpans(adapter, block);
-    const source = block.type === "inline_database" ? graph.dataSources.find((candidate) => candidate.id === block.content.dataSourceId) : undefined;
+  // A block as other apps take its copy (blocksCopyMarkdown, blocksTreeHtml), from the page it is on, under the id
+  // and holder it has in the copy.
+  const model = (src: BlockCopySource, block: GraphBlock, index: number, id: string, parentId: string | null, rich: TextSpan[]) => {
+    const source = block.type === "inline_database" ? src.graph.dataSources.find((candidate) => candidate.id === block.content.dataSourceId) : undefined;
     // Its text for other apps links to the database's own address, as Notion's (seen 2026-11-06).
     const databasePage = block.type === "inline_database" ? { childPageId: block.id } : {};
     // A page mention copies as its page's title now, which it shows rather than keeps.
     const shown = rich.map((span) => {
-      const title = span.mention === "page" && span.pageId ? adapter.moveContext?.pages.find((page) => page.id === span.pageId)?.title.trim() : "";
+      const title = span.mention === "page" && span.pageId ? src.pageTitle(span.pageId) : "";
       return title ? { ...span, text: title } : span;
     });
     // Around suggested edits other apps take every word shown, and a paste
     // here the blocks as they were before them (copiedWords).
-    const given = copiedWords(shown, false), kept = copiedWords(shown, !line);
+    modelBlocks.push({ id, pageId: src.pageId, parentId, type: block.type as Block["type"],
+      content: { ...copiedBlockContent(block.content), ...databasePage, rich: copiedWords(shown, false) } as Block["content"],
+      plainText: source ? source.title : linkedPageTitle(src, block) ?? spansToPlainText(rich), position: index });
+    return { source, shown };
+  };
+  // A synced copy of an original on another page gives what the original holds where only text goes, as Notion's
+  // copy does (seen 2026-11-28 in Chrome, ⌘C of every block and "페이지 내용 복사하기" alike), as its page shows it
+  // (BlockCopySource.syncedOriginal); nothing where it can't be read, as Notion's to a guest not given the original's
+  // page (seen once), nor for a copy on the original's page or inside what it shows. Its paste stays a copy.
+  const original = (src: BlockCopySource, copy: GraphBlock, copyId: string, trail: readonly string[]) => {
+    const source = syncedBlockSource(copy, src.pageId, src.graph.blocks);
+    const shown = !source.copy || source.pageId === src.pageId || trail.includes(source.blockId) ? undefined : src.syncedOriginal?.(copy, source);
+    const walk = (holder: string | null, parentId: string) => shown && editorBlockChildren(shown.graph, holder).forEach((block, index) => {
+      const id = `${copyId}/${block.id}`;
+      model(shown, block, index, id, parentId, shown.spans(block));
+      if (block.type === "synced_block") original(shown, block, id, [...trail, source.blockId]);
+      walk(block.id, id);
+    });
+    walk(source.page ? null : source.blockId, copyId);
+  };
+  // Each block names itself, for a paste on another server to link to it there (otherServerBlocks.ts).
+  const pasted = (block: GraphBlock, index: number): PastedBlock & { id: string } => ({ id: block.id, ...pastedBlock(block, index) });
+  const pastedBlock = (block: GraphBlock, index: number): PastedBlock => {
+    const rich = chosen?.get(block.id) ?? from.spans(block);
+    const { source, shown } = model(from, block, index, block.id, block.parentId, rich);
+    const kept = copiedWords(shown, !line);
     const content = copiedBlockContent(block.content);
-    modelBlocks.push({ id: block.id, pageId: adapter.pageId, parentId: block.parentId, type: block.type as Block["type"],
-      content: { ...content, ...databasePage, rich: given } as Block["content"], plainText: source ? source.title : linkedPageTitle(block) ?? spansToPlainText(rich), position: index });
     // A table's rows go with it whole.
     const children = editorBlockChildren(graph, block.id)
       .filter((child) => !chosen || block.type === "table" || chosen.has(child.id)).map(pasted);
     if (block.type === "inline_database" && !block.content.linkedDatabaseSource) {
       // Cut, it names its workspace's trash: pasted, the same database comes back from it (moveCutDatabaseBlock).
-      const cutOf = cut ? { cut: true, workspaceId: adapter.workspaceId } : {};
-      return { type: "inline_database", content: { [COPIED_DATABASE]: { blockId: block.id, pageId: adapter.pageId, ...cutOf } } as Block["content"],
+      const cutOf = cut ? { cut: true, workspaceId: from.workspaceId } : {};
+      return { type: "inline_database", content: { [COPIED_DATABASE]: { blockId: block.id, pageId: from.pageId, ...cutOf } } as Block["content"],
         ...(source ? { plainText: source.title } : {}) };
     }
     // A sub-page cut moves with it: pasted, the page comes back from the trash into the page pasted in (moveCutPageBlock).
@@ -94,7 +161,8 @@ function editorBlockClipboard(adapter: NativeEditorGraphAdapter, blockIds: reado
         plainText: spansToPlainText(copiedWords(rich, !line)), children };
     }
     if (block.type === "synced_block") {
-      const source = syncedBlockSource(block, adapter.pageId, graph.blocks);
+      if (!chosen) original(from, block, block.id, []);
+      const source = syncedBlockSource(block, from.pageId, graph.blocks);
       return { type: "synced_block", content: { syncedBlockId: source.blockId, ...(source.pageId ? { syncedPageId: source.pageId } : {}) } as Block["content"] };
     }
     // A copied toggle pastes closed, as Notion's (seen 2026-11-07); a cut one comes back as it was.
@@ -114,7 +182,7 @@ function editorBlockClipboard(adapter: NativeEditorGraphAdapter, blockIds: reado
     if (chosen) return { markdown, html, data: "" };
     // Where the blocks came from, for a paste in another page to sync with or link to them, and on
     // which server, whose pages and files they name (internalBlockPaste.ts).
-    const source = { pageId: adapter.pageId, blockIds: roots.map((root) => root.id) };
+    const source = { pageId: from.pageId, blockIds: roots.map((root) => root.id) };
     // A line's words copied whole say so, for a field of words to take them as words (richTextCellLines.ts).
     const words = line ? { line: true } : {};
     return { markdown, html, data: JSON.stringify({ version: 2, copyId, text: markdown, blocks, source, server: clipboardServer(), ...words }) };

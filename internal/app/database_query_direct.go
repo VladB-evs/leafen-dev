@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A query in the source's own order whose conditions SQL decides alone — a
@@ -80,6 +80,7 @@ func advanceDatabaseQueryTurnContext(
 	reading.request = ctx
 	// Its search reads dates in its reader's language, kept apart in the hash:
 	// another language's rows are not kept for it.
+	// dropped read: keeps a read apart by language only; unread, it is kept without one
 	if language, err := serverTextLanguageIn(ctx, app, principalID); err == nil {
 		reading.key += ":" + language
 	}

@@ -8,12 +8,12 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// What a run again takes from its source (decision "설계 우선 Notion 이사"
-// 3절 원칙 4: only what changed during the move). The ledger keeps each row
+// What a run again takes from its source (only what changed during the move).
+// The ledger keeps each row
 // and each block as the source gave it to the run that last took it; a run
 // again takes a row's cells and a block's content where the source's now
 // differs from that, whatever its times say: a tool's bundle, read through

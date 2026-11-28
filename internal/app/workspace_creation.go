@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type storedWorkspaceCreationReceipt struct {
@@ -203,8 +203,10 @@ func createWorkspaceWithWelcome(event *core.RequestEvent, ygo *pocketBaseYgoPers
 	}
 	if err != nil {
 		receipt, readErr := readWorkspaceCreationReceipt(event.App, user.Id, input.RequestID)
+		// dropped read: chooses the answer only; unread, the creation's own failure is answered
 		if readErr == nil && receipt.RequestHash == requestHash {
 			response, readErr = workspaceCreationResponseFromReceipt(event.App, receipt, true)
+			// dropped read: chooses the answer only; unread, the creation's own failure is answered
 			if readErr == nil {
 				writeReplayedWorkspaceWelcomePage(event.Request.Context(), ygo, user.Id, response, welcome)
 				return event.JSON(http.StatusOK, response)

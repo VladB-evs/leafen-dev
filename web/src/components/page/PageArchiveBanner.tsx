@@ -9,11 +9,13 @@ import { menuTimestampLabel } from "@/lib/relativeTime";
 import type { Page, Session } from "@/types";
 import styles from "./PageArchiveBanner.module.css";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
+import { archivesPages, useWorkspaceGuest } from "@/lib/pageReaderChrome";
 
 /**
  * The yellow banner on an archived page: who archived it and when, and the
  * way back. A subpage names the archived page it is archived with, and
- * unarchiving acts on that page.
+ * unarchiving acts on that page. A guest reads it without the way back,
+ * which the server refuses them (archivesPages).
  */
 export function PageArchiveBanner({
   page,
@@ -35,6 +37,7 @@ export function PageArchiveBanner({
   const [busy, setBusy] = useState(false);
   const operationRef = useRef<AbortController | null>(null);
   const root = pageArchiveRoot(page, pageLookup(pages));
+  const archives = archivesPages(useWorkspaceGuest(page.workspaceId));
 
   useEffect(() => () => operationRef.current?.abort(), []);
   useEffect(() => {
@@ -79,7 +82,7 @@ export function PageArchiveBanner({
           ? t("pageArchive:archivedWithParent", { title: rootTitle, actor, date })
           : archiveBandText(archiveRoot.archivedBy, archiveRoot.archivedAt, session.user.id)}
       </span>
-      {onPageMetadataChange ? (
+      {onPageMetadataChange && archives ? (
         <button
           type="button"
           className={styles.action}

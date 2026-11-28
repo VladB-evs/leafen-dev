@@ -6,8 +6,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -405,7 +405,7 @@ func projectNotionLinkToPageContent(
 		allowed, err := authorizeNotionLinkCommentTarget(
 			app, authorization.Identity, authorization.Page, commentID,
 		)
-		if err != nil || !allowed {
+		if err != nil || !allowed { // dropped read: a projection only; unread, the link shows as one the reader can't open
 			return content
 		}
 		publicID, err := notionObjectIdentityPublicID(
@@ -424,7 +424,7 @@ func projectNotionLinkToPageContent(
 		allowed, err := authorizeNotionLinkDatabaseTarget(
 			app, authorization.Identity, authorization.Page, databaseID,
 		)
-		if err != nil || !allowed {
+		if err != nil || !allowed { // dropped read: a projection only; unread, the link shows as one the reader can't open
 			return content
 		}
 		publicID, err := ensureNotionObjectIdentity(app, notionObjectIdentityDatabase, authorization.Page.Workspace.WorkspaceID, databaseID)
@@ -440,7 +440,7 @@ func projectNotionLinkToPageContent(
 	target, err := authorizePage(
 		app, authorization.Identity.PrincipalID, pageID, permissionWorkspaceRead,
 	)
-	if err != nil || target.Workspace.OwnerID != authorization.Page.Workspace.OwnerID ||
+	if err != nil || target.Workspace.OwnerID != authorization.Page.Workspace.OwnerID || // dropped read: a projection only; unread, the link shows as one the reader can't open
 		target.Workspace.WorkspaceID != authorization.Page.Workspace.WorkspaceID ||
 		!notionOAuthIdentityAllowsPage(app, authorization.Identity, target) {
 		return content

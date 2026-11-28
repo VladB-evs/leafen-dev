@@ -4,18 +4,18 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An agent connects a folder, or another program, to Leafen itself, from any
-// computer (2026-11-23, the user: an agent on another computer asked to
-// connect a folder saw only Claude Code's own sign-in, /mcp and a press of
-// its button, and handed both to the person — "whatever a person does, the
-// agent does too"). It is `leafen connect --this-folder`'s road where
+// computer (an agent on another computer asked to connect a folder saw only
+// Claude Code's own sign-in, /mcp and a press of its button, and handed both
+// to the person, where whatever a person does, the agent does too). It is
+// `leafen connect --this-folder`'s road where
 // Leafen's program isn't: with its own connection's key it makes a one-time
 // code (POST /mcp/connection-codes, as the screen's text makes one) for an
 // agent connection, its person's in all their workspaces — the folder's own
-// rules say which workspace it works in (user 2026-11-26) —, and the code's answer says the one command that,
+// rules say which workspace it works in —, and the code's answer says the one command that,
 // run in that folder, trades the code and hands what it gives straight to
 // Claude Code's settings for that folder alone — the key going from Leafen
 // into the settings and showing in no output, as the screen's connection
@@ -41,7 +41,7 @@ func agentFolderConnectNext(app core.App, origin, code, exchangeURL, clientName,
 			shellQuoted(string(kept))+`; echo; `)
 	// $W goes as $($W) before a colon in PowerShell's double-quoted words,
 	// which reads "$W:" as a variable with a scope or drive ($env:PATH) and
-	// left the whole line unparsed (2026-11-25; agentConnectKept.ts the same).
+	// left the whole line unparsed (2026-11-25; psKeptCodeCall the same).
 	powerShell := claudeCodeAddLinePowerShell(claudeCodeThisFolder, names, reach,
 		"(Invoke-RestMethod -Method Post -Uri "+psQuoted(exchangeURL)+" "+psJSONBody+" -Body ("+
 			psQuoted(`{"answer": "`+agentAddToClaudeCode+`", "code": "`+code+`", "name": "`)+" + "+

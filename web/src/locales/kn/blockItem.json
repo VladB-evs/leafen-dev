@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "ಫೈಲ್ ಅಪ್ಲೋಡ್ ವಿಫಲವಾಗಿದೆ.",
   "uploadServerUnreachable": "ಸರ್ವರ್ ತಲುಪಲು ಸಾಧ್ಯವಿಲ್ಲದ ಕಾರಣ {{fileName}} ಅಪ್ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
   "uploadFileTooLarge": "ಫೈಲ್ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. ಪ್ರಸ್ತುತ ಅಪ್ಲೋಡ್ ಮಿತಿ 5 GB.",
-  "uploadUnsafeFileType": "HTML, SVG, XML ಮತ್ತು JavaScript ನಂತಹ ಸಕ್ರಿಯ ವೆಬ್ ವಿಷಯ ಫೈಲ್ಗಳನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.",
   "uploadFinalizing": "ಅಂತಿಮಗೊಳಿಸಲಾಗುತ್ತಿದೆ",
   "uploadingFile": "{{fileName}} ಅಪ್ಲೋಡ್ ಆಗುತ್ತಿದೆ",
   "uploadPreparing": "ಸಿದ್ಧಗೊಳಿಸಲಾಗುತ್ತಿದೆ",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} ನಕಲನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ.",
     "removedAll_other": "{{count}} ನಕಲುಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ.",
     "unavailable": "ಮೂಲ ಬ್ಲಾಕ್ ಲಭ್ಯವಿಲ್ಲ.",
+    "noAccess": "ಪ್ರವೇಶವಿಲ್ಲ",
+    "noAccessBody": "ಮೂಲದ ಪುಟವನ್ನು ತೆರೆಯಬಲ್ಲವರು ಮಾತ್ರ ಅದರಲ್ಲಿರುವುದನ್ನು ನೋಡಬಹುದು.",
+    "accessRequested": "ಪ್ರವೇಶ ವಿನಂತಿಸಲಾಗಿದೆ",
+    "accessRequestLater": "ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
     "unsyncAllKept_one": "{{count}} ನಕಲು ಹಾಗೆಯೇ ಉಳಿದಿದೆ: ಅದರ ಪುಟವನ್ನಾಗಲಿ ವಿಷಯವನ್ನಾಗಲಿ ನೀವು ಬದಲಾಯಿಸಲಾಗದು.",
     "unsyncAllKept_other": "{{count}} ನಕಲುಗಳು ಹಾಗೆಯೇ ಉಳಿದಿವೆ: ಅವುಗಳ ಪುಟಗಳನ್ನಾಗಲಿ ವಿಷಯವನ್ನಾಗಲಿ ನೀವು ಬದಲಾಯಿಸಲಾಗದು.",
     "unsyncedAll_one": "{{count}} ನಕಲಿನ ಸಿಂಕ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen ನಲ್ಲಿ ತೆರೆಯಿರಿ"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” ಆಮದಿನೊಂದಿಗೆ ಬರಲಿಲ್ಲ — ಅದನ್ನು ಇಲ್ಲಿ ಸೇರಿಸಿ",
     "upload": "ಅಪ್ಲೋಡ್",
     "link": "ಲಿಂಕ್",
     "chooseFile": "ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ",

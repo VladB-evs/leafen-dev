@@ -7,8 +7,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -244,6 +244,7 @@ func evaluateDatabaseAutomationCandidate(
 			// off without stopping it for everyone (seen 2026-10-15).
 			reason := databaseAutomationPausedReasonPermission
 			authorization, err := state.authorize(app, candidate)
+			// dropped read: words of the pause only; unread, it is paused for permission
 			if err == nil {
 				reason = databaseAutomationPausedReasonView
 				matchesView, viewErr := true, error(nil)

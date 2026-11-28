@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Turning sprints off permanently deletes what turning them on made, as
@@ -80,6 +80,9 @@ func assertDatabaseSprintPagesDeletable(app core.App, stored storedDatabaseSprin
 		}
 		seen[pageID] = true
 		page, err := app.FindRecordById(pagesCollection, pageID)
+		if storageFailure(err) {
+			return err
+		}
 		if err != nil {
 			continue
 		}
@@ -118,7 +121,9 @@ func deleteDatabaseSprintPagesPermanently(
 	}
 	system := systemJobSubjectFor(workspace)
 	for _, pageID := range []string{stored.BoardPageID, stored.SprintsPageID} {
-		if _, err := app.FindRecordById(pagesCollection, pageID); err != nil {
+		if _, err := app.FindRecordById(pagesCollection, pageID); storageFailure(err) {
+			return err
+		} else if err != nil {
 			continue
 		}
 		requestID := "sprint-delete-" + databaseSprintDeterministicID("sprints-delete", stored.DataSourceID, pageID)

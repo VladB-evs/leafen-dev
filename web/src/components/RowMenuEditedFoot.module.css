@@ -3,11 +3,16 @@
    a line, then 28px rows 8px apart (8px above, 10px below), each a 28px face
    and, 8px on, "편집자: 〈name〉" in gray with the name darker and at 500,
    the time in a lighter gray at the right, 12px in from either side. The
-   pointer may go into it, as into Notion's (seen 2026-11-26). */
+   pointer may go into it, as into Notion's (seen 2026-11-26). Its head lies
+   on the sidebar's ground (Notion's bacSec) and its line is a table line's
+   (borSec), on the menu's ground (popBac), rounded with the panel — dark
+   #202020 and #2c2c2b on #252525, light #f9f8f7 and #f0efed on white (read
+   2026-11-28 in Chrome, a page's and a row's page's foot, two tabs). */
 .panel {
   position: fixed;
   z-index: 10000;
   width: 300px;
+  overflow: hidden;
   border-radius: 10px;
   background: var(--bg-elevated);
   box-shadow: var(--shadow-menu);
@@ -16,6 +21,7 @@
 .head {
   height: 36px;
   padding: 10px 12px;
+  background: var(--bg-sidebar);
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;
@@ -26,7 +32,7 @@
 .line {
   height: 1px;
   margin-bottom: -1px;
-  background: var(--border-default);
+  background: var(--border-secondary);
 }
 
 .rows {

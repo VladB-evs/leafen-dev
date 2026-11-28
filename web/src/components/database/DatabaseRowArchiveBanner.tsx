@@ -2,27 +2,32 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArchiveIcon } from "@/icons/leafen";
 import { archiveBandText } from "@/lib/pageArchive";
+import { archivesPages, useWorkspaceGuest } from "@/lib/pageReaderChrome";
 import styles from "../page/PageArchiveBanner.module.css";
 
 /**
  * The yellow banner on an archived database row page, as on an archived
- * page: who archived it and when, and the way back.
+ * page: who archived it and when, and the way back — not to a guest of
+ * its workspace, whom the server refuses it (archivesPages).
  */
 export function DatabaseRowArchiveBanner({
   archivedAt,
   archivedBy,
   currentUserId,
+  workspaceId,
   onUnarchive,
 }: {
   archivedAt: string;
   archivedBy: string;
   currentUserId?: string;
+  workspaceId?: string;
   onUnarchive?: () => Promise<boolean>;
 }) {
   const { t } = useTranslation("pageArchive");
   // "보관 취소" takes the banner away at the press; one the server refuses
-  // brings it back (user decision 2026-11-12: a press answers on the next frame).
+  // brings it back (a press answers on the next frame).
   const [leftAt, setLeftAt] = useState("");
+  const archives = archivesPages(useWorkspaceGuest(workspaceId));
   if (!archivedAt || leftAt === archivedAt) return null;
   return (
     <div className={styles.banner} role="status" data-row-archive-banner>
@@ -30,7 +35,7 @@ export function DatabaseRowArchiveBanner({
       <span className={styles.message}>
         {archiveBandText(archivedBy, archivedAt, currentUserId)}
       </span>
-      {onUnarchive ? (
+      {onUnarchive && archives ? (
         <button
           type="button"
           className={styles.action}

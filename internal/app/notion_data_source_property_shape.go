@@ -23,7 +23,7 @@ package app
 // source takes button, location, verification and last visited time too,
 // and no property by its name alone; changing one doesn't take those four.
 // Leafen also takes a verification when changing one, as any database may
-// have one (user decision 2026-10-30), without naming it among the choices.
+// have one, without naming it among the choices.
 
 var notionDataSourcePropertyKinds = []string{
 	"number", "formula", "select", "multi_select", "status", "relation", "rollup", "unique_id", "title",

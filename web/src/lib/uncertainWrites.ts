@@ -6,6 +6,7 @@
 // again.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { errorField } from "./errorField";
 
 const SETTLE_MS = 3_000;
 const listeners = new Set<() => void>();
@@ -38,7 +39,7 @@ export function noteAnswerAfterUncertainWrite() {
 
 /** Whether an error is a write's that ended without the server's answer. */
 export function isUncertainWrite(error: unknown) {
-  return (error as { writeUncertain?: unknown } | null)?.writeUncertain === true;
+  return errorField(error, "writeUncertain") === true;
 }
 
 /** Hears the server answer again after a write whose outcome wasn't known. */

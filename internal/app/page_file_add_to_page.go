@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -39,6 +39,9 @@ func addPageBlockFileToPageRoute(event *core.RequestEvent) error {
 		return apiError(event, http.StatusBadRequest, errorCodePageFileSaveInvalid, "Choose the page to add the file to.")
 	}
 	record, err := event.App.FindRecordById(filesCollection, content.FileID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || record.GetString("workspace") != block.WorkspaceID {
 		return apiError(event, http.StatusNotFound, errorCodePageFileSaveInvalid, "No stored file in that block.")
 	}

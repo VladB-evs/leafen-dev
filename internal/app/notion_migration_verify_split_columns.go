@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // The check's columns of a split: each property of a database a split sent
@@ -28,8 +28,10 @@ type notionMigrationVerifySplitColumn struct {
 
 func (v *notionMigrationVerifier) splitColumns() error {
 	planJSON := ""
-	if err := v.app.DB().NewQuery(`SELECT [[plan_json]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id}`).
-		Bind(dbx.Params{"id": v.migrationID}).Row(&planJSON); err != nil || strings.TrimSpace(planJSON) == "" {
+	if _, err := queryRow(v.app.DB().NewQuery(`SELECT [[plan_json]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id}`).
+		Bind(dbx.Params{"id": v.migrationID}), &planJSON); err != nil {
+		return err
+	} else if strings.TrimSpace(planJSON) == "" {
 		return nil
 	}
 	plan := notionMigrationPlan{}

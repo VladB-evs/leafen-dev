@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"unicode/utf16"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // What the Leafen-native endpoint tells a connection beyond its fixed
@@ -130,6 +130,7 @@ func utf16Length(text string) int {
 // reaches it at another (agentAddressNow); and where a Notion move starts.
 func mcpServerNameLine(app core.App, authority mcpAuthority) string {
 	settings, err := loadAdministratorSettings(app)
+	// dropped read: words only; unread, the server goes unnamed
 	if err != nil {
 		return ""
 	}
@@ -138,7 +139,7 @@ func mcpServerNameLine(app core.App, authority mcpAuthority) string {
 	if len(name) > mcpServerNameRunes {
 		name = append(name[:mcpServerNameRunes-1], '…')
 	}
-	code, _ := loadServerCode(app)
+	code, _ := loadServerCode(app) // dropped read: the line's words only; unread, it names no code
 	origin, _ := mcpServerURL(authority.Resource, "")
 	return mcpServerNameLineFor(string(name), code, origin, agentReachedOrigin(authority.Resource))
 }

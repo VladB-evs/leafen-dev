@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A refusal that comes from what another server answered — a backup place
 // that refused its sign-in, say — carries that answer (reason, with no

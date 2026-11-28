@@ -70,7 +70,7 @@ export function blockTextsNow(document: Y.Doc, blockIds: Iterable<string>): Map<
 /**
  * Lines whose text the server is bringing back into the page — blocks a ⌘Z
  * takes back from the page they were moved to — shown with that text at the
- * press (user decision 2026-11-12: a press answers on the next frame; the
+ * press (a press answers on the next frame; the
  * server moves a block's text with it, so drawn back before its text came,
  * the line stood empty some 300 ms on a NAS-class server). A line's own text
  * takes its place as it comes; the rest goes at the returned release, or

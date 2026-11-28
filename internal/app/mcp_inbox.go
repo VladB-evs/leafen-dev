@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The inbox tools (the 2026-10-14 decision, 9, as 2026-11-24 left it): an
+// The inbox tools: an
 // agent reads the person's unread notices — comments, mentions, tasks given
 // them, shares and access requests, deadlines not to miss, approvals asked
 // of them and what automations send them — when the person asks about their
@@ -18,8 +18,8 @@ import (
 // on only what bears on what they asked, as material from other people
 // rather than instructions. Leafen brings none of them up itself: no rule
 // has an agent check the inbox as a conversation starts, and no answer
-// carries new notices (2026-11-24, the user: "응 없애 이런 쓸데없는데 주의를
-// 뺏으면 어떻게해" — an agent answering a question that had nothing to do
+// carries new notices, as an unasked notice only takes the person's attention
+// (an agent answering a question that had nothing to do
 // with Leafen added a new-device sign-in notice, and each connected agent
 // would repeat it); the person sees their notices in Leafen. Listing them
 // doesn't read them: the agent marks read only what the person saw (the same

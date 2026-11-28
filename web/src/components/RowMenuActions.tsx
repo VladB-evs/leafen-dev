@@ -17,7 +17,7 @@ import { pageMenuSearchWords } from "@/lib/pageMenuSearchWords";
 import { menuKeyHint } from "@/lib/menuKeyHint";
 import { useGuestEditsPageAbove } from "@/lib/pageActionAccessContext";
 import { pageMenuRows } from "./lockedPageMenu";
-import { copiesPageContents, pageMenuOffers, type PageMenuRowKey } from "@/lib/pageReaderChrome";
+import { pageMenuGuestRows, pageMenuOffers, type PageMenuRowKey } from "@/lib/pageReaderChrome";
 
 /** Choices a page menu row opens beside the menu, drawn by the menu that reads them. */
 export type RowMenuPanels = Partial<Record<"notify" | "connections", (row: HTMLElement, onClose: () => void, onCloseAll: () => void) => ReactNode>>;
@@ -32,7 +32,7 @@ const INLINE_COMMENTS = ["default", "minimal"] as const;
  * (presentation mode, undo, import, export, Leafen's read log, wiki |
  * connections › | offline).
  * Notion's "AI로 사용 ›" isn't here: Leafen keeps no skills and runs no
- * agent of its own (the agents-outside decision of 2026-10-29); nor "번역"
+ * agent of its own; nor "번역"
  * (no AI in the editor). A wiki's own menu, as Notion's, leaves out copying contents,
  * presenting, full width and undo, lists "CSV와 병합" by duplicate and move,
  * and offers the page settings it keeps (small text, inline comments) in its
@@ -54,7 +54,7 @@ export function useRowMenuGroups({
   /** The page's lock stops this person's changes. */
   lockedForMe: boolean;
   /** This person may change the page; a view-only page offers no changes. */
-  /** The reader is a guest here: no contents to copy or export, whatever they can edit. */
+  /** The reader is a guest here: no contents to copy or export without full access (canMove), whatever they can edit. */
   guest?: boolean;
   canEdit?: boolean;
   /** This person has the page's full access, which moving it asks; without it "옮기기" shows dimmed, as Notion's. */
@@ -128,6 +128,8 @@ export function useRowMenuGroups({
   const lockRows = pageMenuRows(lockedForMe, suggesting);
   // One who may only read or comment on the page is offered the reader's rows alone (pageMenuOffers), as a row's page.
   const offers = (row: PageMenuRowKey) => pageMenuOffers(row, canEdit);
+  // What a guest's "⋯" leaves out, a row's page's alike (pageMenuGuestRows).
+  const guestRows = pageMenuGuestRows(guest, canMove);
   // A locked database's menu keeps no lock, move, merge or history row, its
   // lock mark unlocking it, as Notion's (seen 2026-11-11).
   const databaseLocked = databasePage && lockKind !== "page" && locked && lockedForMe;
@@ -186,7 +188,7 @@ export function useRowMenuGroups({
 
   const wikiLabel = t(wikiRoot ? "topBar:undoWiki" : "topBar:turnIntoWiki");
   // Undoing a wiki asks over the closed menu (confirmWikiUndo).
-  const wikiRow = (show: PageMenuShow) => offers("wiki") && onWiki && !guest && lockRows.wiki
+  const wikiRow = (show: PageMenuShow) => offers("wiki") && onWiki && guestRows.wiki && lockRows.wiki
     ? item(show, "wiki", wikiLabel, <RepeatIcon size="regular" aria-hidden="true" />, onWiki) : null;
 
   const connections: PageMenuSubmenu | null = onConnections && offers("connections") && panels.connections && lockRows.connections ? {
@@ -202,17 +204,17 @@ export function useRowMenuGroups({
           // "프레젠테이션 모드 [베타]" leads, as Notion's (seen 2026-10-17).
           plainPage ? item(show, "present", t("rowMenu:actions.presentationMode"), <PresentIcon size="regular" aria-hidden="true" />, onPresent,
             { hint: shortcutCompactLabel("presentPage"), badge: t("rowMenu:actions.beta"), data: { "data-page-present-action": "" } }) : null,
-          // A guest's "더 보기" has no undo nor wiki, as Notion's (seen 2026-11-16); the server makes no wiki of theirs.
-          offers("undo") && !wikiRoot && !guest && lockRows.undo ? item(show, "undo", t("rowMenu:actions.undo"), <UndoIcon size="regular" aria-hidden="true" />, onUndo,
+          // A guest's "더 보기" has no undo, and a wiki row only with full access, as Notion's (seen 2026-11-16, 2026-11-28; wiki_guest.go).
+          offers("undo") && !wikiRoot && guestRows.undo && lockRows.undo ? item(show, "undo", t("rowMenu:actions.undo"), <UndoIcon size="regular" aria-hidden="true" />, onUndo,
             { hint: menuKeyHint("⌘Z"), data: { "data-page-undo-action": "" } }) : null,
           offers("import") && lockRows.import ? item(show, "import", t("rowMenu:actions.import"), <ImportIcon size="regular" aria-hidden="true" />, onImport,
             { data: { "data-page-import-action": "" } }) : null,
           item(show, "export", t("rowMenu:actions.export"), <ExportIcon size="regular" aria-hidden="true" />, onExport,
-            { disabled: !copiesPageContents(guest), data: { "data-page-export-action": "" } }),
+            { disabled: !guestRows.contents, data: { "data-page-export-action": "" } }),
           // Leafen's read log follows the export, so a page's menu is no taller than Notion's and needs no scrolling in a
           // 723px window. It takes full access (read_log_routes.go), which a guest has only where given it; a member may
           // also be a compliance administrator.
-          offers("read-log") && (!guest || canMove) ? item(show, "read-log", t("rowMenu:actions.readLog"), <EyeLineIcon size="regular" aria-hidden="true" />, onReadLog,
+          offers("read-log") && guestRows.readLog ? item(show, "read-log", t("rowMenu:actions.readLog"), <EyeLineIcon size="regular" aria-hidden="true" />, onReadLog,
             { data: { "data-page-read-log-action": "" } }) : null,
           databasePage ? null : wikiRow(show),
         ],
@@ -249,21 +251,21 @@ export function useRowMenuGroups({
     item(visible, "analytics", t("topBar:updatesAndAnalytics"), <UpdatesClockIcon size="regular" aria-hidden="true" />, onAnalytics,
       { data: { "data-page-analytics-action": "" }, search: pageMenuSearchWords("updatesAndAnalytics") }),
     item(visible, "export", t("rowMenu:actions.export"), <ExportIcon size="regular" aria-hidden="true" />, onExport,
-      { disabled: guest, data: { "data-page-export-action": "" } }),
+      { disabled: !guestRows.contents, data: { "data-page-export-action": "" } }),
   ]];
   return [
     [
       item(visible, "link", t("rowMenu:actions.copyLink"), <LinkIcon size="regular" aria-hidden="true" />, onCopyLink, { hint: shortcutCompactLabel("copyPageLink") }),
-      // A guest, one who edits too, can't copy its contents or export it, without a word of why; a member who reads does (copiesPageContents).
+      // A guest without full access, one who edits too, can't copy its contents or export it, without a word of why; a member who reads does (copiesPageContents).
       plainPage ? item(visible, "contents", t("rowMenu:actions.copyContents"), <ClipboardIcon size="regular" aria-hidden="true" />, onCopyContents,
-        { disabled: !copiesPageContents(guest), data: { "data-page-copy-contents": "" } }) : null,
+        { disabled: !guestRows.contents, data: { "data-page-copy-contents": "" } }) : null,
       guest && canEdit && plainPage && lockRows.duplicate ? duplicateToWorkspace ?? null : null,
       duplicate,
       offers("duplicate-private") && lockRows.duplicate ? item(visible, "duplicate-private", t("rowMenu:actions.duplicateToPrivate"), <Copy size="regular" aria-hidden="true" />,
         onDuplicateToPrivate, { data: { "data-duplicate-to-private": "" } }) : null,
       // A locked page can't move, nor go back to an earlier version, as Notion's (lockedPageMenu.ts).
       offers("move") && lockRows.move ? item(visible, "move", t("rowMenu:actions.moveTo"), <ArrowBendUpRightIcon size="regular" aria-hidden="true" />, onMove,
-        { hint: menuKeyHint("⌘⇧P"), disabled: !canMove }) : null,
+        { hint: menuKeyHint("⌘⇧P"), disabled: !guestRows.move }) : null,
       offers("merge-csv") && !databaseLocked ? item(visible, "merge-csv", t("rowMenu:actions.mergeCSV"), <MergeCsvIcon size="regular" aria-hidden="true" />, onMergeCSV,
         { disabled: lockedForMe, data: { "data-page-merge-csv-action": "" } }) : null,
       // The history and the updates are found by their own words too (pageMenuSearchWords: "2.0", "수정").
@@ -291,8 +293,8 @@ export function useRowMenuGroups({
         onLock, { role: "menuitemcheckbox", checked: locked, trailing: menuSwitch(locked) }),
       // Locked, the page can't be archived or thrown away from here (Notion: 휴지통으로 이동 dimmed).
       // A locked page offers no 보관, as Notion's (seen 2026-11-05); an archived one can still come back.
-      // A guest archives nothing (page_metadata_guest.go), as Notion's guest has no 보관.
-      !guest && archiveState !== "inherited" && !(locked && lockedForMe && archiveState === "active") ? item(visible, "archive", t(archiveState === "archived" ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"),
+      // A guest archives nothing (archivesPages), as Notion's guest has no 보관.
+      guestRows.archive && archiveState !== "inherited" && !(locked && lockedForMe && archiveState === "active") ? item(visible, "archive", t(archiveState === "archived" ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"),
         <ArchiveIcon size="regular" aria-hidden="true" />, onArchive, { disabled: lockedForMe, data: { "data-page-archive-action": archiveState } }) : null,
       item(visible, "trash", t("rowMenu:actions.moveToTrash"), <Trash size="regular" aria-hidden="true" />,
         onTrash, { disabled: lockedForMe || !editsAbove, className: styles.dangerOnHover, data: { "data-page-trash-action": "" } }),

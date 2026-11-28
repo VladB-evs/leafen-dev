@@ -276,7 +276,8 @@
     "meta": "Bu sunucunun sürümü ve yeni sürümlerin kontrolü.",
     "currentTitle": "Mevcut sürüm",
     "securityBand": "Güvenlik güncellemesi {{version}} yayımlandı. Bu sunucuyu güncelleyin.",
-    "securityBandOpen": "Güncellemeyi gör"
+    "securityBandOpen": "Güncellemeyi gör",
+    "checkOutwardOff": "Bu sunucunun dış bağlantıları kapalıyken (Dışarıdan erişim) bu kontrol kapalıdır; bu nedenle yalnızca sürümle birlikte gelen bilgiler kullanılır."
   },
   "map": {
     "title": "Harita arka planı",
@@ -289,7 +290,8 @@
     "attribution": "Atıf metni",
     "attributionPlaceholder": "Döşeme sağlayıcısının gerektirdiği atıf",
     "attributionUrl": "Atıf bağlantısı",
-    "otherServers": "Başka bir döşeme sunucusu için {z}, {x} ve {y} yer tutucularını içeren bir adresi, sağlayıcısının gerektirdiği atıfla birlikte girin."
+    "otherServers": "Başka bir döşeme sunucusu için {z}, {x} ve {y} yer tutucularını içeren bir adresi, sağlayıcısının gerektirdiği atıfla birlikte girin.",
+    "outwardOff": "Bu sunucunun dış bağlantıları kapalı (Dışarıdan erişim), bu yüzden yalnızca kendi ağındaki bir döşeme sunucusu çizer; aksi halde haritalar paketle birlikte gelen ana hattı gösterir."
   },
   "schedule": {
     "title": "Planlı yedeklemeler",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Bu sunucunun verileri başka bir sunucuya taşındı; artık bu adreste o sunucu yanıt veriyor.",
       "heldWaiting": "Bu sunucu, verisini hâlâ elinde tuttuğunu doğruladığında adresini açar; yedek sunucusu devralmış olabilir.",
       "heldReplicaUnreachable": "Bu sunucu replikasına ulaşamıyor; bu yüzden adresi, yedek sunucunun ya da replikanın yeniden yanıt vermesini bekliyor.",
-      "unknown": "Adres açık değil. Nedenini Ayrıntılar açıklar."
+      "unknown": "Adres açık değil. Nedenini Ayrıntılar açıklar.",
+      "outwardOff": "Bu sunucunun dış bağlantıları kapalı olduğundan tünel kendi hizmetine ulaşamaz. Aşağıdaki Dış bağlantılar bölümünden bunları açın."
     },
     "tokenInvalid": "Tünelin belirtecini ve https:// ile başlayan adresini kontrol edin.",
     "addressInvalid": "https:// ile başlayan bir adres girin, örneğin https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Commit'leri göster",
     "changesNewest_one": "Yalnızca en yeni {{count}} commit gösteriliyor.",
     "changesNewest_other": "Yalnızca en yeni {{count}} commit gösteriliyor."
+  },
+  "outward": {
+    "title": "Dış bağlantılar",
+    "switch": "Bu ağın dışına bağlan",
+    "help": "Sunucu, ağının dışına yalnızca kendi sunucunuzda barındırma kılavuzunda listelenenler için erişir: yeni sürüm için günlük kontrol ve sponsor listesi, uygulama kataloğu, tarayıcılardaki harita döşemeleri, bağlantı önizlemeleri, tüneller ve bağladığınız hizmetler. Çalışma alanı verileri bunların hiçbirine kendiliğinden gitmez. Kapalı bir ağ için bunu kapatın: sunucu bu bilgisayarın ve ağının ötesinde hiçbir yere erişmez; sunucunun posta sunucusu, oturum açma sağlayıcısı ve yedekleri orada çalışmaya devam eder.",
+    "environmentOff": "Sunucu ortam değişkeni LEAFEN_OUTWARD_CONNECTIONS=off nedeniyle tüm dağıtımda kapatıldı."
   }
 }

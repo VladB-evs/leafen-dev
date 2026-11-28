@@ -15,7 +15,9 @@ web/src/locales/en/workspaceSettingsDialog.json
 -->
 
 This chapter covers Leafen's apps: the desktop app for macOS and Windows, and
-the phone apps. It shows how an app starts, how a phone or another computer
+the phone apps for iPhone and Android, which are not released yet — they come
+with the app store releases. Until then a phone uses Leafen in its browser,
+added to the Home Screen if you like. It shows how an app starts, how a phone or another computer
 joins it, how to log the app in to another Leafen, and how notifications
 reach each device. Downloading and installing the desktop app is in
 [Installing Leafen](../install.md#desktop-app); updates, background serving and the
@@ -59,9 +61,8 @@ outside address and runs no apps; move it to a computer or server later.
 
 1. In the app, open the workspace name in the sidebar → **Add a device**. It
    shows a QR code and a code.
-2. On the phone, scan the QR code with the camera or the Leafen phone app, or
-   choose **Log in with a code** on the other device's login screen and type
-   the code.
+2. On the phone, scan the QR code with the camera, or choose **Log in with a
+   code** on the other device's login screen and type the code.
 
 The QR code holds the server's outside address. Until the server has one, only
 this computer can open it, and **Add a device** says so; turn one on first, as
@@ -70,13 +71,13 @@ minutes. [Accounts and devices](accounts-and-devices.md) has every way to
 log in.
 
 To open the desktop app's workspace in a browser on the same computer, use
-Settings → your name → **Open in a browser**. That browser logs in as a new
+Settings → Account (the row with your name) → **Open in a browser**. That browser logs in as a new
 device of your account.
 
 ## Log in as this device's owner
 
 On the login page of the app's own server, the desktop app and the iPhone
-app first offer **Log in as this device's owner**: Touch ID, Face ID or the
+app (once released) first offer **Log in as this device's owner**: Touch ID, Face ID or the
 Mac's password on Apple devices, and Windows Hello or the Windows password on
 Windows. The app then logs that device in itself. This works only in the
 app, for the server running inside it; a browser can't ask for it.

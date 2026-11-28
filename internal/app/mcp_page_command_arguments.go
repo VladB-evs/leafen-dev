@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // A page command takes what it writes from the argument it names, and a call

@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A person mention a page holds already stays when its text is written
@@ -95,6 +95,8 @@ func (held *notionHeldMentions) load() error {
 	held.held = map[string]notionHeldMention{}
 	if record, err := held.app.FindRecordById(pagesCollection, held.pageID); err == nil {
 		held.add(decodeStoredTextSpans(record.GetString("title_spans")))
+	} else if storageFailure(err) {
+		return err
 	}
 	values := []string{}
 	if err := held.app.DB().NewQuery(`

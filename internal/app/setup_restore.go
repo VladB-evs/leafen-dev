@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Bringing a lost server back at a new one's first start (2026-11-06): the

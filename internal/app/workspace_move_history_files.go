@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
 )
 
 // Files only a moved page's history names: a picture deleted since, the file
@@ -119,6 +119,9 @@ func (out *workspaceMoveOut) sendFiles(ctx context.Context, code serverMoveCode,
 			continue
 		}
 		record, err := out.app.FindRecordById(filesCollection, id)
+		if storageFailure(err) {
+			return nil, err
+		}
 		if err != nil || !workspaceFileRecordBelongsTo(record, workspaceID) || record.GetFloat("size") <= 0 {
 			// Gone here too, or another workspace's: the history names it, and nothing comes.
 			continue

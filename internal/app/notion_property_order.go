@@ -6,7 +6,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notionPropertyObjects is a data source's or a database page's properties

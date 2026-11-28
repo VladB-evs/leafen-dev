@@ -18,7 +18,7 @@ import { templateMade } from "./templatesMadeHere";
 /**
  * What a database template's editor writes — its title, values and icon —
  * is kept on this device as it is written and goes to the server behind,
- * as any other edit does (user decision 2026-11-12: a press answers on the
+ * as any other edit does (a press answers on the
  * next frame): kept only in the editor until it closed, a title typed and
  * values chosen went when the editor was left open through a reload or
  * another address (2026-11-14). A change the server hasn't answered is kept

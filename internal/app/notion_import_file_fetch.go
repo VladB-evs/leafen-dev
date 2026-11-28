@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 type notionFetchedFile struct {
@@ -265,10 +265,7 @@ func fetchNotionFile(ctx context.Context, app core.App, rawURL string) (notionFe
 	}
 	contentType, err := admitStoredFileType(name, response.Header.Get("Content-Type"))
 	// An SVG drawing comes cleaned of what could run or reach out (notion_import_svg.go).
-	svg := err != nil && storedFileTypeAdmissionCode(err) == errorCodeFileUnsafeType && notionImportSVGFile(name, response.Header.Get("Content-Type"))
-	if svg {
-		contentType, err = notionImportSVGContentType, nil
-	}
+	svg := err == nil && contentType == cleanedSVGContentType
 	if err != nil {
 		return notionFetchedFile{}, &notionFileFetchFailure{
 			code: storedFileTypeAdmissionCode(err), kind: "permanent",
@@ -290,7 +287,7 @@ func fetchNotionFile(ctx context.Context, app core.App, rawURL string) (notionFe
 	hasher := sha256.New()
 	var body io.Reader = notionFileProgressReader{reader: response.Body, stall: stall}
 	if svg {
-		if body, err = readNotionImportSVG(body); err != nil {
+		if body, contentType, err = readNotionImportSVG(body); err != nil {
 			cleanup()
 			return notionFetchedFile{}, err
 		}

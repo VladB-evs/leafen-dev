@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen n’a pas pu confirmer si la modification de la clé d’accès a abouti.",
         "stateCheckAction": "Actualisez la liste des clés d’accès avant de réessayer. Si une nouvelle clé a été créée mais n’a pas été enregistrée ici, vérifiez le gestionnaire de clés de votre appareil."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Chargement du paramètre des connexions extérieures",
+        "deniedEffect": "Le paramètre des connexions extérieures n’a pas été chargé ; rien n’a été modifié.",
+        "uncertainEffect": "Leafen n’a pas pu confirmer si les connexions extérieures sont activées.",
+        "stateCheckAction": "Rechargez le paramètre avant de le modifier."
+      },
+      "save": {
+        "operation": "Activation ou désactivation des connexions extérieures",
+        "deniedEffect": "Les connexions extérieures n’ont pas été modifiées.",
+        "uncertainEffect": "Leafen n’a pas pu confirmer si la modification a été enregistrée.",
+        "stateCheckAction": "Rechargez le paramètre pour vérifier si les connexions extérieures sont activées avant de le modifier à nouveau."
+      }
     }
   },
   "correctable": {

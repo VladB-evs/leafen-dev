@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"sort"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A person's workspace exports are looked through a window at a time to the
@@ -21,6 +21,7 @@ const workspaceExportFindWindow = 20
 // until they end).
 func (r *durableJobRunner) keptWorkspaceExports(app core.App, owner, workspaceID string, latest workspaceExportJob) []workspaceExportJob {
 	formats := []string{}
+	// dropped read: only offers kept exports; unread, none are offered this time
 	if err := app.DB().NewQuery(`
 		SELECT DISTINCT [[format]] FROM {{leafen_workspace_export_artifacts}}
 		WHERE [[workspace_id]] = {:workspaceId} AND [[owner]] = {:owner}
@@ -58,6 +59,7 @@ func (r *durableJobRunner) newestKeptWorkspaceExport(app core.App, owner, worksp
 			ID      string `db:"id"`
 			Updated int64  `db:"updated"`
 		}{}
+		// dropped read: only offers kept exports; unread, none are offered this time
 		if err := app.DB().NewQuery(`
 			SELECT [[job]].[[id]], [[job]].[[updated]] FROM {{leafen_workspace_export_artifacts}} [[artifact]]
 			JOIN {{leafen_jobs}} [[job]] ON [[job]].[[id]] = [[artifact]].[[job_id]]
@@ -74,6 +76,7 @@ func (r *durableJobRunner) newestKeptWorkspaceExport(app core.App, owner, worksp
 		}
 		for _, row := range rows {
 			job, err := r.workspaceExportResponse(row.ID, owner, workspaceID)
+			// dropped read: only offers the last kept export; unread, it isn't offered this time
 			if err != nil || job.ID == latestID || job.Status != workspaceExportStatusCompleted || job.Format != format {
 				continue
 			}

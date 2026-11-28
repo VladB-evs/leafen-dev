@@ -356,8 +356,8 @@ export function FormulaCell({ row, prop, snapshot, operations, context }: {
   // database's properties may change: not when its structure is locked, nor
   // on a database page opened alone. A link in the cell still opens.
   const editable = !useCellReadOnly() && !structureLocked && !operations.addOptionsOnly;
-  // It hangs from the foot of the value's cell, as the date's window does.
-  const open = (element: HTMLElement) => setEditorAnchor(valueCellFoot(propertyValueCell(element) ?? element));
+  // It hangs from the foot of the value's cell, as the date's window does; it previews on its database's pages, read then where a page opened alone holds only its own.
+  const open = (element: HTMLElement) => { void operations.loadRelation(prop.databaseId, { rows: true }, context); setEditorAnchor(valueCellFoot(propertyValueCell(element) ?? element)); };
   const trigger = editable ? {
     role: "button",
     tabIndex: 0,

@@ -1,12 +1,12 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // Where the person does what no key does (user_key_account_routes.go: a
 // press their own device or sign-in must make, or a choice of what an agent
-// may reach, which no agent makes for itself — user decision 2026-11-22, 1
-// and 3), said in the refusal so the agent leads them to just that one step
-// (2026-11-22: the refusals said only "signed in", and an agent handed the
+// may reach, which no agent makes for itself), said in the refusal so the
+// agent leads them to just that one step
+// (refusals that said only "signed in" had an agent hand the
 // whole task to its person): the screen as the person's screen names it
 // (mcp_screen_names.go) and the step there, kept here, in one place.
 

@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// A person step (user decision 2026-11-22, everything an agent does through
+// A person step (everything an agent does goes through
 // MCP): what only the person can give — a password, a key, a recovery code
 // they keep — goes in through a field on their own screen, as the setup
 // restore's "직접 입력할 것" does, so the agent leads the rest. The agent

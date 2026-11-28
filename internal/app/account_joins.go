@@ -7,16 +7,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How each account came in by an invitation — which kind, to which
 // workspace, sent by whom, and when — kept for the server's administrator,
 // who sees it in Settings › Server › Users beside the account's devices and
-// ends any of them at once (the multi-server decision's 2026-10-20 change:
-// "관리자 화면에 누가 어느 초대로 언제 들어왔는지와 기기 목록을 보이고 바로
-// 끊게 한다"). An account made without one has none.
+// ends any of them at once, so who came in by which invitation and when is
+// plain to them. An account made without one has none.
 
 // accountJoin is the invitation a sign-up was admitted by.
 type accountJoin struct {
@@ -78,7 +77,9 @@ func readAdministratorAccountDevices(event *core.RequestEvent) error {
 	}
 	accountID := strings.TrimSpace(event.Request.PathValue("accountId"))
 	if _, err := event.App.FindRecordById("users", accountID); err != nil {
-		return apiError(event, http.StatusNotFound, errorCodeAdministratorAccountNotFound, "Account not found.")
+		return refusalUnlessStorage(err, func() error {
+			return apiError(event, http.StatusNotFound, errorCodeAdministratorAccountNotFound, "Account not found.")
+		})
 	}
 	response := administratorAccountDevices{Devices: []administratorAccountDevice{}}
 	joined := struct {

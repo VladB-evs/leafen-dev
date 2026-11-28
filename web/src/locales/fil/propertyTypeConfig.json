@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Tanggalin ang opsyong ito?",
   "defaultOptionKept": "Hindi mabubura ang default na opsyon",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "May ibang opsyon na may ganitong pangalan.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Paglalarawan ng opsyon",
   "optionDescriptionPlaceholder": "Magdagdag ng paglalarawan…",
   "addOptionDescription": "Magdagdag ng paglalarawan",

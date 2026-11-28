@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Delete this option?",
   "defaultOptionKept": "Cannot delete default option",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Another option already has this name.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Option description",
   "optionDescriptionPlaceholder": "Add a description…",
   "addOptionDescription": "Add a description",

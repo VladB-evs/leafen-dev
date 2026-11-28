@@ -13,8 +13,8 @@ import type { TextSpan } from "@/lib/types";
  * before the server answers, as Notion's draws it (seen 2026-11-18: the
  * sidebar row, the popover and the open page's inline title in the press's
  * own frame, the name following each key), and kept there until the server
- * answers; refused, it goes back where it showed (user decision 2026-11-12:
- * a press answers on the next frame, the server is reconciled last). Saved,
+ * answers; refused, it goes back where it showed (a press answers on the
+ * next frame, the server is reconciled last). Saved,
  * what showed stays until what reads it is read again with the server's
  * own. The one way every rename beside the page shows its change: the open
  * page's graph and the graphs drawn beside it take it (holdRowsShown), and

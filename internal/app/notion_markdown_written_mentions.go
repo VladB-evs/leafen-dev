@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // notionMarkdownWrittenMentions checks the mentions of Markdown someone
 // writes through the MCP tools, then names what they name here

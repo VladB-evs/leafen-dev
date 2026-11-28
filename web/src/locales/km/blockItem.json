@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "ការផ្ទុកឯកសារឡើងបានបរាជ័យ។",
   "uploadServerUnreachable": "មិនអាចផ្ទុកឡើង {{fileName}} បានទេ៖ មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេបានទេ។",
   "uploadFileTooLarge": "ឯកសារមានទំហំធំពេក។ ដែនកំណត់ផ្ទុកឡើងបច្ចុប្បន្នគឺ 5 GB។",
-  "uploadUnsafeFileType": "មិនអាចផ្ទុកឡើងឯកសារមាតិកាវេបសកម្ម ដូចជា HTML, SVG, XML និង JavaScript បានទេ។",
   "uploadFinalizing": "កំពុងបញ្ចប់",
   "uploadingFile": "កំពុងផ្ទុកឡើង {{fileName}}",
   "uploadPreparing": "កំពុងរៀបចំ",
@@ -303,6 +302,10 @@
     "removeAllConfirm": "ប្លុកសមកាលកម្មនេះមានច្បាប់ចម្លងច្រើនជាង 10។ ការដោះសមកាលកម្មទាំងអស់នឹងលុបច្បាប់ចម្លងទាំងអស់ ហើយមិនអាចត្រឡប់វិញបានទេ។ បន្តទេ?",
     "removedAll_other": "បានលុបច្បាប់ចម្លង {{count}}។",
     "unavailable": "ប្លុកដើមមិនអាចប្រើបានទេ។",
+    "noAccess": "គ្មានសិទ្ធិចូល",
+    "noAccessBody": "មានតែអ្នកដែលអាចបើកទំព័រដែលមានប្លុកដើមបានទេ ទើបអាចមើលឃើញខ្លឹមសាររបស់វា។",
+    "accessRequested": "បានស្នើសុំការចូលប្រើ",
+    "accessRequestLater": "ព្យាយាមម្តងទៀតនៅពេលក្រោយ",
     "unsyncAllKept_other": "ច្បាប់ចម្លង {{count}} នៅសល់ដូចដើម៖ អ្នកមិនអាចផ្លាស់ប្តូរទំព័រ ឬខ្លឹមសាររបស់វាបានទេ។",
     "unsyncedAll_other": "បានដោះសមកាលកម្មច្បាប់ចម្លង {{count}}។",
     "removeAllConfirmAction": "ដោះសមកាលកម្មទាំងអស់",
@@ -572,6 +575,7 @@
     "openInLeafen": "បើកក្នុង Leafen"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” មិនបាននាំចូលមកជាមួយទេ — បន្ថែមវានៅទីនេះ",
     "upload": "ផ្ទុកឡើង",
     "link": "តំណ",
     "chooseFile": "ជ្រើសរើសឯកសារ",

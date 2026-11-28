@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A row page's own share (database_row_page_permissions.go) holds only people
@@ -61,12 +61,14 @@ func rowShareNextWaysOf(event *core.RequestEvent, err error) string {
 	}
 	rowID := strings.TrimSpace(event.Request.PathValue("rowId"))
 	workspaceID := "{workspaceId}"
+	// dropped read: words of a refusal's next step only; unread, the address keeps its placeholder
 	if row, findErr := event.App.FindRecordById(pagesCollection, rowID); findErr == nil {
 		workspaceID = row.GetString("workspace")
 	}
 	var grant *nativeOperationGrant
 	if key, keyed := userKeyOf(event); keyed {
 		read, readErr := nativeOperationGrantOf(event.App, key)
+		// dropped read: words of a refusal's next step only; unread, none are added
 		if readErr != nil {
 			return ""
 		}

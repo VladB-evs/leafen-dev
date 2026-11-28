@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen nemohl potvrdit, zda byla změna přístupového klíče dokončena.",
         "stateCheckAction": "Před dalším pokusem obnovte seznam přístupových klíčů. Pokud byl vytvořen nový klíč, ale zde se neuložil, zkontrolujte správce klíčů ve svém zařízení."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Načíst nastavení vnějších připojení",
+        "deniedEffect": "Nastavení vnějších připojení se nenačetlo; nic se nezměnilo.",
+        "uncertainEffect": "Leafen nemohl potvrdit, zda jsou vnější připojení zapnutá.",
+        "stateCheckAction": "Než nastavení změníte, znovu je načtěte."
+      },
+      "save": {
+        "operation": "Zapnout nebo vypnout vnější připojení",
+        "deniedEffect": "Vnější připojení zůstala beze změny.",
+        "uncertainEffect": "Leafen nemohl potvrdit, zda se změna uložila.",
+        "stateCheckAction": "Než nastavení znovu změníte, načtěte je znovu a ověřte, zda jsou vnější připojení zapnutá."
+      }
     }
   },
   "correctable": {

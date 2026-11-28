@@ -33,13 +33,13 @@ type Tab = "config" | "access";
 const longDate = (value: number) => new Intl.DateTimeFormat(activeDateLocale(), { dateStyle: "long" }).format(value);
 
 /**
- * An MCP token's own page, as Notion's /developers/mcp-tokens/〈id〉 (the
- * user's walk of 2026-11-09): the path "개발자 도구 / MCP 토큰 / 〈name〉",
+ * An MCP token's own page, as Notion's /developers/mcp-tokens/〈id〉: the
+ * path "개발자 도구 / MCP 토큰 / 〈name〉",
  * its name as the title, then 구성 — 정보 표시 (its icon, name and description),
  * MCP 토큰 (its workspace and key), 도구 and 위험 구역 — and 콘텐츠 사용
  * 권한. Its key shows masked with an eye that shows it again, a refresh and a
  * copy, as Notion's integration token field (seen 2026-11-13): the server
- * keeps it sealed for its person alone (decided 2026-11-13). One made before
+ * keeps it sealed for its person alone. One made before
  * keys were kept says that refreshing it makes one that shows again. The
  * server's address and the key's expiry sit under it, as Leafen's own. An
  * agent connection's page is the same less 도구 and 콘텐츠 사용 권한: it works
@@ -200,7 +200,7 @@ export function DeveloperMcpTokenPage({ session, connectionId }: { session: Sess
                       onClick={() => void copy(currentMCPServerUrl())}><Copy size="small" aria-hidden="true" /></button>
                   </span>
                 </div>
-                {/* A key ends on its day (agent key decision of 2026-11-16); an OAuth connection renews itself and says none. */}
+                {/* A key ends on its day; an OAuth connection renews itself and says none. */}
                 {settings.expiresAt ? <div className={styles.cardField}>
                   <span>{t("developerTools.mcpToken.expires")}</span>
                   <span className={`${styles.secretRow} ${token.oneLine}`} data-mcp-token-expiry>

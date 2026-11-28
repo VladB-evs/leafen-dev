@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A synced block reference written through page Markdown whose address names
 // no block or page here, nor anything a Notion move brought, makes a copy

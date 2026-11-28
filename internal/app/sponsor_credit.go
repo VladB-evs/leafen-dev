@@ -5,14 +5,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The trusted sponsor list (or the one bundled with the release), each
 // sponsor by name, logo and one-line slogan, with its share and Leafen's own
 // slot among them, handed on in the runtime settings for the home's sponsors
-// row to come after release; no screen shows it now (user decision
-// 2026-11-25: the in-app credit — the loading screen's line, the workspace
+// row to come after release; no screen shows it now (the in-app credit —
+// the loading screen's line, the workspace
 // menu's row, the sign-in draw and the administrator switch — was taken
 // out). A list's sponsors stand for 45 days from its issue: after that only
 // Leafen's slot stays, so a company that stopped sponsoring doesn't stay on

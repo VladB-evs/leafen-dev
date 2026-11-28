@@ -4,15 +4,15 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A write that edits a block without changing it — a line given a span
 // naming no discussion of the page (notion_page_markdown_touched_blocks.go)
 // — lists no record of its own in get-version-changes, the block being the
 // same before and after, but is among the edits of a block listed for its
-// making, as Notion's counts it (seen 2026-11-22, worker w2345, by MCP and by
+// making, as Notion's counts it (seen 2026-11-22, by MCP and by
 // the public API: a block an integration made with the page, then given an
 // unknown discussion's span by the agent, was added with both as
 // contributors, last edited at the span; from after its making, nothing).

@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The sending steps of a workspace's move (workspace_move_out.go): making
@@ -62,7 +62,13 @@ func (out *workspaceMoveOut) awaitBringIn(ctx context.Context, workspaceID, acto
 			failWith(code, errors.New(status.ErrorCode))
 			return
 		case status.JobStatus == workspaceImportStatusCompleted:
-			pages, files, comments := countWorkspaceMoveContents(app, workspaceID)
+			// The report compares what went: counts not read are read again
+			// on the next look, not reported as none.
+			pages, files, comments, err := countWorkspaceMoveContents(app, workspaceID)
+			// dropped read: as said above: the counts are read again on the next look, not told as none
+			if err != nil {
+				continue
+			}
 			report := workspaceMoveReport{Here: workspaceMoveCounts{Pages: pages, Files: files, Comments: comments},
 				There: workspaceMoveCounts{Pages: status.Pages, Files: status.Files, Comments: status.Comments}}
 			_ = setWorkspaceMove(app, workspaceID, actorID, origin, workspaceMoveMoved, "", "", report)

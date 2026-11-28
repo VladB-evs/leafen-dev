@@ -70,7 +70,7 @@ export function databaseRowMoveAnchor(menu: Element | null): MovePopoverAnchor |
  * source. It is drawn on the page's body, as the menu is, so the block
  * holding a database rises over nothing for it.
  * The row and its sub-items leave the open page's databases at the press
- * (user decision 2026-11-12: a press answers on the next frame; they stayed
+ * (a press answers on the next frame; they stayed
  * until the server had moved them and the page was read again, 0.85–1.2 s
  * on a NAS), held so over every graph the page reads until the server moved
  * it; refused or not agreed to, they are back as drawn (MoveToDialog's rowMoved).

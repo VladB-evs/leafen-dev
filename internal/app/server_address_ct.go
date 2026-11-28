@@ -14,12 +14,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The server keeps whoever answers for its address's name honest (6-2 of the
-// decision of 2026-10-17, watching the server's own address since
-// 2026-10-19): Tailscale answers the ts.net zone's DNS and relays Funnel, so
+// The server keeps whoever answers for its address's name honest, watching
+// the server's own address: Tailscale answers the ts.net zone's DNS and
+// relays Funnel, so
 // it — or someone who broke into it — could get a certificate for the
 // server's name and open the connections it relays. Every certificate is
 // published in Certificate Transparency logs, so the server looks there for
@@ -215,6 +215,7 @@ func raiseAddressCertificateAlert(app core.App, dir, address string, alert *addr
 	projections := []productNotificationProjection{}
 	for _, administrator := range administrators {
 		workspaceID, err := personNoticeWorkspace(app, administrator, "")
+		// dropped read: a notice only; unread, that administrator's notice is left out
 		if err != nil || workspaceID == "" {
 			continue
 		}

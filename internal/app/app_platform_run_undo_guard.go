@@ -8,8 +8,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An app's undo of a run is offered for a run that ended done, and run for
@@ -62,6 +62,7 @@ func appUndoRunAllowed(app core.App, install storedAppInstall, manifest appManif
 	err := app.DB().NewQuery(`SELECT [[trigger_ref]], [[status]] FROM {{leafen_app_runs}} WHERE [[id]] = {:run} AND [[install_id]] = {:install}
 		AND [[subject]] = {:person} AND [[trigger]] IN ('action', 'tool', 'automation')`).
 		Bind(dbx.Params{"run": *call.Input.Run, "install": install.ID, "person": run.Subject}).One(&undone)
+	// dropped read: unread, undo is refused this time, the safe side
 	if errors.Is(err, sql.ErrNoRows) || err != nil {
 		return false
 	}

@@ -9,9 +9,9 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/crewjam/saml"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 func registerEnterpriseSAMLRoutes(event *core.ServeEvent) {

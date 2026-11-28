@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // applyNotionStagedTextBlock makes the native block for a staged paragraph,

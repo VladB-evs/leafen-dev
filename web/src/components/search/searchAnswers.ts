@@ -7,7 +7,7 @@ import { searchFiltersActive, searchFiltersMatchPage, type SearchFilters } from 
 import { foldNfcText, readSearchKeywords, searchKeywordsHeld } from "./searchModel";
 
 // What the search shows between a press and the server's answer (the press
-// boundary, user decision 2026-11-12 "넓힘"): the words, filters and content
+// boundary): the words, filters and content
 // state changed, the results this tab already has for them stand at once —
 // the server's answer for the same search, read before, or what the last
 // answer found that the new words and filters still hold by the title, the

@@ -12,9 +12,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // A migration from another tool (docs/bundle.md): the person names a new,
@@ -420,6 +420,7 @@ func bundleSourceStatus(app core.App, source storedBundleSource) string {
 		return "closed"
 	}
 	var workspaces int
+	// dropped read: words only; unread, the source is told as detached this time
 	if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_workspaces}} WHERE [[id]] = {:id} AND [[deletion_job_id]] = ''`).
 		Bind(dbx.Params{"id": source.StagingWorkspaceID}).Row(&workspaces); err != nil || workspaces == 0 {
 		return "detached"
@@ -428,6 +429,7 @@ func bundleSourceStatus(app core.App, source storedBundleSource) string {
 		return "importing"
 	}
 	var status string
+	// dropped read: words of a status only; unread, it is told as failed this time
 	if err := app.DB().NewQuery(`SELECT [[status]] FROM {{leafen_jobs}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": source.ImportJobID}).Row(&status); err != nil {
 		return "failed"
@@ -453,8 +455,9 @@ func bundleSourceAnswerOf(app core.App, source storedBundleSource) bundleSourceW
 	losses := []workspaceBundleLoss{}
 	_ = json.Unmarshal([]byte(source.Losses), &losses)
 	var name string
-	_ = app.DB().NewQuery(`SELECT [[name]] FROM {{leafen_workspaces}} WHERE [[id]] = {:id} AND [[deletion_job_id]] = ''`).
-		Bind(dbx.Params{"id": source.StagingWorkspaceID}).Row(&name)
+	// dropped read: the answer's words only; unread, the workspace goes unnamed.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[name]] FROM {{leafen_workspaces}} WHERE [[id]] = {:id} AND [[deletion_job_id]] = ''`).
+		Bind(dbx.Params{"id": source.StagingWorkspaceID}), &name)
 	return bundleSourceWire{ConnectionID: source.ConnectionID, StagingWorkspaceID: source.StagingWorkspaceID, StagingWorkspaceName: name,
 		Label: source.Label, Tool: source.Tool, Origin: source.Origin, Status: bundleSourceStatus(app, source),
 		ImportJobID: source.ImportJobID, Losses: losses}

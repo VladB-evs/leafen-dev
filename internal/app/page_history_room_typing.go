@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // Before the server changes a page in a way its history keeps, the typing its
 // open room holds is stored first (storeRoomTypingAhead), so the change's

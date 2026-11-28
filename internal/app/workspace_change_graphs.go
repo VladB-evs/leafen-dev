@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A screen's sidebar draws the content of pages beside the open one — a
@@ -47,6 +47,7 @@ func (watch *workspacePageListWatch) takeWatchedGraphsWord(app core.App, waiter 
 		if len(pages) == workspaceChangeGraphsMax {
 			break
 		}
+		// dropped read: unread, the page's change isn't told, never one the person can't read
 		if _, err := authorizePage(app, waiter.userID, id, permissionWorkspaceRead); err != nil {
 			continue
 		}

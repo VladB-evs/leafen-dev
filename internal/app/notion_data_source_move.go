@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -227,8 +227,12 @@ func resolveDataSourceMoveTarget(
 	// A database chosen in the page picker comes by its ID where a page's
 	// would: an inline one's is its database's (inline databases are found
 	// among pages, as Notion's "다음으로 이동:" finds them, seen 2026-11-11).
-	if request.PageID != "" && dataSourceMoveContainerNamed(app, request.PageID) {
-		request.DatabaseID, request.PageID = request.PageID, ""
+	if request.PageID != "" {
+		if named, err := dataSourceMoveContainerNamed(app, request.PageID); err != nil {
+			return notionDataSourceMoveTarget{}, dataSourceMoveSpec{}, err
+		} else if named {
+			request.DatabaseID, request.PageID = request.PageID, ""
+		}
 	}
 	if request.DatabaseID != "" {
 		target, err := authorizeDataSourceMoveContainer(app, identity, request.DatabaseID)
@@ -277,11 +281,11 @@ func dataSourceMoveViewName(title string) string {
 
 // dataSourceMoveContainerNamed is whether an ID names a database's own
 // container, not a page.
-func dataSourceMoveContainerNamed(app core.App, id string) bool {
+func dataSourceMoveContainerNamed(app core.App, id string) (bool, error) {
 	found := 0
-	_ = app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_database_containers}} WHERE [[id]]={:id} AND [[kind]]='source'`).
-		Bind(dbx.Params{"id": id}).Row(&found)
-	return found > 0
+	_, err := queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_database_containers}} WHERE [[id]]={:id} AND [[kind]]='source'`).
+		Bind(dbx.Params{"id": id}), &found)
+	return found > 0, err
 }
 
 // startDataSourceCrossPageMove queues moving the source to another page after

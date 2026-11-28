@@ -7,12 +7,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// What an app has outside with this server's address follows a change of it
-// (the multi-server decision's 2026-10-20 change "서버 주소는 바뀔 수 있다").
+// What an app has outside with this server's address follows a change of it,
+// as a server's address may change.
 // A webhook sender or a program calling an app's endpoint at the old address
 // is answered there while it forwards (forwardServedInPlace), and a hook
 // whose last call came there says so beside its new address until one comes
@@ -89,6 +89,7 @@ func keepAppOAuthReturnsBefore(app core.App, previous, address string) []string 
 	needed := []string{}
 	for _, install := range installs {
 		_, manifest, err := loadAppPackage(app, install.PackageHash)
+		// dropped read: names apps in the administrator's notice only; unread, the notice leaves that app out
 		if err != nil || len(manifest.Network.OAuth) == 0 {
 			continue
 		}
@@ -127,6 +128,10 @@ func keepEarlierReturn(app core.App, key, clientID, uri, current string) bool {
 		app.Logger().Warn("leafen sign-in return address not kept", "provider", key, "error", err)
 		return false
 	}
-	kept, ok := loadAuthProviderRedirect(app, key)
+	kept, ok, err := loadAuthProviderRedirect(app, key)
+	if err != nil {
+		app.Logger().Warn("leafen sign-in return address not read", "provider", key, "error", err)
+		return false
+	}
 	return ok && kept.ClientID == clientID && !strings.EqualFold(kept.RedirectURI, current)
 }

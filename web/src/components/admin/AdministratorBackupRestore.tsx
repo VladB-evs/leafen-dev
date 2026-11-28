@@ -39,8 +39,8 @@ const PROGRESS_POLL_MS = 1500;
 type Ask = { kind: "restore"; snapshot: Snapshot } | { kind: "undo" } | { kind: "replica"; label: string };
 
 /**
- * Restoring the server from one of its folder backups (user decision
- * 2026-10-03): the backup replaces what the server holds now, and what it
+ * Restoring the server from one of its folder backups: the backup replaces
+ * what the server holds now, and what it
  * held stays aside so the restore can be undone for a week or until the next
  * backup. The server starts itself again where it can; an app's own server,
  * or one on Windows, restores when it is next opened.

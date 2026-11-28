@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A server administrator sends a test message through the saved SMTP
@@ -48,6 +48,7 @@ func sendAdministratorSMTPTest(event *core.RequestEvent) error {
 		return administratorSettingsSecretError(event, err)
 	}
 	language, err := serverTextLanguage(event.App, administrator.Id, event.Request)
+	// dropped read: words' language only; unread, the request's language is used
 	if err != nil {
 		language = requestTextLanguageIn(event.App, event.Request)
 	}

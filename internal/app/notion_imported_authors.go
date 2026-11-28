@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/types"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
 // What a migration's stamps keep of the Notion people and integrations it
@@ -80,6 +80,7 @@ func notionImportedAuthorsOf(app core.App, pageID, updated string) (string, stri
 		Edited   string `db:"edited_source"`
 		EditedAt int64  `db:"edited_at"`
 	}{}
+	// dropped read: names only; unread, the page's own authors are named
 	if err := app.DB().NewQuery(`
 		SELECT [[created_source]], [[edited_source]], [[edited_at]] FROM {{leafen_notion_imported_authors}}
 		WHERE [[page_id]] = {:pageId}

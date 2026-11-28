@@ -11,8 +11,8 @@ import (
 	sqlite3 "modernc.org/sqlite/lib"
 )
 
-// Data from before the schema baseline (schema_baseline.go) is not opened
-// (user decision 2026-11-13): a data folder, backup, folder snapshot, replica
+// Data from before the schema baseline (schema_baseline.go) is not opened:
+// a data folder, backup, folder snapshot, replica
 // or server moved in whose database kept the history of migrations 1 to 831
 // one by one — or none at all, from before that history began — is refused
 // with errSchemaHistoryBeforeBaseline and left as it is, rather than brought

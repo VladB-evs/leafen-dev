@@ -5,8 +5,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The tools read a database in the trash by one rule (2026-11-24: an agent
@@ -79,9 +79,11 @@ func withMCPQueryNotices(app core.App, output notionMCPQueryDataSourcesOutput, d
 	output = withNotionImportFilling(app, output, dataSourceIDs...)
 	for _, id := range dataSourceIDs {
 		location, err := loadMCPDataSourceLocationToRead(app, id)
+		// dropped read: a notice only; unread, no trash notice is added this time
 		if err != nil {
 			continue
 		}
+		// dropped read: a notice only; unread, the trash warning isn't added this time
 		if trashed, err := mcpDataSourceInTrash(app, location); err == nil && trashed {
 			output.Warnings = append(output.Warnings, mcpDataSourceURL(app, id)+mcpDataSourceTrashSaid)
 		}

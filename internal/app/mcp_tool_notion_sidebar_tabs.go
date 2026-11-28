@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's sidebar tabs (seen 2026-11-13): get-sidebar-tabs gives the
@@ -13,7 +13,7 @@ import (
 // id, or as an object with its item limit, a database view or a teamspace —
 // and the catalogs of what may be added; update-sidebar-tabs takes the whole
 // list back, an item kept by its id and one left out removed. Leafen's
-// sidebar is one list without tabs (decision 2026-10-29), so it is given as
+// sidebar is one list without tabs, so it is given as
 // one tab, "home", and taken back as one: its shortcuts, then its sections in
 // order, a built-in section left out being taken off the sidebar (kept with
 // its sort and count, as "섹션 제거" keeps it) and a database view or

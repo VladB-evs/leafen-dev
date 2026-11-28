@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Tutup menu ruang kerja",
   "workspaceMenu": "Menu ruang kerja",
   "workspaceExportDialogTitle": "Ekspor",
-  "workspaceExportNativeDescription": "Cadangan Leafen lengkap untuk memindahkan atau memulihkan ruang kerja ini. Format ini mempertahankan struktur dan metadata Leafen.",
+  "workspaceExportNativeDescription": "Salinan ruang kerja ini tanpa kehilangan data, termasuk file dan komentar, yang dapat diimpor oleh Leafen ke ruang kerja kosong.",
   "workspaceExportCurrentJob": "Ekspor ruang kerja saat ini",
   "workspaceExportStarting": "Memulai...",
   "workspaceExportRetry": "Coba lagi",

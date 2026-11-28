@@ -8,7 +8,7 @@ import { phoneScreen } from "@/lib/screenKind";
 import { forgetShownGraph, holdShownGraph } from "@/lib/shownGraphs";
 
 // A database template made from its menu shows, and opens, on the press,
-// before the server has made it (user decision 2026-11-12: a press answers
+// before the server has made it (a press answers
 // on the next frame). A template is a page: what asks the server about it —
 // its page's read, its body's room — waits until the server has made it
 // (pagesNotYetMade), as a row made here does, instead of being refused.
@@ -68,7 +68,7 @@ type TemplateWire = DatabaseToolbarTemplateMetadataWire;
 
 /**
  * A template's copy as its menus show it, and its page opens, from the press
- * of its "복제" until the server has made it (user decision 2026-11-12: a
+ * of its "복제" until the server has made it (a
  * press answers on the next frame — waiting for the server left the menu as
  * it was for 0.3–0.7 s on a NAS-class server, 2026-11-16): named and placed
  * as the server makes it (duplicateDatabaseToolbarTemplate) — its title's

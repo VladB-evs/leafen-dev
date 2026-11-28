@@ -34,7 +34,8 @@
     "date": "Dato",
     "list": "Liste",
     "people": "Personer",
-    "special": "Særlig"
+    "special": "Særlig",
+    "variables": "Variabler"
   },
   "definition": "Definition",
   "showDefinition": "Vis dokumentation",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() mangler argumenter: den skal bruge {{expected}} og har {{given}}.",
     "argumentExtra": "For mange argumenter til {{name}}().",
     "callFailed": "{{name}}() kunne ikke køre.",
+    "notCalled": "{{name}}() skal have parenteser for at kunne køre.",
+    "noArguments": "{{name}}() tager ingen værdier, så den kan ikke bruges efter en.",
+    "identifierExpected": "Her skal der stå et navn.",
     "roundNonInteger": "Afrunding kræver et helt antal decimaler, ikke {{precision}}.",
     "roundTooManyPlaces": "Afrunding stopper ved 12 decimaler, så {{precision}} virker ikke.",
     "toNumberList": "En liste kan ikke bruges i toNumber(). Brug first() eller at() til ét element, eller map() til hvert element.",

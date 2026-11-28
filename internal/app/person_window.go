@@ -6,14 +6,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Where the person sees Leafen while a first-run command or an agent's
-// answer names a screen for them, decided here alone for all of them (user
-// 2026-11-19, the first ten minutes: in the s251 round the Mac app's person
-// was sent to Leafen's import screen in their browser, which wasn't signed
+// answer names a screen for them, decided here alone for all of them (the
+// Mac app's person was once sent to Leafen's import screen in their browser,
+// which wasn't signed
 // in, while the app's window was; `leafen setup status` said the window and
 // the MCP tool a browser address):
 //
@@ -69,7 +69,7 @@ const setupOpenAgainAfter = 10 * time.Minute
 // to the front on it (showInAppWindow). The first run's agents step, its
 // agent connected, is done with then: the window stayed on its "connected:
 // Claude Code — continue" while `leafen setup notion` said the import opened
-// (2026-11-19, the s251 round).
+// (2026-11-19).
 func askWindowOpen(app core.App, state *setupState, what string, at int64) {
 	state.Open = &setupOpen{What: what, At: at}
 	if slices.Contains(state.stepsLeft(), "agents") && len(setupAgentNames(app, setupOwner(app, *state))) > 0 {
@@ -122,11 +122,12 @@ func (owner *LocalOwner) ShowsScreens(show func(path string)) {
 // setupAgentNames are the agents connected as the person, by name.
 func setupAgentNames(app core.App, person string) []string {
 	names := []string{}
-	_ = app.DB().NewQuery(`
+	// dropped read: a command's status only; unread, it names none.
+	_ = queryColumn(app.DB().NewQuery(`
 		SELECT DISTINCT [[client_name]] FROM {{leafen_mcp_connections}}
 		WHERE [[owner_id]] = {:owner} AND [[revoked_at]] = 0 AND [[app_install_id]] = ''
 		ORDER BY [[client_name]] LIMIT 32
-	`).Bind(dbx.Params{"owner": person}).Column(&names)
+	`).Bind(dbx.Params{"owner": person}), &names)
 	return names
 }
 

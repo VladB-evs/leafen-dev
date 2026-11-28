@@ -16,7 +16,7 @@ const SORTS: readonly SidebarSectionSort[] = ["manual", "edited"];
  * icons and dividers 2026-10-07; 220px 2026-10-30): "정렬" and "표시" with
  * their values, each opening its choices beside the menu, then "위로 옮기기",
  * "아래로 옮기기", "섹션 제거" and "사이드바 사용자 지정" — Notion's "탭으로 이동" goes with
- * its tabs (the one-sidebar decision of 2026-10-29). Only the private and
+ * its tabs. Only the private and
  * shared pages have a sort; the favorites keep the reader's order, set by
  * dragging (seen 2026-11-11 and 2026-11-13), and the recent pages and the
  * teamspaces have none. In a customize list it opens from ⚙ and the row's × removes the

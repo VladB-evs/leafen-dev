@@ -1921,6 +1921,7 @@
     "copyText": "Mətni kopyala",
     "pasteHint": "Mətni kopyalayıb Claude Code və ya Codex kimi agentə yapışdırın: özü qoşulur.",
     "keyLine": "Agentin aldığı açar: mənim öz icazələrim · {{date}} tarixinə qədər (söhbət tətbiqi konnektorları istifadə olunarkən özlərini yeniləyirlər)",
+    "narrowLine": "Agent standart olaraq sizin çata bildiyiniz hər yerə çatır. Ona daha az imkan vermək üçün əvəzində MCP tokeni yaradın (Ayarlar → Funksiyalar → Agentlər → MCP ünvanı və açarları → Açar yarat): bir iş sahəsi, onun səhifəsində seçdiyiniz səhifə və alətlərlə.",
     "workspacesLegend": "Qoşulacaq iş sahələri",
     "defaultWorkspaceLine": "Standart iş sahəsi: agent heç bir iş sahəsi göstərmədikdə işlədiyi yer",
     "defaultWorkspaceLabel": "Standart iş sahəsi",
@@ -1930,7 +1931,7 @@
     "cursor": "Cursor-u qoş",
     "vscode": "VS Code-a əlavə et",
     "instructionTitle": "Təlimat faylınız üçün sətirlər",
-    "instructionHint": "Onları istifadəçi üzrə təlimat faylınıza (~/.claude/CLAUDE.md və ya ~/.codex/AGENTS.md) əlavə edin ki, agent hər yerdə Leafen-dən yaddaşınız kimi istifadə etsin; sonradan yalnız bir qovluqda saxlamaq üçün onları həmin qovluğun öz faylına (CLAUDE.md, AGENTS.md) köçürün. Yalnız ünvanı yazın, açarı heç vaxt yazmayın.",
+    "instructionHint": "Bunları seçdiyiniz yerə özünüz əlavə edin (heç nə avtomatik etmir): istifadəçi üzrə təlimat faylınıza (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md və ya agentinizin öz faylına) əlavə etsəniz, agent hər layihədə işinizlə bağlı cavab verməzdən əvvəl Leafen-də axtarır; bir layihənin öz faylına (qovluğundakı CLAUDE.md, AGENTS.md) əlavə etsəniz, yalnız orada işləyərkən axtarır. Yalnız ünvanı yazın, açarı heç vaxt yazmayın.",
     "httpsRequired": "Bu ünvan ({{origin}}) şifrələnməyib, ona görə agentlər ona qoşula bilməz.",
     "httpsRequiredChoose": "HTTPS üzərindən qoşulmaq üçün ictimai ünvanı aktivləşdirin. Bu kompüterdəki agent üçün Leafen-i localhost ünvanında açıb oradan qoşula bilərsiniz.",
     "httpsRequiredAsk": "Server administratorundan ictimai ünvanı aktivləşdirməyi xahiş edin. Serverin öz kompüterindəki agent üçün Leafen-i localhost ünvanında açıb oradan qoşula bilərsiniz.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} digər ayar",
   "auditSettingOthers_other": "{{count}} digər ayar",
   "emailRemove": "Sil",
-  "emailRemoved": "E-poçt ünvanı silindi"
+  "emailRemoved": "E-poçt ünvanı silindi",
+  "auditOutwardConnectionsUpdate": "Xarici bağlantılar yandırıldı və ya söndürüldü"
 }

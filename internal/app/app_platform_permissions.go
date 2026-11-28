@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // appPermissions lists what an administrator approves, most telling first,
@@ -238,6 +238,7 @@ func appPackagePermissions(app core.App, packageHash string, manifest appManifes
 		}
 		read[data.File] = true
 		raw, err := loadAppPackageFile(app, packageHash, data.File)
+		// dropped read: an entry whose setup file can't be read keeps its key, as said above: listed, less worded
 		if err != nil {
 			continue
 		}

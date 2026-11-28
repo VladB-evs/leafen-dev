@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type pageDuplicationSourceDataSource struct {
@@ -120,7 +120,10 @@ func loadPageDuplicationDataSources(
 		return nil, state.CopyCursor, false, err
 	}
 	operations := make([]graphOperation, len(rows))
-	root := loadPageDuplicationRoot(app, job, state.SourcePageID)
+	root, err := loadPageDuplicationRoot(app, job, state.SourcePageID)
+	if err != nil {
+		return nil, state.CopyCursor, false, err
+	}
 	for index, row := range rows {
 		icon, iconType := row.Icon, row.IconType
 		if iconID, managed := productFilePresentationID(icon); iconType == graphDataSourceIconImage && managed {

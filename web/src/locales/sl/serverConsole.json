@@ -280,7 +280,8 @@
     "meta": "Različica tega strežnika in preverjanje novih različic.",
     "currentTitle": "Trenutna različica",
     "securityBand": "Varnostna posodobitev {{version}} je izšla. Posodobite ta strežnik.",
-    "securityBandOpen": "Prikaži posodobitev"
+    "securityBandOpen": "Prikaži posodobitev",
+    "checkOutwardOff": "Izklopljeno, dokler so zunanje povezave tega strežnika izklopljene (Dostop od zunaj), zato se uporabljajo le informacije, priložene izdaji."
   },
   "map": {
     "title": "Ozadje zemljevida",
@@ -293,7 +294,8 @@
     "attribution": "Besedilo pripisa",
     "attributionPlaceholder": "Pripis, ki ga zahteva ponudnik ploščic",
     "attributionUrl": "Povezava pripisa",
-    "otherServers": "Za drug strežnik ploščic vnesite naslov z oznakami {z}, {x} in {y} in pripisom, ki ga zahteva njegov ponudnik."
+    "otherServers": "Za drug strežnik ploščic vnesite naslov z oznakami {z}, {x} in {y} in pripisom, ki ga zahteva njegov ponudnik.",
+    "outwardOff": "Zunanje povezave tega strežnika so izklopljene (Dostop od zunaj), zato riše le strežnik ploščic znotraj njegovega omrežja; sicer zemljevidi prikažejo priloženi obris."
   },
   "schedule": {
     "title": "Načrtovane varnostne kopije",
@@ -1263,7 +1265,8 @@
       "heldMoved": "Podatki tega strežnika so se preselili na drug strežnik, ki zdaj odgovarja na tem naslovu.",
       "heldWaiting": "Ta strežnik odpre svoj naslov, ko potrdi, da še vedno hrani svoje podatke; njegov rezervni strežnik je morda prevzel vodenje.",
       "heldReplicaUnreachable": "Ta strežnik ne more doseči svoje replike, zato njegov naslov čaka na rezervni strežnik ali pa na to, da se replika znova odzove.",
-      "unknown": "Naslov ni odprt. V podrobnostih piše, zakaj."
+      "unknown": "Naslov ni odprt. V podrobnostih piše, zakaj.",
+      "outwardOff": "Zunanje povezave tega strežnika so izklopljene, zato tunel ne more doseči svoje storitve. Vklopite jih spodaj pri Zunanjih povezavah."
     },
     "tokenInvalid": "Preverite žeton tunela in njegov naslov, ki se začne s https://.",
     "addressInvalid": "Vnesite naslov, ki se začne s https://, na primer https://wiki.example.com",
@@ -1647,5 +1650,11 @@
     "changesNewest_two": "Prikazana sta le najnovejša {{count}} commita.",
     "changesNewest_few": "Prikazani so le najnovejši {{count}} commiti.",
     "changesNewest_other": "Prikazanih je le najnovejših {{count}} commitov."
+  },
+  "outward": {
+    "title": "Zunanje povezave",
+    "switch": "Povezovanje zunaj tega omrežja",
+    "help": "Strežnik sega zunaj svojega omrežja le po tisto, kar je našteto v priročniku za samostojno gostovanje: dnevno preverjanje nove različice in seznam sponzorjev, katalog aplikacij, zemljevidne ploščice v brskalnikih, predoglede povezav, tunele in storitve, ki jih povežete. Podatki delovnega prostora sami od sebe ne gredo v nobenega od njih. Za zaprto omrežje to izklopite: strežnik potem ne sega nikamor prek tega računalnika in njegovega omrežja, njegov poštni strežnik, ponudnik prijave in varnostne kopije v njem pa delujejo naprej.",
+    "environmentOff": "Izklopljeno za celotno namestitev s strežniško okoljsko spremenljivko LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

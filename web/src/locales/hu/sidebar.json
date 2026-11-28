@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Munkaterület menüjének bezárása",
   "workspaceMenu": "Munkaterület menüje",
   "workspaceExportDialogTitle": "Exportálás",
-  "workspaceExportNativeDescription": "Teljes Leafen biztonsági mentés a munkaterület áthelyezéséhez vagy visszaállításához. Ez a formátum megőrzi a Leafen struktúráját és metaadatait.",
+  "workspaceExportNativeDescription": "A munkaterület veszteségmentes másolata, a fájlokkal és megjegyzésekkel együtt, amelyet a Leafen üres munkaterületre tud importálni.",
   "workspaceExportCurrentJob": "Jelenlegi munkaterület-exportálás",
   "workspaceExportStarting": "Indítás…",
   "workspaceExportRetry": "Újrapróbálás",

@@ -72,8 +72,8 @@ type TunnelStatus = {
 /**
  * "바깥에서 접속": the administrator lets people and agents outside reach the
  * server with no domain, port forwarding or certificate: through their own
- * Tailscale (a free public address by Funnel, built in — decided
- * 2026-10-19), their own address, or their own Cloudflare service — a quick
+ * Tailscale (a free public address by Funnel, built in), their own address,
+ * or their own Cloudflare service — a quick
  * tunnel to try at once, or a tunnel of their own account. Leafen runs no
  * service of its own. The screen says what each passes through.
  */

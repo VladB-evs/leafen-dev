@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "檔案上傳失敗。",
   "uploadServerUnreachable": "無法上傳 {{fileName}}：無法連線至伺服器。",
   "uploadFileTooLarge": "檔案太大。目前的上傳上限為 5 GB。",
-  "uploadUnsafeFileType": "無法上傳 HTML、SVG、XML 和 JavaScript 等可執行的網頁內容檔案。",
   "uploadFinalizing": "正在完成",
   "uploadingFile": "正在上傳{{fileName}}",
   "uploadPreparing": "準備中",
@@ -303,6 +302,10 @@
     "removeAllConfirm": "此同步區塊有超過 10 個副本。全部取消同步會刪除所有副本，且無法復原。要繼續嗎？",
     "removedAll_other": "已移除 {{count}} 個副本。",
     "unavailable": "原始區塊無法使用。",
+    "noAccess": "沒有存取權限",
+    "noAccessBody": "只有能開啟原始頁面的人，才能看到這裡的內容。",
+    "accessRequested": "已要求存取權限",
+    "accessRequestLater": "稍後再試",
     "unsyncAllKept_other": "{{count}} 個副本維持不變：你無法變更其頁面或內容。",
     "unsyncedAll_other": "已取消同步 {{count}} 個副本。",
     "removeAllConfirmAction": "全部取消同步",
@@ -572,6 +575,7 @@
     "openInLeafen": "在 Leafen 中打開"
   },
   "blockEmpty": {
+    "missing": "匯入時沒有包含「{{name}}」，請在這裡新增。",
     "upload": "上傳",
     "link": "連結",
     "chooseFile": "選擇檔案",

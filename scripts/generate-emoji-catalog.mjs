@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url'
 // 2026-11-16 by the words it finds); this is 4.x, which adds other
 // platforms' short names to 1492 of the 1843 emoji, so an English filter
 // finds more than Notion's — 24 of 59 common words typed 2026-11-26 ("cat"
-// 103 to its 68, "ok" 85 to its 73), Korean ones the same: a difference
-// approved 2026-11-26 (the user: the latest one). Each
+// 103 to its 68, "ok" 85 to its 73), Korean ones the same: a difference on
+// purpose, as the latest emoji set is the one kept. Each
 // emoji's words are listed in the order Notion's emoji search ranks by (its
 // code, read 2026-11-02, and its lists, 2026-11-16 and 2026-11-17): the
 // Korean name and words, emoticons, iamcal's name, the short names, the

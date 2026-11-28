@@ -629,6 +629,20 @@
         "uncertainEffect": "A Leafen nem tudta megerősíteni, hogy befejeződött-e a jelkulcs módosítása.",
         "stateCheckAction": "Frissítse a jelkulcsok listáját, mielőtt újra próbálja. Ha új kulcs jött létre, de itt nem mentődött el, ellenőrizze az eszköze kulcskezelőjét."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "A külső kapcsolatok beállításának betöltése",
+        "deniedEffect": "A külső kapcsolatok beállítása nem töltődött be; semmi nem változott.",
+        "uncertainEffect": "A Leafen nem tudta megerősíteni, hogy a külső kapcsolatok be vannak-e kapcsolva.",
+        "stateCheckAction": "A módosítás előtt töltse be újra a beállítást."
+      },
+      "save": {
+        "operation": "A külső kapcsolatok be- és kikapcsolása",
+        "deniedEffect": "A külső kapcsolatok változatlanok maradtak.",
+        "uncertainEffect": "A Leafen nem tudta megerősíteni, hogy a módosítás el lett-e mentve.",
+        "stateCheckAction": "A következő módosítás előtt töltse be újra a beállítást, hogy lássa, be vannak-e kapcsolva a külső kapcsolatok."
+      }
     }
   },
   "correctable": {

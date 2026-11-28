@@ -5,12 +5,11 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A data source's mention is the data source's own, as Notion's is (user
-// decision 2026-11-22, in place of the one of 2026-09-29 that made it its
+// A data source's mention is the data source's own, as Notion's is (not its
 // database's): the app draws it by the source's icon, or the cylinder, and
 // the source's name, "휴지통에 있음" after one in the trash, and a press opens
 // its database at a view of the source (seen 2026-11-22 in Chrome at 1440: a
@@ -84,6 +83,7 @@ func mentionedDataSource(app core.App, databaseID string) (dataSourceID, contain
 // (mentionedDataSource).
 func mentionedDataSourceHolderPage(app core.App, databaseID string) (string, bool) {
 	_, _, pageID, found, err := mentionedDataSource(app, databaseID)
+	// dropped read: names a reader's mention only; unread, it is read as one closed to them
 	return pageID, err == nil && found
 }
 

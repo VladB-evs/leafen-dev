@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An MCP token's "콘텐츠 사용 권한" (PUT /mcp/connections/{id}/pages), chosen
@@ -14,8 +14,8 @@ import (
 
 // chooseMCPTokenPages turns its "모든 페이지" on, reaching every page its
 // person reads, or narrows it to pages its person reads in its workspaces
-// and the pages under them — none chosen, no page (MCP token decision of
-// 2026-11-10, 3). Turned on, the pages chosen before are let go.
+// and the pages under them — none chosen, no page. Turned on, the pages
+// chosen before are let go.
 func chooseMCPTokenPages(event *core.RequestEvent, ownerID string, stored storedMCPToken) error {
 	input := struct {
 		AllPages bool     `json:"allPages"`

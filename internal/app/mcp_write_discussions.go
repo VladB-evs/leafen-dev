@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // mcpWriteDiscussions are what an MCP write of a page's Markdown names its

@@ -107,7 +107,7 @@ const PageAnalyticsPanel = lazyScreen(() => (
 
 /**
  * A database template opened for editing, as Notion opens it: a page — the
- * row page window over the database (decided 2026-10-30, templates are the
+ * row page window over the database (templates are the
  * database's hidden pages) — under a band naming the database with the
  * template's "복제 주기", its title, look and body a page's, its property
  * values the template's own ("오늘", "나" when duplicated). Notion saves as

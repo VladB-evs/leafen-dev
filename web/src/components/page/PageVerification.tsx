@@ -26,6 +26,7 @@ import headerStyles from "./PageHeader.module.css";
 import styles from "./PageVerification.module.css";
 import { useVerifyOffered } from "./verifyOffered";
 import { AppDateField } from "@/components/database/ScheduleFieldPickers";
+import { errorField } from "@/lib/errorField";
 
 /** A page's verification as a page carries it, or a database's on a page. */
 export type PageVerificationFields = {
@@ -104,8 +105,8 @@ function verificationOf(page: PageVerificationFields): PageVerificationChange {
 }
 
 /**
- * A verification change shows at once (user decision 2026-11-12: a press
- * answers on the next frame) and goes to the server behind it; the answer
+ * A verification change shows at once (a press answers on the next frame)
+ * and goes to the server behind it; the answer
  * takes its place, and a refused one puts back what the page showed before
  * and says why, in its menu while that is open and in a toast.
  */
@@ -508,11 +509,8 @@ export function useRowPageVerification(session: Session | null | undefined, rowI
       })
       .catch(async (error: unknown) => {
         if (controller.signal.aborted) return;
-        const status = Reflect.get(Object(error), "status");
-        if ((status === 403 || status === 404) && heldNow.current) {
-          refusedHeld.current = true;
-          return;
-        }
+        const status = errorField(error, "status");
+        if ((status === 403 || status === 404) && heldNow.current) { refusedHeld.current = true; return; }
         if ((status === 403 || status === 404) && refusals.current.count < VERIFICATION_REFUSED_WAITS_MS.length) {
           const wait = VERIFICATION_REFUSED_WAITS_MS[refusals.current.count]!;
           refusals.current.count += 1;

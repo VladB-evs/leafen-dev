@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Отпремање датотеке није успело.",
   "uploadServerUnreachable": "Није могуће отпремити {{fileName}}: сервер није доступан.",
   "uploadFileTooLarge": "Датотека је превелика. Тренутно ограничење за отпремање је 5 GB.",
-  "uploadUnsafeFileType": "Датотеке активног веб садржаја, као што су HTML, SVG, XML и JavaScript, не могу се отпремити.",
   "uploadFinalizing": "Завршавање",
   "uploadingFile": "Отпремање {{fileName}}",
   "uploadPreparing": "Припремање",
@@ -317,6 +316,10 @@
     "removedAll_few": "Уклоњене су {{count}} копије.",
     "removedAll_other": "Уклоњено је {{count}} копија.",
     "unavailable": "Оригинални блок није доступан.",
+    "noAccess": "Нема приступа",
+    "noAccessBody": "Само они који могу да отворе страницу оригинала могу да виде њен садржај.",
+    "accessRequested": "Приступ је затражен",
+    "accessRequestLater": "Покушајте поново касније",
     "unsyncAllKept_one": "{{count}} копија је остала непромењена: не можете да промените њену страницу ни њен садржај.",
     "unsyncAllKept_few": "{{count}} копије су остале непромењене: не можете да промените њихове странице ни њихов садржај.",
     "unsyncAllKept_other": "{{count}} копија је остало непромењено: не можете да промените њихове странице ни њихов садржај.",
@@ -614,6 +617,7 @@
     "openInLeafen": "Отворите у Leafen"
   },
   "blockEmpty": {
+    "missing": "„{{name}}” није стигло са увозом — додајте га овде",
     "upload": "Отпремање",
     "link": "Линк",
     "chooseFile": "Изаберите датотеку",

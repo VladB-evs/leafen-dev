@@ -65,7 +65,7 @@ function ownHead(kind: SeveralBlockKind, view: string | undefined) {
  * no other of a block's own rows (open, rename, copy code, caption) stays.
  * A sub-page first names the delete "휴지통으로 이동" with no key (a line, an
  * inline database or a full-page database's line first, "삭제 Del"; seen
- * 2026-11-26 by w2775 too). Asked as the menu opens.
+ * 2026-11-26 too). Asked as the menu opens.
  */
 export function blockMenuSeveral(adapter: NativeEditorGraphAdapter, selectedIds: readonly string[], close: () => void): BlockMenuSeveral | undefined {
   if (selectedIds.length < 2) return undefined;

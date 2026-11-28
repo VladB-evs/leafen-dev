@@ -208,7 +208,7 @@ function AccountOwnSettingsRows({
           <div className={styles.sectionTitle}>{t("navAccountSecurity")}</div>
           <AccountSecurityNotices share={share} at="security" />
 
-          {/* Backup sign-ins (the multi-server decision of 2026-10-20): the
+          {/* Backup sign-ins: the
               account's devices sign in; these let it in from any browser. */}
           <div className={styles.securityRow} data-backup-sign-in>
             <div className={styles.securityInstruction}><strong>{t("backupSignInTitle")}</strong><span>{t("backupSignInDesc")}</span></div>

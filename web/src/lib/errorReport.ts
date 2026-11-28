@@ -6,6 +6,7 @@ import {
   isDiagnosticReference,
 } from "./diagnosticTrace";
 import { PACKAGED_ORIGINS } from "./packagedOrigins";
+import { errorField } from "./errorField";
 
 // The repository's bug form (.github/ISSUE_TEMPLATE/bug_report.yml), where bug
 // reports go (CONTRIBUTING.md), as the server's bug_report_form.json names it
@@ -94,9 +95,7 @@ function safeStatus(value: unknown) {
 }
 
 export function errorStatus(error: unknown) {
-  if (!error || typeof error !== "object") return null;
-  const record = error as { status?: unknown; code?: unknown };
-  return safeStatus(record.status) ?? safeStatus(record.code);
+  return safeStatus(errorField(error, "status")) ?? safeStatus(errorField(error, "code"));
 }
 
 export function createErrorReference() {

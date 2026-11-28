@@ -17,14 +17,14 @@ const FOLLOW_EVERY = 2000;
 
 /**
  * The first run's steps after the name and the language, one flow in the app
- * and in a browser (the one-program decision of 2026-10-27, 5): the outside
+ * and in a browser: the outside
  * address — passed where the server has one — then how outside agents
  * connect, each a full-window screen whose "나중에" is a small one that says
  * what skipping costs; the workspace then opens on its welcome page, with no
  * other device asked for (2026-10-29, as Notion's sign-up). Which are left is
  * the server's (lib/firstRunSteps.ts); a step an agent's `leafen setup` did
- * or left for later passes here too, within seconds (user decision
- * 2026-11-09). Settings brings back what was left for later. Whatever a step
+ * or left for later passes here too, within seconds. Settings brings back
+ * what was left for later. Whatever a step
  * offers is done in its own screen (2026-10-27: nothing leaves for
  * Settings), as a domain in the address step.
  */

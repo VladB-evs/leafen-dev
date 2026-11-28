@@ -9,6 +9,7 @@ import type {
   FormOptionsResult,
   FormSubmitResult,
 } from "@/lib/types";
+import { errorField } from "@/lib/errorField";
 
 export type FormTransportAuthority = "public" | "member";
 
@@ -68,8 +69,8 @@ const publicFormFailureContexts = {
 export function publicFormErrorStatus(error: unknown) {
   if (!error || typeof error !== "object") return null;
   try {
-    const status = Reflect.get(error, "status");
-    const value = status ?? Reflect.get(error, "code");
+    const status = errorField(error, "status");
+    const value = status ?? errorField(error, "code");
     return typeof value === "number" ? value : null;
   } catch {
     return null;

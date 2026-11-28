@@ -3,7 +3,7 @@
  * draws its visible reaction at once; what follows from it (sorting,
  * counting, working out, writing down) runs after the next frame is painted,
  * in pieces of a few milliseconds, and is dropped when a newer press comes
- * (user decision 2026-11-12: every press answers on the next frame).
+ * (every press answers on the next frame).
  *
  *   afterPress((signal) => inSlices(rows, place, { signal }))
  *

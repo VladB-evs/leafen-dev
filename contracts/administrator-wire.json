@@ -58,6 +58,7 @@
     { "goName": "errorCodeAdministratorOIDCScopesInvalid", "tsName": "oidcScopesInvalid", "value": "LEAFEN_ADMINISTRATOR_OIDC_SCOPES_INVALID" },
     { "goName": "errorCodeAdministratorSettingsConflict", "tsName": "settingsConflict", "value": "LEAFEN_ADMINISTRATOR_SETTINGS_CONFLICT" },
     { "goName": "errorCodeAdministratorSettingsSaveFailed", "tsName": "settingsSaveFailed", "value": "LEAFEN_ADMINISTRATOR_SETTINGS_SAVE_FAILED" },
+    { "goName": "errorCodeOutwardConnectionsOff", "tsName": "outwardConnectionsOff", "value": "LEAFEN_OUTWARD_CONNECTIONS_OFF" },
     { "goName": "errorCodeAdministratorSecretFailed", "tsName": "secretFailed", "value": "LEAFEN_ADMINISTRATOR_SECRET_FAILED" },
     { "goName": "errorCodeAdministratorBackupCreateFailed", "tsName": "backupCreateFailed", "value": "LEAFEN_ADMINISTRATOR_BACKUP_CREATE_FAILED" },
     { "goName": "errorCodeAdministratorBackupReadFailed", "tsName": "backupReadFailed", "value": "LEAFEN_ADMINISTRATOR_BACKUP_READ_FAILED" },
@@ -1051,7 +1052,8 @@
         { "goName": "ServerID", "jsonName": "serverId", "goType": "string", "tsType": "string" },
         { "goName": "ServerName", "jsonName": "serverName", "goType": "string", "tsType": "string" },
         { "goName": "ServerAlias", "jsonName": "serverAlias", "goType": "string", "tsType": "string" },
-        { "goName": "UnenforcedOrganizationPolicies", "jsonName": "unenforcedOrganizationPolicies", "goType": "[]administratorUnenforcedPolicy", "tsType": "AdministratorUnenforcedPolicy[]" }
+        { "goName": "UnenforcedOrganizationPolicies", "jsonName": "unenforcedOrganizationPolicies", "goType": "[]administratorUnenforcedPolicy", "tsType": "AdministratorUnenforcedPolicy[]" },
+        { "goName": "OutwardConnectionsOff", "jsonName": "outwardConnectionsOff", "goType": "bool", "tsType": "boolean" }
       ]
     },
     {
@@ -1157,6 +1159,21 @@
         { "goName": "Username", "jsonName": "username", "goType": "string", "tsType": "string" },
         { "goName": "Password", "jsonName": "password", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "ClearPassword", "jsonName": "clearPassword", "goType": "bool", "tsType": "boolean", "optional": true }
+      ]
+    },
+    {
+      "goName": "administratorOutwardConnections",
+      "tsName": "AdministratorOutwardConnections",
+      "fields": [
+        { "goName": "Enabled", "jsonName": "enabled", "goType": "bool", "tsType": "boolean" },
+        { "goName": "EnvironmentDisabled", "jsonName": "environmentDisabled", "goType": "bool", "tsType": "boolean" }
+      ]
+    },
+    {
+      "goName": "administratorOutwardConnectionsInput",
+      "tsName": "AdministratorOutwardConnectionsInput",
+      "fields": [
+        { "goName": "Enabled", "jsonName": "enabled", "goType": "bool", "tsType": "boolean" }
       ]
     },
     {

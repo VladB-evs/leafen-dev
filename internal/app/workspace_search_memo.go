@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -436,7 +436,7 @@ func borrowYgoStreamDocument(app core.App, stream ygoStreamTables, room string) 
 		return doc, found, func() {}, err
 	}
 	after, markedAfter, err := loadYgoStreamMark(app, stream, room)
-	if err != nil || !marked || !markedAfter || after != mark {
+	if err != nil || !marked || !markedAfter || after != mark { // dropped read: unread, the document isn't kept for reuse; it was read whole above
 		return doc, true, func() {}, nil
 	}
 	return doc, true, func() { cache.put(room, mark, doc, len(state)) }, nil

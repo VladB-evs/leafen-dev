@@ -27,6 +27,8 @@ import type {
   AdministratorScheduledBackupResult,
   AdministratorNetworkProxy,
   AdministratorNetworkProxyInput,
+  AdministratorOutwardConnections,
+  AdministratorOutwardConnectionsInput,
   AdministratorRequestLog,
   AdministratorRequestLogInput,
   AdministratorScheduledBackupSnapshotList,
@@ -271,6 +273,10 @@ export function createAdministratorApi(request: JsonRequest, requestBinaryRespon
       request<AdministratorNetworkProxy>("/admin/network-proxy", { signal }, session),
     saveNetworkProxy: (session: Session, input: AdministratorNetworkProxyInput, signal?: AbortSignal) =>
       request<AdministratorNetworkProxy>("/admin/network-proxy", { method: "PUT", body: JSON.stringify(input), signal }, session),
+    outwardConnections: (session: Session, signal?: AbortSignal) =>
+      request<AdministratorOutwardConnections>("/admin/outward-connections", { signal }, session),
+    saveOutwardConnections: (session: Session, input: AdministratorOutwardConnectionsInput, signal?: AbortSignal) =>
+      request<AdministratorOutwardConnections>("/admin/outward-connections", { method: "PUT", body: JSON.stringify(input), signal }, session),
     scheduledBackup: (session: Session, signal?: AbortSignal) =>
       request<AdministratorScheduledBackupResult>(`${administratorBackupPath}/schedule`, { signal }, session),
     saveScheduledBackup: (session: Session, input: AdministratorScheduledBackupInput, signal?: AbortSignal) =>

@@ -34,7 +34,8 @@
     "date": "Datum",
     "list": "Lys",
     "people": "Mense",
-    "special": "Spesiaal"
+    "special": "Spesiaal",
+    "variables": "Veranderlikes"
   },
   "definition": "Definisie",
   "showDefinition": "Wys dokumentasie",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() het te min argumente: dit benodig {{expected}} en het {{given}}.",
     "argumentExtra": "Te veel argumente vir {{name}}().",
     "callFailed": "{{name}}() kon nie uitgevoer word nie.",
+    "notCalled": "{{name}}() het sy hakies nodig om te werk.",
+    "noArguments": "{{name}}() neem geen waardes nie, dus kan dit nie ná 'n waarde gebruik word nie.",
+    "identifierExpected": "Hier hoort 'n naam te wees.",
     "roundNonInteger": "Afrunding vereis ’n heelgetal as aantal desimale plekke, nie {{precision}} nie.",
     "roundTooManyPlaces": "Afrunding stop by 12 desimale plekke, so {{precision}} sal nie werk nie.",
     "toNumberList": "’n Lys kan nie in toNumber() ingaan nie; gebruik first() of at() vir een item, of map() vir elke item.",

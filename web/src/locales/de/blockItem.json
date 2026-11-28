@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Datei-Upload fehlgeschlagen.",
   "uploadServerUnreachable": "Upload von {{fileName}} fehlgeschlagen: Der Server ist nicht erreichbar.",
   "uploadFileTooLarge": "Die Datei ist zu groß. Das aktuelle Upload-Limit liegt bei 5 GB.",
-  "uploadUnsafeFileType": "Dateien mit aktivem Webinhalt wie HTML, SVG, XML und JavaScript können nicht hochgeladen werden.",
   "uploadFinalizing": "Wird abgeschlossen",
   "uploadingFile": "{{fileName}} wird hochgeladen",
   "uploadPreparing": "Wird vorbereitet",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} Kopie entfernt",
     "removedAll_other": "{{count}} Kopien entfernt",
     "unavailable": "Der ursprüngliche Block ist nicht verfügbar.",
+    "noAccess": "Kein Zugriff",
+    "noAccessBody": "Nur Personen, die die Seite des Originals öffnen können, sehen, was es enthält.",
+    "accessRequested": "Zugriff angefordert",
+    "accessRequestLater": "Später erneut versuchen",
     "unsyncAllKept_one": "{{count}} Kopie blieb unverändert: du kannst ihre Seite oder ihren Inhalt nicht ändern.",
     "unsyncAllKept_other": "{{count}} Kopien blieben unverändert: du kannst ihre Seiten oder ihre Inhalte nicht ändern.",
     "unsyncedAll_one": "Synchronisierung für {{count}} Kopie aufgehoben",
@@ -593,6 +596,7 @@
     "openInLeafen": "In Leafen öffnen"
   },
   "blockEmpty": {
+    "missing": "„{{name}}“ wurde beim Import nicht übernommen – füge es hier hinzu.",
     "upload": "Hochladen",
     "link": "Link",
     "chooseFile": "Datei auswählen",

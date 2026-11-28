@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Funga menyu ya nafasi ya kazi",
   "workspaceMenu": "Menyu ya nafasi ya kazi",
   "workspaceExportDialogTitle": "Hamisha",
-  "workspaceExportNativeDescription": "Nakala rudufu kamili ya Leafen ya kuhamisha au kurejesha nafasi hii ya kazi. Umbizo hili huhifadhi muundo na metadata ya Leafen.",
+  "workspaceExportNativeDescription": "Nakala ya nafasi hii ya kazi isiyopoteza chochote, ikiwa na faili na maoni, ambayo Leafen anaweza kuingiza katika nafasi ya kazi tupu.",
   "workspaceExportCurrentJob": "Uhamishaji wa nafasi ya kazi wa sasa",
   "workspaceExportStarting": "Inaanza…",
   "workspaceExportRetry": "Jaribu tena",

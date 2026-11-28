@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // notionBlockAppendTarget is where an append puts blocks: a page's body, a
 // database page's, or a block's children.

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A teamspace page's share window lists the teamspace's owners and members,
@@ -185,6 +185,7 @@ func deletePageTeamspaceRoles(app core.App, workspaceID, pageID string) error {
 // role they leave alone; a workspace owner changes either.
 func pageTeamspaceViewerGroup(app core.App, principalID, workspaceID, teamspaceID string) string {
 	authority, _, decision, err := authorizeTeamspace(app, principalID, workspaceID, teamspaceID, false)
+	// dropped read: words only; unread, no group is named
 	if err != nil || authority.Workspace.Role == workspaceRoleOwner || !decision.Joined {
 		return ""
 	}

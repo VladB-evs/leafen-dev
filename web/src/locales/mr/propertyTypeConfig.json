@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "हा पर्याय हटवायचा?",
   "defaultOptionKept": "डीफॉल्ट पर्याय हटवता येत नाही",
   "defaultOptionKeptOk": "ठीक आहे",
+  "optionNameTaken": "दुसरा पर्याय आधीच हे नाव वापरत आहे.",
+  "optionNameTakenOk": "ठीक आहे",
   "optionDescription": "पर्यायाचे वर्णन",
   "optionDescriptionPlaceholder": "वर्णन जोडा…",
   "addOptionDescription": "वर्णन जोडा",

@@ -22,7 +22,7 @@ and teamspace mean is in [Concepts](concepts.md).
 
 ## The first run
 
-The first run asks three things and then opens your workspace. An agent can
+The first run asks four things and then opens your workspace. An agent can
 answer the same questions by commands instead
 ([The first run by commands](../install.md#the-first-run-by-commands)); a
 Leafen window that is open follows each step it finishes.
@@ -58,7 +58,9 @@ Leafen window that is open follows each step it finishes.
    ways are explained in [Outside address](outside-address.md).
 4. **Connect your AI agents.** **Copy text** copies a text you paste into an
    agent such as Claude Code or Codex, and the agent connects itself; the
-   step goes on once Leafen sees it connected. **Later** skips it: you can
+   step goes on once Leafen sees it connected. An agent connected this way
+   reaches all you reach; the line under the key's says how to give one less,
+   an MCP token for one workspace. **Later** skips it: you can
    connect one any time from the workspace name in the sidebar › **Connect an
    AI agent** ([Agents](agents.md)).
 
@@ -138,7 +140,7 @@ logged in, not with a password.
    device**. It shows a QR code and a code of twelve digits, such as
    `1234-5678-9012`. The code works once, for 10 minutes; a new one appears
    before it runs out, and **Done** ends it.
-2. On the new device, open Leafen's address (or the phone app) and choose
+2. On the new device, open Leafen's address and choose
    **Log in with a code** at the top of the login screen. Type the code, or
    choose **Scan a QR code** where the device has a camera.
 

@@ -95,8 +95,7 @@ function checkFile(path) {
 // screen's or an inbox's, is a fact), or a sentence handed over to be said
 // as it is ("in these words: “…”"): the person hears the facts in their
 // own language, in the agent's sentence, with only another service's
-// button and menu names quoted as its screen shows them (the user,
-// 2026-11-23).
+// button and menu names quoted as its screen shows them.
 const tellsHowToTalk = /\btell(?:ing)?\s+(?:your|the|their|its)\s+person\b|\btell(?:ing)?\s+them\b|\bin\s+these\s+words\b/iu
 
 // Each string a Go expression joins from literals with +, with where it starts.

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func (r *durableJobRunner) downloadWorkspaceExport(event *core.RequestEvent) error {

@@ -13,9 +13,9 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -81,6 +81,7 @@ func mcpCreatedUntitledLeftOut(properties map[string]any) map[string]any {
 func mcpCreatedRowProperties(app core.App, dataSourceID string, given map[string]any) map[string]any {
 	properties := mcpCreatedPageProperties(given)
 	var name string
+	// dropped read: the tool's answer only; unread, the properties are answered as given
 	if app.DB().NewQuery(`SELECT [[name]] FROM {{leafen_database_properties}} WHERE [[data_source_id]] = {:sourceId} AND [[type]] = 'title' LIMIT 1`).
 		Bind(dbx.Params{"sourceId": dataSourceID}).Row(&name) != nil || name == "" {
 		return properties

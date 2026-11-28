@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // Running an app's worker functions (docs/app-platform.md 10·11): each run
@@ -154,9 +154,9 @@ func (host *appWorkerHost) answer(name string, payload []byte) ([]byte, error) {
 		if err := json.Unmarshal(payload, &request); err != nil {
 			return nil, errors.New("leafen_kv takes a store command")
 		}
-		tenancy := host.run.Tenancy
-		if tenancy == "" && appWorkspaceTenancyKnown(host.app, host.install.ID, request.Tenancy) {
-			tenancy = request.Tenancy
+		tenancy, err := appRunRequestTenancy(host, request.Tenancy)
+		if err != nil {
+			return nil, err
 		}
 		if tenancy == "" {
 			return nil, errors.New("leafen_kv needs the organization when the run has none")
@@ -171,9 +171,9 @@ func (host *appWorkerHost) answer(name string, payload []byte) ([]byte, error) {
 		if err := json.Unmarshal(payload, &request); err != nil {
 			return nil, errors.New("leafen_notify takes a person, a text and a path")
 		}
-		tenancy := host.run.Tenancy
-		if tenancy == "" && appWorkspaceTenancyKnown(host.app, host.install.ID, request.Tenancy) {
-			tenancy = request.Tenancy
+		tenancy, err := appRunRequestTenancy(host, request.Tenancy)
+		if err != nil {
+			return nil, err
 		}
 		if err := sendAppNotice(host.app, host.install, host.manifest, tenancy, request, time.Now()); err != nil {
 			return json.Marshal(map[string]string{"error": err.Error()})
@@ -186,9 +186,8 @@ func (host *appWorkerHost) answer(name string, payload []byte) ([]byte, error) {
 		if err := json.Unmarshal(payload, &input); err != nil {
 			return nil, errors.New("leafen_relay takes a relay request")
 		}
-		settings, _ := loadAppPlatformSettings(host.app)
 		answer, err := runAppRelay(host.ctx, appRelayCall{App: host.app, Install: host.install, Manifest: host.manifest,
-			PersonID: host.run.Subject, Tenancy: host.run.Tenancy, Strict: settings.StrictNetwork || appTenancyStrict(host.app, host.run.Tenancy),
+			PersonID: host.run.Subject, Tenancy: host.run.Tenancy, Strict: appStrictFor(host.app, host.run.Tenancy),
 			Credentials: host.credentialFiller()}, input)
 		if err != nil {
 			return json.Marshal(map[string]string{"error": err.Error()})
@@ -271,22 +270,28 @@ func runAppWorkerWith(ctx context.Context, app core.App, install storedAppInstal
 	}
 	wasm, err := loadAppPackageFile(app, install.PackageHash, module)
 	if module == "" || err != nil {
-		return nil, "", fmt.Errorf("the app has no worker %s", run.Worker)
+		return nil, "", refusedUnlessStorage(fmt.Errorf("the app has no worker %s", run.Worker), err)
 	}
 	digest := sha256.Sum256(wasm)
 	inputDigest := sha256.Sum256(run.Input)
 	runID := security.RandomString(20)
+	connection, err := appRunConnection(app, install, run)
+	if err != nil {
+		return nil, "", err
+	}
 	started := time.Now()
 	if _, err := app.DB().Insert(appRunsTable, dbx.Params{
 		"id": runID, "install_id": install.ID, "trigger": run.Trigger, "trigger_ref": run.Ref, "subject": run.Subject, "worker": run.Worker,
 		"function": run.Function, "input_hash": hex.EncodeToString(inputDigest[:]), "status": "running", "created": started.UnixMilli(),
-		"tenancy": run.Tenancy, "connection_id": appRunConnection(app, install, run), "undo_input": appRunUndoInput(manifest, run),
+		"tenancy": run.Tenancy, "connection_id": connection, "undo_input": appRunUndoInput(manifest, run),
 		"place": appRunPlace(run), "pages_recorded": 1,
 	}).Execute(); err != nil {
 		return nil, "", err
 	}
 	// Sockets that name an address the administrator sets open there.
-	if values, err := loadAppSettingValues(app, install.ID); err == nil {
+	if values, err := loadAppSettingValues(app, install.ID); storageFailure(err) {
+		return nil, "", err
+	} else if err == nil {
 		manifest = appManifestWithSettings(manifest, values)
 	}
 	host := &appWorkerHost{ctx: withAppRunID(ctx, runID), app: app, install: install, manifest: manifest, run: run, long: long, roomLoop: roomLoop}
@@ -389,7 +394,10 @@ func runWaitingAppHooks(ctx context.Context, app core.App, now time.Time) error 
 					change := map[string]any{}
 					_ = json.Unmarshal(event.Body, &change)
 					workspaceID, _ := change["workspaceId"].(string)
-					run.Worker, run.Function, run.Tenancy = declared.Worker, declared.Function, appWorkspaceTenancy(app, install.ID, workspaceID)
+					run.Worker, run.Function = declared.Worker, declared.Function
+					if run.Tenancy, err = appWorkspaceTenancy(app, install.ID, workspaceID); err != nil {
+						return err
+					}
 					run.Input, _ = json.Marshal(map[string]any{"event": event.Hook, "change": change, "tenancy": run.Tenancy, "receivedAt": event.ReceivedAt})
 				case appQueueSchedule:
 					declared, found := appManifestScheduleByKey(manifest, event.Hook)
@@ -464,31 +472,6 @@ func runWaitingAppHooks(ctx context.Context, app core.App, now time.Time) error 
 	}
 	group.Wait()
 	return nil
-}
-
-func appManifestEventByKey(manifest appManifest, key string) (appManifestEvent, bool) {
-	for _, event := range manifest.Events {
-		if event.Key == key {
-			return event, true
-		}
-	}
-	return appManifestEvent{}, false
-}
-
-func appManifestScheduleByKey(manifest appManifest, key string) (appManifestSchedule, bool) {
-	for _, schedule := range manifest.Schedules {
-		if schedule.Key == key {
-			return schedule, true
-		}
-	}
-	return appManifestSchedule{}, false
-}
-
-func appWorkspaceTenancyKnown(app core.App, installID, tenancy string) bool {
-	var count int
-	_ = app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_app_workspaces}} WHERE [[install_id]] = {:install} AND [[tenancy_key]] = {:tenancy}`).
-		Bind(dbx.Params{"install": installID, "tenancy": tenancy}).Row(&count)
-	return tenancy != "" && count > 0
 }
 
 func truncateAppRunError(err error) string {

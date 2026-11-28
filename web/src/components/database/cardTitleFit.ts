@@ -3,7 +3,7 @@ import { HANGUL_EXCESS_EM, OTHER_EXCESS, notionTitleLines } from "./notionTitleL
 
 /**
  * A card's title that Leafen's Korean face wraps onto more lines than
- * Notion's face would keeps Notion's lines (font decision B, 2026-10-30: a
+ * Notion's face would keeps Notion's lines (a
  * line Notion doesn't break is a defect), its letters closed up by what
  * Notion's face draws narrower: its Hangul at 15px 500 is 12.975px a
  * syllable, Leafen's Noto Sans KR 13.80, 0.055em less, and its other letters

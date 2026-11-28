@@ -6,14 +6,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a key or agent connection makes — another key or connection, a code
 // or sign-in that becomes one, a sign-in session — ends with it: when its
-// person disconnects it, nothing it left behind goes on working (agent
-// full-permission decision of 2026-10-16, 2). Each such record names the
+// person disconnects it, nothing it left behind goes on working. Each such
+// record names the
 // connection that made it; it holds only while that connection, and the one
 // that made that, still hold.
 

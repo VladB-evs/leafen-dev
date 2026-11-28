@@ -5,12 +5,12 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
 // A selection is looked for first as Notion's MCP looks for it (seen
-// 2026-11-21, worker w2284 and w2294): in the page's Markdown as fetch
+// 2026-11-21): in the page's Markdown as fetch
 // writes it, marks, links and block markers in it, so "합성 <b>기록</b>"
 // holds no "합성 기록" and "구역 1 —...합성 기록" names the heading alone
 // where the words stand three times. Its runs of spaces are closed up, a

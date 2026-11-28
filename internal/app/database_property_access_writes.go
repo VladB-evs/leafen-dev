@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Changes under the databases' property access rules
@@ -51,6 +51,8 @@ func refusePropertyAccessChanges(app core.App, principalID string, operations []
 				Bind(dbx.Params{"id": operation.PropertyDeletion.ID}).Row(&source); err == nil {
 				deleted[operation.PropertyDeletion.ID] = source
 				add(source)
+			} else if storageFailure(err) {
+				return err
 			}
 		}
 	}
@@ -106,6 +108,9 @@ func (reader *databasePropertyAccessReader) refusePropertyChange(property *graph
 	if err := reader.app.DB().NewQuery(`
 		SELECT [[type]], [[name]], [[config]] FROM {{leafen_database_properties}} WHERE [[id]] = {:id}
 	`).Bind(dbx.Params{"id": property.ID}).One(&stored); err != nil {
+		if storageFailure(err) {
+			return err
+		}
 		return reader.refusePropertyEdit(property.DataSourceID, property.ID)
 	}
 	if stored.Type == property.Type && stored.Name == property.Name && jsonEquivalent([]byte(stored.Config), property.Config) {
@@ -137,8 +142,10 @@ func (reader *databasePropertyAccessReader) refuseRowChange(row *graphDatabaseRo
 		storedValues[cell.PropertyID] = cell.Value
 	}
 	var createdBy string
-	if err := reader.app.DB().NewQuery(`SELECT [[created_by]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": row.ID}).Row(&createdBy); err != nil {
+	if found, err := queryRow(reader.app.DB().NewQuery(`SELECT [[created_by]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": row.ID}), &createdBy); err != nil {
+		return err
+	} else if !found {
 		// A row made by this change is the person's own.
 		createdBy = reader.readerID
 	}
@@ -190,7 +197,7 @@ func refuseRestrictedPropertyEdit(app core.App, principalID, propertyID string) 
 	var source string
 	if err := app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_database_properties}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": propertyID}).Row(&source); err != nil {
-		return nil
+		return refusedUnlessStorage(nil, err)
 	}
 	reader, err := newDatabasePropertyAccessReader(app, principalID, []string{source})
 	if err != nil || reader == nil {

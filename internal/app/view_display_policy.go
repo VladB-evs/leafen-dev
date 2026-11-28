@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Whom page analytics shows as having viewed a page (the audit decision of
-// 2026-10-21 20:05, 4): each person chooses, as Notion's "내 조회 기록 표시"
+// Whom page analytics shows as having viewed a page: each person chooses,
+// as Notion's "내 조회 기록 표시"
 // (person, the default); everyone is shown, and no one hides (shown); or no
 // one is named, the views only counted (hidden). The organization's audit
 // managers choose it; the read log keeps every read whichever it is
@@ -24,15 +24,17 @@ const (
 )
 
 // viewDisplayPolicyOf is an organization's policy, each person's own when
-// never set.
-func viewDisplayPolicyOf(app core.App, organizationID string) viewDisplayPolicyResponse {
+// never set — a policy that couldn't be read is an error, not that default.
+func viewDisplayPolicyOf(app core.App, organizationID string) (viewDisplayPolicyResponse, error) {
 	stored := struct {
 		Display  string `db:"display"`
 		Revision int    `db:"revision"`
 	}{Display: viewDisplayPerson}
-	_ = app.DB().NewQuery(`SELECT [[display]], [[revision]] FROM {{leafen_organization_view_display_policies}}
-		WHERE [[organization_id]] = {:organization}`).Bind(dbx.Params{"organization": organizationID}).One(&stored)
-	return viewDisplayPolicyResponse{OrganizationID: organizationID, Display: stored.Display, Revision: stored.Revision}
+	if _, err := queryOne(app.DB().NewQuery(`SELECT [[display]], [[revision]] FROM {{leafen_organization_view_display_policies}}
+		WHERE [[organization_id]] = {:organization}`).Bind(dbx.Params{"organization": organizationID}), &stored); err != nil {
+		return viewDisplayPolicyResponse{}, err
+	}
+	return viewDisplayPolicyResponse{OrganizationID: organizationID, Display: stored.Display, Revision: stored.Revision}, nil
 }
 
 // workspaceViewDisplay is the policy of a workspace's organization.
@@ -54,7 +56,11 @@ func readViewDisplayPolicyRoute(event *core.RequestEvent) error {
 	if !ok {
 		return nil
 	}
-	return event.JSON(http.StatusOK, viewDisplayPolicyOf(event.App, authorization.OrganizationID))
+	policy, err := viewDisplayPolicyOf(event.App, authorization.OrganizationID)
+	if err != nil {
+		return organizationAuditError(event, err, "view-display-policy")
+	}
+	return event.JSON(http.StatusOK, policy)
 }
 
 // updateViewDisplayPolicyRoute sets the policy, by those who keep the audit
@@ -70,7 +76,10 @@ func updateViewDisplayPolicyRoute(event *core.RequestEvent) error {
 	}
 	var response viewDisplayPolicyResponse
 	err := event.App.RunInTransaction(func(txApp core.App) error {
-		current := viewDisplayPolicyOf(txApp, authorization.OrganizationID)
+		current, err := viewDisplayPolicyOf(txApp, authorization.OrganizationID)
+		if err != nil {
+			return err
+		}
 		if current.Revision != input.Revision {
 			return errOrganizationPolicyRevisionChanged
 		}

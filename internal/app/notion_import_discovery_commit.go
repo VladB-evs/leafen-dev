@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func (r *durableJobRunner) commitNotionDiscovery(job storedJob, payload notionImportJobPayload, sources []stagedNotionSource) error {

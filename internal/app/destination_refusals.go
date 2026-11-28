@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Where a copy or a move of a page to another workspace goes is refused for
@@ -21,6 +21,7 @@ import (
 // to: one they read as such, any other as no workspace of theirs.
 func destinationWorkspaceRefused(app core.App, actorID, workspaceID, code string) error {
 	field := apiErrorField{Name: "destinationWorkspaceId", Problem: "not one you can add pages to"}
+	// dropped read: words of the refusal only; unread, the general one is told
 	if _, err := authorizeWorkspace(app, actorID, workspaceID, permissionWorkspaceRead); err == nil {
 		return refusedFor(http.StatusForbidden, errorCodePermissionDenied, "Check destinationWorkspaceId: you can read that workspace "+
 			"but not add pages to it; one of its owners can let you.", field)

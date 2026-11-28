@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Verwyder hierdie opsie?",
   "defaultOptionKept": "Kan nie die verstekopsie verwyder nie",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "'n Ander opsie het reeds hierdie naam.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Opsiebeskrywing",
   "optionDescriptionPlaceholder": "Voeg 'n beskrywing by…",
   "addOptionDescription": "Voeg 'n beskrywing by",

@@ -54,7 +54,7 @@ import { GALLERY_WINDOW_THRESHOLD, GalleryWindow } from "./GalleryWindow";
 import { pagesOver, presentedPagesById, rowPagesInOrder } from "./presentedPages";
 import { listGroups } from "./listGroups";
 import { tableGroupSeedValue } from "./tableGrouping";
-import { groupMoveValues } from "./viewGroupMove";
+import { groupMoveValues, type ViewRowsWrite } from "./viewGroupMove";
 import { groupLine, viewLinesDrag } from "./viewGroupLines";
 import { ViewGroupOptions, type ViewGroupMenuAt } from "./ViewGroupOptions";
 import { groupOptionNames } from "./TableGroupAddRow";
@@ -112,7 +112,7 @@ export interface GalleryViewOperationContext {
   viewId: string;
 }
 
-export interface GalleryViewOperations extends ViewNoResultsCommands {
+export interface GalleryViewOperations extends ViewNoResultsCommands, ViewRowsWrite<GalleryViewOperationContext> {
   /** Moves rows before or after another in the view, with the values they take there by row. */
   moveRows?(rowIds: readonly string[], targetId: string, side: "before" | "after", context: GalleryViewOperationContext, values?: Readonly<Record<string, Readonly<Record<string, unknown>>>>): Promise<void>;
   /** A new card, last or beside another, starting with the values given (a group's); `alongside` runs as it shows, drawn with it. */
@@ -456,7 +456,7 @@ export function GalleryView({
           </div>
         ) : null}
         {groupMenu ? <ViewGroupOptions at={groupMenu} property={groupProperty} config={viewConfig}
-          structureLocked={readOnly} onClose={() => setGroupMenu(null)}
+          structureLocked={readOnly} onClose={() => setGroupMenu(null)} people={operations.commitRows ? { environment: snapshot.propertyCellEnvironment, has: (id) => galleryGroups.some((group) => group.key === viewGroupAddedKey("person", id)), write: (rows) => void operations.commitRows?.(rows, context) } : undefined}
           onConfig={(next) => void operations.updateViewConfig?.(next, context, true)}
           onProperty={(next) => void operations.commitProperty?.(next, context)}
           onTrash={operations.trashRows ? (ids) => void operations.trashRows?.(ids) : undefined}

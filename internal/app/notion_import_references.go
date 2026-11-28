@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -342,7 +342,9 @@ func resolveNotionImportContentReferences(value any, richText bool, resolver *no
 				} else {
 					typed[attribute] = nativeID
 				}
-				if words, named := notionImportSourceMentionWords(resolver.app, attribute, nativeID); named {
+				if words, named, err := notionImportSourceMentionWords(resolver.app, attribute, nativeID); err != nil {
+					return err
+				} else if named {
 					typed["text"] = words
 				}
 				if blockID != "" {
@@ -412,7 +414,9 @@ func resolveNotionImportBlockTexts(
 				if blockID != "" {
 					attributes["blockId"] = blockID
 				}
-				if words, named := notionImportSourceMentionWords(app, attribute, nativeID); named && words != insert {
+				if words, named, err := notionImportSourceMentionWords(app, attribute, nativeID); err != nil {
+					return err
+				} else if named && words != insert {
 					formats = append(formats, textFormat{block.ID, index, length, attributes, words})
 					continue
 				}

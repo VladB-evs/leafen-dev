@@ -6,6 +6,7 @@ import {
   FormulaRichText,
   evaluateFormulaExpressionResult,
   formulaPropertyReferences,
+  formulaPropWarning,
   formulaVariableNames,
   formatFormulaValue as formatFormulaCoreValue,
   formulaPageField,
@@ -490,18 +491,10 @@ export function formulaWarnings(
       if (!FORMULA_FUNCTIONS.has(token.value) && token.value !== "true" && token.value !== "false") {
         pushWarning({ code: "unknownFunction", name: token.value, start: token.start, end: token.end });
       }
-      if (token.value === "prop") {
-        if (tokens[index - 1]?.type === "dot") return;
-        const ref = tokens[index + 2]?.type === "string" ? tokens[index + 2]?.value : "";
-        if (ref && !resolveFormulaPropertyReference(props, ref) && !formulaPageField(props, ref) &&
-          !names.has(ref.toLowerCase()) && !ids.has(ref)) {
-          const close = tokens[index + 3];
-          const end = close?.type === "paren" && close.value === ")" ? close.end : tokens[index + 2]?.end;
-          pushWarning({ code: "unknownProperty", name: ref, start: token.start, end });
-        }
-      }
+      const propWarning = token.value === "prop" && tokens[index - 1]?.type !== "dot" ? formulaPropWarning(tokens, index, props, names, ids) : null;
+      if (propWarning) pushWarning(propWarning);
     } else if (tokens[index - 1]?.type !== "dot" && !FORMULA_LITERALS.has(token.value) && !variables.has(token.value) && !known.has(token.value)) {
-      pushWarning({ code: "unknownIdentifier", name: token.value, start: token.start, end: token.end });
+      pushWarning({ code: FORMULA_FUNCTIONS.has(token.value) ? "notCalled" : "unknownIdentifier", name: token.value, start: token.start, end: token.end });
     }
   });
 

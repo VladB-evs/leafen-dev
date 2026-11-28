@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's integration webhooks on the compatible surface. A configured
@@ -147,6 +147,7 @@ func syncNotionWebhookSubscriptions(app core.App, now time.Time) error {
 // and the page is shared with the connection.
 func notionWebhookGrantMaySee(app core.App, subscription storedEventWebhookSubscription, pageID string) (storedNotionOAuthGrant, bool) {
 	grant, found, err := findNotionOAuthGrantByID(app, strings.TrimPrefix(subscription.ConnectionID, "notion:"))
+	// dropped read: unread, the connection isn't sent this event — never one it may not see
 	if err != nil || !found || grant.Status != "active" {
 		return grant, false
 	}
@@ -158,6 +159,7 @@ func notionWebhookGrantMaySee(app core.App, subscription storedEventWebhookSubsc
 		return grant, false
 	}
 	resources, err := loadNotionOAuthGrantResources(app, grant.ID)
+	// dropped read: unread, the connection isn't sent this event — never one it may not see
 	if err != nil {
 		return grant, false
 	}

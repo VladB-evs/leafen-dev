@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen kunne ikke bekrefte om endringen av tilgangsnøkkelen ble fullført.",
         "stateCheckAction": "Oppdater listen over tilgangsnøkler før du prøver på nytt. Sjekk enhetens nøkkelbehandler hvis en ny nøkkel ble opprettet, men ikke lagret her."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Last inn innstillingen for eksterne tilkoblinger",
+        "deniedEffect": "Innstillingen for eksterne tilkoblinger ble ikke lastet inn; ingenting ble endret.",
+        "uncertainEffect": "Leafen kunne ikke bekrefte om eksterne tilkoblinger er på.",
+        "stateCheckAction": "Last inn innstillingen på nytt før du endrer den."
+      },
+      "save": {
+        "operation": "Slå eksterne tilkoblinger på eller av",
+        "deniedEffect": "Eksterne tilkoblinger ble stående uendret.",
+        "uncertainEffect": "Leafen kunne ikke bekrefte om endringen ble lagret.",
+        "stateCheckAction": "Last inn innstillingen på nytt for å se om eksterne tilkoblinger er på, før du endrer den igjen."
+      }
     }
   },
   "correctable": {

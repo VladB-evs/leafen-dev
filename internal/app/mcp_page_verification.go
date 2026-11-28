@@ -3,7 +3,7 @@ package app
 import (
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // verifyMCPPageItself verifies a page by its own verification or takes it

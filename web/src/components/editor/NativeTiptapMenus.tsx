@@ -342,7 +342,7 @@ export function NativeTiptapMenus() {
   function openLine(target: NonNullable<ReturnType<typeof nativeTiptapSelectionContext>>) {
     const next: Menu = { blockId: target.block.nativeId, occurrenceId: target.block.id, explicit: true, line: true,
       from: target.contentFrom, to: target.contentFrom + target.node.content.size,
-      // The "+" menu has nothing to turn, act on or color (decided 2026-09-30); it stands at the line's block.
+      // The "+" menu has nothing to turn, act on or color; it stands at the line's block.
       value: { kind: "slash", query: target.text, lineCommands: false, anchor: nativeTiptapLineMenuAnchor(editor, target.contentFrom) } };
     menuRef.current = next; setMenu(next);
   }
@@ -401,8 +401,8 @@ export function NativeTiptapMenus() {
     }
   }
   // A sub-page made from a line's words, a table row's cell or a caption
-  // hangs on that block, as Notion's (user decision 2026-11-11; seen
-  // 2026-11-13: its parent is the line, the row or the captioned block):
+  // hangs on that block, as Notion's (its parent is the line, the row or the
+  // captioned block):
   // its mention takes the words' place at once (makeAnchoredSubPage). False
   // when the field can't hold it here, for makePage to make it.
   function makeLinePage(request: PageRequest) {

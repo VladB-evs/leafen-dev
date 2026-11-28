@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type pageCreationAdmissionInput struct {
@@ -215,10 +215,12 @@ func pageCreationDeniedRefused(app core.App, principalID string, input pageCreat
 // reaches there, when it isn't here; "" for one of here, or one they don't reach.
 func teamspaceInOtherWorkspace(app core.App, principalID, here, teamspaceID string) string {
 	workspaceID := ""
+	// dropped read: words of a refusal only; unread, the general one is told
 	if err := app.DB().NewQuery(`SELECT [[workspace_id]] FROM {{leafen_teamspaces}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": strings.TrimSpace(teamspaceID)}).Row(&workspaceID); err != nil || workspaceID == "" || workspaceID == here {
 		return ""
 	}
+	// dropped read: words of a refusal only; unread, the general one is told
 	if _, _, err := effectiveTeamspacePageAccessRole(app, principalID, workspaceID, teamspaceID); err != nil {
 		return ""
 	}

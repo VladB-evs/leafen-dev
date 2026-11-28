@@ -6,6 +6,7 @@ import type {
   RecordCacheTablePage,
   RecordCacheTableStepInput,
 } from "./recordCacheStorageModel";
+import { errorField } from "@/lib/errorField";
 
 export const ALL_RECORD_CACHE_TABLES = "*";
 
@@ -49,11 +50,7 @@ interface CurrentRuntime {
 }
 
 function isQuotaError(error: unknown): boolean {
-  return (
-    error !== null
-    && typeof error === "object"
-    && Reflect.get(error, "name") === "QuotaExceededError"
-  );
+  return errorField(error, "name") === "QuotaExceededError";
 }
 
 export function createRecordCacheWorkScheduler(

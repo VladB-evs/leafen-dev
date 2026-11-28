@@ -15,8 +15,8 @@ import { serviceError } from "../settings/MCPServices";
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 /**
- * What an agent left to its person in this settings section (person_steps.go,
- * user decision 2026-11-22): the agent prepared the setting and Leafen holds
+ * What an agent left to its person in this settings section (person_steps.go):
+ * the agent prepared the setting and Leafen holds
  * it until the person, here, types what only they can give — a key, a
  * password —, keeps the recovery code it shows, or opens what it made for
  * them alone. The same "여기에 직접 넣으세요" as a new server's restore left

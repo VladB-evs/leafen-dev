@@ -20,9 +20,9 @@ export function blockAppFile(adapter: NativeEditorGraphAdapter, block: GraphBloc
 /**
  * The document app for a file block's format, when the person has one, and
  * opening the file with it: one app per format opens it, to edit or, without
- * edit access or on a phone, to read (document apps decision of 2026-10-10,
- * 11 — 2026-10-16: a reader, or anyone at a phone's width, had no block menu
- * to open an HWP with, and its name opened a blank tab).
+ * edit access or on a phone, to read (a reader, or anyone at a phone's
+ * width, would otherwise have no block menu to open an HWP with, and its name
+ * would open a blank tab).
  */
 export function useBlockDocumentApp(adapter: NativeEditorGraphAdapter, block: GraphBlock): { name: string; open: () => void } | undefined {
   const fileId = typeof block.content.fileId === "string" ? block.content.fileId : "";

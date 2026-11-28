@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen passkey o'zgarishi tugallanganini tasdiqlay olmadi.",
         "stateCheckAction": "Qayta urinishdan oldin passkeylar ro'yxatini yangilang. Yangi kalit yaratilgan bo'lsa-yu, bu yerga saqlanmagan bo'lsa, qurilmangizning kalit menejerini tekshiring."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Tashqi ulanishlar sozlamasini yuklash",
+        "deniedEffect": "Tashqi ulanishlar sozlamasi yuklanmadi; hech narsa o‘zgartirilmadi.",
+        "uncertainEffect": "Leafen tashqi ulanishlar yoqilganligini tasdiqlay olmadi.",
+        "stateCheckAction": "O‘zgartirishdan oldin sozlamani qayta yuklang."
+      },
+      "save": {
+        "operation": "Tashqi ulanishlarni yoqish yoki o‘chirish",
+        "deniedEffect": "Tashqi ulanishlar avvalgidek qoldi.",
+        "uncertainEffect": "Leafen o‘zgarish saqlanganligini tasdiqlay olmadi.",
+        "stateCheckAction": "Yana o‘zgartirishdan oldin tashqi ulanishlar yoqilganligini bilish uchun sozlamani qayta yuklang."
+      }
     }
   },
   "correctable": {

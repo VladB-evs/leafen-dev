@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const notionPageMarkdownGraphWindow = 100
@@ -235,6 +235,7 @@ func projectNotionPageMarkdownMarked(
 		}
 	}
 	workspaceID := ""
+	// dropped read: a read's projection only; unread, it goes without the workspace's emoji
 	if page, err := app.FindRecordById(pagesCollection, internalPageID); err == nil {
 		workspaceID = page.GetString("workspace")
 	}

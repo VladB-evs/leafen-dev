@@ -34,7 +34,8 @@
     "date": "Dátum",
     "list": "Lista",
     "people": "Személyek",
-    "special": "Speciális"
+    "special": "Speciális",
+    "variables": "Változók"
   },
   "definition": "Definíció",
   "showDefinition": "Dokumentáció megjelenítése",
@@ -90,6 +91,9 @@
     "argumentsMissing": "A(z) {{name}}() függvénynek kevés az argumentuma: {{expected}} szükséges, de csak {{given}} van.",
     "argumentExtra": "Túl sok argumentum a(z) {{name}}() függvényhez.",
     "callFailed": "Nem sikerült lefuttatni a(z) {{name}}() függvényt.",
+    "notCalled": "A {{name}}() futtatásához zárójelek szükségesek.",
+    "noArguments": "A {{name}}() nem fogad értéket, ezért nem állhat érték után.",
+    "identifierExpected": "Ide név kerül.",
     "roundNonInteger": "A kerekítéshez egész számú tizedesjegy kell, nem {{precision}}.",
     "roundTooManyPlaces": "A kerekítés legfeljebb 12 tizedesjegyig működik, ezért {{precision}} nem használható.",
     "toNumberList": "A lista nem adható át a toNumber() függvénynek; egy elemhez a first() vagy at(), minden elemhez a map() használható.",

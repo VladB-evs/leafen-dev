@@ -7,8 +7,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const workspaceImportCleanupRetryDelay = 30 * time.Second
@@ -185,7 +185,7 @@ func (r *durableJobRunner) updateWorkspaceImportPayload(app core.App, job stored
 
 func (r *durableJobRunner) publishWorkspaceImport(job storedJob, payload workspaceImportJobPayload) error {
 	if _, err := loadStoredWorkspaceImportSource(r.app, job.ID); err != nil {
-		return workspaceImportStateError()
+		return refusedUnlessStorage(workspaceImportStateError(), err)
 	}
 	err := r.app.RunInTransaction(func(txApp core.App) error {
 		current, err := loadStoredJob(txApp, job.ID, job.Owner)
@@ -231,7 +231,7 @@ func (r *durableJobRunner) publishWorkspaceImport(job storedJob, payload workspa
 				page, err := txApp.FindRecordById(pagesCollection, rootPageID)
 				if err != nil || page.GetString("workspace") != authorization.WorkspaceID ||
 					page.GetString("owner") != authorization.OwnerID || !page.GetBool("notion_import_staging") {
-					return workspaceImportStateError()
+					return refusedUnlessStorage(workspaceImportStateError(), err)
 				}
 				page.Set("notion_import_staging", false)
 				if err := txApp.Save(page); err != nil {
@@ -482,7 +482,7 @@ func (r *durableJobRunner) scheduleWorkspaceImportFailure(
 		if decodeErr != nil {
 			appendTarget := false
 			if job.PageID != "" {
-				if page, pageErr := txApp.FindRecordById(pagesCollection, job.PageID); pageErr == nil {
+				if page, pageErr := txApp.FindRecordById(pagesCollection, job.PageID); pageErr == nil { // dropped read: words of the failure only; unread, the target isn't named in it
 					appendTarget = !page.GetBool("notion_import_staging")
 				}
 			}

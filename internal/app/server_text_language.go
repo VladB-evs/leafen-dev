@@ -7,12 +7,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The language Leafen writes and names things in for a person goes by one
-// rule, each step taken only where the one before gives nothing (user
-// decision 2026-11-27):
+// rule, each step taken only where the one before gives nothing:
 //  1. the language the person chose for Leafen;
 //  2. for one who follows their device or has not chosen, the language their
 //     own request names first (personRequest: a key's request — an agent's,
@@ -62,6 +61,8 @@ func personRequest(request *http.Request) *http.Request {
 // personLanguageCode is the language a person reads Leafen in by the rule,
 // by its code, for what comes in every language Leafen speaks.
 func personLanguageCode(app core.App, personID string, request *http.Request) string {
+	// dropped read: words only; an unread preference takes the rule's next
+	// step, the request's, last screen's or server's language.
 	stored, _ := storedAccountLanguage(app, personID)
 	return languageCodeFor(app, personID, stored.LanguagePreference, requestLanguageCode(personRequest(request)))
 }

@@ -4,8 +4,8 @@ import (
 	"database/sql"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's archive carries no workspace emoji: one would join the emoji of
@@ -84,6 +84,7 @@ func attachWorkspaceExportCustomEmojiPictures(
 func workspaceImportArchiveCustomEmojiIcon(
 	db *sql.DB, emojiID string, picture *archiveCustomEmojiPicture,
 ) (icon, iconType string, err error) {
+	// dropped read: a read of the archive's own file: one that fails is the archive's, read as an emoji it doesn't hold
 	if target, err := workspaceImportArchiveReference(db, emojiID, workspaceExportItemCustomEmoji); err == nil {
 		return target, "custom_emoji", nil
 	}
@@ -105,6 +106,7 @@ func workspaceImportArchiveCalloutCustomEmoji(db *sql.DB, content map[string]any
 	if !named || content["iconType"] != "custom_emoji" {
 		return
 	}
+	// dropped read: a read of the archive's own file: one that fails is the archive's, read as an emoji it doesn't hold
 	if _, err := workspaceImportArchiveReference(db, emojiID, workspaceExportItemCustomEmoji); err == nil {
 		return
 	}

@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // assertContentGraphFences holds a change to the body revision and the page
 // cursor it was read at. A change kept on a device and sent as its page goes

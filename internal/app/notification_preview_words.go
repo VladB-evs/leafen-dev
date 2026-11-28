@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notificationLineAsItStands is what a line of text says of a notification with
@@ -45,6 +45,7 @@ func sourceLineSpans(app core.App, delivery storedCommentNotificationDelivery) s
 		spans = blockLineSpans(app, delivery.PageID, delivery.BlockID)
 	case "comment":
 		body := ""
+		// dropped read: words of a notice only; unread, the line goes without its preview
 		if err := app.DB().NewQuery(`SELECT [[body_json]] FROM {{leafen_comments}} WHERE [[id]] = {:id}`).
 			Bind(dbx.Params{"id": delivery.SourceID}).Row(&body); err != nil {
 			return ""

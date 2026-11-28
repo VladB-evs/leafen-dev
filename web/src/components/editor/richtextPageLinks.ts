@@ -97,7 +97,7 @@ function keptTargetAttribute(span: TextSpan) {
 /**
  * A published page's mention its visitor can't open: "사용 권한 없음", a
  * link to the page's own address in the app when the server gave its id,
- * as Notion's leads where the page isn't found (user decision 2026-10-01).
+ * as Notion's leads where the page isn't found.
  * A database's or a data source's keeps what it names (keptTargetAttribute).
  */
 export function unavailableMentionHtml(span: TextSpan, html: string) {

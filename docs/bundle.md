@@ -6,7 +6,7 @@ tools' apps, scripts and agents write bundles to bring their content into
 Leafen; this page is the format they write.
 
 A bundle is imported into a workspace that is still empty (Settings ›
-Workspace › Import › Leafen archive, or `POST
+Workspace › Import › Leafen, or `POST
 /api/leafen/v1/workspaces/{id}/imports/archive` with the bytes and
 `Content-Type: application/vnd.leafen.archive+zip`; past 8 MB, the resumable
 upload under `…/imports/archive/uploads`). Leafen checks the whole bundle first
@@ -162,10 +162,13 @@ images. Each file is a line of `files.ndjson`:
 A file's `id` is 15 letters, digits, `_` or `-` (unlike the entities' ids),
 `name` its name with no space at either end, `bytes` at least 1, and
 `contentType` its type in lowercase without parameters — `image/png` for
-`.png`, `application/pdf` for `.pdf`. Leafen doesn't keep a file a browser
-could run: a type that is XML (`image/svg+xml`, anything `+xml`), CSS or a
-script, or a name ending so (`.svg`, `.css`, `.js`, `.xml`…), refuses the
-bundle, so leave such files out and count them among the losses.
+`.png`, `application/pdf` for `.pdf`. Leafen keeps any file, and serves one a
+browser could run — a script, CSS, XML — only to save. Two types hold only
+with their names: `text/html` for an `.html` or `.htm` file (in a build with
+the app platform, which opens it in a frame of its own), and `image/svg+xml`
+for an SVG drawing, which is served cleaned of its scripts and outside links;
+HTML under another name is `application/octet-stream`, and a type other than
+the one Leafen keeps for the file's name refuses the bundle.
 `scope` is `uploads` for a block's file, `icons` or `covers` for a page's.
 `offset` is where its bytes start in `files.bin` (the files follow one another
 with nothing between), and `bytes` and `sha256` are of them.

@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A template an import makes of a Notion template takes the look of the page
@@ -38,7 +38,7 @@ func copyNotionImportTemplateLook(app core.App, workspaceID, rowID, templateID s
 		SELECT [[cover]], [[cover_position]], [[font]], [[small_text]], [[full_width]], [[table_of_contents_display]]
 		FROM {{leafen_pages}} WHERE [[id]]={:rowId} AND [[workspace]]={:workspaceId}
 	`).Bind(dbx.Params{"rowId": rowID, "workspaceId": workspaceID}).One(&look); err != nil {
-		return nil
+		return refusedUnlessStorage(nil, err)
 	}
 	if _, err := app.DB().NewQuery(`
 		UPDATE {{leafen_pages}} SET [[cover]]={:cover}, [[cover_position]]={:coverPosition}, [[font]]={:font},

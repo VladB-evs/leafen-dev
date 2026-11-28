@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "build": "0.1.0+40f56edfe17a",
+  "schema": 867,
+  "madeFrom": "The published 0.1.0 server, built from its source as its image is built (Dockerfile): git archive 40f56edfe1, the public commit \"Leafen 0.1.0\" whose tree the image was built from (the tag v0.1.0 is two commits later, with README and formatting changes only), then CGO_ENABLED=0 go build -trimpath -buildvcs=false -tags leafen_release -ldflags \"-X leafen.org/leafen/internal/app.leafenReleaseVersion=0.1.0\" ./cmd/leafen",
+  "madeAt": "2026-11-27",
+  "workspaceId": "zb99tkjor7h82cf",
+  "pageId": "b6bcef9c-e506-4195-a944-39df932e85fe",
+  "dataSourceId": "072a508e-58b7-4524-a247-8795d25a8623",
+  "titlePropertyId": "cec6b341-618c-4ee9-8192-ad5ca47c1264",
+  "agentKey": "lmc_yztNp29rSV--zOFlMCkWhlJA4DS9E0qO1A9B7CFJ2TE",
+  "keyEndsAt": "2027-11-26"
+}

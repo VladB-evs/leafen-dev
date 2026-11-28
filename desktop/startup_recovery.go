@@ -12,7 +12,7 @@ import (
 	"leafen.org/leafen/internal/app"
 )
 
-// The startup recovery screen's side in the app (user decision 2026-10-21):
+// The startup recovery screen's side in the app:
 // the app's own log, which the screen saves; what it copies for help; the
 // data folder it opens; and the last backup it restores while the server is
 // off. The window asks for these only when the server couldn't start or is

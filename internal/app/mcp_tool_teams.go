@@ -8,9 +8,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Teams are teamspaces, as in Notion: notion-get-teams lists the

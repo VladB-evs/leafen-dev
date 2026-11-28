@@ -323,7 +323,7 @@ export function SidebarHeader({
             </div>
             <NativeActionMenu aria-label={t("workspaceMenu")} autoFocus={fromKeyboard ? "first" : true}>
             <NativeMenuSeparator className={styles.workspaceMenuDivider} />
-            {/* The GitHub line under the head, where Notion's menu asks to try a plan (user decision 2026-11-25). */}
+            {/* The GitHub line under the head, where Notion's menu asks to try a plan. */}
             {githubLine ? <WorkspaceMenuGitHubLine session={session} onOpen={() => closeWorkspaceMenu(false)} /> : null}
             <NativeActionMenuItem
               type="button"

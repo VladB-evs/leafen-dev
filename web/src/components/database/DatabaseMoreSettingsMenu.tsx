@@ -74,8 +74,7 @@ export function DatabaseMoreSettingsMenu({ anchor, subitemsOn = false, taskDatab
 /**
  * The settings' "유형 전환 ›", as Notion's (seen 2026-10-11): a 250px menu
  * beside its row with "작업 데이터베이스로 전환" ("켜짐" once it is one).
- * Notion's "스킬 데이터베이스로 전환" isn't: Leafen keeps no skills (the
- * agents-outside decision of 2026-10-29, 3).
+ * Notion's "스킬 데이터베이스로 전환" isn't: Leafen keeps no skills.
  */
 export function DatabaseTypeSwitchMenu({ anchor, taskDatabase, onPick, onClose }: {
   anchor: DOMRect; taskDatabase: boolean; onPick(start: DatabaseSettingsStart): void; onClose(): void;

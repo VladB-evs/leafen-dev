@@ -9,7 +9,8 @@ import (
 )
 
 // dropServerAddresses takes out of data on its way in by a restore the
-// addresses its setup facts name (setup-state.json's here and outside):
+// addresses its setup facts name (setup-state.json's here and outside, and
+// before the first administrator the setup link with its process's code):
 // they say where the server the data came from answered, not where this
 // copy will, and a command on a copy not yet served printed a sign-in link
 // to that server — on the same computer, the live one (2026-11-19). The
@@ -30,11 +31,12 @@ func dropServerAddresses(root string) error {
 	if json.Unmarshal(raw, &state) != nil || json.Unmarshal(state["facts"], &facts) != nil {
 		return nil
 	}
-	if facts["here"] == nil && facts["outside"] == nil {
+	if facts["here"] == nil && facts["outside"] == nil && facts["setupLink"] == nil {
 		return nil
 	}
 	delete(facts, "here")
 	delete(facts, "outside")
+	delete(facts, "setupLink")
 	if state["facts"], err = json.Marshal(facts); err != nil {
 		return err
 	}

@@ -106,7 +106,7 @@ export function avatarKind(value?: string | null): "icon" | "image" | "emoji" | 
 /**
  * A person's picture, the same everywhere people are shown: their photo, the
  * line icon they picked, or — for everyone else, as Notion shows a person
- * without a photo (the decision of 2026-11-09) — the first letter of their
+ * without a photo — the first letter of their
  * name, or of their email when they have no name, on Notion's circle.
  */
 export function PersonAvatar({ userId, avatar, name, size = 20, className, title, bot }: {

@@ -19,6 +19,7 @@ import {
   type ProductErrorPresentation,
 } from "./productErrorPresentation";
 import { sharedPageErrorKind, type SharedPageErrorKind } from "./sharedPageErrors";
+import { errorField } from "@/lib/errorField";
 
 type RequestOptions = { signal?: AbortSignal };
 
@@ -72,14 +73,7 @@ export type PublicContentDocumentState =
   | { status: "error"; failure: PublicContentFailure; document?: PublicContentDocument };
 
 function errorReference(error: unknown) {
-  let reference: unknown;
-  try {
-    reference = error && (typeof error === "object" || typeof error === "function")
-      ? Reflect.get(error, "reference")
-      : undefined;
-  } catch {
-    reference = undefined;
-  }
+  const reference = errorField(error, "reference");
   if (isDiagnosticReference(reference)) return reference;
   return logProductError("warn", "api.request", error, { causeStage: "public-content" });
 }
@@ -100,12 +94,7 @@ export function publicContentFailure(
 }
 
 function isAbort(error: unknown) {
-  if (!error || (typeof error !== "object" && typeof error !== "function")) return false;
-  try {
-    return Reflect.get(error, "name") === "AbortError";
-  } catch {
-    return false;
-  }
+  return errorField(error, "name") === "AbortError";
 }
 
 export function usePublicContentDocument(

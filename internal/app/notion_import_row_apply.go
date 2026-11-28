@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notionRowPlace is how a migration's plan makes a row: in a split's target
@@ -297,6 +297,9 @@ func notionImportResolvedRowValue(app core.App, job storedJob, value notionDatab
 			continue
 		}
 		file, err := app.FindRecordById(filesCollection, task.FileID)
+		if storageFailure(err) {
+			return nil, false, err
+		}
 		if err != nil || !workspaceFileRecordBelongsTo(file, job.WorkspaceID) {
 			return nil, false, errors.New(errorCodeNotionImportFileCopyRequired)
 		}

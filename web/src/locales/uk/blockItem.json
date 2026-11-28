@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Не вдалося завантажити файл.",
   "uploadServerUnreachable": "Не вдалося завантажити {{fileName}}: сервер недоступний.",
   "uploadFileTooLarge": "Файл завеликий. Поточний ліміт завантаження — 5 GB.",
-  "uploadUnsafeFileType": "Не можна завантажувати файли активного вебвмісту, зокрема HTML, SVG, XML і JavaScript.",
   "uploadFinalizing": "Завершення",
   "uploadingFile": "Завантаження {{fileName}}",
   "uploadPreparing": "Підготовка",
@@ -324,6 +323,10 @@
     "removedAll_many": "Видалено {{count}} копій.",
     "removedAll_other": "Видалено {{count}} копії.",
     "unavailable": "Оригінальний блок недоступний.",
+    "noAccess": "Немає доступу",
+    "noAccessBody": "Лише ті, хто може відкрити сторінку оригіналу, бачать її вміст.",
+    "accessRequested": "Доступ запитано",
+    "accessRequestLater": "Спробуйте пізніше",
     "unsyncAllKept_one": "{{count}} копію залишено без змін: ви не можете змінити її сторінку чи вміст.",
     "unsyncAllKept_few": "{{count}} копії залишено без змін: ви не можете змінити їхні сторінки чи вміст.",
     "unsyncAllKept_many": "{{count}} копій залишено без змін: ви не можете змінити їхні сторінки чи вміст.",
@@ -635,6 +638,7 @@
     "openInLeafen": "Відкрити в Leafen"
   },
   "blockEmpty": {
+    "missing": "«{{name}}» не надійшов під час імпорту — додайте його тут",
     "upload": "Завантажити",
     "link": "Посилання",
     "chooseFile": "Вибрати файл",

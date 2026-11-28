@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "የሥራ ቦታ ምናሌ ዝጋ",
   "workspaceMenu": "የሥራ ቦታ ምናሌ",
   "workspaceExportDialogTitle": "ወደ ውጭ መላክ",
-  "workspaceExportNativeDescription": "ይህን የሥራ ቦታ ለማንቀሳቀስ ወይም ለመመለስ የተሟላ የLeafen ምትኬ። ይህ ቅርጸት የLeafen አወቃቀርን እና ሜታዳታን ይጠብቃል።",
+  "workspaceExportNativeDescription": "የዚህ የስራ ቦታ ፋይሎችንና አስተያየቶችን ጨምሮ ምንም ያልጠፋበት ቅጂ ሲሆን፣ Leafen ወደ ባዶ የስራ ቦታ ማስገባት ይችላል።",
   "workspaceExportCurrentJob": "የአሁኑ የሥራ ቦታ መላክ",
   "workspaceExportStarting": "በመጀመር ላይ...",
   "workspaceExportRetry": "እንደገና ሞክር",

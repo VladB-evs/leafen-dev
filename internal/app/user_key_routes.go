@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A user key — the key of one of a person's own connections — reaches the
@@ -264,8 +264,8 @@ var userKeyClosedRules = []userKeyRule{
 
 // What only signing in used to do — sign-in, credentials, sessions, keys and
 // tokens, first setup, joining and making workspaces — a person's key does
-// too, through the same handlers and the same confirmations they ask for
-// (agent full-permission decision of 2026-10-16, 1–2). An app's token never
+// too, through the same handlers and the same confirmations they ask for.
+// An app's token never
 // does it, and what crosses workspaces needs a key for all of them.
 var userKeyPersonRules = []userKeyRule{
 	userKeyRoute(userKeyAll, "/auth/{rest}", userKeyScopeAdmin, userKeyPlacePerson, "").crossing(),

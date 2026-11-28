@@ -3,7 +3,7 @@ package app
 import (
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // tableKnown says whether a table is in the database, asking SQLite only

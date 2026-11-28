@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // A person's uploaded photo is kept with their account, not in a workspace,
@@ -57,8 +57,11 @@ func uploadAccountPhoto(event *core.RequestEvent) error {
 		}).Execute(); err != nil {
 			return err
 		}
+		// The photo shown now stays; one not read deletes none.
 		shown := ""
-		if current, err := txApp.FindRecordById("users", user.Id); err == nil {
+		if current, found, err := findRecordByID(txApp, "users", user.Id); err != nil {
+			return err
+		} else if found {
 			shown = accountPhotoID(current.GetString("profile_avatar"))
 		}
 		_, err := txApp.DB().NewQuery(`DELETE FROM {{leafen_account_photos}}

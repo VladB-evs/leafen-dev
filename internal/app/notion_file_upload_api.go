@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const notionAPIFileUploadsPath = notionAPIRoot + "/file_uploads"
@@ -417,10 +417,7 @@ func notionFileUploadError(event *core.RequestEvent, err error) error {
 // notionFileUploadRefusalReason says which value or limit refused an upload
 // (2026-10-16: an unsupported type and a bad part alike read "invalid").
 func notionFileUploadRefusalReason(err error) string {
-	switch storedFileTypeAdmissionCode(err) {
-	case errorCodeFileUnsafeType:
-		return "Files of this type can't be uploaded: a browser could run them."
-	case errorCodeFileContentTypeInvalid:
+	if storedFileTypeAdmissionCode(err) == errorCodeFileContentTypeInvalid {
 		return "content_type isn't a valid media type."
 	}
 	switch {

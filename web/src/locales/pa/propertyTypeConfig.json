@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "ਇਹ ਵਿਕਲਪ ਮਿਟਾਉਣਾ ਹੈ?",
   "defaultOptionKept": "ਡਿਫ਼ਾਲਟ ਵਿਕਲਪ ਨੂੰ ਮਿਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ",
   "defaultOptionKeptOk": "ਠੀਕ ਹੈ",
+  "optionNameTaken": "ਕਿਸੇ ਹੋਰ ਵਿਕਲਪ ਵਿੱਚ ਇਹ ਨਾਮ ਪਹਿਲਾਂ ਹੀ ਵਰਤਿਆ ਜਾ ਰਿਹਾ ਹੈ।",
+  "optionNameTakenOk": "ਠੀਕ ਹੈ",
   "optionDescription": "ਵਿਕਲਪ ਵੇਰਵਾ",
   "optionDescriptionPlaceholder": "ਵੇਰਵਾ ਸ਼ਾਮਲ ਕਰੋ…",
   "addOptionDescription": "ਵੇਰਵਾ ਸ਼ਾਮਲ ਕਰੋ",

@@ -40,9 +40,25 @@ function assertStringList(values, label) {
   if ([...values].sort().join('\n') !== values.join('\n')) throw new Error(`${label} must be sorted`)
 }
 
+// What a browser runs or draws as a document of Leafen's own: a script (the
+// JavaScript types WHATWG's MIME Sniffing names, which a script tag loads
+// even under nosniff), a style sheet, HTML or XML. None may be served as it
+// is; the allow list below is checked against them so it never grows into one.
+const runnableContentTypes = new Set([
+  'application/ecmascript', 'application/javascript', 'application/x-ecmascript', 'application/x-javascript',
+  'text/ecmascript', 'text/javascript', 'text/javascript1.0', 'text/javascript1.1', 'text/javascript1.2',
+  'text/javascript1.3', 'text/javascript1.4', 'text/javascript1.5', 'text/jscript', 'text/livescript',
+  'text/x-ecmascript', 'text/x-javascript', 'text/css', 'text/html', 'application/xhtml+xml', 'application/xml',
+  'text/xml', 'text/xsl', 'image/svg+xml',
+])
+
+function runnableContentType(value) {
+  return runnableContentTypes.has(value) || value.endsWith('+xml') || value.endsWith('/xml')
+}
+
 function assertContract(contract) {
-  if (contract?.schemaVersion !== 1 || contract?.name !== 'file-security-policy') {
-    throw new Error('file security policy must use schemaVersion 1')
+  if (contract?.schemaVersion !== 2 || contract?.name !== 'file-security-policy') {
+    throw new Error('file security policy must use schemaVersion 2')
   }
   if (contract.defaultContentType !== 'application/octet-stream') {
     throw new Error('file security policy must retain the binary fallback')
@@ -55,15 +71,35 @@ function assertContract(contract) {
       throw new Error(`file security policy requires ${key}`)
     }
   }
-  assertStringList(contract.activeContentTypes, 'activeContentTypes')
-  assertStringList(contract.activeExtensions, 'activeExtensions')
+  // The allow list: the types Leafen serves a stored file as, from its own
+  // origin; any other is served as the binary fallback, to save.
+  assertStringList(contract.servedContentTypes, 'servedContentTypes')
+  if (!contract.servedContentTypes.includes(contract.defaultContentType)) {
+    throw new Error('servedContentTypes must hold the binary fallback')
+  }
+  for (const value of contract.servedContentTypes) {
+    if (value !== value.toLowerCase() || !/^[a-z0-9][a-z0-9.+-]*\/[a-z0-9][a-z0-9.+-]*$/u.test(value)) {
+      throw new Error(`servedContentTypes ${value} must be a lowercase media type`)
+    }
+    if (runnableContentType(value)) throw new Error(`servedContentTypes ${value} is a type a browser runs`)
+  }
+  // The type a file stored without one is served as, by its name's extension.
+  const extensions = Object.keys(contract.extensionContentTypes ?? {})
+  assertStringList(extensions, 'extensionContentTypes')
+  for (const [extension, value] of Object.entries(contract.extensionContentTypes)) {
+    if (!/^[a-z0-9]+$/u.test(extension)) throw new Error(`extensionContentTypes ${extension} must be a lowercase extension`)
+    if (!contract.servedContentTypes.includes(value)) throw new Error(`extensionContentTypes ${extension} must name a served type`)
+  }
   // HTML a build with the app platform keeps, to open only in a frame with no
-  // origin (docs/app-platform.md 14): never served inline from Leafen's origin.
+  // origin (docs/app-platform.md 14): served only as an attachment with no
+  // origin and no scripts, never inline from Leafen's origin.
   if (contract.sandboxedHtml?.contentType !== 'text/html') throw new Error('sandboxedHtml must name text/html')
   assertStringList(contract.sandboxedHtml.extensions, 'sandboxedHtml.extensions')
-  for (const extension of contract.sandboxedHtml.extensions) {
-    if (!contract.activeExtensions.includes(extension)) throw new Error(`sandboxedHtml extension ${extension} must stay an active extension`)
-  }
+  // An SVG drawing is served as the drawing the server cleaned of what could
+  // run or reach out, under a policy with no origin; saved, as its bytes, to
+  // save.
+  if (contract.cleanedSvg?.contentType !== 'image/svg+xml') throw new Error('cleanedSvg must name image/svg+xml')
+  assertStringList(contract.cleanedSvg.extensions, 'cleanedSvg.extensions')
 }
 
 function renderGo(contract, digest) {
@@ -80,18 +116,25 @@ function renderGo(contract, digest) {
     `\terrorCodeFileUnsafeType = ${JSON.stringify(contract.errors.unsafeType)}`,
     ')',
     '',
-    'var activeFileContentTypes = map[string]struct{}{',
-    ...contract.activeContentTypes.map((value) => `\t${JSON.stringify(value)}: {},`),
+    // A list, not a map: gofmt releases align a map's long keys differently.
+    'var servedFileContentTypeList = []string{',
+    ...contract.servedContentTypes.map((value) => `\t${JSON.stringify(value)},`),
     '}',
     '',
-    'var activeFileExtensions = map[string]struct{}{',
-    ...contract.activeExtensions.map((value) => `\t${JSON.stringify(value)}: {},`),
+    'var fileExtensionContentTypes = map[string]string{',
+    ...Object.entries(contract.extensionContentTypes).map(([extension, value]) => `\t${JSON.stringify(extension)}: ${JSON.stringify(value)},`),
     '}',
     '',
     `const sandboxedHTMLContentType = ${JSON.stringify(contract.sandboxedHtml.contentType)}`,
     '',
     'var sandboxedHTMLExtensions = map[string]struct{}{',
     ...contract.sandboxedHtml.extensions.map((value) => `\t${JSON.stringify(value)}: {},`),
+    '}',
+    '',
+    `const cleanedSVGContentType = ${JSON.stringify(contract.cleanedSvg.contentType)}`,
+    '',
+    'var cleanedSVGExtensions = map[string]struct{}{',
+    ...contract.cleanedSvg.extensions.map((value) => `\t${JSON.stringify(value)}: {},`),
     '}',
     '',
   ]
@@ -112,8 +155,6 @@ function renderTypeScript(contract, digest) {
     `  unsafeType: ${JSON.stringify(contract.errors.unsafeType)},`,
     '} as const;',
     '',
-    `export const activeFileContentTypes = ${JSON.stringify(contract.activeContentTypes)} as const;`,
-    `export const activeFileExtensions = ${JSON.stringify(contract.activeExtensions)} as const;`,
     `export const sandboxedHtmlContentType = ${JSON.stringify(contract.sandboxedHtml.contentType)};`,
     `export const sandboxedHtmlExtensions = ${JSON.stringify(contract.sandboxedHtml.extensions)} as const;`,
     '',

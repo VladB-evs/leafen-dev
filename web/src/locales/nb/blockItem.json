@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Opplastingen av filen mislyktes.",
   "uploadServerUnreachable": "Kunne ikke laste opp {{fileName}}: får ikke kontakt med serveren.",
   "uploadFileTooLarge": "Filen er for stor. Gjeldende opplastingsgrense er 5 GB.",
-  "uploadUnsafeFileType": "Filer med aktivt nettinnhold, som HTML, SVG, XML og JavaScript, kan ikke lastes opp.",
   "uploadFinalizing": "Fullfører",
   "uploadingFile": "Laster opp {{fileName}}",
   "uploadPreparing": "Forbereder",
@@ -310,6 +309,10 @@
     "removedAll_one": "Fjernet {{count}} kopi.",
     "removedAll_other": "Fjernet {{count}} kopier.",
     "unavailable": "Den opprinnelige blokken er utilgjengelig.",
+    "noAccess": "Ingen tilgang",
+    "noAccessBody": "Bare personer som kan åpne originalsiden, kan se hva den inneholder.",
+    "accessRequested": "Tilgang forespurt",
+    "accessRequestLater": "Prøv på nytt senere",
     "unsyncAllKept_one": "{{count}} kopi ble stående uendret: du kan ikke endre siden eller innholdet.",
     "unsyncAllKept_other": "{{count}} kopier ble stående uendret: du kan ikke endre sidene eller innholdet.",
     "unsyncedAll_one": "Avsynkroniserte {{count}} kopi.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Åpne i Leafen"
   },
   "blockEmpty": {
+    "missing": "«{{name}}» kom ikke med i importen – legg den til her",
     "upload": "Last opp",
     "link": "Lenke",
     "chooseFile": "Velg en fil",

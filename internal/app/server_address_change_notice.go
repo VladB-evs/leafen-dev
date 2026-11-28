@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // When the server's address changes, everyone on it is told in their inbox
@@ -65,6 +65,7 @@ func notifyAddressChanged(app core.App, previous, address string) {
 	projections := []productNotificationProjection{}
 	for _, person := range people {
 		workspaceID, err := personNoticeWorkspace(app, person.ID, "")
+		// dropped read: a notice only; unread, that person's notice is left out
 		if err != nil || workspaceID == "" {
 			continue
 		}

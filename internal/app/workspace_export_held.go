@@ -3,7 +3,7 @@ package app
 import (
 	"log/slog"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // An export whose page — the page it exports, or the one holding the

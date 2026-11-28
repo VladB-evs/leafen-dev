@@ -1,6 +1,7 @@
 import { i18next } from "@/i18n";
 import { fileTransferErrorCodes, serverDiskRefusals, type ServerDiskRefusal } from "@/fileTransferWire.generated";
 import { productErrorText } from "@/lib/productErrorText";
+import { errorField } from "@/lib/errorField";
 
 /**
  * A write the server refused for its disk, said as the server classed it
@@ -21,10 +22,11 @@ const SAID: Record<ServerDiskRefusal, readonly [cause: string, nextAction: strin
   [serverDiskRefusals.smallRailway]: ["meanings.railwayVolumeTooSmall", "meanings.growRailwayVolume"],
 };
 
+// Read as the product's error presentation reads a failure (lib/errorField.ts):
+// a failure whose fields throw as they are read is no disk refusal.
 function refusalCause(error: unknown): ServerDiskRefusal | null {
-  const record = error as { code?: unknown; causeKey?: unknown } | null;
-  if (record?.code !== fileTransferErrorCodes.serverDiskLow) return null;
-  const cause = record.causeKey;
+  if (errorField(error, "code") !== fileTransferErrorCodes.serverDiskLow) return null;
+  const cause = errorField(error, "causeKey");
   return typeof cause === "string" && Object.hasOwn(SAID, cause) ? cause as ServerDiskRefusal : serverDiskRefusals.full;
 }
 

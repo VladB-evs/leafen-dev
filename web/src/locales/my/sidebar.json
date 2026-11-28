@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "အလုပ်ခွင် မီနူးကို ပိတ်ရန်",
   "workspaceMenu": "အလုပ်ခွင် မီနူး",
   "workspaceExportDialogTitle": "ထုတ်ယူရန်",
-  "workspaceExportNativeDescription": "ဤအလုပ်ခွင်ကို ရွှေ့ရန် သို့မဟုတ် ပြန်လည်ရယူရန်အတွက် ပြည့်စုံသော Leafen အရန်သိမ်းဆည်းမှု။ ဤဖော်မတ်သည် Leafen ဖွဲ့စည်းပုံနှင့် မက်တာဒေတာကို ထိန်းသိမ်းထားသည်။",
+  "workspaceExportNativeDescription": "ဖိုင်များနှင့် မှတ်ချက်များ ပါဝင်သော ဤ workspace ၏ မည်သည့်အရာမျှ မဆုံးရှုံးသည့် မိတ္တူဖြစ်ပြီး Leafen က ဗလာ workspace တစ်ခုအဖြစ် တင်သွင်းနိုင်ပါသည်။",
   "workspaceExportCurrentJob": "လက်ရှိ အလုပ်ခွင် တင်ပို့မှု",
   "workspaceExportStarting": "စတင်နေသည်...",
   "workspaceExportRetry": "ထပ်စမ်းရန်",

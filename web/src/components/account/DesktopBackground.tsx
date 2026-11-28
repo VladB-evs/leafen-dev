@@ -13,6 +13,7 @@ import rows from "@/components/settings/SettingsItemRows.module.css";
 import { styles as settingsStyles } from "@/components/settings/workspaceSettingsOverviewStyles";
 import { ListNotice } from "@/components/settings/SettingsRowNotice";
 import { styles } from "./accountSettingsStyles";
+import { errorField } from "@/lib/errorField";
 
 // The desktop app's "This computer" settings, beside its server accounts:
 // keeping on behind its last window once it is closed (Notion's app's
@@ -66,7 +67,7 @@ export function DesktopBackground({ initial }: { initial?: DesktopBackgroundStat
       answered.current = answer;
       setState(answer);
     }).catch((reason: unknown) => {
-      if (String((reason as { message?: unknown } | null)?.message ?? reason).includes(COMMAND_SEARCH_KEY_TAKEN)) {
+      if (String(errorField(reason, "message") ?? reason).includes(COMMAND_SEARCH_KEY_TAKEN)) {
         setRefusedKey(next.commandSearchShortcut ?? commandSearchShortcutText(now, mac));
         return;
       }

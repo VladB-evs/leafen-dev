@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A discussion started on a page edits what it was started on, as
-// get-version-changes counts it, as Notion's does (seen 2026-11-22, worker
-// w2328 and worker w2334, twice): a block listed for an edit in the range
+// get-version-changes counts it, as Notion's does (seen 2026-11-22, twice):
+// a block listed for an edit in the range
 // was first or last edited when a discussion was started on its words, or on
 // it, and its commenter is among its contributors, an agent's as the agent's
 // (an integration's edit then an MCP comment: both, in that order, last

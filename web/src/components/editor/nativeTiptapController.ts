@@ -105,7 +105,7 @@ export function createNativeTiptapController(
         .setMeta(nativeProjectionMeta, true).setMeta("addToHistory", false));
     },
   });
-  const canInput = () => canWrite() || !!document && suggestions.active();
+  const canInput = () => canWrite() || !!document && suggestions.active() && getAdapter().graph.blocks.length > 0; // no caret where nothing can be suggested on, as Notion's empty page (seen 2026-11-28)
   const held = (state = editor.state): Held => {
     const chosen = options.chosenBlocks?.();
     const blocks = chosen?.size ? new Set(getAdapter().graph.blocks.map(block => block.id)) : null;

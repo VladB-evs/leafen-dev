@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A full-page database whose page's title is its name — one of two or more
@@ -198,6 +198,7 @@ func sourceNameSpansForPage(app core.App, sourceID, title string) []graphTextSpa
 // so (databaseNamingSources).
 func databaseOwnName(app core.App, ownerID, pageID, blockID string, holder *core.Record) (string, []graphTextSpan, bool) {
 	content, found, err := storedDatabaseBlockContent(app, ownerID, pageID, blockID)
+	// dropped read: names only; unread, the database goes by its sources' names
 	if err != nil || !found {
 		return "", nil, false
 	}
@@ -207,6 +208,7 @@ func databaseOwnName(app core.App, ownerID, pageID, blockID string, holder *core
 		Generated string `json:"generatedPageTitle"`
 	}{}
 	_ = json.Unmarshal([]byte(content), &fields)
+	// dropped read: names only; unread, the database goes by its own title
 	if top, found, err := loadDatabasePageBlock(app, ownerID, pageID); err == nil && found && top.ID == blockID &&
 		holder != nil && isFullPageDatabase(holder) {
 		// Untitled, it has none: one of several goes by its sources' names
@@ -229,6 +231,7 @@ func databaseOwnName(app core.App, ownerID, pageID, blockID string, holder *core
 	}
 	if !fields.Linked {
 		names, err := databaseContainerNames(app, []string{blockID})
+		// dropped read: names only; unread, the database goes by its own title
 		if name := names[blockID]; err == nil && name.Several && strings.TrimSpace(name.Title) != "" {
 			return name.Title, name.Spans, true
 		}

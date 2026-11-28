@@ -5,15 +5,15 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The address each connection last came through (reached_via): an agent's
 // (noteMCPConnectionReach), a program's calling the API with its key, and a
 // Notion-compatible integration's — its OAuth grant, an internal
-// connection's grant, a personal access token (2026-11-22, user decision on
-// an address change's forwarding end: whoever's connection still uses an
+// connection's grant, a personal access token (before an address change's
+// forwarding ends: whoever's connection still uses an
 // earlier address is told to move it before the forward ends,
 // server_address_forwarding_end_notice.go). A program's address is written
 // only when it changes, noted in memory for the run and written behind the

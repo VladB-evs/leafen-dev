@@ -40,6 +40,7 @@ import trashStyles from "./TrashView.module.css";
 import { untitledPageDisplayTitle } from "../lib/pageTitle";
 import { unansweredReadText } from "@/lib/unansweredRead";
 import { heldDatabaseKey, useTrashLegalHolds } from "@/lib/trashLegalHolds";
+import { errorField } from "@/lib/errorField";
 
 function pageTitle(page: Page) {
   return pageNamesNow.title(page);
@@ -243,7 +244,7 @@ export function TrashView({
       window.requestAnimationFrame(() => listRef.current?.focus());
     } catch (error) {
       onStatus(t(isLegalHoldPermanentDeleteError(error) ? "trashView:confirm.legalHoldError"
-        : (error as { code?: unknown } | null)?.code === pagePermanentDeleteErrorCodes.conflict ? "trashView:toast.deletingAlready" : "trashView:toast.couldntDelete"), "error");
+        : errorField(error, "code") === pagePermanentDeleteErrorCodes.conflict ? "trashView:toast.deletingAlready" : "trashView:toast.couldntDelete"), "error");
     } finally {
       setActionBusy(false);
     }

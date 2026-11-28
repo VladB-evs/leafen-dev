@@ -9,12 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// An app signs in through the browser (the multi-server decision's
-// 2026-10-20 "같은 날 다듬음"): the packaged app opens the server's
+// An app signs in through the browser: the packaged app opens the server's
 // "register this app" page in the system's browser with where to come back
 // and a PKCE challenge (auth_app_return.go). A browser signed in there — or
 // after signing in as usual — registers the app with one press; the page

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notionBlockFileUploadContent is a block's managed file request before the
@@ -66,6 +66,9 @@ func resolveNotionCompletedFileUpload(
 		return graphFileBlockContent{}, notionFileUploadMissing(publicID)
 	}
 	upload, err := loadProductFileUploadByID(app, identity.PrincipalID, resolved.InternalID)
+	if storageFailure(err) {
+		return graphFileBlockContent{}, err
+	}
 	if err != nil || upload.WorkspaceID != identity.WorkspaceID {
 		return graphFileBlockContent{}, notionFileUploadMissing(publicID)
 	}

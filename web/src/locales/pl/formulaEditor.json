@@ -34,7 +34,8 @@
     "date": "Data",
     "list": "Lista",
     "people": "Osoby",
-    "special": "Specjalne"
+    "special": "Specjalne",
+    "variables": "Zmienne"
   },
   "definition": "Definicja",
   "showDefinition": "Pokaż dokumentację",
@@ -90,6 +91,9 @@
     "argumentsMissing": "Funkcji {{name}}() brakuje argumentów: potrzebuje {{expected}}, a ma {{given}}.",
     "argumentExtra": "Za dużo argumentów dla funkcji {{name}}().",
     "callFailed": "Nie udało się uruchomić funkcji {{name}}().",
+    "notCalled": "{{name}}() wymaga nawiasów, aby zadziałać.",
+    "noArguments": "{{name}}() nie przyjmuje wartości, więc nie można jej wywołać po wartości.",
+    "identifierExpected": "W tym miejscu powinna być nazwa.",
     "roundNonInteger": "Zaokrąglanie wymaga całkowitej liczby miejsc dziesiętnych, a nie {{precision}}.",
     "roundTooManyPlaces": "Zaokrąglanie działa do 12 miejsc dziesiętnych, więc {{precision}} nie zadziała.",
     "toNumberList": "Nie można przekazać listy do toNumber(); użyj first() lub at(), aby wybrać jeden element, albo map(), aby przetworzyć każdy z osobna.",

@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	ygowebsocket "github.com/reearth/ygo/provider/websocket"
 )
 
@@ -90,6 +90,7 @@ func (a *ygoRoomAuthorization) Authorize(request *http.Request) (ygowebsocket.Co
 	// The revision is read before the access, so a change committed between
 	// the two is checked again at the socket's first write.
 	revision, err := currentAccessRevision(a.app)
+	// dropped read: noted as the server's failure above (500); the socket asks again
 	if err != nil {
 		a.refusals.note(a.app, request, user.Id, http.StatusInternalServerError, errorCodeUnauthorized, "access_revision")
 		return ygowebsocket.ConnectionConfig{}, false

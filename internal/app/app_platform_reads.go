@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What an app read of a person's data (docs/app-platform.md 15): each read
@@ -168,12 +168,14 @@ func appDataReadsRoute(event *core.RequestEvent) error {
 func appDataReadTitle(app core.App, personID, kind, target string) string {
 	switch kind {
 	case "page":
+		// dropped read: a title only; unread, the read is listed untitled
 		if read, err := authorizePage(app, personID, target, permissionWorkspaceRead); err == nil && read.Page != nil {
 			return strings.TrimSpace(read.Page.GetString("title"))
 		}
 	case "workspace":
 		// Its owner reads it as its members do: the workspace's own reading
 		// rule says who may, not its membership rows, which hold members only.
+		// dropped read: a title only; unread, the read is listed untitled
 		if read, err := authorizeWorkspace(app, personID, target, permissionWorkspaceRead); err == nil && read.Workspace != nil {
 			return strings.TrimSpace(read.Workspace.GetString("name"))
 		}

@@ -90,7 +90,7 @@ export function TopBarSharePageRules({ rules: rulesAccess, disabled, canAdd = tr
         readOnly={rule.fixed === true} more={more} removeMark={more}
         onChange={role => void change({ action: "update", ruleId: rule.id, role: role as RuleRole })}
         onRemove={() => void change({ action: "delete", ruleId: rule.id })} />;
-      // A phone's rule reads as a person's line, as Notion's (read 2026-11-18 on a Galaxy A90's Chrome at 411, w1949):
+      // A phone's rule reads as a person's line, as Notion's (read 2026-11-18 on a Galaxy A90's Chrome at 411):
       // the property's mark in its tile, the name over its role, and "⋯" opening "사용 권한 변경" with "권한 규칙 삭제"
       // under a bin; People's own rule, which is fixed, has no "⋯".
       return parts.phone ? <div key={rule.id} className={rulesStyles.phoneRule} data-share-page-rule={rule.role}>
@@ -127,8 +127,7 @@ export function TopBarSharePageRules({ rules: rulesAccess, disabled, canAdd = tr
  * heading 15px, "새 규칙 추가" 52px with a 40px tile at the section's edge and
  * no example under it, and a rule's line with its icon in a grey tile. The
  * property section's lines are 40px, 6px over and under, their words 17px
- * (read 2026-11-18 on a Galaxy A90's Chrome at 411 in a Business database,
- * w1949).
+ * (read 2026-11-18 on a Galaxy A90's Chrome at 411 in a Business database).
  */
 export function useRuleParts(section: "page" | "property" = "page") {
   const { phone } = useSidebarLayout(true);

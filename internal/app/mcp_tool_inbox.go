@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The inbox tools (mcp_inbox.go): the person's unread notices a page at a
@@ -208,7 +208,7 @@ func readMCPInboxItem(ctx context.Context, app core.App, input leafenMCPInboxIte
 		if busy := mcpPageHeld(app, authority, notice.PageID); busy != "" {
 			return nil, leafenMCPInboxItemOutput{}, mcpPageBusy(busy)
 		}
-		return nil, leafenMCPInboxItemOutput{}, errors.New("the person can't open that page any more")
+		return nil, leafenMCPInboxItemOutput{}, mcpRefusedUnlessStorage(errors.New("the person can't open that page any more"), err)
 	}
 	// Titles and the thread as the agent reads them: a page mentioned in
 	// one that is closed to it reads "Untitled" (mcp_reader_mentions.go).
@@ -217,13 +217,16 @@ func readMCPInboxItem(ctx context.Context, app core.App, input leafenMCPInboxIte
 	// page holding the item's database, as for a comment on the item.
 	page := notice.PageID
 	if notice.ItemID != "" && notice.ItemID == page {
+		// dropped read: names the item's place only; unread, the item's own page is named
 		if record, err := app.FindRecordById(pagesCollection, page); err == nil && isDatabaseRowPageRecord(record) {
+			// dropped read: names the item's place only; unread, the item's own page is named
 			if container, err := databaseRowPageContainer(app, record); err == nil {
 				page = container
 			}
 		}
 	}
-	_ = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": page}).Row(&output.Page)
+	// dropped read: the notice's words only; unread, its page goes unnamed.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": page}), &output.Page)
 	output.Page = mcpRowTitleAsRead(app, closed, page, output.Page)
 	// The database item a notice names (notification_item_now.go), or the
 	// item its block is.
@@ -232,6 +235,7 @@ func readMCPInboxItem(ctx context.Context, app core.App, input leafenMCPInboxIte
 		item = notice.BlockID
 	}
 	if item != "" {
+		// dropped read: names the item only; unread, it goes unnamed, never one closed to them
 		if visible, err := deadlineRecipientCanSee(app, authority.PrincipalID, storedDeadlineNotice{PageID: notice.PageID, RowID: item}); err == nil && visible {
 			output.Item = mcpRowTitleAsRead(app, closed, item, databaseRowPageTitle(app, item))
 		}

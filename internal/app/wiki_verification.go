@@ -3,8 +3,8 @@ package app
 import (
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func cancelWikiVerificationGeneration(app core.App, page *core.Record) error {

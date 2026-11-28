@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What the person does on their screen for a step (person_steps.go), signed
@@ -238,6 +238,7 @@ func keepPersonStepRecoveryCode(event *core.RequestEvent, step storedPersonStep,
 	// The wrap moved the schedule's revision: a body made on the one
 	// before follows it.
 	if revision, ok := body["revision"].(float64); ok && int(revision) == before.Revision {
+		// dropped read: the answer's revision only; unread, the step's own is kept
 		if after, err := loadScheduledBackup(event.App); err == nil {
 			body["revision"] = after.Revision
 		}

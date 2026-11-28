@@ -6,7 +6,7 @@ import own from "./InternalConnection.module.css";
 import asks from "./McpTokenAsks.module.css";
 
 /**
- * "모두 맡기기(묻지 않음)" (decided 2026-11-13): on, an agent with this token
+ * "모두 맡기기(묻지 않음)": on, an agent with this token
  * does what can't be undone without asking; off, as a token starts, it asks
  * the person in their conversation first, allowed once or for an hour
  * (mcp_action_approvals.go). The person turns it here at once; the agent may

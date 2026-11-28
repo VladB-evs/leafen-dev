@@ -276,7 +276,8 @@
     "meta": "Bu serverning versiyasi va yangi versiyalarni tekshirish.",
     "currentTitle": "Joriy versiya",
     "securityBand": "{{version}} xavfsizlik yangilanishi chiqdi. Bu serverni yangilang.",
-    "securityBandOpen": "Yangilanishni ko‘rish"
+    "securityBandOpen": "Yangilanishni ko‘rish",
+    "checkOutwardOff": "Bu serverning tashqi ulanishlari (Tashqaridan kirish) o‘chiq bo‘lganda o‘chiriladi, shuning uchun faqat reliz bilan birga kelgan ma’lumotdan foydalaniladi."
   },
   "map": {
     "title": "Xarita foni",
@@ -289,7 +290,8 @@
     "attribution": "Manba ko‘rsatmasi",
     "attributionPlaceholder": "Plitka provayderi talab qiladigan manba ko‘rsatmasi",
     "attributionUrl": "Manba havolasi",
-    "otherServers": "Boshqa plitka serveri uchun {z}, {x} va {y} o‘rinbosarlari bo‘lgan manzilni va provayderi talab qiladigan manba ko‘rsatmasini kiriting."
+    "otherServers": "Boshqa plitka serveri uchun {z}, {x} va {y} o‘rinbosarlari bo‘lgan manzilni va provayderi talab qiladigan manba ko‘rsatmasini kiriting.",
+    "outwardOff": "Bu serverning tashqi ulanishlari (Tashqaridan kirish) o‘chiq, shuning uchun faqat uning tarmog‘i ichidagi plitka serveri chizadi; aks holda xaritalar ichiga kiritilgan konturni ko‘rsatadi."
   },
   "schedule": {
     "title": "Rejali zaxira nusxalari",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Bu serverning ma’lumotlari boshqa serverga ko‘chirilgan, endi bu manzilda o‘sha server javob beradi.",
       "heldWaiting": "Bu server ma’lumotlari hali ham o‘zida ekanini tasdiqlagach, manzilini ochadi; zaxira server ishni o‘z ustiga olgan bo‘lishi mumkin.",
       "heldReplicaUnreachable": "Bu server o‘z replikasiga yetib bora olmayapti, shuning uchun manzili zaxira server yoki replika yana javob bergunicha kutadi.",
-      "unknown": "Manzil ochiq emas. Sababi «Tafsilotlar»da."
+      "unknown": "Manzil ochiq emas. Sababi «Tafsilotlar»da.",
+      "outwardOff": "Bu serverning tashqi ulanishlari o‘chiq, shuning uchun tunnel o‘z xizmatiga yeta olmaydi. Ularni pastdagi “Tashqi ulanishlar” bo‘limida yoqing."
     },
     "tokenInvalid": "Tunnelning tokenini va https:// bilan boshlanadigan manzilini tekshiring.",
     "addressInvalid": "https:// bilan boshlanadigan manzilni kiriting, masalan, https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Commitlarni ko‘rsatish",
     "changesNewest_one": "Faqat eng yangi {{count}} tasi ko‘rsatiladi.",
     "changesNewest_other": "Faqat eng yangi {{count}} tasi ko‘rsatiladi."
+  },
+  "outward": {
+    "title": "Tashqi ulanishlar",
+    "switch": "Bu tarmoqdan tashqariga ulanish",
+    "help": "Server o‘z tarmog‘idan tashqariga faqat self-hosting qo‘llanmasida ko‘rsatilgan narsalar uchun ulanadi: yangi versiya va homiylar ro‘yxatini har kuni tekshirish, ilovalar katalogi, brauzerlardagi xarita plitalari, havola ko‘rinishlari, tunnellar va siz ulanadigan xizmatlar. Ish maydoni ma’lumotlari o‘z-o‘zidan ularning hech biriga yuborilmaydi. Yopiq tarmoq uchun buni o‘chiring: shunda server bu kompyuter va uning tarmog‘idan tashqariga hech qayerga ulanmaydi, u yerdagi pochta serveri, kirish provayderi va zaxira nusxalar ishlashda davom etadi.",
+    "environmentOff": "Server muhit o‘zgaruvchisi LEAFEN_OUTWARD_CONNECTIONS=off orqali butun joylashtirish uchun o‘chirilgan."
   }
 }

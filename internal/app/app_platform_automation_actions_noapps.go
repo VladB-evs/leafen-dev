@@ -5,7 +5,7 @@ package app
 import (
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A server built without apps takes no app actions in automations.
@@ -18,6 +18,6 @@ func queueAutomationAppActions(_ core.App, _ databaseAutomationEvaluationCandida
 	return nil
 }
 
-func automationAppActionAllowed(core.App, pageAuthorization, interactiveAutomationAction) bool {
-	return false
+func automationAppActionAllowed(core.App, pageAuthorization, interactiveAutomationAction) (bool, error) {
+	return false, nil
 }

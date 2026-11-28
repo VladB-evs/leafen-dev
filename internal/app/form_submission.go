@@ -8,8 +8,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -67,7 +67,12 @@ func submitFormResponse(
 	// "익명" as Notion's (seen 2026-11-05), nor do its files name them.
 	// Anyone else, a guest, writes it with their own page access.
 	writer, respondent := principalID, principalID
-	anonymous := link.Audience == formAudienceWorkspace && formLinkAnonymous(app, link)
+	anonymous := false
+	if link.Audience == formAudienceWorkspace {
+		if anonymous, err = formLinkAnonymous(app, link); err != nil {
+			return formSubmitResponse{}, err
+		}
+	}
 	member := false
 	if link.Audience == formAudienceWorkspace && principalID != "" {
 		if member, err = formWorkspaceMember(app, principalID, link); err != nil {
@@ -315,11 +320,14 @@ func formSourceAnonymous(source formSource) bool {
 
 // formLinkAnonymous reads whether a form takes anonymous answers before its
 // answer is written; the write checks it again against what it then reads.
-func formLinkAnonymous(app core.App, link storedFormLink) bool {
+func formLinkAnonymous(app core.App, link storedFormLink) (bool, error) {
 	source, err := loadFormSource(
 		app, link.Owner, link.PageID, link.DataSourceID, link.ViewID, link.Audience, nil,
 	)
-	return err == nil && formSourceAnonymous(source)
+	if storageFailure(err) {
+		return false, err
+	}
+	return err == nil && formSourceAnonymous(source), nil
 }
 
 // formSubmissionRowID is the row an answer makes, the same for the same

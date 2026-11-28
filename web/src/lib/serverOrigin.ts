@@ -101,7 +101,7 @@ export function isActiveServerOrigin(origin: string): boolean {
 
 /**
  * An absolute address on the active server, as a link others open needs:
- * at its public address when it has one (tunnel decision of 2026-10-13, 5).
+ * at its public address when it has one.
  */
 export function serverUrl(path: string): string {
   return new URL(path, linkOrigin()).toString();

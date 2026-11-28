@@ -6,9 +6,9 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 const maxMCPSearchResults = maxWorkspaceSearchResults
@@ -307,6 +307,7 @@ func notionMCPSearchTitle(app core.App, result mcpSearchResult, shown string) (s
 		return "", false
 	}
 	var written bool
+	// dropped read: names only; unread, the result goes by its own title
 	if err := app.DB().NewQuery(`SELECT EXISTS(SELECT 1 FROM {{leafen_blocks}} WHERE [[page_id]] = {:pageId})`).
 		Bind(dbx.Params{"pageId": result.ID}).Row(&written); err != nil || !written {
 		return "", false

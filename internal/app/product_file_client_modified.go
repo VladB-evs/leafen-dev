@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A file keeps when the person's own copy was last changed, when the client
@@ -37,6 +37,7 @@ func setFileClientModified(app core.App, fileID string, milliseconds int64) erro
 // fileClientModified is a file's kept time, or 0.
 func fileClientModified(app core.App, fileID string) int64 {
 	var modified int64
+	// dropped read: a file's shown time only; unread, none is shown
 	if err := app.DB().NewQuery(`
 		SELECT COALESCE([[client_modified]], 0) FROM {{leafen_files}} WHERE [[id]] = {:id}
 	`).Bind(dbx.Params{"id": fileID}).Row(&modified); err != nil {

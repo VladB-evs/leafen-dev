@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's suggested edits (its tools' descriptions, 2026-11-13; a workspace
@@ -207,6 +207,9 @@ func createMCPSuggestedEdit(ctx context.Context, request *mcp.CallToolRequest, a
 func parseMCPSuggestedEditURL(app core.App, authority mcpAuthority, raw string) (string, string, []string, error) {
 	address, pair, _ := strings.Cut(strings.TrimSpace(raw), "?")
 	pageID, blockID, rootID, err := parseMCPDiscussionID(app, authority, address)
+	if storageFailure(err) {
+		return "", "", nil, failedBecause(errMCPToolFailed, err)
+	}
 	if err != nil || rootID == "" {
 		return "", "", nil, mcpInvalid("suggested_edit_url is the discussion:// address notion-create-suggested-edit or notion-get-comments gave")
 	}
@@ -327,6 +330,7 @@ func getMCPSuggestedEdit(ctx context.Context, app core.App, raw string) (*mcp.Ca
 		output.Before = output.After
 	}
 	if output.Status == "pending" {
+		// dropped read: which actions are offered only; unread, accept and reject aren't, the narrower side
 		if _, err := authorizePageBody(app, authority.PrincipalID, edit.pageID, permissionWorkspaceWrite); err == nil {
 			output.AllowedActions = []string{"accept", "reject"}
 		} else if edit.threads[0].AuthorID == authority.PrincipalID {

@@ -8,8 +8,8 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func registerManagedUserEmailRoutes(event *core.ServeEvent) {
@@ -80,7 +80,7 @@ func changeManagedUserEmail(event *core.RequestEvent, action string) error {
 			return err
 		}
 		if err := requireVerifiedOrganizationDomain(txApp, authorization.OrganizationID, email); err != nil {
-			return errManagedUserEmailInvalid
+			return leafen.RefusedUnlessStorage(errManagedUserEmailInvalid, err)
 		}
 		// An address the person no longer has says so before whether the
 		// list it was sent on is the latest (account_email.go's own change).

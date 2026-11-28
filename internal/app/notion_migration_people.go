@@ -6,14 +6,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The scan lists the Notion people and integrations an import names: in
 // person values and mentions, and as who made and last changed a page or row.
-// The plan says what becomes of each (decision of 2026-11-16, the user's
-// "나머지는 모두 추천 진행"): a person is mapped to a workspace member, or
+// The plan says what becomes of each: a person is mapped to a workspace
+// member, or
 // kept by their Notion name — the default for anyone the plan leaves out —
 // or invited, which only someone with an email can be, or left out of the
 // person values. An integration (Notion's bot users) is never a member: it

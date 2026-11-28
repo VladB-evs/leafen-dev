@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -344,7 +344,7 @@ func notificationEmailUnsubscribeUser(app core.App, request *http.Request) (stri
 		return "", false, nil
 	}
 	if _, err := app.FindRecordById("users", userID); err != nil {
-		return "", false, nil
+		return "", false, refusedUnlessStorage(nil, err)
 	}
 	return userID, true, nil
 }
@@ -377,6 +377,7 @@ func notificationEmailUnsubscribeResponse(event *core.RequestEvent, status int, 
 // cannot be read.
 func notificationEmailUnsubscribeLanguage(event *core.RequestEvent, userID string) string {
 	language, err := serverTextLanguage(event.App, userID, event.Request)
+	// dropped read: words' language only; unread, the request's is used
 	if err != nil {
 		return requestTextLanguageIn(event.App, event.Request)
 	}

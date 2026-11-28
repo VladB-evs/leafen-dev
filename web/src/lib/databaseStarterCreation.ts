@@ -16,6 +16,7 @@ import { showPageMadeHere, withServerMadePage, type PageMadeHereOutbox } from ".
 import { showPageAhead } from "./pagesShownAhead";
 import type { ProductStatusSink } from "./productStatus";
 import type { Page, Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 export type DatabaseStarterCreationChoice = { kind: "template"; selection: DatabaseStarterSelection } | { kind: "source"; source: DatabaseContainerSource };
 export type AddRootPageDetails = { teamspaceId?: string; title?: string; databaseChoice?: DatabaseStarterCreationChoice };
@@ -65,7 +66,7 @@ export async function withPageCursorRetry<T>(session: Session, pageId: string, s
   try {
     return await send();
   } catch (error) {
-    const code = error && typeof error === "object" ? Reflect.get(error, "code") : undefined;
+    const code = errorField(error, "code");
     if (code !== graphWireErrorCodes.pageCursorConflict || signal?.aborted) throw error;
     const current = await api.readPage(session, pageId, signal);
     return send(current.cursor, current.title);
@@ -75,7 +76,7 @@ export async function withPageCursorRetry<T>(session: Session, pageId: string, s
 /**
  * A new page made a blank full-page database on this device first — the add
  * window's "빈 데이터베이스", a sidebar shortcut's new database — as the
- * empty page's own "데이터베이스" is (user decision 2026-11-12: a press
+ * empty page's own "데이터베이스" is (a press
  * answers on the next frame; it waited for the server to make the page,
  * start its database and read the page list again, 777 ms on a NAS, and then
  * for the page to be kept here): the page is listed and shows in the press's

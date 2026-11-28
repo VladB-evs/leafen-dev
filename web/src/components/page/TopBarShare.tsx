@@ -182,7 +182,7 @@ function ShareWindow({
   }, [page.id, session.user.id, loadAttempt, readAgain]);
 
   // A refusal the grey note above already explains says so once, by turning
-  // that note red (decided 2026-11-06).
+  // that note red.
   const policyRefused = Boolean(state?.canManage !== false && (state?.guestsAllowed === false || state?.externalEmailAllowed === false)
     && errorCode === t("topBar:sharingSecurityBlocked"));
 

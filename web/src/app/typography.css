@@ -3,7 +3,7 @@
 @import "./typography.generated.css";
 
 /* The serif and code faces are bundled as the UI's are, so a serif page and
-   a code block look the same on every device (font decision B, 2026-10-30):
+   a code block look the same on every device:
    Source Serif 4 stands for Notion's Lyon Text, which is not open, with
    Noto Serif for each CJK script; code is in Notion's iA Writer Mono. A
    formula's code (its editor, an automation's message) is in it too, where

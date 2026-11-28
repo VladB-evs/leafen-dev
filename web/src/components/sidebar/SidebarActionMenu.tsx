@@ -53,8 +53,8 @@ export type SidebarBesidePlace = { main: RefObject<HTMLDivElement | null>; trigg
  */
 /**
  * A menu's width as Notion's, grown by up to FONT_SLACK for a row whose words
- * the product's own typefaces draw wider (the typeface decision of 2026-10-30
- * B approves their few pixels but not a cut value — "다음에서 열기 · 전체 페이지
+ * the product's own typefaces draw wider (their few pixels are allowed, but
+ * not a cut value — "다음에서 열기 · 전체 페이지
  * 보기" fills Notion's 240px exactly). A menu with a search keeps its width.
  */
 const FONT_SLACK = 24;

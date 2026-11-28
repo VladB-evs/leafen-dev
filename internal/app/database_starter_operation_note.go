@@ -8,8 +8,8 @@ import (
 // The database templates of the screen's new-database panel, said beside
 // the route the screen makes them with (POST /pages/{pageId}/database-starter,
 // a key's route too), so an agent makes one with the same result
-// (2026-11-22, the user: everything a person can do, an agent does to the
-// end; before, an agent heard to make a meeting notes database "from the
+// (everything a person can do, an agent does to the end; before, an agent
+// heard to make a meeting notes database "from the
 // meetings template on the screen"). The templates and what each offers to
 // choose are read from the catalog the screen's are; those the panel
 // doesn't offer (hidden) are left out.

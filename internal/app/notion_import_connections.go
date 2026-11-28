@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 const (
@@ -84,7 +84,7 @@ var (
 // saveNotionImportConnection keeps a Notion token as a workspace's import
 // connection, sealed with the server's key, once Notion takes it: what the
 // import screen's hidden field sends, and what an agent hands over from its
-// conversation (mcp_notion_migration_connect.go, user decision 2026-11-13).
+// conversation (mcp_notion_migration_connect.go).
 // The same request id answers the connection it made (created false), and
 // any other error is Notion's (notionProviderAPIError).
 func saveNotionImportConnection(ctx context.Context, app core.App, owner, workspaceID string, input notionImportConnectionInput) (storedNotionImportConnection, bool, error) {

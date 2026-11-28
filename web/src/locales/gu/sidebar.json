@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "વર્કસ્પેસ મેનૂ બંધ કરો",
   "workspaceMenu": "વર્કસ્પેસ મેનૂ",
   "workspaceExportDialogTitle": "નિકાસ",
-  "workspaceExportNativeDescription": "આ વર્કસ્પેસને ખસેડવા અથવા પુનઃસ્થાપિત કરવા માટેનું સંપૂર્ણ Leafen બેકઅપ. આ ફોર્મેટ Leafenની રચના અને મેટાડેટા જાળવી રાખે છે.",
+  "workspaceExportNativeDescription": "આ વર્કસ્પેસની ફાઇલો અને ટિપ્પણીઓ સહિતની નુકસાનરહિત નકલ, જેને Leafen ખાલી વર્કસ્પેસમાં આયાત કરી શકે છે.",
   "workspaceExportCurrentJob": "વર્તમાન વર્કસ્પેસ નિકાસ",
   "workspaceExportStarting": "શરૂ કરી રહ્યાં છીએ...",
   "workspaceExportRetry": "ફરી પ્રયાસ કરો",

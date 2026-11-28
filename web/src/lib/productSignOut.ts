@@ -1,6 +1,7 @@
 import { authErrorCodes, type AuthSession } from "@/authWire.generated";
 import { onServerAnswersAgain } from "@/lib/serverAnswers";
 import type { Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 /** Unsynced changes found at sign-out; a null count means they could not be read. */
 export type PendingSignOut = { count: number } | { count: null };
@@ -16,14 +17,6 @@ export interface ServerSessionTransport {
   revokeAuthSession(session: Session, sessionId: string): Promise<void>;
 }
 
-function errorField(error: unknown, key: "code" | "status"): unknown {
-  if (!error || typeof error !== "object") return undefined;
-  try {
-    return Reflect.get(error, key);
-  } catch {
-    return undefined;
-  }
-}
 
 // The server already refuses this token: the session is revoked, expired or
 // its account is closed, so nothing is left open on the server.

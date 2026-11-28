@@ -6,11 +6,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// How far a long backup, restore or backup file has got as it runs (user
-// 2026-11-22: a first backup to S3 ran 46 minutes, its status saying only
+// How far a long backup, restore or backup file has got as it runs (a first
+// backup to S3 can run 46 minutes, its status saying only
 // that it ran): its step, and the bytes and files done of all it has, for
 // the status the screen and agents read. One backup or restore runs at a
 // time (core.StoreKeyActiveBackup) and one backup file is made at a time, so

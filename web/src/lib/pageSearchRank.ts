@@ -54,7 +54,7 @@ const NUMBER = /\p{N}/u;
  * search find them (seen 2026-11-24 in test workspaces; the server's
  * mentionNameHoldsPiece). A piece of a script written without spaces is held
  * anywhere in a run of it ("@방학" finds "여름방학계획표"), as search finds it
- * (SEARCH_PAIRED; the 2026-10-14 search language decision), where Notion
+ * (SEARCH_PAIRED), where Notion
  * reads Korean by its dictionary's words ("방학" yes, "름방" and a made-up
  * word's inside no).
  */

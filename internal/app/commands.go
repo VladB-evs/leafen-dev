@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/pocketbase"
-	pocketbasecmd "github.com/pocketbase/pocketbase/cmd"
+	"ganigeorgiev.com/pocketbase/pocketbase"
+	pocketbasecmd "ganigeorgiev.com/pocketbase/pocketbase/cmd"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 )
@@ -23,12 +23,15 @@ func registerCommands(pb *pocketbase.PocketBase) {
 		restoreCommand(pb),
 		dataFree(backupCodeCommand()),
 		dataFree(memoryLimitCommand()),
-		appCommand(),
+		// The app commands work on an app's own files, and dev starts its
+		// own throwaway server, wherever --dir stands on the line.
+		dataFree(appCommand()),
 		serverData(tailscaleCommand(pb)),
 		serverData(addressCommand(pb)),
 		serverData(accountCommand(pb)),
 		serverData(connectCommand(pb)),
 		dataFree(setupCommand(pb)),
+		dataFree(updateFailureCommand(pb)),
 		dataFree(&cobra.Command{
 			Use:   "doctor",
 			Short: "Inspect the native Leafen runtime",
@@ -168,7 +171,7 @@ func noServerDataError(dir string) error {
 // none); the program runs a command line that names one without a window
 // (IsCommand).
 var commandNames = []string{"serve", "mcp", "backup", "restore", "backup-code", "memory-limit", "app", "tailscale", "address",
-	"account", "connect", "setup", "doctor", "help"}
+	"account", "connect", "setup", "update-failure", "doctor", "help"}
 
 // IsCommand says whether a command line is the server's: it names one of its
 // commands, or starts with a flag, as `leafen --dev serve` does.

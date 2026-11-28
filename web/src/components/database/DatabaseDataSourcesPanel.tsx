@@ -217,7 +217,7 @@ export function DatabaseDataSourcesPanel({
     if (answer === null) return;
     const index = surface.own.findIndex(({ id }) => id === dataSourceId);
     // The picker closes once it is chosen, the list saying the source is on
-    // its way (user decision 2026-11-12: a press answers on the next frame —
+    // its way (a press answers on the next frame —
     // the picker stayed up while the server moved it); a refusal says why.
     void run(async () => {
       setNotice(labels.dataSourceMoving);

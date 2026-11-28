@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Checkpoints mostly off the write path (2026-10-22, measured on a page of
@@ -98,6 +98,7 @@ func checkpointWAL(ctx context.Context, app core.App) {
 		// checkpoint — the replica's — held it back, the log's pages, those
 		// copied.
 		logged := 0
+		// dropped read: upkeep only; unread, this file's checkpoint waits for its next turn
 		if err := side.QueryRow(`PRAGMA wal_checkpoint(PASSIVE)`).Scan(new(int), &logged, new(int)); err != nil || logged < walFinishPages {
 			continue
 		}

@@ -104,7 +104,7 @@ export function addFileMenuRows<A extends Row>(menu: FileMenuRowsMenu<A>, block:
     if (file.onFullScreen) add("full-screen", t("blockHandle:media.fullScreen"), file.onFullScreen, undefined, keysFor("fullScreen"));
     add("view-original", t("blockHandle:media.viewOriginal"), file.onViewOriginal);
   }
-  // The apps that open this kind of file, when any do (document apps decision of 2026-10-10, 5).
+  // The apps that open this kind of file, when any do.
   if (file.openWith?.length) child("openWith", t("blockHandle:media.openWith"));
   // A document's block leads to every document, in the library.
   if (file.onAllDocuments) add("all-documents", t("blockHandle:media.allDocuments"), file.onAllDocuments);

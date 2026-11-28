@@ -11,7 +11,6 @@ import {
 import { organizationErrorCodes } from "@/organizationWire.generated";
 import type { Session } from "@/types";
 import { loadSession } from "./authSessionStore";
-import { assertSafeWorkspaceUpload } from "./fileSecurity";
 import { newId } from "./ids";
 import { activePersistentGeneratedLabels } from "./persistentGeneratedLabels";
 import {
@@ -249,7 +248,6 @@ function boundedIdentity(value: string | undefined, label: string) {
 }
 
 function validateUploadInput(file: File, scope: string, target: WorkspaceFileTarget) {
-  assertSafeWorkspaceUpload(file);
   const workspaceId = target.workspaceId?.trim() ?? "";
   if (!workspaceId) throw new RangeError("Workspace id is required for a file upload.");
   if (workspaceId.length > MAX_WORKSPACE_FILE_TARGET_CHARACTERS) {

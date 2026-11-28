@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A comment's Markdown attaches a file that notion-create-file-upload or
@@ -105,6 +105,7 @@ func mcpCommentFileAddress(app core.App, authority mcpAuthority, commentID strin
 // mcpCommentFileReadable says a comment the connection may read holds a file.
 func mcpCommentFileReadable(app core.App, authority mcpAuthority, commentID, fileID string) bool {
 	comment, err := loadCommentByID(app, commentID)
+	// dropped read: unread, the file is taken as one the agent can't open, the narrower side
 	if err != nil {
 		return false
 	}

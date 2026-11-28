@@ -5,6 +5,7 @@ import { useProductPages } from "@/components/product/productPagesContext";
 import type { GraphBlock } from "@/contentGraph";
 import { copyPageLink } from "./pageLinkClipboard";
 import { usePageNames } from "@/lib/pageNames";
+import { archivesPages, useWorkspaceGuest } from "@/lib/pageReaderChrome";
 import { requestInlineDatabase } from "@/lib/inlineDatabaseRequests";
 import { databasePageHref, openPageInNewTab, readDatabasePageViews, readPageLinkToCopy } from "@/lib/databasePageLink";
 import { openPagePeek } from "@/lib/pagePeek";
@@ -48,6 +49,8 @@ export function useBlockPageMenu(adapter: NativeEditorGraphAdapter, block: Graph
   const page = pageId ? context?.pages.find((candidate) => candidate.id === pageId) : undefined;
   const pageMenu = context?.pageMenu;
   const session = adapter.session;
+  // A guest archives no page (archivesPages).
+  const archives = archivesPages(useWorkspaceGuest(adapter.workspaceId));
   useEffect(() => {
     if (open && page) void readDatabasePageViews(session, page);
   }, [open, page?.id, page?.kind, session]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,7 +95,7 @@ export function useBlockPageMenu(adapter: NativeEditorGraphAdapter, block: Graph
     { id: "open-side", label: t("blockHandle:database.openInSidePeek"), en: "open in side peek", place: "open",
       hint: menuKeyHint("⌥Click"),
       run: () => { onDone(); openPagePeek(page.id); } },
-    editable && !database && { id: "archive", label: t(archived ? "pageArchive:unarchive" : "blockHandle:database.archive"),
+    editable && !database && archives && { id: "archive", label: t(archived ? "pageArchive:unarchive" : "blockHandle:database.archive"),
       en: archived ? "unarchive" : "archive", place: "trash",
       run: () => change(async (signal) => {
         const result = await pageMenu.onPageMetadataChange(page, { isArchived: !archived }, signal);

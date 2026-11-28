@@ -19,7 +19,7 @@ function formatDay(at: number, language: string) {
 
 /**
  * 보안 › 데이터 보존's list of the pages deleted for good that wait their 30
- * days (the page trash decision's 2026-09-30 addition): only the workspace's
+ * days (as Notion keeps a deleted page): only the workspace's
  * owner sees them, and brings one back or deletes it at once.
  */
 export function WorkspaceDeletedPages(props: { session: Session; workspaceId: string }) {

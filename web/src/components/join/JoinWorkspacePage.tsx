@@ -11,6 +11,7 @@ import { pushRoute } from "@/lib/router";
 import { invitationEndedText, personalInvitation, readSignupInvitation } from "@/lib/signupInvitation";
 import styles from "./JoinWorkspacePage.module.css";
 import { KeptIconGlyph } from "@/components/teamspace/KeptIconGlyph";
+import { errorField } from "@/lib/errorField";
 
 type JoinState =
   | { kind: "loading" }
@@ -21,7 +22,7 @@ type JoinState =
 
 // A link that invites to nothing says why where the server says.
 function refused(reason: unknown, t: TFunction): JoinState {
-  if ((reason as { code?: string } | null)?.code !== "LEAFEN_WORKSPACE_INVITE_LINK_INVALID") return { kind: "failed" };
+  if (errorField(reason, "code") !== "LEAFEN_WORKSPACE_INVITE_LINK_INVALID") return { kind: "failed" };
   return { kind: "invalid", why: invitationEndedText(reason, t) };
 }
 

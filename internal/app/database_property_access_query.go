@@ -4,7 +4,7 @@ import (
 	"errors"
 	"sort"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database query under the source's property access rules

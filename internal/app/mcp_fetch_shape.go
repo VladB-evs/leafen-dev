@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's MCP fetch answers with the kind of what it read, its title and

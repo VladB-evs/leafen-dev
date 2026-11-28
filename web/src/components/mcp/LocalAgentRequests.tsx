@@ -16,7 +16,7 @@ const ASK_EVERY_MS = 3000;
 
 /**
  * A packaged app's own server takes web agents through the tunnel but has no
- * sign-in outside (decided 2026-10-13): their requests to connect wait for the
+ * sign-in outside: their requests to connect wait for the
  * owner here, and opening one shows the usual consent screen. So do those of
  * agents on this computer, whose browser has no sign-in here (2026-11-09).
  * One of the window's tabs in sight asks for all of them, which hear its

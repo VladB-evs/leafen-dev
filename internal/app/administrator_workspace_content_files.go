@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A workspace's files as a server administrator sees them (administrator_
@@ -234,13 +234,11 @@ func downloadAdministratorWorkspaceFile(event *core.RequestEvent) error {
 		"file", record.Id, record.GetString("original_name")); err != nil {
 		return administratorContentError(event, err, "record")
 	}
-	event.Response.Header().Set("Content-Type", record.GetString("content_type"))
-	event.Response.Header().Set("X-Content-Type-Options", "nosniff")
-	sandboxStoredFileDownload(event.Response.Header(), record.GetString("content_type"))
+	serving := setStoredFileServing(event.Response.Header(), event.Request, record.GetString("original_name"), record.GetString("content_type"))
 	event.Response.Header().Set("Cache-Control", "no-store")
 	event.Response.Header().Set("Referrer-Policy", "no-referrer")
-	return serveNamedFile(fsys, event.Response, event.Request, record.BaseFilesPath()+"/"+record.GetString("blob"),
-		productFileResponseName(event.Request, record.GetString("original_name")))
+	return serveStoredFile(fsys, event.Response, event.Request, record.BaseFilesPath()+"/"+record.GetString("blob"),
+		productFileResponseName(event.Request, record.GetString("original_name")), serving)
 }
 
 // deleteAdministratorWorkspaceFile deletes a file no page uses, unless a

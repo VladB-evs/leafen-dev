@@ -8315,6 +8315,10 @@
       "type": "string"
      },
      {
+      "name": "dataSourceId",
+      "type": "string"
+     },
+     {
       "name": "title",
       "type": "string"
      },

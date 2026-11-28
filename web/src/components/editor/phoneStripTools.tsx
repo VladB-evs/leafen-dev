@@ -5,7 +5,7 @@ import styles from "./NativePhoneToolbar.module.css";
 
 // A phone's editing strip, as the Notion Android app's (measured 2026-11-21 on
 // the A90 at 411, the app's own tool names read from its screen, twice for
-// each kind of line; phones follow the app — the phone basis decision): every
+// each kind of line; phones follow the app): every
 // tool its own cell, an icon alone, no list's chevron and no cell of several.
 // The app's AI and dictation come first where it has them; Leafen has neither:
 // no built-in AI, dictation left to the keyboard's own.

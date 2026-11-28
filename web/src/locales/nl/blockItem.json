@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Uploaden van bestand is mislukt.",
   "uploadServerUnreachable": "Kan {{fileName}} niet uploaden: de server is niet bereikbaar.",
   "uploadFileTooLarge": "Bestand is te groot. De huidige uploadlimiet is 5 GB.",
-  "uploadUnsafeFileType": "Actieve webcontentbestanden zoals HTML, SVG, XML en JavaScript kunnen niet worden geüpload.",
   "uploadFinalizing": "Afronden",
   "uploadingFile": "{{fileName}} aan het uploaden",
   "uploadPreparing": "Voorbereiden",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} kopie verwijderd.",
     "removedAll_other": "{{count}} kopieën verwijderd.",
     "unavailable": "Het oorspronkelijke blok is niet beschikbaar.",
+    "noAccess": "Geen toegang",
+    "noAccessBody": "Alleen mensen die de oorspronkelijke pagina kunnen openen, kunnen zien wat die bevat.",
+    "accessRequested": "Toegang aangevraagd",
+    "accessRequestLater": "Probeer het later opnieuw",
     "unsyncAllKept_one": "{{count}} kopie is ongewijzigd gebleven: je kunt de pagina of de inhoud ervan niet wijzigen.",
     "unsyncAllKept_other": "{{count}} kopieën zijn ongewijzigd gebleven: je kunt hun pagina's of hun inhoud niet wijzigen.",
     "unsyncedAll_one": "{{count}} kopie gedesynchroniseerd.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Openen in Leafen"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” is niet meegekomen met de import — voeg het hier toe",
     "upload": "Uploaden",
     "link": "Link",
     "chooseFile": "Kies een bestand",

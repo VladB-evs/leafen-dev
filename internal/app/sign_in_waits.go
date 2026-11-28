@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // endSignInWaits ends the waits of a person's open screens once one of
 // their sign-ins ends — revoked by them or an administrator, by a password

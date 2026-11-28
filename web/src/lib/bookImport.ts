@@ -1,6 +1,6 @@
 import { ImportOutputBudget } from "./importOutputBudget";
 import { htmlReferenceHrefs, htmlToImportMarkdown } from "./importDocumentConverters";
-import { isRelativeImportHref, resolveArchivePath, type ImportAssetUploader, type ImportLeftOut, type ImportReference } from "./importReferences";
+import { isRelativeImportHref, missingFileReference, resolveArchivePath, type ImportAssetUploader, type ImportLeftOut, type ImportReference } from "./importReferences";
 import { listZipEntries } from "./zipArchiveReader";
 import { importParagraphText } from "./importMarkdownText";
 
@@ -94,8 +94,10 @@ export async function epubToImportMarkdown(blob: Blob, uploadAsset?: ImportAsset
         uploads.set(entry.name, upload);
       }
       const reference = await upload;
-      if (reference) references.set(href, reference);
-      else leftOut?.add(entry.name.split("/").pop() ?? entry.name);
+      const name = entry.name.split("/").pop() ?? entry.name;
+      // Refused, its place stays, named, and it is reported.
+      references.set(href, reference ?? missingFileReference(name));
+      if (!reference) leftOut?.add(name);
     }
     const markdown = htmlToImportMarkdown(html, references);
     budget.add(markdown.length + 2);

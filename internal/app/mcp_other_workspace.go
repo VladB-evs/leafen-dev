@@ -4,8 +4,8 @@ import (
 	"cmp"
 	"fmt"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A change that would take something of one workspace into another — a page
@@ -40,6 +40,7 @@ func mcpOtherWorkspace(format string, values ...any) error {
 
 // mcpWorkspaceNamed is a workspace as a refusal names it: its name and ID.
 func mcpWorkspaceNamed(app core.App, workspaceID string) string {
+	// dropped read: words of a refusal only; unread, the workspace goes by its id
 	if workspace, err := app.FindRecordById(workspacesCollection, workspaceID); err == nil {
 		return fmt.Sprintf("“%s” (%s)", workspace.GetString("name"), workspaceID)
 	}
@@ -62,8 +63,10 @@ func mcpMovedAcross(app core.App, written, pageID, fromWorkspaceID, toWorkspaceI
 func mcpLinkedAcross(app core.App, what, written, sourceWorkspaceID, placeWorkspaceID string) error {
 	crossing := workspaceCrossing{subject: what + " made here", from: placeWorkspaceID, place: written, to: sourceWorkspaceID, link: true}
 	if dataSourceID, ok := mcpLocalDataSourceID(app, written); ok {
-		_ = app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
-			Bind(dbx.Params{"id": dataSourceID}).Row(&crossing.whole)
+		// dropped read: the refusal's words only; unread, they don't name the
+		// source's page.
+		_, _ = queryRow(app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
+			Bind(dbx.Params{"id": dataSourceID}), &crossing.whole)
 	}
 	return mcpOtherWorkspace("%s", crossing.words(app))
 }
@@ -71,6 +74,7 @@ func mcpLinkedAcross(app core.App, what, written, sourceWorkspaceID, placeWorksp
 // mcpViewSourceError is why a view tab can't show a data source: one of
 // another workspace than its database's says so; else mcpDataSourceQueryError's.
 func mcpViewSourceError(app core.App, err error, databaseWorkspaceID, dataSourceID, written string) error {
+	// dropped read: words of an error only; unread, the general reason is told
 	if location, loadErr := loadMCPDataSourceLocation(app, dataSourceID); loadErr == nil && location.WorkspaceID != databaseWorkspaceID {
 		return mcpLinkedAcross(app, "a view", written, location.WorkspaceID, databaseWorkspaceID)
 	}

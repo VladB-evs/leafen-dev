@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// The instructions keep their room (2026-11-23, the gate's lap 9: rules
+// The instructions keep their room (2026-11-23: rules
 // added one at a time came to fill the 2,048 units Claude Code keeps, and
 // the outside services' and apps' short lines, which "always have their
 // room", fell out whole). The server checks it as it makes its first MCP

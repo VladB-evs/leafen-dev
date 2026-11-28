@@ -8,8 +8,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A batch of several files or a ZIP leaves a page saying what became of each
@@ -28,6 +28,7 @@ var workspaceImportBatchLogText = map[string]map[string]string{
 		"zipMappings": "페이지 매핑 (처음 20개만)", "zipNumber": "번호", "zipSource": "원본 파일 경로", "zipPage": "리펜 페이지",
 		"zipUnreferenced": "쓰이지 않은 첨부", "zipFilePath": "파일 경로", "zipAttachmentLink": "첨부 링크",
 		"zipOutput": "출력 파일", "zipMappingFile": "LeafenPageMapping.json",
+		"filesMissing": "가져오지 못한 파일 %d개 — 페이지에 그 자리를 비워 두었으니 다시 추가하세요:",
 	},
 	accountLanguageEn: {
 		"title": "Import Log - %s", "zipTitle": "Zip Import - %s - %s", "summary": "%[2]d of %[1]d files imported successfully.", "failedSummary": " %d file(s) failed.",
@@ -38,6 +39,7 @@ var workspaceImportBatchLogText = map[string]map[string]string{
 		"zipMappings": "Page Mappings (First 20 only)", "zipNumber": "Number", "zipSource": "Source File Path", "zipPage": "Leafen Page",
 		"zipUnreferenced": "Unreferenced Attachments", "zipFilePath": "File Path", "zipAttachmentLink": "Attachment Link",
 		"zipOutput": "Output Files", "zipMappingFile": "LeafenPageMapping.json",
+		"filesMissing": "Files that didn’t come in: %d. Each one’s place is left empty on its page, to add it again:",
 	},
 }
 
@@ -60,7 +62,7 @@ func workspaceImportBatchLogEscape(value string) string {
 func (r *durableJobRunner) writeWorkspaceImportBatchLog(job storedJob, payload workspaceImportJobPayload) error {
 	items := []workspaceImportBatchLogItem{}
 	if err := r.app.DB().NewQuery(`
-		SELECT [[position]],[[parent_position]],[[kind]],[[name]],[[title]],[[page_id]],[[state]],[[message]],[[file_id]]
+		SELECT [[position]],[[parent_position]],[[kind]],[[name]],[[title]],[[page_id]],[[state]],[[message]],[[details]],[[file_id]]
 		FROM {{leafen_workspace_import_batch_items}}
 		WHERE [[job_id]]={:jobId} ORDER BY [[position]]
 	`).Bind(dbx.Params{"jobId": job.ID}).All(&items); err != nil {
@@ -159,7 +161,7 @@ func (r *durableJobRunner) writeWorkspaceImportBatchFileTable(
 	if failed > 0 {
 		summary += fmt.Sprintf(text["failedSummary"], failed)
 	}
-	body.WriteString("<callout>\n\t" + summary + "\n</callout>\n")
+	body.WriteString("<callout>\n\t" + summary + "\n" + workspaceImportMissingFilesList(text, workspaceImportMissingFiles(items)) + "</callout>\n")
 	row := func(cells ...string) {
 		body.WriteString("<tr>\n")
 		for _, cell := range cells {

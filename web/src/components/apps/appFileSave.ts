@@ -5,7 +5,7 @@ import { randomUUID, sha256Hex } from "@/lib/browserCrypto";
 import { appBridgeRefusal } from "./appFrameBridge";
 import { askServerForApp } from "./appAskServer";
 
-// An app's file saved from its screen (document apps decision of 2026-10-10):
+// An app's file saved from its screen:
 // what a file's window keeps for it, and the save the frame's answerer makes.
 
 // An app's bytes become a file of a workspace through the resumable upload,
@@ -83,8 +83,8 @@ export async function saveAppFile(params: Record<string, unknown>, fileSave: Mut
   token: () => Promise<string>): Promise<unknown> {
   // As the person through the app: the bytes become a file in the page's
   // workspace, which then takes the block's place if the block still
-  // holds the version opened (document apps decision of 2026-10-10, 3).
-  // Over a newer one, the person chooses here, outside the app (11).
+  // holds the version opened. Over a newer one, the person chooses here,
+  // outside the app.
   const target = fileSave?.current;
   if (!target) throw appBridgeRefusal("unknownCall");
   const bytes = params.bytes;

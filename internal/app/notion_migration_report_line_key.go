@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A line of a migration's report is the same line whether the run wrote it
@@ -46,8 +46,10 @@ func notionMigrationReportLineKeys(app core.App) func(string) string {
 		}
 		holder := ""
 		// One no database answers to is a page's.
-		_ = app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_database_containers}} WHERE [[id]]={:id}`).
-			Bind(dbx.Params{"id": id}).Row(&holder)
+		// dropped read: how the report's merge compares lines only; unread, the
+		// mention is compared by its own ID, as a page's.
+		_, _ = queryRow(app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_database_containers}} WHERE [[id]]={:id}`).
+			Bind(dbx.Params{"id": id}), &holder)
 		pages[id] = cmp.Or(holder, id)
 		return pages[id]
 	}

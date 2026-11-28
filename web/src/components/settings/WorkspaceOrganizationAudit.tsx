@@ -47,7 +47,7 @@ function dayEdge(value: string, end: boolean) {
 }
 
 /**
- * The organization's audit log (the audit decision of 2026-10-21 20:05, 2):
+ * The organization's audit log:
  * read by person, period, kind and target on the server, page after page,
  * and exported as it is filtered; a person's name opens their history, a
  * target narrows the log to it. Those who keep the log also say whether

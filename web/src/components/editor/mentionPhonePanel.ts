@@ -6,7 +6,7 @@ import { largeViewportHeight } from "@/lib/softKeyboard";
  * and title) is a panel across the screen, 264 high, its foot on the
  * keyboard's top — the foot of what shows of the page — whatever line it was
  * typed on, over that line too where it is low, as Notion's Android app
- * (seen 2026-11-21 on a Galaxy A90, w2270, twice: 264dp from the keyboard's
+ * (seen 2026-11-21 on a Galaxy A90, twice: 264dp from the keyboard's
  * top up, rows 46dp; the line typed at the page's foot under it). Its tools
  * give way while it is open (NativePhoneToolbar.module.css). A tap outside it
  * closes it and goes no further — on the words typed in too, the caret

@@ -107,8 +107,8 @@ export function startFullPageDatabase(
 }
 
 /**
- * A page starting as a full-page database on this device first (user
- * decision 2026-11-12: a press answers on the next frame — the empty page's
+ * A page starting as a full-page database on this device first (a press
+ * answers on the next frame — the empty page's
  * "데이터베이스" and its views waited for the page to be read, the database
  * made and the page list read again, ~0.9 s on a NAS): the change that
  * removes its empty lines and makes its database, and its graph so changed,
@@ -157,7 +157,7 @@ function fullPageDatabaseStart(pageId: string, title: string, start?: FullPageDa
 
 /**
  * A full-page database a line becomes ("/데이터베이스 - 전체 페이지")
- * shown at once, as Notion opens it (user decision 2026-11-12: a press
+ * shown at once, as Notion opens it (a press
  * answers on the next frame — it waited for the line's change, the
  * database's start and the page list, 870 ms on a NAS): listed under its
  * page as a database and opening from what this device keeps, the database
@@ -337,8 +337,8 @@ function turnedPageTitle(database: Partial<GraphBlock>, title: string, sourceTit
 }
 
 /**
- * An inline database turned into a page, shown so at once (user decision
- * 2026-11-12: a press answers on the next frame — the turn showed once its
+ * An inline database turned into a page, shown so at once (a press answers
+ * on the next frame — the turn showed once its
  * four server steps and two reads were done, ~2 s on a NAS): the page made
  * here stands in its place, a page block chosen, listed under the page as a
  * full-page database, and opens from the database as the page shows it

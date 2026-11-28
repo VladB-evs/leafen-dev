@@ -19,8 +19,8 @@ import (
 	"time"
 )
 
-// A home router opens a port for the server by itself when asked (decided
-// 2026-10-17: reach the server directly before using a relay, with no router
+// A home router opens a port for the server by itself when asked (to
+// reach the server directly before using a relay, with no router
 // setting for the person). Two ways are asked, as most routers answer one:
 // NAT-PMP (RFC 6886) at the gateway, and UPnP's Internet Gateway Device found
 // by SSDP. Leafen asks for one TCP port, names it "Leafen", and asks again
@@ -61,7 +61,7 @@ func (mapping *PortMapping) Remove(ctx context.Context) error { return mapping.r
 
 // Probe says which ways the router answers — NAT-PMP's public address
 // question and UPnP's gateway search — opening nothing (an agent setting up
-// an address reads it; decided 2026-10-19).
+// an address reads it).
 func (mapper PortMapper) Probe(ctx context.Context) (natPMP bool, upnp bool) {
 	if _, err := mapper.natPMP(ctx, []byte{0, 0}, 12); err == nil {
 		natPMP = true
@@ -88,6 +88,7 @@ func (mapper PortMapper) Map(ctx context.Context, internal, external int) (*Port
 
 // localAddress is this computer's IPv4 address toward the network.
 func localAddress() (net.IP, error) {
+	// outward: sends nothing; it reads which address of this computer faces the network.
 	conn, err := net.Dial("udp4", "192.0.2.1:9")
 	if err != nil {
 		return nil, err
@@ -118,6 +119,7 @@ func (mapper PortMapper) natPMP(ctx context.Context, request []byte, replyLength
 	if err != nil {
 		return nil, err
 	}
+	// outward: the router of this computer's own network.
 	conn, err := (&net.Dialer{}).DialContext(ctx, "udp4", gateway)
 	if err != nil {
 		return nil, err
@@ -338,6 +340,7 @@ func (mapper PortMapper) mapUPnP(ctx context.Context, internal, external int) (*
 // reads the address by itself rather than the app's network reach table,
 // which this package, below the app, doesn't import.
 func GlobalIPv6() string {
+	// outward: sends nothing; it reads which address of this computer faces the network.
 	conn, err := net.Dial("udp6", "[2001:db8::1]:9")
 	if err != nil {
 		return ""

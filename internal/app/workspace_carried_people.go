@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A copy into another workspace — a page moved there, which is copied, or a
@@ -20,7 +20,7 @@ import (
 // (person_mention_names.go): a person the workspace doesn't know reads by
 // the name they were written with — here, the name the copy found them by —
 // renamed or gone since. Only a reader who can open the copy's top page
-// reads it, as only they read the values that name them (user 2026-11-23:
+// reads it, as only they read the values that name them (so
 // the name shows only where the copied content that names it can be read,
 // with no lookup of the server's accounts by ID outside it); nobody is
 // invited, added or offered to pick. Such a person reads as one who isn't

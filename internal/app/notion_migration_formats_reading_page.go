@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // Leafen's page the settings reading starts from, so that it shows live in
@@ -50,6 +50,9 @@ func notionMigrationFormatsReadingRoute(event *core.RequestEvent) error {
 		JOIN {{leafen_notion_migrations}} AS [[migration]] ON [[migration.id]]=[[reader.migration_id]]
 		WHERE [[reader.kind]]='reader' AND [[reader.notion_id]]='' AND json_extract([[reader.value]], '$.keyHash')={:hash}`).
 		Bind(dbx.Params{"hash": hash}).One(&found)
+	if storageFailure(err) {
+		return err
+	}
 	live := err == nil && len(hash) == 64 && found.Expires > time.Now().UnixMilli()
 	language := notionMigrationFormatsLanguage(event.App, found.Owner, event.Request)
 	words := notionMigrationFormatsReadingWords[language]

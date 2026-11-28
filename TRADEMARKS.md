@@ -1,7 +1,8 @@
 # Leafen trademarks
 
-Leafen's code is free under the GNU AGPL 3.0 (its SDK and connection contracts
-under the Apache License 2.0; see NOTICE). The name "Leafen" and the
+Leafen's code is free under the GNU AGPL 3.0 (what others use to build on
+it — the SDK, the connection contracts, the examples and more — under the
+Apache License 2.0; NOTICE lists them). The name "Leafen" and the
 Leafen logo are not: they say where a copy comes from, so people can trust
 that something called Leafen is Leafen. They are trademarks of Leafen's
 maintainer. When in doubt, ask at hello@leafen.org.

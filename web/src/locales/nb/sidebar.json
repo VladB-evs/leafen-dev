@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Lukk arbeidsområdemenyen",
   "workspaceMenu": "Arbeidsområdemeny",
   "workspaceExportDialogTitle": "Eksporter",
-  "workspaceExportNativeDescription": "En fullstendig Leafen-sikkerhetskopi for å flytte eller gjenopprette dette arbeidsområdet. Dette formatet bevarer Leafen-struktur og -metadata.",
+  "workspaceExportNativeDescription": "En tapsfri kopi av dette arbeidsområdet, inkludert filer og kommentarer, som Leafen kan importere til et tomt arbeidsområde.",
   "workspaceExportCurrentJob": "Pågående eksport av arbeidsområde",
   "workspaceExportStarting": "Starter …",
   "workspaceExportRetry": "Prøv på nytt",

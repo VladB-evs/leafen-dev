@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // Words written joined, with no space between them — "11/23", "2026-11-23",
@@ -22,8 +22,7 @@ import (
 // any page holding them, come before the other titles and bodies. A
 // number's words are whole (searchNumberWord), so for "11/23" no "110/230",
 // "1123" or "114-67 2383" is found, as Notion lists none. Notion orders the
-// rest by a weight it learns; Leafen keeps the index's order (decision
-// 2026-10-31).
+// rest by a weight it learns; Leafen keeps the index's order.
 
 // workspaceSearchJoinedRuns are the runs of words a part of the keywords
 // writes joined, each of two words or more.

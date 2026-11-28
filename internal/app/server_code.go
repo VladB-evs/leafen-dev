@@ -4,10 +4,10 @@ import (
 	"crypto/sha256"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A server's code (user decision 2026-11-23: an agent connected to more than
+// A server's code (an agent connected to more than
 // one Leafen knows from the code itself which one to approve it on): three
 // letters from the server's own number (server_identity.go), so a server
 // keeps it through backups, restores and moves and two servers rarely share
@@ -50,6 +50,7 @@ func loadServerCode(app core.App) (string, error) {
 // before it; the code alone when the server's can't be read.
 func codeWithServerCode(app core.App, shown string) string {
 	server, err := loadServerCode(app)
+	// dropped read: words only; unread, the code is shown without the server's
 	if err != nil {
 		return shown
 	}
@@ -74,6 +75,7 @@ func otherServerCode(app core.App, typed string, length int) string {
 	if server == "" {
 		return ""
 	}
+	// dropped read: words only; unread, the code is taken as another server's
 	if own, err := loadServerCode(app); err == nil && server == own {
 		return ""
 	}
@@ -83,7 +85,7 @@ func otherServerCode(app core.App, typed string, length int) string {
 // otherServerCodeNote tells an agent a code is another Leafen's, and where
 // it is approved.
 func otherServerCodeNote(app core.App, server, what string) string {
-	own, _ := loadServerCode(app)
+	own, _ := loadServerCode(app) // dropped read: the note's words only; unread, they name no code
 	return "This " + what + " code is another Leafen's: it begins with server code " + server + ", and this one's is " + own +
 		". Approve it on your connection to the Leafen whose instructions name server code " + server + "; nothing was done here."
 }

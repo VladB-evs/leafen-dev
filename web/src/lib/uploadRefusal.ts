@@ -4,6 +4,7 @@ import { organizationErrorCodes } from "@/organizationWire.generated";
 import { dlpWriteRefusal } from "@/lib/settingsErrors";
 import { isRefusedForNow } from "@/lib/serverBusy";
 import { serverDiskRefusalText } from "@/lib/serverDiskRefusal";
+import { errorField } from "@/lib/errorField";
 
 /**
  * Why the server refused an upload, in the person's words, when it said why:
@@ -16,7 +17,7 @@ import { serverDiskRefusalText } from "@/lib/serverDiskRefusal";
  * organization's storage limit read only "couldn't upload").
  */
 export function uploadRefusalReason(error: unknown): string | null {
-  const code = (error as { code?: unknown } | null)?.code;
+  const code = errorField(error, "code");
   if (code === organizationErrorCodes.storageLimitExceeded) return i18next.t("settingsErrors:backend.organizationStorageLimitExceeded");
   if (code === organizationErrorCodes.storageReconciliationPending) return i18next.t("settingsErrors:backend.organizationStorageRecounting");
   if (code === enterpriseDLPErrorCodes.policyBlocked) return dlpWriteRefusal(error);

@@ -1882,6 +1882,7 @@
     "copyText": "Sao chép văn bản",
     "pasteHint": "Sao chép văn bản rồi dán vào trợ lý như Claude Code hoặc Codex: trợ lý sẽ tự kết nối.",
     "keyLine": "Khóa mà trợ lý nhận được: quyền của chính tôi · đến {{date}} (trình kết nối ứng dụng trò chuyện tự gia hạn khi đang dùng)",
+    "narrowLine": "Theo mặc định, trợ lý tiếp cận mọi thứ bạn tiếp cận. Để cấp cho trợ lý ít quyền hơn, hãy tạo token MCP thay thế (Cài đặt → Tính năng → Trợ lý → Địa chỉ và khóa MCP → Tạo khóa): một không gian làm việc, với các trang và công cụ bạn chọn trên trang của token.",
     "workspacesLegend": "Không gian làm việc cần kết nối",
     "defaultWorkspaceLine": "Không gian làm việc mặc định: nơi trợ lý làm việc khi không nêu không gian làm việc nào",
     "defaultWorkspaceLabel": "Không gian làm việc mặc định",
@@ -1891,7 +1892,7 @@
     "cursor": "Kết nối Cursor",
     "vscode": "Thêm vào VS Code",
     "instructionTitle": "Dòng cho tệp hướng dẫn của bạn",
-    "instructionHint": "Thêm chúng vào tệp hướng dẫn dùng chung của bạn (~/.claude/CLAUDE.md hoặc ~/.codex/AGENTS.md) để trợ lý dùng Leafen làm bộ nhớ ở mọi nơi; nếu sau này chỉ muốn giữ trong một thư mục, hãy chuyển chúng vào tệp riêng của thư mục đó (CLAUDE.md, AGENTS.md). Chỉ đưa vào địa chỉ, tuyệt đối không đưa khóa.",
+    "instructionHint": "Thêm chúng vào nơi bạn chọn, việc mà không có gì tự động làm thay bạn: vào tệp hướng dẫn cấp người dùng của bạn (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md hoặc tệp riêng của trợ lý bạn dùng), và trợ lý sẽ tìm kiếm Leafen trước khi trả lời về công việc của bạn trong mọi dự án; hoặc vào tệp riêng của một dự án (CLAUDE.md, AGENTS.md trong thư mục của dự án đó), và chỉ công việc ở đó mới được áp dụng như vậy. Chỉ nhập địa chỉ, tuyệt đối không nhập khóa.",
     "httpsRequired": "Địa chỉ này ({{origin}}) không được mã hóa nên trợ lý không thể kết nối.",
     "httpsRequiredChoose": "Bật địa chỉ công khai để kết nối qua HTTPS. Với trợ lý trên chính máy tính này, bạn cũng có thể mở Leafen ở địa chỉ localhost và kết nối tại đó.",
     "httpsRequiredAsk": "Hãy đề nghị quản trị viên máy chủ bật địa chỉ công khai. Với trợ lý trên chính máy tính của máy chủ, bạn cũng có thể mở Leafen ở địa chỉ localhost và kết nối tại đó.",
@@ -2767,5 +2768,6 @@
   "auditStatusActive": "Đang hoạt động",
   "auditSettingOthers_other": "{{count}} cài đặt khác",
   "emailRemove": "Xóa",
-  "emailRemoved": "Đã xóa địa chỉ email"
+  "emailRemoved": "Đã xóa địa chỉ email",
+  "auditOutwardConnectionsUpdate": "Đã bật hoặc tắt kết nối bên ngoài"
 }

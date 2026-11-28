@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"runtime/debug"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // A panic — a defect in one tool, app or job — ends what panicked, not the

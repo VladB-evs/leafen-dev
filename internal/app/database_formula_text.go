@@ -126,7 +126,12 @@ func (environment *databaseFormulaEnvironment) textFunction(name string, values 
 		value, err := databaseFormulaMatch(text(0), text(1))
 		return value, true, err
 	case "split":
-		return databaseFormulaSplit(text(0), text(1)), true, nil
+		// With no separator written it splits at spaces (seen 2026-11-28: split("a b") is ["a", "b"], "a-b".split() ["a-b"]).
+		separator := " "
+		if len(values) > 1 {
+			separator = text(1)
+		}
+		return databaseFormulaSplit(text(0), separator), true, nil
 	case "length":
 		if list, ok := databaseFormulaArgument(values, 0).([]any); ok {
 			return float64(len(list)), true, nil
@@ -259,4 +264,16 @@ func databaseFormulaRepeatCount(number float64) int {
 		return 0
 	}
 	return int(math.Min(maxDatabaseFormulaRepeat, math.Ceil(number)))
+}
+
+var databaseFormulaUUID = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
+// databaseFormulaID is an id as id() gives it: a UUID's without its dashes,
+// as Notion's (seen 2026-11-28 through the API and in the editor: 32 hex
+// digits; web formulaParser.ts formulaID).
+func databaseFormulaID(id string) string {
+	if databaseFormulaUUID.MatchString(id) {
+		return strings.ReplaceAll(id, "-", "")
+	}
+	return id
 }

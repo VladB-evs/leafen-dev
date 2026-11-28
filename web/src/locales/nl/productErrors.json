@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen kon niet bevestigen of de wijziging van de toegangssleutel is voltooid.",
         "stateCheckAction": "Vernieuw de lijst met toegangssleutels voordat je het opnieuw probeert. Controleer de sleutelbeheerder van je apparaat als er een nieuwe sleutel is gemaakt maar hier niet is opgeslagen."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "De instelling voor externe verbindingen laden",
+        "deniedEffect": "De instelling voor externe verbindingen is niet geladen; er is niets gewijzigd.",
+        "uncertainEffect": "Leafen kon niet bevestigen of externe verbindingen aan staan.",
+        "stateCheckAction": "Laad de instelling opnieuw voordat je deze wijzigt."
+      },
+      "save": {
+        "operation": "Externe verbindingen aan- of uitzetten",
+        "deniedEffect": "Externe verbindingen zijn ongewijzigd gebleven.",
+        "uncertainEffect": "Leafen kon niet bevestigen of de wijziging is opgeslagen.",
+        "stateCheckAction": "Laad de instelling opnieuw om te zien of externe verbindingen aan staan voordat je deze opnieuw wijzigt."
+      }
     }
   },
   "correctable": {

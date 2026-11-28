@@ -96,7 +96,7 @@ const noStore = { get: () => emptyContentGraph, subscribe: () => () => {} };
  * A piece of the open page's graph — a row, a cell's value, a view's
  * settings, a block — drawn again only when that piece changes: a press
  * that changes one value draws that value's cells, not the page holding
- * them (user decision 2026-11-12). `select` reads the piece from the graph;
+ * them. `select` reads the piece from the graph;
  * `same` tells two readings alike (Object.is by default, which a graph read
  * again keeps for what didn't change: lib/keptGraph.ts). Without a store
  * (outside a page) it reads the empty graph.

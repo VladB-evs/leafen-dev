@@ -27,14 +27,14 @@ chapter starts from. The [guide map](README.md) lists the chapters.
    people, companies and pages. If a name came from somewhere real, change it.
 7. **Differences from Notion are stated, not hidden.** A chapter names where
    Leafen works differently from Notion on purpose, in its "Differences from
-   Notion" section, and the [differences chapter](README.md#leafen-and-connections)
+   Notion" section, and the [differences chapter](differences-from-notion.md)
    lists them all. Do not copy Notion's help text.
 8. **Pictures show made-up data only.** They are taken by the screenshot tool
    from a test server with made-up data and saved in
    `img/` next to the chapters. Each picture has alt text that says what it
    shows. Do not add a picture taken by hand.
 9. **Plain English.** Short sentences, the second person ("you"), present
-   tense. There is no Korean edition yet.
+   tense. The documents are in English only.
 
 ## Types get their own sections
 

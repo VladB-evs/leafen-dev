@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // A Notion database with several data sources comes over as one database
@@ -305,7 +305,9 @@ func nameNotionDatabaseOfSeveral(
 	if err != nil {
 		return nil, err
 	}
-	if page, err := app.FindRecordById(pagesCollection, pageID); err == nil && content["pageTitleSpans"] == nil {
+	if page, err := app.FindRecordById(pagesCollection, pageID); storageFailure(err) {
+		return nil, err
+	} else if err == nil && content["pageTitleSpans"] == nil {
 		if isFullPageDatabase(page) && topLevel {
 			if spans := sourceNameSpansForPage(app, firstID, page.GetString("title")); len(spans) > 0 {
 				content["pageTitleSpans"] = spans

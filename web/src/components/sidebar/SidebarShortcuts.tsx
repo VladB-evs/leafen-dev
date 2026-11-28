@@ -251,7 +251,7 @@ export function SidebarShortcutsEditor({ shortcuts, pages, session, workspaceId,
     atOnce("new_database", t("shortcutCreate")),
     pageChoice("page", t("shortcutPage"), <FileText size="regular" aria-hidden="true" />, t("shortcutGoTo")),
     ...ADDED_AT_ONCE.map((kind) => atOnce(kind, t("shortcutGoTo"))),
-    // The apps the person may use (the app platform's decision, 5).
+    // The apps the person may use.
     ...apps.filter((app, index) => app.fullPage && apps.findIndex((other) => other.slug === app.slug) === index).map((app): AddChoice => {
       const name = appText(app.name, i18n.language);
       return { key: `app:${app.slug}`, label: name, group: t("shortcutGoTo"), data: { "data-sidebar-shortcut-add": `app:${app.slug}` },

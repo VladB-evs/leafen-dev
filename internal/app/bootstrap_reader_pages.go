@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // readerBootstrapPagesWindow is how many pages each read takes.

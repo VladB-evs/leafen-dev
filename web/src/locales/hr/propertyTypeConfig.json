@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Izbrisati ovu opciju?",
   "defaultOptionKept": "Nije moguće izbrisati zadanu opciju",
   "defaultOptionKeptOk": "U redu",
+  "optionNameTaken": "Druga opcija već ima taj naziv.",
+  "optionNameTakenOk": "U redu",
   "optionDescription": "Opis opcije",
   "optionDescriptionPlaceholder": "Dodaj opis…",
   "addOptionDescription": "Dodaj opis",

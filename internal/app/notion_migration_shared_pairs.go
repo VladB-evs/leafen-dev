@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // A column the plan has hold another property's values — a relation

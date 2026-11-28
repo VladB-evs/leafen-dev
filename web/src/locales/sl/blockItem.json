@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Nalaganje datoteke ni uspelo.",
   "uploadServerUnreachable": "{{fileName}} ni bilo mogoče naložiti: strežnik ni dosegljiv.",
   "uploadFileTooLarge": "Datoteka je prevelika. Trenutna omejitev nalaganja je 5 GB.",
-  "uploadUnsafeFileType": "Datotek aktivne spletne vsebine, kot so HTML, SVG, XML in JavaScript, ni mogoče naložiti.",
   "uploadFinalizing": "Dokončevanje",
   "uploadingFile": "Nalaganje {{fileName}}",
   "uploadPreparing": "Priprava",
@@ -324,6 +323,10 @@
     "removedAll_few": "Odstranjene {{count}} kopije.",
     "removedAll_other": "Odstranjenih {{count}} kopij.",
     "unavailable": "Izvirni blok ni na voljo.",
+    "noAccess": "Ni dostopa",
+    "noAccessBody": "Samo tisti, ki lahko odprejo stran izvirnika, vidijo, kaj vsebuje.",
+    "accessRequested": "Dostop je zahtevan",
+    "accessRequestLater": "Poskusite znova pozneje",
     "unsyncAllKept_one": "{{count}} kopija je ostala takšna, kot je bila: ne morete spremeniti njene strani ali vsebine.",
     "unsyncAllKept_two": "{{count}} kopiji sta ostali takšni, kot sta bili: ne morete spremeniti njunih strani ali vsebine.",
     "unsyncAllKept_few": "{{count}} kopije so ostale takšne, kot so bile: ne morete spremeniti njihovih strani ali vsebine.",
@@ -635,6 +638,7 @@
     "openInLeafen": "Odpri v Leafenu"
   },
   "blockEmpty": {
+    "missing": "»{{name}}« ni bila uvožena – dodajte jo tukaj",
     "upload": "Naloži",
     "link": "Povezava",
     "chooseFile": "Izberi datoteko",

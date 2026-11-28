@@ -36,8 +36,8 @@ function prefersReducedMotion(): boolean {
  * region and one line saying what it shows, and the player shows one scene at
  * a time in a fixed-size frame with the step dots above, and the scene's
  * heading, "Step m of n" and previous / play-pause / next below. It reads as
- * an example, not as the screen itself (the one-thing-per-screen decision of
- * 2026-11-09): an "Example" mark and the line head a sheet of its own look,
+ * an example, not as the screen itself: an "Example" mark and the line head
+ * a sheet of its own look,
  * and nothing drawn in the frame can be pointed at, focused or pressed — the
  * button to press stands outside it. It plays on its own; people who ask for
  * reduced motion get it paused and without the cursor, and scenes show what

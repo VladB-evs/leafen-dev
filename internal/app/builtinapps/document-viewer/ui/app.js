@@ -1,8 +1,8 @@
 // Opens a PDF a person opened from its file block in pdf.js's viewer (ui/vendor,
 // Apache-2.0). Someone who may change the page fills its forms and adds
 // annotations — text, drawing, highlights — and saving puts the PDF back
-// through Leafen's save, which asks how to keep it when someone saved first
-// (document apps decision of 2026-10-10, 11). The page's own text isn't
+// through Leafen's save, which asks how to keep it when someone saved first.
+// The page's own text isn't
 // edited. Others read it with its forms and annotations as they are.
 import { connect } from "./leafen-app-sdk.js";
 import { pdfjsLanguage } from "./l10n/language.js";
@@ -60,8 +60,7 @@ async function open(leafen, file, data) {
   // it is on (the frame may stand beside the sidebar, narrower than the
   // window; a Leafen that doesn't say has the device's screen tell a phone,
   // under 600px). A wider touch screen and a narrow window on a computer
-  // edit, the viewer being the same either way (document apps decision,
-  // 2026-11-14: only a phone reads alone).
+  // edit, the viewer being the same either way (only a phone reads alone).
   const phone = leafen.context.screen ? leafen.context.screen === "phone"
     : matchMedia("(hover: none) and (pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
   const editing = Boolean(file.canEdit) && !phone;

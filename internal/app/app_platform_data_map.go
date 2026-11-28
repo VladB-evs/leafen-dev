@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The app's own data (docs/app-platform.md 6): its screen, with the
@@ -35,7 +35,10 @@ func readAppDataMapRoute(event *core.RequestEvent) error {
 		return apiError(event, http.StatusForbidden, errorCodeAppRelayDenied, "Only the app itself reads its data's places.")
 	}
 	install, err := loadAppInstall(event.App, authority.AppInstallID)
-	if err != nil || install.Status != "active" || install.RemovedAt != 0 {
+	if err != nil {
+		return appPlatformFailure(event, err)
+	}
+	if install.Status != "active" || install.RemovedAt != 0 {
 		return apiError(event, http.StatusNotFound, errorCodeAppInstallNotFound, "App not found.")
 	}
 	_, manifest, err := loadAppPackage(event.App, install.PackageHash)
@@ -98,19 +101,26 @@ func readAppDataMapRoute(event *core.RequestEvent) error {
 			}
 			// The app reads its columns and options by the names it wrote.
 			appDataWrittenProperties(entry.Properties, appDataWritten(row.Spec))
-		case appDataPageExists(event.App, row.Page):
-			entry.PageID = row.Page
 		default:
-			entry.ViewID = row.Page
+			exists, err := appDataPageExists(event.App, row.Page)
+			if err != nil {
+				return appPlatformFailure(event, err)
+			}
+			if exists {
+				entry.PageID = row.Page
+			} else {
+				entry.ViewID = row.Page
+			}
 		}
 		answer.Items = append(answer.Items, entry)
 	}
 	return event.JSON(http.StatusOK, answer)
 }
 
-func appDataPageExists(app core.App, id string) bool {
+func appDataPageExists(app core.App, id string) (bool, error) {
 	var count int
-	return app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": id}).Row(&count) == nil && count > 0
+	_, err := queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": id}), &count)
+	return count > 0, err
 }
 
 // appDataProperties lists a database's columns in order, as its page reads
@@ -166,6 +176,7 @@ func appReviewerLanguage(event *core.RequestEvent) string {
 		return ""
 	}
 	language, err := serverTextLanguage(event.App, user.Id, event.Request)
+	// dropped read: words' language only; unread, the reviewer's request language is used
 	if err != nil {
 		return ""
 	}

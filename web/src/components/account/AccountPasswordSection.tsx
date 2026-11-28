@@ -8,7 +8,7 @@ import cardStyles from "./AccountCardDialog.module.css";
 import { styles } from "./accountSettingsStyles";
 
 /**
- * The password, a backup sign-in (the multi-server decision of 2026-10-20):
+ * The password, a backup sign-in:
  * an account whose person knows none sets one, with no current password and
  * no device signed out; one set is changed with it, or removed, leaving the
  * account to its devices. It signs in by the account's email, which the row

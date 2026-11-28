@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The tools an MCP token's page offers, in Notion's six groups (its token
@@ -213,9 +213,11 @@ func mcpAuthorityReachesPage(app core.App, authority mcpAuthority, page *core.Re
 			return true
 		}
 		parentID, err := pageAncestryParentID(app, current)
+		// dropped read: unread, the page is taken as outside what the connection reaches, the narrower side
 		if err != nil || parentID == "" {
 			return false
 		}
+		// dropped read: unread, the page is taken as outside what the connection reaches, the narrower side
 		if current, err = app.FindRecordById(pagesCollection, parentID); err != nil {
 			return false
 		}
@@ -238,5 +240,6 @@ func mcpAuthorityReachesPageID(app core.App, authority mcpAuthority, pageID stri
 		return true
 	}
 	page, err := app.FindRecordById(pagesCollection, pageID)
+	// dropped read: unread, the page is taken as outside what the connection reaches, the narrower side
 	return err == nil && mcpAuthorityReachesPage(app, authority, page)
 }

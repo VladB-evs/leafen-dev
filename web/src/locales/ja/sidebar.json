@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "ワークスペースメニューを閉じる",
   "workspaceMenu": "ワークスペースメニュー",
   "workspaceExportDialogTitle": "エクスポート",
-  "workspaceExportNativeDescription": "このワークスペースを移動または復元するための完全なLeafenバックアップです。この形式ではLeafenの構造とメタデータが保持されます。",
+  "workspaceExportNativeDescription": "ファイルとコメントを含むこのワークスペースの損失のないコピーで、Leafenの空のワークスペースにインポートできます。",
   "workspaceExportCurrentJob": "現在のワークスペースのエクスポート",
   "workspaceExportStarting": "開始中...",
   "workspaceExportRetry": "再試行",

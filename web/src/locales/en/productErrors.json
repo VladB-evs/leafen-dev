@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen could not confirm whether the passkey change completed.",
         "stateCheckAction": "Refresh the passkey list before trying again. Check your device’s key manager if a new key was created but not saved here."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Load the outside connections setting",
+        "deniedEffect": "The outside connections setting was not loaded; nothing was changed.",
+        "uncertainEffect": "Leafen could not confirm whether outside connections are on.",
+        "stateCheckAction": "Reload the setting before changing it."
+      },
+      "save": {
+        "operation": "Turn outside connections on or off",
+        "deniedEffect": "Outside connections stayed as they were.",
+        "uncertainEffect": "Leafen could not confirm whether the change was saved.",
+        "stateCheckAction": "Reload the setting to see whether outside connections are on before changing it again."
+      }
     }
   },
   "correctable": {

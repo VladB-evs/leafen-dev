@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's query across data sources (seen 2026-11-13) is the SQL that

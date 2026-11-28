@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a database's change did to its properties, views and rows, for its
@@ -168,6 +168,7 @@ func recordDatabaseSourceContentWebhookEvents(
 	app core.App, workspaceID, sourceID, pageID string, rowIDs []string, input eventWebhookEventInput,
 ) {
 	parent := map[string]any{"id": pageID, "type": "page"}
+	// dropped read: names the event's parent only; unread, it names the page
 	if page, err := app.FindRecordById(pagesCollection, pageID); err == nil && isFullPageDatabase(page) {
 		parent = eventWebhookParent(page)
 	}
@@ -195,6 +196,7 @@ func recordDatabaseRowsMovedWebhookEvents(app core.App, authority databaseRowPag
 	recordDatabaseSourceContentWebhookEvents(app, authority.WorkspaceID, authority.DataSourceID, authority.ContainerPageID, rowIDs, input)
 	recordDatabaseRowsWebhookEvents(app, authority.WorkspaceID, rowIDs, input)
 	for _, rowID := range rowIDs {
+		// dropped read: an outside event only; unread, this move sends none, as a delivery that fails
 		if moved, err := loadDatabaseRowPageAuthority(app, rowID); err == nil {
 			recordDatabaseRowPageWebhookEvent(app, eventWebhookPageMoved, moved, actorID)
 		}
@@ -215,6 +217,7 @@ func recordDatabaseRowPagesWebhookEvents(app core.App, workspaceID string, chang
 			continue
 		}
 		page, err := app.FindRecordById(pagesCollection, change.ID)
+		// dropped read: an outside event only; unread, this change sends none, as a delivery that fails
 		if err != nil {
 			continue
 		}

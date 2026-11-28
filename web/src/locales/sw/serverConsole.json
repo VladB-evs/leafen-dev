@@ -276,7 +276,8 @@
     "meta": "Toleo la seva hii na ukaguzi wa matoleo mapya.",
     "currentTitle": "Toleo la sasa",
     "securityBand": "Sasisho la usalama {{version}} limetolewa. Sasisha seva hii.",
-    "securityBandOpen": "Tazama sasisho"
+    "securityBandOpen": "Tazama sasisho",
+    "checkOutwardOff": "Imezimwa wakati miunganisho ya nje ya seva hii imezimwa (Ufikiaji kutoka nje), kwa hivyo hutumika tu taarifa zilizoambatanishwa na toleo."
   },
   "map": {
     "title": "Mandhari ya ramani",
@@ -289,7 +290,8 @@
     "attribution": "Maandishi ya sifa",
     "attributionPlaceholder": "Sifa zinazohitajika na mtoa tile",
     "attributionUrl": "Kiungo cha sifa",
-    "otherServers": "Kwa seva nyingine ya tile, weka anwani yenye vishika nafasi vya {z}, {x} na {y} pamoja na sifa zinazohitajika na mtoa huduma wake."
+    "otherServers": "Kwa seva nyingine ya tile, weka anwani yenye vishika nafasi vya {z}, {x} na {y} pamoja na sifa zinazohitajika na mtoa huduma wake.",
+    "outwardOff": "Miunganisho ya nje ya seva hii imezimwa (Ufikiaji kutoka nje), kwa hivyo ni seva ya vigae iliyo ndani ya mtandao wake pekee inayochora; vinginevyo ramani zinaonyesha mchoro uliojengewa ndani."
   },
   "schedule": {
     "title": "Nakala rudufu zilizopangwa",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Data ya seva hii imehamishwa kwenda seva nyingine, ambayo sasa inajibu kwenye anwani hii.",
       "heldWaiting": "Seva hii hufungua anwani yake mara tu inapothibitisha kuwa bado inashikilia data yake; huenda seva mbadala yake imechukua nafasi.",
       "heldReplicaUnreachable": "Seva hii haiwezi kufikia nakala yake, kwa hivyo anwani yake inasubiri seva mbadala, au nakala ijibu tena.",
-      "unknown": "Anwani haijafunguliwa. Maelezo yanasema kwa nini."
+      "unknown": "Anwani haijafunguliwa. Maelezo yanasema kwa nini.",
+      "outwardOff": "Miunganisho ya nje ya seva hii imezimwa, kwa hivyo handaki haliwezi kufikia huduma yake. Iwasha chini ya Miunganisho ya nje hapa chini."
     },
     "tokenInvalid": "Angalia tokeni ya tunnel na anwani yake, ambayo huanza na https://.",
     "addressInvalid": "Weka anwani inayoanza na https://, kama vile https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Onyesha commit",
     "changesNewest_one": "Inaonyeshwa commit {{count}} mpya zaidi pekee.",
     "changesNewest_other": "Zinaonyeshwa commit {{count}} mpya zaidi pekee."
+  },
+  "outward": {
+    "title": "Miunganisho ya nje",
+    "switch": "Unganisha nje ya mtandao huu",
+    "help": "Seva huunganisha nje ya mtandao wake kwa mambo yaliyoorodheshwa katika mwongozo wa kujisimamia tu: ukaguzi wa kila siku wa toleo jipya na orodha ya wafadhili, katalogi ya programu, vigae vya ramani katika vivinjari, hakikisho la viungo, handaki na huduma unazounganisha. Data ya nafasi ya kazi haiendi kwa yeyote kati yao yenyewe. Kwa mtandao funge, zima hii: seva haitafikia chochote nje ya kompyuta hii na mtandao wake, na seva yake ya barua, mtoa huduma wa kuingia na nakala rudufu huko zitaendelea kufanya kazi.",
+    "environmentOff": "Imezimwa kwa usambazaji wote na kigezo cha mazingira cha seva LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 type notionViewNewDatabaseRequest struct {

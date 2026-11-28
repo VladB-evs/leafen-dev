@@ -9,10 +9,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // Apps a person registers to use Leafen from outside: a name and the
@@ -59,8 +59,10 @@ func appRegistrationWireFor(app core.App, row storedAppRegistration) appRegistra
 	if wire.ActsAs == "" {
 		wire.ActsAs = appActsAsPerson
 	}
-	_ = app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_mcp_connections}}
-		WHERE [[oauth_client_id]] = {:id} AND [[revoked_at]] = 0`).Bind(dbx.Params{"id": row.ID}).Row(&wire.Installs)
+	// dropped read: the count of connections only shows beside the
+	// registration; unread, it shows none.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_mcp_connections}}
+		WHERE [[oauth_client_id]] = {:id} AND [[revoked_at]] = 0`).Bind(dbx.Params{"id": row.ID}), &wire.Installs)
 	return wire
 }
 
@@ -170,7 +172,9 @@ func updateAppRegistration(event *core.RequestEvent) error {
 	}
 	row, err := loadOwnedAppRegistration(event, user.Id)
 	if err != nil {
-		return apiError(event, http.StatusNotFound, errorCodeAppRegistrationNotFound, "App not found.")
+		return refusalUnlessStorage(err, func() error {
+			return apiError(event, http.StatusNotFound, errorCodeAppRegistrationNotFound, "App not found.")
+		})
 	}
 	input := appRegistrationInput{}
 	if err := event.BindBody(&input); err != nil {
@@ -201,7 +205,9 @@ func deleteAppRegistration(event *core.RequestEvent) error {
 	}
 	row, err := loadOwnedAppRegistration(event, user.Id)
 	if err != nil {
-		return apiError(event, http.StatusNotFound, errorCodeAppRegistrationNotFound, "App not found.")
+		return refusalUnlessStorage(err, func() error {
+			return apiError(event, http.StatusNotFound, errorCodeAppRegistrationNotFound, "App not found.")
+		})
 	}
 	err = event.App.RunInTransaction(func(txApp core.App) error {
 		now := time.Now().UnixMilli()

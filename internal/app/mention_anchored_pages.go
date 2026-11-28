@@ -6,14 +6,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
 // A sub-page made from a line's "@" or "+" menu ("새 “…” 하위 페이지") has no
-// block of its own in its parent's body, as Notion's (seen 2026-11-12, user
-// decision 2026-11-11): it hangs on the line it was made from, whose mention
+// block of its own in its parent's body, as Notion's: it hangs on the line it
+// was made from, whose mention
 // of it is its anchor, and the page names that line's block. The sidebar
 // lists it among its parent's sub-pages where the line stands
 // (child_page_sidebar.go), and the line moved to another page takes it
@@ -268,6 +268,7 @@ func settleMentionAnchoredPagesAfterText(app core.App, actorID, pageID string, b
 		return
 	}
 	var anchored int
+	// dropped read: settles anchors only; unread, none settle this time and the next change settles them
 	if err := app.DB().NewQuery(`
 		SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[parent_id]] = {:parent} AND [[anchor_block_id]] != ''
 	`).Bind(dbx.Params{"parent": pageID}).Row(&anchored); err != nil || anchored == 0 {

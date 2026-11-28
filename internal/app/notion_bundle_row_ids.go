@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // stagedRowPageIdentities are the staged workspace's database pages, its

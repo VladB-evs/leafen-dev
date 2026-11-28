@@ -175,8 +175,7 @@ export function sidebarTemplateChoiceRow(t: Labels, { data, choices, templateId,
  * "<database> 열기", "템플릿" ("비어 있음" first), "보기에 추가" (the
  * source's views under "보기 검색…"), then "위로 옮기기" and "아래로 옮기기"
  * among the tab's shortcuts, "단축키 제거" and "사이드바 사용자 지정".
- * Notion's "탭으로 이동" goes with its tabs (the one-sidebar decision of
- * 2026-10-29).
+ * Notion's "탭으로 이동" goes with its tabs.
  */
 export function SidebarDatabaseShortcutMenu({ label, shortcut, databaseTitle, session, holder, onRename, onChange, onMove, onRemove, onCustomize }: {
   label: string;

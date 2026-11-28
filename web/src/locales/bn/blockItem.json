@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "ফাইল আপলোড করা যায়নি।",
   "uploadServerUnreachable": "{{fileName}} আপলোড করা যায়নি: সার্ভারে পৌঁছানো যাচ্ছে না।",
   "uploadFileTooLarge": "ফাইলটি খুব বড়। বর্তমান আপলোড সীমা 5 GB।",
-  "uploadUnsafeFileType": "HTML, SVG, XML এবং JavaScript-এর মতো সক্রিয় ওয়েব কন্টেন্ট ফাইল আপলোড করা যায় না।",
   "uploadFinalizing": "চূড়ান্ত করা হচ্ছে",
   "uploadingFile": "{{fileName}} আপলোড হচ্ছে",
   "uploadPreparing": "প্রস্তুত করা হচ্ছে",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}}টি কপি সরানো হয়েছে।",
     "removedAll_other": "{{count}}টি কপি সরানো হয়েছে।",
     "unavailable": "মূল ব্লকটি উপলব্ধ নয়।",
+    "noAccess": "অ্যাক্সেস নেই",
+    "noAccessBody": "যাঁরা মূল পাতাটি খুলতে পারেন, কেবল তাঁরাই এর ভেতরের বিষয়বস্তু দেখতে পারেন।",
+    "accessRequested": "অ্যাক্সেসের অনুরোধ করা হয়েছে",
+    "accessRequestLater": "পরে আবার চেষ্টা করুন",
     "unsyncAllKept_one": "{{count}}টি কপি আগের মতোই রয়ে গেছে: এর পৃষ্ঠা বা বিষয়বস্তু আপনি বদলাতে পারবেন না।",
     "unsyncAllKept_other": "{{count}}টি কপি আগের মতোই রয়ে গেছে: সেগুলোর পৃষ্ঠা বা বিষয়বস্তু আপনি বদলাতে পারবেন না।",
     "unsyncedAll_one": "{{count}}টি কপির সিঙ্ক বাতিল করা হয়েছে।",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen-এ খুলুন"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” আমদানির সঙ্গে আসেনি — এটি এখানে যোগ করুন",
     "upload": "আপলোড",
     "link": "লিঙ্ক",
     "chooseFile": "ফাইল বেছে নিন",

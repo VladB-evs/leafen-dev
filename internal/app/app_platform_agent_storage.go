@@ -9,13 +9,13 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // An app's screen keeps the person's own settings for it in their store
 // (app_platform_storage.go); their agent reads and changes that store too,
-// by the app's name (agent full-permission decision of 2026-10-16, 6).
+// by the app's name.
 
 type appAgentStorageInput struct {
 	App     string `json:"app" jsonschema:"The app's name from leafen_app_tools."`

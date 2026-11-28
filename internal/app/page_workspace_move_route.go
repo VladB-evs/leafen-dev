@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The move's road: POST /pages/{pageId}/workspace-move asks for one — with
@@ -228,7 +228,9 @@ func preparePageWorkspaceMove(
 	app core.App, actorID, pageID string, input pageWorkspaceMoveInput, requestHash string,
 ) (storedPageWorkspaceMove, error) {
 	// A database's item goes over with its database (other_workspace_refusal.go).
-	if row, err := authorizeDatabaseRowPage(app, actorID, pageID, permissionWorkspaceRead); err == nil && row.WorkspaceID != input.DestinationWorkspaceID {
+	if row, err := authorizeDatabaseRowPage(app, actorID, pageID, permissionWorkspaceRead); storageFailure(err) {
+		return storedPageWorkspaceMove{}, err
+	} else if err == nil && row.WorkspaceID != input.DestinationWorkspaceID {
 		return storedPageWorkspaceMove{}, otherWorkspaceRefused(app, "pageId", workspaceCrossing{
 			subject: "this page, an item of a database,", from: row.WorkspaceID, place: "where it would go",
 			to: input.DestinationWorkspaceID, whole: row.ContainerPageID,

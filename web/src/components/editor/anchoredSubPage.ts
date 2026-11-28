@@ -12,7 +12,7 @@ export function cellAnchor(propertyId: string) { return `cell:${propertyId}`; }
 /**
  * A sub-page made from "@" in a line, a table row's cell, a caption, a
  * page's title or a database page's cell hangs on that, with no block of its
- * own, as Notion's (user decision 2026-11-11; seen 2026-11-13: its parent is
+ * own, as Notion's (its parent is
  * the line, row or block, or the page whose title or cell it is): its
  * mention goes in at once (`write`, which says whether it could), the page
  * is made on this device, in the sidebar at once, and the server makes it
@@ -56,7 +56,7 @@ export function makeAnchoredSubPage({ move, outbox, parentId, workspaceId, title
 /**
  * A page made under the page picked from "@" "페이지 추가", in a line or a
  * field (a title, a cell, a caption), shows in the press's own frame, as
- * the sidebar's sub-page (user decision 2026-11-12: a press answers on the
+ * the sidebar's sub-page (a press answers on the
  * next frame — it waited for the page to be kept here, in a field for the
  * server): listed at once, made on this device and kept behind the press
  * (showPageMadeHere), `made` told once the server made it. Under a database

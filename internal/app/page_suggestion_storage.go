@@ -8,8 +8,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -259,27 +259,49 @@ func (p *pocketBaseYgoPersistence) runPageTextWriteFor(parent context.Context, r
 // writes are coalesced), so what the room holds and the store lacks is stored
 // first: a change planned from this document depends only on stored text.
 func loadPageTextDocument(app core.App, pageID string) (*crdt.Doc, error) {
-	document, err := loadStoredPageTextDocument(app, pageID)
+	if err := refuseReadSnapshotWrite(app, "a page's text read to change it"); err != nil {
+		return nil, err
+	}
+	document, taken, err := pageTextDocumentWithRoom(app, pageID)
 	if err != nil {
 		return nil, err
 	}
+	if len(taken) > 0 {
+		if _, err := appendYgoUpdateIfChanged(app, pageID, taken); err != nil {
+			return nil, err
+		}
+	}
+	return document, nil
+}
+
+// readPageTextDocument reads a page's collaborative text as its open room
+// holds it, to read only: what the room holds and the store lacks is in the
+// document and stays unstored, so it reads in a read snapshot too.
+func readPageTextDocument(app core.App, pageID string) (*crdt.Doc, error) {
+	document, _, err := pageTextDocumentWithRoom(app, pageID)
+	return document, err
+}
+
+// pageTextDocumentWithRoom is a page's collaborative text as stored, with
+// what its open room holds besides, and that as an update (none when no room
+// is open or it holds nothing more).
+func pageTextDocumentWithRoom(app core.App, pageID string) (*crdt.Doc, []byte, error) {
+	document, err := loadStoredPageTextDocument(app, pageID)
+	if err != nil {
+		return nil, nil, err
+	}
 	room := openPageTextRoom(app, pageID)
 	if room == nil {
-		return document, nil
+		return document, nil, nil
 	}
 	var taken crdt.UpdateDetails
 	unsubscribe := document.OnUpdateDetails(func(value crdt.UpdateDetails) { taken = value })
 	err = crdt.ApplyUpdateV1(document, crdt.EncodeStateAsUpdateV1(room, document.StateVector()), nil)
 	unsubscribe()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	if len(taken.Update) > 0 {
-		if _, err := appendYgoUpdateIfChanged(app, pageID, taken.Update); err != nil {
-			return nil, err
-		}
-	}
-	return document, nil
+	return document, taken.Update, nil
 }
 
 // openPageTextRoom is a page's collaborative text as its open room holds it,

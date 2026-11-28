@@ -1,6 +1,7 @@
 import { api } from "@/api";
 import { graphWireErrorCodes } from "@/contentGraphWire.generated";
 import type { Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 // A page's routes refuse a change whose ID they know under another body
 // (page_metadata.go, page_mutation.go); the content graph's has its own code.
@@ -16,7 +17,7 @@ const PAGE_MUTATION_ID_REUSED = "LEAFEN_MUTATION_ID_REUSED";
  * 2026-11-22: a new page's title said "deleted" though it was saved).
  */
 export function keptChangeTaken(error: unknown): boolean {
-  const code = error && typeof error === "object" ? Reflect.get(error, "code") : undefined;
+  const code = errorField(error, "code");
   return code === PAGE_MUTATION_ID_REUSED || code === graphWireErrorCodes.mutationIdReused;
 }
 

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page an operation holds for a while — its blocks being moved, a wiki's
@@ -30,6 +30,7 @@ func mcpPageBusy(reason string) error {
 // any other page.
 func mcpPageHeld(app core.App, authority mcpAuthority, pageID string) string {
 	page, err := findRecordRemembered(app, pagesCollection, strings.TrimSpace(pageID))
+	// dropped read: words only; unread, the page isn't said to be held
 	if err != nil || !mcpAuthorityReachesPage(app, authority, page) {
 		return ""
 	}

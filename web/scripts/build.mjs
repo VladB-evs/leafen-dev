@@ -42,7 +42,12 @@ export const buildChecks = [
   { command: "go", args: ["run", "./scripts/check-written-answers"], cwd: ".." },
   // A refusal says its code and why, and a known cause is never told to try again.
   { command: "go", args: ["run", "./scripts/check-refusal-answers"], cwd: ".." },
+  // Every connection out of the server passes the one switch for a closed network.
+  { command: "go", args: ["run", "./scripts/check-outward-connections"], cwd: ".." },
+  // A database read's error is never dropped, nor folded into nothing there.
+  { command: "go", args: ["run", "./scripts/check-dropped-reads"], cwd: ".." },
   ["../scripts/check-screen-words.mjs"],
+  ["../scripts/check-setup-link-directions.mjs"],
   ["../scripts/check-statement-values.mjs"],
   // A word the server writes into a contract's field of words is one it names.
   ["../scripts/check-wire-values.mjs"],
@@ -50,6 +55,8 @@ export const buildChecks = [
   // No line points at the maintainers' private notes, which the repository doesn't carry.
   ["../scripts/check-private-doc-markers.mjs"],
   ["scripts/check-raw-error-text.mjs"],
+  // A failure's fields are read so that reading them can't fail (src/lib/errorField.ts).
+  ["scripts/check-error-field-reads.mjs"],
   ["scripts/check-menu-edges.mjs"],
   ["scripts/check-button-line.mjs"],
   ["scripts/check-logical-direction.mjs"],
@@ -146,7 +153,7 @@ export const buildChecks = [
   { command: "go", args: ["run", "./scripts/native-operation-inputs", "--check"], cwd: ".." },
   ["../scripts/generate-business-calendar.mjs", "--check"],
   ["../scripts/generate-code-languages.mjs", "--check"],
-  ["../scripts/generate-document-preview-assets.mjs", "--check"],
+  ["../scripts/check-vendored-libraries.mjs"],
   ["../scripts/generate-export-katex.mjs", "--check"],
 ];
 

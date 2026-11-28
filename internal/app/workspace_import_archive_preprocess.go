@@ -11,8 +11,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func (r *durableJobRunner) prepareWorkspaceArchiveImportChunk(
@@ -20,6 +20,9 @@ func (r *durableJobRunner) prepareWorkspaceArchiveImportChunk(
 	payload workspaceImportJobPayload,
 ) error {
 	source, err := loadStoredWorkspaceImportSource(r.app, job.ID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || source.Format != workspaceImportFormatNativeArchiveV2 ||
 		source.ArchiveStorageKey == "" || source.ArchiveSHA256 == "" || source.ArchiveBytes < 1 {
 		return workspaceImportStateErrorAt("archive-prepare-source")
@@ -132,6 +135,9 @@ func (r *durableJobRunner) assembleWorkspaceArchiveImportPart(
 	source storedWorkspaceImportSource,
 ) error {
 	upload, err := loadProductFileUploadByID(r.app, job.Owner, job.ID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || upload.Kind != fileUploadKindWorkspaceArchive ||
 		upload.WorkspaceID != job.WorkspaceID || upload.Status != fileUploadStatusPending ||
 		upload.TotalSize != source.ArchiveBytes || upload.SHA256 != source.ArchiveSHA256 ||
@@ -145,6 +151,9 @@ func (r *durableJobRunner) assembleWorkspaceArchiveImportPart(
 	}
 	part, err := loadProductFileUploadPart(r.app, upload.UploadID, payload.ArchivePreparePart)
 	expectedBytes := min(fileTransferPartBytes, upload.TotalSize-expectedOffset)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || part.Size != expectedBytes || !sha256Pattern.MatchString(part.SHA256) {
 		return workspaceImportStateErrorAt("archive-prepare-part")
 	}

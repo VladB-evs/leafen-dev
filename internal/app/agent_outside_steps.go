@@ -6,36 +6,31 @@ import "strings"
 // another service's site (Notion's connection, Google's app password or
 // client, Tailscale's sign-in, a service's sign-in) or a secret Leafen needs
 // — the one rule every guide and tool answer that hands the person such steps
-// carries (2026-11-16, the user: the agent only named where to go in Notion;
-// it should open the browser with them, ask them to sign in, say which page
-// and which button; the same day's move report: Leafen's import screen asked
-// the agent's browser to sign in — a browser not signed in is signed in by
-// the agent's approval, leafen_sign_in_requests; 2026-11-19, the s251 round:
-// the Mac app's person got Leafen's screen in a browser not signed in, while
-// the app's window was — person_window.go and person_links.go decide where;
-// 2026-11-19 22:1x, the user: "에이전트에서 최대한 안빠져나오고 다 해결할수있도록"
-// — an agent with a browser does the steps itself in a tab of its own, the
-// person's hand only signing in and one "yes" before something is made on
-// their account or a site's terms are agreed to; 2026-11-20 04:5x–05:1x, the
-// user, after the Claude app's agent, whose only browser was the one inside
-// the app, took that for no browser and handed every Notion step to the
-// person, opened Notion without a word of why and worked there in silence:
-// the agent's own browser counts too — the person signs in there once —, it
-// says what it opens and why before opening, a line again as it opens, and
-// keeps telling them how far it is while it works there; and a secret comes
-// through the conversation to the tool that takes it, Leafen's window only
-// for a person who'd rather not paste it here). Only an agent without a
-// browser, or a step it can't do, goes through the steps with the person one
-// at a time — 2026-11-22, the user: "mcp로 모든게 다 되야되", an agent never
-// stops at "I can't, please do it": it does everything up to the step only
-// the person can do and shows just that step, marked on a picture where it
-// can; and after asking once it signs in a Leafen screen signed out in a
-// browser it works in, the only code it takes on its own being the one on a
-// Leafen screen it opened. A guide puts agentOutsideStepsMark where the rule
-// goes (withAgentOutsideSteps); a tool's answer that hands the agent a page says
-// agentInTheirBrowser; the steps themselves stay the guide's or its tool's,
-// in the person's words. Since 2026-11-23 (the user, on the main loop's
-// question) the rule gives what the person hears as facts and points — the
+// carries. An agent with a browser does the steps itself in a tab of its own,
+// the person's hand only signing in and one "yes" before something is made on
+// their account or a site's terms are agreed to: an agent that only named where
+// to go in Notion left the person to find the page and the button, and a browser
+// not signed in to Leafen is signed in by the agent's approval
+// (leafen_sign_in_requests). The agent's own browser counts too — the person
+// signs in there once —, it says what it opens and why before opening, a line
+// again as it opens, and keeps telling them how far it is while it works there
+// (an app's agent whose only browser was the one inside the app had taken that
+// for no browser, handed every step to the person, opened Notion without a word
+// of why and worked there in silence); where the person sees Leafen is
+// person_window.go's and person_links.go's to decide (the Mac app's person once
+// got Leafen's screen in a browser not signed in, while the app's window was).
+// A secret comes through the conversation to the tool that takes it, Leafen's
+// window only for a person who'd rather not paste it here. Only an agent
+// without a browser, or a step it can't do, goes through the steps with the
+// person one at a time, and an agent never stops at "I can't, please do it": it
+// does everything up to the step only the person can do and shows just that
+// step, marked on a picture where it can; and after asking once it signs in a
+// Leafen screen signed out in a browser it works in, the only code it takes on
+// its own being the one on a Leafen screen it opened. A guide puts
+// agentOutsideStepsMark where the rule goes (withAgentOutsideSteps); a tool's
+// answer that hands the agent a page says agentInTheirBrowser; the steps
+// themselves stay the guide's or its tool's, in the person's words. The rule
+// gives what the person hears as facts and points — the
 // agent's own sentences in the person's language carry them — never English
 // words to relay, and quotes only another service's buttons, menus and
 // fields as its screen shows them; what is asked and shown stays as it was.

@@ -34,7 +34,8 @@
     "date": "Data",
     "list": "Elenco",
     "people": "Persone",
-    "special": "Speciale"
+    "special": "Speciale",
+    "variables": "Variabili"
   },
   "definition": "Definizione",
   "showDefinition": "Visualizza la documentazione",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() ha pochi argomenti: ne servono {{expected}} e ne sono stati forniti {{given}}.",
     "argumentExtra": "Troppi argomenti per {{name}}().",
     "callFailed": "Impossibile eseguire {{name}}().",
+    "notCalled": "{{name}}() deve avere le parentesi per poter essere eseguita.",
+    "noArguments": "{{name}}() non accetta valori, quindi non può essere usata dopo un valore.",
+    "identifierExpected": "Qui va un nome.",
     "roundNonInteger": "L'arrotondamento richiede un numero intero di cifre decimali, non {{precision}}.",
     "roundTooManyPlaces": "L'arrotondamento si ferma a 12 cifre decimali, quindi {{precision}} non è valido.",
     "toNumberList": "Un elenco non può essere passato a toNumber(); usa first() o at() per un singolo elemento, oppure map() per ciascuno.",

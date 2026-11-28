@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A link in a mail is read by someone other than whoever asked for the mail, and
@@ -45,6 +45,7 @@ func mailServerOrigin(app core.App, request *http.Request) string {
 		return "http://" + request.Host
 	}
 	used := []string{}
+	// dropped read: an address for a mail's links only; unread, the request's own is used
 	if err := app.DB().NewQuery(`SELECT [[origin]] FROM {{leafen_server_administrator_addresses}}
 		ORDER BY [[used_at]] DESC, [[origin]]`).Column(&used); err != nil {
 		return ""
@@ -134,6 +135,7 @@ func noteAdministratorAddress(event *core.RequestEvent, userID string) {
 	if noted, seen := serverAdministratorAddressesNoted.Load(origin); seen && now.Sub(noted.(time.Time)) < serverAdministratorAddressRefresh {
 		return
 	}
+	// dropped read: notes an address only; unread, it is noted at a later sign-in
 	if administrator, err := isAdministrator(event.App, userID); err != nil || !administrator {
 		return
 	}

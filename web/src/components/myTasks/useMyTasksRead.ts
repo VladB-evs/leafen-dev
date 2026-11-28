@@ -6,6 +6,7 @@ import { afterMyTaskFilled, noteMyTaskSourceTemplates } from "@/lib/myTaskMadeHe
 import { afterPageMade } from "@/lib/pagesNotYetMade";
 import { isServerUnreachable, retryWhenServerMayAnswer } from "@/lib/serverReach";
 import type { Session } from "@/types";
+import { tasksWithKept } from "./myTasksKept";
 
 /**
  * The sources "내 작업" reads its tasks from, wherever it shows — its page,
@@ -63,13 +64,18 @@ export function useMyTasksRead(session: Session | undefined, workspaceId: string
     const before = new Map([...madeHere.current].map(([rowId, task]) => [rowId, { ...task }]));
     setFailed(false);
     const sourcesRead = readMyTaskSources(session, workspaceId, controller.signal);
+    // Each read shows what this device keeps for its tasks on top (myTasksKept.ts); its first window too, unless the whole list came first.
+    let whole = false;
     const tasksRead = readMyTasksToTheEnd(session, workspaceId, { signal: controller.signal,
-      onFirst: tasksInView.current ? undefined : (first) => void sourcesRead.then((nextSources) => {
-        if (controller.signal.aborted) return;
+      onFirst: tasksInView.current ? undefined : (first) => void sourcesRead.then(async (nextSources) => {
+        const shown = await tasksWithKept(session, first, nextSources.sources);
+        if (controller.signal.aborted || whole) return;
         setSources(nextSources);
-        setTasks(first);
+        setTasks(shown);
       }, () => undefined) });
-    Promise.all([sourcesRead, tasksRead]).then(([nextSources, all]) => {
+    Promise.all([sourcesRead, tasksRead]).then(async ([nextSources, read]) =>
+      [nextSources, await tasksWithKept(session, read, nextSources.sources)] as const).then(([nextSources, all]) => {
+      whole = true;
       setSources(nextSources);
       setOffline(false);
       // What this device keeps for a source's page went after the read began — a task's values kept across a reload

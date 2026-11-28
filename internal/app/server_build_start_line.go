@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // As it starts, the server says in its output — a container's log among
@@ -51,6 +51,7 @@ func serverSchemaMovedAtStart(app core.App) (from int, moved bool) {
 	// sorts before every time within that second.
 	since := serverBuildState.startedAt.UTC().Format("2006-01-02T15:04:05")
 	var lowest, count int
+	// dropped read: words of the start line only; unread, no schema step is named
 	if err := app.DB().NewQuery(`SELECT COALESCE(MIN([[version]]), 0), COUNT(*) FROM {{leafen_schema_migrations}}
 		WHERE [[applied_at]] >= {:since}`).Bind(dbx.Params{"since": since}).Row(&lowest, &count); err != nil || count == 0 {
 		return 0, false

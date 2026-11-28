@@ -8,6 +8,7 @@ import { duplicatePublicPage } from "@/lib/publicPageDuplicate";
 import { TitleWithCustomEmoji, type NamedTitle } from "./page/TitleWithCustomEmoji";
 import { PublicSiteSharePanel } from "./PublicSiteSharePanel";
 import styles from "./PublicSiteActions.module.css";
+import { errorField } from "@/lib/errorField";
 
 type OpenMenu = "share" | "more" | "duplicate" | "sheet" | "sheet-more" | null;
 
@@ -83,7 +84,7 @@ export function PublicSiteActions({ title, titleNamed, share = true, duplicate, 
       const pageId = await duplicatePublicPage(session, duplicate.slug, duplicate.pageId, workspaceId, new AbortController().signal);
       window.location.assign(`/p/${encodeURIComponent(pageId)}`);
     } catch (error) {
-      setFailure(t((error as { code?: string }).code === "LEAFEN_PAGE_DUPLICATION_CONFLICT" ? "duplicateBusy" : "duplicateFailed"));
+      setFailure(t(errorField(error, "code") === "LEAFEN_PAGE_DUPLICATION_CONFLICT" ? "duplicateBusy" : "duplicateFailed"));
       setDuplicating(false);
     }
   }

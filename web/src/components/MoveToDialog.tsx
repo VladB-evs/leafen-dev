@@ -302,8 +302,8 @@ export function MoveToDialog({
   }, [alsoPageIds.length, close, movingPage, onMoved, onPageChange, onStatus, productPages, session, t, toast]);
 
   // The other pages chosen go to the same place one after another, past the
-  // first, shown there with it at the press (user decision 2026-11-12: a
-  // press answers on the next frame — each showed once the server had moved
+  // first, shown there with it at the press (a press answers on the next frame
+  // — each showed once the server had moved
   // the one before it); one the place is inside stays where it is. Each goes
   // to the server in turn (`send`); one refused goes back with those after
   // it, and `back` puts them all back.
@@ -336,7 +336,7 @@ export function MoveToDialog({
   }, [alsoPageIds, localPagesById, onPageChange, pageId, searchablePagesById, session]);
 
   // A database's page leaves where it is drawn at the press (`row.leave`)
-  // and goes behind it (user decision 2026-11-12: a press answers on the
+  // and goes behind it (a press answers on the
   // next frame — the popover stayed and the row in its database while the
   // server previewed and made the move, 0.85–1.2 s on a NAS). A page keeps
   // every value it had (the server holds them for it), so nothing is asked
@@ -509,8 +509,8 @@ export function MoveToDialog({
     operationRef.current = operation;
     const place = destination.type === "place" ? { teamspaceId: destination.place.teamspaceId } : {};
     const change = { parentId, ...place, position: appendMovePosition(searchablePagesById, parentId, pageId) };
-    // The page shows in its new place and the dialog closes at once (user
-    // decision 2026-11-12: a press answers on the next frame); the server's
+    // The page shows in its new place and the dialog closes at once (a press
+    // answers on the next frame); the server's
     // answer follows, past the dialog, and a refusal puts the page back.
     const shown = optimisticPageMetadata(movingPage, change, session.user.id);
     const sending = keepAndSendPageMetadata(session, productPages?.mutationOutbox, movingPage, change);

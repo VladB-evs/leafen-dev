@@ -7,16 +7,16 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
 // A copy's own edit of a page it made — "〈x〉 (1) 페이지를 편집했습니다" in
 // Notion's workspace updates — lists what the copy holds, each as made: "Aa
 // 제목 〈x (1)〉" first, then its lines and sub-pages (workspaceActivityCopyOrder),
-// a line inside another under it (seen 2026-11-17 by worker w1613 08:2x and
-// by w1625 09:1x in another tab, first account: pages at the top with text
+// a line inside another under it (seen 2026-11-17 in two tabs, an hour apart:
+// pages at the top with text
 // alone and with sub-pages and a toggle duplicated from '⋯', and a sub-page
 // duplicated from its block's handle, its own line its name and its body). A
 // copy writes its blocks with no versions of the page's history, so they are
@@ -136,8 +136,8 @@ func workspaceActivityCopyState(app core.App, pageID string) ([]pageHistoryBlock
 // "w1625 d (1)" listed d sub A, d one, d sub B, d two, d three for a page of
 // d one, d sub A, d two, d sub B, d three; "w1625 e (1)" E1, E2, e one, E3,
 // e two, E4, e toggle, e inner for E1, e one, E2, E3, e two, e toggle (e
-// inner in it), E4 (seen 2026-11-17 by worker w1625 09:1x and 09:2x in
-// another tab, and so "t4 (1)" by w1613 08:2x). Its own edits list a page's
+// inner in it), E4 (seen 2026-11-17 in another tab, and so "t4 (1)"). Its own
+// edits list a page's
 // blocks in its order. A block whose parent isn't among them stands with
 // those at the top.
 func workspaceActivityCopyOrder(blocks []pageHistoryBlockState) []pageHistoryBlockState {

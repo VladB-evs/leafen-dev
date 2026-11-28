@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // placePageDuplicationCopy shows a copy's top in its parent's body once it is
 // ready: right after the page it copies when that page's block is in the same

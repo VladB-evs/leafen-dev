@@ -21,10 +21,9 @@ programs written for Notion; this guide is about the native surface. That
 Notion-compatible surface stays at the Notion API versions it supports now
 (`Notion-Version: 2026-03-11`, and `2026-06-01` for the admin API) and does
 not follow newer ones; new programs should use the native API and MCP.
-It counts requests as Notion's Business and Enterprise plans do, in windows of
-a minute: 600 public API requests for each connection, and 600 MCP tool calls
-for each person (`notion-search` and `notion-query-data-sources` also 20 in
-10 seconds each); there is no workspace-wide limit beside the server's own
+It counts requests in windows of a minute: 600 public API requests for each
+connection, and 600 MCP tool calls for each person (`notion-search` and
+`notion-query-data-sources` also 20 in 10 seconds each); there is no workspace-wide limit beside the server's own
 limit for each address. Notion also limits each connection's data source
 queries to about three a second; this server has no such limit of its own, so
 a public API data source query counts only toward the connection's 600 a minute
@@ -40,7 +39,7 @@ tool's error with `code: "rate_limited"`, `retry_after_seconds` and
 
 | You are building | Use | It acts as |
 | --- | --- | --- |
-| A script or agent for yourself | An **MCP token**: Settings → **Agents** → **MCP address and keys** → **Create key**, for the open workspace (or **New MCP token** under the developer tools' **MCP tokens**; `POST /api/leafen/v1/mcp/connections` with one workspace) — or an **agent connection**, as an agent connects (Settings → **Agents**, `leafen connect`) | You: an MCP token in its one workspace with the tools its page leaves on, as Notion's; an agent connection with everything you may in all your workspaces |
+| A script or agent for yourself | An **MCP token**: Settings → Features → **Agents** → **MCP address and keys** → **Create key**, for the open workspace (or **New MCP token** under the developer tools' **MCP tokens**; `POST /api/leafen/v1/mcp/connections` with one workspace) — or an **agent connection**, as an agent connects (Settings → Features → **Agents**, `leafen connect`) | You: an MCP token in its one workspace with the tools its page leaves on, as Notion's; an agent connection with everything you may in all your workspaces |
 | An app other people connect | A **registered app** that acts as the person: the developer tools' **Connections** → **New connection** → **OAuth**, then OAuth | Each person who allows it, "〈person〉 via 〈app〉" |
 | A bot for a team | A **registered app with its own account**, installed by a workspace owner | The app's own account — a guest given pages, or a member |
 | An agent that speaks MCP | The native MCP endpoint with a key or OAuth | As above; `leafen_operations` and `leafen_call` reach every operation |
@@ -219,7 +218,7 @@ happened, and only for pages its maker can still read.
    the same `redirect_uri`, `client_id`, `code_verifier` and `resource`) for an
    access token and a refresh token.
 
-People remove an app's connection in Settings → **Agents** (**Connected
+People remove an app's connection in Settings → Features → **Agents** (**Connected
 agents**, its menu → **Disconnect**) or on its page under the developer tools'
 **MCP tokens**; deleting the app (its page → **Delete**) ends every connection
 made with it.

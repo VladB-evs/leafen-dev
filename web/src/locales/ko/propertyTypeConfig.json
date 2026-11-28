@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "이 옵션을 삭제할까요?",
   "defaultOptionKept": "기본 옵션은 삭제되지 않습니다.",
   "defaultOptionKeptOk": "확인",
+  "optionNameTaken": "다른 옵션이 이미 이 이름을 쓰고 있습니다.",
+  "optionNameTakenOk": "확인",
   "optionDescription": "옵션 설명",
   "optionDescriptionPlaceholder": "설명 추가…",
   "addOptionDescription": "설명 추가",

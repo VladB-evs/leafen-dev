@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -202,13 +202,10 @@ func prepareChildPageBlocks(
 	// written, a long page's metadata held the one write connection).
 	view, parents := newStructuralMetadataView(doc), childPageChangeParents{}
 	pageID := authorization.Page.Id
+	// A page not read is no plan: the failure goes up once the loop is done.
+	var readFailure error
 	pageOf := func(id string) *core.Record {
-		page, err := app.FindRecordById(pagesCollection, id)
-		if err != nil || page.GetString("owner") != authorization.Workspace.OwnerID ||
-			page.GetString("workspace") != authorization.Workspace.WorkspaceID {
-			return nil
-		}
-		return page
+		return workspacePageOrNone(app, authorization.Workspace.OwnerID, authorization.Workspace.WorkspaceID, id, &readFailure)
 	}
 	for _, operation := range operations {
 		parents.note(operation)
@@ -314,6 +311,9 @@ func prepareChildPageBlocks(
 				}
 			}
 		}
+	}
+	if readFailure != nil {
+		return plan, readFailure
 	}
 	return plan, nil
 }

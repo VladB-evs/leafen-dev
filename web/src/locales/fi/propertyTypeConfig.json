@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Poistetaanko tämä vaihtoehto?",
   "defaultOptionKept": "Oletusvaihtoehtoa ei voi poistaa",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Toisella vaihtoehdolla on jo tämä nimi.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Vaihtoehdon kuvaus",
   "optionDescriptionPlaceholder": "Lisää kuvaus…",
   "addOptionDescription": "Lisää kuvaus",

@@ -3,7 +3,7 @@ package app
 import (
 	"strconv"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notionMigrationWireWithTop adds the page a migration's runs made for its

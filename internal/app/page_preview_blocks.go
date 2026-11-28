@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -316,8 +316,8 @@ func (walk *pagePreviewWalk) original(copy pagePreviewCopy) error {
 		row := struct {
 			PageID string `db:"page_id"`
 		}{}
-		if err := walk.app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_blocks}} WHERE [[id]] = {:id} LIMIT 1`).
-			Bind(dbx.Params{"id": copy.originalID}).One(&row); err != nil {
+		if err := walk.app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_blocks}} WHERE [[id]] = {:id} LIMIT 1`). // dropped read: a preview only; unread, the copy previews as it is kept
+																Bind(dbx.Params{"id": copy.originalID}).One(&row); err != nil {
 			return nil
 		}
 		pageID = row.PageID
@@ -528,7 +528,7 @@ func pagePreviewNamesWithoutNeverHad(app core.App, readerID string, titles map[s
 		ids = append(ids, id)
 	}
 	named, err := pagesNamedWith(app, ids, func(spans string) string { return spans + ` LIKE '%"mention":"custom_emoji"%'` })
-	if err != nil || len(named) == 0 {
+	if err != nil || len(named) == 0 { // dropped read: names only; unread, the titles go as kept
 		return
 	}
 	closer := readerCloser(app, readerID)

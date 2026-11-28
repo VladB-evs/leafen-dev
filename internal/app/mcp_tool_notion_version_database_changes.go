@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database's changes, as Notion's get-version-changes lists them (seen
@@ -501,7 +501,7 @@ func mcpVersionRowChanges(
 // later state holds it, else its earlier one.
 func mcpVersionRowSource(app core.App, rowID string, states ...mcpVersionDatabaseState) (mcpVersionSource, bool) {
 	row, err := loadDatabaseRowPageAuthority(app, rowID)
-	if err != nil {
+	if err != nil { // dropped read: a history's words only; unread, the row's source goes unnamed
 		return mcpVersionSource{}, false
 	}
 	for _, state := range states {

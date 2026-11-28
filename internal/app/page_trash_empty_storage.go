@@ -8,8 +8,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type storedPageTrashEmptyJob struct {
@@ -147,6 +147,7 @@ func admitPageTrashEmpty(
 		return nil
 	})
 	if err != nil && isSQLiteConstraintError(err) {
+		// dropped read: chooses the answer only; unread, the insert's own failure is answered
 		if _, pendingErr := loadPendingPageTrashEmptyByWorkspace(app, workspaceID); pendingErr == nil {
 			return pageTrashEmptyAdmission{}, errTrashEmptyConflict
 		}

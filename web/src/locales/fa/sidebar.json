@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "بستن منوی فضای کاری",
   "workspaceMenu": "منوی فضای کاری",
   "workspaceExportDialogTitle": "خروجی",
-  "workspaceExportNativeDescription": "یک نسخه پشتیبان کامل از Leafen برای جابه‌جایی یا بازیابی این فضای کاری. این قالب ساختار و فراداده‌های Leafen را حفظ می‌کند.",
+  "workspaceExportNativeDescription": "یک نسخهٔ بدون اتلاف از این فضای کاری، همراه با فایل‌ها و نظرها، که Leafen می‌تواند آن را در یک فضای کاری خالی وارد کند.",
   "workspaceExportCurrentJob": "خروجی فعلی فضای کاری",
   "workspaceExportStarting": "در حال شروع...",
   "workspaceExportRetry": "تلاش مجدد",

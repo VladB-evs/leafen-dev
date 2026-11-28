@@ -5,15 +5,15 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An agent's key — made on the settings' or the developer page, traded for
 // a one-time code, or made for an agent that asked from its computer — has
 // a life, as Notion's personal access tokens: 7, 30, 90 or 180 days or a
-// year, chosen as it is made, a year unless chosen (agent key decision of
-// 2026-11-16). An organization of its workspaces that holds keys to a
+// year, chosen as it is made, a year unless chosen. An organization of its
+// workspaces that holds keys to a
 // shorter life holds it to that. Before it ends its person hears of it in
 // their inbox and its agent in its answers (mcp_token_expiry_notice.go);
 // making its key again on its page gives the new key the same life from

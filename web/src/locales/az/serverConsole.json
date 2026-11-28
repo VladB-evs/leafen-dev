@@ -276,7 +276,8 @@
     "meta": "Bu serverin versiyası və yeni versiyaların yoxlanması.",
     "currentTitle": "Cari versiya",
     "securityBand": "Təhlükəsizlik yeniləməsi {{version}} çıxıb. Bu serveri yeniləyin.",
-    "securityBandOpen": "Yeniləməyə bax"
+    "securityBandOpen": "Yeniləməyə bax",
+    "checkOutwardOff": "Bu serverin xarici bağlantıları söndürüldüyü müddətdə bu yoxlama söndürülür (Xaricdən giriş); buna görə yalnız buraxılışla gələn məlumat istifadə olunur."
   },
   "map": {
     "title": "Xəritə fonu",
@@ -289,7 +290,8 @@
     "attribution": "Mənbə mətni",
     "attributionPlaceholder": "Plitə təchizatçısının tələb etdiyi mənbə mətni",
     "attributionUrl": "Mənbə linki",
-    "otherServers": "Başqa plitə serveri üçün {z}, {x} və {y} yer tutucuları olan ünvanı və onun təchizatçısının tələb etdiyi mənbə mətnini daxil edin."
+    "otherServers": "Başqa plitə serveri üçün {z}, {x} və {y} yer tutucuları olan ünvanı və onun təchizatçısının tələb etdiyi mənbə mətnini daxil edin.",
+    "outwardOff": "Bu serverin xarici bağlantıları söndürülüb (Xaricdən giriş), buna görə yalnız öz şəbəkəsi daxilindəki plitə serveri xəritəni çəkir; əks halda xəritələr buraxılışla gələn konturu göstərir."
   },
   "schedule": {
     "title": "Planlı ehtiyat nüsxələri",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Bu serverin məlumatları başqa serverə köçürüldü və artıq həmin server bu ünvanda cavab verir.",
       "heldWaiting": "Bu server məlumatlarının hələ də özündə olduğunu təsdiqləyəndən sonra ünvanını açır; ehtiyat serveri onu əvəz etmiş ola bilər.",
       "heldReplicaUnreachable": "Bu server öz replikasına çata bilmir, ona görə də ünvanı ya ehtiyat serveri, ya da replikanın yenidən cavab verməsini gözləyir.",
-      "unknown": "Ünvan açıq deyil. Səbəbi Təfərrüatlar göstərir."
+      "unknown": "Ünvan açıq deyil. Səbəbi Təfərrüatlar göstərir.",
+      "outwardOff": "Bu serverin xarici bağlantıları söndürülüb, ona görə tunel öz xidmətinə çata bilmir. Onları aşağıdakı Xarici bağlantılar bölməsindən yandırın."
     },
     "tokenInvalid": "Tunelin tokenini və onun https:// ilə başlayan ünvanını yoxlayın.",
     "addressInvalid": "https:// ilə başlayan ünvan daxil edin, məsələn: https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Kommitləri göstər",
     "changesNewest_one": "Yalnız ən yeni {{count}} kommit göstərilir.",
     "changesNewest_other": "Yalnız ən yeni {{count}} kommit göstərilir."
+  },
+  "outward": {
+    "title": "Xarici bağlantılar",
+    "switch": "Bu şəbəkədən kənara qoşulma",
+    "help": "Server öz şəbəkəsindən kənara yalnız öz hostinq təlimatında sadalananlar üçün çıxır: yeni versiya və sponsorlar siyahısı üçün gündəlik yoxlama, tətbiq kataloqu, brauzerlərdə xəritə plitələri, link ön baxışları, tunellər və sizin qoşduğunuz xidmətlər. İş sahəsi məlumatları bunlardan heç birinə özbaşına getmir. Qapalı şəbəkə üçün bunu söndürün: o zaman server bu kompüter və onun şəbəkəsindən kənara heç nəyə çıxmaz, oradakı poçt serveri, giriş provayderi və ehtiyat nüsxələri işləməyə davam edər.",
+    "environmentOff": "Server mühit dəyişəni LEAFEN_OUTWARD_CONNECTIONS=off tərəfindən bütün yerləşdirmə üçün söndürülüb."
   }
 }

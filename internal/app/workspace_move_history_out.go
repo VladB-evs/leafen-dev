@@ -11,8 +11,8 @@ import (
 	"io"
 	"os"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The sending side of a moved workspace's history (workspace_move_history.go

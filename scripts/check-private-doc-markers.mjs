@@ -1,64 +1,71 @@
-// Leafen's public tree holds no marker that points at its maintainers'
-// private notes, which this repository doesn't carry: their issue IDs and
-// folders, their decision numbers, their screen-comparison notes, the old
-// checkout's folder, roadmap stages and the names of their audit rounds and
-// probes. A comment gives a decision's reason in words and keeps the number
-// out (2026-11-27: three weeks after the tree was swept, about 150 files
-// carried such markers again). Words about how the work is done — a worker,
-// the main loop, a judgment principle — are no marker.
+// Leafen's public tree holds no line that points at its maintainers' own
+// notes, which this repository doesn't carry. The names to look for are not
+// written here: a maintainer's build names lists of them, kept outside this
+// repository, and the check reads every tracked file for them. A comment
+// gives a decision's reason in words and keeps the note's name or number out.
 //
 // It reads every tracked file (git ls-files; on a copy without git, such as
 // the Docker build's, every file but node_modules and build output), except
-// other projects' code kept here (third_party and vendor folders). A notation
-// in the allowed list — the private address range — is a fact, not a marker.
+// other projects' code kept here (third_party and vendor folders).
 //
-//   node scripts/check-private-doc-markers.mjs [--markers <file>]
+//   node scripts/check-private-doc-markers.mjs [--markers <file>]...
 //
-// --markers adds a list of its own, one regular expression a line (# starts a
-// comment), kept outside this repository: a maintainer's release run adds the
-// names that must not be published. A line it finds is named without its
-// text.
-//
-// The patterns are written so that this file doesn't match them.
+// The lists are each --markers file and each file LEAFEN_PRIVATE_MARKERS
+// names (joined by the system's path list separator). A list holds one
+// regular expression a line, matched in either case, or written /source/flags
+// to give its own flags; a line starting with # is a comment, and the comment
+// right above a pattern says what it finds. A line a list finds is named by
+// that comment and the list's line, never by its text. With no list there is
+// nothing to look for: the check says so and passes.
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { delimiter, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const productRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-const markers = [
-  { what: 'an issue ID of the private notes', pattern: /ISSUE-2\d/u },
-  { what: "the private notes' issue folder", pattern: /docs\/issues/u },
-  { what: 'the old checkout folder', pattern: /hanji-v[2]/u },
-  { what: 'the screen-comparison notes', pattern: /ui-baselin[e]|UI baselin[e]/u },
-  { what: 'a decision number of the private notes', pattern: /DIV-\d{3}/u },
-  // The letters op, a dash or none and two digits, in either case: an audit
-  // round, one of its parts or the name of a probe made in one.
-  { what: 'an audit round or probe name', pattern: /(?<![\p{L}\p{N}])op-?\d{2}(?!\d)/iu },
-  { what: 'a roadmap stage', pattern: /Stage \d/u },
-  { what: 'an address on a home network', pattern: /192\.168\.0/u },
-]
-const allowed = ['192.168.0.0/16']
 const skippedFolders = new Set(['third_party', 'vendor'])
 // Formats that hold no text are not read (about a third of the tree's bytes);
 // any other file with a NUL byte near its start is taken as binary too.
 const binaryFormats = /\.(?:woff2?|ttf|otf|wasm|png|jpe?g|gif|webp|ico|icns|pdf|zip|gz|jar|mp3|mp4|webm)$/iu
 const walkSkipped = new Set([...skippedFolders, '.git', 'node_modules', 'dist'])
 
-const markersAt = process.argv.indexOf('--markers')
-if (markersAt !== -1) {
-  const list = process.argv[markersAt + 1]
-  if (!list) {
-    console.error('--markers needs a file')
-    process.exit(2)
+function listsGiven() {
+  const lists = []
+  process.argv.slice(2).forEach((arg, index, args) => {
+    if (arg !== '--markers') return
+    if (!args[index + 1]) {
+      console.error('--markers needs a file')
+      process.exit(2)
+    }
+    lists.push(args[index + 1])
+  })
+  for (const list of (process.env.LEAFEN_PRIVATE_MARKERS || '').split(delimiter)) {
+    if (list.trim()) lists.push(list.trim())
   }
+  return lists
+}
+
+function readList(list) {
+  const markers = []
+  let said = ''
   readFileSync(list, 'utf8').split('\n').forEach((line, index) => {
     const source = line.trim()
-    if (source && !source.startsWith('#')) {
-      markers.push({ what: `a name on line ${index + 1} of ${list}`, pattern: new RegExp(source, 'iu'), quiet: true })
+    if (!source) {
+      said = ''
+      return
     }
+    if (source.startsWith('#')) {
+      said = source.replace(/^#+\s*/u, '')
+      return
+    }
+    const literal = /^\/(.+)\/([dgimsuvy]*)$/u.exec(source)
+    const pattern = literal
+      ? new RegExp(literal[1], literal[2].replace('g', '').replace('y', '') + (/[uv]/u.test(literal[2]) ? '' : 'u'))
+      : new RegExp(source, 'iu')
+    markers.push({ what: `${said || 'a name'} (line ${index + 1} of ${list})`, pattern })
   })
+  return markers
 }
 
 function trackedFiles() {
@@ -82,7 +89,13 @@ function trackedFiles() {
   }
 }
 
-const any = new RegExp(markers.map(({ pattern }) => `(?:${pattern.source})`).join('|'), 'iu')
+const lists = listsGiven()
+const markers = lists.flatMap(readList)
+if (!markers.length) {
+  console.log('no private marker list given (--markers or LEAFEN_PRIVATE_MARKERS): nothing to look for')
+  process.exit(0)
+}
+
 const problems = []
 for (const file of trackedFiles()) {
   if (binaryFormats.test(file) || file.split('/').some((part) => skippedFolders.has(part))) continue
@@ -94,21 +107,19 @@ for (const file of trackedFiles()) {
   }
   // A file with a NUL byte near its start is binary, as git and grep take it.
   if (bytes.subarray(0, 8000).includes(0)) continue
-  let text = bytes.toString('utf8')
-  for (const notation of allowed) text = text.replaceAll(notation, ' '.repeat(notation.length))
-  if (!any.test(text)) continue
+  const text = bytes.toString('utf8')
+  if (!markers.some(({ pattern }) => pattern.test(text))) continue
   text.split('\n').forEach((line, index) => {
-    for (const { what, pattern, quiet } of markers) {
-      const found = pattern.exec(line)
-      if (found) problems.push(`${file}:${index + 1}: ${what}${quiet ? '' : ` (${found[0]})`}`)
+    for (const { what, pattern } of markers) {
+      if (pattern.test(line)) problems.push(`${file}:${index + 1}: ${what}`)
     }
   })
 }
 
 if (problems.length) {
-  console.error("These lines point at the maintainers' private notes, which this repository doesn't carry.")
-  console.error('Give the reason in words and leave the number or name out:')
+  console.error("These lines point at the maintainers' own notes, which this repository doesn't carry.")
+  console.error('Give the reason in words and leave the name or number out:')
   console.error(problems.join('\n'))
   process.exit(1)
 }
-console.log('no private note markers')
+console.log(`no private note markers (${markers.length} from ${lists.length} list${lists.length === 1 ? '' : 's'})`)

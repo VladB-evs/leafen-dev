@@ -6,13 +6,13 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How an edit's changed line names a block's kind, as Notion's workspace
-// updates and a page's updates tab draw it alike (seen 2026-11-17 by workers
-// w1645 and w1658, two tabs each, first account, test workspace): a toggle's
+// updates and a page's updates tab draw it alike (seen 2026-11-17, two tabs
+// each, test workspace): a toggle's
 // caret, a bulleted item's bullet, a numbered one's "1.", a to-do's box,
 // ticked when done, a heading's and a toggle heading's weight, a code block,
 // an equation, a quote and a callout boxed under their kind — each drawn by

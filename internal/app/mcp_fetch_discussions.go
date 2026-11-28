@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A fetch with include_discussions names a page's discussions as Notion's
@@ -175,7 +175,7 @@ func (fetched *mcpFetchedDiscussions) text() string {
 // (a page, or a block, by its ID): how many open discussions it counts and
 // the first three it lists — the open ones before the resolved ones, as
 // get-comments orders them, a resolved one shown as resolved (seen
-// 2026-11-22, worker w2345, on a page and on a block, one open and one
+// 2026-11-22, on a page and on a block, one open and one
 // resolved: discussion-count="1", both shown) — but for suggested edits;
 // with the blank line after it.
 func mcpPageDiscussionsText(id string, count int, listed []notionMCPDiscussion) string {

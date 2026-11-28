@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -222,6 +222,7 @@ func searchSpansText(
 		}
 	}
 	if len(missing) > 0 {
+		// dropped read: names only; unread, the people go as kept
 		if found, err := personMentionNames(app, workspaceID, missing); err == nil {
 			for _, userID := range missing {
 				names[userID] = found[userID]

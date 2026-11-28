@@ -11,8 +11,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The people an app may name (docs/app-platform.md 3): its screen and its
@@ -32,6 +32,9 @@ func readAppPeopleRoute(event *core.RequestEvent) error {
 		return apiError(event, http.StatusForbidden, errorCodeAppRelayDenied, "Only an app reads the people it may name.")
 	}
 	install, err := loadAppInstall(event.App, authority.AppInstallID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || install.Status != "active" || install.RemovedAt != 0 {
 		return apiError(event, http.StatusNotFound, errorCodeAppInstallNotFound, "App not found.")
 	}
@@ -72,7 +75,9 @@ func readAppPeopleRoute(event *core.RequestEvent) error {
 		if len(groups) > appGrantsMaxGroups {
 			return apiError(event, http.StatusBadRequest, errorCodeAppPlatformInputInvalid, "Ask after up to 100 groups.")
 		}
-		if !appReadsGroups(event.App, install) {
+		if reads, err := appReadsGroups(event.App, install); err != nil {
+			return appPlatformFailure(event, err)
+		} else if !reads {
 			return apiError(event, http.StatusForbidden, errorCodeAppRelayDenied, "The app's manifest doesn't read groups.")
 		}
 		inGroups = map[string]bool{}
@@ -159,10 +164,11 @@ func appPeopleCursorStart(cursor string) *storedOrganizationPerson {
 	return &storedOrganizationPerson{SortName: keys[0], SortEmail: keys[1], UserID: keys[2]}
 }
 
-// appReadsGroups says whether the app's installed manifest reads groups.
-func appReadsGroups(app core.App, install storedAppInstall) bool {
+// appReadsGroups says whether the app's installed manifest reads groups;
+// err is its manifest not read.
+func appReadsGroups(app core.App, install storedAppInstall) (bool, error) {
 	_, manifest, err := loadAppPackage(app, install.PackageHash)
-	return err == nil && manifest.Groups
+	return err == nil && manifest.Groups, err
 }
 
 // readAppGroupsRoute lists the organization's groups — made by hand or kept
@@ -175,10 +181,15 @@ func readAppGroupsRoute(event *core.RequestEvent) error {
 		return apiError(event, http.StatusForbidden, errorCodeAppRelayDenied, "Only an app reads its organization's groups.")
 	}
 	install, err := loadAppInstall(event.App, authority.AppInstallID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || install.Status != "active" || install.RemovedAt != 0 {
 		return apiError(event, http.StatusNotFound, errorCodeAppInstallNotFound, "App not found.")
 	}
-	if !appReadsGroups(event.App, install) {
+	if reads, err := appReadsGroups(event.App, install); err != nil {
+		return appPlatformFailure(event, err)
+	} else if !reads {
 		return apiError(event, http.StatusForbidden, errorCodeAppRelayDenied, "The app's manifest doesn't read groups.")
 	}
 	groups, next, err := appGrantGroupWindow(event.App, authority.TenancyKey, event.Request.URL.Query().Get("cursor"))
@@ -205,19 +216,24 @@ func readAppWorkspacesRoute(event *core.RequestEvent) error {
 		return apiError(event, http.StatusForbidden, errorCodeAppRelayDenied, "Only an app reads the workspaces it reaches.")
 	}
 	var appWorkspace string
-	_ = event.App.DB().NewQuery(`SELECT [[workspace_id]] FROM {{leafen_app_workspaces}} WHERE [[install_id]] = {:install} AND [[tenancy_key]] = {:tenancy}`).
-		Bind(dbx.Params{"install": authority.AppInstallID, "tenancy": authority.TenancyKey}).Row(&appWorkspace)
+	if _, err := queryRow(event.App.DB().NewQuery(`SELECT [[workspace_id]] FROM {{leafen_app_workspaces}} WHERE [[install_id]] = {:install} AND [[tenancy_key]] = {:tenancy}`).
+		Bind(dbx.Params{"install": authority.AppInstallID, "tenancy": authority.TenancyKey}), &appWorkspace); err != nil {
+		return appPlatformFailure(event, err)
+	}
 	answer := appReachWire{Workspaces: []appReachWorkspaceWire{}}
 	for _, id := range authority.WorkspaceIDs {
 		var name string
+		// dropped read: a listing for the app only; unread, the workspace isn't listed this time
 		if err := event.App.DB().NewQuery(`SELECT [[name]] FROM {{leafen_workspaces}} WHERE [[id]] = {:id} AND [[deletion_job_id]] = ''`).
 			Bind(dbx.Params{"id": id}).Row(&name); err != nil {
 			continue
 		}
 		// Other apps' workspaces hold their data, not the person's work.
 		var apps int
-		_ = event.App.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_app_workspaces}} WHERE [[workspace_id]] = {:id}`).
-			Bind(dbx.Params{"id": id}).Row(&apps)
+		if _, err := queryRow(event.App.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_app_workspaces}} WHERE [[workspace_id]] = {:id}`).
+			Bind(dbx.Params{"id": id}), &apps); err != nil {
+			return appPlatformFailure(event, err)
+		}
 		answer.Workspaces = append(answer.Workspaces, appReachWorkspaceWire{ID: id, Name: name, App: id == appWorkspace,
 			OtherApp: id != appWorkspace && apps > 0})
 	}

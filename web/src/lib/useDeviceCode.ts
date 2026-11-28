@@ -3,6 +3,7 @@ import { api } from "@/api";
 import type { AccountDeviceCode } from "@/authWire.generated";
 import { onServerAnswersAgain } from "@/lib/serverAnswers";
 import type { Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 // A code another device joins this account with (account_device_codes.go),
 // held while it is shown: a new one before the last runs out, and the one
@@ -46,7 +47,7 @@ export function useDeviceCode(session: Session, showing: boolean): {
         setFailed(error);
         // A refusal (single sign-on only, no right to it) stays one: only no
         // answer, the server's own failure or a limit to wait out is tried again.
-        const status = error && typeof error === "object" ? Reflect.get(error, "status") : undefined;
+        const status = errorField(error, "status");
         if (typeof status === "number" && status < 500 && status !== 429) return;
         timer = setTimeout(make, retryIn);
         retryIn = Math.min(RETRY_MOST_MS, retryIn * 2);

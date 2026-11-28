@@ -54,6 +54,7 @@ import { menuKeyHint } from "@/lib/menuKeyHint";
 import type { TextSpan } from "@/lib/types";
 import { sameTitle } from "@/lib/titleMerge";
 import { addFailedNotice } from "./addFailedNotice";
+import { archivesPages, useWorkspaceGuest } from "@/lib/pageReaderChrome";
 
 /** A database's name with its spans. */
 type Name = { title: string; titleSpans?: GraphDataSource["titleSpans"] };
@@ -122,6 +123,8 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
   const views = graph && block ? inlineDatabaseViews(graph, block).views : [];
   const source = graph?.dataSources.find((candidate) => candidate.id === block?.content.dataSourceId);
   const editable = holder.status === "ready" && holder.canEdit && !!block && block.content.locked !== true;
+  // A guest archives no database (archivesPages): its menu offers no "보관".
+  const archives = archivesPages(useWorkspaceGuest(database.workspaceId));
   // Its menu's rows follow that read, made as it opens, and its foot the last edit read after it: it shows once they are in (useAccessHold).
   const menuHeld = useAccessHold(menu ? database.pageId : null, holder.status === "loading" || (editable && edited === null));
   // One of several sources — its own and those it links — goes by its own
@@ -363,7 +366,7 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
           }}
           onRename={() => { setMenu(null); startRename(renamePopoverAt(moreRef.current) ?? { top: 16, left: 12 }); }}
           onMove={(anchor) => { setMenu(null); setMoving({ anchor }); }}
-          onArchive={() => { setMenu(null); archive(block?.content.archived !== true); }}
+          onArchive={archives ? () => { setMenu(null); archive(block?.content.archived !== true); } : undefined}
           onOpenInNewTab={() => { setMenu(null); window.open(href, "_blank", "noopener,noreferrer"); }}
           onOpenInSidePeek={() => { setMenu(null); pushRoute(inlineDatabasePeekHref(database.pageId, database.containerId, "side", openingViewId())); }} />
       ) : null}
@@ -390,7 +393,7 @@ export function FavoriteDatabaseMenu({ anchor, held = false, title, editable, ar
   /** Who edited it last — with editorId their face and name on a line of their own, as a page's row (RowMenuEditedFoot). */
   edited: { name: string; at?: string; editorId?: string | null } | null;
   onClose(): void; onUnfavorite(): void; onCopyLink(): void; onRename(): void; onMove(anchor: MovePopoverAnchor | null): void;
-  onArchive(): void; onOpenInNewTab(): void; onOpenInSidePeek(): void;
+  onArchive?(): void; onOpenInNewTab(): void; onOpenInSidePeek(): void;
 }) {
   const { t } = useTranslation(["rowMenu", "blockHandle", "pageArchive"]);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -419,7 +422,7 @@ export function FavoriteDatabaseMenu({ anchor, held = false, title, editable, ar
             const rect = movePopoverAnchorOf(menuRef.current);
             onMove(rect ? { ...rect, top: rect.top - 4, bottom: rect.top - 4 } : null);
           }, menuKeyHint("⌘⇧P")) : null}
-          {editable ? item("archive", <ArchiveIcon size="regular" aria-hidden="true" />, archived ? t("pageArchive:unarchive") : t("rowMenu:actions.archive"), onArchive) : null}
+          {editable && onArchive ? item("archive", <ArchiveIcon size="regular" aria-hidden="true" />, archived ? t("pageArchive:unarchive") : t("rowMenu:actions.archive"), onArchive) : null}
           <Separator className={styles.divider} />
           {item("new-tab", <OpenInNew size="regular" aria-hidden="true" />, t("rowMenu:actions.openInNewTab"), onOpenInNewTab, menuKeyHint("⌘⇧↵"))}
           {item("side-peek", <SidePeekIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.openInSidePeek"), onOpenInSidePeek, menuKeyHint("⌥Click"))}

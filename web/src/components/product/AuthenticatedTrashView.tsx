@@ -255,7 +255,7 @@ export function AuthenticatedTrashView({
             return;
           }
           // A page comes back at once, to the list and opened as the trash
-          // closes (user decision 2026-11-12: a press answers on the next
+          // closes (a press answers on the next
           // frame); the server's answer follows past the trash, and a refusal
           // puts the page back in the trash, saying so.
           onPageChange({ ...page, inTrash: false, trashedAt: undefined });

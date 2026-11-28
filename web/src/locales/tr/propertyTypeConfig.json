@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Bu seçenek silinsin mi?",
   "defaultOptionKept": "Varsayılan seçenek silinemez",
   "defaultOptionKeptOk": "Tamam",
+  "optionNameTaken": "Başka bir seçenek bu adı zaten kullanıyor.",
+  "optionNameTakenOk": "Tamam",
   "optionDescription": "Seçenek açıklaması",
   "optionDescriptionPlaceholder": "Açıklama ekle…",
   "addOptionDescription": "Açıklama ekle",

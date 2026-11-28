@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -146,7 +146,9 @@ func readDatabasePropertyConversion(event *core.RequestEvent) error {
 	}
 	pageID := strings.TrimSpace(event.Request.PathValue("pageId"))
 	propertyID := strings.TrimSpace(event.Request.PathValue("propertyId"))
-	if _, err := authorizePage(event.App, user.Id, pageID, permissionWorkspaceRead); err != nil || propertyID == "" {
+	if _, err := authorizePage(event.App, user.Id, pageID, permissionWorkspaceRead); storageFailure(err) {
+		return err
+	} else if err != nil || propertyID == "" {
 		return apiError(event, http.StatusNotFound, errorCodeDatabasePropertyConversionNotFound, "Property not found.")
 	}
 	response, err := databasePropertyConversionResponseFor(event.App, pageID, propertyID)
@@ -185,8 +187,10 @@ func restoreDatabasePropertyConversion(event *core.RequestEvent, ygo *pocketBase
 		Name     string `db:"name"`
 		Position string `db:"position"`
 	}{}
-	if err := event.App.DB().NewQuery(`SELECT [[type]],[[name]],[[position]] FROM {{leafen_database_properties}}
-		WHERE [[id]]={:id} AND [[page_id]]={:pageId}`).Bind(dbx.Params{"id": propertyID, "pageId": pageID}).One(&current); err != nil ||
+	if found, err := queryOne(event.App.DB().NewQuery(`SELECT [[type]],[[name]],[[position]] FROM {{leafen_database_properties}}
+		WHERE [[id]]={:id} AND [[page_id]]={:pageId}`).Bind(dbx.Params{"id": propertyID, "pageId": pageID}), &current); err != nil {
+		return err
+	} else if !found ||
 		current.Type != conversion.ToType {
 		return apiError(event, http.StatusNotFound, errorCodeDatabasePropertyConversionNotFound, "There's no conversion to undo.")
 	}

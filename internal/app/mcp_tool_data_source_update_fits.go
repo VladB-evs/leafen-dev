@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // notion-update-data-source changes a data source's title and schema, then
 // its page layout, then turns its database, each saved on its own. What one

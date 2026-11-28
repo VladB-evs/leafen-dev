@@ -11,8 +11,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var (
@@ -378,7 +378,7 @@ func loadStoredFormView(
 		"owner": owner, "pageId": pageID, "sourceId": dataSourceID, "viewId": viewID,
 	}).One(&view)
 	if err != nil {
-		return storedFormView{}, nil, refuse(errFormNotFound, "viewId names no view of dataSourceId's database on pageId")
+		return storedFormView{}, nil, refusedUnlessStorage(refuse(errFormNotFound, "viewId names no view of dataSourceId's database on pageId"), err)
 	}
 	if view.Type != graphViewTypeForm {
 		return storedFormView{}, nil, refuse(errFormNotFound,

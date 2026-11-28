@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func cleanupWorkspaceExportCapturedState(app core.App, jobID string) error {
@@ -73,7 +73,7 @@ func (r *durableJobRunner) cancelWorkspaceExport(event *core.RequestEvent) error
 	outcome, err := r.cancelOwnedStoredJob(
 		event.App, jobID, user.Id, workspaceExportJobKind, workspaceID,
 		func(txApp core.App) error {
-			_, authorizeErr := authorizeWorkspaceToExport(txApp, user.Id, workspaceID, permissionWorkspaceRead)
+			_, authorizeErr := workspaceExportOrganization(txApp, user.Id, workspaceID)
 			return authorizeErr
 		},
 	)

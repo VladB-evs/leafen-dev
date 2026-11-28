@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A rich_text item of notion-create-comment, and a mention in one, may leave
 // out its "type", as Notion's MCP takes them (seen 2026-11-21: {"text":{…}}

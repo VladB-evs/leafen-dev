@@ -231,7 +231,7 @@ button.boxRole:disabled { cursor: default; opacity: 0.55; }
 /* The windows' buttons 12px in on either side around their words, as Notion's
    (its "팀스페이스 만들기" seen 2026-11-18 at 1440 and on a phone at 411): the
    words keep their own width, so Leafen's Korean face, a little wider than
-   Notion's (font decision B), makes a button as much wider, never its sides
+   Notion's, makes a button as much wider, never its sides
    narrower. */
 .primary, .secondary, .dangerButton {
   display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; height: 32px; padding: 0 12px; border-radius: 6px;

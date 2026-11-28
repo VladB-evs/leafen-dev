@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Every MCP argument that names a page, a database, a data source or a view
@@ -95,6 +95,7 @@ func mcpLocalID(app core.App, raw string) string {
 			return mcpDataSourceURLPrefix + identity.InternalID
 		}
 		if dashed, ok := normalizeNotionUUIDRequest(dataSourceID); ok && dashed != dataSourceID {
+			// dropped read: reads an id only; unread, it goes on as written and what reads it answers for itself
 			if _, err := loadMCPDataSourceLocationToRead(app, dashed); err == nil {
 				return mcpDataSourceURLPrefix + dashed
 			}
@@ -129,6 +130,7 @@ func mcpLocalID(app core.App, raw string) string {
 		if mcpDatabaseContainerExistsToRead(app, dashed) {
 			return dashed
 		}
+		// dropped read: reads an id only; unread, it goes on as written and what reads it answers for itself
 		if _, err := loadMCPDataSourceLocationToRead(app, dashed); err == nil {
 			return mcpDataSourceURLPrefix + dashed
 		}

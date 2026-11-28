@@ -5,8 +5,8 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // pageHistoryCheckpointDue is whether a version takes a checkpoint. Taken

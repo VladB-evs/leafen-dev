@@ -12,7 +12,7 @@ import (
 const mcpPageMarkdownLimit = 2_000_000
 
 // notionPageGrowingRecordRule sends a record that keeps growing to the
-// page's body, in notion-update-page's description (the user, 2026-11-26: an
+// page's body, in notion-update-page's description (an
 // agent added lines to a note property of over 6,000 characters ten times,
 // reading and writing it whole each time, and a person editing it at once
 // would have lost theirs): a property is only ever replaced whole, as in

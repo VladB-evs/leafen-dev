@@ -8,8 +8,9 @@ import { useSeenSetupStatus } from "@/lib/useSeenSetupStatus";
  * from outside (internal/app/setup_hosting_platform.go, 2026-11-27): given
  * a setup code (LEAFEN_SETUP_CODE — a hosting template makes one), and the
  * hosting platform it knows it runs on. A server given a code shows the code
- * field first, with where the code is; one on a known platform names its log
- * there and gives no same-network advice. The setup screens read only these.
+ * field first, with where the code is; one on a known platform names where
+ * that platform shows the setup link and gives no same-network advice. The
+ * setup screens read only these.
  */
 export function useSetupStart(): { codeGiven: boolean; platform: AdministratorSetupPlatform | "" } {
   const status = useSeenSetupStatus();

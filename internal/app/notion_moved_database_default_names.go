@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Before 2026-11-21 a Notion move gave a database Notion never named the
@@ -105,7 +105,7 @@ func notionMovedSourceNamedByHand(app core.App, source movedDefaultNamedSource) 
 	}).Row(&value)
 	if err != nil {
 		// No scan of it says otherwise.
-		return false, nil
+		return false, refusedUnlessStorage(nil, err)
 	}
 	scanned := struct {
 		Title string `json:"title"`

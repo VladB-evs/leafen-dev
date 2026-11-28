@@ -14,7 +14,7 @@ import { submenuRowMarks, useSubmenuHover } from "../PageMenu";
 
 // A group's calculations, 250 wide, 4px over the menu they open from and
 // centred on their row where the window allows (besideRowOffset), as
-// Notion's (seen 2026-11-16 by w1383 at 1440: "수 ›" beside a 200-wide menu
+// Notion's (seen 2026-11-16 at 1440: "수 ›" beside a 200-wide menu
 // at 736–936, its row 493–521, the group 932–1182 from 390.3, 233.4 high).
 const GROUP_WIDTH = 250;
 

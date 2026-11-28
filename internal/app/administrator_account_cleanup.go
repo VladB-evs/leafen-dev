@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 const (
@@ -242,7 +242,10 @@ func assignAdministratorAccountCleanupSuccessors(event *core.RequestEvent) error
 	if err != nil {
 		return administratorAccountCleanupError(event, err, "cleanup-assign")
 	}
-	current, _ := loadStoredJob(event.App, job.ID, job.Owner)
+	current, err := loadStoredJob(event.App, job.ID, job.Owner)
+	if err != nil {
+		return administratorAccountMutationError(event, err, "cleanup-assignment-response")
+	}
 	response, err := administratorAccountCleanupResponse(event.App, current, "")
 	if err != nil {
 		return administratorAccountMutationError(event, err, "cleanup-assignment-response")
@@ -303,7 +306,10 @@ func commitAdministratorAccountCleanup(event *core.RequestEvent) error {
 	if err != nil {
 		return administratorAccountCleanupError(event, err, "cleanup-commit")
 	}
-	current, _ := loadStoredJob(event.App, job.ID, job.Owner)
+	current, err := loadStoredJob(event.App, job.ID, job.Owner)
+	if err != nil {
+		return administratorAccountMutationError(event, err, "cleanup-commit-response")
+	}
 	response, err := administratorAccountCleanupResponse(event.App, current, "")
 	if err != nil {
 		return administratorAccountMutationError(event, err, "cleanup-commit-response")

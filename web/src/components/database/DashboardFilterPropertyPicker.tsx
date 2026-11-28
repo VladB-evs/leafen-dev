@@ -31,8 +31,8 @@ type Row = { key: string; label: string; property?: GraphProperty; more?: string
  * search stays put while the sources scroll under it, their ends fading as
  * the property pickers' do (useEdgeFade). A dashboard of one source lists
  * its properties as any view's picker does (DatabaseFilterMenu). A phone lays
- * them out as its sheet groups, the source's name over each (w1554, iPhone 17
- * 402). A toolbar's and a bar's list — a phone's "속성 필터링" too, in a group
+ * them out as its sheet groups, the source's name over each (iPhone 17 402).
+ * A toolbar's and a bar's list — a phone's "속성 필터링" too, in a group
  * of its own — end in "⚙ 다중 출처 필터링", whose card
  * takes the list's place (DashboardMultiSourceCard); a property picked from
  * the list the card opens starts a filter over several sources' properties

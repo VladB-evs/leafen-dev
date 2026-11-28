@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // Who may turn a guest invite link off: the person who made it, or an owner
 // of its workspace. The revoke route lets them and no one else, and each

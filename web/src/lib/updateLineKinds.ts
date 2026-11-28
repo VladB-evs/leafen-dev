@@ -1,6 +1,6 @@
 // How an update's changed line shows by its block's kind, the workspace's
-// updates and a page's updates tab alike, as Notion's (seen 2026-11-17 by
-// workers w1645 and w1658, two tabs each, first account, test workspace;
+// updates and a page's updates tab alike, as Notion's (seen 2026-11-17, two
+// tabs each, test workspace;
 // drawn by updates/UpdateLine.tsx). The server keeps the same kinds for the
 // workspace's updates (workspace_activity_block_lines.go).
 

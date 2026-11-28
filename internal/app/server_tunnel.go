@@ -13,13 +13,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 )
 
-// Leafen's built-in tunnel (decided 2026-10-13): an administrator lets people
+// Leafen's built-in tunnel: an administrator lets people
 // and agents outside reach the server with no domain, port forwarding or
 // certificate, through their own free Cloudflare service — a quick tunnel,
 // which needs no account and gets a new address each time it starts, or a
@@ -363,6 +363,7 @@ func startServerTunnel(event *core.ServeEvent) {
 	background.run("tunnel settings follow", func(context.Context) { tunnel.followSettings(ctx) })
 	background.run("address forwarding", func(context.Context) { tunnel.keepForwardingWays(ctx, tunnel.forwardingChanged) })
 	settings, err := loadServerTunnelSettings(event.App)
+	// dropped read: unread, the tunnel isn't started now; its follow reads the settings again at its next look
 	if err != nil {
 		return
 	}
@@ -379,10 +380,14 @@ func registerServerTunnelRoutes(event *core.ServeEvent) {
 	// The address a person came from is taken only through the tunnels'
 	// door (server_tunnel_door.go); elsewhere the headers are anyone's claim and are dropped.
 	registerAddressForwardingHook(event)
+	// Who a request is from is settled once, before anything counts or
+	// writes it down (client_address.go).
+	registerClientAddress(event)
 	event.Router.Bind(&hook.Handler[*core.RequestEvent]{
 		Id: "leafenTunnelClientAddress", Priority: -100000,
 		Func: func(e *core.RequestEvent) error {
 			handTunnelAddress(e)
+			settleClientAddress(e)
 			return e.Next()
 		},
 	})

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 // Every time zone list names each zone by its place in the reader's language
 // ("서울", "뉴욕"). Browsers have no such names, so they come from the Unicode
-// CLDR (user decisions 2026-09-30 and 2026-11-21): for every language Leafen's
+// CLDR: for every language Leafen's
 // screens speak, one small table of zone to city, loaded only when a zone list
 // is about to open, with "UTC" named by CLDR's names for it in the form that
 // language's list writes it (utcName). A zone a table

@@ -4,7 +4,7 @@ import (
 	"context"
 	"regexp"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // fetch's include_file_urls gives, beside the Markdown, a download address

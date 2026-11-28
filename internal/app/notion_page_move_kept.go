@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // applyNotionPageMove moves a page under another for the public API's page
 // move, as applyPageMetadata does, the page keeping who edited it last and

@@ -3,8 +3,8 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // databaseQueryRelativeSprintKind is a sprint relation filter's relative
@@ -14,10 +14,23 @@ import (
 const databaseQueryRelativeSprintKind = "leafen.sprint"
 
 // databaseRelativeSprints reads each sprint database's current, next and
-// last sprints once a query.
+// last sprints once a query. A read that failed is kept apart, not as a
+// database with no sprints: the row it was read for fails (takeFailure),
+// and the next row reads again.
 type databaseRelativeSprints struct {
-	app  core.App
-	rows map[string]map[string][]string
+	app    core.App
+	rows   map[string]map[string][]string
+	failed error
+}
+
+// takeFailure is the read that failed since it was last asked, if any.
+func (sprints *databaseRelativeSprints) takeFailure() error {
+	if sprints == nil {
+		return nil
+	}
+	failed := sprints.failed
+	sprints.failed = nil
+	return failed
 }
 
 func newDatabaseRelativeSprints(app core.App) *databaseRelativeSprints {
@@ -39,7 +52,7 @@ func (sprints *databaseRelativeSprints) ids(dataSourceID, which string) []string
 		Status string `db:"status"`
 	}
 	// Its status names each sprint's place; only three places are relative.
-	_ = sprints.app.DB().NewQuery(`
+	if err := queryAll(sprints.app.DB().NewQuery(`
 		SELECT [[values]].[[row_id]] AS [[id]], json_extract([[values]].[[value]], '$') AS [[status]]
 		FROM {{leafen_database_sprints}} AS [[sprints]]
 		JOIN {{leafen_database_row_values}} AS [[values]]
@@ -54,13 +67,30 @@ func (sprints *databaseRelativeSprints) ids(dataSourceID, which string) []string
 		"current":      databaseSprintStatusPrefix + databaseSprintStatusCurrent,
 		"next":         databaseSprintStatusPrefix + databaseSprintStatusNext,
 		"last":         databaseSprintStatusPrefix + databaseSprintStatusLast,
-	}).All(&rows)
+	}), &rows); err != nil {
+		sprints.failed = err
+		return nil
+	}
 	for _, row := range rows {
 		place := strings.TrimPrefix(row.Status, databaseSprintStatusPrefix)
 		byPlace[place] = append(byPlace[place], row.ID)
 	}
 	sprints.rows[dataSourceID] = byPlace
 	return byPlace[which]
+}
+
+// databaseQueryRowMatches is whether a row meets the query's filters and
+// search; err is a relative sprint filter whose sprints weren't read, which
+// decided nothing.
+func databaseQueryRowMatches(
+	visible, row databaseQueryRow, context databaseQueryContext, plan databaseQueryPlan, principalID, pageID string,
+) (bool, error) {
+	matched := matchesDatabaseQueryFilterGroup(visible, plan.FilterGroup, context, plan, principalID, pageID) &&
+		matchesDatabaseQuerySearch(row, plan.Search, context, principalID)
+	if err := context.Sprints.takeFailure(); err != nil {
+		return false, err
+	}
+	return matched, nil
 }
 
 // relativeSprints reads a relation's relative sprints; nil for any other

@@ -73,7 +73,7 @@ const broughtOut = new Map<string, CutRow>();
  * with another database's item chosen); ⌘⇧Z takes them out to where their
  * blocks were again, as Notion's. At the press the blocks go, or come back
  * as drawn, and the rows leave their database as drawn, held over every read
- * till the server moved them (user decision 2026-11-12: a press answers on
+ * till the server moved them (a press answers on
  * the next frame); a row going back fills in its place once it is there.
  */
 export function cutRowsPasted(adapter: () => NativeEditorGraphAdapter) {

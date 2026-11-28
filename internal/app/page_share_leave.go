@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Leaving a page shared with you, as Notion's "나가기" on the page a guest's
@@ -131,7 +131,7 @@ func authorizePublicMutationChange(app core.App, actorID, pageID string, input p
 	}
 	reader, readErr := authorizePublicMutationReader(app, actorID, pageID)
 	if readErr != nil {
-		return pageAuthorization{}, err
+		return pageAuthorization{}, refusedUnlessStorage(err, readErr)
 	}
 	own, ownErr := ownPageShareID(app, actorID, pageID)
 	if ownErr != nil {

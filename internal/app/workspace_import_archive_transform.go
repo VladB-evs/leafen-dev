@@ -49,6 +49,15 @@ func writeWorkspaceImportArchiveChunks(
 		}
 		return writer.flush(false)
 	}
+	// present says the archive holds entities of a kind; one not read keeps
+	// its error in err, and nothing after it is written.
+	present := func(kind string) bool {
+		count, countErr := workspaceImportArchiveKindCount(mapping, kind)
+		if countErr != nil && err == nil {
+			err = countErr
+		}
+		return count > 0
+	}
 	title, pageItems, err := appendWorkspaceImportArchivePages(writer, mapping)
 	if err == nil {
 		err = ensureWorkspaceImportArchiveSourceLevels(mapping)
@@ -64,7 +73,10 @@ func writeWorkspaceImportArchiveChunks(
 				pass.kind != workspaceExportItemRowPageBlock {
 				continue
 			}
-			if workspaceImportArchiveKindCount(mapping, pass.kind) == 0 {
+			if !present(pass.kind) {
+				if err != nil {
+					break
+				}
 				continue
 			}
 			if !operationsStarted {
@@ -80,38 +92,42 @@ func writeWorkspaceImportArchiveChunks(
 			}
 		}
 	}
-	if err == nil && workspaceImportArchiveKindCount(mapping, workspaceExportItemTemplate) > 0 {
+	if err == nil && present(workspaceExportItemTemplate) {
 		if err = flushPending(); err == nil {
 			err = appendWorkspaceImportArchiveTemplates(writer, mapping)
 		}
 	}
-	if err == nil && workspaceImportArchiveKindCount(mapping, workspaceExportItemComment) > 0 {
+	if err == nil && present(workspaceExportItemComment) {
 		if err = flushPending(); err == nil {
 			err = appendWorkspaceImportArchiveComments(writer, mapping)
 		}
 	}
-	if err == nil && workspaceImportArchiveKindCount(mapping, workspaceExportItemBlockTrash) > 0 {
+	if err == nil && present(workspaceExportItemBlockTrash) {
 		if err = flushPending(); err == nil {
 			err = appendWorkspaceImportArchiveBlockTrash(writer, mapping)
 		}
 	}
-	if err == nil && workspaceImportArchiveKindCount(mapping, workspaceExportItemRowBlockTrash) > 0 {
+	if err == nil && present(workspaceExportItemRowBlockTrash) {
 		if err = flushPending(); err == nil {
 			err = appendWorkspaceImportArchiveRowBlocks(writer, mapping, workspaceExportItemRowBlockTrash)
 		}
 	}
-	if err == nil && workspaceImportArchiveKindCount(mapping, workspaceExportItemCustomEmoji) > 0 {
+	if err == nil && present(workspaceExportItemCustomEmoji) {
 		if err = flushPending(); err == nil {
 			err = appendWorkspaceImportArchiveCustomEmojis(writer, mapping)
 		}
 	}
-	if err == nil && workspaceImportArchiveKindCount(mapping, workspaceExportItemDatabaseAutomation) > 0 {
+	if err == nil && present(workspaceExportItemDatabaseAutomation) {
 		if err = flushPending(); err == nil {
 			err = appendWorkspaceImportArchiveAutomations(writer, mapping)
 		}
 	}
 	if err == nil {
 		err = validateWorkspaceImportArchiveReferences(mapping)
+	}
+	operations := 0
+	if err == nil {
+		operations, err = workspaceImportArchiveOperationCount(mapping)
 	}
 	if err == nil {
 		err = writer.finish()
@@ -140,7 +156,7 @@ func writeWorkspaceImportArchiveChunks(
 		StorageKey: storageKey, SHA256: hex.EncodeToString(writer.hasher.Sum(nil)),
 		SourceBytes: writer.written, ChunkCount: writer.index,
 		ChunkHashesJSON: string(encodedHashes),
-	}, title, pageItems + workspaceImportArchiveOperationCount(mapping), nil
+	}, title, pageItems + operations, nil
 }
 
 func (w *workspaceImportArchiveChunkWriter) append(item workspaceImportStagedItem) error {

@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // What Notion's API doesn't give a connection — each page's, row's and
@@ -26,9 +26,8 @@ import (
 // people deleted; each form's title, description, questions (a checkbox's
 // label among them) and who may answer; and which blocks have comments, with
 // how many of their discussions are resolved — Leafen reads
-// in the person's own signed-in Notion and matches inside the migration's run
-// (decision 2026-11-16, "사람의 로그인된 브라우저에서 리펜이 읽어 실행 안에서
-// 맞춘다"). The agent gets a short reader (notion_migration_formats_reader.js)
+// in the person's own signed-in Notion and matches inside the migration's run.
+// The agent gets a short reader (notion_migration_formats_reader.js)
 // with a key for this migration and runs it in a Notion tab of the person's
 // with its browser tool. The reader reads settings only, never page text,
 // with Notion's own web API, and hands them to Leafen itself as a form sent
@@ -450,7 +449,7 @@ func registerMCPNotionMigrationFormatsTool(server *mcp.Server, app core.App) {
 		}
 		stored, err := loadNotionMigration(app, authority.owner(), workspace.WorkspaceID, input.MigrationID)
 		if err != nil {
-			return nil, leafenMCPNotionMigrationFormatsOutput{}, mcpInvalid(mcpNotionMigrationIDAsked)
+			return nil, leafenMCPNotionMigrationFormatsOutput{}, mcpRefusedUnlessStorage(mcpInvalid(mcpNotionMigrationIDAsked), err)
 		}
 		if stored.SourceLabel != "" {
 			return nil, leafenMCPNotionMigrationFormatsOutput{}, mcpInvalid("this migration moves another tool's bundle, which keeps how its pages look: there is nothing to read in Notion")
@@ -466,7 +465,7 @@ func registerMCPNotionMigrationFormatsTool(server *mcp.Server, app core.App) {
 		output := notionMigrationFormatsToolOutput(script, given, reader, personLocation(app, authority.owner()))
 		output.ReaderStart = notionMigrationFormatsReaderStart(given.Key)
 		output.Link, output.ReaderPage = notionMigrationLiveLink(app, authority, workspace.WorkspaceID), endpoint+"/reading?h="+notionMigrationFormatsKeyHash(given.Key)
-		language, _ := serverTextLanguage(app, authority.owner(), nil)
+		language, _ := serverTextLanguage(app, authority.owner(), nil) // dropped read: words only; unread, they take the default language
 		if strings.Contains(output.Next, notionMigrationLiveWords) {
 			output.StageLine = notionMigrationStageLineOf(language, notionMigrationStageFormats, output.Link, 0)
 		}
@@ -477,8 +476,8 @@ func registerMCPNotionMigrationFormatsTool(server *mcp.Server, app core.App) {
 
 // notionMigrationFormatsScanNext is what a scanned Notion migration's agent
 // does with the settings reading the run matches: explained in the one
-// question, run after its yes, before the run (2026-11-20, the user: an agent
-// opened Notion for it with no word of why — notionMigrationReadingAsk).
+// question, run after its yes, before the run (an agent opened Notion for it
+// with no word of why — notionMigrationReadingAsk).
 func notionMigrationFormatsScanNext(source string) string {
 	if source != "" {
 		return ""
@@ -488,8 +487,7 @@ func notionMigrationFormatsScanNext(source string) string {
 }
 
 // notionMigrationReadingAsk is what the one question says of the settings
-// reading, in plain words, before the agent opens Notion for it (decision
-// change 3's additions, 2026-11-20 05:0x and 05:1x).
+// reading, in plain words, before the agent opens Notion for it.
 const notionMigrationReadingAsk = "that you'll open Notion in your browser to read how their pages and databases look (full width, font, page layouts, " +
 	"board groups, rows put in order by hand, forms) and which blocks have comments, so Leafen sets them as in Notion; that it reads no page text; " +
 	"that without it they come in as Leafen's defaults, listed in the report, and the comments take far longer, since Notion gives comments block " +

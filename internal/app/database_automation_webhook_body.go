@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An automation's or a button's "웹훅 보내기" posts what Notion's posts

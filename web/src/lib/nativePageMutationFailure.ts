@@ -3,6 +3,7 @@ import { i18next } from "@/i18n";
 import { workspaceMembershipErrorCodes } from "@/workspaceMembershipWire.generated";
 import { isPageBusyRefusal } from "./pageBusy";
 import { productErrorMessage, productErrorPresentation, type ProductErrorContext } from "./productErrorPresentation";
+import { errorField } from "@/lib/errorField";
 
 /**
  * Whether a write that failed waits in the outbox for the server, the one
@@ -25,9 +26,9 @@ import { productErrorMessage, productErrorPresentation, type ProductErrorContext
  */
 export function graphWriteWaitsForServer(error: unknown): boolean {
   if (error instanceof LeafenTransportError) return true;
-  const status = error && typeof error === "object" ? Reflect.get(error, "status") : undefined;
+  const status = errorField(error, "status");
   if (typeof status !== "number") return true;
-  if (status === 409 && Reflect.get(error as object, "code") === workspaceMembershipErrorCodes.dataEpochChanged) return true;
+  if (status === 409 && errorField(error, "code") === workspaceMembershipErrorCodes.dataEpochChanged) return true;
   return status === 401 || status === 408 || isPageBusyRefusal(error) || status === 429 || status >= 502;
 }
 

@@ -29,6 +29,8 @@ export type ServerReach = {
   situation: "closed" | "tailscale" | "ok";
   /** The server looks like a company's, which is offered its own address first (server_tunnel_company.go). */
   company?: boolean;
+  /** The server's outside connections are off: a closed network by its setting, nothing measured (server_tunnel_reach.go). */
+  outwardOff?: boolean;
 };
 
 const REASONS = ["dns", "timeout", "intercepted", "refused", "answer", "unreachable"];
@@ -42,8 +44,8 @@ export function tailscaleReason(t: TFunction, reach: ServerReach): string {
 }
 
 /**
- * The text an agent is given when Tailscale can't be used (the built-in
- * tunnel decision's changes of 2026-10-19): the facts the server measured,
+ * The text an agent is given when Tailscale can't be used: the facts the
+ * server measured,
  * that it works with the person — explaining the ways and asking before each
  * change to the network, security or money — the safety rules, and the last
  * step, the settings tool. A closed network turns it to a company address and
@@ -67,7 +69,8 @@ export function remoteAddressPrompt(t: TFunction, reach: ServerReach): string {
     t("serverConsole:remoteChoice.prompt.factTailscale", { value: reach.tailscale ? yes : tailscaleReason(t, reach) }),
     t("serverConsole:remoteChoice.prompt.factIPv4", { value: reach.publicIPv4 || unknown }),
     t("serverConsole:remoteChoice.prompt.factIPv6", { value: reach.ipv6 || no }),
-    t("serverConsole:remoteChoice.prompt.factPortMapping", { natpmp: reach.natpmp ? yes : no, upnp: reach.upnp ? yes : no }),
+    // Not asked of the router with the outside connections off: no way it opens is one such a server takes.
+    ...(reach.outwardOff ? [] : [t("serverConsole:remoteChoice.prompt.factPortMapping", { natpmp: reach.natpmp ? yes : no, upnp: reach.upnp ? yes : no })]),
     "",
     t(closed ? "serverConsole:remoteChoice.prompt.closedWays" : "serverConsole:remoteChoice.prompt.ownWays"),
     "",

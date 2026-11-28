@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's trash tools (seen 2026-11-13): pages and database pages go to the
@@ -133,7 +133,7 @@ func trashMCPNotionItems(ctx context.Context, app core.App, raw []string, confir
 		for _, item := range items {
 			// An untitled page as fetch calls it, as its person reads it; the answer's title stays "", as Notion's.
 			name := mcpNamedOrCalled(item.Title, func() string {
-				page, _ := app.FindRecordById(pagesCollection, item.ID)
+				page, _ := app.FindRecordById(pagesCollection, item.ID) // dropped read: the line's words only; unread, it is called untitled
 				return mcpUntitledPageName(app, authority.PrincipalID, page)
 			})
 			line := fmt.Sprintf("- %s: %q (id: %s)", kind, name, item.ID)
@@ -350,6 +350,7 @@ func mcpFindTrashItem(app core.App, authority mcpAuthority, id string, database,
 			found = found && trashed && mcpDatabaseContainerExistsToRead(app, containerID)
 		}
 		if !found {
+			// dropped read: words of a refusal only; unread, it is told as not found
 			if page, err := app.FindRecordById(pagesCollection, id); err == nil && page != nil {
 				return mcpTrashItem{}, mcpInvalid("%s is a page, not a database: notion-delete-pages moves a page or database page to the trash.", id)
 			}
@@ -357,7 +358,7 @@ func mcpFindTrashItem(app core.App, authority mcpAuthority, id string, database,
 		}
 		location, err := loadMCPDatabaseContainerLocationWith(app, containerID, true)
 		if err != nil {
-			return mcpTrashItem{}, missing
+			return mcpTrashItem{}, mcpRefusedUnlessStorage(missing, err)
 		}
 		if location.Kind != "source" {
 			return mcpTrashItem{}, mcpInvalid("%s is a linked view of another database, not one that owns its data: take its block off the page with notion-update-page, or name the database it shows", id)
@@ -376,9 +377,14 @@ func mcpFindTrashItem(app core.App, authority mcpAuthority, id string, database,
 			return mcpTrashItem{}, failedBecause(errMCPToolFailed, err)
 		}
 		item.Title = mcpDatabaseShownTitle(app, authority.PrincipalID, mcpDatabaseNameAsIndexed(app, authority.PrincipalID, names[containerID]))
-		item.Rows = mcpTrashLiveRows(app, containerID)
+		if item.Rows, err = mcpTrashLiveRows(app, containerID); err != nil {
+			return mcpTrashItem{}, failedBecause(errMCPToolFailed, err)
+		}
 	}
 	page, err := app.FindRecordById(pagesCollection, pageID)
+	if storageFailure(err) {
+		return mcpTrashItem{}, failedBecause(errMCPToolFailed, err)
+	}
 	if err != nil || page == nil {
 		return mcpTrashItem{}, missing
 	}
@@ -432,21 +438,23 @@ func mcpTrashAccessError(app core.App, authority mcpAuthority, pageID string, er
 // mcpTrashLiveRows counts a database's rows out of the trash, which go to
 // the trash with it; a source kept in the trash where it stands has its rows
 // there already (database_source_trash_in_place.go).
-func mcpTrashLiveRows(app core.App, containerID string) int {
+func mcpTrashLiveRows(app core.App, containerID string) (int, error) {
 	sources, err := loadMCPDatabaseContainerOwnMembers(app, containerID)
 	if err != nil || len(sources) == 0 {
-		return 0
+		return 0, err
 	}
 	total := 0
 	for _, source := range sources {
 		count := 0
-		_ = app.DB().NewQuery(`
+		if _, err := queryRow(app.DB().NewQuery(`
 			SELECT COUNT(*) FROM {{leafen_database_rows}} AS [[row]]
-			WHERE ` + databaseSourceRowsSQL("[[row]]", "{:source}") + ` AND NOT EXISTS (
+			WHERE `+databaseSourceRowsSQL("[[row]]", "{:source}")+` AND NOT EXISTS (
 				SELECT 1 FROM {{leafen_database_row_trash}} AS [[trash]] WHERE [[trash]].[[row_id]] = [[row]].[[id]]
-			) AND NOT ` + databaseSourceTrashedInPlaceSQL("{:source}") + `
-		`).Bind(dbx.Params{"source": source}).Row(&count)
+			) AND NOT `+databaseSourceTrashedInPlaceSQL("{:source}")+`
+		`).Bind(dbx.Params{"source": source}), &count); err != nil {
+			return 0, err
+		}
 		total += count
 	}
-	return total
+	return total, nil
 }

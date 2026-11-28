@@ -8,6 +8,7 @@ import { usePublicFileUrl } from "@/lib/publicFileUrls";
 import { enterpriseDLPErrorCodes } from "@/enterpriseDLPWire.generated";
 import { safeMediaUrl } from "./mediaBlockUrl";
 import { canPreviewPassively, createPassiveFilePreviewObjectURL } from "@/lib/passiveFilePreview";
+import { errorField } from "@/lib/errorField";
 
 /** File commands resolve at the current file authority, including published
  * readers. A response for a replaced file or closed reader cannot act. */
@@ -29,7 +30,7 @@ export function useBlockFileActions(block: GraphBlock, session: Session | null) 
   const fail = (cause: unknown) => {
     if (current.current !== source) return;
     setError(true);
-    setBlocked((cause as { code?: unknown } | null)?.code === enterpriseDLPErrorCodes.policyBlocked);
+    setBlocked(errorField(cause, "code") === enterpriseDLPErrorCodes.policyBlocked);
   };
   useEffect(() => {
     current.current = source; setError(false); setBlocked(false);

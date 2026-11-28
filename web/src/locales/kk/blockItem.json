@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Файлды жүктеу сәтсіз аяқталды.",
   "uploadServerUnreachable": "{{fileName}} файлын жүктеу мүмкін болмады: сервер қолжетімсіз.",
   "uploadFileTooLarge": "Файл тым үлкен. Ағымдағы жүктеу шегі — 5 ГБ.",
-  "uploadUnsafeFileType": "HTML, SVG, XML және JavaScript сияқты белсенді веб-мазмұн файлдарын жүктеуге болмайды.",
   "uploadFinalizing": "Аяқталуда",
   "uploadingFile": "{{fileName}} жүктелуде",
   "uploadPreparing": "Дайындалуда",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} көшірме жойылды.",
     "removedAll_other": "{{count}} көшірме жойылды.",
     "unavailable": "Түпнұсқа блок қолжетімді емес.",
+    "noAccess": "Қолжетімсіз",
+    "noAccessBody": "Түпнұсқаның бетін аша алатын адамдар ғана оның мазмұнын көре алады.",
+    "accessRequested": "Қол жеткізу сұралды",
+    "accessRequestLater": "Кейінірек қайталап көріңіз",
     "unsyncAllKept_one": "{{count}} көшірме өзгеріссіз қалды: оның бетін немесе мазмұнын өзгерте алмайсыз.",
     "unsyncAllKept_other": "{{count}} көшірме өзгеріссіз қалды: олардың беттерін немесе мазмұнын өзгерте алмайсыз.",
     "unsyncedAll_one": "{{count}} көшірменің синхрондауы өшірілді.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen ішінде ашу"
   },
   "blockEmpty": {
+    "missing": "Импорт кезінде «{{name}}» келмеді — оны осында қосыңыз",
     "upload": "Жүктеу",
     "link": "Сілтеме",
     "chooseFile": "Файл таңдау",

@@ -34,7 +34,8 @@
     "date": "تاریخ",
     "list": "فہرست",
     "people": "افراد",
-    "special": "خصوصی"
+    "special": "خصوصی",
+    "variables": "متغیرات"
   },
   "definition": "تعریف",
   "showDefinition": "دستاویزات دکھائیں",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() کے آرگومنٹس کم ہیں: اسے {{expected}} درکار ہیں مگر {{given}} ملے ہیں۔",
     "argumentExtra": "{{name}}() کے لیے بہت زیادہ آرگومنٹس ہیں۔",
     "callFailed": "{{name}}() چل نہیں سکا۔",
+    "notCalled": "{{name}}() کو چلانے کے لیے اس کے بریکٹ درکار ہیں۔",
+    "noArguments": "{{name}}() کوئی قدر نہیں لیتا، اس لیے اسے کسی قدر کے بعد استعمال نہیں کیا جا سکتا۔",
+    "identifierExpected": "یہاں نام آنا چاہیے۔",
     "roundNonInteger": "گول کرنے کے لیے اعشاری مقامات کی تعداد صحیح عدد ہونی چاہیے، {{precision}} نہیں۔",
     "roundTooManyPlaces": "گول کرنا 12 اعشاری مقامات پر رک جاتا ہے، اس لیے {{precision}} کام نہیں کرے گا۔",
     "toNumberList": "کوئی فہرست toNumber() میں نہیں جا سکتی؛ ایک آئٹم کے لیے first() یا at() استعمال کریں، یا ہر ایک کے لیے map()۔",

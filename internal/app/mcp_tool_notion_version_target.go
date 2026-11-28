@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What Notion's view-version, get-version-changes and restore-version take
@@ -41,7 +41,11 @@ type mcpHistoryDatabase struct {
 func mcpHistoryTargetOf(app core.App, authority mcpAuthority, raw string) (mcpHistoryTarget, error) {
 	containerID := ""
 	if sourceID, ok := parseMCPDataSourceURL(mcpLocalID(app, raw)); ok {
-		containerID = mcpOwningDatabaseContainer(app, sourceID)
+		owning, err := mcpOwningDatabaseContainer(app, sourceID)
+		if err != nil {
+			return mcpHistoryTarget{}, failedBecause(errMCPToolFailed, err)
+		}
+		containerID = owning
 	} else if found, ok := resolveMCPDatabaseID(app, raw); ok {
 		containerID = found
 	}
@@ -51,7 +55,7 @@ func mcpHistoryTargetOf(app core.App, authority mcpAuthority, raw string) (mcpHi
 	}
 	location, err := loadMCPDatabaseContainerLocation(app, containerID)
 	if err != nil {
-		return mcpHistoryTarget{}, mcpNotFound("database", raw)
+		return mcpHistoryTarget{}, mcpRefusedUnlessStorage(mcpNotFound("database", raw), err)
 	}
 	_, page, readable := mcpListedPage(app, authority, location.PageID)
 	if !readable {
@@ -76,17 +80,17 @@ func mcpHistoryTargetOf(app core.App, authority mcpAuthority, raw string) (mcpHi
 }
 
 // mcpOwningDatabaseContainer is the database that holds a data source
-// itself, "" for none.
-func mcpOwningDatabaseContainer(app core.App, sourceID string) string {
+// itself, "" for none; err is that not read.
+func mcpOwningDatabaseContainer(app core.App, sourceID string) (string, error) {
 	containerID := ""
-	_ = app.DB().NewQuery(`
+	_, err := queryRow(app.DB().NewQuery(`
 		SELECT [[membership]].[[container_id]] FROM {{leafen_database_container_sources}} AS [[membership]]
 		JOIN {{leafen_database_containers}} AS [[container]] ON [[container]].[[id]] = [[membership]].[[container_id]]
 		WHERE [[membership]].[[data_source_id]] = {:sourceId} AND [[membership]].[[source_container_id]] = ''
 			AND [[container]].[[kind]] = 'source'
 		ORDER BY [[container]].[[id]] LIMIT 1
-	`).Bind(dbx.Params{"sourceId": sourceID}).Row(&containerID)
-	return containerID
+	`).Bind(dbx.Params{"sourceId": sourceID}), &containerID)
+	return containerID, err
 }
 
 // mcpVersionTime writes a time as Notion's version tools do: UTC to the

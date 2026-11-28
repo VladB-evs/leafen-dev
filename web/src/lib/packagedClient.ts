@@ -136,7 +136,7 @@ async function openKeptSignIn(profile: string, setUp = true): Promise<void> {
 /**
  * An earlier version's owner, signed in on this window: once the app's
  * secret storage keeps the sign-in, the capability sign-in ends and the
- * account is like any other (the multi-server decision of 2026-10-20).
+ * account is like any other.
  * Where the app keeps no sign-ins, or this fails, the window signs in with
  * the capability again at the next start and tries again.
  */

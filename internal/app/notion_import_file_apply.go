@@ -2,16 +2,17 @@ package app
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // applyNotionFile makes a file, image, PDF, video or audio block: true when
-// it made one, when the file was left out, and when a run again changed one
-// a run made before (rewriteNotionMigrationFileBlock).
+// it made one with its file, when the file was left out — its block then an
+// empty place named after it (notion_import_file_place.go) — and when a run
+// again changed one a run made before (rewriteNotionMigrationFileBlock). An
+// empty place a run left that takes its file now is made whole and changed.
 func applyNotionFile(
 	app core.App,
 	job storedJob,
@@ -21,8 +22,7 @@ func applyNotionFile(
 	mappings *notionApplyMappings,
 ) (bool, bool, bool, error) {
 	if blockID, found := mappings.nativeID(source.SourceID, "block"); found {
-		changed, err := rewriteNotionMigrationFileBlock(app, job, payload, source, blockID, structuralDocuments)
-		return false, false, changed, err
+		return applyNotionFileAgain(app, job, payload, source, blockID, structuralDocuments)
 	}
 	metadata, err := decodeNotionFileSourceMetadata(source.Text)
 	if err != nil {
@@ -36,7 +36,7 @@ func applyNotionFile(
 	if err != nil {
 		return false, false, false, err
 	}
-	content, blockType := []byte(nil), source.Kind
+	content, blockType, omitted := []byte(nil), source.Kind, false
 	if metadata.ExternalURL != "" {
 		value := map[string]any{"url": metadata.ExternalURL, "caption": caption}
 		if source.Kind == graphBlockTypeFile {
@@ -49,25 +49,11 @@ func applyNotionFile(
 			return false, false, false, loadErr
 		}
 		if task.Status == "omitted" {
-			return false, true, false, nil
+			// Its place stays, named after it, for the file copied again.
+			content, omitted = missingFileBlockContent(source.Title, caption), true
+		} else {
+			content, blockType, err = notionCopiedFileContent(app, job, task, metadata, source.Kind, caption)
 		}
-		if task.Status != "copied" || task.FileID == "" {
-			return false, false, false, errors.New(errorCodeNotionImportFileCopyRequired)
-		}
-		file, loadErr := app.FindRecordById(filesCollection, task.FileID)
-		if loadErr != nil || !workspaceFileRecordBelongsTo(file, job.WorkspaceID) {
-			return false, false, false, errors.New(errorCodeNotionImportFileCopyRequired)
-		}
-		// An embed of a file Notion kept stays an embed where one can show the file.
-		if metadata.Block == graphBlockTypeEmbed &&
-			notionManagedFileContentCompatible(graphBlockTypeEmbed, canonicalGraphFileContent(file)) {
-			blockType = graphBlockTypeEmbed
-		}
-		content, err = json.Marshal(map[string]any{
-			"fileId": file.Id, "name": file.GetString("original_name"),
-			"size": int64(file.GetFloat("size")), "contentType": file.GetString("content_type"),
-			"sha256": file.GetString("sha256"), "caption": caption,
-		})
 	}
 	if err != nil {
 		return false, false, false, err
@@ -97,5 +83,5 @@ func applyNotionFile(
 	if err := mappings.insert(source.SourceID, blockID, "block"); err != nil {
 		return false, false, false, err
 	}
-	return true, false, false, nil
+	return !omitted, omitted, false, nil
 }

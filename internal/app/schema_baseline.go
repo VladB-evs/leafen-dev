@@ -12,16 +12,16 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/types"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
 // The schema baseline is the schema migrations 1 to 831 left on a fresh
 // PocketBase database — its objects, collections and rows — taken as one
 // step: a new database applies it and records it as migration 831, and the
-// migrations after it run one by one on top (user decision 2026-11-13, made
-// 2026-11-18). It was recorded at product commit fd31bb2c1, the last whose
+// migrations after it run one by one on top. It was recorded at product
+// commit fd31bb2c1, the last whose
 // migrations ran one by one, by that commit's `go run
 // ./cmd/leafen-fresh-schema`; those migrations are in the history before it.
 //

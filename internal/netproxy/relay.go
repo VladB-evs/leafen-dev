@@ -87,6 +87,10 @@ func (relay *Relay) ServeHTTP(writer http.ResponseWriter, request *http.Request)
 		http.Error(writer, "this chat may not reach "+target.Hostname(), http.StatusForbidden)
 		return
 	}
+	if err := Guard(request.Context(), target.Hostname()); err != nil {
+		http.Error(writer, err.Error(), http.StatusForbidden)
+		return
+	}
 	proxy, err := ForURL(target)
 	if err != nil {
 		http.Error(writer, "the proxy setting can't be read", http.StatusBadGateway)
@@ -96,6 +100,7 @@ func (relay *Relay) ServeHTTP(writer http.ResponseWriter, request *http.Request)
 		relayTunnel(writer, request, proxy)
 		return
 	}
+	// outward: the target passed Guard above; this carries it to the proxy ForURL chose.
 	transport := &http.Transport{Proxy: func(*http.Request) (*url.URL, error) { return proxy, nil }, ResponseHeaderTimeout: 10 * time.Minute}
 	defer transport.CloseIdleConnections()
 	outgoing := request.Clone(request.Context())
@@ -160,6 +165,7 @@ func (status refusedError) Error() string { return fmt.Sprintf("the proxy refuse
 // tunnel is a connection to host:port, through the proxy when there is one;
 // reader holds what came past the proxy's answer.
 func tunnel(ctx context.Context, host string, proxy *url.URL) (net.Conn, io.Reader, error) {
+	// outward: the relay passed the host by Guard before it asks for a tunnel.
 	dialer := &net.Dialer{Timeout: 30 * time.Second}
 	if proxy == nil {
 		conn, err := dialer.DialContext(ctx, "tcp", host)

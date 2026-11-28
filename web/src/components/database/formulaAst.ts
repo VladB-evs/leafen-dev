@@ -19,7 +19,8 @@ export type FormulaNode = (
   | { kind: "list"; items: FormulaNode[] }
   | { kind: "call"; name: string; args: FormulaNode[] }
   // A method's nameEnd is where its name ends, for a problem with the name.
-  | { kind: "method"; name: string; receiver: FormulaNode; args: FormulaNode[]; nameEnd?: number }
+  // bare: written without parentheses ("1.abs"), which Notion's editor names a function not called.
+  | { kind: "method"; name: string; receiver: FormulaNode; args: FormulaNode[]; nameEnd?: number; bare?: true }
   // A value followed by parentheses, which the editor reads as a call of that value (parseFormulaTokensRecovering).
   | { kind: "called"; callee: FormulaNode; args: FormulaNode[] }
   | { kind: "unary"; operator: "-" | "!"; operand: FormulaNode }
@@ -80,7 +81,10 @@ export type FormulaRecovered = { node: FormulaNode; faults: FormulaFault[]; skip
 export function parseFormulaTokensRecovering(tokens: FormulaToken[], length: number): FormulaRecovered {
   const recovered: FormulaRecovered = { node: EMPTY_FORMULA_NODE, faults: [], skipped: [] };
   if (tokens.length === 0) {
-    if (formulaOnlyComments(tokens)) recovered.faults.push({ message: "Formula value is missing", start: Math.max(0, length - 1), end: length });
+    // Comments alone, or characters no token starts with alone ("#" is the "#" and a value wanted [0,1], seen 2026-11-28).
+    if (formulaOnlyComments(tokens) || formulaInvalidCharacters(tokens).length) {
+      recovered.faults.push({ message: "Formula value is missing", start: Math.max(0, length - 1), end: length, ended: true });
+    }
     return recovered;
   }
   const syntax = new FormulaSyntax(tokens, { ...recovered, length });
@@ -108,7 +112,9 @@ class FormulaSyntax {
     const token = this.tokens[this.index];
     const length = this.recovery.length;
     const start = token ? token.start ?? 0 : Math.max(0, length - 1);
-    if (this.recovery.faults.some((fault) => fault.start === start)) return;
+    // One at a place, but one found at a token and one at the formula's end are both named ("+" is two values wanted
+    // [0,1], seen 2026-11-28 in Chrome, two tabs).
+    if (this.recovery.faults.some((fault) => fault.start === start && !fault.ended === !!token)) return;
     this.recovery.faults.push({ message, expected, start, end: token ? start + 1 : length, ...(token ? {} : { ended: true as const }) });
   }
 
@@ -168,10 +174,17 @@ class FormulaSyntax {
   // not written as a word is an operator only when a value may follow it;
   // alone it reads as a name, as Notion reads it.
   private notOperator() {
-    const next = this.tokens[this.index + 1];
-    if (!next || next.type === "comma" || next.type === "colon" || next.type === "question" ||
-      (next.type === "paren" && next.value === ")") || (next.type === "bracket" && next.value === "]")) return false;
-    return this.keyword("not");
+    return this.notOperatorAt(this.index) && this.keyword("not");
+  }
+
+  private notOperatorAt(index: number) {
+    const token = this.tokens[index], next = this.tokens[index + 1];
+    if (token?.type !== "identifier" || token.value !== "not" || formulaNameCalled(this.tokens, index)) return false;
+    // Written last with a space after it, it wants its value ("not " is a value wanted [3,4], seen 2026-11-28 in Chrome,
+    // two tabs), where "not" alone is a name.
+    if (!next) return this.recovery !== undefined && (token.end ?? 0) < this.recovery.length;
+    return !(next.type === "comma" || next.type === "colon" || next.type === "question" ||
+      (next.type === "paren" && next.value === ")") || (next.type === "bracket" && next.value === "]"));
   }
 
   // spanned marks a node with where it is written: from the token at
@@ -199,13 +212,25 @@ class FormulaSyntax {
       const from = this.index;
       const condition = this.or();
       if (!this.match("question")) return condition;
-      const whenTrue = this.expression();
+      const whenTrue = this.branch();
       if (!this.recovery && !this.match("colon")) throw this.error("Formula condition is missing its ':'", ":");
       if (this.recovery) this.close("colon", ":", "Formula condition is missing its ':'");
       this.openEnd = undefined;
-      const whenFalse = this.expression();
+      const whenFalse = this.or();
       return this.spanned(from, { kind: "ternary", condition, whenTrue, whenFalse });
     });
+  }
+
+  // A branch of ?: is no ?: itself unless in parentheses, as Notion's reads it (seen 2026-11-28 through its API and in
+  // two Chrome tabs: "true ? false ? 1 : 2 : 3" wants ":" at [13,14], "true ? 1 : false ? 2 : 3" the end at [17,18]);
+  // the editor reads such a first branch on as one, named once. The server reads them the same.
+  private branch(): FormulaNode {
+    const from = this.index;
+    const read = this.or();
+    if (!this.recovery || this.tokens[this.index]?.type !== "question") return read;
+    this.fault("Formula condition is missing its ':'", ":");
+    this.index = from;
+    return this.expression();
   }
 
   private or(): FormulaNode {
@@ -277,7 +302,19 @@ class FormulaSyntax {
     } else if (this.match("operator", "!") || this.notOperator()) operator = "!";
     if (!operator) return this.primary();
     const unaryOperator = operator;
-    return this.nested(FORMULA_NESTING_COST.unary, () => this.spanned(from, { kind: "unary", operator: unaryOperator, operand: this.unary() }));
+    return this.nested(FORMULA_NESTING_COST.unary, () => this.spanned(from, { kind: "unary", operator: unaryOperator, operand: this.operand() }));
+  }
+
+  // A sign or not takes no other sign or not right after it, as Notion's reads them (seen 2026-11-28 through its API
+  // and in two Chrome tabs: "--1" and "!!true" want a value at [1,2], "not not true" at [4,5], while "-(-1)" reads);
+  // the editor reads on past it ("not -1" is then math on true or false and a number). The server reads them the same.
+  private operand(): FormulaNode {
+    const token = this.tokens[this.index];
+    const stacked = token?.type === "operator" && (token.value === "-" || token.value === "!") ||
+      token?.type === "identifier" && token.value === "not" && this.notOperatorAt(this.index);
+    if (!stacked) return this.unary();
+    this.fault("Formula value is missing");
+    return missingValue(token.start ?? 0);
   }
 
   // A minus right before a number, in parentheses or not, is that number's
@@ -364,8 +401,9 @@ class FormulaSyntax {
         continue;
       }
       this.index += 1;
-      const args = this.match("paren", "(") ? this.sequence("paren", ")") : [];
-      node = this.spanned(from, { kind: "method", name: method.value, receiver: node, args, nameEnd: method.end });
+      const called = this.match("paren", "(");
+      const args = called ? this.sequence("paren", ")") : [];
+      node = this.spanned(from, { kind: "method", name: method.value, receiver: node, args, nameEnd: method.end, ...(called ? {} : { bare: true as const }) });
     }
   }
 
@@ -373,9 +411,17 @@ class FormulaSyntax {
     return this.nested(type === "bracket" ? FORMULA_NESTING_COST.list : FORMULA_NESTING_COST.call, () => {
       const items: FormulaNode[] = [];
       if (this.match(type, closing)) return items;
-      // Ended right after it opened, it has no values ("abs(" is abs() missing one, Notion's [0,4]).
-      if (this.recovery && this.done()) {
+      // Ended right after it opened, it has no values ("abs(" is abs() missing one, Notion's [0,4]); a comma right
+      // after it is where its close is wanted, and it has none either ("abs(,1)" is [0,4] and ")" at [4,5], seen
+      // 2026-11-28 in Chrome, two tabs).
+      if (this.recovery && (this.done() || this.tokens[this.index]?.type === "comma")) {
+        const opened = this.tokens[this.index - 1]?.end;
         this.close(type, closing, "Formula list or call is not closed");
+        for (let open = 0; !this.done() && (open > 0 || !this.match(type, closing));) {
+          const { type: kind, value } = this.tokens[this.index++];
+          if (kind === "paren" || kind === "bracket") open += value === "(" || value === "[" ? 1 : -1;
+        }
+        this.openEnd = opened;
         return items;
       }
       while (true) {

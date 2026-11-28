@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Не удалось загрузить файл.",
   "uploadServerUnreachable": "Не удалось загрузить файл {{fileName}}: сервер недоступен.",
   "uploadFileTooLarge": "Файл слишком большой. Текущий лимит загрузки — 5 ГБ.",
-  "uploadUnsafeFileType": "Файлы с активным веб-содержимым, например HTML, SVG, XML и JavaScript, загружать нельзя.",
   "uploadFinalizing": "Завершение",
   "uploadingFile": "Загрузка {{fileName}}",
   "uploadPreparing": "Подготовка",
@@ -324,6 +323,10 @@
     "removedAll_many": "Удалено {{count}} копий.",
     "removedAll_other": "Удалено {{count}} копии.",
     "unavailable": "Оригинальный блок недоступен.",
+    "noAccess": "Нет доступа",
+    "noAccessBody": "Содержимое видят только те, у кого есть доступ к странице с оригиналом.",
+    "accessRequested": "Доступ запрошен",
+    "accessRequestLater": "Повторить позже",
     "unsyncAllKept_one": "{{count}} копия осталась без изменений: вы не можете изменить её страницу или содержимое.",
     "unsyncAllKept_few": "{{count}} копии остались без изменений: вы не можете изменить их страницы или содержимое.",
     "unsyncAllKept_many": "{{count}} копий остались без изменений: вы не можете изменить их страницы или содержимое.",
@@ -635,6 +638,7 @@
     "openInLeafen": "Открыть в Leafen"
   },
   "blockEmpty": {
+    "missing": "Файл «{{name}}» не попал в импорт — добавьте его здесь",
     "upload": "Загрузить",
     "link": "Ссылка",
     "chooseFile": "Выбрать файл",

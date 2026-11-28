@@ -103,6 +103,11 @@
 .tableGroupPerson {
   margin-inline-end: 5px;
 }
+/* A person's chip, their avatar and name, is pressed as an option's: the
+   area 26 high, 20 inside it (Notion's, seen 2026-11-28 at 1054, dpr 2). */
+.tableGroupNameButton > .tableGroupLabel {
+  line-height: 20px;
+}
 /* After the name, 6px past a chip and 4px past words: the count in 24px with
    8px each side, then 24px "⋯" and "+" with 16px grey marks, shown on a
    desktop while the head is pointed at (Notion's, seen 2026-10-25). */

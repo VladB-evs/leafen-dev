@@ -3,7 +3,7 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A full-page database copied as a page is named as its page's copy is, its
@@ -20,19 +20,24 @@ type pageDuplicationRoot struct {
 	ok                  bool
 }
 
-func loadPageDuplicationRoot(app core.App, job storedPageDuplicationJob, sourcePageID string) pageDuplicationRoot {
+// loadPageDuplicationRoot is the copied root's naming; err is it not read,
+// which copies nothing rather than name the copy otherwise.
+func loadPageDuplicationRoot(app core.App, job storedPageDuplicationJob, sourcePageID string) (pageDuplicationRoot, error) {
 	if sourcePageID != job.SourceRootPageID {
-		return pageDuplicationRoot{}
+		return pageDuplicationRoot{}, nil
 	}
 	page, err := app.FindRecordById(pagesCollection, sourcePageID)
+	if storageFailure(err) {
+		return pageDuplicationRoot{}, err
+	}
 	if err != nil || !isFullPageDatabase(page) {
-		return pageDuplicationRoot{}
+		return pageDuplicationRoot{}, nil
 	}
 	top, found, err := loadDatabasePageBlock(app, job.sourceOwner(), sourcePageID)
 	if err != nil || !found {
-		return pageDuplicationRoot{}
+		return pageDuplicationRoot{}, err
 	}
-	return pageDuplicationRoot{title: page.GetString("title"), namingSource: databaseNamingSource([]byte(top.Content)), ok: true}
+	return pageDuplicationRoot{title: page.GetString("title"), namingSource: databaseNamingSource([]byte(top.Content)), ok: true}, nil
 }
 
 // pageDuplicationSourceName is the name and formatting a copied source
@@ -49,14 +54,14 @@ func pageDuplicationSourceName(
 
 // nameDuplicatedDatabaseBlock gives the copy of the top database of a page
 // being copied, when its page names it, its copy's name's formatting.
-func nameDuplicatedDatabaseBlock(app core.App, job storedPageDuplicationJob, sourcePageID string, blocks []pageDuplicationSourceBlock) {
-	root := loadPageDuplicationRoot(app, job, sourcePageID)
-	if !root.ok || root.namingSource != "" || job.Title == root.title {
-		return
+func nameDuplicatedDatabaseBlock(app core.App, job storedPageDuplicationJob, sourcePageID string, blocks []pageDuplicationSourceBlock) error {
+	root, err := loadPageDuplicationRoot(app, job, sourcePageID)
+	if err != nil || !root.ok || root.namingSource != "" || job.Title == root.title {
+		return err
 	}
 	top, found, err := loadDatabasePageBlock(app, job.sourceOwner(), sourcePageID)
 	if err != nil || !found {
-		return
+		return err
 	}
 	for index := range blocks {
 		if blocks[index].ID != top.ID {
@@ -64,7 +69,7 @@ func nameDuplicatedDatabaseBlock(app core.App, job storedPageDuplicationJob, sou
 		}
 		content := map[string]any{}
 		if json.Unmarshal([]byte(blocks[index].Content), &content) != nil || content["pageTitleSpans"] == nil {
-			return
+			return nil
 		}
 		spans := databasePageNameSpans([]byte(blocks[index].Content), root.title)
 		delete(content, "pageTitleSpans")
@@ -74,6 +79,7 @@ func nameDuplicatedDatabaseBlock(app core.App, job storedPageDuplicationJob, sou
 		if encoded, err := json.Marshal(content); err == nil {
 			blocks[index].Content = string(encoded)
 		}
-		return
+		return nil
 	}
+	return nil
 }

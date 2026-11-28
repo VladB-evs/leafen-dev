@@ -5,6 +5,7 @@ import type { TitleValue } from "@/lib/titleMerge";
 import { sendTitleOverBase } from "@/lib/typedTitleSend";
 import type { TextSpan } from "@/lib/types";
 import type { Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 // A row's title — a database row page's, a wiki page's — is its title value,
 // written whole. What one window typed on the title it had is merged with
@@ -31,7 +32,7 @@ export async function rowValueNow(session: Session, rowId: string, propertyId?: 
 
 /** Whether a write was refused for the value it was read with having changed since. */
 export function isRowValueChanged(error: unknown) {
-  return typeof error === "object" && error !== null && Reflect.get(error, "code") === databaseRowPageErrorCodes.valueChanged;
+  return errorField(error, "code") === databaseRowPageErrorCodes.valueChanged;
 }
 
 /**

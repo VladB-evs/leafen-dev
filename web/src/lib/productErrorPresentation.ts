@@ -23,6 +23,7 @@ import {
 } from "@/lib/productErrorContextCatalog";
 import { administratorErrorMeaning, type ProductErrorRetryDisposition } from "@/lib/productErrorMeaningCatalog";
 import { withServerDiskWords } from "@/lib/serverDiskRefusal";
+import { errorField } from "@/lib/errorField";
 import {
   persistentWriteStorageFailureClass,
   type ProductErrorRecovery,
@@ -164,25 +165,14 @@ function local(text: LocalizedText): string {
   return productErrorText(text.key);
 }
 
-function safeProperty(error: unknown, property: string): unknown {
-  if ((typeof error !== "object" || error === null) && typeof error !== "function") {
-    return undefined;
-  }
-  try {
-    return Reflect.get(error, property);
-  } catch {
-    return undefined;
-  }
-}
-
 function errorIdentity(error: unknown) {
-  const candidateCode = safeProperty(error, "code");
-  const candidateStatus = safeProperty(error, "status");
+  const candidateCode = errorField(error, "code");
+  const candidateStatus = errorField(error, "status");
   return {
     code: typeof candidateCode === "string" && /^(?:LEAFEN|ORGANIZATION)_[A-Z0-9_]{1,58}$/.test(candidateCode)
       ? candidateCode
       : "",
-    reference: safeProperty(error, "reference"),
+    reference: errorField(error, "reference"),
     status: typeof candidateStatus === "number" && Number.isInteger(candidateStatus)
       && candidateStatus >= 400 && candidateStatus <= 599
       ? candidateStatus
@@ -390,7 +380,7 @@ function presentationWithReference(
   const found = administrator ?? meaningFor(classification, spec, recovery);
   // A limit says the wait its refusal named, not "a moment" (lib/retryWait.ts); the disk, too full or too small,
   // what the server said of it to whoever asked (lib/serverDiskRefusal.ts).
-  const limited = classification === "rate-limited" ? limitWithWait(safeProperty(error, "retryAfter")) : null;
+  const limited = classification === "rate-limited" ? limitWithWait(errorField(error, "retryAfter")) : null;
   const meaning = limited ? { ...found, cause: limited.cause, nextAction: limited.wait } : withServerDiskWords(found, error);
   // No screen shows the diagnosis: what went wrong and what to do, the
   // reference under it (the sign-in screen 2026-10-28, every screen 2026-11-04)

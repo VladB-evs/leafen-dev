@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "ಈ ಆಯ್ಕೆಯನ್ನು ಅಳಿಸುವುದೇ?",
   "defaultOptionKept": "ಡೀಫಾಲ್ಟ್ ಆಯ್ಕೆಯನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
   "defaultOptionKeptOk": "ಸರಿ",
+  "optionNameTaken": "ಇನ್ನೊಂದು ಆಯ್ಕೆ ಈಗಾಗಲೇ ಈ ಹೆಸರನ್ನು ಹೊಂದಿದೆ.",
+  "optionNameTakenOk": "ಸರಿ",
   "optionDescription": "ಆಯ್ಕೆ ವಿವರಣೆ",
   "optionDescriptionPlaceholder": "ವಿವರಣೆ ಸೇರಿಸಿ…",
   "addOptionDescription": "ವಿವರಣೆ ಸೇರಿಸಿ",

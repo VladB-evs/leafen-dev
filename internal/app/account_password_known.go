@@ -4,12 +4,12 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Whether an account's person knows its password (the multi-server decision
-// of 2026-10-20: a password is a backup sign-in, chosen in settings). An
+// Whether an account's person knows its password (a password is a backup
+// sign-in, chosen in settings). An
 // account made with a name only, or by a sign-in provider, or whose
 // password the server made for it, has one no one knows: it sets one there
 // without a current password, and doing so ends no device's sign-in. Any

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The operations a person step holds (person_steps.go), each with the
@@ -54,7 +54,7 @@ type personStepOperation struct {
 
 // An operation that makes a value nobody holds yet when it is left out (a
 // temporary password, a person's new one) shows it to the person alone
-// where its agent leaves it to them (user 2026-11-23: an agent with
+// where its agent leaves it to them (so an agent with
 // Leafen's tools alone hands a new password over without it entering the
 // conversation), from the one list of what is made (agent_secret_notes.go).
 func init() {
@@ -76,6 +76,7 @@ func personStepAccountPlace(app core.App, path string) string {
 		return ""
 	}
 	account, err := app.FindRecordById("users", parts[2])
+	// dropped read: words only; unread, the account's place goes unnamed
 	if err != nil || account == nil {
 		return ""
 	}
@@ -284,6 +285,7 @@ func scheduleStepKeep(app core.App, body map[string]any, fields []string) string
 		return ""
 	}
 	current, err := loadScheduledBackup(app)
+	// dropped read: words only; unread, none are kept for the step
 	if err != nil {
 		return ""
 	}

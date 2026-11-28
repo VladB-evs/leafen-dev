@@ -33,8 +33,7 @@ function daysDraft(days: number) {
 
 /**
  * "감사 로그": how long its records stay, and where to take them out — the
- * organization's audit log, filtered as it is read (one place to export,
- * decided 2026-11-06).
+ * organization's audit log, filtered as it is read (one place to export).
  */
 export function EnterpriseAuditExports({ busy, result, runAction, service, snapshot, setNotice, onOpenAuditLog }: Shared & {
   onOpenAuditLog?(): void;

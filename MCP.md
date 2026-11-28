@@ -16,6 +16,15 @@ capability.
 - Local transport: `leafen mcp`, a newline-JSON stdio bridge to the endpoint in
   its connection URI. The bridge never opens the database.
 
+**What a connected agent reaches.** An agent connected the usual way — `leafen
+connect`, or the text the settings' Agents copy — works as the person who
+connected it: it reaches what they reach, in all their workspaces, with
+everything they may do there. To give a program less, give it an MCP token
+instead: one workspace, with the pages and tools chosen on its page (Settings
+› Features › Agents › MCP address and keys › **Create key**, then the token's
+page under the developer tools' **MCP tokens**). [Connection lifecycle](#connection-lifecycle)
+compares the two.
+
 ## Calling it by hand
 
 An MCP client does the calls itself. To try the endpoint with `curl` —
@@ -45,14 +54,14 @@ A person connects two kinds of thing, and neither carries a grade to choose:
 
 | | Agent connection | MCP token |
 | --- | --- | --- |
-| Made by | `leafen connect`, a one-time connection code (the settings' **Copy text**), a device code, another agent's yes, a chat app's connector (OAuth) | Settings › Agents › MCP address and keys › **Create key**, the developer tools' **MCP tokens**, `POST /api/leafen/v1/mcp/connections` |
+| Made by | `leafen connect`, a one-time connection code (the settings' **Copy text**), a device code, another agent's yes, a chat app's connector (OAuth) | Settings › Features › Agents › MCP address and keys › **Create key**, the developer tools' **MCP tokens**, `POST /api/leafen/v1/mcp/connections` |
 | Works as | Its person, their name on what it changes — their shadow | Its person, their name on what it changes |
 | May do | Everything its person may, with every tool: nothing narrows it | What its person may with the tools its page leaves on, as Notion's |
 | Reaches | All its person's workspaces, those they come to be in later too, and every page they read | One workspace, and the pages chosen on its page |
 | Where | Leafen's MCP and Leafen's API | Leafen's MCP and Leafen's API |
 
 The person's list of them (`GET /api/leafen/v1/mcp/connections`, and
-Settings › Agents › Connected agents) says each one's kind — `kind` is
+Settings › Features › Agents › Connected agents) says each one's kind — `kind` is
 `agent` or `token`, or `app` for an app's OAuth grant — and when it was made
 and last used, which tell two of one name apart.
 
@@ -172,30 +181,44 @@ commands trades first, wherever Leafen runs:
 `{"code": …, "name": "<its program's name>"}` answers with its key (`key`,
 with `mcpUrl`); with `"answer": "claude-code"` it answers with Leafen's entry
 alone, as `claude mcp add-json` takes it, and with `"answer": "codex"` with
-the `url` and `http_headers` lines of a table in Codex's `config.toml`. So one
-command trades the code and hands the key straight to the agent's settings,
-`claude mcp add-json --scope user <name> "$(curl -sSf <origin>/api/leafen/v1/mcp/connection-codes/exchange -H 'Content-Type: application/json' -d '{"code": "lcc_…", "name": "Claude Code · <computer>", "answer": "claude-code"}')"`,
+the `url` and `http_headers` lines of a table in Codex's `config.toml`. The
+text gives each agent one short line that runs the script Leafen makes for
+its code — for Claude Code
+`curl -sSf <origin>/api/leafen/v1/mcp/connect/claude-code.sh -d 'code=lcc_…' | sh`,
+in Windows PowerShell
+`irm -Method Post <origin>/api/leafen/v1/mcp/connect/claude-code.ps1 -Body 'code=lcc_…' | iex`,
+and `codex.sh` and `codex.ps1` for Codex; the same line without `| sh` or
+`| iex` only shows the script, which says at its head what it does, and
+making one trades nothing. `other.txt` gives another agent the same steps
+to carry out itself. Each script trades the code and hands the key straight
+to the agent's settings, for every folder (Claude Code with `scope=local`
+sent beside the code: that folder alone),
 under the first name the agent's settings don't hold yet — `leafen-<server>-<code>`,
 else `leafen-<server>-<code>-<person>` beside the entry there — so no
 entry is removed or overwritten and no code is spent on one Claude Code
 refuses; with every name taken nothing is traded, and a refused trade keeps
-the code. Before that, the command keeps an entry at this Leafen's address,
+the code. Before that, the script keeps an entry at this Leafen's address,
 whatever its name, that already works here — a key Leafen still takes for
-all the person's workspaces, as that person — and trades nothing. Each command comes for
-a POSIX shell and for Windows PowerShell, and the text says to run the one
-for the agent's shell as it is: the PowerShell one hands no program JSON in
-an argument, which Windows PowerShell 5.1's quoting breaks — Claude Code
+all the person's workspaces, as that person — and trades nothing. The
+PowerShell scripts hand no program JSON in an argument, which Windows
+PowerShell 5.1's quoting breaks — Claude Code
 gets `claude mcp add --transport http --scope user <name> <address> --header
 "Authorization: Bearer …"`, its output kept back, and Codex's table is
-appended to `config.toml` as UTF-8. A used code trades again within its ten
+appended to `config.toml` as UTF-8 — and every script is plain ASCII. A used code trades again within its ten
 minutes while the key it gave was never used, for the same program's name
 from the same address: that key is disconnected in the same step, so a
 command whose save failed runs again without a new text. A key used once,
 one its person disconnected, or another program's name, leaves the code
 used. The
-text then goes on in the same conversation — `/reload-plugins` in Claude
-Code's terminal, the HTTP call under "Calling it by hand" elsewhere — and,
-when nothing has come into the workspace yet (it holds no page but its
+script then says what is left: the instruction lines — which the agent puts
+only where its person chooses, asked with both offered alike: in every project
+(the agent's user-wide instruction file, `~/.claude/CLAUDE.md`,
+`~/.codex/AGENTS.md` or another agent's own), so it searches Leafen before answering about their work
+in every folder, or in this project only (the folder's own `CLAUDE.md` or
+`AGENTS.md`), so only work there does — and going on in the
+same conversation — `/reload-plugins` in Claude Code's terminal, the HTTP
+call under "Calling it by hand" elsewhere. The text then, when nothing has
+come into the workspace yet (it holds no page but its
 welcome page and no Notion move began there; the code's `offerStart`),
 asks how to start: a Notion move begins with the agent making the Notion
 connection in the same conversation, the key going through it to
@@ -235,7 +258,7 @@ agents waiting, never their codes) and asks the person once more, as every
 question here is asked (by the agent in the conversation), with the other
 agent's name, the address it asked from and when; `decline` declines without
 asking. With no agent connected yet, the
-person types the code in Leafen's settings — its phone app's too (Agents, The
+person types the code in Leafen's settings — on a phone too (Agents, The
 text and other ways, An agent on another computer) — logged in themselves,
 never with a key (`POST /api/leafen/v1/mcp/device-connections/find` and
 `/decide`): the confirm shows the same question and is their yes. Either
@@ -314,7 +337,7 @@ retirement after 90 days.
 
 Code exchange creates an expiring `lmo_…` access token and an expiring
 `lmr_…` refresh token. Only their SHA-256 hashes, expiry, exact MCP resource,
-client identity and normalized fixed workspace rows are persisted. Refresh
+client identity and the normalized rows of the workspaces it reaches are persisted. Refresh
 rechecks current workspace authority and replaces both tokens: every refresh
 returns a new `lmr_…` refresh token, and the one it replaces is kept (as its
 hash) as retired (refresh token rotation, RFC 9700 4.14.2). A client that lost
@@ -362,7 +385,7 @@ same connection replaces its prior SSE stream, so retained session state never
 outgrows the admitted durable connections.
 
 Strict tools keep Notion's schemas, which name no `workspace_id`. Page IDs
-resolve their workspace inside the fixed connection scope, while
+resolve their workspace inside the workspaces the connection reaches, while
 `notion-search` and `notion-get-users` may take `teamspace_id`: a team
 (teamspace) from `notion-get-teams` chooses the workspace that holds it, and
 one of that tool's `workspaces` chooses that workspace; an omitted teamspace
@@ -436,7 +459,7 @@ Notion-compatible user directory used by `notion-get-users`; that response
 reports `type: "user_search"` and, as Notion's, one result whose `text` is
 `<users-search-results>` with a `<user id="{{user://…}}" name="…" email="…"/>`
 line for each person found. Both modes accept at most 50 results and keep
-their continuation bound to the selected fixed workspace, principal, query,
+their continuation bound to the selected workspace, principal, query,
 options, and current permission/search revision. One call goes on searching
 for up to ten seconds; a search still going on after that answers with no
 results, `has_more`, `next_cursor` and a `notice` saying it is still searching
@@ -512,9 +535,9 @@ block text's are.
 the product API, preserving the source page's current parent. The initial
 response returns a preallocated target page ID and task ID but does not claim
 that the copy is ready. Poll that task ID with `notion-get-async-task`; only a
-`succeeded` result means the target is populated. Both calls recheck the current
-fixed workspace scope, write authority, governance, and originating MCP
-connection. A page in the trash, or under a page in the trash, is not
+`succeeded` result means the target is populated. Both calls recheck the
+workspaces the connection reaches now, write authority, governance, and
+originating MCP connection. A page in the trash, or under a page in the trash, is not
 duplicated, and sub-pages in the trash are left out of the copy. As with
 Notion's API, a lock on the source or its parent does not stop an MCP
 duplicate; the copy is never locked. A database page is copied as the app's
@@ -578,7 +601,9 @@ explicitly declared quoted
 grouping, aggregation, sorting, and a fixed safe function set. Every source is
 authorized against its current page, fixed MCP workspace, exact source
 container membership, logical property schema, and page revision before each
-turn. Large snapshots return `state: "capturing"`, an empty result, and a
+turn; a query's data sources are of one workspace, and one naming data sources of
+two is refused with `LEAFEN_MCP_OTHER_WORKSPACE`, to be asked as a query for each.
+Large snapshots return `state: "capturing"`, an empty result, and a
 `next_action`; repeat the same call to continue the durable job. A completed
 plan keeps every result row and returns them 100 at a time: with more, the
 answer has `has_more` and a `next_cursor`, and the same call
@@ -790,8 +815,11 @@ agent's settings:
   the server being connected, never another server's. Settings › Features ›
   Agents shows the name a terminal command takes, and the text for other
   agents tells them the same.
-- The agent's instruction file keeps one Leafen line per server, by its
-  address, between the `leafen` markers.
+- The agent's instruction file — the user-wide one or a project's, as its
+  person chose — keeps one Leafen line per server, by its address, between the
+  `leafen` markers. Nothing Leafen gives an agent writes the lines before the
+  person chooses where; the MCP's own instructions reach a connected agent
+  either way.
 - Each server's connection instructions start with its name and address
   (`This Leafen server is named "Maple" and is at https://…`), so the agent
   tells the person which server it means. An agent that reaches the server
@@ -841,9 +869,11 @@ value from the connection URI as `Authorization: Bearer lmc_…` to
   organization's key policy may hold either lower. The same holds for MCP tools.
 - The key reaches only its workspaces; anything else reads as not found —
   also where a call copies or moves something to, and the pages or sources
-  it names besides the one it acts on. A route no rule names follows the
-  person's own permission with the whole scope and a key for all of its
-  person's workspaces.
+  it names besides the one it acts on. A route no rule names can't say
+  which workspace it acts in, so only a key for all of its person's
+  workspaces runs it — an agent connection, with its person's own
+  permission and the whole scope; an MCP token, held to one workspace, and
+  an app's token are refused it.
 - Login, passwords, emails, MFA, sessions, account deletion, the
   bootstrap list, keys, tokens and connections, first setup, joining and
   making workspaces are reachable with a key too, through the same handlers
@@ -1027,8 +1057,11 @@ do whatever a person saves on screen:
   the method and path to run it with. The list is read from the server's own
   routes, so an operation added later appears without a tool change (in a
   group `other` until the data places it); a route not yet classified for
-  keys follows the person's own permission with the whole scope and is named
-  once in the server log (a development build doesn't start with one). An
+  keys runs only for a key for all its person's workspaces — an agent
+  connection, with its person's own permission and the whole scope — and is
+  refused to an MCP token and an app's token, so an update that adds one
+  reaches no further for them; it is named once in the server log (a
+  development build doesn't start with one). An
   operation it describes or lists in full says whether this connection can
   run it (`this_connection`: `can`, `lacks admin` or `lacks all workspaces`,
   `not with a key`, `not its person` for an administrator's, or `not a
@@ -1176,7 +1209,7 @@ and their workspaces, and chooses the ones it reaches. The code exchanged at
 refresh token; the access token works on the native API as that person's
 key — the same scope, workspace, confirmation, policy, history ("〈person〉
 via 〈app〉"), audit and per-connection revert rules — and nowhere else (not
-on MCP). The person removes the connection in Settings → Agents (Connected
+on MCP). The person removes the connection in Settings → Features → Agents (Connected
 agents) or on its page under the developer tools' MCP tokens; deleting the
 app ends every connection made with it.
 
@@ -1684,7 +1717,7 @@ them — with `app`, `command` (`get`, `set`, `remove`, `keys`), `key` and
 `value` (and `tenancy` for an app used in more than one organization);
 changing needs content.
 
-The connection's owner may hold it, in Settings → Agents (the connection's
+The connection's owner may hold it, in Settings → Features → Agents (the connection's
 menu → "Apps it can use"), to chosen apps; by default it reaches every app
 the person may use. A connection held to chosen apps also lists their tools
 as tools of their own, named `app_<app>__<tool>` (dashes in the app's name

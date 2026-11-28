@@ -7,7 +7,7 @@ import type { Session } from "@/types";
 import { styles } from "./accountSettingsStyles";
 
 /**
- * "에이전트로 로그인 승인" (user decision 2026-11-16): whether an agent
+ * "에이전트로 로그인 승인": whether an agent
  * connected as this person may approve the code on a sign-in screen,
  * signing a new device in. On until the person turns it off; only their own
  * sign-in changes it (an agent can't turn it back on). It shows its new

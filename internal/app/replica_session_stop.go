@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How a replica's session ends (2026-11-26): whenever it closes — the server

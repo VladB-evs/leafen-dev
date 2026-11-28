@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_catalog gives a workspace's databases at a glance (2026-11-16: three
@@ -140,6 +140,7 @@ func readMCPCatalog(
 	}
 	for _, location := range locations {
 		page, err := authorizePage(app, authority.PrincipalID, location.PageID, permissionWorkspaceRead)
+		// dropped read: a listing only; unread, the place isn't listed this time, never one out of reach
 		if err != nil || page.Workspace.WorkspaceID != location.WorkspaceID || !mcpAuthorityReachesPage(app, authority, page.Page) {
 			continue
 		}
@@ -158,6 +159,7 @@ func readMCPCatalog(
 			URL:        mcpDataSourceURL(app, location.ID),
 			DataSource: mcpDataSourceURL(app, location.ID),
 		}
+		// dropped read: an address in the catalog only; unread, the source's own is given
 		if containerID, err := loadDatabaseSQLSourceContainerID(app, location); err == nil {
 			database.URL = mcpDatabaseAddress(authority, containerID)
 			if ancestors, err := mcpDatabaseAncestors(app, authority, location.PageID, containerID); err == nil {

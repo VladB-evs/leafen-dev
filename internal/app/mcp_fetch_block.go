@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // notion-fetch reads a block by its own ID, as Notion's does (seen
@@ -38,6 +38,7 @@ func mcpBlockNamed(app core.App, rawID string) (storedNotionBlock, bool) {
 		id = resolved
 	}
 	block, found, err := loadStoredNotionBlock(app, id)
+	// dropped read: unread, the block is told as not found and the agent may ask again; nothing is changed
 	if err != nil || !found {
 		return storedNotionBlock{}, false
 	}

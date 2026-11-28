@@ -276,7 +276,8 @@
     "meta": "Denne serverens versjon og kontroll etter nye versjoner.",
     "currentTitle": "Gjeldende versjon",
     "securityBand": "Sikkerhetsoppdateringen {{version}} er ute. Oppdater denne serveren.",
-    "securityBandOpen": "Se oppdateringen"
+    "securityBandOpen": "Se oppdateringen",
+    "checkOutwardOff": "Av mens denne serverens eksterne tilkoblinger er av (tilgang utenfra), slik at bare informasjonen som følger med utgivelsen, brukes."
   },
   "map": {
     "title": "Kartbakgrunn",
@@ -289,7 +290,8 @@
     "attribution": "Attribusjonstekst",
     "attributionPlaceholder": "Attribusjonen flisleverandøren krever",
     "attributionUrl": "Attribusjonslenke",
-    "otherServers": "For en annen flisserver skriver du inn en adresse med plassholderne {z}, {x} og {y}, sammen med attribusjonen leverandøren krever."
+    "otherServers": "For en annen flisserver skriver du inn en adresse med plassholderne {z}, {x} og {y}, sammen med attribusjonen leverandøren krever.",
+    "outwardOff": "Denne serverens eksterne tilkoblinger er av (tilgang utenfra), så bare en flisserver i nettverket tegner kart; ellers viser kartene bare omrisset som følger med."
   },
   "schedule": {
     "title": "Planlagte sikkerhetskopier",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Denne serverens data er flyttet til en annen server, som nå svarer på denne adressen.",
       "heldWaiting": "Denne serveren åpner adressen sin når den har bekreftet at den fortsatt har dataene sine; standby-serveren kan ha tatt over.",
       "heldReplicaUnreachable": "Denne serveren når ikke replikaen sin, så adressen venter på standby-serveren, eller på at replikaen skal svare igjen.",
-      "unknown": "Adressen er ikke åpen. Detaljer sier hvorfor."
+      "unknown": "Adressen er ikke åpen. Detaljer sier hvorfor.",
+      "outwardOff": "Denne serverens eksterne tilkoblinger er av, så tunnelen når ikke tjenesten sin. Slå dem på under Eksterne tilkoblinger nedenfor."
     },
     "tokenInvalid": "Sjekk tokenet til tunnelen og adressen, som starter med https://.",
     "addressInvalid": "Angi en adresse som starter med https://, for eksempel https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Vis commits",
     "changesNewest_one": "Bare den nyeste {{count}} vises.",
     "changesNewest_other": "Bare de {{count}} nyeste vises."
+  },
+  "outward": {
+    "title": "Eksterne tilkoblinger",
+    "switch": "Koble til utenfor dette nettverket",
+    "help": "Serveren når bare utenfor nettverket sitt for det veiledningen for selvhosting lister opp: den daglige sjekken etter en ny versjon og sponsorlisten, appkatalogen, kartfliser i nettlesere, lenkeforhåndsvisninger, tunneler og tjenestene du kobler til. Arbeidsområdedata går ikke til noen av dem av seg selv. For et lukket nettverk bør du slå dette av: da når ikke serveren noe utenfor denne datamaskinen og nettverket den er på, og e-postserveren, innloggingsleverandøren og sikkerhetskopiene der fortsetter å virke.",
+    "environmentOff": "Slått av for hele utrulleringen med servermiljøvariabelen LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

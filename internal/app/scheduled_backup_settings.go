@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Where and how often the server backs itself up: to a folder, a WebDAV
@@ -347,7 +347,7 @@ func updateScheduledBackup(event *core.RequestEvent) error {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAdministratorReadFailed, "Couldn't read the backup schedule.", err)
 	}
 	// Turned on, sent elsewhere or sealed another way, it backs up at once:
-	// the answer says so (user 2026-11-22).
+	// the answer says so.
 	return event.JSON(http.StatusOK, administratorScheduledBackupResult{Schedule: projectScheduledBackupWithRestore(event.App, saved),
 		BackupStarted: startNow})
 }

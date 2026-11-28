@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen tidak dapat mengesahkan sama ada perubahan kunci laluan telah selesai.",
         "stateCheckAction": "Muat semula senarai kunci laluan sebelum mencuba lagi. Semak pengurus kunci peranti anda jika kunci baharu telah dicipta tetapi tidak disimpan di sini."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Muatkan tetapan sambungan luar",
+        "deniedEffect": "Tetapan sambungan luar tidak dimuatkan; tiada apa-apa diubah.",
+        "uncertainEffect": "Leafen tidak dapat mengesahkan sama ada sambungan luar aktif.",
+        "stateCheckAction": "Muat semula tetapan sebelum mengubahnya."
+      },
+      "save": {
+        "operation": "Hidupkan atau matikan sambungan luar",
+        "deniedEffect": "Sambungan luar kekal seperti sebelumnya.",
+        "uncertainEffect": "Leafen tidak dapat mengesahkan sama ada perubahan itu disimpan.",
+        "stateCheckAction": "Muat semula tetapan untuk melihat sama ada sambungan luar aktif sebelum mengubahnya lagi."
+      }
     }
   },
   "correctable": {

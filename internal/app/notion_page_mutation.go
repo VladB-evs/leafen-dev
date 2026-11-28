@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func serveNotionPageCreate(event *core.RequestEvent, ygo *pocketBaseYgoPersistence) error {
@@ -335,7 +335,7 @@ func serveNotionPageUpdate(
 	update := func() (*core.Record, func() error) {
 		current, err := event.App.FindRecordById(pagesCollection, page.Id)
 		if err != nil {
-			return nil, func() error { return notionPageNotFound(event) }
+			return nil, func() error { return refusalUnlessStorage(err, func() error { return notionPageNotFound(event) }) }
 		}
 		if !changed {
 			return current, nil
@@ -358,7 +358,7 @@ func serveNotionPageUpdate(
 			if err := settleNotionPageInWiki(event, ygo, authorization.Identity, updated.Id); err != nil {
 				return notionPageCreateContentError(event, err)
 			}
-			if current, err := event.App.FindRecordById(pagesCollection, updated.Id); err == nil {
+			if current, err := event.App.FindRecordById(pagesCollection, updated.Id); err == nil { // dropped read: the answer's record only; unread, the one written is answered
 				updated = current
 			}
 		}
@@ -409,7 +409,7 @@ func serveNotionPageUpdate(
 		}
 		current, err := event.App.FindRecordById(pagesCollection, updated.Id)
 		if err != nil {
-			return notionPageNotFound(event)
+			return refusalUnlessStorage(err, func() error { return notionPageNotFound(event) })
 		}
 		return answer(current)
 	})

@@ -50,7 +50,7 @@ import { useViewingArchivedRows, useViewOffersNewRows } from "./databaseArchived
 import { GroupHeadContent } from "./GroupHeadContent";
 import { listGroups } from "./listGroups";
 import { tableGroupSeedValue } from "./tableGrouping";
-import { groupMoveValues } from "./viewGroupMove";
+import { groupMoveValues, type ViewRowsWrite } from "./viewGroupMove";
 import { groupLine, lineGroup, viewLinesDrag } from "./viewGroupLines";
 import { ViewGroupOptions, type ViewGroupMenuAt } from "./ViewGroupOptions";
 import { groupOptionNames } from "./TableGroupAddRow";
@@ -120,7 +120,7 @@ export interface ListViewOperationContext {
   viewId: string;
 }
 
-export interface ListViewOperations extends ViewNoResultsCommands {
+export interface ListViewOperations extends ViewNoResultsCommands, ViewRowsWrite<ListViewOperationContext> {
   /** A new row, or with parentId a new sub-item of that row; last, or just before or after another. */
   /** atOnce: the row shows before the server has it, its title typed where it shows (nativeTableProductAdapter). */
   /** alongside: what the press changes with the row, run as it shows so both draw together; `asking`, a row's "+" (`place.beside`) asks whether a sort goes. */
@@ -552,7 +552,7 @@ export function ListView({
                 <GroupHeadContent group={group} collapsed={collapsedGroups.has(group.key)}
                   onToggle={() => setCollapsedGroups((current) => { const next = new Set(current); if (next.has(group.key)) next.delete(group.key); else next.add(group.key); return next; })}
                   count={snapshot.view.config?.showGroupCounts === true ? topRows.length : undefined}
-                  onMenu={readOnly || !operations.updateViewConfig ? undefined : (element, naming) => setGroupMenu({ group: { ...group, rows: group.rows.map((row) => ({ row })) },
+                  onMenu={readOnly || !operations.updateViewConfig ? undefined : (element, naming) => setGroupMenu({ group: { ...group, rows: group.rows.map((row) => ({ row: graphRowsById.get(row.id) ?? { id: row.id, values: {} } })) },
                     position: popoverAnchorOf(element), returnTo: element, naming })}
                   onAdd={!adds || viewingArchived ? undefined : () => void createRow(null, false, { key: group.key, beforeRowId: topRows[0]?.id })} />
               </div>
@@ -605,7 +605,7 @@ export function ListView({
       {operations.loadMoreCards ? <CardsLoadMore placement="view" {...operations.loadMoreCards} /> : null}
       {operations.rowContextMenu}
       {groupMenu && groupProperty ? <ViewGroupOptions at={groupMenu} property={groupProperty} config={snapshot.view.config as Record<string, unknown>}
-        structureLocked={readOnly} onClose={() => setGroupMenu(null)}
+        structureLocked={readOnly} onClose={() => setGroupMenu(null)} people={operations.commitRows ? { environment: snapshot.propertyCellEnvironment, has: (id) => (groups ?? []).some((group) => group.key === viewGroupAddedKey("person", id)), write: (rows) => void operations.commitRows?.(rows, operationContext("group-person")) } : undefined}
         onConfig={(next) => void operations.updateViewConfig?.(next, operationContext("view-group-options"), true)}
         onProperty={(next) => void operations.commitProperty?.(next, operationContext(`property:${next.id}`))}
         onTrash={operations.trashRows ? (ids) => void operations.trashRows?.(ids) : undefined}

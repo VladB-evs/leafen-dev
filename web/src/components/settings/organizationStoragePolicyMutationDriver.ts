@@ -8,6 +8,7 @@ import {
   type OrganizationStorageLimitUpdateResponse,
 } from "@/organizationWire.generated";
 import type { Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 type StoragePolicyTransport = (
   session: Session,
@@ -35,7 +36,7 @@ function storageLimitSignature(storageLimitBytes: number | null) {
 }
 
 function isPolicyConflict(error: unknown) {
-  return (error as { code?: unknown } | null)?.code === organizationErrorCodes.storagePolicyConflict;
+  return errorField(error, "code") === organizationErrorCodes.storagePolicyConflict;
 }
 
 function obsoleteStoragePolicyMutation() {

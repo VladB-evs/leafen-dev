@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // prop() reads a property as a formula value, as the editor does: options
@@ -65,6 +65,7 @@ func (people *databaseFormulaPeople) name(id string) string {
 		// A connection's bot reads by its connection's name, as Notion's
 		// formula reads an integration's (seen 2026-11-12).
 		if people.workspaceID != "" {
+			// dropped read: a person's name as a formula reads it; unread, the formula reads the id's name as none this time
 			if bots, err := loadPeopleValueBots(people.app, people.workspaceID, []string{id}); err == nil {
 				name = strings.TrimSpace(bots[id].Name)
 			}
@@ -73,14 +74,17 @@ func (people *databaseFormulaPeople) name(id string) string {
 		// Someone invited reads by the address, as the app names them
 		// (people_value_invitees.go), or as the account that proved it.
 		if people.workspaceID != "" {
+			// dropped read: a person's name as a formula reads it; unread, the formula reads the id's name as none this time
 			if invitees, err := loadPeopleValueInvitees(people.app, people.workspaceID, []string{id}); err == nil {
 				name = invitees[id].Email
+				// dropped read: a person's name as a formula reads it; unread, the formula reads the id's name as none this time
 				if record, err := people.app.FindRecordById("users", invitees[id].AccountID); err == nil {
 					name = strings.TrimSpace(record.GetString("name"))
 				}
 			}
 		}
 	} else if people.app != nil {
+		// dropped read: a person's name as a formula reads it; unread, the formula reads the id's name as none this time
 		if record, err := people.app.FindRecordById("users", id); err == nil {
 			name = strings.TrimSpace(record.GetString("name"))
 		}
@@ -106,6 +110,7 @@ func (people *databaseFormulaPeople) email(id string) string {
 		return email
 	}
 	email := ""
+	// dropped read: a person's email as a formula reads it; unread, the formula reads none this time
 	if record, err := people.app.FindRecordById("users", id); err == nil {
 		email = strings.TrimSpace(record.Email())
 	}

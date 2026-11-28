@@ -629,6 +629,20 @@
         "uncertainEffect": "O Leafen não conseguiu confirmar se a alteração da chave de acesso foi concluída.",
         "stateCheckAction": "Atualize a lista de chaves de acesso antes de tentar novamente. Verifique o gerenciador de chaves do seu dispositivo se uma nova chave foi criada, mas não foi salva aqui."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Carregar a configuração de conexões externas",
+        "deniedEffect": "A configuração de conexões externas não foi carregada; nada foi alterado.",
+        "uncertainEffect": "O Leafen não conseguiu confirmar se as conexões externas estão ativadas.",
+        "stateCheckAction": "Recarregue a configuração antes de alterá-la."
+      },
+      "save": {
+        "operation": "Ativar ou desativar as conexões externas",
+        "deniedEffect": "As conexões externas permaneceram como estavam.",
+        "uncertainEffect": "O Leafen não conseguiu confirmar se a alteração foi salva.",
+        "stateCheckAction": "Recarregue a configuração para ver se as conexões externas estão ativadas antes de alterá-la novamente."
+      }
     }
   },
   "correctable": {

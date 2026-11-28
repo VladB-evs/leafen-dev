@@ -7,6 +7,7 @@ import { api } from "../../api";
 import type { Session } from "../../types";
 import { SettingField } from "./AdministratorSettingRows";
 import styles from "./AdministratorSettingsPage.module.css";
+import { errorField } from "@/lib/errorField";
 
 // What a failed test says, by the step the server says failed.
 const SMTP_FAILURE_TEXT: Record<string, string> = {
@@ -42,7 +43,7 @@ export function AdministratorSMTPTest({ session, saved, about }: { session: Sess
         message: sent.outcome === "accepted" ? t("emailProviderTestSucceeded") : t("emailProviderTestIncomplete"),
       });
     } catch (cause) {
-      const code = (cause as { code?: unknown } | null)?.code;
+      const code = errorField(cause, "code");
       const failure = typeof code === "string" ? SMTP_FAILURE_TEXT[code] : undefined;
       const reason = code === "LEAFEN_INVALID_INPUT" ? t("emailProviderTestRecipientInvalid")
         : code === "LEAFEN_ADMINISTRATOR_SETTINGS_INVALID" ? t("emailProviderTestSettingsMissing") : t("emailProviderTestFailed");

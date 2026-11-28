@@ -13,6 +13,7 @@ import own from "./AdministratorWorkspaceContent.module.css";
 import { ReadOnlyMarkdown } from "./ReadOnlyMarkdown";
 import { listedPageNameKind, untitledPageDisplayTitle } from "../../lib/pageTitle";
 import { titleWithClosedMentions } from "../../lib/closedMentions";
+import { errorField } from "@/lib/errorField";
 
 type Level = { items: AdministratorWorkspacePage[]; cursor: string | null };
 
@@ -187,7 +188,7 @@ function AdministratorPageReader({ session, workspaceId, pageId, onChange }: {
         else setMessage(t("workspaceContent.pages.deleting"));
       }
     } catch (cause) {
-      const code = (cause as { code?: unknown } | null)?.code;
+      const code = errorField(cause, "code");
       setMessage(code === LEGAL_HOLD ? t("workspaceContent.pages.held") : userErrorText(cause, t("workspaceContent.failed")));
     } finally {
       setBusy(false);

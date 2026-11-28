@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // Workspace analytics reads every day on one clock, its reader's

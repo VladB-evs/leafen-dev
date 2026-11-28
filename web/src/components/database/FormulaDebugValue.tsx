@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { formulaCharacters } from "./formulaCharacters";
-import { FormulaDate, isFormulaReference, type FormulaValue } from "./formulaCore";
+import { FormulaDate, FormulaRichText, isFormulaReference, type FormulaValue } from "./formulaCore";
+import { richLength } from "./formulaRichText";
 import styles from "./FormulaCode.module.css";
 
 // Notion's formula editor in debug mode shows a result as the formula made
@@ -39,15 +40,18 @@ export function FormulaDebugValue({ value, text, checkboxLabel }: {
       </span>
     );
   }
-  const written = text(value);
+  // A page mention in text is its title, as Notion's chip reads ("Row1", where its plain text is "@Row1").
+  const written = value instanceof FormulaRichText ? value.spans.map((span) => span.text).join("") : text(value);
+  // A page has no note and a mention in text counts one character, as Notion's (seen 2026-11-28 in Chrome, two tabs:
+  // "[Row]", "@… 1 text(2)").
   const note = typeof value === "number" ? "num"
     : value instanceof FormulaDate ? "date"
-      : isFormulaReference(value) ? value.kind
-        : `text(${formulaCharacters(written).length})`;
+      : isFormulaReference(value) ? (value.kind === "person" ? "person" : "")
+        : `text(${value instanceof FormulaRichText ? richLength(value) : formulaCharacters(written).length})`;
   return (
     <span className={styles.debugValue}>
       <span>{written}</span>
-      <span className={styles.debugNote}>{note}</span>
+      {note ? <span className={styles.debugNote}>{note}</span> : null}
     </span>
   );
 }

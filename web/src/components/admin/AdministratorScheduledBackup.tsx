@@ -68,7 +68,7 @@ const backupPlaceSet = (schedule: Pick<Schedule, "target" | "folder" | "webdavUr
 
 /**
  * The server's own backups to a folder, a WebDAV server or S3-compatible
- * storage (user decision 2026-10-03): on or off, where (a folder — picked
+ * storage: on or off, where (a folder — picked
  * with the system's dialog in the desktop app on its own server, and only
  * picked on a phone's own server — a WebDAV server's address, user name and
  * password, or the storage's endpoint, region, bucket, prefix and keys), how

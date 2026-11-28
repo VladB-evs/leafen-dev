@@ -8,14 +8,14 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// A workspace's owner invites someone by name (the multi-server decision of
-// 2026-10-20: "members join by an invite link, used once, for a short time,
-// mailed or copied by the administrator"): the invitation is one link for one
+// A workspace's owner invites someone by name (members join by an invite
+// link, used once, for a short time,
+// mailed or copied by the administrator): the invitation is one link for one
 // person, used once, for seven days. Opening it asks only a name, filled with
 // the one the owner wrote, and the account it makes is a member of the
 // workspace at once (auth_invitation_join.go). No email is asked or sent.

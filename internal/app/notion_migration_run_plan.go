@@ -6,8 +6,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What the import engine reads from the plan a migration runs: the pages
@@ -207,6 +207,9 @@ func (run *notionMigrationRunPlan) destination(app core.App, job storedJob) (str
 // trash went into the trash with it, out of sight.
 func notionMigrationDestinationProblem(app core.App, ownerID, workspaceID, pageID string) (string, error) {
 	page, err := authorizePage(app, ownerID, pageID, permissionWorkspaceWrite)
+	if storageFailure(err) {
+		return "", err
+	}
 	if err != nil || page.Workspace.WorkspaceID != workspaceID {
 		return notionMigrationProblemDestinationInvalid, nil
 	}

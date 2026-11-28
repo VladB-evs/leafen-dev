@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // applyNotionMigrationScanChange takes an item off the queue and writes what
 // reading it found, with the counts, in one transaction.

@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -19,6 +19,9 @@ func (r *durableJobRunner) applyWorkspaceImportItems(job storedJob, payload work
 		return workspaceImportStateError()
 	}
 	source, err := loadStoredWorkspaceImportSource(r.app, job.ID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || source.Format != payload.Format {
 		return workspaceImportStateError()
 	}
@@ -347,6 +350,7 @@ func workspaceImportStagedRowPage(app core.App, pageID string) bool {
 			WHERE [[page]].[[notion_import_staging]] = TRUE
 		)
 	`).Bind(dbx.Params{"pageId": pageID}).Row(&staged)
+	// dropped read: unread, the page is taken as not staged, the narrower side
 	return err == nil && staged == 1
 }
 

@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"slices"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // What a tool needs, as the native API's routes do: a tool that reads needs
@@ -84,8 +84,8 @@ func mcpToolScope(name string) userKeyScope {
 // organizations' key policy don't reach, or its token's page closed
 // (mcp_token_tools.go) or, for the server's administration, the rule of the
 // routes it does the work of (mcpToolRouteRefusal), and leaves such tools
-// out of its list, so an agent is offered only what it can call (agent
-// full-permission decision of 2026-10-16, 3); Notion's tools Leafen doesn't
+// out of its list, so an agent is offered only what it can call; Notion's
+// tools Leafen doesn't
 // have stay off the list too unless its page lists them (mcp_notion_only_tools.go).
 func mcpToolScopeGuard(app core.App) mcp.Middleware {
 	return func(next mcp.MethodHandler) mcp.MethodHandler {

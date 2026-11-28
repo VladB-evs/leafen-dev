@@ -3,7 +3,7 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // mentionPageTitle is the title a page's mention reads with: a row page's
@@ -26,6 +26,7 @@ func (reader notionMarkdownReader) mentionPageTitle(app core.App, workspaceID st
 	// Only a title with a ":" may hold a custom emoji, which its record's
 	// spans say; any other reads no record (2026-11-25).
 	case strings.Contains(stored.Title, ":"):
+		// dropped read: a read's names only; unread, the mention keeps its stored title
 		if record, err := app.FindRecordById(pagesCollection, pageID); err == nil {
 			title = notionTitleWithoutMissingCustomEmoji(app, reader.PrincipalID, workspaceID, stored.Title, ordinaryPageTitleSpans(record))
 		}
@@ -34,6 +35,7 @@ func (reader notionMarkdownReader) mentionPageTitle(app core.App, workspaceID st
 		return title
 	}
 	record, err := app.FindRecordById(pagesCollection, pageID)
+	// dropped read: a read's names only; unread, the mention keeps its stored title
 	if err != nil {
 		return title
 	}

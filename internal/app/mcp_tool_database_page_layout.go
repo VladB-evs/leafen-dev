@@ -6,9 +6,9 @@ import (
 	"errors"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_database_page_layout reads and sets a database's page layout
@@ -87,7 +87,7 @@ func mcpDatabasePageLayout(
 	output, revision := leafenMCPDatabasePageLayoutOutput{}, 0
 	err = app.RunInTransaction(func(txApp core.App) error {
 		if _, err := authorizeDatabasePageLayout(txApp, authority.PrincipalID, location.PageID, location.ID, role); err != nil {
-			return refused
+			return mcpRefusedUnlessStorage(refused, err)
 		}
 		current, err := loadDatabasePageLayout(txApp, location.ID)
 		if err != nil {

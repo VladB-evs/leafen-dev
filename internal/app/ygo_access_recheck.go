@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An open collaboration socket keeps the access it was admitted with only
@@ -71,8 +71,8 @@ func newYgoAccessRecheck() *ygoAccessRecheck {
 // evaluateRoomAccess applies the admission rules to a signed-in person's
 // token for a room.
 func (a *ygoRoomAuthorization) evaluateRoomAccess(userID, token, room string) (ygoRoomAccess, bool) {
-	// A person's key opens the room too (agent full-permission decision of
-	// 2026-10-16, 1), within its workspaces and what its scope allows; the
+	// A person's key opens the room too, within its workspaces and what its
+	// scope allows; the
 	// socket is checked again by the key as by a session.
 	if strings.HasPrefix(token, userKeyPrefix) {
 		key, found, err := findUserKey(a.app, token)
@@ -84,17 +84,34 @@ func (a *ygoRoomAuthorization) evaluateRoomAccess(userID, token, room string) (y
 			return ygoRoomAccess{}, false
 		}
 		scope, err := userKeyEffectiveScope(a.app, key, []string{access.WorkspaceID})
+		// dropped read: unread, the room is refused, the narrower side; the socket asks again
 		if err != nil || scope < userKeyScopeRead {
 			return ygoRoomAccess{}, false
 		}
 		access.ReadOnly = access.ReadOnly || scope < userKeyScopeContent
 		return access, true
 	}
-	sessionID, err := activeBrowserSessionID(a.app, token, userID)
+	sessionID, state, err := admittedBrowserSession(a.app, token, userID)
+	// dropped read: unread, the room is refused, the narrower side; the socket asks again
 	if err != nil {
 		return ygoRoomAccess{}, false
 	}
+	countPreviousSessionToken(a.app, sessionID, state)
 	return a.evaluateRoomAccessAs(userID, sessionID, room)
+}
+
+// recheckRoomAccess applies the admission rules again to an admitted socket:
+// a person's holds while the sign-in it was admitted on does, whatever token
+// that sign-in moved on to since (auth_session_token_rotation.go); a key's
+// is checked by the key again.
+func (a *ygoRoomAuthorization) recheckRoomAccess(admitted ygoRoomAccess, token, room string) (ygoRoomAccess, bool) {
+	if strings.HasPrefix(token, userKeyPrefix) {
+		return a.evaluateRoomAccess(admitted.UserID, token, room)
+	}
+	if openAuthSession(a.app, admitted.SessionID, admitted.UserID) != nil {
+		return ygoRoomAccess{}, false
+	}
+	return a.evaluateRoomAccessAs(admitted.UserID, admitted.SessionID, room)
 }
 
 // evaluateRoomAccessAs is what a sign-in, a session or a key, may do in the room.
@@ -106,12 +123,14 @@ func (a *ygoRoomAuthorization) evaluateRoomAccessAs(userID, sessionID, room stri
 		return ygoRoomAccess{}, false
 	}
 	access := ygoRoomAccess{UserID: userID, SessionID: sessionID}
+	// dropped read: unread, the room is refused, the narrower side; the socket asks again
 	if rowPage, err := isDatabaseRowPageRoom(a.app, room); err != nil {
 		return ygoRoomAccess{}, false
 	} else if rowPage {
 		access.RowPage = true
 		access.WorkspaceID, access.ReadOnly, err = authorizeDatabaseRowBodyRoom(a.app, userID, room)
 		access.ViewOnly = access.ReadOnly
+		// dropped read: unread, the room is refused, the narrower side; the socket asks again
 		return access, err == nil
 	}
 	// Someone who can only view or comment on the page reads it through a
@@ -125,6 +144,7 @@ func (a *ygoRoomAuthorization) evaluateRoomAccessAs(userID, sessionID, room stri
 	if err != nil {
 		return ygoRoomAccess{}, false
 	}
+	// dropped read: unread, the room is refused, the narrower side; the socket asks again
 	if leased, leaseErr := workspaceMarkdownReplacePageLeased(a.app, room, ""); leaseErr != nil || leased {
 		return ygoRoomAccess{}, false
 	}
@@ -132,10 +152,12 @@ func (a *ygoRoomAuthorization) evaluateRoomAccessAs(userID, sessionID, room stri
 	// until it is restored; so does a locked page, unless this person has
 	// unlocked it for themselves.
 	trashed, err := pageInTrashPath(a.app, room)
+	// dropped read: unread, the room is refused, the narrower side; the socket asks again
 	if err != nil {
 		return ygoRoomAccess{}, false
 	}
 	locked, err := pageLockedFor(a.app, authorization.Page, userID)
+	// dropped read: unread, the room is refused, the narrower side; the socket asks again
 	if err != nil {
 		return ygoRoomAccess{}, false
 	}
@@ -203,6 +225,7 @@ func (a *ygoRoomAuthorization) writeGate(request *http.Request) func() bool {
 			return false
 		}
 		fenced, fenceErr := blockMovePageFenceActive(a.app, room)
+		// dropped read: unread, the writes are held back as under a fence and stay in the writer's copy, the safe side
 		if fenceErr != nil || fenced {
 			// What a fence drops stays in the writer's copy, so the socket
 			// closes with it: the writer opens the room again once the page
@@ -214,6 +237,7 @@ func (a *ygoRoomAuthorization) writeGate(request *http.Request) func() bool {
 			return false
 		}
 		revision, err := currentAccessRevision(a.app)
+		// dropped read: unread, the writes are held back and stay in the writer's copy, the safe side
 		if err != nil {
 			return false
 		}
@@ -229,7 +253,7 @@ func (a *ygoRoomAuthorization) writeGate(request *http.Request) func() bool {
 		}
 		token, room, access := socket.token, socket.room, socket.access
 		a.recheck.mu.Unlock()
-		current, ok := a.evaluateRoomAccess(access.UserID, token, room)
+		current, ok := a.recheckRoomAccess(access, token, room)
 		if !accessStillHolds(access, current, ok) {
 			socket.cancel()
 			return false
@@ -255,7 +279,7 @@ func (a *ygoRoomAuthorization) recheckOpenSockets() {
 	}
 	a.recheck.mu.Unlock()
 	for _, socket := range sockets {
-		current, ok := a.evaluateRoomAccess(socket.access.UserID, socket.token, socket.room)
+		current, ok := a.recheckRoomAccess(socket.access, socket.token, socket.room)
 		if !accessStillHolds(socket.access, current, ok) {
 			socket.cancel()
 		}
@@ -296,6 +320,8 @@ func (a *ygoRoomAuthorization) StartAccessRecheck() {
 		defer ticker.Stop()
 		poll := time.NewTicker(ygoAccessRevisionPollInterval)
 		defer poll.Stop()
+		// dropped read: unread, the first look reads a change and rechecks
+		// the open rooms, as after one.
 		seen, _ := currentAccessRevision(a.app)
 		for {
 			select {
@@ -308,6 +334,7 @@ func (a *ygoRoomAuthorization) StartAccessRecheck() {
 					continue
 				}
 				revision, err := currentAccessRevision(a.app)
+				// dropped read: unread, this look is skipped and the next one looks again
 				if err != nil || revision == seen {
 					continue
 				}

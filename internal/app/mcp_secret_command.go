@@ -14,9 +14,8 @@ import (
 )
 
 // `leafen mcp secret` puts a secret into a Leafen setting as the agent, with
-// the value never in its conversation (user decision 2026-11-22, corrected
-// 10:2x: "키는 니가 안보고 넣을수있는 경로" — the agent puts the key in, from
-// where it already is, never reading it). On the agent's own computer it
+// the value never in its conversation: the agent puts the key in, from
+// where it already is, never reading it. On the agent's own computer it
 // takes the agent's connection as `leafen mcp call` does (Claude Code's
 // entry, or another agent's address and a key from an environment variable),
 // reads each secret field from a file, an environment variable or the

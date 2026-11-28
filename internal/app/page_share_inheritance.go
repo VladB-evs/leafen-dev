@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Lowering or removing someone a page inherits from a page above it cuts the
@@ -468,7 +468,7 @@ func setInheritedWebLinkRole(
 // search: it unlinks the page as a lowered role does, as Notion's inherited
 // "<workspace>의 모든 사용자" role menu offers "검색 결과에서 숨기기" over a
 // note that changing the role sets aside the access the page above gives (seen
-// 2026-11-16 at 1440 on a person's page and, by w1417, on a page under one
+// 2026-11-16 at 1440 on a person's page and on a page under one
 // shared with the workspace).
 func inheritedWorkspaceSearchChange(input publicMutationShareInheritanceInput, current pageAccessRole) bool {
 	return input.HideFromSearch != nil && input.PrincipalType == publicMutationPrincipalWorkspace &&

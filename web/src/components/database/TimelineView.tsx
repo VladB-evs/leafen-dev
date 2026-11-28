@@ -59,7 +59,7 @@ import { useTimelineLaneHeights } from "./useTimelineLaneHeights";
 import { useTimelineFirstLanes } from "./useTimelineFirstLanes";
 import { timelineTableCover } from "./timelineShownEdge";
 import { timelineGroupAddKind, useTimelineGroupActions } from "./useTimelineGroupActions";
-import { groupMoveValues } from "./viewGroupMove";
+import { groupMoveValues, type ViewRowsWrite } from "./viewGroupMove";
 import { timelinePresentationView, timelineRelationEdges, timelineRowLanes } from "./timelineViewValues";
 import { carriedAlongValues, useTimelineRowReorder } from "./useTimelineRowReorder"; import { useTimelineRowsMade } from "./useTimelineRowsMade"; import { timelineTableCells } from "./useTimelineTableRange";
 import { useSidebarLayout } from "@/components/shell/AppShell";
@@ -124,7 +124,7 @@ export interface TimelineDependencyPage {
   nextCursor: string | null;
 }
 
-export interface TimelineViewOperations {
+export interface TimelineViewOperations extends ViewRowsWrite<TimelineViewOperationContext> {
   /** alongside: what the press changes with the row, run as it shows so both draw together. */
   createDatedRow(dayKey: string, seeds: ViewFilterSeedValues, context: TimelineViewOperationContext, alongside?: (row: GraphRow) => void): Promise<GraphRow | null>;
   createSubitem?(parentId: string, values: Readonly<Record<string, unknown>>, context: TimelineViewOperationContext): Promise<GraphRow | null>;
@@ -591,7 +591,7 @@ export function TimelineView({ snapshot, operations, readOnly = false }: { snaps
     createInGroup: creates ? key => createAt(timelineColumn(new Date(), anchor, columnStep), 4 * columnsPerDay, key) : undefined, createInTable: creates ? key => createAt(null, 0, key) : undefined,
     updateConfig: next => updateView(next as ViewConfig, "view:group"),
     commitProperty: operations.commitProperty ? property => runOperation(`property:${property.id}`, context => operations.commitProperty!(property, context), undefined, true) : undefined,
-    trashRows: operations.trashRows ? ids => { if (ids.length) void operations.trashRows?.(ids); } : undefined,
+    trashRows: operations.trashRows ? ids => { if (ids.length) void operations.trashRows?.(ids); } : undefined, rows: snapshot.rows, commitRows: operations.commitRows ? rows => void runOperation("group-person", context => operations.commitRows!(rows, context), undefined, true) : undefined,
     openGroupSettings: operations.openGroupSettings, loadMore: groupLoads.loadMore, loadLimit: { limit: groupLoads.step, onLimit: operations.setRowLoadLimit } });
   const monthSpans = timelineTopSpans(range.days, zoom, activeDateLocale());
   const showTable = !!view.config?.timelineShowTable;

@@ -1,0 +1,128 @@
+/* Synced block: as Notion's (measured 2026-10-31 at 1280px), its blocks sit
+   where they would without it. While the caret is in it a 2px frame, 6px
+   round, goes round the block's column, and a toolbar hangs over its top
+   right 40px up: the pages it is synced to, copy and the block's menu. Its
+   box is a block's, 6px past the text on each side (--synced-block-outset),
+   as Notion's (seen 2026-11-28 in Chrome at 1440, two tabs, an original and a
+   copy: the box and its frame 720 wide where the text is 708): the frame and
+   what stands in the copy's place for one who can't open its original
+   (SyncedNoAccess) take it. */
+.syncedBlock {
+  --synced-block-outset: 6px;
+  position: relative;
+  width: 100%;
+}
+/* Its own blocks' boxes end where its box ends, as they would stand without
+   it: 6px past the column for a top one or a column's own, as Notion's (seen
+   2026-11-13: its text 708 wide on the page and 325 in a column, as the
+   lines beside it, where they stood 702 and 319). */
+.syncedContent > [data-node-view-content] > * > :global(.react-renderer) > .children > * > * > :global(.react-renderer) > * > .blockGroup {
+  margin-inline-end: var(--synced-block-end, 0px);
+}
+.blockGroup[data-depth="0"][data-block-type="synced_block"], .column .blockGroup[data-block-type="synced_block"] {
+  --synced-block-end: -6px;
+}
+.column .blockGroup .blockGroup[data-block-type="synced_block"] {
+  --synced-block-end: 0px;
+}
+/* Its lines show its own handle alone, by its first line (EditorBlockHandles),
+   while it isn't being worked in, and each line its own while it is — the
+   caret in it, or what is chosen chosen in it (SyncedBlockContent) — as
+   Notion's (seen 2026-11-01, 2026-11-14): the two never stand on each other. */
+:where(.syncedBlock):not([data-caret-inside="true"], [data-chosen="inside"]):not(.syncedBlock:focus-within) .gutter:not([data-menu-open="true"]),
+.blockRow[data-type="synced_block"] > .gutter:not([data-menu-open="true"]):has(~ .blockBody > .syncedBlock:is([data-caret-inside="true"], [data-chosen="inside"], :focus-within)) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Its blocks' handles, at any depth, stand 5px further out than a page's —
+   its first line's where its own handle stands — as Notion's (seen
+   2026-11-14 at 1440: ⋮⋮ 39.5px before the text inside it, 34.5 outside). */
+.syncedContent .gutter:not(:global([data-phone="true"]) *) {
+  margin-inline-start: -5px;
+}
+/* Worked in or chosen alone, it keeps the frame under the blue (Notion's, seen
+   2026-11-06, 2026-11-14); chosen with other blocks, none. */
+.syncedBlock:is([data-caret-inside="true"], [data-chosen], :focus-within)::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--synced-block-outset));
+  border: 2px solid var(--synced-block-frame);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.syncedToolbar {
+  position: absolute;
+  top: -40px;
+  inset-inline-end: -8px;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  height: 28px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: var(--bg-element);
+  box-shadow: var(--shadow-block-toolbar);
+}
+/* Its toolbar too; chosen, once the pointer moves after a key (SyncedBlockContent). */
+.syncedBlock:is([data-caret-inside="true"], [data-chosen-toolbar="true"], :focus-within) > .syncedToolbar {
+  display: flex;
+}
+/* Its buttons, the places list's among them. */
+.syncedToolbar > button,
+.syncedPlaces > button,
+.syncedPlacesLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg-code-toolbar);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.syncedPlaces > button,
+.syncedPlacesLabel {
+  padding: 0 6px;
+}
+.syncedPlacesLabel {
+  cursor: default;
+}
+/* Its arrow and chevron are 10px, as the code block's language button's. */
+:is(.syncedPlaces > button, .syncedPlacesLabel) svg {
+  width: 10px;
+  height: 10px;
+}
+.syncedToolbar > button:hover,
+.syncedToolbar > button:focus-visible,
+.syncedPlaces > button:hover,
+.syncedPlaces > button:focus-visible,
+.syncedPlaces > button[aria-expanded="true"] {
+  background: var(--bg-hover);
+  outline: none;
+}
+.syncedToolbarDivider {
+  flex: 0 0 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--c-bg-gray);
+}
+.syncedPlaces {
+  position: relative;
+}
+.syncedContent {
+  padding: 0;
+}
+.syncedMissing {
+  min-height: 28px;
+  padding: 4px 2px;
+  color: var(--text-tertiary);
+  font-size: 14px;
+}

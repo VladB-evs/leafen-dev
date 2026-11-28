@@ -28,8 +28,8 @@ const COUNTS: (keyof Counts)[] = ["people", "workspaces", "pages", "files", "edi
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 /**
- * Moving the whole server to another (the agent decision of 2026-10-19
- * 09:31): on the new server, a code for an hour; on this one, the code and
+ * Moving the whole server to another: on the new server, a code for an
+ * hour; on this one, the code and
  * a confirmation, then this server stops taking changes and its data —
  * people, pages, history, files, settings and the remote address — goes to
  * the new server, which starts again with it and shows what it counted

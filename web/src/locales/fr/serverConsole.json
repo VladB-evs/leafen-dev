@@ -278,7 +278,8 @@
     "meta": "La version de ce serveur et la vérification des nouvelles versions.",
     "currentTitle": "Version actuelle",
     "securityBand": "La mise à jour de sécurité {{version}} est disponible. Mettez à jour ce serveur.",
-    "securityBandOpen": "Voir la mise à jour"
+    "securityBandOpen": "Voir la mise à jour",
+    "checkOutwardOff": "Désactivé tant que les connexions extérieures de ce serveur sont désactivées (accès depuis l’extérieur) : seules les informations fournies avec la version sont utilisées."
   },
   "map": {
     "title": "Fond de carte",
@@ -291,7 +292,8 @@
     "attribution": "Texte d’attribution",
     "attributionPlaceholder": "Attribution exigée par le fournisseur de tuiles",
     "attributionUrl": "Lien d’attribution",
-    "otherServers": "Pour un autre serveur de tuiles, saisissez une adresse avec les espaces réservés {z}, {x} et {y} ainsi que l’attribution exigée par son fournisseur."
+    "otherServers": "Pour un autre serveur de tuiles, saisissez une adresse avec les espaces réservés {z}, {x} et {y} ainsi que l’attribution exigée par son fournisseur.",
+    "outwardOff": "Les connexions extérieures de ce serveur sont désactivées (accès depuis l’extérieur) : seul un serveur de tuiles situé dans son réseau fournit les cartes ; sinon, les cartes n’affichent que le contour fourni."
   },
   "schedule": {
     "title": "Sauvegardes programmées",
@@ -1246,7 +1248,8 @@
       "heldMoved": "Les données de ce serveur ont été déplacées vers un autre serveur, qui répond désormais à cette adresse.",
       "heldWaiting": "Ce serveur ouvre son adresse une fois qu’il a confirmé qu’il détient toujours ses données ; son serveur de secours a peut-être pris le relais.",
       "heldReplicaUnreachable": "Ce serveur ne parvient pas à joindre son réplica ; son adresse attend donc le serveur de secours, ou que le réplica réponde de nouveau.",
-      "unknown": "L’adresse n’est pas ouverte. Détails indique pourquoi."
+      "unknown": "L’adresse n’est pas ouverte. Détails indique pourquoi.",
+      "outwardOff": "Les connexions extérieures de ce serveur sont désactivées, le tunnel ne peut donc pas atteindre son service. Activez-les dans Connexions extérieures, ci-dessous."
     },
     "tokenInvalid": "Vérifiez le jeton du tunnel et son adresse, qui commence par https://.",
     "addressInvalid": "Saisissez une adresse qui commence par https://, par exemple https://wiki.example.com",
@@ -1622,5 +1625,11 @@
     "changesNewest_one": "Seul le plus récent des {{count}} est affiché.",
     "changesNewest_many": "Seuls les {{count}} plus récents sont affichés.",
     "changesNewest_other": "Seuls les {{count}} plus récents sont affichés."
+  },
+  "outward": {
+    "title": "Connexions extérieures",
+    "switch": "Connexion en dehors de ce réseau",
+    "help": "Le serveur ne sort de son réseau que pour ce que le guide d’auto-hébergement liste : la vérification quotidienne d’une nouvelle version et la liste des sponsors, le catalogue d’applications, les tuiles de carte dans les navigateurs, les aperçus de liens, les tunnels et les services que vous connectez. Aucune donnée de l’espace de travail ne leur est envoyée de son propre chef. Sur un réseau fermé, désactivez cette option : le serveur n’atteint alors plus rien en dehors de cet ordinateur et de son réseau, et son serveur de messagerie, son fournisseur de connexion et ses sauvegardes, sur place, continuent de fonctionner.",
+    "environmentOff": "Désactivé pour l’ensemble du déploiement par la variable d’environnement serveur LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

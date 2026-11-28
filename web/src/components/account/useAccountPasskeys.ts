@@ -7,6 +7,7 @@ import type { Session } from "@/types";
 import { newId } from "@/lib/ids";
 import { passkeyErrorMessage } from "@/lib/passkeyErrorMessage";
 import { preparePasskeyRegistration } from "@/lib/passkeys";
+import { errorField } from "@/lib/errorField";
 
 export function useAccountPasskeys(session: Session) {
   const { t } = useTranslation("workspaceSettingsDialog");
@@ -73,7 +74,7 @@ export function useAccountPasskeys(session: Session) {
       return true;
     } catch (failure) {
       if (current()) {
-        const code = (failure as { code?: string })?.code;
+        const code = errorField(failure, "code");
         if (code === authErrorCodes.passkeyConflict || code === authErrorCodes.passkeyInvalid) { pending.current = null; requestID.current = ""; }
         setError(passkeyErrorMessage(failure, (key) => t(key), "accountPasskeys.update"));
       }

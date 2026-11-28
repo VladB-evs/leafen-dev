@@ -3,8 +3,8 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A Notion database has one ID, which its block answers to as well: a
@@ -84,6 +84,7 @@ func notionDatabaseIDForBlock(app core.App, requested string) string {
 	}{}
 	// A block names the database whose container it is; a page names the
 	// database it is the page of, or leads to as a signpost.
+	// dropped read: reads an id only; unread, it goes on as written and what reads it answers for itself
 	if err := app.DB().NewQuery(`
 		SELECT [[container]].[[id]], [[container]].[[workspace_id]] FROM {{leafen_database_containers}} AS [[container]]
 		WHERE [[container]].[[id]] = {:id} AND [[container]].[[block_id]] = {:id}

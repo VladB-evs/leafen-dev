@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The agents connected to a page — the workspace's apps installed as guests,
@@ -67,11 +67,10 @@ func authorizePageAppConnections(app core.App, actorID, pageID string) (pageAuth
 	if !errors.Is(err, errPublicMutationNotFound) {
 		return pageAuthorization{}, false, err
 	}
-	editor, err := authorizePageAccessRole(app, actorID, pageID, pageAccessRoleEdit)
+	// One who edits the page reads them: a database item's page's editor by
+	// its own rule (authorizePublicMutationAccess).
+	editor, err := authorizePublicMutationAccess(app, actorID, pageID, pageAccessRoleEdit)
 	if err != nil {
-		if isPermissionDenied(err) {
-			return pageAuthorization{}, false, errPublicMutationNotFound
-		}
 		return pageAuthorization{}, false, err
 	}
 	stored, err := loadStoredPublicMutationState(app, pageID)

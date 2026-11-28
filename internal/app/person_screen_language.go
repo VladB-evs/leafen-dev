@@ -8,8 +8,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"golang.org/x/text/language"
 )
 
@@ -90,8 +90,10 @@ func serverLanguageCode(app core.App) string {
 	}
 	code := ""
 	administrator := ""
+	// dropped read: words' language only; unread, the server's own language is used
 	if err := app.DB().NewQuery(`SELECT [[setup_admin_id]] FROM {{leafen_server_settings}} WHERE [[id]] = 'default'`).
 		Row(&administrator); err == nil && administrator != "" {
+		// dropped read: words' language only; unread, the server's own language is used
 		if stored, err := storedAccountLanguage(app, administrator); err == nil &&
 			stored.LanguagePreference != "" && stored.LanguagePreference != accountLanguageSystem {
 			code = stored.LanguagePreference

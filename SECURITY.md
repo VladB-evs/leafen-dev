@@ -20,7 +20,7 @@ fixes and for how long.
 
 Report privately through GitHub's private vulnerability reporting: open the
 repository's **Security** tab and choose **Report a vulnerability**. Only the
-maintainers can read the report.
+maintainer can read the report.
 
 Please do not describe a vulnerability in a GitHub issue or discussion, in a
 public pull request, or anywhere else in public before it is fixed.
@@ -41,8 +41,8 @@ tests that degrade a server others depend on.
 
 ## What happens next
 
-Leafen is maintained by a small team, so these are targets rather than
-guarantees:
+Leafen is made and maintained by one person, with Claude, so these are
+targets rather than guarantees:
 
 1. We acknowledge the report within 7 days.
 2. We confirm or rule out the problem and tell you our assessment within 30

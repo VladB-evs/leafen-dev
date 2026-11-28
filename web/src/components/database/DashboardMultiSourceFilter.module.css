@@ -281,7 +281,7 @@
   font-weight: 500;
 }
 
-/* Leafen's Korean letters run about 6% wider than Notion's (font decision B),
+/* Leafen's Korean letters run about 6% wider than Notion's,
    so the line breaks where Notion's does at 266px × 1.06 (as the pills' cut). */
 .kind:lang(ko) {
   margin-inline-end: calc(12px - 266px * 0.06);

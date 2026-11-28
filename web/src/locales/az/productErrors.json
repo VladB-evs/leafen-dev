@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen giriş açarı dəyişikliyinin tamamlandığını təsdiqləyə bilmədi.",
         "stateCheckAction": "Yenidən cəhd etməzdən əvvəl giriş açarları siyahısını yeniləyin. Yeni açar yaradılıb, amma burada saxlanmayıbsa, cihazınızın açar menecerini yoxlayın."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Xarici bağlantılar parametrini yükləmə",
+        "deniedEffect": "Xarici bağlantılar parametri yüklənmədi; heç nə dəyişdirilmədi.",
+        "uncertainEffect": "Leafen xarici bağlantıların aktiv olub-olmadığını təsdiqləyə bilmədi.",
+        "stateCheckAction": "Parametri dəyişməzdən əvvəl onu yenidən yükləyin."
+      },
+      "save": {
+        "operation": "Xarici bağlantıları yandırma və ya söndürmə",
+        "deniedEffect": "Xarici bağlantılar olduğu kimi qaldı.",
+        "uncertainEffect": "Leafen dəyişikliyin yadda saxlanıldığını təsdiqləyə bilmədi.",
+        "stateCheckAction": "Yenidən dəyişməzdən əvvəl xarici bağlantıların aktiv olub-olmadığını görmək üçün parametri yenidən yükləyin."
+      }
     }
   },
   "correctable": {

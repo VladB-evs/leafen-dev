@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -35,7 +35,7 @@ type wikiConversionItem struct {
 // wikiJobAuthorization lets a wiki job change the page it fences.
 func wikiJobAuthorization(job storedWikiMutation) func(core.App) (pageAuthorization, error) {
 	return func(txApp core.App) (pageAuthorization, error) {
-		workspace, err := authorizeWorkspace(txApp, job.ActorID, job.WorkspaceID, permissionWorkspaceWrite)
+		workspace, err := wikiActorWorkspace(txApp, job.ActorID, job.WorkspaceID, job.TargetPageID)
 		if err != nil || workspace.OwnerID != job.WorkspaceOwnerID {
 			return pageAuthorization{}, refusedUnlessStorage(errWikiConflict, err)
 		}

@@ -13,7 +13,7 @@ import type { NotionImportController } from "./useNotionImportController";
 
 /**
  * Where the Notion window's connection step stands, each with one thing to
- * do (the user, 2026-11-13: "단계마다 할 일 하나"):
+ * do:
  * - "start": no way chosen — the agent's card (NotionAgentHandoff), and
  *   "직접 가져오기" small at the window's foot;
  * - "token": come by the agent's link (`import_screen`, `&via=agent`) or

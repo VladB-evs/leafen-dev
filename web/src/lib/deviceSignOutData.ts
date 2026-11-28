@@ -2,6 +2,8 @@ import * as Y from "yjs";
 import { api } from "@/api";
 import { clearLegacyPageMutations, countLegacyPageMutations } from "@/lib/nativePageMutationLegacy";
 import { forgetYgoRecovery, listYgoRecoveryLocalEdits } from "@/lib/ygoRecoveryLog";
+import { forgetWrittenDownPageText, keepWrittenDownPageTexts } from "@/lib/pageTextLeaving";
+import { forgetPageAccessWrittenDown } from "@/lib/pageAccessWrittenDown";
 import { pageNotYetMade } from "@/lib/pagesNotYetMade";
 import type { Session } from "@/types";
 
@@ -21,6 +23,8 @@ function base64Bytes(value: string): Uint8Array {
  */
 export async function readUnsyncedDeviceChangeCount(session: Session): Promise<number> {
   let count = await countLegacyPageMutations();
+  // Text written down as a page went is counted with its page's copy.
+  await keepWrittenDownPageTexts(session.user.id);
   for (const page of await listYgoRecoveryLocalEdits(session.user.id)) {
     if (page.updates.length === 0) continue;
     // A page made here the server hasn't made has none of its text there,
@@ -47,5 +51,7 @@ export async function readUnsyncedDeviceChangeCount(session: Session): Promise<n
 
 /** Removes the account's page copies and old page changes from this device. */
 export async function forgetDevicePageCopies(userId: string): Promise<void> {
+  forgetWrittenDownPageText(userId);
+  forgetPageAccessWrittenDown(userId);
   await Promise.all([forgetYgoRecovery(userId), clearLegacyPageMutations()]);
 }

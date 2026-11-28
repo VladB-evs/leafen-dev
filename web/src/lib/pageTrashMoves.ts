@@ -2,7 +2,7 @@
  * A page's moves to or out of the trash this tab sent that the server hasn't
  * answered yet. A page opened meanwhile is read once they have landed: the
  * trash window's restore opens the page as the window closes, the move going
- * on past it (a press answers on the next frame, user decision 2026-11-12),
+ * on past it (a press answers on the next frame),
  * and the read that opened it beside the move was answered for the page in
  * the trash, read only — its owner saw "편집 권한 요청" and what was typed
  * went nowhere until the page was opened again (2026-11-15, NAS-class

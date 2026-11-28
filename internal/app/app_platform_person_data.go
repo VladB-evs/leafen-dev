@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Each person's own data (docs/app-platform.md 6): data entries marked
@@ -96,7 +96,12 @@ func makeAppPersonData(app core.App, install storedAppInstall, manifest appManif
 		return nil
 	}
 	name := appNameFor(app, manifest, userID)
-	personLanguage, _ := serverTextLanguage(app, userID, nil)
+	// The pages made here keep these titles: they are not made in another
+	// language when the person's can't be read.
+	personLanguage, err := serverTextLanguage(app, userID, nil)
+	if err != nil {
+		return err
+	}
 	_, rootTitles := appPlaceTitles(name, personLanguage)
 	record := func(key, pageID, sourceID, viewID, spec string) error {
 		_, err := app.DB().NewQuery(`INSERT OR REPLACE INTO {{leafen_app_person_data}}

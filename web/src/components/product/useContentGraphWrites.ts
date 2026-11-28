@@ -23,6 +23,7 @@ import { dependencyShiftNoticesLeave, sayDependencyShift } from "@/lib/dependenc
 import { noteRowPropertiesRedone } from "@/components/database/rowPropertyRedo";
 import { relatedChoicesOf, type RelatedChoices } from "@/lib/relatedPropertyDeletion";
 import { withCopiesOnTheirWay } from "@/lib/copiesOnTheirWay";
+import { nothingWhileAway } from "@/lib/serverReach";
 import { advanceContentGraphWriteScope, matchesContentGraphWriteScope, type ContentGraphWriteScope } from "./contentGraphWriteScope";
 
 // After a property type change converts cells, the editor offers to undo
@@ -377,14 +378,14 @@ export function useContentGraphWrites({
       if (start === null && !productLockRefusalReason(event.error)) sayGraphChangeRefusal(setMessage, event.error, [], false, event.pageId);
       void reread(event.pageId);
     });
-    // After the server changes a page on its own, publish the page's complete
-    // graph so the editor shows what the server now holds, once it holds the
-    // reader's own changes too.
+    // After the server changes a page on its own, publish the page's complete graph so the editor shows what the
+    // server now holds, once it holds the reader's own changes too. Without the server it reads nothing, as does
+    // `follow`: the page reads again as its connection comes back, and what only starts them holds no refusal unheard.
     const rereadGraph = async (pageId: string) => {
       const generation = scopeRef.current.generation;
       const refreshed = await coordinator.readSettled(pageId, () => collectGraph(
         session, pageId, null, () => isCurrentPage(pageId, generation),
-      ));
+      )).catch(nothingWhileAway);
       if (!refreshed || !isCurrentPage(pageId, generation)) return null;
       // Copies drawn here that the server is still making stay (copiesOnTheirWay.ts).
       setGraph(withCopiesOnTheirWay(refreshed.graph));
@@ -403,15 +404,12 @@ export function useContentGraphWrites({
       const generation = scopeRef.current.generation;
       const read = await coordinator.readSettled(pageId, () => collectContentGraphChanges(
         session, pageId, graphRevision.current, () => isCurrentPage(pageId, generation),
-      ), "own");
+      ), "own").catch(nothingWhileAway);
       if (!read || !isCurrentPage(pageId, generation)) return false;
       // Databases it shows now whose rows it doesn't hold come with the whole graph.
       if (read.changes && changesShowOtherSources(graphRef.current, read.changes)) return reread(pageId);
       if (read.changes === null) setGraph(withCopiesOnTheirWay(read.graph));
-      else {
-        const { changes } = read;
-        setGraph((current) => withChangedRows(current, changes));
-      }
+      else { const { changes } = read; setGraph((current) => withChangedRows(current, changes)); }
       graphRevision.current = read.snapshotRevision;
       onAccess(read.canEdit !== false, read.canSuggest === true);
       return true;

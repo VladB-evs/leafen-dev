@@ -8,8 +8,8 @@ import (
 	"golang.org/x/text/unicode/norm"
 )
 
-// Search finds a word in any language (2026-10-14 decision: search language
-// matching). The index reads text as words, a word being letters, digits
+// Search finds a word in any language. The index reads text as words, a
+// word being letters, digits
 // and their combining marks — a vowel sign stays with its consonant, so a
 // Devanagari or Myanmar word isn't cut into consonants. Scripts written
 // without spaces between words, or that join words — Hangul, Han, Hiragana,

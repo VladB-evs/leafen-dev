@@ -23,7 +23,7 @@ export function useCreatedTableRowFocus(root: RefObject<HTMLDivElement | null>, 
     if (!titleOf()?.isConnected || intent.scheduled) return;
     intent.scheduled = true;
     // The row is painted first and its title wakes into its editor and takes
-    // the focus in the task after that frame (user decision 2026-11-12: at a
+    // the focus in the task after that frame (at a
     // press only the visible reaction): woken in the press, the editor held
     // its first paint 30–40 ms (2026-11-14, NAS + CPU ×2). What is typed
     // before then is held for it (holdTypingForField) and goes in as typed.

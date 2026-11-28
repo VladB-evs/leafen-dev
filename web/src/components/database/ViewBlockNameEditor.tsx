@@ -10,9 +10,12 @@ import { PageRenamePopover } from "../page/PageRenamePopover";
 type IconType = NonNullable<GraphDataSource["iconType"]>;
 
 /**
- * Where a view block's name box opens over its tabs (databaseViewBlock): 4
- * above the foot of their row and at the handle, 42 before the block, as
- * Notion's dashboard's (seen 2026-11-09).
+ * Where a database block's name box opens: 4 above the foot of its title row
+ * and 42 before its start, its field starting where the title does — or, for
+ * a view block with no title row (databaseViewBlock), over its tabs at the
+ * handle, 42 before the block — as Notion's dashboard's (seen 2026-11-09) and
+ * an inline or linked database's (seen 2026-11-28 in Chrome in two tabs at
+ * two times: 380×36 from 42 before the title, 4 above its row's foot).
  */
 export function viewBlockNameAt(blockLeft: number, tabsBottom: number, margin: number) {
   return { top: tabsBottom - 4, left: Math.max(margin, blockLeft - 42) };
@@ -32,10 +35,11 @@ function viewBlockIconAnchor(at: { top: number; left: number }) {
 }
 
 /**
- * A view block's own name and icon, edited over its tabs with its name row
- * left hidden, as Notion's dashboard and waiting link (seen 2026-11-09):
- * "이름 바꾸기" opens the small box, "제목 없음" while it has no name, and
- * "아이콘 편집" the icon picker under the block's handle.
+ * A database block's name box: its source's name for an inline database's
+ * "이름 바꾸기", and a view block's own name and icon, edited over its tabs
+ * with its name row left hidden, as Notion's dashboard and waiting link (seen
+ * 2026-11-09): "이름 바꾸기" opens the small box, "제목 없음" while it has no
+ * name, and "아이콘 편집" the icon picker under the block's handle.
  */
 export function ViewBlockNameEditor({ editing, at, blockId, workspaceId, uploadPageId, title, titleSpans, icon, iconType, onTitleChange, onIconChange, onClose }: {
   editing: "rename" | "icon";

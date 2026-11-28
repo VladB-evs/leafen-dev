@@ -6,8 +6,8 @@ import (
 	"math"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Pages leave the trash for good 30 days after they went in, as in Notion.

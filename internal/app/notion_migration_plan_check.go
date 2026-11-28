@@ -6,11 +6,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The checks a design-first migration plan must pass before it runs
-// (decision "설계 우선 Notion 이사" 4절): every source database planned and
+// The checks a design-first migration plan must pass before it runs: every
+// source database planned and
 // each of its properties mapped, preserved or reported, each conversion one
 // that keeps the values, no two target properties sharing a name, places
 // and people that exist, and the counts the plan expects matching the scan.

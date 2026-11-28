@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page, database page or template in Trash keeps its comments to read,
@@ -73,7 +73,9 @@ func refuseCommentWritesInTrash(next func(*core.RequestEvent) error) func(*core.
 		if readable != nil {
 			return next(event)
 		}
-		if trashed, err := commentTargetInTrash(event.App, pageID, rowID); err == nil && trashed {
+		if trashed, err := commentTargetInTrash(event.App, pageID, rowID); err != nil {
+			return err
+		} else if trashed {
 			return apiError(event, http.StatusConflict, errorCodePageInTrash, "A page in Trash takes comments again once it's restored.")
 		}
 		return next(event)
@@ -83,14 +85,14 @@ func refuseCommentWritesInTrash(next func(*core.RequestEvent) error) func(*core.
 // notionArchivedCommentMessage is Notion's answer to a change on an archived block.
 const notionArchivedCommentMessage = "The block is archived; restore it before editing it."
 
-// notionCommentTargetInTrash reports a compatible comment's page or row in Trash.
-func notionCommentTargetInTrash(event *core.RequestEvent, target notionCommentTarget) bool {
+// notionCommentTargetInTrash reports a compatible comment's page or row in
+// Trash; err is that not read.
+func notionCommentTargetInTrash(event *core.RequestEvent, target notionCommentTarget) (bool, error) {
 	rowID := ""
 	if target.TargetKind == commentTargetDatabaseRow {
 		rowID = target.PageID
 	}
-	trashed, err := commentTargetInTrash(event.App, target.StoragePageID, rowID)
-	return err == nil && trashed
+	return commentTargetInTrash(event.App, target.StoragePageID, rowID)
 }
 
 // mcpCommentTargetInTrash refuses an agent's comment change on a page or row in Trash.
@@ -102,7 +104,9 @@ func mcpCommentTargetInTrash(app core.App, target nativeCommentTarget, requireme
 	if target.Kind == commentTargetDatabaseRow {
 		rowID = target.ID
 	}
-	if trashed, err := commentTargetInTrash(app, target.StoragePageID, rowID); err == nil && trashed {
+	if trashed, err := commentTargetInTrash(app, target.StoragePageID, rowID); err != nil {
+		return failedBecause(errMCPToolFailed, err)
+	} else if trashed {
 		return mcpDenied("that page is in Trash; restore it to comment")
 	}
 	return nil

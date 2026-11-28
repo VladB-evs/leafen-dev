@@ -5,8 +5,8 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An approval's field that names a page reads as the page's title, by
@@ -32,6 +32,7 @@ func appApprovalPageTitle(app core.App, id, appWorkspaceID, readerID string) (st
 	}
 	if appWorkspaceID != "" {
 		var count int
+		// dropped read: a title only; unread, the id is titled as a page's
 		if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_database_rows}} WHERE [[id]] = {:id} AND [[workspace_id]] = {:workspace}`).
 			Bind(dbx.Params{"id": id, "workspace": appWorkspaceID}).Row(&count); err == nil && count > 0 {
 			return databaseRowPageTitle(app, id), true
@@ -51,6 +52,7 @@ func appApprovalPageTitle(app core.App, id, appWorkspaceID, readerID string) (st
 	if readerID == "" {
 		return string(closedMentionMark), true
 	}
+	// dropped read: a title only; unread, it shows as one the reader can't open — never more
 	if opens, err := openablePageIDs(app, readerID, []string{pageID}); err != nil || !opens[pageID] {
 		return string(closedMentionMark), true
 	}

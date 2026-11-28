@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -43,8 +43,8 @@ func (reader notionMarkdownReader) mentions(app core.App, workspaceID string, fa
 		},
 		SyncedPage: func(blockID string) string {
 			pageID := ""
-			if err := app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_blocks}} WHERE [[id]] = {:id}`).
-				Bind(dbx.Params{"id": blockID}).Row(&pageID); err != nil || pageID == "" || !readable(pageID) {
+			if err := app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_blocks}} WHERE [[id]] = {:id}`). // dropped read: a read's words only; unread, the synced block is read as one the reader can't open
+															Bind(dbx.Params{"id": blockID}).Row(&pageID); err != nil || pageID == "" || !readable(pageID) {
 				return ""
 			}
 			if reader.InternalIDs {
@@ -59,7 +59,7 @@ func (reader notionMarkdownReader) mentions(app core.App, workspaceID string, fa
 			return notionMarkdownSyncedBlocks(app, blockID, readable)
 		},
 		SyncedPageBody: func(pageID string) notionMarkdownSyncedPage {
-			return notionMarkdownSyncedPageBody(app, pageID, readable, reader.InternalIDs)
+			return notionMarkdownSyncedPageBody(app, pageID, readable, reader.InternalIDs, failed)
 		},
 		UserName: func(userID string) string {
 			if name, known := people[userID]; known {
@@ -321,7 +321,7 @@ func narrowedMarkdownMentionInput(
 					// open it reads, as the Public API's writes keep one
 					// (notionMentionPreparation.pageMention); one that isn't
 					// there stays a mention of it named "Untitled", as
-					// Notion's MCP keeps one (seen 2026-11-11, worker w297).
+					// Notion's MCP keeps one (seen 2026-11-11).
 					now, workspaceID, there := pageMentionTargetNow(app, span.PageID)
 					if !there || workspaceID != current.Workspace.WorkspaceID {
 						if !keepUnresolvedPageMention(span, span.PageID) {
@@ -458,8 +458,8 @@ func resolveNotionMarkdownCustomEmojis(app core.App, workspaceID string, updates
 // so a larger original isn't walked to its end.
 func notionMarkdownSyncedBlocks(app core.App, blockID string, readable func(string) bool) ([]workspaceExportMarkdownBlock, bool) {
 	pageID, owner := "", ""
-	if err := app.DB().NewQuery(`SELECT [[page_id]], [[owner]] FROM {{leafen_blocks}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": blockID}).Row(&pageID, &owner); err != nil || pageID == "" || !readable(pageID) {
+	if err := app.DB().NewQuery(`SELECT [[page_id]], [[owner]] FROM {{leafen_blocks}} WHERE [[id]] = {:id}`). // dropped read: a read's words only; unread, the synced block is read as one the reader can't open
+															Bind(dbx.Params{"id": blockID}).Row(&pageID, &owner); err != nil || pageID == "" || !readable(pageID) {
 		return nil, false
 	}
 	rows := []storedStructuralBlock{}
@@ -481,7 +481,7 @@ func notionMarkdownSyncedBlocks(app core.App, blockID string, readable func(stri
 		LIMIT {:limit}
 	`).Bind(dbx.Params{
 		"owner": owner, "pageId": pageID, "id": blockID, "limit": workspaceExportNotionMarkdownRecordLimit + 1,
-	}).All(&rows); err != nil {
+	}).All(&rows); err != nil { // dropped read: a read's words only; unread, the synced block reads as one the reader can't open
 		return nil, false
 	}
 	more := len(rows) > workspaceExportNotionMarkdownRecordLimit
@@ -489,7 +489,7 @@ func notionMarkdownSyncedBlocks(app core.App, blockID string, readable func(stri
 		rows = rows[:workspaceExportNotionMarkdownRecordLimit]
 	}
 	document, found, err := loadYgoDoc(app, pageID)
-	if err != nil {
+	if err != nil { // dropped read: a read's words only; unread, the synced block reads as one the reader can't open
 		return nil, false
 	}
 	blocks := make([]workspaceExportMarkdownBlock, 0, len(rows))

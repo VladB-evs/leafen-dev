@@ -13,8 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -40,17 +39,6 @@ func pageHistoryRevertRequestHash(pageID, versionID string, baseRevision int, co
 	value := fmt.Sprintf("page-history-revert\x00%s\x00%s\x00%d\x00%t\x00%d", pageID, versionID, baseRevision, connection, through)
 	digest := sha256.Sum256([]byte(value))
 	return pageHistoryRevertHashPrefix + hex.EncodeToString(digest[:])
-}
-
-// pageHistoryVersionRevertedBy says whether the person took back the changes
-// from that version on, by a revert's receipt.
-func pageHistoryVersionRevertedBy(app core.App, actorID, pageID, versionID string) bool {
-	var count int
-	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_page_history_restore_receipts}}
-		WHERE [[page_id]] = {:page} AND [[actor_id]] = {:actor} AND [[restored_version_id]] = {:version}
-			AND [[request_hash]] LIKE {:revert}`).
-		Bind(dbx.Params{"page": pageID, "actor": actorID, "version": versionID, "revert": pageHistoryRevertHashPrefix + "%"}).Row(&count)
-	return err == nil && count > 0
 }
 
 func revertPageHistoryVersionRoute(event *core.RequestEvent, ygo *pocketBaseYgoPersistence) error {
@@ -152,7 +140,9 @@ func revertPageHistoryVersion(
 			plan = pageHistoryRevertPlan{
 				Blocks: map[string]pageHistoryRevertBlock{}, Moved: map[string]bool{}, Fields: map[string]json.RawMessage{},
 			}
-		} else if plan, err = planPageHistoryRevert(txApp, pageID, from, frontier, pageHistoryRevertPicks(txApp, pageID, target, input)); err != nil {
+		} else if picks, pickErr := pageHistoryRevertPicks(txApp, pageID, target, input); pickErr != nil {
+			return pickErr
+		} else if plan, err = planPageHistoryRevert(txApp, pageID, from, frontier, picks); err != nil {
 			return err
 		}
 		if made {
@@ -247,8 +237,9 @@ func revertOnlyPageMaking(
 ) (bool, error) {
 	target, err := loadPageHistoryVersion(app, pageID, versionID)
 	if err != nil || (input.Connection && target.ConnectionID == "") {
-		// The revert itself answers a version that isn't there or wasn't a connection's.
-		return false, nil
+		// The revert itself answers a version that isn't there or wasn't a
+		// connection's; one the database failed to read goes up as such.
+		return false, refusedUnlessStorage(nil, err)
 	}
 	start, err := pageHistoryStartCursor(app, pageID)
 	if err != nil {

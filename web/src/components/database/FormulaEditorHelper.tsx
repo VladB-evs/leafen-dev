@@ -26,7 +26,7 @@ import phoneStyles from "./FormulaEditorPhone.module.css";
 
 export type FormulaHelperItem =
   | { kind: "name"; name: FormulaScopeName }
-  | { kind: "property"; property: DbProperty }
+  | { kind: "property"; property: DbProperty; dotted?: true }
   // method: called on the value before the caret, as its help then writes it (formulaMethodForm.ts).
   | { kind: "entry"; entry: FormulaCatalogEntry; method?: FormulaMethodPlace };
 
@@ -34,7 +34,7 @@ function formulaHelperItems(groups: FormulaSuggestionGroup[]): FormulaHelperItem
   return groups.flatMap((group): FormulaHelperItem[] => ("names" in group
     ? group.names.map((name) => ({ kind: "name", name }))
     : "properties" in group
-    ? group.properties.map((property) => ({ kind: "property", property }))
+    ? group.properties.map((property) => ({ kind: "property", property, ...(group.dotted ? { dotted: true as const } : {}) }))
     : group.entries.map((entry) => ({ kind: "entry", entry, ...(group.method ? { method: group.method } : {}) }))));
 }
 

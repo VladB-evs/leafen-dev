@@ -6,11 +6,11 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A tunnel's address changing (the built-in tunnel decision): a quick tunnel
+// A tunnel's address changing: a quick tunnel
 // gets a new address each time it starts. When it comes up at an address
 // other than the one it had last, the people whose agents came through the
 // old one are told, in their inbox, to connect them again; their connections
@@ -26,6 +26,7 @@ const agentNoticePagePrefix = "agents:"
 // off.
 func currentTunnelAddress(app core.App) string {
 	settings, err := loadServerTunnelSettings(app)
+	// dropped read: an address only; unread, none is named
 	if err != nil {
 		return ""
 	}
@@ -49,6 +50,7 @@ func currentTunnelAddress(app core.App) string {
 func noteQuickTunnelAddress(app core.App, address string) {
 	var previous string
 	err := app.DB().NewQuery(`SELECT [[quick_address]] FROM {{leafen_server_tunnel}} WHERE [[id]] = 'tunnel'`).Row(&previous)
+	// dropped read: notes an address only; unread, no change is noted this time
 	if errors.Is(err, sql.ErrNoRows) || err != nil || previous == address {
 		return
 	}
@@ -81,6 +83,7 @@ func notifyAgentReconnect(app core.App, previous, address string) {
 	projections := []productNotificationProjection{}
 	for _, owner := range owners {
 		workspaceID, err := personNoticeWorkspace(app, owner, "")
+		// dropped read: a notice only; unread, that person's notice is left out
 		if err != nil || workspaceID == "" {
 			continue
 		}

@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// The instructions say where this connection reaches (the user, 2026-11-26:
+// The instructions say where this connection reaches (because
 // an agent at work in a folder whose work is kept outside Leafen, its
 // connection reaching one personal workspace, searched Leafen before every
 // answer — the rule now sends it to Leafen when a question concerns what is

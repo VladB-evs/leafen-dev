@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The person's answer to an agent's request to connect
@@ -78,6 +78,7 @@ func recordMCPDeviceDecision(app core.App, request mcpDeviceConnection, yes bool
 	organizations := []string{}
 	for _, workspaceID := range plan.WorkspaceIDs {
 		organization := ""
+		// dropped read: names the organizations the decision is recorded for; unread, that workspace's isn't named
 		if err := app.DB().NewQuery(`SELECT [[organization]] FROM {{leafen_workspaces}} WHERE [[id]] = {:id}`).
 			Bind(dbx.Params{"id": workspaceID}).Row(&organization); err == nil && organization != "" && !slices.Contains(organizations, organization) {
 			organizations = append(organizations, organization)

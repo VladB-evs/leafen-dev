@@ -4,15 +4,15 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // recordAccountDeletionAudit puts an account's deletion on the audit log of
 // each organization it leaves, as Notion's "User deleted" (its help
 // "Workspace audit log", read 2026-11-13), as its memberships go: done by
 // whoever began the deletion, and naming the account by the email it had
-// then, the one line that keeps it (user decision 2026-11-07). Its
+// then, the one line that keeps it. Its
 // memberships of the organizations' workspaces go with it, on no line of
 // their own.
 func recordAccountDeletionAudit(app core.App, jobID, userID string) error {

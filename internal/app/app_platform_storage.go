@@ -14,8 +14,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The person's store for an app's screen (schema_baseline.json):
@@ -41,8 +41,7 @@ func appStorageRoute(event *core.RequestEvent) error {
 	var installID, personID, tenancy string
 	if keyed && authority.AppInstallID == "" && event.Request.PathValue("installId") != "" {
 		// The person's own key — their agent — reaches their store for an
-		// app they may use, as its screen does (agent full-permission
-		// decision of 2026-10-16, 6). A person in several organizations
+		// app they may use, as its screen does. A person in several organizations
 		// names one with ?tenancy=.
 		usable, ok, failure := appStorageUsableForPerson(event, authority)
 		if !ok {

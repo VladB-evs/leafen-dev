@@ -34,8 +34,8 @@ export function sidebarFootItems(t: (key: string) => string, places: SidebarFoot
 }
 
 /**
- * The foot of the sidebar, as Notion's new one (the new-sidebar decision of
- * 2026-10-31, seen that day): the workspace switcher, whose menu holds the
+ * The foot of the sidebar, as Notion's new one: the workspace switcher, whose
+ * menu holds the
  * settings, and on the right "더 보기", whose menu opens above it with the
  * library, the apps (Leafen's own), my tasks and the trash, its first row
  * lit as it opens however it was opened (seen 2026-11-11 and 2026-11-13: Enter

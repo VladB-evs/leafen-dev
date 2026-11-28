@@ -105,6 +105,8 @@ export function useNativeBoardView(input: {
         if (!row || !property || !isCurrent(context)) return Promise.resolve();
         return tableAdapter?.commitRows([{ ...row, values: { ...row.values, [propertyId]: { type: property.type, value } } }], () => isCurrent(context)) ?? Promise.resolve();
       },
+      // Several rows written together, one step of ⌘Z: a person's group given another person from its chip (givePersonGroup).
+      commitRows: (changed, context) => isCurrent(context) && !readOnly ? tableAdapter?.commitRows([...changed], () => isCurrent(context)) ?? Promise.resolve() : Promise.resolve(),
       createGroupProperty: (type, context) => boardAdapter?.addProperty(source, activeView, type, () => isCurrent(context)) ?? Promise.resolve(null),
       createRowInGroup: (propertyId, value, seeds, context) => boardAdapter?.createRow(source, propertyId, value, seeds, () => isCurrent(context)) ?? Promise.resolve(null),
       updateGroupOptions: (propertyId, options, context, groupView) => boardAdapter?.updateOptions(propertyId, options, () => isCurrent(context), groupView) ?? Promise.resolve(),

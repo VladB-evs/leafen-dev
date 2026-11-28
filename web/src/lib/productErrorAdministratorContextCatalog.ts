@@ -25,4 +25,6 @@ export const ADMINISTRATOR_ERROR_CONTEXTS = {
   "administratorRequestLog.save": context(),
   "administratorNetworkProxy.read": safeReadContext(),
   "administratorNetworkProxy.save": context(),
+  "administratorOutwardConnections.read": safeReadContext(),
+  "administratorOutwardConnections.save": context(),
 } as const satisfies Record<string, ProductErrorContextBase>;

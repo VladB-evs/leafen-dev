@@ -98,8 +98,8 @@ function AppPackageReviewBody({ review, tenancies = [], currentTenancy, busy, in
   const [notEveryone, setNotEveryone] = useState<ReadonlySet<string>>(() => new Set(tenancies.length > 1
     ? tenancies.map((tenancy) => tenancy.key).filter((key) => key !== currentTenancy) : []));
   // An app that asks people for their own account details has that on with
-  // its approval, as the review says (the person credentials decision of
-  // 2026-11-05); the administrator may turn it off here, or later.
+  // its approval, as the review says; the administrator may turn it off here,
+  // or later.
   const asksCredentials = review.permissions.some((permission) => permission.kind === "personCredential");
   const [personCredentials, setPersonCredentials] = useState(true);
   const name = appText(review.name, i18n.language);

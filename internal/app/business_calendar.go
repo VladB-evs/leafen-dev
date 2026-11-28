@@ -9,8 +9,8 @@ import (
 	"time"
 )
 
-// Working days for deadlines that can't be missed (the 2026-10-14
-// recommended structure decision, 8): a calendar's weekend days and public
+// Working days for deadlines that can't be missed: a calendar's weekend days
+// and public
 // holidays, substitute and temporary holidays among them, kept by year in
 // business_calendars.json, which the web's formulas read too
 // (scripts/generate-business-calendar.mjs). South Korea's comes first, from

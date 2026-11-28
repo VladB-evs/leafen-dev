@@ -141,8 +141,8 @@ earlier versions you can look at and bring back
   sees more than the person.
 - `notion-get-self` names the connection's person and workspaces;
   `leafen_list_workspaces` lists the workspaces it reaches.
-- Leafen's MCP and API use Notion's words for the same things: a page, a
-  database, a `collection://` data source, a `view://` view. See the
+- Leafen's MCP and API call these things a page, a database, a
+  `collection://` data source and a `view://` view. See the
   [MCP reference](../../MCP.md).
 
 ## Differences from Notion

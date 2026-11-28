@@ -8,6 +8,7 @@ import { mcpOAuthErrorCodes, type MCPAuthorizationConsent } from "../../mcpOAuth
 import type { Session, Workspace } from "../../types";
 import styles from "./MCPAuthorizationPage.module.css";
 import { keysFocusHolder } from "@/lib/lastPress";
+import { errorField } from "@/lib/errorField";
 
 // A workspace's box the keys' focus is in takes the keyboard's ring (data-keys-within).
 keysFocusHolder(styles.workspace);
@@ -155,7 +156,7 @@ export function MCPAuthorizationPage({ authorizationRequest, session }: MCPAutho
       navigate: navigateToClient,
       answeredRemotely: () => setAnswered("allowed"),
       publishFailure: (cause) => {
-        const code = (cause as { code?: unknown } | null)?.code;
+        const code = errorField(cause, "code");
         if (code === mcpOAuthErrorCodes.connectionCapacity) {
           setConsent((current) => current ? { ...current, activeConnections: Math.max(current.activeConnections, current.connectionLimit) } : current);
         } else {

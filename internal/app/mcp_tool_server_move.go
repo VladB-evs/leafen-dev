@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_server_move lets an agent of the server's administrator follow a
@@ -51,11 +51,19 @@ func registerMCPServerMoveTool(server *mcp.Server, app core.App) {
 			return nil, leafenMCPServerMoveOutput{}, err
 		}
 		administrator, err := isAdministrator(app, authority.owner())
-		if err != nil || !administrator || authority.Scope < userKeyScopeAdmin {
+		if err != nil {
+			return nil, leafenMCPServerMoveOutput{}, failedBecause(errMCPToolFailed, err)
+		}
+		if !administrator || authority.Scope < userKeyScopeAdmin {
 			return nil, leafenMCPServerMoveOutput{}, errors.New("a server move is for the server's administrator, on a connection whose tools and organizations leave it everything")
 		}
-		output := leafenMCPServerMoveOutput{Release: ReleaseVersion(), Holds: countServerContents(app), Instructions: leafenMCPServerMoveInstructions(mcpScreenLanguage(app, authority.owner()))}
-		_ = app.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`).Row(&output.SchemaVersion)
+		output := leafenMCPServerMoveOutput{Release: ReleaseVersion(), Instructions: leafenMCPServerMoveInstructions(mcpScreenLanguage(app, authority.owner()))}
+		if output.Holds, err = countServerContents(app); err != nil {
+			return nil, leafenMCPServerMoveOutput{}, err
+		}
+		if output.SchemaVersion, err = dataSchemaVersion(app); err != nil {
+			return nil, leafenMCPServerMoveOutput{}, err
+		}
 		out := serverMoveOutOf(app)
 		out.mu.Lock()
 		output.Sending = out.status

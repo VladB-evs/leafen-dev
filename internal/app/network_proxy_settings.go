@@ -6,13 +6,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"leafen.org/leafen/internal/netproxy"
 )
 
-// The server's network proxy (decided 2026-10-21 18:00): its requests out —
+// The server's network proxy: its requests out —
 // link previews, webhooks, imports, the services it connects — go by the
 // proxy an administrator sets, else the environment's or the system's
 // (netproxy), with nothing to set on a network whose system says so. The proxy's

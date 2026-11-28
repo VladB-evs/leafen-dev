@@ -72,17 +72,46 @@ func notionFormulaUncomparable(kind string) bool {
 	return notionFormulaIsList(kind) || page || kind == "person"
 }
 
-// notionFormulaListResult is what a list function gives, from its values'
-// types (a method's own value its first), where the list it reads tells it.
+// notionFormulaListResult is what if(), ifs() and a list function give, from
+// their values' types (a method's own value its first), where those tell it.
 func notionFormulaListResult(name string, types []string) (string, bool) {
 	first := ""
 	if len(types) > 0 {
 		first = types[0]
 	}
 	switch name {
+	case "if":
+		// Values past its three aren't its results (seen 2026-11-28: if(true, 1, 2, 9) is a number).
+		if len(types) >= 3 {
+			return notionFormulaShared(types[1], types[2]), true
+		}
+		return "", true
+	case "ifs":
+		// Short of two values it gives nothing known (seen 2026-11-28: ifs(true)).
+		if len(types) < 2 {
+			return "", true
+		}
+		results := []string{}
+		for index := 1; index < len(types); index += 2 {
+			results = append(results, types[index])
+		}
+		if len(types)%2 == 1 {
+			results = append(results, types[len(types)-1])
+		}
+		return notionFormulaShared(results...), true
 	case "first", "last", "at", "find":
 		return notionFormulaItem(first), true
-	case "filter", "sort", "reverse", "slice", "unique", "splice":
+	case "filter", "count":
+		// They know what they give only from the list they're given (seen
+		// 2026-11-28: filter(1, …), count("a") and count() are of no type known).
+		if !notionFormulaIsList(first) {
+			return "", true
+		}
+		if name == "count" {
+			return "number", true
+		}
+		return first, true
+	case "sort", "reverse", "slice", "unique", "splice":
 		if notionFormulaIsList(first) {
 			return first, true
 		}
@@ -111,18 +140,33 @@ func notionFormulaListResult(name string, types []string) (string, bool) {
 }
 
 // What each function's values must be, by place: a number ("n"), a date
-// ("d"), a list ("l"; "m" only as a method's own value), a page or a person
-// ("p"), a person ("P"); the rest take anything. The functions over numbers
-// take lists of them too.
+// ("d"), a list ("l"), a page or a person ("p"), a person ("P"); the rest —
+// a value read as text among them — take anything (seen 2026-11-28 through
+// the API and in the editor: formatNumber("a"), fromTimestamp("a") and
+// join("a", "-") are refused, formatDate(now(), 1) taken; web formulaTypes.ts
+// keeps the same table). The functions over numbers take lists of them too.
 var notionFormulaParameters = map[string]string{
 	"abs": "n", "round": "nn", "ceil": "n", "floor": "n", "sqrt": "n", "cbrt": "n", "exp": "n", "ln": "n",
 	"log10": "n", "log2": "n", "sign": "n", "pow": "nn", "mod": "nn", "subtract": "nn", "multiply": "nn",
-	"divide": "nn", "dateAdd": "dn", "dateSubtract": "dn", "dateBetween": "dd", "dateRange": "dd",
-	"dateStart": "d", "dateEnd": "d", "formatDate": "d", "timestamp": "d", "year": "d", "month": "d",
-	"week": "d", "date": "d", "day": "d", "hour": "d", "minute": "d", "nextWorkday": "d", "addWorkdays": "dn",
-	"id": "p", "name": "P", "email": "P", "add": "nn", "slice": "l", "first": "l", "last": "l", "at": "l",
-	"find": "l", "findIndex": "l", "filter": "l", "some": "l", "every": "l", "map": "l", "sort": "l",
-	"reverse": "l", "unique": "l", "includes": "l", "flat": "l", "count": "l", "splice": "l", "join": "m",
+	"divide": "nn", "formatNumber": "n", "fromTimestamp": "n", "dateAdd": "dn", "dateSubtract": "dn",
+	"dateBetween": "dd", "dateRange": "dd", "dateStart": "d", "dateEnd": "d", "formatDate": "d", "timestamp": "d",
+	"year": "d", "month": "d", "week": "d", "date": "d", "day": "d", "hour": "d", "minute": "d", "nextWorkday": "d",
+	"addWorkdays": "dn", "id": "p", "name": "P", "email": "P", "add": "nn", "slice": "l", "first": "l", "last": "l",
+	"at": "l", "find": "l", "findIndex": "l", "filter": "l", "some": "l", "every": "l", "map": "l", "sort": "l",
+	"reverse": "l", "unique": "l", "includes": "l", "flat": "l", "count": "l", "splice": "l", "join": "l",
+}
+
+// argumentProblem is notionFormulaArgumentProblem, but for the first kind's
+// join(), which joins texts with the first (join(1, "-") is refused either
+// way, seen 2026-11-28 through the API).
+func (checker *notionFormulaChecker) argumentProblem(name string, index int, kind string, method bool) string {
+	if checker.legacy && name == "join" {
+		if kind != "" && kind != "text" {
+			return name + "() can't take " + notionFormulaSaid(kind) + " values here."
+		}
+		return ""
+	}
+	return notionFormulaArgumentProblem(name, index, kind, method)
 }
 
 // notionFormulaArgumentProblem is what Notion names a function's value at
@@ -140,12 +184,6 @@ func notionFormulaArgumentProblem(name string, index int, kind string, method bo
 		wanted = 'l'
 	case index < len(parameters):
 		wanted = parameters[index]
-	}
-	if wanted == 'm' {
-		wanted = 0
-		if method && index == 0 {
-			wanted = 'l'
-		}
 	}
 	fits := wanted == 'n' && kind == "number" || wanted == 'd' && kind == "date" || wanted == 'l' && notionFormulaIsList(kind) ||
 		wanted == 'p' && (notionFormulaSaid(kind) == "block" || kind == "person") || wanted == 'P' && kind == "person"

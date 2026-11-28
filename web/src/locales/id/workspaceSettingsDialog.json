@@ -1882,6 +1882,7 @@
     "copyText": "Salin teks",
     "pasteHint": "Salin teksnya dan tempel ke agent seperti Claude Code atau Codex: agent itu akan terhubung sendiri.",
     "keyLine": "Kunci yang diterima agent: izin saya sendiri · hingga {{date}} (konektor aplikasi chat memperbarui dirinya sendiri selama digunakan)",
+    "narrowLine": "Secara default, agen menjangkau semua yang Anda jangkau. Untuk memberi lebih sedikit, buat token MCP sebagai gantinya (Pengaturan → Fitur → Agen → Alamat dan kunci MCP → Buat kunci): satu ruang kerja, dengan halaman dan alat yang Anda pilih di halaman token itu.",
     "workspacesLegend": "Ruang kerja yang akan dihubungkan",
     "defaultWorkspaceLine": "Ruang kerja default: tempat agent bekerja saat tidak menyebutkan ruang kerja",
     "defaultWorkspaceLabel": "Ruang kerja default",
@@ -1891,7 +1892,7 @@
     "cursor": "Hubungkan Cursor",
     "vscode": "Tambahkan ke VS Code",
     "instructionTitle": "Baris untuk file instruksi Anda",
-    "instructionHint": "Tambahkan ke file instruksi tingkat pengguna Anda (~/.claude/CLAUDE.md atau ~/.codex/AGENTS.md) agar agent memakai Leafen sebagai memori Anda di mana saja; untuk membatasinya ke satu folder nanti, pindahkan ke file instruksi folder itu sendiri (CLAUDE.md, AGENTS.md). Sertakan hanya alamatnya, jangan pernah kuncinya.",
+    "instructionHint": "Tambahkan di tempat yang Anda pilih—tidak ada yang melakukannya untuk Anda: ke file instruksi tingkat pengguna Anda (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, atau milik agen Anda sendiri), dan agen akan mencari di Leafen sebelum menjawab tentang pekerjaan Anda di setiap proyek; atau ke file instruksi satu proyek (CLAUDE.md, AGENTS.md di foldernya), dan agen hanya akan mencarinya untuk pekerjaan di proyek itu. Sertakan hanya alamatnya, jangan pernah kuncinya.",
     "httpsRequired": "Alamat ini ({{origin}}) tidak terenkripsi, sehingga agent tidak dapat terhubung ke sana.",
     "httpsRequiredChoose": "Aktifkan alamat publik untuk terhubung melalui HTTPS. Untuk agent di komputer ini, Anda juga dapat membuka Leafen di alamat localhost-nya dan terhubung dari sana.",
     "httpsRequiredAsk": "Minta administrator server mengaktifkan alamat publik. Untuk agent di komputer server itu sendiri, Anda juga dapat membuka Leafen di alamat localhost-nya dan terhubung dari sana.",
@@ -2767,5 +2768,6 @@
   "auditStatusActive": "aktif",
   "auditSettingOthers_other": "{{count}} pengaturan lainnya",
   "emailRemove": "Hapus",
-  "emailRemoved": "Alamat email dihapus"
+  "emailRemoved": "Alamat email dihapus",
+  "auditOutwardConnectionsUpdate": "Koneksi eksternal diaktifkan atau dinonaktifkan"
 }

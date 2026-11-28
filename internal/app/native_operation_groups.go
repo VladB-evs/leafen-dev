@@ -9,9 +9,9 @@ import (
 )
 
 // leafen_operations finds operations as an agent picks them, not by reading
-// what it says (2026-11-26, the user: the hand-written rules that read a
-// request's words grew a table for every language and still missed one in
-// five of a fixed set — "처음부터 다시 생각해봐"). The common work goes
+// what it says (hand-written rules that read a request's words grew a table
+// for every language and still missed one in five of a fixed set). The common
+// work goes
 // with the big tools on the agent's list; everything else is in groups,
 // each named for what a person sets out to do, that the agent reads and
 // chooses from: called with no arguments it answers the groups, a line and

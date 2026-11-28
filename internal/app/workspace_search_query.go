@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A search checks its matches in order, a batch at a time, which the reader
@@ -308,6 +308,7 @@ func settleWorkspaceSearchBriefly(app core.App, workspaceID string) {
 	}
 	defer stripe.Unlock()
 	var waiting int
+	// dropped read: only waits for search to settle; unread, it searches as it stands
 	if err := app.DB().NewQuery(`
 		SELECT COUNT(*) FROM (SELECT 1 FROM {{leafen_search_dirty}} WHERE [[workspace_id]] = {:workspaceId} LIMIT {:limit})
 	`).Bind(dbx.Params{"workspaceId": workspaceID, "limit": workspaceSearchInlineSettle + 1}).Row(&waiting); err != nil ||

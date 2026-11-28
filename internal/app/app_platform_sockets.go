@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // Sockets (docs/app-platform.md 12, T7): a worker reaches a TCP or TLS

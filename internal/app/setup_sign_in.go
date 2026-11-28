@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase"
 	"github.com/spf13/cobra"
 )
 
@@ -19,7 +19,7 @@ import (
 // (the workspace name in the sidebar › Add a device) or from that server's
 // administrator (`leafen account device-code`), the app's window signs in
 // with it and opens that Leafen, and nothing is left for the person to do in
-// the window (user decision 2026-11-13: the first run and adding an account
+// the window (the first run and adding an account
 // go through the agent's conversation, signing in included); the command
 // says whom it signed in as, or why the code was refused, so the agent can
 // ask for another. On the first screen without a code, the window shows that

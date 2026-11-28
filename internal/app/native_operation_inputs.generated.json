@@ -2360,15 +2360,18 @@
     },
     {
      "name": "scope",
-     "type": "databaseAutomationScope"
+     "type": "databaseAutomationScope",
+     "required": true
     },
     {
      "name": "trigger",
-     "type": "databaseAutomationTrigger"
+     "type": "databaseAutomationTrigger",
+     "required": true
     },
     {
      "name": "actionDocument",
-     "type": "interactiveAutomationDocument"
+     "type": "interactiveAutomationDocument",
+     "required": true
     }
    ],
    "databaseAutomationScope": [
@@ -5784,6 +5787,88 @@
  "getAdminAppsInstallsGuests": {
   "answer": "AppGuests"
  },
+ "getAdminAppsInstallsGuestsLinks": {
+  "query": [
+   {
+    "name": "cursor",
+    "type": "string"
+   }
+  ]
+ },
+ "getAdminAppsInstallsGuestsReports": {
+  "query": [
+   {
+    "name": "cursor",
+    "type": "string"
+   }
+  ]
+ },
+ "getAdminAppsInstallsJobsApprovals": {
+  "query": [
+   {
+    "name": "cursor",
+    "type": "string"
+   }
+  ]
+ },
+ "getAdminAppsInstallsJobsRuns": {
+  "query": [
+   {
+    "name": "cursor",
+    "type": "string"
+   }
+  ]
+ },
+ "getAuthProvidersCallback": {
+  "query": [
+   {
+    "name": "code",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "error",
+    "type": "string"
+   },
+   {
+    "name": "iss",
+    "type": "string"
+   },
+   {
+    "name": "state",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "getAuthProvidersStart": {
+  "query": [
+   {
+    "name": "app_challenge",
+    "type": "string"
+   },
+   {
+    "name": "app_return",
+    "type": "string"
+   }
+  ]
+ },
+ "getAuthSamlStart": {
+  "query": [
+   {
+    "name": "app_challenge",
+    "type": "string"
+   },
+   {
+    "name": "app_return",
+    "type": "string"
+   },
+   {
+    "name": "redirect",
+    "type": "string"
+   }
+  ]
+ },
  "getCoverImagesUnsplash": {
   "query": [
    {
@@ -5852,6 +5937,16 @@
   "answer": "OrganizationAuditExportContent"
  },
  "getOrganizationsDiscoveryExports": {
+  "query": [
+   {
+    "name": "cursor",
+    "type": "string"
+   },
+   {
+    "name": "limit",
+    "type": "string"
+   }
+  ],
   "answer": "OrganizationDiscoveryExportContent"
  },
  "getOutsideImage": {
@@ -5866,6 +5961,16 @@
   "answer": "CommentLinkResponse"
  },
  "getPagesComments": {
+  "query": [
+   {
+    "name": "cursor",
+    "type": "string"
+   },
+   {
+    "name": "limit",
+    "type": "string"
+   }
+  ],
   "answer": "CommentListResponse"
  },
  "getPagesDatabasesSprints": {
@@ -9261,15 +9366,18 @@
     },
     {
      "name": "scope",
-     "type": "databaseAutomationScope"
+     "type": "databaseAutomationScope",
+     "required": true
     },
     {
      "name": "trigger",
-     "type": "databaseAutomationTrigger"
+     "type": "databaseAutomationTrigger",
+     "required": true
     },
     {
      "name": "actionDocument",
-     "type": "interactiveAutomationDocument"
+     "type": "interactiveAutomationDocument",
+     "required": true
     }
    ],
    "databaseAutomationScope": [
@@ -14849,6 +14957,27 @@
    ]
   }
  },
+ "postMcpConnect": {
+  "record": "agentConnectScriptInput",
+  "records": {
+   "agentConnectScriptInput": [
+    {
+     "name": "code",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "scope",
+     "type": "string",
+     "values": [
+      "local",
+      "user"
+     ],
+     "closed": true
+    }
+   ]
+  }
+ },
  "postMcpConnectionCodes": {
   "record": "MCPConnectionCodeInput",
   "records": {
@@ -17731,15 +17860,18 @@
     },
     {
      "name": "scope",
-     "type": "databaseAutomationScope"
+     "type": "databaseAutomationScope",
+     "required": true
     },
     {
      "name": "trigger",
-     "type": "databaseAutomationTrigger"
+     "type": "databaseAutomationTrigger",
+     "required": true
     },
     {
      "name": "actionDocument",
-     "type": "interactiveAutomationDocument"
+     "type": "interactiveAutomationDocument",
+     "required": true
     }
    ],
    "databaseAutomationScope": [
@@ -22795,7 +22927,8 @@
     },
     {
      "name": "keys",
-     "type": "object"
+     "type": "object",
+     "required": true
     }
    ]
   }
@@ -23244,6 +23377,17 @@
     },
     {
      "name": "clearPassword",
+     "type": "bool"
+    }
+   ]
+  }
+ },
+ "putAdminOutwardConnections": {
+  "record": "AdministratorOutwardConnectionsInput",
+  "records": {
+   "AdministratorOutwardConnectionsInput": [
+    {
+     "name": "enabled",
      "type": "bool"
     }
    ]
@@ -25761,6 +25905,9 @@
    }
   ]
  },
+ "readOutwardConnections": {
+  "answer": "AdministratorOutwardConnections"
+ },
  "readOwnAuthAuditHistory": {
   "query": [
    {
@@ -28083,6 +28230,18 @@
   },
   "answer": "OrganizationUserKeyPolicy"
  },
+ "saveOutwardConnections": {
+  "record": "AdministratorOutwardConnectionsInput",
+  "records": {
+   "AdministratorOutwardConnectionsInput": [
+    {
+     "name": "enabled",
+     "type": "bool"
+    }
+   ]
+  },
+  "answer": "AdministratorOutwardConnections"
+ },
  "savePageBlockFileRoute": {
   "record": "pageFileSaveInput",
   "records": {
@@ -28539,7 +28698,8 @@
     },
     {
      "name": "keys",
-     "type": "object"
+     "type": "object",
+     "required": true
     }
    ]
   },
@@ -28643,6 +28803,27 @@
    ]
   },
   "answer": "RowSent"
+ },
+ "serveAgentConnectScript": {
+  "record": "agentConnectScriptInput",
+  "records": {
+   "agentConnectScriptInput": [
+    {
+     "name": "code",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "scope",
+     "type": "string",
+     "values": [
+      "local",
+      "user"
+     ],
+     "closed": true
+    }
+   ]
+  }
  },
  "serveAppEndpoint": {
   "record": "appEndpointAnswer",
@@ -32502,15 +32683,18 @@
     },
     {
      "name": "scope",
-     "type": "databaseAutomationScope"
+     "type": "databaseAutomationScope",
+     "required": true
     },
     {
      "name": "trigger",
-     "type": "databaseAutomationTrigger"
+     "type": "databaseAutomationTrigger",
+     "required": true
     },
     {
      "name": "actionDocument",
-     "type": "interactiveAutomationDocument"
+     "type": "interactiveAutomationDocument",
+     "required": true
     }
    ],
    "databaseAutomationScope": [

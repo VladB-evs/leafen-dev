@@ -13,16 +13,16 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
-	"github.com/pocketbase/pocketbase/tools/security"
 	"github.com/reearth/ygo/crdt"
 )
 
-// The library's "새 문서" (document apps decision of 2026-10-11, 12): a blank
+// The library's "새 문서": a blank
 // file of a type a document app starts from — the template its package
 // carries (manifest newFiles) — copied as the person into a page they may
 // change, at the end of it, by default their own private "문서" page, made

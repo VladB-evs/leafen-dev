@@ -16,24 +16,27 @@ import { displayDateTime } from "@/lib/displayDate";
 /**
  * The newer-release notice only administrators see, from the signed release
  * manifest the server checks once a day, with the daily check's switch (the
- * sponsor credit's switch was taken out with the credit, user decision
- * 2026-11-25; LEAFEN_SPONSOR_CREDIT=off stays the server's). The version line
+ * sponsor credit's switch was taken out with the credit;
+ * LEAFEN_SPONSOR_CREDIT=off stays the server's). The version line
  * links the open source notices and the source (2026-10-18: once a line on
  * the sign-in screen), over a line thanking the tools that help build Leafen.
  */
 export function AdministratorUpdateSettings({
   status,
   value,
+  outwardOff,
   busy,
   onChange,
 }: {
   status: UpdateStatus;
   value: AdministratorUpdateSettingsInput;
+  /** The server's outside connections are off (Access from outside): no check reaches out. */
+  outwardOff: boolean;
   busy: boolean;
   onChange: (change: Partial<AdministratorUpdateSettingsInput>) => void;
 }) {
   const { t } = useTranslation("serverConsole");
-  const checking = value.enabled && !status.environmentDisabled;
+  const checking = value.enabled && !status.environmentDisabled && !outwardOff;
   const checkedAt = status.checkedAt ? displayDateTime(status.checkedAt) : "";
   const [sourceUrl, setSourceUrl] = useState(DEFAULT_LEGAL_LINKS.sourceUrl);
   useEffect(() => {
@@ -84,8 +87,8 @@ export function AdministratorUpdateSettings({
               description={checkedAt ? t("updates.lastChecked", { time: checkedAt }) : undefined}><span /></SettingRow>
           </div>
         )}
-        <SettingSwitch title={t("updates.dailyCheck")} on={checking} disabled={busy || status.environmentDisabled}
-          description={status.environmentDisabled ? t("updates.checkEnvironmentOff") : t("updates.checkHelp")}
+        <SettingSwitch title={t("updates.dailyCheck")} on={checking} disabled={busy || status.environmentDisabled || outwardOff}
+          description={status.environmentDisabled ? t("updates.checkEnvironmentOff") : outwardOff ? t("updates.checkOutwardOff") : t("updates.checkHelp")}
           onChange={(enabled) => onChange({ enabled })} />
         <AppAutoUpdateSetting />
       </div>

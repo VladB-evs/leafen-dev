@@ -94,7 +94,7 @@
 /* A phone's: the source's name in 15px grey over its group, the count 12px
    after it, the group's white 14pt under their line (Notion's iPhone 17 at
    402, 2026-11-17: the search ending at 194, the line at 226, the group at
-   240; w1554 before) — the sheet's 16px gap less 7 under the head. */
+   240; seen before too) — the sheet's 16px gap less 7 under the head. */
 .sheetHead {
   display: flex;
   align-items: baseline;

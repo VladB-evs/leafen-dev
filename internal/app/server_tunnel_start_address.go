@@ -3,7 +3,7 @@ package app
 import "net/url"
 
 // The address the start settings give (LEAFEN_PUBLIC_URL) is the server's
-// first address, not its only one (2026-11-22, user-named: an administrator
+// first address, not its only one (an administrator
 // behind their own reverse proxy who turned to the built-in Tailscale was
 // refused until the container was made again without it). It is the
 // server's address while no way out is chosen — remote access never set, or

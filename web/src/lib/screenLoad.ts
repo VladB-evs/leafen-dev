@@ -2,6 +2,8 @@
 // couldn't load (2026-10-17: a stalled connection could leave a screen on its
 // placeholder for good); the boundary around it says so where the screen
 // would be (components/ScreenLoadBoundary.tsx).
+import { errorField } from "./errorField";
+
 const SCREEN_LOAD_WAIT_MS = 30_000;
 
 /**
@@ -52,8 +54,8 @@ export function withLoadDeadline<T>(load: Promise<T>, waitMs = SCREEN_LOAD_WAIT_
  * code there a little later (2026-11-05: 53 seconds, 18 tabs).
  */
 export function screenCodeStillComing(error: unknown): Promise<unknown> | null {
-  const coming = (error as { code?: string; stillComing?: Promise<unknown> } | null);
-  return coming?.code === "LEAFEN_SCREEN_LOAD_TIMEOUT" ? coming.stillComing ?? null : null;
+  if (errorField(error, "code") !== "LEAFEN_SCREEN_LOAD_TIMEOUT") return null;
+  return (errorField(error, "stillComing") as Promise<unknown> | undefined) ?? null;
 }
 
 const SCREEN_LOAD_FAILED = "leafenScreenLoadFailed";

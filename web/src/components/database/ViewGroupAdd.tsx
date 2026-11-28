@@ -6,6 +6,7 @@ import { BoardPersonGroupAdd } from "./BoardPersonGroupAdd";
 import styles from "./databaseSheet";
 import { RelationGroupAdd } from "./RelationGroupAdd";
 import { NewGroupName } from "./GroupNameField";
+import { optionNameAmong } from "./optionNameText";
 import type { PropertyCellEnvironment } from "./propertyCellTypes";
 import type { ViewGroupAddKind } from "./viewGroupAddKind";
 
@@ -35,7 +36,7 @@ export function ViewGroupAdd({ kind, property, environment, className, taken = [
   environment?: PropertyCellEnvironment;
   /** Where the view puts it. */
   className: string;
-  /** Names a new option or text may not take. */
+  /** Names a new option or text may not take: an option's whatever the case of its letters (optionNameAmong), a text's as written. */
   taken?: readonly string[];
   /** Whether a person or a page has a group already. */
   has(value: string): boolean;
@@ -67,7 +68,8 @@ export function ViewGroupAdd({ kind, property, environment, className, taken = [
         {...(keepsFocus ? { "data-press-keeps-focus": "" } : {})} onClick={(event) => setNaming(event.currentTarget.getBoundingClientRect())}>
         <Plus size="small" aria-hidden="true" />{t("newGroup")}
       </button>
-      {naming && createPortal(<NewGroupName anchor={naming} taken={taken} onDone={(name) => { setNaming(null); if (name) onAdd(name); }} />, document.body)}
+      {naming && createPortal(<NewGroupName anchor={naming}
+        taken={(name) => kind === "option" ? optionNameAmong(taken, name) : taken.includes(name)} onDone={(name) => { setNaming(null); if (name) onAdd(name); }} />, document.body)}
     </>
   );
 }

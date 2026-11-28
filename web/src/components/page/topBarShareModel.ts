@@ -59,7 +59,7 @@ export const expiryChoices: ExpiryChoice[] = ["never", "1h", "1d", "7d"];
  * "규칙 생성하기" ready, and none while it offers more, as Notion's (seen
  * 2026-11-18: in Chrome at 1440 in a Business database, "사람" and "생성자"
  * offered none chosen and the button faint; with "사람" ruled, "생성자" alone
- * came ✓ and the button blue; w1949 saw the same on a Galaxy A90 at 411).
+ * came ✓ and the button blue; the same on a Galaxy A90 at 411).
  */
 export function soleRuleProperty<T>(properties: readonly T[]): T | null {
   return properties.length === 1 ? properties[0] : null;

@@ -1,9 +1,8 @@
 package app
 
 // Each big stage of a move is said to the person as it starts, with the
-// address where they watch it live (user decision 2026-11-23 "묶어서 올려":
-// "주요단계 … 일때는 알려주고 그 단계마다 링크를 줘서 … 실시간으로
-// 알 수 있도록" — the scan, the one question, the settings reading, the run's
+// address where they watch it live (so they follow the move as it goes —
+// the scan, the one question, the settings reading, the run's
 // reading, making, comments and check, and the end). An answer that starts a
 // stage gives that line in Leafen's words, in the person's language, the
 // address in the sentence: told only of a field named link, agents sent the

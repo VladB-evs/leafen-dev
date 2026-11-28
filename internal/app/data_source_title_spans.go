@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database's name keeps its formatting, as Notion's does (seen
@@ -93,7 +93,7 @@ func notionNameAsRead(app core.App, identity notionOAuthBearerIdentity, title st
 			case "page":
 				name, _, there = pageMentionTargetNow(app, span.PageID)
 			case "database":
-				name, there, _ = databaseContainerTitle(app, span.DatabaseID)
+				name, there, _ = databaseContainerTitle(app, span.DatabaseID) // dropped read: words only; unread, the mention keeps its words
 			}
 			if there && name != "" {
 				read = name

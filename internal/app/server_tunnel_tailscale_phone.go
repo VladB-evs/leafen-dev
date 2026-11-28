@@ -8,7 +8,7 @@ import (
 	"net/url"
 )
 
-// Tailscale isn't built into the phone apps (decided 2026-10-19): a phone's
+// Tailscale isn't built into the phone apps: a phone's
 // own server stops when the app closes, so it opens no public address; the
 // apps point people to an always-on server instead.
 

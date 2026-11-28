@@ -13,12 +13,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 )
 
-// An address changed is forwarded for a while (the built-in tunnel
-// decision's changes of 2026-10-19): when the address the administrator
+// An address changed is forwarded for a while: when the address the
+// administrator
 // chose becomes another — Tailscale's to their own domain, one domain to
 // another — the old one answers every request with a redirect to the same
 // place at the new one for 90 days, so shared links, bookmarks and connected

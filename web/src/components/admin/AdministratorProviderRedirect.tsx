@@ -15,8 +15,7 @@ const LOCAL_HOST = /^https?:\/\/(localhost|127\.\d+\.\d+\.\d+|\[::1\])(:\d+)?(\/
  * Google sign-in couldn't be set up without reading the source). An address
  * only this computer opens says so. After the server's address changed, the
  * provider still has the old one: sign-ins go back through it while it
- * forwards here, until the administrator says the new one is added (the
- * multi-server decision's 2026-10-20 change).
+ * forwards here, until the administrator says the new one is added.
  */
 export function AdministratorProviderRedirect({ uri, earlier = "", added = false, provider, session, onSettings }: {
   uri: string;

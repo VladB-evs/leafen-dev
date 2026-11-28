@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // The recovery points the starts keep (schema_migration_recovery.go) go once
@@ -64,6 +64,7 @@ func letGoOfPassedMigrationRecoveryPoints(app core.App) {
 		case <-time.After(migrationRecoveryLetGoAfter):
 		}
 		current := 0
+		// dropped read: unread, recovery points are kept this time, the safe side
 		if err := app.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`).Row(&current); err != nil || current == 0 {
 			return
 		}

@@ -2,8 +2,8 @@ import { isPackagedClient } from "./packagedClient";
 import { forgetProfile, listProfiles, profileAddress, serverProfileId, validListKey } from "./profileRegistry";
 import { serverIdentity, serverOrigin } from "./serverOrigin";
 
-// Signing out of another server's account from a page a server serves (the
-// browser sign-out decision of 2026-10-30, answer A). This page goes to that
+// Signing out of another server's account from a page a server serves.
+// This page goes to that
 // server's page with the list key that server gave it; there the request is
 // taken as real only when the key still reads that server's list and the
 // asking server is one it knows, its own sign-in ends as its menu's

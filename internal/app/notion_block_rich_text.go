@@ -3,7 +3,7 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -365,7 +365,7 @@ func notionBlockMention(
 		allowed, err := authorizeNotionDatabaseMentionTarget(
 			app, authorization.Identity, authorization.Page, databaseID,
 		)
-		if err != nil {
+		if err != nil { // dropped read: a projection only; unread, the mention reads as one the reader can't open
 			return nil, false, nil
 		}
 		if !allowed {
@@ -492,7 +492,7 @@ func notionBlockMention(
 		user, inWorkspace, err := loadNotionMentionUser(
 			app, authorization.Page.Workspace.WorkspaceID, userID,
 		)
-		if err != nil {
+		if err != nil { // dropped read: a projection only; unread, the mention reads as one the reader can't open
 			return nil, false, nil
 		}
 		publicID, err := notionCompatibleUserID(userID)

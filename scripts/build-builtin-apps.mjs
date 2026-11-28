@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Builds the built-in apps' package files from their sources: each Go
 // worker in builtin-apps/<app>/worker to internal/app/builtinapps/<app>/workers/main.wasm,
-// the app SDK's screen module into each app's ui/, and the shared screen
-// modules (builtin-apps/shared-ui) an app's shared-ui.json names. With --check it
-// builds them aside and fails when the committed files differ, or when Git
+// and the shared screen modules (builtin-apps/shared-ui) an app's
+// shared-ui.json names into its ui/. The app SDK's screen module
+// (ui/leafen-app-sdk.js) isn't copied: the executable keeps it once and puts
+// it in each built-in app's package (internal/app/app_platform_builtin_sdk.go),
+// and --check fails on a copy left in an app's ui/. With --check it builds
+// them aside and fails when the committed files differ, or when Git
 // ignores a file the binary embeds from internal/app/builtinapps (a clone
 // would build the app without it). A wasm
 // build is the same only from the same Go release (`go version`); it leaves
@@ -19,7 +22,6 @@ import { fileURLToPath } from 'node:url'
 const product = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sources = join(product, 'builtin-apps')
 const packages = join(product, 'internal/app/builtinapps')
-const sdk = join(product, 'sdk/app/dist/index.js')
 const sharedUI = join(sources, 'shared-ui')
 const check = process.argv.includes('--check')
 const aside = check ? mkdtempSync(join(tmpdir(), 'leafen-builtin-apps-')) : ''
@@ -55,9 +57,11 @@ try {
     }
     if (existsSync(join(target, 'ui'))) {
       const module = join(target, 'ui/leafen-app-sdk.js')
+      if (existsSync(module)) {
+        console.error(`${relative(product, module)} is a copy of the app SDK the executable already adds; remove it`)
+        stale = true
+      }
       mkdirSync(dirname(place(module)), { recursive: true })
-      copyFileSync(sdk, place(module))
-      compare(place(module), module)
       const shared = join(sources, app, 'shared-ui.json')
       for (const name of existsSync(shared) ? JSON.parse(readFileSync(shared, 'utf8')) : []) {
         const copy = join(target, 'ui', name)

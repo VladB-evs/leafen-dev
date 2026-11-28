@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type notionBlockFileCapabilityIssuer struct {
@@ -69,8 +69,8 @@ func notionManagedFileContentCompatible(blockType string, content graphFileBlock
 		// embed of an uploaded file does (seen 2026-11-07): a document or
 		// media file shown inline, a text file's words, any other file as
 		// its row in the frame, and, in a build with the app platform, HTML
-		// in a frame with no origin, as Notion's HTML embed. The upload's
-		// own admission (admitStoredFileType) keeps active files out.
+		// in a frame with no origin, as Notion's HTML embed. What any other
+		// file is served as the server decides (product_file_served_type.go).
 		if strings.TrimSpace(strings.SplitN(contentType, ";", 2)[0]) == sandboxedHTMLContentType {
 			return appPlatformAvailable
 		}

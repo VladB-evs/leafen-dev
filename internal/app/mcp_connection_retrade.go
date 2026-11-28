@@ -3,12 +3,12 @@ package app
 import (
 	"strconv"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A one-time code gives its key once, and so does an allowed device request
-// — but not to nobody (user 2026-11-21: on a Windows PC without bash, an
+// — but not to nobody (on a Windows PC without bash, an
 // agent ran the connection text's command rewritten into PowerShell; the
 // code was traded, the key's save into its settings broke on PowerShell's
 // quotes, the retry was refused as a used code, and a connection whose key
@@ -34,6 +34,7 @@ func mcpConnectionNeverUsed(app core.App, ownerID, connectionID, clientName stri
 		RevokedAt  int64  `db:"revoked_at"`
 		LastUsedAt int64  `db:"last_used_at"`
 	}
+	// dropped read: false when unread, as said above: the connection is taken as used and nothing is taken back
 	if connectionID == "" || app.DB().NewQuery(`SELECT [[client_name]], [[revoked_at]], [[last_used_at]] FROM {{leafen_mcp_connections}}
 		WHERE [[id]] = {:id} AND [[owner_id]] = {:ownerId}`).
 		Bind(dbx.Params{"id": connectionID, "ownerId": ownerID}).One(&stored) != nil {

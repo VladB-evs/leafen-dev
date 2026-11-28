@@ -1921,6 +1921,7 @@
     "copyText": "Metni kopyala",
     "pasteHint": "Metni kopyalayıp Claude Code veya Codex gibi bir ajana yapıştırın: kendi kendine bağlanır.",
     "keyLine": "Ajanın aldığı anahtar: kendi izinlerim · {{date}} tarihine kadar (sohbet uygulaması bağlayıcıları kullanılırken kendini yeniler)",
+    "narrowLine": "Bir ajan varsayılan olarak sizin erişebildiğiniz her yere erişir. Daha azını vermek için bunun yerine bir MCP belirteci oluşturun (Ayarlar → Özellikler → Ajanlar → MCP adresi ve anahtarları → Anahtar oluştur): tek bir çalışma alanı, sayfasında seçtiğiniz sayfalar ve araçlarla.",
     "workspacesLegend": "Bağlanacak çalışma alanları",
     "defaultWorkspaceLine": "Varsayılan çalışma alanı: ajanın çalışma alanı belirtmediği durumda çalıştığı yer",
     "defaultWorkspaceLabel": "Varsayılan çalışma alanı",
@@ -1930,7 +1931,7 @@
     "cursor": "Cursor'ı bağla",
     "vscode": "VS Code'a ekle",
     "instructionTitle": "Talimat dosyanız için satırlar",
-    "instructionHint": "Bunları kullanıcı genelindeki talimat dosyanıza (~/.claude/CLAUDE.md veya ~/.codex/AGENTS.md) ekleyin; böylece ajan Leafen'i her yerde hafızanız olarak kullanır. Daha sonra tek bir klasörle sınırlamak isterseniz, bunları o klasörün kendi dosyasına (CLAUDE.md, AGENTS.md) taşıyın. Yalnızca adresi ekleyin, anahtarı asla.",
+    "instructionHint": "Bunları kendiniz seçtiğiniz yere ekleyin, bunu sizin yerinize hiçbir şey yapmaz: kullanıcı genelindeki yönerge dosyanıza (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md ya da aracınızın kendi dosyasına) eklerseniz aracı her projede işinizle ilgili yanıt vermeden önce Leafen'de arar; tek bir projenin kendi dosyasına (klasöründeki CLAUDE.md, AGENTS.md) eklerseniz bunu yalnızca o projede yapar. Yalnızca adresi yazın, anahtarı asla.",
     "httpsRequired": "Bu adres ({{origin}}) şifreli değil, bu yüzden ajanlar ona bağlanamaz.",
     "httpsRequiredChoose": "HTTPS üzerinden bağlanmak için genel adresi açın. Bu bilgisayardaki bir ajan için Leafen'i localhost adresinden açıp oradan da bağlanabilirsiniz.",
     "httpsRequiredAsk": "Sunucu yöneticisinden genel adresi açmasını isteyin. Sunucunun kendi bilgisayarındaki bir ajan için Leafen'i localhost adresinden açıp oradan da bağlanabilirsiniz.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} diğer ayar",
   "auditSettingOthers_other": "{{count}} diğer ayar",
   "emailRemove": "Kaldır",
-  "emailRemoved": "E-posta adresi kaldırıldı"
+  "emailRemoved": "E-posta adresi kaldırıldı",
+  "auditOutwardConnectionsUpdate": "Dış bağlantılar açıldı veya kapatıldı"
 }

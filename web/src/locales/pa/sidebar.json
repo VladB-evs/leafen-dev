@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "ਵਰਕਸਪੇਸ ਮੀਨੂ ਬੰਦ ਕਰੋ",
   "workspaceMenu": "ਵਰਕਸਪੇਸ ਮੀਨੂ",
   "workspaceExportDialogTitle": "ਐਕਸਪੋਰਟ",
-  "workspaceExportNativeDescription": "ਇਸ ਵਰਕਸਪੇਸ ਨੂੰ ਲਿਜਾਣ ਜਾਂ ਬਹਾਲ ਕਰਨ ਲਈ ਪੂਰਾ Leafen ਬੈਕਅੱਪ। ਇਹ ਫਾਰਮੈਟ Leafen ਦੀ ਬਣਤਰ ਅਤੇ ਮੈਟਾਡੇਟਾ ਨੂੰ ਬਰਕਰਾਰ ਰੱਖਦਾ ਹੈ।",
+  "workspaceExportNativeDescription": "ਇਸ ਵਰਕਸਪੇਸ ਦੀ ਇੱਕ ਬਿਨਾਂ ਨੁਕਸਾਨ ਵਾਲੀ ਕਾਪੀ, ਜਿਸ ਵਿੱਚ ਫ਼ਾਈਲਾਂ ਅਤੇ ਟਿੱਪਣੀਆਂ ਸ਼ਾਮਲ ਹਨ, ਜਿਸ ਨੂੰ Leafen ਇੱਕ ਖਾਲੀ ਵਰਕਸਪੇਸ ਵਿੱਚ ਇੰਪੋਰਟ ਕਰ ਸਕਦਾ ਹੈ।",
   "workspaceExportCurrentJob": "ਮੌਜੂਦਾ ਵਰਕਸਪੇਸ ਐਕਸਪੋਰਟ",
   "workspaceExportStarting": "ਸ਼ੁਰੂ ਹੋ ਰਿਹਾ ਹੈ…",
   "workspaceExportRetry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",

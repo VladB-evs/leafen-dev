@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "העלאת הקובץ נכשלה.",
   "uploadServerUnreachable": "לא ניתן להעלות את {{fileName}}: אין גישה לשרת.",
   "uploadFileTooLarge": "הקובץ גדול מדי. מגבלת ההעלאה הנוכחית היא 5 GB.",
-  "uploadUnsafeFileType": "לא ניתן להעלות קובצי תוכן אינטרנט פעילים כמו HTML, SVG, XML ו-JavaScript.",
   "uploadFinalizing": "בתהליך סיום",
   "uploadingFile": "מעלה את {{fileName}}",
   "uploadPreparing": "בהכנה",
@@ -317,6 +316,10 @@
     "removedAll_two": "הוסרו {{count}} עותקים.",
     "removedAll_other": "הוסרו {{count}} עותקים.",
     "unavailable": "הבלוק המקורי אינו זמין.",
+    "noAccess": "אין גישה",
+    "noAccessBody": "רק אנשים שיכולים לפתוח את הדף של המקור יכולים לראות את תוכנו.",
+    "accessRequested": "הוגשה בקשת גישה",
+    "accessRequestLater": "לנסות שוב מאוחר יותר",
     "unsyncAllKept_one": "{{count}} עותק נשאר כפי שהיה: לא ניתן לשנות את הדף שלו או את התוכן שלו.",
     "unsyncAllKept_two": "{{count}} עותקים נשארו כפי שהיו: לא ניתן לשנות את הדפים שלהם או את התוכן שלהם.",
     "unsyncAllKept_other": "{{count}} עותקים נשארו כפי שהיו: לא ניתן לשנות את הדפים שלהם או את התוכן שלהם.",
@@ -614,6 +617,7 @@
     "openInLeafen": "פתיחה ב-Leafen"
   },
   "blockEmpty": {
+    "missing": "\"{{name}}\" לא נכלל בייבוא — יש להוסיף אותו כאן",
     "upload": "העלאה",
     "link": "קישור",
     "chooseFile": "בחירת קובץ",

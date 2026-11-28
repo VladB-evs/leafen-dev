@@ -34,7 +34,8 @@
     "date": "Päivämäärä",
     "list": "Lista",
     "people": "Henkilöt",
-    "special": "Erityinen"
+    "special": "Erityinen",
+    "variables": "Muuttujat"
   },
   "definition": "Määritelmä",
   "showDefinition": "Näytä dokumentaatio",
@@ -90,6 +91,9 @@
     "argumentsMissing": "Funktiossa {{name}}() on liian vähän argumentteja: tarvitaan {{expected}}, mutta niitä on {{given}}.",
     "argumentExtra": "Liian monta argumenttia funktiolle {{name}}().",
     "callFailed": "Funktiota {{name}}() ei voitu suorittaa.",
+    "notCalled": "{{name}}() vaatii sulkeet toimiakseen.",
+    "noArguments": "{{name}}() ei ota arvoja, joten sitä ei voi käyttää arvon jälkeen.",
+    "identifierExpected": "Tähän kuuluu nimi.",
     "roundNonInteger": "Pyöristys vaatii desimaalien määräksi kokonaisluvun, ei arvoa {{precision}}.",
     "roundTooManyPlaces": "Pyöristys pysähtyy 12 desimaaliin, joten {{precision}} ei toimi.",
     "toNumberList": "Listaa ei voi laittaa toNumber()-funktioon; käytä first()- tai at()-funktiota yhdelle alkiolle tai map()-funktiota kutakin alkiota varten.",

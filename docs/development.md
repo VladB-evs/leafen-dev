@@ -90,14 +90,31 @@ go vet -tags leafen_noapps ./...
 go test ./...
 ```
 
-`go test ./...` runs the smoke tests (`internal/smoke`): one walk along the
+`go test ./...` runs the smoke tests (`internal/smoke`, all of them listed in
+[CONTRIBUTING.md](../CONTRIBUTING.md#checks)), among them one walk along the
 core path with the server program built from the checkout, which needs the
 web build first — a server on an empty folder, its first run by commands, a
 page and a database through the API, an agent's MCP connection, a backup
-restored into a new folder. `LEAFEN_SMOKE_BINARY` names a program built
-already; `go test -short` skips them. The public CI
+restored into a new folder — and the data folders the published versions
+made (`internal/smoke/testdata/published`), opened by that program as an
+update opens them, with all their data read back. `LEAFEN_SMOKE_BINARY`
+names a program built already; `go test -short` skips them. As a version
+comes out, its folder is made with its own program
+(`TestMakePublishedFolder`, which says how). The public CI
 (`.github/workflows/ci.yml`) runs these checks, the third-party notices'
-check and the tests of `third_party/ygo`.
+check and the tests of `third_party/ygo`, walks the web screens in a
+headless browser in a job of its own (`e2e`), and in another looks for
+known vulnerabilities (`node scripts/check-vulnerabilities.mjs`, with
+golang.org/x/vuln's `govulncheck` installed): `govulncheck` over the server,
+the desktop app and Ygo, which fails on a vulnerability the code calls, and
+`npm audit` over the lockfiles and the npm packages the vendored libraries
+hold (below), which fails at high or critical, and the crates.io crates of
+the Cargo.lock files and of the vendored libraries' WebAssembly looked up in
+OSV (RustSec's and GitHub's advisories), which fails on a vulnerability and
+lists a crate that is only unmaintained or unsound. A finding is
+fixed by updating what it names; one that doesn't reach Leafen, or has no
+fixed version yet, is kept in `scripts/vulnerability-exceptions.json` with
+the reason, and is listed without failing.
 
 The repository contains product source and build-time contract generators.
 Only files inside this repository participate in the product build.
@@ -167,10 +184,13 @@ separate Go modules; check them with `go vet ./...` there, also with
 
 The built-in apps' package files are in `internal/app/builtinapps/` and their
 workers' sources in `builtin-apps/<app>/worker/` (each its own Go module).
-After changing a worker or the SDK run `node scripts/build-builtin-apps.mjs`
-(`--check` fails when the committed `workers/main.wasm` or `ui/leafen-app-sdk.js`
-differs; the wasm matches only from the same Go release). An installed version
-is fixed by its fingerprint, so a changed app needs a new `version`.
+After changing a worker run `node scripts/build-builtin-apps.mjs` (`--check`
+fails when the committed `workers/main.wasm` differs; the wasm matches only
+from the same Go release). The app SDK's screen module isn't copied into the
+apps' folders: the executable keeps `sdk/app/dist/index.js` once and each
+built-in app with a screen holds it in its package as `ui/leafen-app-sdk.js`.
+An installed version is fixed by its fingerprint, so a changed app — the SDK
+changed included — needs a new `version`.
 
 ## UI source ownership
 
@@ -204,6 +224,17 @@ web build, `web/node_modules`, the Go module cache and a JDK for Gradle —
 `JAVA_HOME`, else Homebrew's `openjdk@21`); `--check` fails when a committed
 file is stale, and the script stops on a license it can't name, for review.
 
+The libraries kept in the tree as their projects published them rather than
+through npm — the file preview's document engines, pdf.js, rhwp — sit once
+each in a `vendor/<name>-<version>/` folder with their licenses, and
+`scripts/vendored-libraries.json` lists every one: its version, where it was
+taken from with that file's SHA-256, the npm packages it holds and the
+crates.io crates its WebAssembly names (both of which the
+known-vulnerability check looks up) and the folder's own SHA-256. The web
+build checks the list (`node scripts/check-vendored-libraries.mjs`); after
+updating a library, put its new version and source in the list and run the
+script with `--write` for the folder's SHA-256 and its crates.
+
 ## Documentation site
 
 `docs/` and `MCP.md` are published at https://leafen.org/docs, one set of
@@ -222,11 +253,48 @@ A release is built with the production signing keys in
 the address the [release lists](release-lists.md) are published under and the
 [official app catalog](apps.md)'s address and list key; a release build
 without the keys refuses to start, and a development build names none of
-them. Publishing, pushing and uploading happen only when the maintainers
-decide to release. The app store editions (the Microsoft Store's, the Mac App
+them. Publishing, pushing and uploading happen only when the maintainer
+decides to release. The app store editions (the Microsoft Store's, the Mac App
 Store's and the phone apps') are Leafen's own, released by Leafen as the
 copyright holder under each store's terms; contributions come under the
 [contributor license agreement](../CLA.md) for this.
+
+Before each release, check the base framework's security fixes: PocketBase's
+changelog since the version `go.mod` names and the advisories published for
+it, beside the CI's known-vulnerability job ([how Leafen takes PocketBase's
+updates](architecture.md#dependencies-and-pocketbase-updates)).
+
+A release is one commit of this repository's `main` whose files are exactly
+the ones checked before it: the commit's tree is compared with the checked
+tree before the push and again at the tag. In this order:
+
+1. The maintainer builds the desktop packages from that commit on their Mac
+   and signs them there ([Desktop packages](#desktop-packages)); the commit
+   may be made before it is pushed.
+2. The maintainer pushes the commit to `main`, then the tag `v<version>`
+   (web/package.json's version) on it. The tag push runs the
+   [release image workflow](#docker-image), which builds, signs and pushes
+   the Docker image to the GitHub Container Registry on GitHub Actions; the
+   maintainer then copies that image, by its digest, to Docker Hub.
+3. The maintainer makes the GitHub release at that tag with the desktop
+   packages, the official app catalog's files and their
+   [checksums](#checksums).
+
+### Checksums
+
+A release carries `SHA256SUMS`, the SHA-256 of each of its other files, in
+the format `sha256sum` writes:
+
+```sh
+node scripts/release-checksums.mjs --out dist/release/SHA256SUMS <each file the release carries>
+```
+
+The script refuses two files of one name, as a release holds one of each.
+
+To check a downloaded file, in the folder that holds it and `SHA256SUMS`:
+`sha256sum --check --ignore-missing SHA256SUMS` on Linux, `shasum -a 256
+--check --ignore-missing SHA256SUMS` on macOS, and on Windows compare
+`Get-FileHash <file>` (PowerShell) with its line.
 
 ### Desktop packages
 
@@ -238,8 +306,16 @@ and the disk image people download (`dmg`). Windows gets the program folder
 zipped (`zip`), which people download; it is not in the update list, as
 Windows updates only through the Microsoft Store. The package is a release build
 (`leafen_release`) of web/package.json's version; `--development` packages a
-development build (version `0.2.0-dev`) instead, which starts without the
+development build (version `0.2.1-dev`) instead, which starts without the
 production keys, to try the steps.
+
+The server inside says which commit it was built from and what changed since
+the build before it. A release names the public repository's commit it is
+published as: from a checkout of the public repository that is HEAD; from
+another checkout, `--commit <rev>` names it — a commit whose files are this
+checkout's (its tree is HEAD's), which may be made before it is pushed. A
+release from a checkout that has the public repository as a remote, with HEAD
+not on it and no `--commit`, is refused.
 
 On macOS the app is signed with the hardened runtime and
 `desktop/build/darwin/entitlements.plist`, whose one entitlement lets the app
@@ -342,15 +418,72 @@ the app:
 
 ### Docker image
 
-`scripts/publish-image.sh` builds the image for `linux/amd64` and
-`linux/arm64` with `leafen_release` and the release's version (web/package.json's),
-and pushes it as `ghcr.io/leafen-org/leafen:<version>` and `:latest`. Docker's
-builder must build for several platforms at once: Docker Desktop's does, and
-Docker Engine's with the containerd image store (the default since Engine 29);
-otherwise make one with `docker buildx create --use --driver docker-container
---driver-opt network=host` (the host's network, to reach a registry on the
-same machine). The two platforms' Go builds run at once and need more than
-8 GiB of the builder's memory together.
+The release image is built on GitHub Actions by this repository's
+[release image workflow](../.github/workflows/release-image.yml), which a
+pushed tag `v<major>.<minor>.<patch>` starts:
+
+1. It refuses a tag whose version isn't web/package.json's or whose commit
+   isn't on `main`. It checks out that commit with its history and writes the
+   server's build stamp (`scripts/stamp-build.mjs`): the commit and the
+   commits before it.
+2. It builds the Dockerfile at that commit for `linux/amd64` and
+   `linux/arm64`, with `leafen_release` and the tag's version, and without a
+   build cache. BuildKit attaches each platform's SBOM, which lists the
+   image's packages and the web build's npm packages the server embeds, and a
+   provenance attestation (`mode=max`), which names this repository, the
+   commit and the build's parameters. The one image index goes to
+   `ghcr.io/leafen-org/leafen` as `:<version>`, and as `:latest` when it is
+   the highest release, so a fix released for an older version leaves
+   `latest` where it is.
+3. A second job signs the index with
+   [cosign](https://github.com/sigstore/cosign), keyless: the signing
+   certificate, which Sigstore records in its public transparency log, names
+   the workflow at the tag and the commit. The job then verifies the
+   signature as anyone can, and checks that the provenance names this
+   repository and the commit and that each platform has an SBOM.
+
+Each job has only the permissions it uses: the build reads the repository
+and pushes packages, and only the signing job gets the identity token that
+signing needs. Each action is pinned to a commit, and the workflow uses no
+secret: it signs in to the GitHub Container Registry with its own token,
+which the package must let write (the package's settings, **Manage Actions
+access**, give this repository the Write role). To build a tag again, run the
+workflow with the tag as its ref: `gh workflow run release-image.yml --ref
+v<version>`.
+
+Docker Hub's `docker.io/leafenorg/leafen` gets the same image index: once the
+workflow has passed, the maintainer copies it by its digest, `docker buildx
+imagetools create -t docker.io/leafenorg/leafen:<version>
+ghcr.io/leafen-org/leafen@<digest>`, and as `:latest` too when ghcr's
+`latest` is that index. A copy of one index keeps its bytes, so the copy has
+the same digest, the same two platforms' images and the same SBOM and
+provenance.
+
+To check a release image, with cosign 3 (from 0.2.1; earlier images aren't
+signed), on the GitHub Container Registry, which holds the signature:
+
+```sh
+cosign verify ghcr.io/leafen-org/leafen:0.2.1 --certificate-identity https://github.com/leafen-org/leafen/.github/workflows/release-image.yml@refs/tags/v0.2.1 --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+An image pulled from Docker Hub is checked there by its digest:
+`docker buildx imagetools inspect docker.io/leafenorg/leafen:0.2.1` shows it,
+and `cosign verify ghcr.io/leafen-org/leafen@<that digest>` with the same two
+options checks it. `--certificate-github-workflow-sha <commit>` also checks
+the commit the tag names. `docker buildx imagetools inspect ghcr.io/leafen-org/leafen:0.2.1
+--format '{{json .Provenance}}'` shows the provenance, and `--format '{{json
+.SBOM}}'` the SBOM.
+
+When the workflow can't run, `scripts/publish-image.sh` builds the same
+image on the maintainer's computer and pushes it to the GitHub Container
+Registry as `:<version>` and `:latest`, with the same SBOM and provenance but
+no signature, and it is copied to Docker Hub the same way. Docker's builder
+must build for several platforms at
+once: Docker Desktop's does, and Docker Engine's with the containerd image
+store (the default since Engine 29); otherwise make one with `docker buildx
+create --use --driver docker-container --driver-opt network=host` (the host's
+network, to reach a registry on the same machine). The two platforms' Go
+builds run at once and need more than 8 GiB of the builder's memory together.
 
 Once, sign Docker in to the GitHub Container Registry with a token that may
 write packages, for example the GitHub CLI's:
@@ -360,22 +493,28 @@ gh auth refresh --scopes write:packages
 gh auth token | docker login ghcr.io --username <GitHub user> --password-stdin
 ```
 
-Then for each release, from the release's commit:
+Then, once the release's commit is pushed and tagged `v<version>`:
 
 ```sh
 scripts/publish-image.sh
 ```
 
-The image's source label links the package to the repository. After the
-first push, make the package public in its settings on GitHub (the
-organization's **Packages**), so `docker compose up -d` pulls it without
-logging in.
+The script fetches the tag from the public repository (`--source` names
+another) and builds in a fresh checkout of the commit it names, whose origin
+is the public repository: the image's provenance attestation, its source and
+revision labels and the server's build stamp all name that repository and
+commit, and the image holds that commit's files alone, whatever the checkout
+the script runs from holds. The image's source label links the package to
+the repository. After the first push, make the package public in its
+settings on GitHub (the organization's **Packages**), so `docker compose up
+-d` pulls it without logging in.
 
-To try the procedure without publishing, push a development build to a
+To try the procedure without publishing, push a development build of the
+checkout as it is (its provenance names no repository or commit) to a
 registry of your own and run it from there:
 
 ```sh
 docker run -d --name registry -p 127.0.0.1:5000:5000 registry:2
 scripts/publish-image.sh --development --image 127.0.0.1:5000/leafen
-LEAFEN_IMAGE=127.0.0.1:5000/leafen:0.2.0-dev docker compose up -d
+LEAFEN_IMAGE=127.0.0.1:5000/leafen:0.2.1-dev docker compose up -d
 ```

@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Every write that gives an icon or a cover an uploaded file — a page's
@@ -94,8 +94,10 @@ func checkGraphDataSourceLookFiles(app core.App, workspaceID string, operations 
 			Icon  string `db:"icon"`
 			Cover string `db:"cover"`
 		}{}
-		_ = app.DB().NewQuery(`SELECT [[icon]], [[cover]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
-			Bind(dbx.Params{"id": source.ID}).One(&stored)
+		if _, err := queryOne(app.DB().NewQuery(`SELECT [[icon]], [[cover]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
+			Bind(dbx.Params{"id": source.ID}), &stored); err != nil {
+			return err
+		}
 		if err := checkGivenLookFiles(app, workspaceID,
 			givenImageIcon("dataSource.icon", source.Icon, source.IconType, stored.Icon),
 			givenCover("dataSource.cover", source.Cover, stored.Cover),

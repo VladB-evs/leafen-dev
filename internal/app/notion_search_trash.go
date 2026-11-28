@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // What is under something in the trash is in the trash with it: a sub-page,
 // a database page and a data source under a page in it, a database page with

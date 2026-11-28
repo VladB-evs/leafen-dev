@@ -34,7 +34,8 @@
     "date": "Tarix",
     "list": "Siyahı",
     "people": "İnsanlar",
-    "special": "Xüsusi"
+    "special": "Xüsusi",
+    "variables": "Dəyişənlər"
   },
   "definition": "Tərif",
   "showDefinition": "Sənədləşməni göstər",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() funksiyasında arqument çatmır: {{expected}} arqument lazımdır, {{given}} arqument verilib.",
     "argumentExtra": "{{name}}() funksiyasına həddindən artıq arqument verilib.",
     "callFailed": "{{name}}() icra oluna bilmədi.",
+    "notCalled": "{{name}}() işləməsi üçün mötərizələrə ehtiyac duyur.",
+    "noArguments": "{{name}}() dəyər qəbul etmir, buna görə də bir dəyərdən sonra istifadə edilə bilməz.",
+    "identifierExpected": "Burada ad olmalıdır.",
     "roundNonInteger": "Yuvarlaqlaşdırma üçün onluq yerlərin sayı tam ədəd olmalıdır; {{precision}} uyğun deyil.",
     "roundTooManyPlaces": "Yuvarlaqlaşdırma 12 onluq yerlə dayanır, ona görə {{precision}} işləməyəcək.",
     "toNumberList": "Siyahını toNumber() funksiyasına vermək olmur; bir element üçün first() və ya at(), hər biri üçün map() istifadə edin.",

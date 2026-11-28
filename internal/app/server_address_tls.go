@@ -17,12 +17,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The administrator's own address with a certificate of their own (decided
-// 2026-10-19, "when Tailscale can't be used"): on a closed network with a
+// The administrator's own address with a certificate of their own, for when
+// Tailscale can't be used: on a closed network with a
 // company certificate, or behind port forwarding with no proxy, the server
 // takes HTTPS itself on the chosen port with that certificate and hands the
 // requests on to Leafen's own entrance. Without a certificate the address is
@@ -227,7 +227,7 @@ func checkOwnAddress(ctx context.Context, address string) serverAddressCheck {
 	}
 	dialer := &tls.Dialer{NetDialer: &net.Dialer{Timeout: 8 * time.Second},
 		Config: &tls.Config{ServerName: parsed.Hostname(), InsecureSkipVerify: true}}
-	conn, err := dialer.DialContext(ctx, "tcp", net.JoinHostPort(parsed.Hostname(), port))
+	conn, err := outwardDial(dialer.DialContext)(ctx, "tcp", net.JoinHostPort(parsed.Hostname(), port))
 	if err != nil {
 		check.Problem = "unreachable"
 		return check

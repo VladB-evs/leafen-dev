@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Where sign-up is closed, an invitation still lets its person make an
@@ -24,8 +24,8 @@ import (
 // unproven address (account_email_proof.go).
 const (
 	signupInvitationTokenPrefix = "inv_"
-	// A member's invitation lasts a short time (the multi-server decision of
-	// 2026-10-20), as an invitation by name does (workspace_name_invitations.go).
+	// A member's invitation lasts a short time, as an invitation by name does
+	// (workspace_name_invitations.go).
 	signupInvitationLifetime  = 7 * 24 * time.Hour
 	signupInvitationWorkspace = "workspace"
 	signupInvitationPage      = "page"
@@ -320,7 +320,7 @@ func readSignupInvitation(event *core.RequestEvent) error {
 		}
 	}
 	if err := describeSignupInvitation(event.App, token, admission.Join, &response); err != nil {
-		return signupPolicyAPIError(event, errSignupPolicyUnavailable)
+		return signupPolicyAPIError(event, refusedUnlessStorage(errSignupPolicyUnavailable, err))
 	}
 	event.Response.Header().Set("Cache-Control", "no-store")
 	return event.JSON(http.StatusOK, response)

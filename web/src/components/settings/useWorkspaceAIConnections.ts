@@ -10,6 +10,7 @@ import type { MCPConnectionListItem } from "@/mcpConnectionListWire.generated";
 import type { MCPConnectionInput } from "@/mcpOAuthWire.generated";
 import type { Session, Workspace } from "@/types";
 import { announceMcpConnectionsChanged } from "@/lib/mcpTokens";
+import { errorField } from "@/lib/errorField";
 
 type ConnectionState = {
   authorityRevision: number;
@@ -216,7 +217,7 @@ export function useWorkspaceAIConnections({
     } catch (error) {
       if (!isAbort(error) && context.isCurrent() && publicationGeneration.current === publication) {
         // The organization's key policy says why, in the reader's words.
-        const refused = (error as { code?: unknown }).code === "LEAFEN_USER_KEY_POLICY";
+        const refused = errorField(error, "code") === "LEAFEN_USER_KEY_POLICY";
         setState((current) => ({
           ...current,
           error: refused ? t("keyPolicyRefused") : settingsErrorMessage(error, t("errCreateMcpToken")),

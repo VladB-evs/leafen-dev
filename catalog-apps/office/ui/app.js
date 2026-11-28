@@ -5,7 +5,7 @@
 // document server answers the editor as for one person editing alone.
 // Someone who may change the page edits it, and saving puts it back in its
 // own format through Leafen's save, which asks how to keep it when someone
-// saved first (document apps decision of 2026-10-10, 11). A phone, and a file
+// saved first. A phone, and a file
 // the editor couldn't open, get the light view (light.js) to read instead; a
 // wider touch screen, a device short of memory and a narrow window get it
 // first, with the editor a press away.
@@ -141,7 +141,7 @@ try {
       }
     };
     // A phone reads. A wider touch screen reads first and offers the editor
-    // (document apps decision, 2026-11-14: only a phone reads alone), as a
+    // (only a phone reads alone), as a
     // computer short of memory and a narrow window on a computer do: a 768px
     // window with the sidebar left the frame 498px and the editor out of
     // reach behind "Read only" (2026-11-06).

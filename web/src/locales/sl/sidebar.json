@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Zapri meni delovnega prostora",
   "workspaceMenu": "Meni delovnega prostora",
   "workspaceExportDialogTitle": "Izvozi",
-  "workspaceExportNativeDescription": "Popolna varnostna kopija Leafna za premeščanje ali obnavljanje tega delovnega prostora. Ta oblika ohrani strukturo in metapodatke Leafna.",
+  "workspaceExportNativeDescription": "Izguba podatkov ni mogoča: kopija tega delovnega prostora vključuje datoteke in komentarje, Leafen pa jo lahko uvozi v prazen delovni prostor.",
   "workspaceExportCurrentJob": "Trenutni izvoz delovnega prostora",
   "workspaceExportStarting": "Začenjanje…",
   "workspaceExportRetry": "Poskusi znova",

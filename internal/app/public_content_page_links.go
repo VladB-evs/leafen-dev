@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's public pages open a linked page only when that page is published
@@ -115,7 +115,9 @@ func (reach *publicLinkedReach) reachable(pageID string) (bool, error) {
 	// when that person may read it; the link itself opens nothing else.
 	if reach.authorization.ViewerID != "" {
 		readable := false
-		if _, err := authorizePage(reach.app, reach.authorization.ViewerID, pageID, permissionWorkspaceRead); err == nil {
+		if _, err := authorizePage(reach.app, reach.authorization.ViewerID, pageID, permissionWorkspaceRead); storageFailure(err) {
+			return false, err
+		} else if err == nil {
 			trashed, err := pageInTrashPath(reach.app, pageID)
 			if err != nil {
 				return false, err

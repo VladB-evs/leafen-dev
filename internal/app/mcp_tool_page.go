@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 var (
@@ -269,9 +269,10 @@ func fetchMCPPage(
 	}
 	// A template without a title of its own reads as its name in the menu.
 	if isDatabaseTemplatePageRecord(authorization.Page) {
-		_ = app.DB().NewQuery(`
+		// dropped read: the heading's words only; unread, it reads untitled.
+		_, _ = queryRow(app.DB().NewQuery(`
 			SELECT COALESCE(NULLIF([[title]], ''), [[name]]) FROM {{leafen_database_templates}} WHERE [[id]] = {:id}
-		`).Bind(dbx.Params{"id": page.ID}).Row(&page.Title)
+		`).Bind(dbx.Params{"id": page.ID}), &page.Title)
 	}
 	kind := "page"
 	if isDatabaseRowPageRecord(authorization.Page) {

@@ -8,7 +8,14 @@ may say "for Leafen", not "Leafen" ([TRADEMARKS.md](../TRADEMARKS.md)).
 
 | Platform | Template |
 | --- | --- |
-| Railway | [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/leafen?referralCode=clR_3T&utm_medium=integration&utm_source=template&utm_campaign=generic) |
+| Railway | [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/leafen?referralCode=clR_3T&utm_medium=integration&utm_source=template&utm_campaign=generic)<br><sub>Leafen receives a share of Railway's revenue from this template; the price you pay is the same.</sub> |
+
+On Railway, the service and its volume, where Leafen keeps its data, are
+created in your preferred region (Railway's account settings): US West
+(California), US East (Virginia), EU West (Amsterdam) or Southeast Asia
+(Singapore). Choose the nearest before you deploy: moving the service later
+moves its volume too, which takes a while and stops the service meanwhile
+([Railway's regions](https://docs.railway.com/reference/deployment-regions)).
 
 ## What every template sets
 
@@ -22,7 +29,7 @@ may say "for Leafen", not "Leafen" ([TRADEMARKS.md](../TRADEMARKS.md)).
 | Memory | 1536 MiB or more; set `LEAFEN_MEMORY_LIMIT` to the plan's size (for example `1536m`) |
 | Public address | `LEAFEN_PUBLIC_URL` = the `https://` address the platform gives |
 | Routing | WebSockets passed through (collaboration and live updates use them) |
-| First administrator | `LEAFEN_SETUP_CODE` = a random code made at install (on Railway `${{secret(24, "0123456789")}}`): the platform shows it among the service's variables. The image also prints a one-time setup link in the logs (`LEAFEN_SETUP_OPEN_MODE=print`, its default) |
+| First administrator | `LEAFEN_SETUP_CODE` = a random code made at install (on Railway `${{secret(24, "0123456789")}}`): the platform shows it among the service's variables. The server also prints a one-time setup link as it starts (`LEAFEN_SETUP_OPEN_MODE=print`, the image's default), and `leafen setup link` prints it again |
 
 On Railway the template also sets `PORT=8090` and `RAILWAY_RUN_UID=0`: Railway
 mounts the volume owned by root, and the image runs as a non-root user, so
@@ -54,30 +61,34 @@ first from outside, under the name, with one line saying where the code is:
 on Railway, which Leafen knows by the variables Railway sets in every
 deployment (`RAILWAY_PROJECT_ID` and the like), in Railway's words; elsewhere,
 among the service's variables. "Other ways" under it says where the setup
-link is. On Railway without a code the page names the deploy logs, and gives
-no advice about a home network. Either of these works:
+link is: on Railway, the template's `LEAFEN_SETUP_LINK` among the same
+variables. On Railway without a code the page names the deployment's screen
+that shows the link the server printed, and gives no advice about a home
+network. Either of these works:
 
 - the template's `LEAFEN_SETUP_CODE`, typed in the setup code field;
-- the setup link in the deploy logs, `…/setup#code=…`, which opens the page
-  with its code (the link names the platform's address when the template
-  sets `LEAFEN_PUBLIC_URL`; otherwise open the same `/setup#code=…` on it).
+- the setup link, `…/setup#code=…`, which opens the page with its code: on
+  Railway the template's `LEAFEN_SETUP_LINK`; anywhere, what the server
+  prints as it starts and `leafen setup link` prints again in the service's
+  shell (the link names the platform's address when the template sets
+  `LEAFEN_PUBLIC_URL`; otherwise open the same `/setup#code=…` on it).
 
 Where to find them:
 
 | Platform | The code | The setup link |
 | --- | --- | --- |
-| Railway | the Leafen service → Variables → open `LEAFEN_SETUP_LINK` (or enter `LEAFEN_SETUP_CODE`) | the Leafen service → Deployments → the latest deployment → Deploy Logs |
+| Railway | the Leafen service → Variables → `LEAFEN_SETUP_CODE` | the Leafen service → Variables → open `LEAFEN_SETUP_LINK`; without the template's variables, Deployments → the latest deployment → Deploy Logs |
 | PikaPods | the pod's settings → Env Vars → `LEAFEN_SETUP_CODE` | the pod's card → More → Show Logs |
 | Elestio | the service's overview → Update config (the `.env` file) → `LEAFEN_SETUP_CODE` | the service's overview → View app logs |
-| Any other | wherever the platform lists a service's environment variables | the container's or service's logs |
+| Any other | wherever the platform lists a service's environment variables | `leafen setup link` in the service's shell, or the platform's screen that shows what the service printed |
 
-An agent with access to the platform (its CLI or API) can be asked to find
-the link: "Find my Leafen setup link." It can first read
+An agent with access to the platform (its CLI or API) can be asked for the
+link: "Get me my Leafen setup link." It can first read
 `GET <address>/api/leafen/v1/setup/status`, which takes no login: from
 outside, before the first administrator, `codeGiven` says the server was
 started with `LEAFEN_SETUP_CODE` and `platform` names the platform where
 Leafen knows it (`railway`); the table above says where each is, as Railway's
-CLI shows them (`railway variables`, `railway logs`). The code and the link
+CLI shows the variables (`railway variables`). The code and the link
 are the person's alone. Once the first administrator exists,
 neither opens the setup again; a lost device or password is recovered as
 [Self-hosting](self-hosting.md#lost-devices-and-forgotten-passwords) says,

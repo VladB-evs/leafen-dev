@@ -5,13 +5,12 @@ import (
 	"slices"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
-// The native endpoint lists its core tools first (the Notion migration
-// decision's change 4, 2026-11-20: an agent given about 90 tools, Notion's
-// and Leafen's mixed, lost its way). Its list holds Leafen's own tools that
+// The native endpoint lists its core tools first (an agent given about 90
+// tools, Notion's and Leafen's mixed, lost its way). Its list holds Leafen's own tools that
 // agents actually called on Leafen — 338 calls of Claude Code on this
 // project's Leafen servers, read 2026-11-20 —, the ones its instructions send
 // an agent to and the Notion move's whole road, beside Notion's tools as
@@ -59,7 +58,7 @@ var mcpNotionMoveTools = map[string]bool{
 // 2026-11-26) and in their order: its server lists every one to every
 // connection, bounded only by the workspace's plan and an administrator's
 // limit, with no shorter first list. A connection's list holds each of them
-// Leafen has (the user, 2026-11-26: an agent tidying 200 rows had to look up
+// Leafen has (an agent tidying 200 rows had to look up
 // adding a column, moving rows and deleting a database one by one, so the
 // tools an agent first sees are Notion's first ones); those Leafen doesn't
 // have stay off it unless its page lists them (mcp_notion_only_tools.go).

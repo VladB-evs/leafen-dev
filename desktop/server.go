@@ -8,16 +8,14 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/user"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"leafen.org/leafen/internal/app"
 	"leafen.org/leafen/web"
@@ -77,26 +75,6 @@ func listenLocal(dataDir string) (net.Listener, error) {
 		_ = os.WriteFile(path, raw, 0o600)
 	}
 	return listener, nil
-}
-
-// placeholderUserNames are the names a system gives an account that are
-// no one's: a phone's ("mobile", Android's "u0_a123") and an administrator's.
-var placeholderUserNames = regexp.MustCompile(`(?i)^(admin|administrator|root|user|owner|guest|mobile|leafen|u\d+_a\d+)$`)
-
-// ownerName is the name the first setup suggests in the app's window: the
-// person's name on this device, when it has one that is theirs. The window
-// suggests a friendly one otherwise.
-func ownerName() string {
-	current, err := user.Current()
-	if err != nil {
-		return ""
-	}
-	for _, name := range []string{current.Name, current.Username} {
-		if name = strings.TrimSpace(name); name != "" && !placeholderUserNames.MatchString(name) {
-			return name
-		}
-	}
-	return ""
 }
 
 func newLocalServer() *localServer {
@@ -245,16 +223,27 @@ func (local *localServer) Client() http.Handler {
 			} else if owner == nil {
 				body["state"] = "starting"
 			} else {
-				body["server"] = strings.TrimSuffix(url, "/")
 				local.mu.RLock()
 				product := local.product
 				local.mu.RUnlock()
+				// Whether it is set up is read before the window is told the
+				// server: not read yet, it answers starting and the window asks
+				// again in a moment, rather than open a set-up server's sign-in.
+				code, waiting, err := "", false, error(nil)
 				if product != nil {
-					if code := owner.SetupCode(product); code != "" {
+					if code, err = owner.SetupCode(product); err == nil {
+						waiting, err = owner.Waiting(product)
+					}
+				}
+				if err != nil {
+					body["state"] = "starting"
+				} else {
+					body["server"] = strings.TrimSuffix(url, "/")
+					if code != "" {
 						body["setupCode"] = code
 						body["name"] = ownerName()
 					}
-					if owner.Waiting(product) {
+					if waiting {
 						body["capability"] = owner.Capability()
 					}
 				}

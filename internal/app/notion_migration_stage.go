@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A migration's run as the person and their agent follow it: one stage,
 // in this order — reading Notion, creating it in Leafen, comments, checking

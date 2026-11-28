@@ -159,7 +159,7 @@
 }
 
 /* Such a way under the big button, with who it is for in a small line
-   under it (user decision 2026-11-09). */
+   under it. */
 .otherWay {
   display: grid;
   gap: 6px;

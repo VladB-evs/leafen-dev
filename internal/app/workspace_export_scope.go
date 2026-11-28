@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type workspaceExportScopeAuthorization struct {
@@ -144,9 +144,11 @@ func authorizeWorkspaceToExport(
 	account := ""
 	if err := app.DB().NewQuery(`SELECT [[account_id]] FROM {{leafen_app_workspaces}} WHERE [[workspace_id]] = {:workspace}`).
 		Bind(dbx.Params{"workspace": workspaceID}).Row(&account); err != nil {
-		return authorization, permissionDenied()
+		return authorization, refusedUnlessStorage(permissionDenied(), err)
 	}
-	if administrator, adminErr := isAdministrator(app, actorID); adminErr != nil || !administrator {
+	if administrator, adminErr := isAdministrator(app, actorID); adminErr != nil {
+		return authorization, adminErr
+	} else if !administrator {
 		return authorization, permissionDenied()
 	}
 	return authorizeWorkspace(app, account, workspaceID, requirement)
@@ -190,10 +192,12 @@ func authorizeWorkspaceExportScope(
 		result.BlockID = scope.TargetID
 	}
 	page, err := authorizePageAccessRole(app, actorID, pageID, pageAccessRoleView)
-	if err != nil || page.Workspace.WorkspaceID != workspaceID {
-		if err == nil {
-			err = permissionDenied()
-		}
+	if err == nil && page.Workspace.WorkspaceID != workspaceID {
+		err = permissionDenied()
+	} else if err == nil {
+		err = refuseGuestPageExport(app, actorID, workspaceID, page.Page)
+	}
+	if err != nil {
 		return result, err
 	}
 	result.Workspace = page.Workspace

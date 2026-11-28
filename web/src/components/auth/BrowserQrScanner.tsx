@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "@/components/icons";
 import styles from "./BrowserQrScanner.module.css";
+import { errorField } from "@/lib/errorField";
 
 /**
  * A browser's camera reading one QR code, for the sign-in screen's "QR 찍기"
@@ -67,7 +68,7 @@ export function BrowserQrScanner({ onScanned, onEnd }: {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
       } catch (error) {
-        const name = (error as { name?: string } | null)?.name;
+        const name = errorField(error, "name");
         if (live) handlers.current.onEnd(name === "NotAllowedError" || name === "SecurityError" ? "denied" : "unavailable");
         return;
       }

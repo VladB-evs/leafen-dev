@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen 无法确认密钥更改是否已完成。",
         "stateCheckAction": "请先刷新密钥列表，然后再试一次。如果已创建新密钥但未保存在此处，请检查设备的密钥管理器。"
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "加载外部连接设置",
+        "deniedEffect": "外部连接设置未加载；未进行任何更改。",
+        "uncertainEffect": "Leafen 无法确认外部连接是否已开启。",
+        "stateCheckAction": "更改此设置前，请重新加载。"
+      },
+      "save": {
+        "operation": "开启或关闭外部连接",
+        "deniedEffect": "外部连接保持原状。",
+        "uncertainEffect": "Leafen 无法确认更改是否已保存。",
+        "stateCheckAction": "再次更改此设置前，请重新加载以查看外部连接是否已开启。"
+      }
     }
   },
   "correctable": {

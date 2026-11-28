@@ -14,12 +14,12 @@ import { untitledPageDisplayTitle } from "../lib/pageTitle";
 import { plainTitleOf } from "@/lib/closedMentions";
 
 /**
- * A page "옮기기" sends to another workspace on this server moves there, as
- * the user decided (2026-11-23, beyond Notion, which copies it — an approved
- * difference): it keeps its address, and the server cuts what can't come
+ * A page "옮기기" sends to another workspace on this server moves there,
+ * beyond Notion, which copies it (an approved difference): it keeps its
+ * address, and the server cuts what can't come
  * along. The press closes the popover and says the move is being looked at;
- * the card then offers both, as the user asked (2026-11-23: "복제의 또다른
- * 유형으로 … 기존꺼도 두고"): "복제하기" first, Notion's own answer there —
+ * the card then offers both, a copy that keeps the page there beside the
+ * move: "복제하기" first, Notion's own answer there —
  * the page stays and the other workspace gets a copy, by the copy's road
  * (useMoveCopy) — and "옮기기", marked as the one that takes the page away,
  * with what it will cut, counted by the server's plan, after its paragraph.

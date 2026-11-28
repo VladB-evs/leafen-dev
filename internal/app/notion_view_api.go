@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -243,8 +243,8 @@ func notionViewRolledType(app core.App, nativeType, rawConfig string) (string, [
 		Type   string `db:"type"`
 		Config string `db:"config"`
 	}{}
-	if targetID == "" || app.DB().NewQuery(`SELECT [[type]], [[config]] FROM {{leafen_database_properties}} WHERE [[id]] = {:id} LIMIT 1`).
-		Bind(dbx.Params{"id": targetID}).One(&target) != nil {
+	if targetID == "" || app.DB().NewQuery(`SELECT [[type]], [[config]] FROM {{leafen_database_properties}} WHERE [[id]] = {:id} LIMIT 1`). // dropped read: a label only; unread, the view's own type is told
+																		Bind(dbx.Params{"id": targetID}).One(&target) != nil {
 		return "", nil
 	}
 	targetType := normalizeNotionDatabaseRowPagePropertyType(target.Type)
@@ -461,7 +461,7 @@ func serveNotionViewList(event *core.RequestEvent) error {
 		key := location.PageID + "\x00" + location.SourcePageID
 		if _, checked := allowed[key]; !checked {
 			_, err := authorizeNotionViewPages(event.App, workspace.Identity, location.PageID, location.SourcePageID, permissionWorkspaceRead)
-			allowed[key] = err == nil
+			allowed[key] = err == nil // dropped read: a listing only; unread, the view isn't listed this time, never one closed
 		}
 		if !allowed[key] {
 			continue

@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // attachCommentAttachments sets each comment record's attachments: the
 // workspace files its body names, in the body's order, with their names,

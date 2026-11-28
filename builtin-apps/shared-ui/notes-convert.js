@@ -1,5 +1,5 @@
-// A folder of Markdown notes as a Leafen bundle (decision "설계 우선 Notion
-// 이사" 6) — an Obsidian vault, or what Bear, Joplin, Craft or Roam export:
+// A folder of Markdown notes as a Leafen bundle — an Obsidian vault, or what
+// Bear, Joplin, Craft or Roam export:
 // the folder as one top page, its folders as pages and its notes as pages
 // under them, each note's Markdown as blocks — headings, lists and tasks,
 // quotes, callouts, code, math, tables, rules, pictures and files — with its

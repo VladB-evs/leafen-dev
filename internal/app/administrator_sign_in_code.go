@@ -8,14 +8,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A first administrator made with a name alone has no password, so landing
 // signed out — whatever the cause — must not keep them out of their own
-// server (user decision 2026-11-19 "넣어", the third structural fix for the
-// first setup's sign-out). A server install — Docker, a NAS, the program
+// server. A server install — Docker, a NAS, the program
 // alone — shows a one-time device code for its administrator where only its
 // operator reads: its own console log, as the setup link is, and `leafen
 // setup status`. It shows one only while none of its administrators has a
@@ -143,7 +142,7 @@ func registerAdministratorSignInCodeRoute(event *core.ServeEvent) {
 // its administrator a code in its log, while none has a page of it open; it
 // answers whether one is shown there, never the code. Only a page opened on
 // the server's own network asks it so (requestFromNetwork, the first setup's
-// rule; user 2026-11-23): one from outside — a guest shown a shared page —
+// rule): one from outside — a guest shown a shared page —
 // makes no code and is answered none shown, so its sign-in page says nothing
 // of an administrator's way back.
 func askAdministratorSignInCode(event *core.RequestEvent) error {

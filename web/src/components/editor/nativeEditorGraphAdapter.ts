@@ -197,8 +197,8 @@ export function createNativeEditorGraphAdapter(input: NativeEditorGraphAdapterIn
   }
 
   // A page whose block goes from the body goes to the trash with it, and
-  // comes back with it, in the page list at once (user decision 2026-11-12:
-  // a press answers on the next frame); the list read once the server has
+  // comes back with it, in the page list at once (a press answers on the next
+  // frame); the list read once the server has
   // the change (followPages) brings its trash time, or puts it back.
   function showPageTrash(before: ContentGraph, after: ContentGraph) {
     const context = input.moveContext;

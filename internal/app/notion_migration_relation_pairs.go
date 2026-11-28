@@ -3,7 +3,7 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // A run again writes a row's relations as Notion gives them now
@@ -12,8 +12,8 @@ import (
 // rows the row now names name it back, and those that named it and that it no
 // longer names let it go. Each side is written as the relation pair runner
 // writes the other side (databaseRelationPairLinkOperations), in the run's own
-// turn. A run again keeps a row Notion no longer gives (decision "설계 우선
-// Notion 이사" 3절 원칙 4, notion_migration_removed.go) and doesn't write it;
+// turn. A run again keeps a row Notion no longer gives
+// (notion_migration_removed.go) and doesn't write it;
 // without this, the row it kept went on naming a row whose relation Notion
 // had taken it out of (2026-11-24: Notion's trashed 거래 3호 still named 고객
 // 하나, whose 거래 no longer held it). The other side is put in step with

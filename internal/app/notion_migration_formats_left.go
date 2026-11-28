@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a migration's run left at Leafen's defaults because Notion's API
@@ -92,7 +92,7 @@ func notionMigrationViewUnsavedLeft(format notionMigrationViewFormat) []string {
 // import screen's own run: how many pages, row pages, templates, databases,
 // boards, other grouped views, tables' wraps, forms, views' own default
 // templates and views' row orders Leafen left at its defaults, which an
-// agent can match from Notion (decision of 2026-11-12, "6의 보탬"); a
+// agent can match from Notion; a
 // form's checkbox labels no reading brings.
 func notionMigrationFormatsLeftKinds(app core.App, jobID string) ([]notionMigrationFormatsLeftKind, error) {
 	left, err := notionMigrationFormatsLeftAll(app, jobID)

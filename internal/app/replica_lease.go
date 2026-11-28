@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// The pair's beats at the replica's place (decided 2026-10-17): a primary
+// The pair's beats at the replica's place: a primary
 // with a standby raises the beat in "replica/lease.json" every few seconds,
 // and the standby raises its own in "replica/standby.json". Neither compares
 // clocks with the other: each watches the other's beat change by its own.

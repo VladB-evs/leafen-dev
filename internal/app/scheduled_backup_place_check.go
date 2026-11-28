@@ -5,14 +5,14 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // refuseScheduledBackupPlace writes once to the place a save turns backups
 // on for, off this machine: S3-compatible storage or a WebDAV server. A
 // place that can't take a backup answers with the fields that are wrong;
-// what is missing is asked for by name, not blamed on the address (user
-// 2026-11-22: storage saved without its keys was refused as "the endpoint,
+// what is missing is asked for by name, not blamed on the address (storage
+// saved without its keys was once refused as "the endpoint,
 // region or bucket"). It answers whether it refused.
 func refuseScheduledBackupPlace(event *core.RequestEvent, input administratorScheduledBackupInput, current storedScheduledBackup) (bool, error) {
 	switch {

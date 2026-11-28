@@ -9,6 +9,7 @@ import type { Page, Session } from "@/types";
 import { useTranslation } from "react-i18next";
 import { DatabaseRowTrashBanner } from "../database/DatabaseRowTrashBanner";
 import { confirmAction } from "../ConfirmActionDialog";
+import { errorField } from "@/lib/errorField";
 
 /**
  * The banner on a page in the trash, as on a trashed Notion page: who moved
@@ -71,7 +72,7 @@ export function PageTrashBanner({
       });
     } catch (error) {
       notify(t(isLegalHoldPermanentDeleteError(error) ? "confirm.legalHoldError"
-        : (error as { code?: unknown } | null)?.code === pagePermanentDeleteErrorCodes.conflict ? "toast.deletingAlready" : "toast.couldntDelete"), "error");
+        : errorField(error, "code") === pagePermanentDeleteErrorCodes.conflict ? "toast.deletingAlready" : "toast.couldntDelete"), "error");
       return false;
     } finally {
       window.clearTimeout(slow);

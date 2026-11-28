@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The sign-in screen's "회사 계정으로 로그인" (the multi-server decision's
-// 2026-10-20 "같은 날 다듬음", as Notion's "Continue with SSO"): a person's
+// The sign-in screen's "회사 계정으로 로그인" (as Notion's "Continue with
+// SSO"): a person's
 // work email names its domain, and an organization that verified it and
 // signs in with SAML is where the sign-in starts. Which domains a server has
 // isn't told: an address with none gets the same one answer, and the tries
@@ -59,5 +59,6 @@ func companySignInAvailable(app core.App) bool {
 			JOIN {{leafen_saml_providers}} [[provider]] ON [[provider]].[[organization_id]] = [[domain]].[[organization_id]]
 			WHERE [[domain]].[[status]] = 'verified' AND [[provider]].[[enabled]] = 1)
 	`).Row(&found)
+	// dropped read: an offer on the sign-in screen only; unread, company sign-in isn't offered this time
 	return err == nil && found == 1
 }

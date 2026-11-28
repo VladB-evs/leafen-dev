@@ -5,13 +5,13 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The app's own server lets the person who owns its device back in when the
-// window lost its sign-in (the multi-server decision of 2026-10-20: "the
-// desktop gets a new code by the system's owner check"): the shell asks the
+// window lost its sign-in (the desktop gets a new code by the system's owner
+// check): the shell asks the
 // system — Touch ID, Face ID or the device's password — and only then makes a
 // one-time device code here, in the server's own process. No HTTP route makes
 // one, so a page can't skip the check. The organization's rules come first
@@ -60,7 +60,7 @@ func IssueDeviceOwnerCode(app core.App, accountID string) (string, error) {
 // SetupOwnerSignInBackCode makes a one-time device code for the person who
 // set the app's own server up, with no system check: the app's window,
 // landing on its sign-in page without that person having signed out there,
-// signs them back in by itself (user decision 2026-11-19 "넣어": a first
+// signs them back in by itself (a first
 // administrator made with a name alone, who has no password, is never kept
 // out by a sign-in the window lost). The shell asks it, and only for the
 // server it runs itself; a sign-out the person asked for leaves the owner

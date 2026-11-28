@@ -3,17 +3,17 @@ import type { Workspace } from "@/types";
 
 /**
  * The sidebar's one card place, over its foot where Notion keeps its "멤버
- * 초대" card (user decision 2026-11-22): one card at a time, the first of the
+ * 초대" card: one card at a time, the first of the
  * lines below whose turn it is. A card handled — its × or a press on it —
  * leaves the place empty for 24 hours, then the next one comes. A card whose
  * reason went (the outside address turned on, an agent connected) leaves by
  * itself and doesn't come back. Days and times are counted on this browser
- * alone and never sent. A new card is one more line here, named by the user.
+ * alone and never sent. A new card is one more line here.
  *
  * Guests and an app's workspace have none of them (the place isn't drawn
  * there); a member who adds no one (restricted) has no agents' settings and
  * no invitation either, so none. The GitHub star that came after seven days
- * of use left with the in-app credit (user decision 2026-11-25): its ask is
+ * of use left with the in-app credit: its ask is
  * the workspace menu's one line now (WorkspaceMenuGitHubLine.tsx).
  */
 export type SidebarCardId = "outside-address" | "connect-agent" | "invite-members";

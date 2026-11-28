@@ -7,11 +7,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A standby taking over takes the server's address with its data (the
-// built-in tunnel decision's changes of 2026-10-19): the replica carries the
+// A standby taking over takes the server's address with its data: the
+// replica carries the
 // Tailscale device's state, the server's identity and its own certificates,
 // so the server that took over answers at the same Tailscale address with the
 // same identity. Two copies must never answer at once — Tailscale marks a
@@ -59,6 +59,7 @@ func (runner *replicationRunner) notePausedRemoteAccess(paused bool) {
 			return
 		}
 		settings, err := loadServerTunnelSettings(runner.app)
+		// dropped read: a notice only; unread, none is noted this time
 		if err != nil || !sharesWithCopies(runner.app, settings) {
 			return
 		}
@@ -78,6 +79,7 @@ func (runner *replicationRunner) notePausedRemoteAccess(paused bool) {
 	if readReplicaFence(runner.app.DataDir()) != nil {
 		return
 	}
+	// dropped read: unread, the outside way isn't applied now; the tunnel's follow applies it at its next look
 	if settings, err := loadServerTunnelSettings(runner.app); err == nil {
 		_ = serverTunnelOf(runner.app).apply(settings)
 	}
@@ -125,13 +127,16 @@ func (runner *replicationRunner) becomeMoved(moved errReplicaMoved) {
 	// The address follows the server that took over, which holds the same
 	// device and keys: nothing outside reaches this one any more
 	// (replica_remote_access.go).
+	// The tunnel stops whether or not its settings read; only their note waits.
+	tunnel := serverTunnelOf(runner.app)
+	tunnel.stop()
 	if settings, err := loadServerTunnelSettings(runner.app); err == nil {
-		tunnel := serverTunnelOf(runner.app)
-		tunnel.stop()
 		if settings.Mode != serverTunnelOff && settings.Mode != "" {
 			tunnel.set(serverTunnelStateOff, "", remoteAccessHeld(runner.app))
 		}
 		tunnel.noteAddressChange(settings)
+	} else {
+		runner.app.Logger().Warn("replica: the public address's settings not read after the move", "error", err)
 	}
 	runner.app.Logger().Warn("replica: another server took the replica over; this one takes no more changes", "movedTo", moved.origin)
 }

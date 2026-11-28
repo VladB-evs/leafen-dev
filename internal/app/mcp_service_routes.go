@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A person's services: look at an address before connecting it, list them,
@@ -236,6 +236,7 @@ func listMCPServicesRoute(event *core.RequestEvent) error {
 	// A client of the person's own after an address change (mcp_service_address_change.go).
 	if origin, err := outwardServerOrigin(event.Request); err == nil {
 		for index := range services {
+			// dropped read: a listing's details only; unread, the service is listed without them
 			if stored, err := loadMCPService(event.App, userID, services[index].ID); err == nil {
 				services[index] = stored.withReturn(event.App, services[index], origin)
 			}

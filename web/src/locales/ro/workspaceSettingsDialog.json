@@ -1960,6 +1960,7 @@
     "copyText": "Copiază textul",
     "pasteHint": "Copiază textul și lipește-l într-un agent precum Claude Code sau Codex: se conectează singur.",
     "keyLine": "Cheia pe care o primește un agent: propriile mele permisiuni · până la {{date}} (conectorii aplicațiilor de chat se reînnoiesc singuri cât timp sunt folosiți)",
+    "narrowLine": "În mod implicit, un agent ajunge peste tot unde ajungi tu. Ca să îi dai mai puțin, creează în schimb un token MCP (Setări → Funcționalități → Agenți → Adresă și chei MCP → Creează cheie): un singur spațiu de lucru, cu paginile și instrumentele pe care le alegi în pagina lui.",
     "workspacesLegend": "Spații de lucru de conectat",
     "defaultWorkspaceLine": "Spațiu de lucru implicit: unde lucrează agentul când nu specifică niciun spațiu de lucru",
     "defaultWorkspaceLabel": "Spațiu de lucru implicit",
@@ -1969,7 +1970,7 @@
     "cursor": "Conectează Cursor",
     "vscode": "Adaugă în VS Code",
     "instructionTitle": "Linii pentru fișierul de instrucțiuni",
-    "instructionHint": "Adaugă-le în fișierul de instrucțiuni pentru tot utilizatorul (~/.claude/CLAUDE.md sau ~/.codex/AGENTS.md), ca agentul să folosească Leafen ca memorie oriunde. Ca să le limitezi mai târziu la un singur folder, mută-le în fișierul propriu al folderului (CLAUDE.md, AGENTS.md). Include doar adresa, niciodată o cheie.",
+    "instructionHint": "Adaugă-le unde alegi; nimic nu face asta pentru tine: în fișierul tău de instrucțiuni la nivel de utilizator (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md sau al agentului tău), iar agentul caută în Leafen înainte de a răspunde despre munca ta în fiecare proiect; sau în fișierul unui singur proiect (CLAUDE.md, AGENTS.md în folderul lui), iar agentul face asta doar pentru munca de acolo. Include doar adresa, niciodată o cheie.",
     "httpsRequired": "Această adresă ({{origin}}) nu este criptată, așa că agenții nu se pot conecta la ea.",
     "httpsRequiredChoose": "Activează o adresă publică pentru a te conecta prin HTTPS. Pentru un agent pe acest computer, poți deschide Leafen la adresa lui localhost și te poți conecta acolo.",
     "httpsRequiredAsk": "Cere administratorului serverului să activeze o adresă publică. Pentru un agent pe computerul serverului, poți deschide Leafen la adresa lui localhost și te poți conecta acolo.",
@@ -2879,5 +2880,6 @@
   "auditSettingOthers_few": "{{count}} alte setări",
   "auditSettingOthers_other": "{{count}} de alte setări",
   "emailRemove": "Elimină",
-  "emailRemoved": "Adresa de e-mail a fost eliminată"
+  "emailRemoved": "Adresa de e-mail a fost eliminată",
+  "auditOutwardConnectionsUpdate": "Conexiuni externe activate sau dezactivate"
 }

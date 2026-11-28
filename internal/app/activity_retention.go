@@ -7,13 +7,13 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // activityRetentionDefaultDays is how long an organization keeps its updates
-// feed and its page analytics and page views unless it chooses (the audit
-// decision's 2026-10-21 22:42 addition 2); 0 days keeps them.
+// feed and its page analytics and page views unless it chooses; 0 days
+// keeps them.
 const activityRetentionDefaultDays = 365
 
 const activityRetentionDay = int64(24 * time.Hour / time.Millisecond)

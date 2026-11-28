@@ -10,7 +10,7 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const notionAdminMCPConnectionsMaxBodyBytes = 64 << 10

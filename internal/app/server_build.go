@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a server says of its own build (2026-11-16: an agent could not tell
@@ -130,7 +130,7 @@ func currentServerBuild(app core.App) serverBuild {
 	} else if written := serverProgramTime(); !written.IsZero() {
 		build.BuiltAt, build.BuiltAtFrom = written.UTC().Format(time.RFC3339), "program file"
 	}
-	_ = app.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`).Row(&build.SchemaVersion)
+	build.SchemaVersion, _ = dataSchemaVersion(app) // dropped read: shown only; unread, none
 	for _, seen := range readServerBuildsSeen(app) {
 		if seen.Build == build.Build {
 			build.DeployedAt = time.UnixMilli(seen.FirstStartedAt).UTC().Format(time.RFC3339)

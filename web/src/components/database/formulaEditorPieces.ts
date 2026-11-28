@@ -1,4 +1,6 @@
-import type { DbProperty } from "@/lib/types";
+import { useMemo } from "react";
+import type { DbProperty, Page } from "@/lib/types";
+import { relationPagesInOrder, useRelationPageVisits } from "./relationPageOrder";
 import { formulaPageField, resolveFormulaPropertyReference } from "./formulaReferences";
 import { formulaPieces, type FormulaPiece, type FormulaProblem, type FormulaScopeName } from "./formulaEditorModel";
 import { formulaPropertyTypes } from "./formulaPropertyTypes";
@@ -54,4 +56,32 @@ export function formulaUnderlined<T extends { start?: number; end?: number }>(pi
     if (runStart < mark.end! && at > mark.start!) [start, end] = [Math.min(start, runStart), Math.max(end, at)];
   });
   return start === mark.start && end === mark.end ? mark : { ...mark, start, end };
+}
+
+const NO_VISITS: ReadonlyMap<string, number> = new Map();
+
+/**
+ * The pages the editor may preview a formula on: its database's rows and the
+ * page it was opened on whether its parent is loaded or not (a row page opened
+ * by its address has none), in the order Notion's list of them gives — one
+ * search of the database, as its relation picker's (relationPagesInOrder):
+ * the pages the reader visited first, the latest first, then the rest by when
+ * they were last edited, the latest first. The page it was opened on is ticked
+ * where it falls, first only as the page just visited (seen 2026-11-28 in
+ * Chrome, two tabs, six rows R1-R6: R6 and R3 visited, R2 edited a minute
+ * after R4, R1 and R5 before them — from the table's cell on R5 "R6, R3, R2,
+ * R4, R1, R5 ✓", by R1's address "R1 ✓, R6, R3, R2, R4, R5"; an edit of the
+ * last minute may not count yet).
+ */
+export function formulaPreviewRows(pagesById: Readonly<Record<string, Page>>, databaseId: string, openedOn?: string,
+  visited: ReadonlyMap<string, number> = NO_VISITS): Page[] {
+  return relationPagesInOrder(Object.values(pagesById).filter((page) => (page.id === openedOn || page.parentType === "database" &&
+    page.parentId === databaseId) && !page.inTrash && !page.archivedAt), visited);
+}
+
+/** The pages to preview on (formulaPreviewRows), the reader's visits read as the editor opens. */
+export function useFormulaPreviewRows(pagesById: Readonly<Record<string, Page>>, databaseId: string, openedOn?: string): Page[] {
+  const rows = useMemo(() => formulaPreviewRows(pagesById, databaseId, openedOn), [databaseId, openedOn, pagesById]);
+  const visited = useRelationPageVisits(rows.length > 0, rows[0]?.workspaceId ?? "");
+  return useMemo(() => relationPagesInOrder(rows, visited), [rows, visited]);
 }

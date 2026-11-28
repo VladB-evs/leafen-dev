@@ -1921,6 +1921,7 @@
     "copyText": "Kwafi rubutu",
     "pasteHint": "Kwafi rubutun ka manna a cikin wakili kamar Claude Code ko Codex: yana haɗa kansa.",
     "keyLine": "Maɓallin da wakili ke samu: izinina na kaina · har zuwa {{date}} (masu haɗawa na manhajojin hira suna sabunta kansu yayin amfani)",
+    "narrowLine": "A bisa tsoho, wakili yana isa duk inda ka isa. Don ba shi ƙasa da haka, sai ka mai da shi MCP token maimakon (Saituna → Fasaloli → Wakilai → Adireshin MCP da maɓallai → Ƙirƙiri maɓalli): sararin aiki ɗaya, tare da shafuka da kayan aikin da ka zaɓa a shafinsa.",
     "workspacesLegend": "Wuraren aiki don haɗawa",
     "defaultWorkspaceLine": "Wurin aiki na asali: inda wakili yake aiki idan bai ambaci wurin aiki ba",
     "defaultWorkspaceLabel": "Wurin aiki na asali",
@@ -1930,7 +1931,7 @@
     "cursor": "Haɗa Cursor",
     "vscode": "Ƙara zuwa VS Code",
     "instructionTitle": "Layukan fayil ɗin umarninka",
-    "instructionHint": "Ƙara su a fayil ɗin umarninka na dukan mai amfani (~/.claude/CLAUDE.md ko ~/.codex/AGENTS.md) domin wakila ta yi amfani da Leafen a matsayin ƙwaƙwalwar ka a ko'ina; idan daga baya kana so su kasance a babban fayil ɗaya, matsa su zuwa na wannan babban fayil ɗin (CLAUDE.md, AGENTS.md). Ka saka adireshin kawai, kada ka saka maɓalli.",
+    "instructionHint": "Ku saka su inda kuka zaɓa, wanda babu abin da zai yi muku shi: a cikin fayil ɗin umarnin ku na dukan mai amfani (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md ko na agent ɗin ku), kuma agent ɗin zai nemi Leafen kafin ya amsa game da aikinku a kowane aiki; ko kuma a cikin na aiki ɗaya (CLAUDE.md, AGENTS.md a cikin babban fayil ɗinsa), kuma aikin da ke can kaɗai zai yi haka. Ku saka adireshin kawai, kada ku taɓa saka maɓalli.",
     "httpsRequired": "Wannan adireshin ({{origin}}) ba a ɓoye shi ba, don haka wakilai ba za su iya haɗawa da shi ba.",
     "httpsRequiredChoose": "Kunna adireshin jama'a don haɗawa ta HTTPS. Idan wakilar tana kan wannan kwamfutar, za ka iya buɗe Leafen a adireshinta na localhost ka haɗa a nan.",
     "httpsRequiredAsk": "Ka nemi mai kula da uwar garken ya kunna adireshin jama'a. Idan wakilar tana kan kwamfutar uwar garken, za ka iya buɗe Leafen a adireshinta na localhost ka haɗa a nan.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} saitin dabam",
   "auditSettingOthers_other": "{{count}} sauran saituna",
   "emailRemove": "Cire",
-  "emailRemoved": "An cire adireshin imel"
+  "emailRemoved": "An cire adireshin imel",
+  "auditOutwardConnectionsUpdate": "An kunna ko kashe haɗin waje"
 }

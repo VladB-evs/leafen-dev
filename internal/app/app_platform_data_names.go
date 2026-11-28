@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An app's data takes the names of the people it is for (docs/apps.md
@@ -346,10 +346,11 @@ func appDataWrittenConfig(config string, names map[string]string) string {
 // data by the names it wrote: the column and its options keep the names
 // they were made with (an app writes back what GET /app-data gave it — the
 // Approvals app's people columns took their written names back, 2026-11-15).
-func appGraphWriteInMadeNames(app core.App, held any, input *graphMutationInput) {
+// err is what a column was made from not read: the change isn't made then.
+func appGraphWriteInMadeNames(app core.App, held any, input *graphMutationInput) error {
 	authority, ok := held.(userKeyAuthority)
 	if !ok || authority.AppInstallID == "" || authority.TenancyKey == "" {
-		return
+		return nil
 	}
 	made := map[string]map[string]string{}
 	for _, operation := range input.Operations {
@@ -359,7 +360,10 @@ func appGraphWriteInMadeNames(app core.App, held any, input *graphMutationInput)
 		}
 		names, read := made[property.DataSourceID]
 		if !read {
-			spec, _ := appDataSourceSpec(app, authority.AppInstallID, authority.TenancyKey, "", property.DataSourceID)
+			spec, _, err := appDataSourceSpec(app, authority.AppInstallID, authority.TenancyKey, "", property.DataSourceID)
+			if err != nil {
+				return err
+			}
 			kept := appDataMade{}
 			_ = json.Unmarshal([]byte(spec), &kept)
 			names, made[property.DataSourceID] = kept.Names, kept.Names
@@ -372,41 +376,46 @@ func appGraphWriteInMadeNames(app core.App, held any, input *graphMutationInput)
 			property.Config = json.RawMessage(appDataWrittenConfig(string(property.Config), names))
 		}
 	}
+	return nil
 }
 
 // appDataSourceSpec is what the app's data source was made from, when it is
 // one of the app's in the organization — its data or a person's own — and,
-// when a key is given, the one that step made.
-func appDataSourceSpec(app core.App, installID, tenancy, key, sourceID string) (string, bool) {
+// when a key is given, the one that step made; err is that not read.
+func appDataSourceSpec(app core.App, installID, tenancy, key, sourceID string) (string, bool, error) {
 	var spec string
-	err := app.DB().NewQuery(`SELECT [[spec]] FROM {{leafen_app_data}} WHERE [[install_id]] = {:install}
+	found, err := queryRow(app.DB().NewQuery(`SELECT [[spec]] FROM {{leafen_app_data}} WHERE [[install_id]] = {:install}
 			AND [[tenancy_key]] = {:tenancy} AND ({:key} = '' OR [[data_key]] = {:key}) AND [[data_source_id]] = {:source}
 		UNION ALL SELECT [[spec]] FROM {{leafen_app_person_data}} WHERE [[install_id]] = {:install}
 			AND [[tenancy_key]] = {:tenancy} AND ({:key} = '' OR [[data_key]] = {:key}) AND [[data_source_id]] = {:source}
-		LIMIT 1`).Bind(dbx.Params{"install": installID, "tenancy": tenancy, "key": key, "source": sourceID}).Row(&spec)
-	return spec, err == nil
+		LIMIT 1`).Bind(dbx.Params{"install": installID, "tenancy": tenancy, "key": key, "source": sourceID}), &spec)
+	return spec, found, err
 }
 
 // appQueryInMadeNames reads an app's query of its own data by the names it
 // wrote: an option a condition names (the SDKs send options by name) is the
-// one it became. held is the request's authority as the request holds it.
-func appQueryInMadeNames(app core.App, held any, input *databaseQueryRequest) {
+// one it became. held is the request's authority as the request holds it;
+// err is what it was made from not read.
+func appQueryInMadeNames(app core.App, held any, input *databaseQueryRequest) error {
 	authority, ok := held.(userKeyAuthority)
 	if !ok || authority.AppInstallID == "" || authority.TenancyKey == "" || input.FilterGroup == nil || len(input.DataSourceID) == 0 {
-		return
+		return nil
 	}
-	spec, known := appDataSourceSpec(app, authority.AppInstallID, authority.TenancyKey, "", input.DataSourceID)
+	spec, known, err := appDataSourceSpec(app, authority.AppInstallID, authority.TenancyKey, "", input.DataSourceID)
+	if err != nil {
+		return err
+	}
 	made := appDataMade{}
 	if !known || json.Unmarshal([]byte(spec), &made) != nil || len(made.Names) == 0 {
-		return
+		return nil
 	}
 	rows := []struct {
 		ID   string `db:"id"`
 		Type string `db:"type"`
 	}{}
-	if app.DB().NewQuery(`SELECT [[id]], [[type]] FROM {{leafen_database_properties}} WHERE [[data_source_id]] = {:source}`).
-		Bind(dbx.Params{"source": input.DataSourceID}).All(&rows) != nil {
-		return
+	if err := queryAll(app.DB().NewQuery(`SELECT [[id]], [[type]] FROM {{leafen_database_properties}} WHERE [[data_source_id]] = {:source}`).
+		Bind(dbx.Params{"source": input.DataSourceID}), &rows); err != nil {
+		return err
 	}
 	options := map[string]bool{}
 	for _, row := range rows {
@@ -414,6 +423,7 @@ func appQueryInMadeNames(app core.App, held any, input *databaseQueryRequest) {
 	}
 	group := appQueryGroupInMadeNames(*input.FilterGroup, options, made.Names)
 	input.FilterGroup = &group
+	return nil
 }
 
 func appQueryGroupInMadeNames(group databaseQueryFilterGroup, options map[string]bool, names map[string]string) databaseQueryFilterGroup {

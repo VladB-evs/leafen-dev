@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The answers that make or change a data source's properties say the names
@@ -77,6 +77,7 @@ func mcpPropertyNameNotes(
 	beforeSides map[string]mcpTwoWaySide, renamed map[string]string,
 ) []string {
 	names, sides, err := mcpSourceProperties(app, dataSourceID)
+	// dropped read: notes for the agent only; unread, none are added
 	if err != nil {
 		return nil
 	}
@@ -94,13 +95,16 @@ func mcpPropertyNameNotes(
 	}
 	mcpAwaitPairsMade(ctx, app, made)
 	ownerID := ""
-	_ = app.DB().NewQuery(`SELECT [[owner]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": dataSourceID}).Row(&ownerID)
+	// dropped read: the answer's notes only; unread, a name it can't tell
+	// leaves its note out, as below.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[owner]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": dataSourceID}), &ownerID)
 	for _, id := range mcpByName(names, made) {
 		side := made[id]
 		asked := side.Asked
 		if asked == "" {
 			// None asked: this data source's name, as the server names it.
+			// dropped read: notes for the agent only; unread, that note isn't added
 			if asked, err = databaseRelationPairDefaultName(app, ownerID, dataSourceID); err != nil {
 				continue
 			}
@@ -108,6 +112,7 @@ func mcpPropertyNameNotes(
 		name, verb := "", "is"
 		if err := app.DB().NewQuery(`SELECT [[name]] FROM {{leafen_database_properties}} WHERE [[id]] = {:id} AND [[data_source_id]] = {:target}`).
 			Bind(dbx.Params{"id": side.PairID, "target": side.Target}).Row(&name); err != nil {
+			// dropped read: notes for the agent only; unread, that note isn't added
 			if name, err = databaseRelationPairNameAsMade(app, ownerID, side.Target, side.PairID, asked); err != nil {
 				continue
 			}
@@ -162,6 +167,7 @@ func mcpAwaitPairsMade(ctx context.Context, app core.App, sides map[string]mcpTw
 	}
 	for until := time.Now().Add(mcpPairNameWait); time.Now().Before(until) && ctx.Err() == nil; time.Sleep(20 * time.Millisecond) {
 		pending := 0
+		// dropped read: only waits for the pairs to be made; unread, it stops waiting and they are made by themselves
 		if err := app.DB().NewQuery(`
 			SELECT COUNT(*) FROM {{leafen_database_relation_pair_work}}
 			WHERE [[status]] = 'pending' AND [[kind]] = {:kind}
@@ -178,7 +184,7 @@ func updateMCPDataSourceSayingNames(
 	ctx context.Context, request *mcp.CallToolRequest, app core.App, input notionMCPUpdateDataSourceInput,
 ) (*mcp.CallToolResult, notionMCPDatabaseAnswer, error) {
 	dataSourceID, _ := mcpLocalDataSourceID(app, input.DataSourceID)
-	_, beforeSides, _ := mcpSourceProperties(app, dataSourceID)
+	_, beforeSides, _ := mcpSourceProperties(app, dataSourceID) // dropped read: the answer's notes only; unread, every side reads as new
 	// The change says the name each property it renamed was last asked for,
 	// one it adds and renames too.
 	renamed := map[string]string{}

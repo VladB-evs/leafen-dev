@@ -1,5 +1,5 @@
-// A data source's mention is the source's own, as Notion's (user decision
-// 2026-11-22): the server keeps it as a database mention named by the
+// A data source's mention is the source's own, as Notion's: the server keeps
+// it as a database mention named by the
 // source's address, collection://<its ID> (data_source_mentions.go), one
 // nothing here answers to by the ID written. Its name follows the source's
 // renames as Notion's does, read as it comes on screen

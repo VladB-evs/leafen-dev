@@ -154,10 +154,9 @@ export function createTableRowSteps({ graph, pageId, persist, rereadGraph, sessi
   // trash's one way (rowTrashKept.ts): kept for a server out of reach, they
   // stay as shown and go once it can take them, the page read then. One the
   // server refuses, changed since, puts the rows back as they were, the table
-  // saying so (user decision 2026-11-12: a press answers on the next frame —
-  // ⌘Z of a copy waited for the server, 925 ms on the NAS, 2026-11-14;
-  // 2026-11-25: a server out of reach was said to be a row changed elsewhere,
-  // and the row came back 25 ms after ⌘Z).
+  // saying so (a press answers on the next frame — ⌘Z of a copy waited for
+  // the server, 925 ms on a NAS, and a server out of reach was said to be a
+  // row changed elsewhere, and the row came back 25 ms after ⌘Z).
   function showMoved(step: RowStep, rowIds: readonly string[], trash: boolean) {
     const drawn = trash ? (store ? rowsDrawn(store, rowIds) : graph.rows.filter(({ id }) => descendantIds(graph.rows, rowIds).has(id)))
       : drawnWhenTrashed.get(step) ?? step.drawn ?? [];
@@ -357,7 +356,7 @@ export function createTableRowSteps({ graph, pageId, persist, rereadGraph, sessi
     rowsTrashed: recordRows ? (rowIds, drawn, letGo) => recordRows({ key: `rows/trashed/${newId()}`, kind: "trashed", rowIds: [...rowIds],
       ...(drawn?.length ? { drawn } : {}), ...(letGo ? { letGo } : {}) }) : undefined,
     stepRows,
-    // The rows leave the table at the press (user decision 2026-11-12: a
+    // The rows leave the table at the press (a
     // press answers on the next frame — they stayed until the server had
     // deleted them); refused, they are back where they were drawn.
     async deleteRows(rowIds, isCurrent) {
@@ -418,8 +417,8 @@ export function createTableRowSteps({ graph, pageId, persist, rereadGraph, sessi
       // The copies show at the press, in their places and chosen, under the
       // IDs the server gives them (rowCopiesHere.ts), on their way until the
       // server has made them behind (copiesOnTheirWay.ts); a view keeping its
-      // own order places them as they show (user decision 2026-11-12: a press
-      // answers on the next frame — they came 645–737 ms after it, 2026-11-14).
+      // own order places them as they show (a press answers on the next frame —
+      // they came 645–737 ms after it).
       let targets: ReadonlyMap<string, string>[];
       try {
         targets = await Promise.all(roots.map((row, index) => rowCopyIds(session.user.id, graph.rows, row.id, requests[index]!)));

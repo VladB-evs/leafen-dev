@@ -96,7 +96,7 @@ export function WorkspaceAddMembersDialog({
   const [query, setQuery] = useState("");
   const [listOpen, setListOpen] = useState(false);
   const [active, setActive] = useState(0);
-  // 멤버, or 제한된 멤버 where the organization module gives it (user decision 2026-10-30).
+  // 멤버, or 제한된 멤버 where the organization module gives it.
   const [role, setRole] = useState<AddMembersRole>("member");
   const roles: AddMembersRole[] = organizationModule()?.restrictMember ? ["member", "restricted"] : ["member"];
   const [message, setMessage] = useState("");

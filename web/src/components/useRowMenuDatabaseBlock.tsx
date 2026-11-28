@@ -7,6 +7,7 @@ import { useOpenPageGraphStore } from "@/lib/pageGraphStore";
 import { pageHref } from "@/lib/navigation";
 import { usePageNames } from "@/lib/pageNames";
 import { pushRoute } from "@/lib/router";
+import { archivesPages, useWorkspaceGuest } from "@/lib/pageReaderChrome";
 import { useOptionalProductToast, type useProductToast } from "@/lib/productToast";
 import { BlockMoveToDialog } from "./editor/BlockMoveToDialog";
 import { useInlineDatabaseAlone, type InlineDatabaseAlone } from "./editor/inlineDatabaseAlone";
@@ -39,8 +40,8 @@ export function InlineDatabaseMoveDialog({ alone, anchor, onClose }: {
       // Moved, it stays open alone where it went, a notice saying where with
       // "이동" and "실행 취소", as Notion's (seen 2026-11-11). The window
       // closes at the press and the database shows alone where it went,
-      // and back where it was at the press of "실행 취소" (user decision
-      // 2026-11-12: a press answers on the next frame); the server moves it
+      // and back where it was at the press of "실행 취소" (a press answers on the
+      // next frame); the server moves it
       // behind, a refusal saying so and showing it where it was.
       onChooseDestination={(_id, _signal, destination) => {
         const going = showInlineDatabaseMovedTo(store, blockId, destination.id, move.session.user.id);
@@ -83,6 +84,8 @@ export function useRowMenuDatabaseBlock({ blockId, canEdit, menuRef, onClose, no
   const alone = useInlineDatabaseAlone(blockId);
   const imports = useProductPagesSelect((pages) => Boolean(pages?.openImport)), pagesNow = useProductPagesNow();
   const [moveAnchor, setMoveAnchor] = useState<MovePopoverAnchor | null | undefined>(undefined);
+  // A guest archives no database (archivesPages), on a phone's sheet as in the menu.
+  const archives = archivesPages(useWorkspaceGuest(alone?.workspaceId));
   if (!alone || !canEdit) return null;
   const duplicate = (withoutContent: boolean) => {
     onClose();
@@ -126,7 +129,7 @@ export function useRowMenuDatabaseBlock({ blockId, canEdit, menuRef, onClose, no
       onDuplicate: () => duplicate(false), onDuplicateWithoutContent: alone.views ? undefined : () => duplicate(true), onDuplicateToPrivate: undefined,
       move: onMove ? { onPress: onMove } : undefined, onTrash: trash,
       lock: { on: alone.locked, label: lockLabel, onToggle: onLock },
-      archive: alone.views || alone.locked ? undefined : { label: t(alone.archived ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onToggle: archive },
+      archive: alone.views || alone.locked || !archives ? undefined : { label: t(alone.archived ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onToggle: archive },
     },
     /** Its own version history, which "버전 기록" opens in place of its page's. */
     history: { pageId: alone.pageId, workspaceId: alone.workspaceId, blockId: alone.blockId, sourceId: alone.dataSourceId, title: alone.title },

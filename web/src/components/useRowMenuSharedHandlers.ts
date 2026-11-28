@@ -4,7 +4,6 @@ import { type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "@/api";
 import { copyPageLink } from "@/components/editor/pageLinkClipboard";
-import { copyText } from "@/lib/copyText";
 import { openPageInNewTab, readPageLinkToCopy } from "@/lib/databasePageLink";
 import { newWikiDatabaseNames } from "@/lib/fullPageDatabase";
 import { withLoadDeadline } from "@/lib/lazyScreen";
@@ -142,14 +141,10 @@ export function useRowMenuSharedHandlers({ page, session, anchor, menuRef, hangs
     onFailure: () => notify(t("rowMenu:toast.couldntCopyLink"), "error"),
     onSuccess: () => notify(t("rowMenu:toast.copiedLink"), "success"),
   });
-  // "페이지 내용 복사하기": the page's contents as Markdown, without its title.
+  // "페이지 내용 복사하기": its blocks as their copy gives them (pageContentsCopy.ts).
   const copyContents = () => runOperation(async (signal) => {
-    const adapter = await withLoadDeadline(import("./nativeExport"));
-    const markdown = (await adapter.readPageMarkdown(page, { session, signal })).replace(/^# .*\n\n?/u, "");
-    // An empty page has nothing to copy, which isn't a failure.
-    if (!markdown.trim()) return false;
-    if (!(await copyText(markdown))) throw new Error("Copy failed.");
-    return true;
+    const { copyPageContents } = await withLoadDeadline(import("./pageContentsCopy"));
+    return copyPageContents(session, page, signal);
   }, {
     onFailure: () => notify(t("rowMenu:toast.couldntCopyContents"), "error"),
     onSuccess: (copied) => notify(t(copied ? "rowMenu:toast.copiedContents" : "rowMenu:toast.nothingToCopy"), copied ? "success" : "default"),

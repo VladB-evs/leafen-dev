@@ -18,9 +18,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // A catalog's packages and revocations (docs/app-platform.md 16, T5): a
@@ -226,7 +226,7 @@ func fetchAppCatalogPackage(app core.App, catalogID, appID, actorID string) (str
 		err = app.DB().NewQuery(`SELECT [[data]] FROM {{leafen_app_catalog_packages}} WHERE [[catalog_id]] = {:catalog} AND [[sha256]] = {:digest}`).
 			Bind(dbx.Params{"catalog": catalog.ID, "digest": entry.Package.SHA256}).Row(&raw)
 		if err != nil {
-			return "", fmt.Errorf("%w: the catalog's bundle didn't bring this app's package", errAppCatalogUnreachable)
+			return "", refusedUnlessStorage(fmt.Errorf("%w: the catalog's bundle didn't bring this app's package", errAppCatalogUnreachable), err)
 		}
 		digest := sha256.Sum256(raw)
 		if hex.EncodeToString(digest[:]) != entry.Package.SHA256 {

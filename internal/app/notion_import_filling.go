@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A data source a Notion import is still making answers a query or a fetch
@@ -84,6 +84,7 @@ type notionImportFillingJob struct {
 
 func loadNotionImportFillingJob(app core.App, jobID string) (notionImportFillingJob, bool) {
 	job, err := loadStoredJob(app, jobID, "")
+	// dropped read: notices only; unread, no filling notice is given
 	if err != nil {
 		return notionImportFillingJob{}, false
 	}
@@ -115,6 +116,7 @@ func loadNotionImportFillingJob(app core.App, jobID string) (notionImportFilling
 // out leaves the read as it is.
 func notionImportFillingNotices(app core.App, dataSourceIDs ...string) []string {
 	filling, err := notionImportsFilling(app, dataSourceIDs)
+	// dropped read: notices only; unread, no filling notice is added this time
 	if err != nil || len(filling) == 0 {
 		return nil
 	}
@@ -154,7 +156,7 @@ func notionImportFillingRefusal(ctx context.Context, app core.App, refusal error
 	}
 	filling, err := notionImportsFilling(app, dataSourceIDs)
 	if err != nil {
-		return refusal
+		return refusedUnlessStorage(refusal, err)
 	}
 	for _, each := range filling {
 		if job, ok := loadNotionImportFillingJob(app, each.JobID); ok && job.Owner == authority.PrincipalID && !job.Moved.whole(each.Created) {

@@ -263,8 +263,8 @@ export function BlockMoveToDialog({
     let afterClose: void | (() => void) = undefined;
     if (onChooseDestination) afterClose = await onChooseDestination(destination.id, operation.signal, destination);
     else {
-      // Its own move closes the dialog at the press (user decision
-      // 2026-11-12: a press answers on the next frame — it stayed up until
+      // Its own move closes the dialog at the press (a press answers on the next
+      // frame — it stayed up until
       // the server's move job was done, a few round trips): the block goes
       // once the page it goes to is made, one made here first included
       // (pagesNotYetMade), by a move of its own that closing doesn't cancel;
@@ -314,7 +314,7 @@ export function BlockMoveToDialog({
 
   // The new private page shows in the press's own frame, in the sidebar,
   // and is chosen at once where what moves waits for it (madeHere), as
-  // Notion's (user decision 2026-11-12: a press answers on the next frame —
+  // Notion's (a press answers on the next frame —
   // it waited for the page to be kept here first): made on this device and
   // kept behind the press (showPageMadeHere); without an outbox, or for what
   // takes the move over without waiting, the server makes it first.

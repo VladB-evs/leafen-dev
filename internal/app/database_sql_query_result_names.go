@@ -10,44 +10,69 @@ import "strings"
 // (renderDatabaseSQLTokens), so SQLite names such a column by the rewritten
 // text, CAST ( `Price` AS TEXT ) (2026-11-19). Each column of the query's
 // first SELECT takes back the name its text as written gives, the ":1"
-// SQLite adds to a name it gave already included; the columns of a * keep
-// theirs.
+// SQLite adds to a name it gave already included. A * brings out a table's
+// columns under their names: a data source's by its properties', a SELECT's
+// in parentheses or a WITH table's as SQLite named them, an expression by its
+// rewritten text — so those take back the name the SELECT that wrote the
+// expression gives it, as SQLite run on the query as written names it
+// (2026-11-28, SQLite 3.51 and the server's: SELECT * FROM (SELECT "Num" * ?
+// FROM "S") gives a column "Num" * ?, the same through WITH, a join, t.* and
+// a SELECT within a SELECT).
 
-// databaseSQLResultName is a result column of the query's first SELECT: the
-// text SQLite reads it by as it runs, and as the query writes it. Ran is
-// empty for one named with AS; star is a * or table.*.
+// databaseSQLResultName is a result column of a SELECT: the text SQLite
+// reads it by as it runs, and as the query writes it. Ran is empty for one
+// named with AS; star is a * or table.*.
 type databaseSQLResultName struct {
 	ran, written string
 	star         bool
 }
 
+// databaseSQLResultNaming is how a query's result columns take back their
+// names as written: its first SELECT's columns in order, and every SELECT's
+// columns, by the text a * brings them out under.
+type databaseSQLResultNaming struct {
+	first, selects []databaseSQLResultName
+}
+
 // databaseSQLResultNames are the result columns of the query's first
-// SELECT outside parentheses, after WITH's tables: the query's result's;
-// parts are its tokens as they run (renderDatabaseSQLTokens).
-func databaseSQLResultNames(query string, tokens []databaseSQLToken, parts []string) []databaseSQLResultName {
+// SELECT outside parentheses, after WITH's tables — the query's result's —
+// and those of each of its SELECTs; parts are its tokens as they run
+// (renderDatabaseSQLTokens).
+func databaseSQLResultNames(query string, tokens []databaseSQLToken, parts []string) databaseSQLResultNaming {
+	naming := databaseSQLResultNaming{}
 	if len(parts) != len(tokens) {
-		return nil
+		return naming
 	}
-	at, depth := -1, 0
-	for index := 0; index < len(tokens) && at < 0; index++ {
-		depth += databaseSQLDepthChange(tokens[index])
-		if depth == 0 && tokens[index].Kind == databaseSQLTokenWord && tokens[index].Text == "SELECT" {
-			at = index + 1
+	depth, found := 0, false
+	for index, token := range tokens {
+		depth += databaseSQLDepthChange(token)
+		if token.Kind != databaseSQLTokenWord || token.Text != "SELECT" {
+			continue
 		}
+		names := databaseSQLSelectResultNames(query, tokens, parts, index+1)
+		if depth == 0 && !found {
+			naming.first, found = names, true
+		}
+		naming.selects = append(naming.selects, names...)
 	}
-	if at < 0 {
-		return nil
-	}
+	return naming
+}
+
+// databaseSQLSelectResultNames are one SELECT's result columns, from the
+// token after its SELECT to the end of its list: the next clause, the end
+// of the query, or the parenthesis around the SELECT. Nil when a column has
+// no tokens.
+func databaseSQLSelectResultNames(query string, tokens []databaseSQLToken, parts []string, at int) []databaseSQLResultName {
 	if at < len(tokens) && tokens[at].Kind == databaseSQLTokenWord && (tokens[at].Text == "DISTINCT" || tokens[at].Text == "ALL") {
 		at++
 	}
 	names := []databaseSQLResultName{}
-	first := at
+	first, depth := at, 0
 	for index := at; index <= len(tokens); index++ {
 		if index < len(tokens) {
 			depth += databaseSQLDepthChange(tokens[index])
-			if depth != 0 || tokens[index].Kind == databaseSQLTokenRightParen ||
-				tokens[index].Kind != databaseSQLTokenComma && !databaseSQLResultListEnds(tokens, index) {
+			if depth > 0 || depth == 0 && (tokens[index].Kind == databaseSQLTokenRightParen ||
+				tokens[index].Kind != databaseSQLTokenComma && !databaseSQLResultListEnds(tokens, index)) {
 				continue
 			}
 		}
@@ -93,7 +118,7 @@ func databaseSQLResultListEnds(tokens []databaseSQLToken, index int) bool {
 }
 
 // databaseSQLResultNameOf is one result column, by its tokens and their
-// parts as they run: a ? runs as one.
+// parts as they run.
 func databaseSQLResultNameOf(query string, tokens []databaseSQLToken, parts []string) databaseSQLResultName {
 	last := tokens[len(tokens)-1]
 	if last.Kind == databaseSQLTokenOperator && last.Text == "*" &&
@@ -111,20 +136,15 @@ func databaseSQLResultNameOf(query string, tokens []databaseSQLToken, parts []st
 	if start < 0 || end <= start || end > len(query) {
 		return databaseSQLResultName{}
 	}
-	ran := make([]string, len(parts))
-	for index, part := range parts {
-		if tokens[index].Kind == databaseSQLTokenParameter {
-			part = "?"
-		}
-		ran[index] = part
-	}
-	return databaseSQLResultName{ran: strings.Join(ran, " "), written: query[start:end]}
+	return databaseSQLResultName{ran: strings.Join(parts, " "), written: query[start:end]}
 }
 
 // databaseSQLWrittenResultColumns are the result's column names with each
-// of the first SELECT's columns named as written: those before a * from the
-// first, those after the last * from the last.
-func databaseSQLWrittenResultColumns(columns []string, names []databaseSQLResultName) []string {
+// of the first SELECT's columns named as written — those before a * from the
+// first, those after the last * from the last — and those a * brings out by
+// the SELECT that wrote them.
+func databaseSQLWrittenResultColumns(columns []string, naming databaseSQLResultNaming) []string {
+	names := naming.first
 	written := append([]string(nil), columns...)
 	leading, trailing, starred := len(names), 0, false
 	for index, name := range names {
@@ -141,11 +161,25 @@ func databaseSQLWrittenResultColumns(columns []string, names []databaseSQLResult
 	for index := 0; index < leading; index++ {
 		written[index] = names[index].named(columns[index])
 	}
+	for index := leading; index < len(columns)-trailing; index++ {
+		written[index] = naming.broughtOut(columns[index])
+	}
 	for index := len(names) - trailing; index < len(names); index++ {
 		column := len(columns) - (len(names) - index)
 		written[column] = names[index].named(columns[column])
 	}
 	return written
+}
+
+// broughtOut is the name of a column a * brought out, as the first SELECT
+// that wrote its text names it; a column of a data source keeps its name.
+func (naming databaseSQLResultNaming) broughtOut(column string) string {
+	for _, name := range naming.selects {
+		if renamed := name.named(column); renamed != column {
+			return renamed
+		}
+	}
+	return column
 }
 
 // named is the name SQLite gave a column, as the column's text as written

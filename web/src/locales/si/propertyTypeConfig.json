@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "මෙම විකල්පය මකන්නද?",
   "defaultOptionKept": "පෙරනිමි විකල්පය මකා දැමිය නොහැක",
   "defaultOptionKeptOk": "හරි",
+  "optionNameTaken": "වෙනත් විකල්පයක් දැනටමත් මෙම නම දරයි.",
+  "optionNameTakenOk": "හරි",
   "optionDescription": "විකල්ප විස්තරය",
   "optionDescriptionPlaceholder": "විස්තරයක් එක් කරන්න…",
   "addOptionDescription": "විස්තරයක් එක් කරන්න",

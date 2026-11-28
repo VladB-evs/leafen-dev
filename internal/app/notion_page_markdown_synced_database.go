@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A synced block reference naming a database is refused, on a new page's
@@ -35,9 +35,9 @@ func notionMarkdownSyncedDatabase(address string, fullPage bool) error {
 }
 
 // isDatabasePage reports whether a page is a full-page database's own page.
-func isDatabasePage(app core.App, pageID string) bool {
+func isDatabasePage(app core.App, pageID string) (bool, error) {
 	var pages int
-	_ = app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[id]] = {:id} AND [[kind]] = {:kind}`).
-		Bind(dbx.Params{"id": pageID, "kind": pageKindDatabase}).Row(&pages)
-	return pages > 0
+	_, err := queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[id]] = {:id} AND [[kind]] = {:kind}`).
+		Bind(dbx.Params{"id": pageID, "kind": pageKindDatabase}), &pages)
+	return pages > 0, err
 }

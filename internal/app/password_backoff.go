@@ -5,12 +5,12 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Password sign-in slows down per account (user decision 2026-10-22, on the
-// measuring session's advice): five wrong passwords to one account within
+// Password sign-in slows down per account: five wrong passwords to one
+// account within
 // fifteen minutes, from any address, and its next password sign-in waits a
 // minute, answered at once without hashing; each wrong one after a wait
 // doubles it — 2, 4, 8 minutes — up to 15. It never locks: an attacker

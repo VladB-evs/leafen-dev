@@ -13,14 +13,14 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase"
 	"github.com/spf13/cobra"
 )
 
-// `leafen setup` goes through the first run from a terminal (user decision
-// 2026-11-09: an agent asked to install Leafen carries on through its setup,
-// asking the person what the screens ask and doing it by commands; changed
-// 2026-11-13: all of it in the conversation, no Leafen screen opened): what
+// `leafen setup` goes through the first run from a terminal (an agent asked
+// to install Leafen carries on through its setup, asking the person what the
+// screens ask and doing it by commands, all of it in the conversation, no
+// Leafen screen opened): what
 // is done and what is next, starting with a name (the person says yes to it
 // in the conversation and the agent passes the yes on), the language,
 // leaving a step for later, opening the Notion import's own token field for
@@ -65,7 +65,8 @@ func setupCommand(pb *pocketbase.PocketBase) *cobra.Command {
 	command := &cobra.Command{
 		Use:   "setup",
 		Short: "Go through Leafen's first run from the terminal, as its screens do",
-		Long: "Says what is done and what is next (status), starts Leafen with a name the person says yes to in the conversation (start), " +
+		Long: "Says what is done and what is next (status), prints the address that sets Leafen up or an administrator's one-time code (link), " +
+			"starts Leafen with a name the person says yes to in the conversation (start), " +
 			"chooses the language (language), leaves a step for later (skip), opens the Notion import's own token field for a person who " +
 			"would rather paste it there (notion) and, in the desktop app, logs in to a Leafen used already with a one-time code the person " +
 			"got from a device logged in there (sign-in). The public address is " +
@@ -101,6 +102,7 @@ func setupCommand(pb *pocketbase.PocketBase) *cobra.Command {
 				return runSetupNotion(cmd.OutOrStdout(), pb.DataDir())
 			}},
 		setupSignInCommand(pb),
+		setupLinkCommand(pb),
 	)
 	return command
 }
@@ -233,13 +235,17 @@ func writeSetupFacts(out io.Writer, state setupState) {
 		fmt.Fprintf(out, "Language: %s\n", map[bool]string{true: "not chosen yet", false: facts.Language}[facts.Language == ""])
 		if facts.AdministratorCode != "" {
 			fmt.Fprintf(out, "Logged in: no administrator has Leafen open on a device now. A one-time code logs one device in "+
-				"as an administrator, once, until %s: %s — on the login page, choose \"Log in with a code\" and type it.\n",
-				time.UnixMilli(facts.AdministratorCodeUntil).Format("15:04"), facts.AdministratorCode)
+				"as an administrator, once, within %s: %s — on the login page, choose \"Log in with a code\" and type it.\n",
+				codeTimeLeft(facts.AdministratorCodeUntil), facts.AdministratorCode)
 		}
 	} else if waiting := setupNameWaiting(state); waiting != "" {
 		fmt.Fprintf(out, "Set up: not yet — the name %q waits for the person's yes in the conversation\n", waiting)
 	} else {
 		fmt.Fprintln(out, "Set up: not yet")
+	}
+	if facts.SetupLink != "" {
+		// For a person who'd rather set it up on its screen (setup_link_command.go).
+		fmt.Fprintf(out, "Setup link: %s  (theirs alone: it opens the setup with its code)\n", facts.SetupLink)
 	}
 	if facts.Here != "" {
 		fmt.Fprintf(out, "Address on this computer: %s  (MCP: %s%s)\n", facts.Here, facts.Here, nativeMCPPath)
@@ -292,8 +298,7 @@ func writeSetupFacts(out io.Writer, state setupState) {
 	}
 }
 
-// What the agent does next, where the person never opens a Leafen screen
-// (user decision 2026-11-13).
+// What the agent does next, where the person never opens a Leafen screen.
 const (
 	setupAddLeafenNext = "To add another Leafen to this app (a company or team server), ask the person for its address and a one-time code " +
 		"from a device logged in there (the workspace name in the sidebar › Add a device): leafen setup sign-in <address> --code <code>"

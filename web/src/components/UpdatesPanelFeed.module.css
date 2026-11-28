@@ -3,7 +3,7 @@
 /* An empty list's mark and words, in the middle of the whole panel under its
    head, the list's foot room too: 32px mark, 6px, then the words, as
    Notion's (seen 2026-11-13). Notion wraps them 32px in from each edge; the
-   wider bundled Noto Sans KR (the font decision) broke its one-line
+   wider bundled Noto Sans KR broke its one-line
    "보관된 알림을 보려면 …" there, so they run to the list's own edges. */
 .empty {
   display: flex;

@@ -5,7 +5,7 @@ package main
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"leafen.org/leafen/internal/app"

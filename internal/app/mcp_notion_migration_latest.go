@@ -4,9 +4,9 @@ import (
 	"context"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_notion_migration_status reads a migration by its ID or, without
@@ -56,7 +56,7 @@ func readMCPNotionMigrationStatus(
 		}
 		stored, err := loadNotionMigration(app, authority.owner(), workspace.WorkspaceID, migrationID)
 		if err != nil {
-			return nil, leafenMCPNotionMigrationStatusOutput{}, mcpInvalid(mcpNotionMigrationIDAsked)
+			return nil, leafenMCPNotionMigrationStatusOutput{}, mcpRefusedUnlessStorage(mcpInvalid(mcpNotionMigrationIDAsked), err)
 		}
 		return mcpNotionMigrationStatusOf(app, authority, stored, listing, input.Detail)
 	}
@@ -90,6 +90,7 @@ func readMCPNotionMigrationStatus(
 	}
 	for _, row := range latest[1:] {
 		other, err := loadNotionMigration(app, authority.owner(), row.WorkspaceID, row.ID)
+		// dropped read: a listing of the person's other moves only; unread, that one isn't listed this time
 		if err != nil {
 			continue
 		}

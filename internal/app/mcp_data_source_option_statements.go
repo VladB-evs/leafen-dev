@@ -8,7 +8,7 @@ import (
 
 // notion-update-data-source adds one option to a select, multi-select or
 // status, or deletes one, without listing the others — Leafen's own
-// statements beside Notion's DDL (user decision 2026-11-26, "추천대로"):
+// statements beside Notion's DDL:
 // ALTER COLUMN "Name" ADD OPTION 'New':color (a status's 'New':color:group)
 // and ALTER COLUMN "Name" DROP OPTION 'Old', which clears it from its pages,
 // as Notion clears an option it removes. ALTER COLUMN … SET still lists the

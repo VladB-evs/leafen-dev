@@ -16,6 +16,7 @@ import {
 import { sha256Hex } from "@/lib/browserCrypto";
 import { workspaceImportAssetUploader } from "@/lib/importAssetUploads";
 import { planImportBatch } from "@/lib/importBatchPlan";
+import { retryMissingFiles, type ImportMissingFile } from "@/lib/importMissingFiles";
 import type { ImportReference } from "@/lib/importReferences";
 import type { ZipFileEntry } from "@/lib/zipArchiveReader";
 import { isKoreanLocale } from "@/lib/i18n";
@@ -141,6 +142,9 @@ export function DirectFileBatchImport({
   const abortRef = useRef<AbortController | null>(null);
   const jobRef = useRef<string | null>(null);
   const changes = useRef(new Map<string, Partial<Row>>());
+  // Where each file a document used that couldn't be uploaded is in its ZIP,
+  // by its page and name, for the end's "try again".
+  const refused = useRef(new Map<string, { key: string; path: string }>());
   const paint = useRef<number | null>(null);
 
   useEffect(() => {
@@ -316,6 +320,7 @@ export function DirectFileBatchImport({
         const converted = await answered(() => update(index, { status: "waiting", message: undefined }), () => convertFileImportSource(source, archive ? archiveConversionContext({
           documentPath: archive.path, pages: pagesOf.get(archive.key) ?? new Map(), entries: archives.get(archive.key) ?? [],
           uploads: archiveUploads!, uploadAsset, rowProperties: rowNames,
+          onMissing: (path) => refused.current.set(`${item.pageId}\0${path.split("/").pop() ?? path}`, { key: archive.key, path }),
         }) : looseContext));
         document = utf8ByteLength(converted.content) > workspaceImportBounds.rawTextBytes
           ? { position, failed: true, message: t("importDialog:batch.tooLarge") }
@@ -409,6 +414,16 @@ export function DirectFileBatchImport({
       ? { ...row, status: "cancelled", message: undefined } : row));
   }
 
+  // Sends the files that didn't come in again from the ZIP still chosen, into
+  // their places; those not read from it here stay missing.
+  function retryMissing(missing: readonly ImportMissingFile[]) {
+    return retryMissingFiles(session, missing, async (file) => {
+      const at = refused.current.get(`${file.pageId}\0${file.name}`);
+      const entry = at ? archives.get(at.key)?.find((candidate) => candidate.name === at.path) : undefined;
+      return entry ? entry.blob() : null;
+    }, workspaceImportAssetUploader(workspaceId));
+  }
+
   const progressWindow = autoStart && started && !ended && !wentBack && !error
     ? <ImportProgressWindow names={files.map((file) => file.name)} onBack={() => setWentBack(true)} /> : null;
   if (job) {
@@ -419,6 +434,7 @@ export function DirectFileBatchImport({
           initial={job}
           session={session}
           workspaceId={workspaceId}
+          retryMissing={retryMissing}
           onOpen={onNavigate}
           onLeave={onEnded}
           onFinished={(finished) => {

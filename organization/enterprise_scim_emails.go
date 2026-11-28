@@ -9,10 +9,10 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/elimity-com/scim"
 	scimErrors "github.com/elimity-com/scim/errors"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 	filter "github.com/scim2/filter-parser/v2"
 )
 
@@ -89,6 +89,7 @@ func (handler *enterpriseSCIMUserHandler) applyEmails(app core.App, user *core.R
 			primary = address.Email
 		}
 	}
+	// dropped read: unread, the address is taken as not the organization's own and left as it is, the safe side
 	if !wanted[leafen.NormalizePageShareEmail(user.Email())] && primary == leafen.NormalizePageShareEmail(user.Email()) &&
 		requireVerifiedOrganizationDomain(app, handler.organizationID, primary) == nil {
 		return scimRefusal(scimErrors.ScimErrorMutability, "The user's primary email is in a verified domain and can't be removed; give another primary first.")
@@ -96,6 +97,7 @@ func (handler *enterpriseSCIMUserHandler) applyEmails(app core.App, user *core.R
 	// Only this organization's verified addresses are mutable by its SCIM
 	// credential. Another organization's and personal addresses stay intact.
 	for _, email := range addresses {
+		// dropped read: unread, the address is taken as not the organization's own and left as it is, the safe side
 		if email == leafen.NormalizePageShareEmail(user.Email()) || wanted[email] || requireVerifiedOrganizationDomain(app, handler.organizationID, email) != nil {
 			continue
 		}

@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/cluster"
 	ygowebsocket "github.com/reearth/ygo/provider/websocket"
 )
@@ -107,6 +107,7 @@ func announceGraphCursorOnRoomOpen(app core.App, workspaceID, room string) {
 		return
 	}
 	var cursor int
+	// dropped read: announces a cursor only; unread, the room reads it at its first change
 	if err := app.DB().NewQuery(`
 		SELECT COALESCE(MAX([[cursor]]), 0) FROM {{leafen_graph_changes}}
 		WHERE [[owner]] = {:owner} AND [[page_id]] = {:pageId}
@@ -187,6 +188,7 @@ func openRowRoomsOf(app core.App, pageID string) []string {
 		return nil
 	}
 	rows := []string{}
+	// dropped read: which rooms hear a change only; unread, the rows' rooms read it at their next look
 	if err := app.DB().NewQuery(`
 		SELECT [[id]] FROM {{leafen_database_rows}}
 		WHERE [[page_id]] = {:pageId} AND [[id]] IN (SELECT [[value]] FROM json_each({:rooms}))

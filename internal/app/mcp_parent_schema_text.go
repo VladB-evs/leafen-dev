@@ -5,15 +5,15 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database page's fetch ends with the table of the data source it is in.
 // Notion's gives that table whole (seen 2026-11-11: after </page>, a
 // <parent-data-source-schema> holding the source's SQLite table, every
 // option of a select in its column's note, as its data source's fetch
-// does). Leafen gives it short, a difference on purpose (user 2026-11-26,
-// an agent's real use: to find one row's files column it took every option
+// does). Leafen gives it short, a difference on purpose (to find one row's
+// files column an agent took every option
 // of every select): the same columns, so the page's properties are set,
 // pages beside it made and the source queried by them as before, but each
 // option list cut to its first mcpParentSchemaOptionsShown names with how
@@ -23,7 +23,7 @@ import (
 // write to this page needs: the clock only where a date can be set, and
 // how a text value reads only where one reads escaped
 // (mcpFetchTextValueNote), as each row an agent reads said them all again
-// (user 2026-11-26, an agent's real use: its tokens ran out reading).
+// (its tokens ran out reading).
 
 // mcpParentSchemaOptionsShown is how many names of an option list a
 // database page's short table shows.

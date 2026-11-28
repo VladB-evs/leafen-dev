@@ -3,8 +3,8 @@ package app
 import (
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An import ends only once the templates it made have their own copies of
@@ -13,7 +13,7 @@ import (
 // deferRowPageRemovalToDatabaseCopies), and the copies go on after the
 // import's last step: an import that ended at that step said it was done
 // while the template still stood as an ordinary row — in the table, a rows
-// query, search and the row counts (2026-11-24, the gate's synthetic move:
+// query, search and the row counts (2026-11-24, a synthetic move:
 // a rows query 25 ms after 'done' still listed the template '새 항목' of
 // 장부, for some 100 ms on a fast Mac and for as long as a copy waits its
 // turn, up to an hour, elsewhere). Notion lists no template among a

@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's comment tools beyond reading and writing one (seen 2026-11-13): a
@@ -97,6 +97,7 @@ func registerMCPCommentEditTools(server *mcp.Server, app core.App) {
 func mcpCommentToChange(app core.App, authority mcpAuthority, raw, kind string) (storedComment, mcpCommentTargetAuthorization, error) {
 	id := strings.TrimSpace(raw)
 	if kind == "discussion" {
+		// dropped read: reads an id only; unread, it goes on as written and is told as not found
 		if _, _, rootID, err := parseMCPDiscussionID(app, authority, raw); err == nil {
 			id = rootID
 		}

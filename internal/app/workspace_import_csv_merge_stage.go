@@ -9,9 +9,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 const (
@@ -57,7 +57,7 @@ func parseWorkspaceCSVMerge(
 	var workspaceID string
 	if err := app.DB().NewQuery(`SELECT [[workspace]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": admission.TargetPageID}).Row(&workspaceID); err != nil {
-		return nil, 0, workspaceImportInputError()
+		return nil, 0, refusedUnlessStorage(workspaceImportInputError(), err)
 	}
 	mapped := make([]*workspaceCSVMergeColumn, len(admission.MergeColumns))
 	columns := map[string]*workspaceCSVMergeColumn{}
@@ -463,10 +463,10 @@ func workspaceCSVMergePeople(app core.App, propertyID string) (map[string]string
 func workspaceCSVMergeRelatedTitles(app core.App, ownerID, dataSourceID string) (map[string]string, error) {
 	titles := map[string]string{}
 	var pageID string
-	if dataSourceID == "" || app.DB().NewQuery(`
+	if found, err := queryRow(app.DB().NewQuery(`
 		SELECT [[page_id]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}
-	`).Bind(dbx.Params{"id": dataSourceID}).Row(&pageID) != nil {
-		return titles, nil
+	`).Bind(dbx.Params{"id": dataSourceID}), &pageID); dataSourceID == "" || err != nil || !found {
+		return titles, err
 	}
 	if _, err := authorizePageBody(app, ownerID, pageID, permissionWorkspaceRead); err != nil {
 		if isPermissionDenied(err) {
@@ -503,10 +503,10 @@ func workspaceCSVMergeRelatedTitles(app core.App, ownerID, dataSourceID string) 
 // importer may add rows to it in the merge's workspace; none otherwise.
 func workspaceCSVMergeRelatedDatabase(app core.App, ownerID, workspaceID, dataSourceID string) (*workspaceCSVMergeRelated, error) {
 	related := &workspaceCSVMergeRelated{dataSourceID: dataSourceID}
-	if dataSourceID == "" || app.DB().NewQuery(`
+	if found, err := queryRow(app.DB().NewQuery(`
 		SELECT [[page_id]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}
-	`).Bind(dbx.Params{"id": dataSourceID}).Row(&related.pageID) != nil {
-		return nil, nil
+	`).Bind(dbx.Params{"id": dataSourceID}), &related.pageID); dataSourceID == "" || err != nil || !found {
+		return nil, err
 	}
 	authorization, err := authorizePageBody(app, ownerID, related.pageID, permissionWorkspaceWrite)
 	if isPermissionDenied(err) || (err == nil && authorization.Workspace.WorkspaceID != workspaceID) {

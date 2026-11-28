@@ -34,7 +34,8 @@
     "date": "Tarikh",
     "list": "Senarai",
     "people": "Orang",
-    "special": "Khas"
+    "special": "Khas",
+    "variables": "Pemboleh ubah"
   },
   "definition": "Definisi",
   "showDefinition": "Tunjukkan dokumentasi",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() kekurangan argumen: ia memerlukan {{expected}} tetapi hanya ada {{given}}.",
     "argumentExtra": "Terlalu banyak argumen untuk {{name}}().",
     "callFailed": "{{name}}() tidak dapat dijalankan.",
+    "notCalled": "{{name}}() memerlukan tanda kurung untuk dijalankan.",
+    "noArguments": "{{name}}() tidak menerima nilai, jadi ia tidak boleh digunakan selepas nilai.",
+    "identifierExpected": "Nama sepatutnya berada di sini.",
     "roundNonInteger": "Pembundaran memerlukan nombor bulat untuk tempat perpuluhan, bukan {{precision}}.",
     "roundTooManyPlaces": "Pembundaran terhad kepada 12 tempat perpuluhan, jadi {{precision}} tidak boleh digunakan.",
     "toNumberList": "Senarai tidak boleh dimasukkan ke dalam toNumber(); gunakan first() atau at() untuk satu item, atau map() untuk setiap item.",

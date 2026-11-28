@@ -198,6 +198,30 @@ const COPY_HEADING_LEVELS: Partial<Record<Block["type"], number>> = {
   toggle_heading_1: 1, toggle_heading_2: 2, toggle_heading_3: 3, toggle_heading_4: 4,
 };
 
+const COPY_PAGE_LINE_TYPES = new Set<Block["type"]>(["link_to_page", "child_page", "child_database"]);
+
+// The lines naming a page another line before them named — a sub-page's, a
+// page link's, a full-page database's —, which a copy leaves out: one line
+// per page, whichever comes first, inside a toggle too, as Notion's ⌘C and
+// "페이지 내용 복사하기" give them (seen 2026-11-28, three pages, each twice:
+// a link after the sub-page it names, a sub-page after a link to it and a
+// second link to one page all gone); a mention isn't a line and doesn't count.
+function namedAgain(roots: Block[], childrenByParent: ReadonlyMap<string, Block[]>) {
+  const named = new Set<string>(), again = new Set<string>();
+  const walk = (blocks: readonly Block[]) => {
+    for (const block of blocks) {
+      const content = block.content as Record<string, unknown> | undefined;
+      const page = COPY_PAGE_LINE_TYPES.has(block.type)
+        ? [content?.childPageId, content?.pageId].find((value): value is string => typeof value === "string" && value.trim() !== "") : undefined;
+      if (page && named.has(page)) again.add(block.id);
+      else if (page) named.add(page);
+      walk(childrenByParent.get(block.id) ?? []);
+    }
+  };
+  walk(roots);
+  return again;
+}
+
 export function blocksCopyMarkdown(roots: Block[], blocks: Block[], given: BlockMarkdownBounds) {
   if (roots.length === 0) return "";
   const bounds = { ...given, copied: true };
@@ -206,6 +230,7 @@ export function blocksCopyMarkdown(roots: Block[], blocks: Block[], given: Block
   const visited = new Set<string>();
   const byId = new Map(blocks.map((block) => [block.id, block]));
   const indent = (text: string) => text.split("\n").map((line) => `    ${line}`).join("\n");
+  const named = namedAgain(roots, childrenByParent);
   // What a block holds, its columns and synced blocks opened, its contents
   // and breadcrumbs left out. What a column or synced block holds stands a
   // blank line apart from the blocks around it, list items too (Notion's,
@@ -220,7 +245,7 @@ export function blocksCopyMarkdown(roots: Block[], blocks: Block[], given: Block
     const out: Shown[] = [];
     let apart = false;
     for (const block of siblings) {
-      if (COPY_SKIPPED_TYPES.has(block.type)) continue;
+      if (COPY_SKIPPED_TYPES.has(block.type) || named.has(block.id)) continue;
       if (!COPY_THROUGH_TYPES.has(block.type)) {
         out.push({ block, depth, apart });
         apart = false;
@@ -300,6 +325,10 @@ export function blocksCopyMarkdown(roots: Block[], blocks: Block[], given: Block
       : block.type === "link_to_page" || block.type === "child_page" || block.type === "child_database"
         ? markdownTextLiteral(block.plainText?.trim() || (typeof block.content?.childPageTitle === "string" && block.content.childPageTitle.trim())
           || activePersistentGeneratedLabels().untitled)
+      // A linked view reads as its own name, not its source's, "Untitled" for
+      // none (Notion's, seen 2026-11-28 twice: "제목 없음" for one shown as its source's).
+      : block.type === "inline_database" && block.content?.linkedDatabaseSource
+        ? markdownTextLiteral(block.content.linkedTitle?.trim() || activePersistentGeneratedLabels().untitled)
       : copyMediaMarkdown(block, bounds) ?? blockMarkdownWithin(block, bounds);
     return children.length ? `${line}\n${indent(held(children))}` : line;
   };
@@ -316,11 +345,13 @@ function copyMediaMarkdown(block: Block, bounds: BlockMarkdownBounds) {
   if (!["image", "embed", "video", "audio", "pdf", "file", "bookmark", "link_preview"].includes(block.type)) return undefined;
   const url = safeUrl(block.content?.url) ?? "";
   const caption = markdownTextLiteral(plainRichText(block.content?.caption, bounds));
-  // A bookmark reads as its page's title, or its address with none, as Notion's (seen 2026-11-07).
+  // A bookmark reads as its page's title (Notion's, seen 2026-11-07 and
+  // 2026-11-28), or with none as a link with no words, "[](address)" (seen
+  // 2026-11-28, two pages, each twice).
   if (block.type === "bookmark") {
     const stored = (block.content as Record<string, unknown> | undefined)?.title;
     const title = typeof stored === "string" ? stored.trim() : "";
-    const name = markdownTextLiteral(title || block.plainText || url);
+    const name = title || block.plainText?.trim() ? markdownTextLiteral(title || block.plainText!.trim()) : url ? `[](${markdownHref(url)})` : "";
     return caption ? `${name}\n\n${caption}` : name;
   }
   if (block.type === "link_preview") {

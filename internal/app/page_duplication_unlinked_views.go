@@ -3,8 +3,8 @@ package app
 import (
 	"encoding/json"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // A copy into another workspace takes a linked database of a database it

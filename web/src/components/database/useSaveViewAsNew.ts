@@ -36,7 +36,7 @@ export function useSaveViewAsNew({ snapshot, operations, signal, effectiveView, 
       viewId: latest.current.snapshot.activeView.id,
     });
     // As a copied view: shown at once with its name and settings, chosen on
-    // the press's own frame, and written behind (user decision 2026-11-12).
+    // the press's own frame, and written behind.
     let shown = false;
     const made = (created: GraphView) => {
       if (shown) return;

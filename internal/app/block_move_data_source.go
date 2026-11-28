@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -175,6 +175,9 @@ func advanceDataSourceMoveForward(
 	// Databases that link the source through the original follow it, read
 	// now so links added during the move follow too.
 	linkers, err := dataSourceMoveLinkers(app, job.RootBlockID, payload.DataSourceID, job.TargetRootBlockID)
+	if storageFailure(err) {
+		return false, err
+	}
 	if err != nil {
 		return false, beginBlockMoveRollback(app, job, errorCodeBlockMoveConflict)
 	}

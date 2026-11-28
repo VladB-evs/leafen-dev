@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"leafen.org/leafen/web"
 )
 
@@ -89,6 +89,7 @@ func linkPreviewPageID(raw string) string {
 // server (2026-11-23). A database in a page names no page of its own here.
 func linkPreviewAddressPage(app core.App, raw string) (pageID, address string) {
 	pageID = linkPreviewPageID(raw)
+	// dropped read: a preview only; unread, the address previews as given
 	if _, err := app.FindRecordById(pagesCollection, pageID); err == nil {
 		return pageID, pageID
 	}
@@ -96,6 +97,7 @@ func linkPreviewAddressPage(app core.App, raw string) (pageID, address string) {
 	if err != nil || found.PageID == "" {
 		return pageID, pageID
 	}
+	// dropped read: a preview only; unread, the address previews as the page's
 	if blockID, err := loadFullPageDatabaseBlock(app, found.PageID); err != nil || blockID != found.ID {
 		return pageID, pageID
 	}
@@ -112,7 +114,7 @@ func linkPreviewAddressPage(app core.App, raw string) (pageID, address string) {
 func publishedPageAuthorization(app core.App, pageID string, now time.Time) (publicVisibilityAuthorization, error) {
 	page, err := app.FindRecordById(pagesCollection, pageID)
 	if err != nil {
-		return publicVisibilityAuthorization{}, errPublicVisibilityNotFound
+		return publicVisibilityAuthorization{}, refusedUnlessStorage(errPublicVisibilityNotFound, err)
 	}
 	rows := []storedPublicShareAuthority{}
 	err = app.DB().NewQuery(`
@@ -138,8 +140,8 @@ func publishedPageAuthorization(app core.App, pageID string, now time.Time) (pub
 		if publicVisibilityExpired(row.ExpiresAt, now) {
 			continue
 		}
-		if authorization, err := authorizePublicVisibilityPages(app, row, []string{pageID}); err == nil {
-			return authorization, nil
+		if authorization, err := authorizePublicVisibilityPages(app, row, []string{pageID}); err == nil || storageFailure(err) {
+			return authorization, err
 		}
 	}
 	return publicVisibilityAuthorization{}, errPublicVisibilityNotFound
@@ -154,6 +156,7 @@ func publishedPageDocument(event *core.RequestEvent, document, origin string) (s
 	}
 	pageID, address := linkPreviewAddressPage(event.App, match[1])
 	authorization, err := publishedPageAuthorization(event.App, pageID, time.Now().UTC())
+	// dropped read: a preview only; unread, the page previews as unpublished
 	if err != nil {
 		return "", false
 	}
@@ -195,7 +198,7 @@ func serveLinkPreviewPageCover(event *core.RequestEvent) error {
 	now := time.Now().UTC()
 	authorization, err := publishedPageAuthorization(event.App, pageID, now)
 	if err != nil {
-		return publicContentFileNotFound(event)
+		return refusalUnlessStorage(err, func() error { return publicContentFileNotFound(event) })
 	}
 	_, cover := publicPageTitleAndCover(event.App, authorization, pageID)
 	cover = strings.TrimSpace(cover)

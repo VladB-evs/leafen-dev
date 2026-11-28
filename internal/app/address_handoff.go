@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A browser's sign-in carries over to the server's new address (2026-10-20
@@ -200,6 +200,7 @@ func passkeysOnlyAt(app core.App, userID, earlier, current string) bool {
 		return false
 	}
 	hosts := []string{}
+	// dropped read: a hint only; unread, no passkey hint is given
 	if err := app.DB().NewQuery(`SELECT DISTINCT [[rp_id]] FROM {{leafen_passkeys}} WHERE [[user_id]] = {:userId}`).
 		Bind(dbx.Params{"userId": userID}).Column(&hosts); err != nil {
 		return false

@@ -1,4 +1,5 @@
 import { isSignedOutResponse, signInHandingOver } from "./signedOutResponse";
+import { errorField } from "./errorField";
 
 // Whether a read that failed was the server's own answer that the reader may
 // not have it — signed out, refused or missing — and not a read that just
@@ -12,10 +13,6 @@ import { isSignedOutResponse, signInHandingOver } from "./signedOutResponse";
 // refusal as final, showed no workspace and dropped its kept copy for the
 // seconds the change's answer took). A sign-in that really ended — signed
 // out elsewhere — has no handover here, and is refused at once as before.
-
-function errorField(error: unknown, field: string): unknown {
-  return error && typeof error === "object" ? Reflect.get(error, field) : undefined;
-}
 
 /** Whether `error` is a signed-out answer given while this browser hands its sign-in over. */
 export function refusedDuringSignInHandover(error: unknown): boolean {

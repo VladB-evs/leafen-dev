@@ -4,23 +4,24 @@ import { api } from "@/api";
 import { loadSession } from "@/lib/authSessionStore";
 import styles from "../AuthGate.module.css";
 import type { AuthGateScreenProps } from "./AuthGateScreen";
-import { ServerLogCodeHint } from "./ServerLogCodeHint";
+import { AdministratorWayBack } from "./AdministratorWayBack";
 
 /**
- * The sign-in a server opens with (user decisions 2026-11-18 and 2026-11-23
- * "꺼내", changing the 2026-11-16 order that put "에이전트로 로그인" first
- * and folded a signed-in device's code away): "코드로 로그인" first, the code
+ * The sign-in a server opens with ("에이전트로 로그인" no longer first and
+ * a signed-in device's code no longer folded away): "코드로 로그인" first,
+ * the code
  * step holding its field and, where a camera can scan, "QR 찍기"; one line
  * under it, always shown, says where a signed-in device gives the code
  * (2026-11-23 "빼고 올려"); right under it the gray
  * "AI로 로그인" with its one line, for whom an agent is connected to Leafen;
- * then email and passkey, and the server's sign-in providers and company
+ * after them, while the server has an away administrator's one-time code,
+ * the way back for whom has neither (AdministratorWayBack); then email and passkey, and the server's sign-in providers and company
  * sign-in beside them. No way is folded away. On the app's own server, its
  * owner check comes first. Coming back from a way ("뒤로"), the control that
  * opened it takes the focus again (lib/viewEntryFocus.ts).
  */
 
-// Whether a server install's log shows its administrator a one-time code,
+// Whether a server install has a one-time code for its away administrator,
 // asked once a page load (administrator_sign_in_code.go): never for a page
 // opened from outside the server's network.
 let serverLogCode: Promise<boolean> | null = null;
@@ -28,10 +29,9 @@ let serverLogCode: Promise<boolean> | null = null;
 /**
  * The page landed signed out, not for an account added beside one or an
  * auth link's step: the app's own window signs the person who set its
- * server up back in (useDeviceOwnerSignIn), and a server install says where
- * its administrator finds a one-time code when its log shows one (user
- * decision 2026-11-19 "넣어": a first administrator made with a name alone
- * is never kept out).
+ * server up back in (useDeviceOwnerSignIn), and a server install says how
+ * its administrator gets a one-time code when it has one for them (a first
+ * administrator made with a name alone is never kept out).
  */
 function useWayBackIn(props: AuthGateScreenProps): boolean {
   const landed = !props.inWindow && !props.signedIn && !loadSession();
@@ -106,11 +106,11 @@ export function SignInWays(props: AuthGateScreenProps) {
         {t("authGate:enterCode")}
       </button>
       <p className={`${styles.fieldHelp} ${styles.centered}`} data-auth-code-hint>{t("authGate:deviceFirstHint")}</p>
-      {logCode ? <ServerLogCodeHint /> : null}
       <Way disabled={busy} onClick={() => props.switchStep("agent")} data-auth-agent-sign-in
         line={t("authGate:agentSignInHelp")} lineData="data-auth-agent-sign-in-help">
         {t("authGate:agentSignIn")}
       </Way>
+      {logCode ? <AdministratorWayBack /> : null}
       <Way onClick={() => props.switchStep("email")} disabled={busy} data-auth-sign-in-email>
         {t("authGate:signInWithEmail")}
       </Way>

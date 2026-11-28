@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The names the server gives what it makes for someone follow that person's
@@ -125,6 +125,7 @@ func generatedNamesFor(ctx context.Context, app core.App, actorID string) genera
 // organization and pair bot — follows it too.
 func generatedNameLanguage(ctx context.Context, app core.App, actorID string) string {
 	language, err := serverTextLanguageIn(ctx, app, actorID)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		return accountLanguageEn
 	}

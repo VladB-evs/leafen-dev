@@ -34,7 +34,8 @@
     "date": "Datum",
     "list": "Seznam",
     "people": "Osebe",
-    "special": "Posebno"
+    "special": "Posebno",
+    "variables": "Spremenljivke"
   },
   "definition": "Definicija",
   "showDefinition": "Prikaži dokumentacijo",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() nima dovolj argumentov: potrebuje {{expected}}, ima pa {{given}}.",
     "argumentExtra": "Preveč argumentov za {{name}}().",
     "callFailed": "Funkcije {{name}}() ni bilo mogoče izvesti.",
+    "notCalled": "{{name}}() potrebuje oklepaje, da se izvede.",
+    "noArguments": "{{name}}() ne sprejema vrednosti, zato ga ni mogoče uporabiti za vrednostjo.",
+    "identifierExpected": "Tukaj mora biti ime.",
     "roundNonInteger": "Zaokroževanje potrebuje celo število decimalnih mest, ne {{precision}}.",
     "roundTooManyPlaces": "Zaokroževanje se ustavi pri 12 decimalnih mestih, zato {{precision}} ne deluje.",
     "toNumberList": "Seznama ni mogoče dati v toNumber(); za posamezni element uporabite first() ali at(), za vse pa map().",

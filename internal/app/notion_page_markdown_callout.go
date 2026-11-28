@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A callout reads as Leafen wrote it until 2026-10-29: <callout icon="…"

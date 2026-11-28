@@ -8,6 +8,7 @@ import type { NativeRowTrash } from "./nativePageLaneEntries";
 import { pageLeaving } from "./pageLeaving";
 import { pageRowMadeOn, whenRowSaved } from "./rowMadeHere";
 import type { Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 // Database rows going to the trash, or out of it, wherever the press was —
 // a row's menu or Del, a step of ⌘Z, a sidebar view's row, a row page's own
@@ -52,7 +53,7 @@ const ROW_CHANGED_TRIES = 3;
 
 /** A refusal for the row having changed since it was read: moved to the trash or out of it, or written, meanwhile. */
 function rowChangedMeanwhile(error: unknown) {
-  const code = error && typeof error === "object" ? Reflect.get(error, "code") : undefined;
+  const code = errorField(error, "code");
   return code === databaseRowPageErrorCodes.conflict || code === databaseRowPageErrorCodes.inTrash;
 }
 

@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const errorCodeAdministratorMutationShutdown = "LEAFEN_ADMINISTRATOR_MUTATION_SHUTDOWN_FAILED"

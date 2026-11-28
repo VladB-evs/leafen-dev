@@ -18,7 +18,7 @@ export function SidebarPhoneNavigation(places: SidebarFootPlaces & { onOpenMembe
 }
 
 /**
- * A phone drawer's bottom bar (the one-sidebar decision of 2026-10-29, 10):
+ * A phone drawer's bottom bar:
  * home, the inbox with its unread count, search and "+", which opens "새로",
  * as Notion's phone app keeps home, search, the inbox and a new page under
  * the thumb. With the drawer shut (`pageFoot`), a page has the app's foot

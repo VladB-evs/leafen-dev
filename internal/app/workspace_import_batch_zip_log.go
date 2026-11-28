@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -39,7 +39,10 @@ type workspaceImportBatchLogItem struct {
 	PageID         string `db:"page_id"`
 	State          string `db:"state"`
 	Message        string `db:"message"`
-	FileID         string `db:"file_id"`
+	// Details names, one a line, the files the document used that didn't
+	// come in (workspace_import_missing_files.go).
+	Details string `db:"details"`
+	FileID  string `db:"file_id"`
 }
 
 type workspaceImportZipLogMapping struct {
@@ -54,6 +57,8 @@ type workspaceImportZipLog struct {
 	attachments  int
 	mappings     []workspaceImportZipLogMapping
 	unreferenced []workspaceImportBatchLogItem
+	// The files its documents used that didn't come in.
+	missing []workspaceImportMissingEntry
 }
 
 // readWorkspaceImportZipLog reads where the batch's folders and documents
@@ -108,6 +113,7 @@ func readWorkspaceImportZipLog(app core.App, jobID, zipName string, items []work
 		return log, err
 	}
 	log.attachments = used + len(log.unreferenced)
+	log.missing = workspaceImportMissingFiles(items)
 	return log, nil
 }
 
@@ -176,7 +182,12 @@ func workspaceImportZipLogBody(text map[string]string, log workspaceImportZipLog
 	if log.attachments > 0 {
 		summary = fmt.Sprintf(text["zipPagesAttachments"], log.pages, log.attachments)
 	}
-	body.WriteString("<callout icon=\"✅\">\n\t" + summary + "\n</callout>\n")
+	// Files that didn't come in are said in the box, each with its page.
+	icon := "✅"
+	if len(log.missing) > 0 {
+		icon = "⚠️"
+	}
+	body.WriteString("<callout icon=\"" + icon + "\">\n\t" + summary + "\n" + workspaceImportMissingFilesList(text, log.missing) + "</callout>\n")
 	body.WriteString("<details>\n<summary>" + text["zipDebug"] + "</summary>\n")
 	// A list of the two, the name bold and the value code, as Notion's (seen 2026-11-07).
 	body.WriteString("\t- **" + text["zipDebugWorkspace"] + "** `" + workspaceID + "`\n")
@@ -235,6 +246,9 @@ func (r *durableJobRunner) addWorkspaceImportZipLogParts(
 	files := map[string]*core.Record{}
 	for _, item := range log.unreferenced {
 		record, err := r.app.FindRecordById(filesCollection, item.FileID)
+		if storageFailure(err) {
+			return err
+		}
 		if err != nil || !workspaceFileRecordBelongsTo(record, job.WorkspaceID) {
 			continue
 		}

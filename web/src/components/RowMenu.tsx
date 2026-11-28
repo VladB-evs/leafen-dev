@@ -48,7 +48,7 @@ import { confirmDatabasePageTrash, confirmDatabaseSprintsTrash } from "./editor/
 import { requestPageUndo } from "./editor/pageUndo";
 import { requestPageLayoutBuilder } from "@/lib/databasePageLayout";
 import { canPresentPage, requestPresentation } from "@/lib/pageSlides";
-import { copiesPageContents } from "@/lib/pageReaderChrome";
+import { archivesPages, copiesPageContents, pageMenuGuestRows } from "@/lib/pageReaderChrome";
 import { NativeActionMenu, NativeMenuHeader, NativeMenuSection } from "@/lib/nativeActionMenu";
 import { withLoadDeadline } from "@/lib/lazyScreen";
 import { PlacedPageMenu } from "./RowMenuPlaced";
@@ -363,7 +363,7 @@ function PageRowMenu({
       withIt = sprints.flatMap((id) => pageLookup(pages)(id) ?? []);
     }
     // The page leaves the list and the screen moves on at once, the page open or one it is under
-    // too (user decision 2026-11-12); a refusal brings both back. Restoring brings the person back
+    // too; a refusal brings both back. Restoring brings the person back
     // where they were; else they stay, as Notion's "복원하기" does (2026-11-07: it opened the page).
     const { next, left } = routeLeavingTrashed(page, pageLookup(pages));
     if (next) onPageChange?.({ ...page, inTrash: true, trashedAt: new Date().toISOString() });
@@ -537,7 +537,7 @@ function PageRowMenu({
     onWiki: wiki,
     panels: {
       notify: (row, onClose) => <RowMenuNotifySubmenu row={row} level={notifyLevel} onLevel={changeNotifyLevel} onClose={onClose} />,
-      connections: (row, onClose, onCloseAll) => <RowMenuConnectionsSubmenu row={row} connections={connections} onClose={onClose} onAnswered={onCloseAll} />,
+      connections: (row, onClose, onCloseAll) => <RowMenuConnectionsSubmenu row={row} connections={connections} guest={guest} onClose={onClose} onAnswered={onCloseAll} />,
     },
     ...databaseBlock?.groups,
   });
@@ -545,7 +545,7 @@ function PageRowMenu({
   const phoneActions = (): RowMenuPhoneActions => {
     const wikiRoot = Boolean(page.isWiki && page.wikiRootId === page.id);
     return {
-      kind: databasePage ? "database" : wikiRoot ? "wiki" : "page", canEdit, canExport: copiesPageContents(guest), busy, lockedForMe, trashed,
+      kind: databasePage ? "database" : wikiRoot ? "wiki" : "page", canEdit, canExport: copiesPageContents(guest, fullAccess ?? canEdit), busy, lockedForMe, trashed,
       style: page, onStyle: updatePageStyle,
       favorite: onFavoriteChange ? { on: Boolean(favorite), onToggle: toggleFavorite } : undefined,
       onShare,
@@ -563,10 +563,10 @@ function PageRowMenu({
           : databasePage && page.kind === "database" ? "rowMenu:actions.databaseLock" : "rowMenu:actions.pageLock"),
         onToggle: toggleLock, forMe: lockForMe,
       },
-      archive: !guest && onPageMetadataChange && archiveState !== "inherited" && !archiveHiddenByLock
+      archive: archivesPages(guest) && onPageMetadataChange && archiveState !== "inherited" && !archiveHiddenByLock
         ? { label: t(archiveState === "archived" ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onToggle: toggleArchive } : undefined,
       onExport: () => setExportOpen(true),
-      wiki: wiki && !guest ? { label: t(wikiRoot ? "topBar:undoWiki" : "topBar:turnIntoWiki"), onToggle: wiki } : undefined,
+      wiki: wiki && pageMenuGuestRows(guest, fullAccess === true).wiki ? { label: t(wikiRoot ? "topBar:undoWiki" : "topBar:turnIntoWiki"), onToggle: wiki } : undefined,
       onAnalytics: openAnalytics,
       onHistory: () => { setHistoryVersionId(undefined); setHistoryOpen(true); },
       onReadLog: guest && !fullAccess ? undefined : () => { close(); requestReadLogDialog({ workspaceId: page.workspaceId, scope: `page:${page.id}` }); },
@@ -596,7 +596,7 @@ function PageRowMenu({
         <RowMenuPhoneSidebarSheet onClose={close} actions={{
           canEdit, busy, favoritesList, guestRows, onLeave: leave, favorite: { on: Boolean(favorite), onToggle: toggleFavorite },
           onCopyLink: copyLink, onDuplicate: () => duplicatePage(), onMove: openMove, onTrash: () => void trashPage(),
-          archive: onPageMetadataChange && archiveState !== "inherited" && !archiveHiddenByLock
+          archive: archivesPages(guest) && onPageMetadataChange && archiveState !== "inherited" && !archiveHiddenByLock
             ? { label: t(archiveState === "archived" ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onToggle: toggleArchive } : undefined,
           wiki: wiki && page.kind !== "database" ? { label: t(page.isWiki && page.wikiRootId === page.id ? "topBar:undoWiki" : "topBar:turnIntoWiki"), onToggle: wiki } : undefined,
           foot: accessKnown ? <RowMenuEditedFoot name={editorName(edited.lastEditedBy || page.createdBy, session.user.id)}

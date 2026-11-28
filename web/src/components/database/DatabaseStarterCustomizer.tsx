@@ -12,6 +12,7 @@ import { ViewIcon } from "./databaseViewShared";
 import { DatabaseStarterPreview, StarterTemplateIcon } from "./DatabaseStarterPreview";
 import { tableColumnSettings } from "./tablePropertyMenuModel";
 import { projectVisibleProperties } from "./tableViewModel";
+import sheet from "./databaseSheet";
 import styles from "./DatabaseStarterGallery.module.css";
 
 export function DatabaseStarterCustomizer({ template, busy, failed, previewAuthor, fromPanel = false, onCancel, onApply }: {
@@ -75,9 +76,13 @@ export function DatabaseStarterCustomizer({ template, busy, failed, previewAutho
     </div>
     <div className={styles.customizerRight}>
       <strong className={styles.previewHeading}><StarterTemplateIcon icon={template.icon} size={28} />{label(template.name)}</strong>
-      <div className={styles.previewTabs} role="tablist" aria-label={t("sidebar:addWindow.preview")}>{views.map(v => <button key={v.id} role="tab" type="button"
-        aria-selected={view?.id === v.id} onClick={() => setPreviewId(v.id)}><ViewIcon view={v} />{label(v.name)}</button>)}</div>
-      <DatabaseStarterPreview title={label(template.name)} icon={template.icon} properties={properties} rows={rows} view={previewView} heading={false} author={previewAuthor} />
+      {/* The views' tabs are the made database's own and scroll sideways with the view under them, as Notion's (seen 2026-11-28). */}
+      <div className={styles.previewPane}>
+        <div className={styles.previewTabs} role="tablist" aria-label={t("sidebar:addWindow.preview")}>{views.map(v => <button key={v.id} role="tab" type="button"
+          className={`${sheet.viewTab} ${view?.id === v.id ? sheet.viewTabActive : ""}`} aria-selected={view?.id === v.id} onClick={() => setPreviewId(v.id)}>
+          <ViewIcon view={v} /><span className={sheet.viewTabName}>{label(v.name)}</span></button>)}</div>
+        <DatabaseStarterPreview title={label(template.name)} icon={template.icon} properties={properties} rows={rows} view={previewView} heading={false} author={previewAuthor} />
+      </div>
       {hiddenCount > 0 ? <span className={styles.hiddenProperties}>{t("sidebar:addWindow.hiddenProperties", {count:hiddenCount})}</span> : null}
     </div>
   </div>;

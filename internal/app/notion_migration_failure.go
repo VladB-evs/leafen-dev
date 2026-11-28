@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A migration's run that stops says so where the person and their agent look
@@ -169,6 +169,7 @@ func notionMigrationRunFailureOf(
 // already (notionImportFailure.ts).
 func (r *durableJobRunner) recordNotionImportFailure(ctx context.Context, jobID, reference, code string, cause error) {
 	job, err := loadStoredJob(r.app, jobID, "")
+	// dropped read: unread, this failure isn't added to the job's record; the job's own failure stands
 	if err != nil || job.Kind != notionImportJobKind {
 		return
 	}
@@ -177,6 +178,7 @@ func (r *durableJobRunner) recordNotionImportFailure(ctx context.Context, jobID,
 		return
 	}
 	stored, err := loadNotionMigration(r.app, job.Owner, job.WorkspaceID, payload.MigrationID)
+	// dropped read: unread, this failure isn't added to the move's record; the job's own failure stands
 	if err != nil {
 		return
 	}
@@ -218,6 +220,7 @@ func notifyNotionMigrationFailure(app core.App, job storedJob, migrationID strin
 	}
 	pageID, target := workspaceNoticePagePrefix+job.WorkspaceID, "/settings?section=import&source=notion"
 	if run.ReportPageID != "" {
+		// dropped read: a notice's link only; unread, it opens the import settings
 		if opened, err := pageNotificationTarget(app, run.ReportPageID); err == nil && opened != "" {
 			pageID, target = run.ReportPageID, opened
 		}

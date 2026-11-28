@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The link phase makes each staged Notion view once every property of its
@@ -101,7 +101,7 @@ func (linker *notionImportLinker) view(source storedNotionSource) error {
 	}
 	// A view made before, by a migration's earlier run, stays as it is,
 	// unless Notion changed it since: then it takes Notion's settings again,
-	// as a row takes its values (decision 3절 원칙 4).
+	// as a row takes its values (what changed in Notion comes again).
 	existing, err := linker.lookup(source.SourceID, "view")
 	if err != nil {
 		return err

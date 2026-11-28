@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -36,7 +36,7 @@ func executeDatabaseSQLQuery(
 	if err != nil || work > maxDatabaseSQLPlanWork {
 		return job, errDatabaseSQLQueryResourceLimit
 	}
-	statement, params, names, err := compileDatabaseSQLExecution(job.ID, authorized)
+	statement, args, names, err := compileDatabaseSQLExecution(job.ID, authorized)
 	if err != nil {
 		return job, err
 	}
@@ -50,7 +50,9 @@ func executeDatabaseSQLQuery(
 	job.State = databaseSQLQueryStateExecuting
 	executionContext, cancel := context.WithTimeout(ctx, databaseSQLExecutionTimeout)
 	defer cancel()
-	rows, err := app.DB().NewQuery(statement).Bind(params).WithContext(executionContext).Rows()
+	// On a connection that only reads (database_sql_query_connection.go);
+	// its results are kept through the job's own transaction as they come.
+	rows, release, err := queryDatabaseSQLReadOnly(executionContext, app, statement, args)
 	if err != nil {
 		if ctx.Err() != nil {
 			return job, ctx.Err()
@@ -60,7 +62,7 @@ func executeDatabaseSQLQuery(
 		}
 		return job, databaseSQLQueryInvalid("the query didn't run: %s%s", databaseSQLEngineReason(err), databaseSQLColumnHint(databaseSQLEngineReason(err), authorized.Sources))
 	}
-	defer rows.Close()
+	defer release()
 	columns, err := rows.Columns()
 	if err != nil {
 		return job, err
@@ -166,52 +168,58 @@ func databaseSQLDeclaredSources(plan databaseSQLQueryPlan) map[string]struct{} {
 	return declared
 }
 
-// compileDatabaseSQLExecution is the statement a query runs as, its
-// parameters, and its result columns' names as written.
+// compileDatabaseSQLExecution is the statement a query runs as, its values
+// in the order of its ?s, and its result columns' names as written. It
+// names every table and column literally and runs as it is, never through
+// the query builder, which reads {{…}}, [[…]] and {:…} anywhere in a
+// statement, in a quoted name or a text too: a name or a text the query
+// writes reads as itself.
 func compileDatabaseSQLExecution(
 	jobID string,
 	authorized databaseSQLAuthorizedPlan,
-) (string, dbx.Params, []databaseSQLResultName, error) {
+) (string, []any, databaseSQLResultNaming, error) {
 	if jobID == "" || len(authorized.Sources) == 0 {
-		return "", nil, nil, databaseSQLQueryInvalid()
+		return "", nil, databaseSQLResultNaming{}, databaseSQLQueryInvalid()
 	}
-	params := dbx.Params{"sqlJobId": jobID}
+	// Each source's column paths and job, then the query's own values.
+	args := []any{}
 	commonTables := make([]string, 0, len(authorized.Sources))
 	joined := databaseSQLQueryJoinsSources(authorized.Plan)
 	for sourceOrdinal, source := range authorized.Sources {
 		if len(source.Columns) == 0 {
-			return "", nil, nil, databaseSQLQueryInvalid()
+			return "", nil, databaseSQLResultNaming{}, databaseSQLQueryInvalid()
 		}
 		projections := make([]string, 0, len(source.Columns))
 		for columnOrdinal, column := range source.Columns {
-			pathKey := fmt.Sprintf("sqlPath%d_%d", sourceOrdinal, columnOrdinal)
-			params[pathKey] = fmt.Sprintf("$[%d]", columnOrdinal)
+			args = append(args, fmt.Sprintf("$[%d]", columnOrdinal))
 			projections = append(projections,
-				"json_extract([[row_json]], {:"+pathKey+"}) AS "+quoteDatabaseSQLIdentifier(column.Name),
+				"json_extract(`row_json`, ?) AS "+quoteDatabaseSQLIdentifier(column.Name),
 			)
 		}
-		commonTables = append(commonTables, databaseSQLSourceTable(quoteDatabaseSQLIdentifier(source.URL), projections, sourceOrdinal, joined))
+		table, jobArgs := databaseSQLSourceTable(quoteDatabaseSQLIdentifier(source.URL), projections, sourceOrdinal, joined, jobID)
+		commonTables, args = append(commonTables, table), append(args, jobArgs...)
 	}
 	// Its quoted names by their exact names (database_sql_query_names.go).
 	tokens, err := databaseSQLExactNames(authorized.Plan.Tokens, authorized.Sources)
 	if err != nil {
-		return "", nil, nil, err
+		return "", nil, databaseSQLResultNaming{}, err
 	}
-	parts, err := renderDatabaseSQLTokens(tokens, authorized.Plan.Params, params)
+	parts, args, err := renderDatabaseSQLTokens(tokens, authorized.Plan.Params, args)
 	if err != nil {
-		return "", nil, nil, err
+		return "", nil, databaseSQLResultNaming{}, err
 	}
 	statement := "WITH " + strings.Join(commonTables, ", ") +
-		" SELECT * FROM (" + strings.Join(parts, " ") + ") AS [[leafen_sql_result]]"
-	return statement, params, databaseSQLResultNames(authorized.Plan.Query, tokens, parts), nil
+		" SELECT * FROM (" + strings.Join(parts, " ") + ") AS `leafen_sql_result`"
+	return statement, args, databaseSQLResultNames(authorized.Plan.Query, tokens, parts), nil
 }
 
-// renderDatabaseSQLTokens are a query's tokens as it runs, one part each.
+// renderDatabaseSQLTokens are a query's tokens as it runs, one part each,
+// and args with its values after them.
 func renderDatabaseSQLTokens(
 	tokens []databaseSQLToken,
 	values []any,
-	params dbx.Params,
-) ([]string, error) {
+	args []any,
+) ([]string, []any, error) {
 	parts := make([]string, 0, len(tokens))
 	parameterOrdinal := 0
 	for _, token := range tokens {
@@ -230,15 +238,14 @@ func renderDatabaseSQLTokens(
 			parts = append(parts, "'"+strings.ReplaceAll(databaseSQLComposed(token.Text).(string), "'", "''")+"'")
 		case databaseSQLTokenParameter:
 			if parameterOrdinal >= len(values) {
-				return nil, databaseSQLQueryInvalid()
+				return nil, nil, databaseSQLQueryInvalid()
 			}
-			key := fmt.Sprintf("sqlParam%d", parameterOrdinal)
 			value, ok := normalizeDatabaseSQLParameter(values[parameterOrdinal])
 			if !ok {
-				return nil, databaseSQLQueryInvalid()
+				return nil, nil, databaseSQLQueryInvalid()
 			}
-			params[key] = databaseSQLComposed(value)
-			parts = append(parts, "{:"+key+"}")
+			args = append(args, databaseSQLComposed(value))
+			parts = append(parts, "?")
 			parameterOrdinal++
 		case databaseSQLTokenLeftParen:
 			parts = append(parts, "(")
@@ -249,13 +256,13 @@ func renderDatabaseSQLTokens(
 		case databaseSQLTokenDot:
 			parts = append(parts, ".")
 		default:
-			return nil, databaseSQLQueryInvalid()
+			return nil, nil, databaseSQLQueryInvalid()
 		}
 	}
 	if parameterOrdinal != len(values) {
-		return nil, databaseSQLQueryInvalid()
+		return nil, nil, databaseSQLQueryInvalid()
 	}
-	return parts, nil
+	return parts, args, nil
 }
 
 // quoteDatabaseSQLIdentifier writes a name as only a name: SQLite reads a

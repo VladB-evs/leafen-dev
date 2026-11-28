@@ -10,9 +10,9 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/elimity-com/scim"
 	scimErrors "github.com/elimity-com/scim/errors"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // findOrCreateSCIMUser finds the account of an address, or makes it with a

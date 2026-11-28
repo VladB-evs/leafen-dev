@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The standby's settings and screen (replica_standby.go): the primary's
@@ -244,7 +244,10 @@ func takeOverNow(event *core.RequestEvent) error {
 	}
 	runner, ok := event.App.Store().Get(replicationRunnerStoreKey).(*replicationRunner)
 	stored, err := loadScheduledBackup(event.App)
-	if !ok || err != nil || !stored.StandbyEnabled {
+	if err != nil {
+		return err
+	}
+	if !ok || !stored.StandbyEnabled {
 		return apiError(event, http.StatusConflict, errorCodeScheduledBackupInputInvalid, "This server isn't a standby.")
 	}
 	// A key's call asks its person once this server is a standby

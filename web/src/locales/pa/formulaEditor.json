@@ -34,7 +34,8 @@
     "date": "ਤਾਰੀਖ",
     "list": "ਸੂਚੀ",
     "people": "ਲੋਕ",
-    "special": "ਖਾਸ"
+    "special": "ਖਾਸ",
+    "variables": "ਵੇਰੀਏਬਲ"
   },
   "definition": "ਪਰਿਭਾਸ਼ਾ",
   "showDefinition": "ਦਸਤਾਵੇਜ਼ ਦਿਖਾਓ",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() ਵਿੱਚ ਆਰਗੂਮੈਂਟਾਂ ਦੀ ਘਾਟ ਹੈ: ਇਸਨੂੰ {{expected}} ਚਾਹੀਦੇ ਹਨ ਪਰ ਇਸ ਕੋਲ {{given}} ਹਨ।",
     "argumentExtra": "{{name}}() ਲਈ ਬਹੁਤ ਸਾਰੇ ਆਰਗੂਮੈਂਟ ਹਨ।",
     "callFailed": "{{name}}() ਚੱਲ ਨਹੀਂ ਸਕਿਆ।",
+    "notCalled": "{{name}}() ਨੂੰ ਚੱਲਣ ਲਈ ਆਪਣੇ ਬਰੈਕਟਾਂ ਦੀ ਲੋੜ ਹੈ।",
+    "noArguments": "{{name}}() ਕੋਈ ਮੁੱਲ ਨਹੀਂ ਲੈਂਦਾ, ਇਸ ਲਈ ਇਸਨੂੰ ਕਿਸੇ ਮੁੱਲ ਤੋਂ ਬਾਅਦ ਨਹੀਂ ਵਰਤਿਆ ਜਾ ਸਕਦਾ।",
+    "identifierExpected": "ਇੱਥੇ ਇੱਕ ਨਾਮ ਆਉਣਾ ਚਾਹੀਦਾ ਹੈ।",
     "roundNonInteger": "ਰਾਊਂਡਿੰਗ ਲਈ ਦਸ਼ਮਲਵ ਥਾਵਾਂ ਦੀ ਗਿਣਤੀ ਪੂਰਨ ਅੰਕ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ, {{precision}} ਨਹੀਂ।",
     "roundTooManyPlaces": "ਰਾਊਂਡਿੰਗ 12 ਦਸ਼ਮਲਵ ਥਾਵਾਂ ਉੱਤੇ ਰੁਕਦੀ ਹੈ, ਇਸ ਲਈ {{precision}} ਕੰਮ ਨਹੀਂ ਕਰੇਗਾ।",
     "toNumberList": "ਸੂਚੀ toNumber() ਵਿੱਚ ਨਹੀਂ ਜਾ ਸਕਦੀ; ਇੱਕ ਆਈਟਮ ਲਈ first() ਜਾਂ at() ਵਰਤੋ, ਜਾਂ ਹਰੇਕ ਲਈ map() ਵਰਤੋ।",

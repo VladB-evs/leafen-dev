@@ -3,14 +3,14 @@ package main
 import (
 	"errors"
 
-	"github.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase"
 
 	"leafen.org/leafen/internal/app"
 )
 
 // DeviceOwner lets the person who owns this device back in to the app's own
-// server when the window lost its sign-in (the multi-server decision of
-// 2026-10-20): the system checks the owner — Touch ID, Face ID or the
+// server when the window lost its sign-in (a device is its owner's way
+// back in): the system checks the owner — Touch ID, Face ID or the
 // device's password, Windows Hello or the Windows account's password — and
 // the shell then makes a one-time device code inside the server, which the
 // window joins with. Where the system has no such check (Android), the
@@ -81,8 +81,8 @@ func (owner *DeviceOwner) SignIn(accountID, reason string) DeviceOwnerSignIn {
 // SignInBack makes a code for the person who set the app's own server up,
 // with no system check: the window asks it as it lands on that server's
 // sign-in page without the person having signed out there — a sign-in it
-// lost, whatever the cause, never keeps them out (user decision 2026-11-19
-// "넣어"). After a sign-out the person asked for, the window doesn't ask, and
+// lost, whatever the cause, never keeps them out. After a sign-out the
+// person asked for, the window doesn't ask, and
 // the owner check (SignIn) is the way back. "unavailable" where the server
 // isn't set up or answers no one to sign in.
 func (owner *DeviceOwner) SignInBack() DeviceOwnerSignIn {

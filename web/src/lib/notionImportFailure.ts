@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { isDiagnosticReference } from "@/lib/diagnosticTrace";
 import { nativeNotionImportErrorCodes, type NativeNotionImportJob } from "@/notionImportWire.generated";
+import { errorField } from "@/lib/errorField";
 
 // Why a Notion import or migration stopped, from the code its job kept, so the
 // window says what happened and what to do instead of only that it stopped
@@ -78,13 +79,13 @@ const providerFailureKeys: Record<string, string> = {
  */
 export function notionRequestFailureText(t: TFunction, error: unknown, otherwise: string, saved = false): string {
   if (notionTokenRejected(error)) return t(saved ? "importDialog:savedTokenRejected" : "importDialog:tokenRejected");
-  const key = providerFailureKeys[String((error as { code?: unknown } | null)?.code ?? "")];
+  const key = providerFailureKeys[String(errorField(error, "code") ?? "")];
   return key ? t(key) : otherwise;
 }
 
 /** Whether a request to Notion failed because Notion refuses the token, apart from Notion not answering. */
 export function notionTokenRejected(error: unknown): boolean {
-  return (error as { code?: unknown } | null)?.code === nativeNotionImportErrorCodes.tokenRejected;
+  return errorField(error, "code") === nativeNotionImportErrorCodes.tokenRejected;
 }
 
 /**

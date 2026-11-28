@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Some IDs Leafen makes end as a slugged address does, in a hyphen and 32
@@ -23,6 +23,7 @@ func mcpOwnSlugShapedID(app core.App, raw string) (string, bool) {
 		return "", false
 	}
 	found := 0
+	// dropped read: unread, the id is read as an address word and told as not found; nothing is changed
 	if err := app.DB().NewQuery(`
 		SELECT COUNT(*) FROM (
 			SELECT 1 FROM {{leafen_pages}} WHERE [[id]]={:id}

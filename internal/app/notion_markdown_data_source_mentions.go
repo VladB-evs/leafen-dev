@@ -4,8 +4,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's Markdown mentions a data source as <mention-data-source
@@ -186,7 +186,9 @@ func principalDatabaseMention(
 		// A database's address mentions it, as Notion's reads one of
 		// type="page" (seen 2026-11-11): one in a page's is its ID without
 		// dashes, which also names its block.
-		if dashed := markdownMentionedDatabaseID(app, span.PageID); dashed != "" {
+		if dashed, err := markdownMentionedDatabaseID(app, span.PageID); err != nil {
+			return err
+		} else if dashed != "" {
 			databaseID = dashed
 			break
 		}
@@ -218,7 +220,9 @@ func principalDatabaseMention(
 	if span.Mention == "database" {
 		if containerID := mcpPageAddressDatabaseContainer(app, databaseID); containerID != "" {
 			databaseID = containerID
-		} else if dashed := markdownMentionedDatabaseID(app, databaseID); dashed != "" {
+		} else if dashed, err := markdownMentionedDatabaseID(app, databaseID); err != nil {
+			return err
+		} else if dashed != "" {
 			databaseID = dashed
 		}
 	}
@@ -259,14 +263,14 @@ func principalDatabaseMention(
 }
 
 // markdownMentionedDatabaseID is the database an ID without its dashes
-// names, "" for none.
-func markdownMentionedDatabaseID(app core.App, id string) string {
+// names, "" for none; err is that not read.
+func markdownMentionedDatabaseID(app core.App, id string) (string, error) {
 	dashed, uuid := normalizeNotionUUIDRequest(id)
 	if !uuid || dashed == id {
-		return ""
+		return "", nil
 	}
 	if _, found, err := loadNotionMentionedDatabase(app, dashed); err != nil || !found {
-		return ""
+		return "", err
 	}
-	return dashed
+	return dashed, nil
 }

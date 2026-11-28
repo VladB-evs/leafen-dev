@@ -4,7 +4,7 @@
 // choose to, after reading — in the frame with no origin every app opens in,
 // where the studio's bridge takes the handshake, and saving puts it back in
 // its own format: an HWP that rhwp can't write back whole goes as HWPX, with
-// a notice (document apps decision of 2026-10-10, 11, and 2026-11-14).
+// a notice.
 // Otherwise, or when the studio doesn't start, @rhwp/core draws its pages to
 // read.
 import { connect } from "./leafen-app-sdk.js";
@@ -88,7 +88,7 @@ try {
     // A phone reads, by the screen Leafen says it is on: the frame's own width
     // doesn't say, as it may stand beside the sidebar (2026-11-14: 534px of an
     // 834px iPad). A wider touch screen reads first and offers the editor
-    // (document apps decision, 2026-11-14: only a phone reads alone); a narrow
+    // (only a phone reads alone); a narrow
     // window on a computer edits as a wide one does (a 768px window with the
     // sidebar left the frame 498px, read only, 2026-11-06). A Leafen that
     // doesn't say has the device's screen tell a phone (under 600px).

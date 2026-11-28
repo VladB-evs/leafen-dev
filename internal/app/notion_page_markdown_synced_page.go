@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A synced block reference showing a page's body (synced_block_page_original.go)
@@ -35,8 +35,10 @@ const notionMarkdownSyncedPageNotice = "This synced block shows a page's body th
 	"trash, or this connection can't open it. Restore the page or share it with this connection to read it here."
 
 // notionMarkdownSyncedPageBody reads a page for a reference to its body;
-// internal names it by its own ID, as such readers name pages.
-func notionMarkdownSyncedPageBody(app core.App, pageID string, readable func(string) bool, internal bool) notionMarkdownSyncedPage {
+// internal names it by its own ID, as such readers name pages. A read of its
+// blocks that failed goes in failed, the reading's first, not as a body of
+// none.
+func notionMarkdownSyncedPageBody(app core.App, pageID string, readable func(string) bool, internal bool, failed *error) notionMarkdownSyncedPage {
 	read := notionMarkdownSyncedPage{Name: pageID}
 	if !internal {
 		if publicID, err := notionPagePublicID(app, pageID); err == nil {
@@ -47,12 +49,15 @@ func notionMarkdownSyncedPageBody(app core.App, pageID string, readable func(str
 		read.Notice = true
 		return read
 	}
-	_ = app.DB().NewQuery(`
+	err := queryColumn(app.DB().NewQuery(`
 		SELECT [[id]] FROM {{leafen_blocks}} INDEXED BY [[idx_leafen_blocks_page_order]]
 		WHERE [[owner]] = (SELECT [[owner]] FROM {{leafen_pages}} WHERE [[id]] = {:page})
-			AND [[page_id]] = {:page} AND [[parent_id]] = '' AND ` + blockStandsSQL("") + `
+			AND [[page_id]] = {:page} AND [[parent_id]] = '' AND `+blockStandsSQL("")+`
 		ORDER BY [[position]], [[id]] LIMIT {:limit}
-	`).Bind(dbx.Params{"page": pageID, "limit": workspaceExportNotionMarkdownRecordLimit}).Column(&read.Blocks)
+	`).Bind(dbx.Params{"page": pageID, "limit": workspaceExportNotionMarkdownRecordLimit}), &read.Blocks)
+	if err != nil && *failed == nil {
+		*failed = err
+	}
 	return read
 }
 

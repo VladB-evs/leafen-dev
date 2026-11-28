@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Every MCP answer that names a page, a database page or a database by its
@@ -216,8 +216,10 @@ func mcpTitleAsShown(app core.App, authority mcpAuthority, workspaceID, pageID, 
 		return title
 	}
 	if workspaceID == "" {
-		_ = app.DB().NewQuery(`SELECT [[workspace]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
-			Bind(dbx.Params{"id": pageID}).Row(&workspaceID)
+		// dropped read: how a title shows only; unread, its mentions show as
+		// ones of no workspace — closed, never wider.
+		_, _ = queryRow(app.DB().NewQuery(`SELECT [[workspace]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
+			Bind(dbx.Params{"id": pageID}), &workspaceID)
 	}
 	return mcpSpansAsShown(app, authority, workspaceID, spans, title)
 }
@@ -235,6 +237,7 @@ func mcpSpansAsShown(app core.App, authority mcpAuthority, workspaceID string, s
 		return title
 	}
 	language, err := serverTextLanguage(app, authority.PrincipalID, nil)
+	// dropped read: words' language only; unread, Korean is used
 	if err != nil {
 		language = accountLanguageKo
 	}

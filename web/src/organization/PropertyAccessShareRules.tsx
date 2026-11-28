@@ -83,7 +83,7 @@ export function PropertyAccessShareRules({ session, workspaceId, pageId, disable
  * the properties' own order, its "결과 없음" row when nothing is found. A
  * phone's is that picker's sheet form in a whole sheet under an empty head,
  * as a sort's, picked at once (Notion's, read 2026-11-18 on a Galaxy A90's
- * Chrome at 411 in a Business database, w1949: no title or "✕", the search
+ * Chrome at 411 in a Business database: no title or "✕", the search
  * and the properties in one white group 16px in, 45px rows).
  */
 function PropertyPicker({ anchor, properties, phone, onChoose, onClose }: {

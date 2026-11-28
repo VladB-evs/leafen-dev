@@ -31,6 +31,7 @@ const settingsFields: Record<string, string> = {
   request_log_retention_days: "auditRequestLogRetentionUpdate",
   request_log_successful: "auditRequestLogSuccessfulUpdate",
   read_log: "auditReadLogUpdate",
+  outward_connections: "auditOutwardConnectionsUpdate",
   google_return_address: "auditSignInReturnUpdate",
   oidc_return_address: "auditSignInReturnUpdate",
   git_install: "auditGitInstall",

@@ -11,7 +11,7 @@ import adminStyles from "@/components/admin/AdministratorApps.module.css";
 import styles from "./PersonAppsPage.module.css";
 
 /**
- * What the person gave apps (the mail decision of 2026-10-07): each app's
+ * What the person gave apps: each app's
  * credential with when it was last used, and a button to take it back —
  * the person removes theirs whenever they like.
  */

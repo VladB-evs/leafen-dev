@@ -7,12 +7,12 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// "모두 맡기기(묻지 않음)" on an MCP token (decided 2026-11-13): on, its agent
+// "모두 맡기기(묻지 않음)" on an MCP token: on, its agent
 // does the actions the key rules confirm without asking its person, as
 // before Leafen asked (mcp_action_approvals.go) — kept as asks_irreversible
 // 0, so a token made before keeps doing what it did. An administrator's

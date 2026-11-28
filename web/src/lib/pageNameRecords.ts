@@ -8,7 +8,7 @@ import { listEditsOf } from "./pageIndex";
  * relation's chip, a filter's page, a search hit, a notice, a tab — takes the
  * name here, so a page renamed or given a new icon anywhere is named anew
  * everywhere at once, as Notion's one record of a page names it in every
- * place (user, 2026-11-20 on the NAS: a page made from a template was
+ * place (a page made from a template was once
  * titled, and the filter in its own body still named it "새 페이지" — the
  * body had read its row before the title was typed and held it).
  *

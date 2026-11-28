@@ -81,7 +81,7 @@
 
 /* Its words cut at 180px, as Notion's (seen 2026-11-12: "소속 프로젝트: 값을
    포함하는 ..." in a 233px pill, a relation tab's and a set relation filter's alike).
-   Leafen's Korean letters run about 6% wider than Notion's (font decision B),
+   Leafen's Korean letters run about 6% wider than Notion's,
    so in Korean the cut comes as many letters in, at 180px × 1.06 (2026-11-15:
    "이름: 값을 포함하는 데이터 한날" 176.6 of Notion's 180, 187 here). */
 .pill > span {

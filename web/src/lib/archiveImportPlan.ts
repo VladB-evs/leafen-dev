@@ -8,6 +8,7 @@ import {
 } from "./fileImportSources";
 import {
   isRelativeImportHref,
+  missingFileReference,
   resolveArchivePath,
   type ImportAssetUploader,
   type ImportReference,
@@ -176,6 +177,7 @@ export function archiveConversionContext({
   uploads,
   uploadAsset,
   rowProperties,
+  onMissing,
 }: {
   documentPath: string;
   pages: ReadonlyMap<string, string>;
@@ -184,6 +186,8 @@ export function archiveConversionContext({
   uploadAsset: ImportAssetUploader;
   /** For a database's row page: the database's property names. */
   rowProperties?: readonly string[];
+  /** Told the path of each file the document uses that couldn't be uploaded, to send again. */
+  onMissing?: (path: string) => void;
 }): FileImportConversionContext {
   const byPath = new Map(entries.map((entry) => [entry.name, entry]));
   // An export brought back keeps its pages as they were (2026-11-05: its
@@ -245,7 +249,13 @@ export function archiveConversionContext({
         }
         const reference = await upload;
         if (reference) references.set(href, reference);
-        else leftOut?.add(path.split("/").pop() ?? path);
+        else {
+          // Refused, it keeps its place on the page, named, and is reported.
+          const name = path.split("/").pop() ?? path;
+          leftOut?.add(name);
+          references.set(href, missingFileReference(name));
+          onMissing?.(path);
+        }
       }
       return references;
     },

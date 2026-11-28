@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // A backup folder holds "Leafen backups/snapshots/<time>/", one folder per
@@ -157,8 +157,11 @@ func writeScheduledBackupSnapshotWith(ctx context.Context, app core.App, store s
 		return scheduledBackupOutcome{}, err
 	}
 	backupProgressFrom(ctx).step(backupProgressStepFinishing, 0, 0)
-	schemaVersion := 0
-	_ = app.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`).Row(&schemaVersion)
+	// A restore reads the backup by it: one not read makes no backup.
+	schemaVersion, err := dataSchemaVersion(app)
+	if err != nil {
+		return scheduledBackupOutcome{}, err
+	}
 	manifest, err := json.MarshalIndent(scheduledBackupManifest{
 		Format: scheduledBackupFormat, FormatVersion: scheduledBackupFormatVersion,
 		CreatedAt: now.UTC().Format(time.RFC3339), SchemaVersion: schemaVersion, Release: leafenReleaseVersion,

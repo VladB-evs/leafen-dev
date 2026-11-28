@@ -7,14 +7,14 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database's item notion-move-pages moves into another data source moves
 // as the screen's 옮기기 moves a row into another database: the row move
 // operation (POST /database-rows/{rowId}/page/move), run as the connection's
-// person (mcp_tool_native_call.go), its sub-items with it (the user,
-// 2026-11-26: an agent asked to move a row into another database was
+// person (mcp_tool_native_call.go), its sub-items with it (an agent asked to
+// move a row into another database was
 // refused — "not already a database's item" — and had to look the row move
 // up). Its values for properties the other database has stay. As the screen
 // asks only when a move would leave values behind, such a move is refused,

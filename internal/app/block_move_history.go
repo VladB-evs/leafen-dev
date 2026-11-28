@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // recordBlockMoveHistory keeps, in the histories of the pages a move or copy
 // wrote, their blocks as they stand once its blocks have all gone, or all

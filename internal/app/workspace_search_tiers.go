@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A search ranked by title reads its matches in tiers, each a few at a
@@ -32,8 +32,8 @@ import (
 // page indexed again keeps its place (workspace_search_projection.go), so an
 // edit, a rename, a new icon or sub-page doesn't move it within its tier,
 // nor does who reads or when. Notion orders a tier by a learned reranker of
-// visits, times and meaning, which moves with the person and time (seen
-// 2026-11-11); Leafen keeps a fixed order (decision 2026-10-31).
+// visits, times and meaning, which moves with the person and time; Leafen
+// keeps a fixed order.
 //
 // A match's score is its tier; its row, in the body tier and among the
 // pages matching some by their words, its place in the index, and among the

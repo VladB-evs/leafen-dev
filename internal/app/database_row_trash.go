@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Trashing a database row, like trashing a Notion page, hides it with all of
@@ -130,6 +130,7 @@ func restoreDatabaseRowEvent(app core.App, rootRowID, actorID string, now time.T
 	}
 	restored, err := result.RowsAffected()
 	if err == nil && restored > 0 {
+		// dropped read: an outside event only; unread, this restore sends none, as a delivery that fails
 		if authority, err := loadDatabaseRowPageAuthority(app, rootRowID); err == nil {
 			recordDatabaseRowTrashWebhookEvent(app, authority, actorID, false)
 		}

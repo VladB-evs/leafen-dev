@@ -9,11 +9,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// The desktop and phone apps' startup recovery screen (user decision
-// 2026-10-21): when the app's own server can't start, it says why in the
+// The desktop and phone apps' startup recovery screen: when the app's own
+// server can't start, it says why in the
 // words a person acts on and offers the last backup to go back to. The
 // database may not open then, so the server notes its last backup beside the
 // data after each one: the schedule's place and what opens it, sealed as the

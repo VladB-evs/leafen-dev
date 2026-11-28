@@ -57,8 +57,7 @@ export function WorkspaceUsageReport({
     ?? null;
   const topWorkspaces = organizationReport?.byWorkspace.slice(0, 4) ?? [];
   // A limit reached stops uploads, and one nearly reached says what is left
-  // (2026-10-13 decision on limits that stop people; 2026-10-16: 1.92 MB of a
-  // 1 MB limit showed nothing).
+  // (1.92 MB of a 1 MB limit had shown nothing).
   const organizationStorageState = organizationReport && organizationStorageLimit
     ? organizationReport.totals.activeStorageBytes >= organizationStorageLimit
       ? { kind: "reached" as const, remaining: 0 }

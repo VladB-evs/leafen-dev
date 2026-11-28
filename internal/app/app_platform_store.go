@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // What the server keeps of its apps and how an administrator changes it:
@@ -92,15 +92,6 @@ func storeAppPackage(app core.App, pkg appPackage, trust, actorID string) error 
 		}
 		return nil
 	})
-}
-
-// appInstallBuiltin says whether an install is one of the apps Leafen ships:
-// screens say "리펜 제공" for it, as its card does.
-func appInstallBuiltin(app core.App, install storedAppInstall) bool {
-	var trust string
-	_ = app.DB().NewQuery(`SELECT [[trust]] FROM {{leafen_app_packages}} WHERE [[hash]] = {:hash}`).
-		Bind(dbx.Params{"hash": install.PackageHash}).Row(&trust)
-	return trust == appTrustBuiltin
 }
 
 func loadAppPackage(app core.App, hash string) (storedAppPackage, appManifest, error) {
@@ -498,7 +489,11 @@ func appTenancies(app core.App) ([]appTenancyWire, error) {
 	}
 	for index := range tenancies {
 		tenancies[index].Overseen = appOverseen(app, tenancies[index].Key)
-		tenancies[index].Strict = appTenancyStrict(app, tenancies[index].Key)
+		strict, err := appTenancyStrictRead(app, tenancies[index].Key)
+		if err != nil {
+			return nil, err
+		}
+		tenancies[index].Strict = strict
 	}
 	return tenancies, nil
 }
@@ -506,7 +501,7 @@ func appTenancies(app core.App) ([]appTenancyWire, error) {
 // appTenancyNames names each organization by its key.
 func appTenancyNames(app core.App) map[string]string {
 	names := map[string]string{}
-	if tenancies, err := appTenancies(app); err == nil {
+	if tenancies, err := appTenancies(app); err == nil { // dropped read: names only; unread, the organizations go unnamed
 		for _, tenancy := range tenancies {
 			names[tenancy.Key] = tenancy.Name
 		}

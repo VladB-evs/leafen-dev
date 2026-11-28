@@ -8,8 +8,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The request log (PocketBase's _logs in auxiliary.db) keeps what tells an
@@ -127,7 +127,7 @@ func trimRequestLog(app core.App) error {
 
 func projectRequestLog(app core.App, mode string) administratorRequestLog {
 	var entries int64
-	_ = app.AuxDB().NewQuery(`SELECT COUNT(*) FROM {{_logs}}`).Row(&entries)
+	_, _ = queryRow(app.AuxDB().NewQuery(`SELECT COUNT(*) FROM {{_logs}}`), &entries) // dropped read: shown only; unread, none
 	return administratorRequestLog{RetentionDays: app.Settings().Logs.MaxDays, Successful: mode, Entries: entries,
 		MaxEntries: requestLogMaxEntries}
 }
@@ -220,6 +220,7 @@ func saveRequestLogPolicy(event *core.RequestEvent) error {
 // log within its most entries at the start and every half hour, and serves
 // its settings.
 func registerRequestLogPolicy(event *core.ServeEvent) {
+	// dropped read: the request log's mode at start only; unread, it keeps its default until its setting is saved
 	if mode, _, err := loadRequestLogMode(event.App); err == nil {
 		requestLogSuccessful.Store(mode)
 	}

@@ -34,6 +34,7 @@ import {
   nativeFormSurfaceBounds,
 } from "@/lib/nativeFormService";
 import type { Session } from "@/types";
+import { errorField } from "@/lib/errorField";
 
 // The screens the address opens as the page loads, each drawn with its start and opened by no press (lazyScreen `entry`).
 const AuthenticatedSession = lazyScreen(() => loadAuthenticatedSession().then((module) => ({
@@ -95,8 +96,7 @@ function ProductApp({ initialSession }: { initialSession: Session | null }) {
     if (!initialSession || !link) return undefined;
     let current = true;
     void api.listAuthSessions(initialSession).then(() => true, (caught: unknown) => {
-      const failure = caught as { status?: unknown; code?: unknown } | null;
-      return !isSignedOutResponse(failure?.status, failure?.code);
+      return !isSignedOutResponse(errorField(caught, "status"), errorField(caught, "code"));
     }).then(async (live) => {
       if (live) await accountLanguageSettled();
       if (!current || !live) return;

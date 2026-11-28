@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // noteWorkspaceLookChangedAfterCommit marks, once the change commits (at
@@ -18,6 +18,7 @@ func noteWorkspaceLookChangedAfterCommit(app core.App, workspaceID string) {
 	// Who is in it is read now, in the change's own transaction.
 	people := map[string]struct{}{}
 	ids := []string{}
+	// dropped read: tells people a look changed only; unread, none are told and they see it at their next read
 	if err := app.DB().NewQuery(`
 		SELECT [[workspace_owner]] FROM {{leafen_workspaces}} WHERE [[id]] = {:workspaceId}
 		UNION

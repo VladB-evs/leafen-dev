@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // A dashboard reads over MCP as Notion's fetch gives it (seen 2026-11-05): it

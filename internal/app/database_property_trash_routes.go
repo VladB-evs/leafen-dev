@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -223,6 +223,7 @@ func (p *pocketBaseYgoPersistence) serveDatabasePropertyDeletePermanently(event 
 		return writeDatabasePropertyTrashError(event, err)
 	}
 	// It goes on behind, followed at GET /jobs/{id} by its job.
+	// dropped read: tells the job to follow only; unread, the answer names none
 	if job, err := loadDatabaseMutationDeletionByRequest(event.App, user.Id, databasePropertyDeletionRequestID(propertyID)); err == nil {
 		response.JobID = job.ID
 	}

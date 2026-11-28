@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // loadWorkspaceSearchContentStates reports which candidates are in the

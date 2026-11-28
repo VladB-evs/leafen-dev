@@ -5,8 +5,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The page a request names as a parent (parent.page_id) is a page or a
@@ -190,6 +190,7 @@ func notionDatabaseParentSource(
 		err == nil && database.Workspace != identity.WorkspaceID {
 		if pageID, err := resolveNotionPageRecordID(event.App, given); err == nil {
 			page, err := authorizePage(event.App, identity.PrincipalID, pageID, permissionWorkspaceRead)
+			// dropped read: words of a refusal only; unread, the general one is told
 			if err == nil && page.Workspace.WorkspaceID == identity.WorkspaceID && notionOAuthIdentityAllowsPage(event.App, identity, page) {
 				shown, idErr := notionPagePublicID(event.App, pageID)
 				if idErr != nil {

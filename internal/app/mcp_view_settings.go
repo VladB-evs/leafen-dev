@@ -9,9 +9,9 @@ import (
 	"slices"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -200,7 +200,9 @@ func createMCPLinkedView(
 		return page, nil
 	}
 	// A page of another workspace than the source's is told as such (mcp_other_workspace.go).
-	if page, err := authorizePageBody(app, authority.PrincipalID, pageID, permissionWorkspaceRead); err == nil && page.Workspace.WorkspaceID != workspace.WorkspaceID {
+	if page, err := authorizePageBody(app, authority.PrincipalID, pageID, permissionWorkspaceRead); storageFailure(err) {
+		return nil, notionMCPViewOutput{}, failedBecause(errMCPToolFailed, err)
+	} else if err == nil && page.Workspace.WorkspaceID != workspace.WorkspaceID {
 		return nil, notionMCPViewOutput{}, mcpLinkedAcross(app, "a linked view", input.DataSourceID, workspace.WorkspaceID, page.Workspace.WorkspaceID)
 	}
 	if _, err := authorize(app); err != nil {

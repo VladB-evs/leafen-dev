@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // The check's other sides of shared columns: a two-way column the plan has
@@ -82,9 +82,11 @@ func (v *notionMigrationVerifier) sharedRows(rowID, shared, value string) (bool,
 		return false, nil
 	}
 	named := ""
-	if err := v.app.DB().NewQuery(`
+	if _, err := queryRow(v.app.DB().NewQuery(`
 		SELECT [[source_id]] FROM {{leafen_notion_import_mappings}} WHERE [[job_id]]={:jobId} AND [[kind]]='row' AND [[native_id]]={:row} LIMIT 1
-	`).Bind(dbx.Params{"jobId": v.jobID, "row": rowID}).Row(&named); err != nil || named == "" {
+	`).Bind(dbx.Params{"jobId": v.jobID, "row": rowID}), &named); err != nil {
+		return false, err
+	} else if named == "" {
 		return false, nil
 	}
 	for _, holder := range held {
@@ -117,7 +119,7 @@ func (v *notionMigrationVerifier) namesShared(holder, shared, named string) (boo
 		WHERE [[mapping]].[[job_id]]={:jobId} AND [[mapping]].[[kind]]='row' AND [[mapping]].[[native_id]]={:row}
 		LIMIT 1
 	`).Bind(dbx.Params{"jobId": v.jobID, "row": holder}).One(&row); err != nil {
-		return false, nil
+		return false, refusedUnlessStorage(nil, err)
 	}
 	values := map[string]notionDatabaseRowValuePlan{}
 	if json.Unmarshal([]byte(row.Text), &values) != nil {

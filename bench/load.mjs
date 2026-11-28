@@ -59,7 +59,7 @@ await Promise.all(Array.from({ length: USERS }, async (_, at) => {
 if (sampler) clearInterval(sampler)
 
 const window = (end - counted) / 1000
-const row = { at: new Date().toISOString(), users: USERS, think: THINK, people: USERS * 10, mix: MIX, window, accounts: state.users.length, requests: {} }
+const row = { at: new Date().toISOString(), users: USERS, think: THINK, mix: MIX, window, accounts: state.users.length, requests: {} }
 let all = [], errors = 0
 for (const [name, stat] of Object.entries(stats)) {
   stat.ms.sort((a, b) => a - b); all = all.concat(stat.ms); errors += stat.errors

@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/pocketbase/pocketbase"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 	"github.com/spf13/cobra"
 )
 
@@ -23,7 +23,10 @@ import (
 // and couldn't take it back out keeps everything, its recovery point
 // included; one that could is refused like any other, the folder it made
 // going too (2026-11-19, Windows: a failed restore left its new folder, and
-// trying again was refused as "not fresh").
+// trying again was refused as "not fresh"). The start makes the folders above
+// a target that isn't there as well, so each of those goes with it, from the
+// target up to the first folder that was there before; one that holds
+// anything by then stays, with all above it.
 
 // restoreLeafenFiles and restoreLeafenDirs are the top-level entries a data
 // folder's start makes; any ".leafen-" entry is Leafen's own as well (a
@@ -50,12 +53,15 @@ func restoreLeafenEntry(name string, dir bool) bool {
 	return restoreLeafenFiles[name]
 }
 
-// restoreTargetBefore is what the target held before the start.
+// restoreTargetBefore is what the target held before the start, and the
+// folders that weren't there then: the target's own and those above it, the
+// nearest first, up to the first that was.
 type restoreTargetBefore struct {
 	noted   bool
 	existed bool
 	leafen  bool
 	entries map[string]bool
+	missing []string
 }
 
 // noteRestoreTargetBeforeStart notes the target's entries, before anything
@@ -70,6 +76,9 @@ func noteRestoreTargetBeforeStart(pb *pocketbase.PocketBase, given *cobra.Comman
 				entries, err := os.ReadDir(event.App.DataDir())
 				if err == nil || errors.Is(err, fs.ErrNotExist) {
 					before.noted, before.existed, before.entries = true, err == nil, map[string]bool{}
+					if !before.existed {
+						before.missing = missingFoldersOf(event.App.DataDir())
+					}
 					for _, entry := range entries {
 						before.entries[entry.Name()] = true
 						before.leafen = before.leafen || restoreLeafenEntry(entry.Name(), entry.IsDir())
@@ -99,9 +108,7 @@ func removeRefusedRestoreTraces(pb *pocketbase.PocketBase, before *restoreTarget
 	}
 	dataRoot := pb.DataDir()
 	entries, err := os.ReadDir(dataRoot)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil
-	} else if err != nil {
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
 	removals := []error{}
@@ -117,9 +124,34 @@ func removeRefusedRestoreTraces(pb *pocketbase.PocketBase, before *restoreTarget
 		}
 		removals = append(removals, os.RemoveAll(filepath.Join(dataRoot, entry.Name())))
 	}
-	if !before.existed {
-		// Only an empty folder goes: Remove leaves one holding anything.
-		_ = os.Remove(dataRoot)
+	// Only an empty folder goes (Remove leaves one holding anything), and
+	// the first that stays keeps every folder above it.
+	for _, folder := range before.missing {
+		if err := os.Remove(folder); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			break
+		}
 	}
 	return errors.Join(removals...)
+}
+
+// missingFoldersOf is a folder that isn't there and each folder above it
+// that isn't either, the nearest first, up to the first that is. One whose
+// state can't be read ends the list, so nothing past it is ever taken away.
+func missingFoldersOf(folder string) []string {
+	path, err := filepath.Abs(folder)
+	if err != nil {
+		return []string{folder}
+	}
+	missing := []string{}
+	for {
+		if _, err := os.Lstat(path); !errors.Is(err, fs.ErrNotExist) {
+			return missing
+		}
+		missing = append(missing, path)
+		parent := filepath.Dir(path)
+		if parent == path {
+			return missing
+		}
+		path = parent
+	}
 }

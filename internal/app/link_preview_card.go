@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"golang.org/x/image/draw"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/gofont/gobold"
@@ -32,10 +32,10 @@ import (
 // server's: its name, Leafen's one line in the server's language, and a
 // wide picture the server draws from its icon (KakaoTalk had made the
 // preview of the 180px touch icon, stretched and blurred, with its own
-// words, 2026-11-23). The picture holds the icon, large, and Leafen's name,
+// words). The picture holds the icon, large, and Leafen's name,
 // whatever the server is called or speaks: the server's own name is the
-// card's title alone (user decision 2026-11-23 — no Korean font in the
-// server for a name in Hangul). A reader of a preview is signed in to
+// card's title alone (the server has no Korean font for a name in Hangul).
+// A reader of a preview is signed in to
 // nothing: a page's address says nothing of the page unless the page is
 // published to the web (link_preview_page.go).
 
@@ -69,13 +69,16 @@ func loadLinkPreviewNaming(app core.App, request *http.Request) linkPreviewNamin
 		Admin string `db:"setup_admin_id"`
 		Alias string `db:"server_alias"`
 	}{}
-	_ = app.DB().NewQuery(`
+	// dropped read: the card's words only; unread, it goes by the default
+	// name in the reader's language.
+	_, _ = queryOne(app.DB().NewQuery(`
 		SELECT [[server_name]], [[setup_admin_id]],
 			COALESCE((SELECT [[alias]] FROM {{leafen_server_identity}} WHERE [[id]] = 'current'), '') AS [[server_alias]]
 		FROM {{leafen_server_settings}} WHERE [[id]] = 'default'
-	`).One(&stored)
+	`), &stored)
 	language := requestTextLanguageIn(app, request)
 	if stored.Admin != "" {
+		// dropped read: words' language only; unread, the request's language is used
 		if chosen, err := serverTextLanguage(app, stored.Admin, request); err == nil {
 			language = chosen
 		}

@@ -52,7 +52,7 @@ const blocksShownBack = new Map<string, number>();
 
 /**
  * Blocks going to another page shown gone from this one at once, as
- * Notion's leave at the press (user decision 2026-11-12: a press answers on
+ * Notion's leave at the press (a press answers on
  * the next frame — they stayed until the server had moved them, a few round
  * trips): the open page (its graph store) and every graph it takes meanwhile
  * show them gone, until the page is read again once they are moved; refused,
@@ -111,7 +111,7 @@ function shownBack(adapter: NativeEditorGraphAdapter, blockIds: readonly string[
 
 /**
  * Blocks a move took from this page shown back where they stood at once, for
- * the move's ⌘Z and its notice's "실행 취소" (user decision 2026-11-12: a
+ * the move's ⌘Z and its notice's "실행 취소" (a
  * press answers on the next frame — they came back once the server had moved
  * each back, 0.7 s on a NAS): as `drawn` before the move, each after the
  * block it stood after (`places`, placedBack), over every graph the page
@@ -239,8 +239,8 @@ function pageMove(adapter: NativeEditorGraphAdapter, blockIds: readonly string[]
     return shown;
   };
   // Taken back from the page they went to, they stand where they were drawn
-  // at the press, their lines with the text they went with (user decision
-  // 2026-11-12: a press answers on the next frame — they came back once the
+  // at the press, their lines with the text they went with (a press answers
+  // on the next frame — they came back once the
   // server had moved each back, 0.3–0.75 s on a NAS-class server, and drawn
   // before then a line stood empty, its text coming with the server's move).
   // Let go once the page is read with them back — the server takes each back
@@ -409,7 +409,7 @@ export async function turnBlocksIntoPageIn(
   // The title's caret it leaves, asked for now (caretOnceAnswered).
   const land = caretOnceAnswered();
   // Their ⌘Z shows the lines back as they are now, with their text, their
-  // links gone, at the press (user decision 2026-11-12: a press answers on
+  // links gone, at the press (a press answers on
   // the next frame — the pages came back from the server, then went back to
   // lines, 0.7 s after the key on a NAS-class server, the page drawn three
   // ways meanwhile); they leave this page at the press too (showBlocksGone).

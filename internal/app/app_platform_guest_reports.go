@@ -13,9 +13,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // Reporting a guest (docs/app-platform.md 9): someone using the app reports
@@ -34,9 +34,11 @@ func appGuestAddressHash(linkID, address string) string {
 
 func appGuestBlocked(app core.App, installID, linkID, addressHash string) bool {
 	var count int
-	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_app_guest_blocks}} WHERE [[install_id]] = {:install} AND [[link_id]] = {:link}
-		AND [[address_hash]] = {:address}`).Bind(dbx.Params{"install": installID, "link": linkID, "address": addressHash}).Row(&count)
-	return err == nil && count > 0
+	_, err := queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_app_guest_blocks}} WHERE [[install_id]] = {:install} AND [[link_id]] = {:link}
+		AND [[address_hash]] = {:address}`).Bind(dbx.Params{"install": installID, "link": linkID, "address": addressHash}), &count)
+	// dropped read: unread, the guest is taken as blocked — kept out this
+	// time, the safe side — and comes in once it reads again.
+	return err != nil || count > 0
 }
 
 func reportAppGuestRoute(event *core.RequestEvent) error {

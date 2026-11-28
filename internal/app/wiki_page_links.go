@@ -6,9 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // A Notion wiki's page sits as a page block in the body of the page it is

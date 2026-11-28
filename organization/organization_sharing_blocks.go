@@ -1,7 +1,7 @@
 package organization
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	leafen "leafen.org/leafen/internal/app"
 )
 

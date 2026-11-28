@@ -2,7 +2,6 @@ package app
 
 import (
 	"errors"
-	"net/http"
 	"path/filepath"
 	"strings"
 )
@@ -15,42 +14,35 @@ func (failure *storedFileTypeAdmissionError) Error() string {
 	return failure.code
 }
 
+// admitStoredFileType is the type Leafen keeps a file of this name as. Any
+// file is kept, as Notion keeps any: what a browser could run is never served
+// as it is, which product_file_served_type.go decides for every stored file.
+// Only a type that isn't a valid media type is refused. Two kinds keep their
+// type only where the server serves them safely: HTML, named so, in a build
+// with the app platform, to open only in a frame with no origin
+// (docs/app-platform.md 14), and an SVG drawing, served as the drawing the
+// server cleans (notion_import_svg.go). HTML otherwise is a plain file.
 func admitStoredFileType(name string, contentType string) (string, error) {
 	normalized, err := normalizeStoredFileContentType(contentType)
 	if err != nil {
 		return "", err
 	}
-	extension := strings.TrimPrefix(strings.ToLower(filepath.Ext(strings.TrimSpace(name))), ".")
-	// A build with the app platform keeps an HTML file, named and typed as
-	// one, to open only in a frame with no origin (docs/app-platform.md 14);
-	// it is never served inline from Leafen's own origin.
-	if _, html := sandboxedHTMLExtensions[extension]; html && appPlatformAvailable &&
+	if _, html := sandboxedHTMLExtensions[storedFileExtension(name)]; html && appPlatformAvailable &&
 		(normalized == sandboxedHTMLContentType || normalized == defaultFileContentType) {
 		return sandboxedHTMLContentType, nil
 	}
-	if _, blocked := activeFileContentTypes[normalized]; blocked || strings.HasSuffix(normalized, "+xml") {
-		return "", &storedFileTypeAdmissionError{code: errorCodeFileUnsafeType}
+	if svgDrawingFile(name, normalized) {
+		return cleanedSVGContentType, nil
 	}
-	if _, blocked := activeFileExtensions[extension]; blocked {
-		return "", &storedFileTypeAdmissionError{code: errorCodeFileUnsafeType}
+	if normalized == sandboxedHTMLContentType {
+		return defaultFileContentType, nil
 	}
 	return normalized, nil
 }
 
-// sandboxStoredFileDownload keeps a stored HTML file, read straight from
-// Leafen's origin, unable to run there: the file server already sends it as
-// an attachment, and should a browser open it anyway it has no origin and
-// no scripts. An SVG a Notion migration kept, cleaned already
-// (notion_import_svg.go), opens the same way, its own styles and held
-// pictures drawn.
-func sandboxStoredFileDownload(header http.Header, contentType string) {
-	base, _, _ := strings.Cut(contentType, ";")
-	switch strings.ToLower(strings.TrimSpace(base)) {
-	case sandboxedHTMLContentType:
-		header.Set("Content-Security-Policy", "sandbox; default-src 'none'")
-	case notionImportSVGContentType:
-		header.Set("Content-Security-Policy", "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:")
-	}
+// storedFileExtension is a file name's extension, lowercase, without its dot.
+func storedFileExtension(name string) string {
+	return strings.TrimPrefix(strings.ToLower(filepath.Ext(strings.TrimSpace(name))), ".")
 }
 
 func normalizeStoredFileContentType(contentType string) (string, error) {

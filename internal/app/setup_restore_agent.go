@@ -11,10 +11,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A first-setup restore left to an agent (user decision 2026-11-19): the
+// A first-setup restore left to an agent: the
 // setup screen's "에이전트에게 맡기기" gives the person a sentence to paste to
 // their agent, with a restore code. The code is the screen's own: only a
 // request the first setup lets through (admitFirstSetup) gets one, and it
@@ -193,6 +193,7 @@ func (keeper *setupRestoreAgentKeeper) watch(ctx context.Context, app core.App, 
 				keeper.end(app, setupRestoreAgentEndedExpired)
 				return
 			}
+			// dropped read: unread, the watch goes on and looks again
 			if configured, err := administratorConfigured(app); err == nil && configured && !restoring {
 				keeper.end(app, setupRestoreAgentEndedSetUp)
 				return
@@ -242,7 +243,9 @@ func (keeper *setupRestoreAgentKeeper) admit(ctx context.Context, app core.App, 
 // server set up already — by the restore, or by its first administrator
 // made another way — that it is, whatever the code.
 func (keeper *setupRestoreAgentKeeper) statusFor(ctx context.Context, app core.App, code string) (setupRestoreAgentStatus, error) {
-	if configured, err := administratorConfiguredContext(ctx, app); err == nil && configured {
+	if configured, err := administratorConfiguredContext(ctx, app); err != nil {
+		return setupRestoreAgentStatus{}, err
+	} else if configured {
 		keeper.end(app, setupRestoreAgentEndedSetUp)
 		return setupRestoreAgentStatus{State: "set-up", Next: "Leafen is set up now, so the restore code has ended. If the restore " +
 			"was run, the server started on it. " + setupRestoreAgentCheck}, nil
@@ -263,8 +266,8 @@ func (keeper *setupRestoreAgentKeeper) statusFor(ctx context.Context, app core.A
 
 // setupRestoreAgentCheck is how the agent sees that the restore came back:
 // itself, through its own connection to the restored server, rather than
-// asking the person (2026-11-22, the user: everything a person can do, an
-// agent does to the end). Its connection to the old Leafen comes back with
+// asking the person (everything a person can do, an agent does to the end).
+// Its connection to the old Leafen comes back with
 // the backup; without one it connects again, the person's hand only
 // allowing that connection's code (mcp_device_connections.go). The screen
 // signs the person in by itself (setup_restore_sign_in.go).

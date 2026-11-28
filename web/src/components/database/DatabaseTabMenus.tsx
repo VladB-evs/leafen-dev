@@ -180,8 +180,8 @@ export function DatabaseViewActionChoices({ actions, name, onName, onRename, ope
  * row takes them. ← or Escape goes back to the row, lit with no ring, as the
  * column menu's side (TablePropertyMenu closeSide). Notion's, measured in
  * Chrome with no script before the action, the screen after it and one key
- * (2026-11-15: worker w1135 and w1134, and w1249 in another tab at another
- * time): pressed open, no row lit and ↓ ringing "텍스트 및 아이콘"; Escape
+ * (2026-11-15, and again in another tab at another time): pressed open, no
+ * row lit and ↓ ringing "텍스트 및 아이콘"; Escape
  * leaving "다음과 같이 표시" lit with no ring, a letter landing nowhere.
  */
 export function DatabaseViewTabDisplayChoices({ row, value, onChoose, onClose }: {

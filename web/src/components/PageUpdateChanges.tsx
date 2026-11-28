@@ -52,7 +52,7 @@ export function PageUpdateChanges({ diff, pageId, titleLabel, onFollow }: {
   // 2026-11-13, two lines deleted at once two labels); a sub-page its page.
   // Each draws by its block's kind (UpdateLine), with no step in for a line
   // inside a toggle or a list, as the workspace's updates draw it (Notion's,
-  // seen 2026-11-17 by workers w1645 and w1658 in two tabs).
+  // seen 2026-11-17 in two tabs).
   const lineLink = (line: PageUpdateDiff["lines"][number]) => {
     const href = line.page && line.change === "added" ? pageHref(line.blockId)
       : line.change === "deleted" ? pageHref(pageId) : pageHref(pageId) + blockAnchor(pageId, line.blockId);

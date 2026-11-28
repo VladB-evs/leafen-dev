@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Να διαγραφεί αυτή η επιλογή;",
   "defaultOptionKept": "Δεν είναι δυνατή η διαγραφή της προεπιλεγμένης επιλογής",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Υπάρχει ήδη άλλη επιλογή με αυτό το όνομα.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Περιγραφή επιλογής",
   "optionDescriptionPlaceholder": "Προσθήκη περιγραφής…",
   "addOptionDescription": "Προσθήκη περιγραφής",

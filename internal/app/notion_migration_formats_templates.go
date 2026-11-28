@@ -6,8 +6,8 @@ import (
 	"errors"
 	"maps"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's database templates are pages its API lists but whose look it

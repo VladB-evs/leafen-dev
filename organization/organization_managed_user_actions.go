@@ -11,8 +11,8 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // One managed user's actions on Notion's dashboard (its help, read
@@ -117,7 +117,7 @@ func changeOrganizationManagedUser(event *core.RequestEvent) error {
 				return err
 			}
 			if err := requireVerifiedOrganizationDomain(txApp, authorization.OrganizationID, email); err != nil {
-				return errManagedUserEmailInvalid
+				return leafen.RefusedUnlessStorage(errManagedUserEmailInvalid, err)
 			}
 			existing, err := leafen.FindAccountByEmail(txApp, email)
 			if err == nil && existing.Id != userID {

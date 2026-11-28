@@ -6,7 +6,7 @@ import type { PropertyType } from "@/lib/types";
 // two columns by group — the common ones, those that work from other values,
 // then the ones Notion fills in. Notion's AI and connected-app types have no
 // Leafen counterpart, and Leafen's own location and last visited time, which nothing fills in, are
-// not offered (decided 2026-10-16).
+// not offered.
 export const TABLE_ADD_PROPERTY_GROUPS: readonly (readonly PropertyType[])[] = [
   ["rich_text", "number", "select", "multi_select", "status", "date", "person", "files", "checkbox", "url", "phone", "email"],
   ["relation", "rollup", "formula", "button", "unique_id", "place", "verification"],

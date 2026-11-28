@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How long a migration's run takes, reckoned by Leafen from its scan and said
@@ -312,6 +312,7 @@ func notionMigrationPlanEstimate(ctx context.Context, app core.App, stored store
 		parts.pages, parts.databases, parts.rows = state.Check.Expected.Pages, state.Check.Expected.Databases, state.Check.Expected.Rows
 	}
 	language, err := serverTextLanguageIn(ctx, app, stored.Owner)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}

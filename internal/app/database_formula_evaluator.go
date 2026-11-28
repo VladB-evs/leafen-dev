@@ -251,9 +251,12 @@ func (environment *databaseFormulaEnvironment) add(left, right any) (any, error)
 	return databaseFormulaAdd(databaseFormulaNumber(left), databaseFormulaNumber(right))
 }
 
+// databaseFormulaJoinsAsText is whether "+" joins a value as text: text, a
+// date, a list, a mention, and true or false as its word (seen 2026-11-28
+// through the API and in the editor: true + true is "truetrue").
 func databaseFormulaJoinsAsText(value any) bool {
 	switch value.(type) {
-	case string, databaseFormulaDate, databaseFormulaRichText, []any, databaseFormulaReference:
+	case string, databaseFormulaDate, databaseFormulaRichText, []any, databaseFormulaReference, bool:
 		return true
 	}
 	return false
@@ -431,10 +434,10 @@ func (environment *databaseFormulaEnvironment) call(
 		return databaseFormulaPropertyValue(value), nil
 	case "id":
 		if len(values) == 0 {
-			return environment.pageID, nil
+			return databaseFormulaID(environment.pageID), nil
 		}
 		if reference, ok := values[0].(databaseFormulaReference); ok {
-			return reference.ID, nil
+			return databaseFormulaID(reference.ID), nil
 		}
 		return "", nil
 	}

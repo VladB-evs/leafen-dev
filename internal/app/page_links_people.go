@@ -3,7 +3,7 @@ package app
 import (
 	"net/url"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // peoplePageLink is where an address naming the workspace's People database
@@ -27,7 +27,7 @@ func peoplePageLink(app core.App, principalID, id string) (map[string]string, bo
 	}
 	page, err := app.FindRecordById(pagesCollection, pageID)
 	if err != nil {
-		return nil, false, nil
+		return nil, false, refusedUnlessStorage(nil, err)
 	}
 	_, personID, found, err := peopleDatabasePageOf(app, page)
 	if err != nil || !found {

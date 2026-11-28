@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What an approval shows and how long it may last (docs/app-platform.md 5):
@@ -23,7 +23,7 @@ import (
 // app's screen, or the agent's connection), so it doesn't ask again
 // meanwhile. An organization the administrator oversees asks for every
 // action, and allows nothing for an hour on the app's screen; an agent's
-// connection is allowed an hour there too (decided 2026-11-13).
+// connection is allowed an hour there too.
 
 const (
 	appApprovalAllowanceDuration = time.Hour
@@ -55,8 +55,10 @@ func appApprovalFields(app core.App, installID string, action appManifestAction,
 	fields := []appApprovalFieldWire{}
 	// A page reads as its title (app_platform_approval_page_title.go).
 	appWorkspaceID := ""
-	_ = app.DB().NewQuery(`SELECT [[workspace_id]] FROM {{leafen_app_workspaces}} WHERE [[install_id]] = {:installId} AND [[tenancy_key]] = {:tenancy}`).
-		Bind(dbx.Params{"installId": installID, "tenancy": tenancy}).Row(&appWorkspaceID)
+	// dropped read: with the app's workspace unread, a page the input names
+	// shows by the deciding person's own access alone, as one outside it.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[workspace_id]] FROM {{leafen_app_workspaces}} WHERE [[install_id]] = {:installId} AND [[tenancy_key]] = {:tenancy}`).
+		Bind(dbx.Params{"installId": installID, "tenancy": tenancy}), &appWorkspaceID)
 	for _, key := range order {
 		value, present := values[key]
 		if !present {
@@ -127,9 +129,11 @@ func appApprovalPersonName(app core.App, id, tenancy string) (string, bool) {
 		return "", false
 	}
 	var name, email string
+	// dropped read: names only; unread, the person goes unnamed
 	if err := app.DB().NewQuery(`SELECT [[name]], [[email]] FROM {{users}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": id}).Row(&name, &email); err != nil {
 		return "", false
 	}
+	// dropped read: names only; unread, the person goes unnamed
 	if workspaces, err := appPersonOrdinaryWorkspaces(app, id, tenancy); err != nil || len(workspaces) == 0 {
 		return "", false
 	}

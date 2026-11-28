@@ -1,12 +1,12 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The version tools write a page's title as it was spelled then, as
-// Notion's do (seen 2026-11-22 through Notion's MCP, worker w2328, three
-// titles, and worker w2322 once): view-version's properties and
+// Notion's do (seen 2026-11-22 through Notion's MCP, four titles):
+// view-version's properties and
 // get-version-changes' before and after as Markdown, as fetch writes a title
 // (mcpPropertyMarkdown), but a page's mention by its address alone —
 // `<mention url="…" />`, as a version's block text names one
@@ -27,6 +27,7 @@ func mcpVersionTitleSpans(app core.App, pageID string, version pageHistorySnapsh
 		return nil
 	}
 	state, err := readPageHistorySnapshotPageState(app, pageID, version.Revision)
+	// dropped read: a history's title only; unread, it goes without its spans
 	if err != nil {
 		return nil
 	}
@@ -55,6 +56,7 @@ func mcpVersionTitleShown(app core.App, authority mcpAuthority, workspaceID, tit
 		return mcpPageShownTitle(app, authority.PrincipalID, title)
 	}
 	language, err := serverTextLanguage(app, authority.PrincipalID, nil)
+	// dropped read: words' language only; unread, Korean is used
 	if err != nil {
 		language = accountLanguageKo
 	}

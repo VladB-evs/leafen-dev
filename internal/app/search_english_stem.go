@@ -15,8 +15,8 @@ import (
 // "quarvelton", nor "vaskets" "vasketon"): a word whose stem is the
 // keyword's, beside the words the keyword starts. The stem is English's
 // Porter2 (Snowball), the rule the app's marks use (englishStem). The index
-// keeps no stems (2026-10-14 decision: search language matching — an
-// English word is matched by its start, the index no bigger): a keyword
+// keeps no stems (an English word is matched by its start, the index no
+// bigger): a keyword
 // asks the index for its start and for the words of its stem a word can be
 // written as (englishStemForms).
 

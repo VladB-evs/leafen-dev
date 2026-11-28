@@ -4,7 +4,7 @@ import (
 	"context"
 )
 
-// The scan reads no row's body (decision "설계 우선 Notion 이사" 3절 원칙 5:
+// The scan reads no row's body (
 // bodies are counted, not read out), yet a run reads every row's body block
 // by block, and in a real move that was most of the time (2026-11-16: the
 // scan took about 200 requests and the run read Notion for 35 minutes). So

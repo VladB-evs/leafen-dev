@@ -276,7 +276,8 @@
     "meta": "Tämän palvelimen versio ja uusien versioiden tarkistaminen.",
     "currentTitle": "Nykyinen versio",
     "securityBand": "Tietoturvapäivitys {{version}} on julkaistu. Päivitä tämä palvelin.",
-    "securityBandOpen": "Näytä päivitys"
+    "securityBandOpen": "Näytä päivitys",
+    "checkOutwardOff": "Pois käytöstä, kun tämän palvelimen ulkoiset yhteydet ovat pois päältä (Pääsy ulkopuolelta), jolloin käytetään vain julkaisun mukana tulevia tietoja."
   },
   "map": {
     "title": "Kartan tausta",
@@ -289,7 +290,8 @@
     "attribution": "Attribuutioteksti",
     "attributionPlaceholder": "Laattojen tarjoajan vaatima attribuutio",
     "attributionUrl": "Attribuutiolinkki",
-    "otherServers": "Toista laattapalvelinta varten anna osoite, jossa on paikkamerkit {z}, {x} ja {y}, sekä sen tarjoajan vaatima attribuutio."
+    "otherServers": "Toista laattapalvelinta varten anna osoite, jossa on paikkamerkit {z}, {x} ja {y}, sekä sen tarjoajan vaatima attribuutio.",
+    "outwardOff": "Tämän palvelimen ulkoiset yhteydet ovat pois päältä (Pääsy ulkopuolelta), joten vain sen verkon sisäinen karttaruutupalvelin piirtää; muuten kartat näyttävät mukana tulevan ääriviivan."
   },
   "schedule": {
     "title": "Ajoitetut varmuuskopiot",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Tämän palvelimen tiedot siirrettiin toiselle palvelimelle, joka vastaa nyt tässä osoitteessa.",
       "heldWaiting": "Tämä palvelin avaa osoitteensa, kunhan se vahvistaa pitävänsä tietonsa yhä hallussaan; sen varapalvelin on saattanut ottaa ohjat.",
       "heldReplicaUnreachable": "Tämä palvelin ei tavoita replikaansa, joten sen osoite odottaa varapalvelinta tai sitä, että replika vastaa jälleen.",
-      "unknown": "Osoite ei ole auki. Lisätiedot kertovat miksi."
+      "unknown": "Osoite ei ole auki. Lisätiedot kertovat miksi.",
+      "outwardOff": "Tämän palvelimen ulkoiset yhteydet ovat pois päältä, joten tunneli ei tavoita palveluaan. Ota ne käyttöön kohdasta Ulkoiset yhteydet alla."
     },
     "tokenInvalid": "Tarkista tunnelin valtuus ja sen osoite, joka alkaa https://.",
     "addressInvalid": "Syötä osoite, joka alkaa https://, esimerkiksi https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Näytä muutokset",
     "changesNewest_one": "Vain uusin {{count}} näytetään.",
     "changesNewest_other": "Vain uusimmat {{count}} näytetään."
+  },
+  "outward": {
+    "title": "Ulkoiset yhteydet",
+    "switch": "Yhdistä tämän verkon ulkopuolelle",
+    "help": "Palvelin ottaa yhteyden verkkonsa ulkopuolelle vain sitä varten, mitä itse ylläpidettävän asennuksen opas luettelee: päivittäinen uuden version ja tukijaluettelon tarkistus, sovellushakemisto, selainten karttaruudut, linkkien esikatselut, tunnelit ja yhdistämäsi palvelut. Työtilan tiedot eivät mene itsestään mihinkään niistä. Suljetussa verkossa poista tämä käytöstä: silloin palvelin ei tavoita mitään tämän tietokoneen ja sen verkon ulkopuolelta, ja sen sähköpostipalvelin, kirjautumispalveluntarjoaja ja varmuuskopiot siellä toimivat edelleen.",
+    "environmentOff": "Koko käyttöönotossa pois päältä palvelimen ympäristömuuttujalla LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

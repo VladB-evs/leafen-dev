@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A synced block is where its original and its copies are, as Notion lists
@@ -56,7 +56,7 @@ func loadSyncedBlockLocations(app core.App, principalID, pageID, blockID, after 
 	result := syncedBlockLocations{Copies: []syncedBlockLocation{}}
 	page, err := authorizePageBody(app, principalID, pageID, permissionWorkspaceRead)
 	if err != nil {
-		return result, graphNotFoundError()
+		return result, refusedUnlessStorage(graphNotFoundError(), err)
 	}
 	owner := page.Workspace.OwnerID
 	block := storedSyncedBlockSource{}
@@ -126,6 +126,9 @@ func loadSyncedBlockLocations(app core.App, principalID, pageID, blockID, after 
 			continue
 		}
 		authorization, err := authorizePageBody(app, principalID, copied.PageID, permissionWorkspaceRead)
+		if storageFailure(err) {
+			return syncedBlockLocations{}, err
+		}
 		if err != nil || authorization.Page == nil {
 			continue
 		}

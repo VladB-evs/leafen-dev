@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // applyNotionContentBlock makes a block whose whole content was staged: a

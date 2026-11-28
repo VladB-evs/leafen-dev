@@ -11,15 +11,15 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"github.com/spf13/cobra"
 )
 
 // `leafen connect` connects an agent on the server's own computer to Leafen
-// with no browser and no Leafen page (decided 2026-11-13: an agent's own
-// connection is allowed inside the conversation). Whoever runs the server's
+// with no browser and no Leafen page (an agent's own connection is allowed
+// inside the conversation). Whoever runs the server's
 // program on its data folder reaches everything in it already, as `leafen
 // account` says; the person's yes is still asked in the conversation first.
 // Run without --approved, it says the one question for the agent to put to
@@ -197,10 +197,12 @@ var (
 // agent, as whom, what it may do, and for how long.
 func agentConnectAsk(app core.App, plan agentConnectPlan) personAsk {
 	language, err := serverTextLanguage(app, plan.OwnerID, nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}
 	account := plan.OwnerID
+	// dropped read: a name only; unread, the account goes by its id
 	if user, err := app.FindRecordById("users", plan.OwnerID); err == nil {
 		account = firstNonempty(strings.TrimSpace(user.GetString("name")), user.Email(), plan.OwnerID)
 	}
@@ -259,6 +261,7 @@ type agentConnection struct {
 // gives name the server's own address (agent_facing_address.go).
 func noteCommandTunnelChoice(app core.App) {
 	if serverTunnelChosen.Load() == nil {
+		// dropped read: notes a choice for the start line only; unread, none is noted
 		if settings, err := loadServerTunnelSettings(app); err == nil {
 			noteChosenTunnelSettings(settings)
 		}
@@ -320,18 +323,24 @@ func connectAgent(out io.Writer, app core.App, plan agentConnectPlan, asJSON boo
 	if asJSON {
 		return json.NewEncoder(out).Encode(map[string]any{"status": "connected", "connectionId": made.ID, "name": plan.Name,
 			"workspaceIds": made.WorkspaceIDs, "mcpUrl": made.Address, "key": made.Key,
-			"instructionLines": agentInstructionLines(agentFacingOrigin(made.Origin)), "next": strings.Join(start, "\n")})
+			"instructionLines": agentInstructionLines(agentFacingOrigin(made.Origin)), "instructionLinesAsk": agentCommandLinesAsk,
+			"next": strings.Join(start, "\n")})
 	}
 	lines := append([]string{
 		fmt.Sprintf("Connected “%s” to Leafen. Add Leafen's MCP to your program with this key; it is shown once here (its person sees it "+
 			"again on the token's page in Leafen's settings), so don't repeat it in the conversation.", plan.Name),
 	}, mcpAddLines(plan.EntryNames, made.Address, made.Key)...)
-	lines = append(lines, "Add these lines, which hold no key, to your instruction file for every folder (~/.claude/CLAUDE.md for "+
-		"Claude Code, ~/.codex/AGENTS.md for Codex, or your own), "+agentInstructionLinesNote+":", agentInstructionLines(agentFacingOrigin(made.Origin)))
+	lines = append(lines, agentCommandLinesAsk, agentInstructionLines(agentFacingOrigin(made.Origin)))
 	lines = append(lines, start...)
 	_, err = fmt.Fprintln(out, strings.Join(lines, "\n"))
 	return err
 }
+
+// agentCommandLinesAsk is where the lines `leafen connect` gives go, for an
+// agent whose program it doesn't name: the person chooses
+// (agent_instruction_lines_ask.go), in the instruction file the agent itself
+// reads, which it knows (agentOwnInstructionFile).
+var agentCommandLinesAsk = agentInstructionLinesAsk(agentOwnInstructionFile, agentOwnInstructionFileHere)
 
 // mcpAddLines say how a program adds Leafen's MCP at address with key, under
 // the first of names it holds no server under (agent_connect_alongside.go).

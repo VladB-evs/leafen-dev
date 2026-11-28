@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The shape the page a public address opens is drawn in — a full-page
@@ -38,6 +38,7 @@ const (
 // heads it, or nothing for a page that can't be read.
 func publicOpeningShape(app core.App, pageID string) string {
 	page, err := app.FindRecordById(pagesCollection, pageID)
+	// dropped read: a preview's shape only; unread, the plain one is used
 	if err != nil {
 		return ""
 	}

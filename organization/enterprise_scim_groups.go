@@ -9,10 +9,10 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/elimity-com/scim"
 	scimErrors "github.com/elimity-com/scim/errors"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 	filterParser "github.com/scim2/filter-parser/v2"
 )
 
@@ -48,7 +48,9 @@ func (handler *enterpriseSCIMGroupHandler) Create(
 	if err != nil {
 		return scim.Resource{}, err
 	}
-	if handler.groupNameExists(payload.DisplayName, "") {
+	if exists, err := handler.groupNameExists(payload.DisplayName, ""); err != nil {
+		return scim.Resource{}, err
+	} else if exists {
 		return scim.Resource{}, scimRefusal(scimErrors.ScimErrorUniqueness, "Another group already has this displayName.")
 	}
 	groupID, err := newSCIMRecordID("lsg_")
@@ -101,7 +103,9 @@ func (handler *enterpriseSCIMGroupHandler) Replace(
 	if err != nil {
 		return scim.Resource{}, err
 	}
-	if handler.groupNameExists(payload.DisplayName, id) {
+	if exists, err := handler.groupNameExists(payload.DisplayName, id); err != nil {
+		return scim.Resource{}, err
+	} else if exists {
 		return scim.Resource{}, scimRefusal(scimErrors.ScimErrorUniqueness, "Another group already has this displayName.")
 	}
 	if payload.ExternalID == "" {
@@ -211,7 +215,9 @@ func (handler *enterpriseSCIMGroupHandler) Patch(
 	if payload.DisplayName == "" {
 		return scim.Resource{}, scimRefusal(scimErrors.ScimErrorInvalidValue, "displayName can't be empty.")
 	}
-	if handler.groupNameExists(payload.DisplayName, id) {
+	if exists, err := handler.groupNameExists(payload.DisplayName, id); err != nil {
+		return scim.Resource{}, err
+	} else if exists {
 		return scim.Resource{}, scimRefusal(scimErrors.ScimErrorUniqueness, "Another group already has this displayName.")
 	}
 	return handler.apply(request, id, payload)
@@ -286,7 +292,9 @@ func (handler *enterpriseSCIMGroupHandler) memberIDs(group storedSCIMGroup) ([]s
 	return result, err
 }
 
-func (handler *enterpriseSCIMGroupHandler) groupNameExists(displayName string, exceptID string) bool {
+// groupNameExists is whether another group has the name; err is that not
+// read.
+func (handler *enterpriseSCIMGroupHandler) groupNameExists(displayName string, exceptID string) (bool, error) {
 	var count int
 	err := handler.app.DB().NewQuery(`
 		SELECT COUNT(*) FROM {{leafen_scim_groups}}
@@ -296,7 +304,7 @@ func (handler *enterpriseSCIMGroupHandler) groupNameExists(displayName string, e
 		"organizationId": handler.organizationID, "name": normalizeSCIMGroupName(displayName),
 		"exceptId": exceptID,
 	}).Row(&count)
-	return err == nil && count > 0
+	return count > 0, err
 }
 
 func scimGroupPayload(attributes scim.ResourceAttributes) (leafen.SCIMGroupMutationPayload, error) {

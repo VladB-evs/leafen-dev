@@ -253,6 +253,7 @@ func loadWorkspaceImportArchivePreparationState(
 ) (workspaceImportArchivePreparationState, error) {
 	var version int
 	var encoded string
+	// dropped read: a read of the archive's own file: one that fails is the archive's, read as no preparation yet
 	if err := query.QueryRow(
 		`SELECT schema_version, state_json FROM archive_preparation WHERE id = 1`,
 	).Scan(&version, &encoded); err != nil {

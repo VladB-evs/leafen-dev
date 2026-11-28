@@ -3,6 +3,7 @@ import { request } from "@/apiTransport";
 import type { Session } from "@/types";
 import { BLOCK_TEXT_ROOT_PREFIX } from "./blockTextEditing";
 import { isServerUnreachable } from "./serverReach";
+import { errorField } from "@/lib/errorField";
 
 // A page's copy kept in this browser holds its page and database mentions as
 // the server last sent them to this reader: a title, or marks for one closed
@@ -85,7 +86,7 @@ function shownMentions(doc: Y.Doc) {
 
 /** An ask the server didn't answer for now: out of reach, the reader to sign in again, or asking too often. */
 function unanswered(error: unknown) {
-  const status = error && typeof error === "object" ? Reflect.get(error, "status") : undefined;
+  const status = errorField(error, "status");
   return isServerUnreachable(error) || status === 401 || status === 408 || status === 429;
 }
 

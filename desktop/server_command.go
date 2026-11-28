@@ -5,13 +5,13 @@ package main
 import (
 	"slices"
 
-	"github.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase"
 
 	"leafen.org/leafen/internal/app"
 	"leafen.org/leafen/internal/commandline"
 )
 
-// Leafen is one program (the one-program decision of 2026-10-27, 1): the
+// Leafen is one program: the
 // desktop app's window, and without a window a server's command line —
 // `leafen serve --http=… --dir=…` and its other commands. The Docker image,
 // and Linux, carry the same server without the window (cmd/leafen).

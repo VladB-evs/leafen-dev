@@ -60,7 +60,10 @@ step, **Connect your AI agents**.
 The line under **Copy text** says what the agent gets: **my own
 permissions**, until a date. Choose how long the key lasts beside it: 7, 30,
 90 or 180 days, or 1 year (the default). A chat app's connector renews its
-key itself while in use.
+key itself while in use. The line under it says that an agent connected this
+way reaches all you reach, and how to give one less: an MCP token (**MCP
+address and keys** → **Create key**), which reaches one workspace, with the
+pages and tools you choose on its page.
 
 ### An agent on the computer Leafen runs on
 
@@ -134,8 +137,8 @@ computer it was made on, and the folder when it is kept to one.
 ### The Claude and ChatGPT apps, and other MCP clients
 
 These connect to Leafen's MCP address, the server's address followed by
-`/api/leafen/mcp`, which **MCP address and keys** in Settings → **Agents**
-shows.
+`/api/leafen/mcp`, which **MCP address and keys** in Settings → Features →
+**Agents** shows.
 
 1. Add a custom connector with that address: in Claude, Customize →
    Connectors → Add → Add custom connector; in ChatGPT, Plugins → + → Add
@@ -172,7 +175,7 @@ There are two kinds of connection:
 
 | | Agent connection | MCP token |
 | --- | --- | --- |
-| What it is | Your shadow: it works as you | As Notion's MCP token, it works as you |
+| What it is | Your shadow: it works as you | A key for one workspace: it works as you too |
 | What it may do | Everything you can — read, edit and, if you are an administrator, manage | What you can, with the tools you leave on on its page |
 | Where | All your workspaces, those you join later too | One workspace, and the pages you choose on its page |
 | Made by | Connecting an agent (the text, `leafen connect`, a code from another computer, a chat app's connector) | **Create key** on Agents, or **MCP tokens** in the developer tools |
@@ -224,17 +227,25 @@ along.
 ## Lines for your instruction file
 
 **Lines for your instruction file**, under **The text and other ways**, gives
-a few lines to add to your agent's user-wide instruction file
-(`~/.claude/CLAUDE.md` for Claude Code, `~/.codex/AGENTS.md` for Codex), so the
-agent uses Leafen as your shared memory in every project. They also ask the
-agent to update their address when Leafen says it changed, so after a move
-of your server the agent fixes them itself; Leafen only says where it is
-now. To keep it to one folder, move them to that folder's own `CLAUDE.md` or
-`AGENTS.md`. Press **Copy** and paste them there.
+a few lines that have your agent search Leafen before answering about your
+work and keep lasting knowledge there. Where they go is yours to choose, and
+nothing puts them anywhere for you:
+
+- **Every project:** your agent's user-wide instruction file
+  (`~/.claude/CLAUDE.md` for Claude Code, `~/.codex/AGENTS.md` for Codex, or
+  the one another agent reads) — the agent uses Leafen as your shared memory
+  in every project.
+- **This project only:** that project's own `CLAUDE.md` or `AGENTS.md` — only
+  work in that folder does; other projects stay as they are.
+
+An agent that connects itself asks you the same before it writes them. The
+lines also ask the agent to update their address when Leafen says it
+changed, so after a move of your server the agent fixes them itself; Leafen
+only says where it is now. Press **Copy** and paste them where you chose.
 
 ## See and disconnect agents
 
-**Connected agents**, in Settings → **Agents**, lists each agent with its
+**Connected agents**, in Settings → Features → **Agents**, lists each agent with its
 workspaces, when its key ends and when it was last used. Open its menu
 to disconnect it; it can't read or change the workspace until it connects
 again. When you connect an agent again and Leafen goes in beside an earlier

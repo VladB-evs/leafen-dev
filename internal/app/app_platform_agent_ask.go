@@ -9,17 +9,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An agent's call to an app's tool that needs approval asks its person
-// inside their conversation with the agent (person_ask.go, decided
-// 2026-11-13), never through a Leafen page: the agent asks them and passes
+// inside their conversation with the agent (person_ask.go), never through a
+// Leafen page: the agent asks them and passes
 // the yes on with the request's id. The question says which tool of which
 // app, the input as the app's fields, and whether it changes things outside
 // Leafen. Where the administrator oversees the organization's apps every
-// tool asks, answered the same way (decided 2026-11-21: the setting that
+// tool asks, answered the same way (the setting that
 // took only the program's own form answer went with the forms).
 
 // appApprovalRequests are one call's requests in leafen_action_approvals,
@@ -69,6 +69,7 @@ func (requests appApprovalRequests) status(id string) string {
 		Status    string `db:"status"`
 		ExpiresAt int64  `db:"expires_at"`
 	}{}
+	// dropped read: words of a status only; unread, none is told
 	if err := requests.app.DB().NewQuery(`SELECT [[status]], [[expires_at]] FROM {{leafen_action_approvals}}
 		WHERE [[id]] = {:id} AND ` + appApprovalRequestMatch).Bind(requests.params(dbx.Params{"id": id})).One(&found); err != nil {
 		return ""
@@ -122,6 +123,7 @@ var (
 func appAgentAsk(app core.App, usable usableApp, action appManifestAction, authority mcpAuthority, input []byte) personAsk {
 	overseen := appOverseen(app, usable.TenancyKey)
 	language, err := serverTextLanguage(app, authority.owner(), nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}

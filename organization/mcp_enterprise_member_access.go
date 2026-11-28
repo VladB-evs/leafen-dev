@@ -5,8 +5,8 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -64,6 +64,7 @@ func loadMCPEnterpriseMemberAccess(
 		WHERE [[workspace]].[[id]] IN (SELECT [[value]] FROM json_each({:workspaceIds}))
 		ORDER BY [[workspace]].[[id]]
 	`).Bind(params).All(&rows)
+	// dropped read: unread, governance is answered as unavailable, which refuses until it reads again
 	if err != nil || len(rows) != len(expected) {
 		return nil, leafen.ErrMCPGovernanceUnavailable
 	}

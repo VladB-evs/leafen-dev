@@ -23,6 +23,7 @@ import type { Session } from "@/types";
 import styles from "./PageExportDialog.module.css";
 import { AppSelect } from "@/components/AppSelect";
 import { PageExportPhone } from "./PageExportPhone";
+import { errorField } from "@/lib/errorField";
 
 export type PageExportFormat = "pdf" | "html" | "markdown_csv" | "leafen_archive";
 
@@ -217,8 +218,7 @@ export function PageExportDialog({
           || caught.code === enterpriseDLPErrorCodes.policyBlocked);
         // An archive whose linked database or relation reaches outside the
         // page says so and where to go instead, rather than to try again.
-        const linkOutside = typeof caught === "object" && caught !== null
-          && [Reflect.get(caught, "causeCode"), Reflect.get(caught, "code")].includes(workspaceExportErrorCodes.linkOutside);
+        const linkOutside = [errorField(caught, "causeCode"), errorField(caught, "code")].includes(workspaceExportErrorCodes.linkOutside);
         if (refused) setTurnedOff(true);
         else setError(t(linkOutside ? "pageExport:linkOutside" : "pageExport:failed"));
       }

@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "આ વિકલ્પ કાઢી નાખવો છે?",
   "defaultOptionKept": "ડિફૉલ્ટ વિકલ્પ કાઢી નાખી શકાતો નથી",
   "defaultOptionKeptOk": "બરાબર",
+  "optionNameTaken": "બીજો વિકલ્પ પહેલેથી આ નામ ધરાવે છે.",
+  "optionNameTakenOk": "બરાબર",
   "optionDescription": "વિકલ્પનું વર્ણન",
   "optionDescriptionPlaceholder": "વર્ણન ઉમેરો…",
   "addOptionDescription": "વર્ણન ઉમેરો",

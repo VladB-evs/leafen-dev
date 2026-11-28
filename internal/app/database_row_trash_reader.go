@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // listDatabaseRowTrash is listDatabaseRowTrashFor with no request of the

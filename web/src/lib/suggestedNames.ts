@@ -1,8 +1,7 @@
 import { i18next } from "@/i18n";
 
 // A friendly name to start an account with where the person's own isn't
-// known (the setup of a server opened in a browser; the issue's name
-// default, user 2026-10-20 09:00 "화면 언어의 목록에서 고름"): a gentle word
+// known (the setup of a server opened in a browser): a gentle word
 // and a small animal or leaf, from the screen language's own lists in the
 // catalog (authGate:suggestedName — its words, and how the two go together).
 // A language whose catalog has no lists yet suggests no name: the field

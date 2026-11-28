@@ -40,23 +40,49 @@ function variableNameFromArg(tokens: FormulaToken[]) {
   return FORMULA_NAME.test(token.value) ? token.value : "";
 }
 
+// The functions whose last value runs for each item with current and index.
+const EACH_ITEM_CALLS = new Set(["map", "filter", "find", "findIndex", "some", "every", "count", "sort"]);
+
+/**
+ * The names a formula gives: each let() or lets() name with a value after it
+ * (let(x) works out x, which nothing names, while let(x, 1) and lets(a, 1)
+ * name theirs), and current and index where it runs a function for each item
+ * — elsewhere they name nothing (seen 2026-11-28 in Chrome, two tabs:
+ * "current" and "current + 1" are names not defined).
+ */
 export function formulaVariableNames(tokens: FormulaToken[]) {
   const variables = new Set<string>();
   tokens.forEach((token, index) => {
-    if (token.type !== "identifier" || (token.value !== "let" && token.value !== "lets")) return;
-    if (tokens[index + 1]?.type !== "paren" || tokens[index + 1]?.value !== "(") return;
+    if (token.type !== "identifier" || tokens[index + 1]?.type !== "paren" || tokens[index + 1]?.value !== "(") return;
+    if (EACH_ITEM_CALLS.has(token.value)) variables.add("current").add("index");
+    if (token.value !== "let" && token.value !== "lets") return;
     const args = callArguments(tokens, index + 1);
-    if (token.value === "let") {
-      const variable = variableNameFromArg(args[0] ?? []);
-      if (variable) variables.add(variable);
-      return;
-    }
-    for (let argIndex = 0; argIndex + 2 < args.length; argIndex += 2) {
+    for (let argIndex = 0; argIndex + 1 < args.length && (token.value === "lets" || argIndex === 0); argIndex += 2) {
       const variable = variableNameFromArg(args[argIndex] ?? []);
       if (variable) variables.add(variable);
     }
   });
   return variables;
+}
+
+/**
+ * What prop() at `index` names as a problem, as Notion's editor does (seen
+ * 2026-11-28 in Chrome, two tabs): a name not written as text — prop(Price),
+ * prop(1), prop(), prop("") — leaves prop itself not defined [0,4]; a
+ * property the source hasn't, or one whose ")" is missing (prop("Price"), is
+ * not a valid property, to its ")" or its text.
+ */
+export function formulaPropWarning(
+  tokens: FormulaToken[], index: number, properties: readonly FormulaPropertyReferenceTarget[], names: ReadonlySet<string>, ids: ReadonlySet<string>,
+): { code: "unknownIdentifier" | "unknownProperty"; name: string; start?: number; end?: number } | null {
+  const reference = tokens[index + 2]?.type === "string" ? tokens[index + 2] : undefined;
+  if (!reference?.value) return { code: "unknownIdentifier", name: "prop", start: tokens[index].start, end: tokens[index].end };
+  const close = tokens[index + 3];
+  const closed = close?.type === "paren" && close.value === ")";
+  const ref = reference.value;
+  const found = resolveFormulaPropertyReference(properties, ref) || formulaPageField(properties, ref) || names.has(ref.toLowerCase()) || ids.has(ref);
+  if (found && closed) return null;
+  return { code: "unknownProperty", name: ref, start: tokens[index].start, end: closed ? close.end : reference.end };
 }
 
 export function formulaPropertyReferences(input: string | FormulaToken[]) {

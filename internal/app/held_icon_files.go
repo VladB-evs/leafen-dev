@@ -5,8 +5,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A workspace's, a teamspace's or a group's icon may be a picture uploaded
@@ -52,6 +52,7 @@ func checkHeldIconFile(app core.App, workspaceID, icon string) bool {
 		return !strings.HasPrefix(strings.TrimSpace(icon), productFilePresentationPrefix)
 	}
 	files, err := loadGraphFileAuthorityRecords(app, workspaceID, []string{fileID})
+	// dropped read: unread, the icon is refused as no picture of the workspace, the narrower side
 	if err != nil {
 		return false
 	}
@@ -154,7 +155,7 @@ func heldIconFileOpen(app core.App, principalID, workspaceID, fileID string) (op
 			found, err := loadTeamspaceAuthority(app, principalID, workspaceID)
 			if err != nil {
 				// Not the workspace's member: no teamspace of it is theirs to see.
-				return false, true, nil
+				return false, true, refusedUnlessStorage(nil, err)
 			}
 			if found.Workspace.Role == workspaceRoleOwner {
 				return true, true, nil

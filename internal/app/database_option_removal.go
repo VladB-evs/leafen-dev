@@ -8,13 +8,13 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
-// An option pages hold is deleted only when a change says so (user decision
-// 2026-11-26, "추천대로"). Notion's API and MCP remove an option a change of a
+// An option pages hold is deleted only when a change says so. Notion's API
+// and MCP remove an option a change of a
 // column's options leaves out and clear it from its pages without a word
 // (measured 2026-11-26 through the API: 200, the row's value gone), so an
 // agent adding one option to a column of 70 sent all 70 again, and any it

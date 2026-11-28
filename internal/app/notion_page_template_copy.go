@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page made or updated through the Public API with a template_id naming a
@@ -59,12 +59,14 @@ func resolveNotionPageTemplateSource(
 			return source, false
 		}
 		found, ok, err := loadNotionMentionedDatabase(app, database.InternalID)
+		// dropped read: unread, the template is told as one the connection can't reach and nothing is made from it
 		if err != nil || !ok || found.Trashed {
 			return source, false
 		}
 		pageID, source.Database, source.ContainerID = found.PageID, true, database.InternalID
 	}
 	page, err := authorizePage(app, identity.PrincipalID, pageID, permissionWorkspaceRead)
+	// dropped read: unread, the template is told as one the connection can't reach and nothing is made from it
 	if err != nil || page.Workspace.WorkspaceID != identity.WorkspaceID || !notionOAuthIdentityAllowsPage(app, identity, page) {
 		return source, false
 	}
@@ -73,6 +75,7 @@ func resolveNotionPageTemplateSource(
 	// two have one ID: it gives nothing, where its body's copy was refused
 	// as the copy of a database's page and the request failed after a wait.
 	if !source.Database && isFullPageDatabase(page.Page) {
+		// dropped read: unread, the template is told as one the connection can't reach and nothing is made from it
 		if err := app.DB().NewQuery(`SELECT [[id]] FROM {{leafen_database_containers}}
 			WHERE [[page_id]] = {:pageId} AND [[kind]] = 'source' AND [[parent_block_id]] = '' ORDER BY [[position]], [[id]] LIMIT 1`).
 			Bind(dbx.Params{"pageId": pageID}).Row(&source.ContainerID); err != nil {

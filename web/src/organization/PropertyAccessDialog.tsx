@@ -65,7 +65,7 @@ function subscribeWindowWidth(onChange: () => void) {
  * 2026-11-18 in Chrome at 1440: 6 under each, in its middle; ✕ has none).
  *
  * A phone's is one white column in a whole sheet with no head under its grip,
- * as Notion's (w1949, read 2026-11-18 on a Galaxy A90's Chrome at 411 in a
+ * as Notion's (read 2026-11-18 on a Galaxy A90's Chrome at 411 in a
  * Business database): the title and its ✕, the property, a line, then the
  * default level and the exceptions each in a white card, and "초기화" and
  * "저장" at the sheet's foot; no "미리보기" (PropertyAccessPhone.module.css).

@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const workspaceMemberListCursorVersion = 1
@@ -55,6 +55,9 @@ func readWorkspaceMemberDirectory(event *core.RequestEvent) error {
 	}
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
 	query, err := parseWorkspaceMemberListQuery(event.Request)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || workspaceID == "" || len(workspaceID) > maxWorkspacePermissionIdentifierLength {
 		return apiError(event, http.StatusBadRequest, errorCodeWorkspaceMemberListInvalid, "Check the member query range.")
 	}

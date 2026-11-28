@@ -12,47 +12,45 @@ import (
 	"strings"
 )
 
-// An SVG file a Notion migration brings is kept with what could run or reach
-// out taken from it, where Leafen refuses any other upload of one
-// (file-security-policy.json, active types): a company's logo is a file a
-// person means to keep (2026-11-16, a real migration left two out). What is
-// kept is the drawing — shapes, text, gradients, styles and pictures held in
-// the file — without scripts, event handlers, embedded documents or links
-// and references to anything outside the file. It is served under a sandbox
-// (sandboxStoredFileDownload), and an image block draws it as an image, which
-// never runs a script. The scan names each one beforehand.
+// An SVG drawing goes out of Leafen with what could run or reach out taken
+// from it: every SVG Leafen serves from its own origin is this cleaned
+// drawing (product_file_served_type.go), and a Notion migration cleans one as
+// it brings it, so the file it keeps is the drawing (2026-11-16, a real
+// migration left a company's logo out). What is kept is the drawing —
+// shapes, text, gradients, styles and pictures held in the file — without
+// scripts, event handlers, embedded documents or links and references to
+// anything outside the file. It is served under a sandbox, and an image
+// block draws it as an image, which never runs a script. The scan names each
+// one a migration brings beforehand.
 
-// notionImportSVGContentType is what a kept SVG is stored as.
-const notionImportSVGContentType = "image/svg+xml"
+// maxCleanedSVGSize bounds an SVG read whole to be cleaned; a larger one is
+// kept as a plain file, served only to save.
+const maxCleanedSVGSize = 16 << 20
 
-// maxNotionImportSVGSize bounds an SVG read whole to be cleaned; a larger one
-// is left out as before.
-const maxNotionImportSVGSize = 16 << 20
-
-// notionImportSVGFile is a file Notion names or types as an SVG drawing (not
-// a compressed one, which is left out as before).
-func notionImportSVGFile(name, contentType string) bool {
+// svgDrawingFile is a file named or typed as an SVG drawing (not a
+// compressed one, which is a plain file).
+func svgDrawingFile(name, contentType string) bool {
 	base, _, _ := strings.Cut(contentType, ";")
 	base = strings.ToLower(strings.TrimSpace(base))
-	return base == notionImportSVGContentType ||
-		strings.EqualFold(path.Ext(strings.TrimSpace(name)), ".svg") && (base == "" || base == defaultFileContentType || base == "text/xml" || base == "application/xml")
+	_, named := cleanedSVGExtensions[strings.TrimPrefix(strings.ToLower(path.Ext(strings.TrimSpace(name))), ".")]
+	return base == cleanedSVGContentType ||
+		named && (base == "" || base == defaultFileContentType || base == "text/xml" || base == "application/xml")
 }
 
-// readNotionImportSVG reads an SVG whole and gives its cleaned drawing; one too
-// large or not an SVG drawing is left out as Leafen's file policy leaves it.
-func readNotionImportSVG(body io.Reader) (io.Reader, error) {
-	data, err := io.ReadAll(io.LimitReader(body, maxNotionImportSVGSize+1))
+// readNotionImportSVG reads an SVG whole and gives its cleaned drawing, typed
+// as one; one too large to clean, or not an SVG drawing, comes as the plain
+// file it is, as any file is kept.
+func readNotionImportSVG(body io.Reader) (io.Reader, string, error) {
+	data, err := io.ReadAll(io.LimitReader(body, maxCleanedSVGSize+1))
 	if err != nil {
-		return nil, &notionFileFetchFailure{code: errorCodeNotionImportFileTransient, kind: "transient"}
+		return nil, "", &notionFileFetchFailure{code: errorCodeNotionImportFileTransient, kind: "transient"}
 	}
-	if len(data) > maxNotionImportSVGSize {
-		return nil, &notionFileFetchFailure{code: errorCodeFileUnsafeType, kind: "permanent"}
+	if len(data) <= maxCleanedSVGSize {
+		if cleaned, err := cleanSVGDrawing(data); err == nil {
+			return bytes.NewReader(cleaned), cleanedSVGContentType, nil
+		}
 	}
-	cleaned, err := cleanNotionImportSVG(data)
-	if err != nil {
-		return nil, &notionFileFetchFailure{code: errorCodeFileUnsafeType, kind: "permanent"}
-	}
-	return bytes.NewReader(cleaned), nil
+	return io.MultiReader(bytes.NewReader(data), body), defaultFileContentType, nil
 }
 
 // notionImportSVGElementsLeftOut are the elements taken out whole, with all
@@ -63,9 +61,9 @@ var notionImportSVGElementsLeftOut = map[string]bool{
 	"handler": true, "listener": true, "audio": true, "video": true, "set": true,
 }
 
-// cleanNotionImportSVG writes the drawing of an SVG again without what could
-// run or reach out. It refuses a file that isn't an SVG drawing.
-func cleanNotionImportSVG(data []byte) ([]byte, error) {
+// cleanSVGDrawing writes the drawing of an SVG again without what could run
+// or reach out. It refuses a file that isn't an SVG drawing.
+func cleanSVGDrawing(data []byte) ([]byte, error) {
 	decoder := xml.NewDecoder(bytes.NewReader(data))
 	decoder.Strict = false
 	decoder.Entity = xml.HTMLEntity

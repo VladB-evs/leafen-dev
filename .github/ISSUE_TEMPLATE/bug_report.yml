@@ -10,7 +10,7 @@ body:
         Read https://github.com/leafen-org/leafen/blob/main/docs/bug-reports.md and write a bug report.
         ```
 
-        Use made-up data only: no real pages, names, addresses, tokens or codes. Describe the fix you think of in words — we don't take code. Questions and ideas go to [Discussions](https://github.com/leafen-org/leafen/discussions); security weaknesses are reported [privately](https://github.com/leafen-org/leafen/security/advisories/new), never here. We can't answer every report; we fix what reproduces first.
+        Use made-up data only: no real pages, names, addresses, tokens or codes. Describe the fix you think of in words; code comes as a pull request, as CONTRIBUTING.md describes. Questions and ideas go to [Discussions](https://github.com/leafen-org/leafen/discussions); security weaknesses are reported [privately](https://github.com/leafen-org/leafen/security/advisories/new), never here. We can't answer every report; we fix what reproduces first.
 
         When Leafen's **Report issue** opened this form, it filled in only the version, the system, and the error's reference, kind and screen (never a page or an address). Nothing is sent until you submit.
   - type: input
@@ -18,7 +18,7 @@ body:
     attributes:
       label: Leafen version
       description: Settings › Server › Updates shows it to an administrator.
-      placeholder: 0.2.0
+      placeholder: 0.2.1
     validations:
       required: true
   - type: input

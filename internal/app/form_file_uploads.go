@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A form's file question takes files as Notion's does (seen 2026-11-02:
@@ -330,12 +330,15 @@ func resolveFormFileAnswers(app core.App, link storedFormLink, source formSource
 				SELECT [[used_row_id]] FROM {{` + formFileUploadsTable + `}}
 				WHERE [[file_id]] = {:fileId} AND [[form_link_id]] = {:linkId} AND [[property_id]] = {:propertyId}
 			`).Bind(dbx.Params{"fileId": id, "linkId": link.ID, "propertyId": property.ID}).Row(&usedRowID); err != nil {
-				return formInvalid("answers.%s names file %q, which wasn't sent through this form for that question", property.ID, id)
+				return refusedUnlessStorage(formInvalid("answers.%s names file %q, which wasn't sent through this form for that question", property.ID, id), err)
 			}
 			if usedRowID != "" && usedRowID != rowID {
 				return formInvalid("answers.%s names file %q, which another answer holds", property.ID, id)
 			}
 			record, err := app.FindRecordById(filesCollection, id)
+			if storageFailure(err) {
+				return err
+			}
 			if err != nil || !workspaceFileRecordBelongsTo(record, link.WorkspaceID) {
 				return formInvalid("answers.%s names file %q, which isn't the form's workspace's", property.ID, id)
 			}

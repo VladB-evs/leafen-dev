@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "ഈ ഓപ്ഷൻ ഇല്ലാതാക്കണോ?",
   "defaultOptionKept": "ഡിഫോൾട്ട് ഓപ്ഷൻ ഇല്ലാതാക്കാൻ കഴിയില്ല",
   "defaultOptionKeptOk": "ശരി",
+  "optionNameTaken": "ഈ പേര് മറ്റൊരു ഓപ്ഷൻ ഇതിനകം ഉപയോഗിക്കുന്നു.",
+  "optionNameTakenOk": "ശരി",
   "optionDescription": "ഓപ്ഷൻ വിവരണം",
   "optionDescriptionPlaceholder": "വിവരണം ചേർക്കുക…",
   "addOptionDescription": "വിവരണം ചേർക്കുക",

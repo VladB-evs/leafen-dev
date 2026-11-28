@@ -11,8 +11,8 @@ import (
 	"github.com/oschwald/maxminddb-golang/v2"
 )
 
-// A device's place in Settings › Account stops at its country (the
-// device-location decision of 2026-11-05). Leafen runs no service to ask, so
+// A device's place in Settings › Account stops at its country. Leafen runs
+// no service to ask, so
 // the data ships in the program and is updated with it: DB-IP's IP to Country
 // Lite, under CC BY 4.0 (scripts/update-device-countries.mjs). Private and
 // unknown addresses have no place.

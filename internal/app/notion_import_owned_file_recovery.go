@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -266,7 +266,7 @@ func (r *durableJobRunner) commitRecoveredNotionOwnedFile(
 	if err != nil {
 		return notionImportFileOutcome{}, err
 	}
-	return notionImportFileOutcomeFromStored(r.app, job.ID, task), nil
+	return notionImportFileOutcomeFromStored(r.app, job.ID, task)
 }
 
 // commitRecoveredNotionGraphFile puts a recovered file on a data source's

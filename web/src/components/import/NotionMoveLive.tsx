@@ -5,9 +5,9 @@ import { prefersReducedMotion } from "@/lib/motion";
 import type { NativeNotionMigrationLive, NativeNotionMigrationLiveItem } from "../../notionImportWire.generated";
 import styles from "./NotionMoveLive.module.css";
 
-// A Notion move's stage as it goes, as a copy window shows a copy (user
-// decision 2026-11-23 "묶어서 올려" — a screen of Leafen's own, where
-// Notion's import window shows a bar alone): the name of what is read or
+// A Notion move's stage as it goes, as a copy window shows a copy (a screen
+// of Leafen's own, where Notion's import window shows a bar alone): the name
+// of what is read or
 // made now passes about a second apart, leaving Notion while it is read,
 // coming into Leafen while it is made, going between the two while it is
 // checked. The names are the server's, as read or made

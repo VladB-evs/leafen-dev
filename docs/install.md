@@ -19,6 +19,13 @@ Running a server for others (proxies, backups, restores, upgrades, settings)
 is covered in the [self-hosting guide](self-hosting.md); this guide stops once
 Leafen is running.
 
+On a server (Docker or the server alone), keep its port closed to the
+internet until its first administrator is made. From the server's own network
+the setup asks no code, and a port mapping that hides where a visitor comes
+from — rootless Podman's, Docker Desktop's and Colima's, Docker's own proxy for
+visitors over IPv6 — makes a visitor from the internet look like one from that
+network.
+
 ## For agents
 
 Don't stop once Leafen is installed: take the person through its first run
@@ -88,17 +95,27 @@ so a person who looks sees where things stand.
   until they are done or left for later, and then opens their workspace.
   The app's window stays theirs. `leafen setup status` names the same
   address ("Address on this computer").
-- **Asked for a new server's setup link** ("Find my Leafen setup link"): from
-  elsewhere, `GET <address>/api/leafen/v1/setup/status` takes no login and,
-  before the first administrator, says whether the server was started with
+- **Asked for a new server's setup link** ("Get me my Leafen setup link"):
+  where Leafen's program runs, `leafen setup link` prints it, waiting for a
+  server that is starting — with Docker,
+  `docker compose exec leafen leafen setup link` in the folder of
+  `compose.yaml`, or `docker exec <container> leafen setup link`. Once Leafen
+  is set up and none of its administrators has it open on a device, the same
+  command prints their one-time login code instead ("Get me a Leafen
+  administrator login code"). From elsewhere,
+  `GET <address>/api/leafen/v1/setup/status` takes no login and, before the
+  first administrator, says whether the server was started with
   `LEAFEN_SETUP_CODE` (`codeGiven`) and the hosting platform where Leafen
-  knows it (`platform`). On Railway it is the Leafen service → Variables →
-  open `LEAFEN_SETUP_LINK` (or enter `LEAFEN_SETUP_CODE`), as
-  `railway variables` shows them, and the link is also in Deployments → the
-  latest deployment → Deploy Logs (`railway logs`); on
-  Docker the link is in `docker compose logs leafen`; other platforms are in
+  knows it (`platform`). On Railway the link is the Leafen service's
+  variable `LEAFEN_SETUP_LINK` and the code `LEAFEN_SETUP_CODE`, as
+  `railway variables` shows them; other platforms are in
   [Hosting templates](hosting-templates.md#the-first-administrator-on-each-platform).
   Give the link or the code to the person alone.
+- **Asked why Leafen's update didn't finish** ("Why didn't Leafen's update
+  finish?"): `leafen update-failure` on the server
+  (`docker compose exec leafen leafen update-failure`) prints the update that
+  failed, its reason in full and the way back; say them to the person in
+  their words.
 - Do not bypass the operating system's checks. The Mac app is signed and
   notarized by Apple, so its first launch only asks whether to open an app
   downloaded from the internet; the Windows build is not signed yet, so its
@@ -188,9 +205,11 @@ They work while Leafen runs.
    name in place of `<your program's name>`), as whom, what it may do in
    which workspaces. Ask it as it is and wait for their own answer. Ask
    nothing else with it: every folder, all their workspaces and everything
-   they may do are Leafen's defaults, not choices to offer (`--this-folder`,
-   `--workspace <name>` and `--scope read|content|structure` narrow them if
-   the person asks). Only if they say yes, connect:
+   they may do are what an agent connection is, not choices to offer
+   (`--this-folder` keeps it to one folder if the person asks; to give a
+   program less, the person makes an MCP token for one workspace in Settings →
+   Features → Agents → MCP address and keys → **Create key**). Only if they
+   say yes, connect:
    - **Claude Code where Leafen's program runs** (the desktop app, from
      source): `leafen connect --name "Claude Code" --approved --add-to claude-code`.
      It connects you with no browser and adds Leafen to Claude Code's
@@ -214,10 +233,13 @@ They work while Leafen runs.
    come only with their yes.
 
    Then do what its answer says: tell the person, in the words it gives, that
-   Leafen is in every folder and that one folder is just a word away, and add
-   the instruction lines it prints, without asking, to the file it names
-   (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` or your own; a folder's own
-   once Leafen is kept to one folder). Go on in the same conversation: Claude
+   Leafen is in every folder and that one folder is just a word away, and ask
+   them where the instruction lines it prints go, offering the two alike with
+   what each changes — every project (your own user-wide instruction file,
+   whichever you read: `AGENTS.md`, `CLAUDE.md` and the like), so you search
+   Leafen before answering about their work in every folder, or this project
+   only (that same file in the project's folder) — and write them only where
+   they choose. Go on in the same conversation: Claude
    Code in a terminal loads a server added during a conversation once the
    person types `/reload-plugins` (you can't run it yourself), and that gives
    you no turn, so the answer's words ask them to type it and then send
@@ -242,8 +264,8 @@ They work while Leafen runs.
    <!-- leafen:end -->
    ```
 
-   Codex adds for every folder, so for one folder the instruction lines alone
-   keep Leafen to it; its tools show from a new Codex session on. Once you are
+   Codex adds for every folder, so for one folder the instruction lines in
+   that folder alone keep Leafen to it; its tools show from a new Codex session on. Once you are
    connected, the window's agents step passes; to leave it,
    `leafen setup skip agents`. A chat app (Claude, ChatGPT) can't run
    commands: tell the person to add a custom connector with the public MCP
@@ -255,7 +277,7 @@ They work while Leafen runs.
    Code work at it as it is — and that a connector takes Leafen's Tailscale,
    their own Cloudflare tunnel, or an address opened on port 443
    (`leafen_remote_access` with `status` says so). An agent on another computer, which can't run Leafen's program,
-   connects first with the text from Leafen's Settings → Agents (**Copy
+   connects first with the text from Leafen's Settings → Features → Agents (**Copy
    text**) on a device the person is logged in on: its one-time code goes,
    in one command the text gives, from Leafen straight into your own
    settings — no login and no browser (see MCP.md, Connection lifecycle).
@@ -336,9 +358,9 @@ They work while Leafen runs.
    your workspace.
 
 To use it from a phone or another computer, choose the workspace name in the
-sidebar › **Add a device** (also in Settings › Account) and scan its QR code
-with the other device's camera or the Leafen app, or choose **Log in with a
-code** on that device's login screen and type the code it shows. To reach it
+sidebar › **Add a device** (also in Settings › Account, the row with your
+name) and scan its QR code with the other device's camera (or the Leafen app,
+once released), or choose **Log in with a code** on that device's login screen and type the code it shows. To reach it
 from outside your network, open the server settings' **Access from outside**
 and choose **Tailscale (free public address)**.
 
@@ -354,30 +376,33 @@ commands below are shown without `sudo`.
 
 The server needs no screen and no agent: its first run is a page that opens
 in a browser on any computer that reaches it (below), and an agent can do the
-same by commands instead ("The first run by commands" above).
+same by commands instead ("The first run by commands" above). Keep port 8090
+closed to the internet until the first administrator is made: some port
+mappings make a visitor from outside look like one from the server's own
+network, where the setup asks no code.
 
-1. Put Leafen's `compose.yaml` in a new folder and start the server there:
+1. Put Leafen's `compose.yaml` in a new folder, start the server there and
+   have it print its setup link:
 
    ```sh
    mkdir leafen && cd leafen
    curl -fsSLO https://raw.githubusercontent.com/leafen-org/leafen/main/compose.yaml
    docker compose up -d
+   docker compose exec leafen leafen setup link
    ```
 
    Docker pulls Leafen's image (`ghcr.io/leafen-org/leafen`) for the
    computer's processor. The data lives in the `leafen-data` volume. In a
-   copy of the repository, `docker compose up -d` in its folder does the same.
-2. Read the setup address from the log:
+   copy of the repository, the two `docker compose` lines in its folder do
+   the same.
+2. Open the setup link the last command printed.
 
-   ```sh
-   docker compose logs leafen
-   ```
-
-   It prints a `http://127.0.0.1:8090/setup#code=…` address with a one-time
-   code, as the server's own computer opens it. From another computer on
-   the same network (a home's or an office's, or Tailscale), open
-   `http://<the server's name or IP address>:8090/setup`: from there the
-   setup asks no code. Where port 8090 isn't open to that computer, forward
+   It waits for the server to start, then prints a
+   `http://127.0.0.1:8090/setup#code=…` address with a one-time code, as the
+   server's own computer opens it; run it again to see the link again. From
+   another computer on the same network (a home's or an office's, or
+   Tailscale), open `http://<the server's name or IP address>:8090/setup`:
+   from there the setup asks no code. Where port 8090 isn't open to that computer, forward
    it over SSH instead and open the address as printed:
 
    ```sh
@@ -396,7 +421,7 @@ first run's address step offers Tailscale's, which needs no domain,
 certificate or open port. To serve it on your own domain with HTTPS instead,
 put a reverse proxy in front as the [self-hosting guide](self-hosting.md)
 describes, and write that address in `.env` as
-`LEAFEN_PUBLIC_URL=https://…`: the log, links and device codes then use it.
+`LEAFEN_PUBLIC_URL=https://…`: the setup link, links and device codes then use it.
 It is the server's first address, not a lock: a way chosen later under
 Settings → Server → Access from outside (Tailscale, another domain) takes
 over at once, with no new container, and the earlier address forwards to it
@@ -440,9 +465,9 @@ On a NAS the same is a few presses:
   **Containers** → Leafen's container → **Recreate** with **Re-pull image**
   on.
 
-Leafen needs no updater of its own beside it: an automatic image updater
-updates without the administrators knowing, and Watchtower, the best known,
-has been archived since December 2025.
+We don't suggest an automatic image updater beside Leafen: it updates without
+the administrators knowing, and Watchtower, the best known, has been archived
+since December 2025.
 
 If the update fails, Leafen's address says so, with the version to go back
 to and how, and the new version waits rather than trying again each time it is

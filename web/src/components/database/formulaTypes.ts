@@ -25,7 +25,7 @@ import { unsafeFormulaPattern } from "./formulaRunError";
 // 2026-11-21 in its editor and API: [1, 2].first() > "a" compares number and
 // text, "a".first() is first() on a text target, first("a") a text value
 // first() can't take; notion_formula_items.go): a list function takes
-// a list, join() only as a method's; sum() and its kin a list of numbers; id()
+// a list, join() too; sum() and its kin a list of numbers; id()
 // a page or a person, name() and email() a person; lists, pages and people
 // don't compare.
 export type FormulaValueType = "number" | "text" | "boolean" | "date" | "array" | "block" | "person" | "undefined" | "unknown";
@@ -70,30 +70,32 @@ const COMPARISON = new Set([">", ">=", "<", "<="]);
 const numbers: readonly FormulaValueType[] = ["number"];
 const numbersOrLists: readonly FormulaValueType[] = ["number", "array"];
 const dates: readonly FormulaValueType[] = ["date"];
-const texts: readonly FormulaValueType[] = ["text"];
 const lists: readonly FormulaValueType[] = ["array"];
 const pagesOrPeople: readonly FormulaValueType[] = ["block", "person"];
 const people: readonly FormulaValueType[] = ["person"];
 
 // The types a function's arguments take, by position; a function in
-// VARIADIC takes its one set for every argument.
+// VARIADIC takes its one set for every argument. A value a function reads as
+// text takes anything (seen 2026-11-28 in Chrome, two tabs, and through the
+// API: formatDate(now(), 1) and dateBetween's unit 2 are taken, while
+// add(true, 2), log10("a"), formatNumber("a"), fromTimestamp("a"),
+// join(1, "-") and join("a", "-") are not; the server's
+// notion_formula_items.go keeps the same table).
 const ARGUMENTS: Record<string, readonly (readonly FormulaValueType[])[]> = {
   abs: [numbers], round: [numbers, numbers], ceil: [numbers], floor: [numbers], sqrt: [numbers], cbrt: [numbers],
-  exp: [numbers], ln: [numbers], sign: [numbers], pow: [numbers, numbers], mod: [numbers, numbers],
-  subtract: [numbers, numbers], multiply: [numbers, numbers], divide: [numbers, numbers],
-  dateAdd: [dates, numbers, texts], dateSubtract: [dates, numbers, texts], dateBetween: [dates, dates, texts],
-  dateRange: [dates, dates], dateStart: [dates], dateEnd: [dates], formatDate: [dates, texts], timestamp: [dates],
+  exp: [numbers], ln: [numbers], log10: [numbers], log2: [numbers], sign: [numbers], pow: [numbers, numbers],
+  mod: [numbers, numbers], add: [numbers, numbers], subtract: [numbers, numbers], multiply: [numbers, numbers],
+  divide: [numbers, numbers], formatNumber: [numbers], fromTimestamp: [numbers],
+  dateAdd: [dates, numbers], dateSubtract: [dates, numbers], dateBetween: [dates, dates],
+  dateRange: [dates, dates], dateStart: [dates], dateEnd: [dates], formatDate: [dates], timestamp: [dates],
   year: [dates], month: [dates], week: [dates], date: [dates], day: [dates], hour: [dates], minute: [dates],
-  nextWorkday: [dates, texts], addWorkdays: [dates, numbers, texts], id: [pagesOrPeople], name: [people], email: [people],
+  nextWorkday: [dates], addWorkdays: [dates, numbers], id: [pagesOrPeople], name: [people], email: [people],
   ...Object.fromEntries(["first", "last", "at", "find", "findIndex", "filter", "some", "every", "map", "sort", "reverse", "unique",
-    "includes", "flat", "count", "slice", "splice"].map((name) => [name, [lists]])),
+    "includes", "flat", "count", "slice", "splice", "join"].map((name) => [name, [lists]])),
 };
 const VARIADIC: Record<string, readonly FormulaValueType[]> = {
   sum: numbersOrLists, min: numbersOrLists, max: numbersOrLists, mean: numbersOrLists, median: numbersOrLists, concat: lists,
 };
-// What a method's own value must be where the function's first value as
-// written may be anything.
-const TARGETS: Record<string, readonly FormulaValueType[]> = { join: lists };
 // The functions whose last value runs for each item with current and index.
 const EACH_ITEM = new Set(["map", "filter", "find", "findIndex", "some", "every", "count", "sort"]);
 
@@ -262,7 +264,7 @@ class FormulaTypeChecker {
   private method(node: Extract<FormulaNode, { kind: "method" }>): Checked {
     const target = this.check(node.receiver);
     if (node.name === "prop") return this.pageProperty(node, target);
-    const allowed = TARGETS[node.name] ?? VARIADIC[node.name] ?? ARGUMENTS[node.name]?.[0];
+    const allowed = VARIADIC[node.name] ?? ARGUMENTS[node.name]?.[0];
     if (allowed && target.type !== "unknown" && !this.fits(node.name, allowed, target)) {
       const end = node.nameEnd ?? node.end;
       this.problems.push({ kind: "target", type: target.type, name: node.name, start: node.start, end, at: end });
@@ -350,10 +352,14 @@ class FormulaTypeChecker {
   // What if() and ifs() give is the type all their results share, as
   // Notion's names it (seen 2026-11-09: if(…, now(), parseDate("")) is a
   // date); results of two types leave it open, as does an if() without its
-  // three values (2026-11-10: if(true, now()) gives "알 수 없음").
+  // three values (2026-11-10: if(true, now()) gives "알 수 없음") or an ifs()
+  // without two; values past an if()'s three aren't its results (seen
+  // 2026-11-28 in Chrome, two tabs: if(true, 1, 2, 9) and if(true, 1, 2, "a")
+  // are numbers, false.ifs() and ifs(true) of no type known).
   private branches(name: string, types: readonly Checked[]): Checked {
-    if (name === "if" && types.length !== 3) return { type: "unknown", mixed: true };
-    return results(name === "if" ? types.slice(1) : types.filter((_, index) => index % 2 === 1 || index === types.length - 1));
+    if (name === "if" && types.length < 3) return { type: "unknown", mixed: true };
+    if (name === "ifs" && types.length < 2) return { type: "unknown" };
+    return results(name === "if" ? types.slice(1, 3) : types.filter((_, index) => index % 2 === 1 || index === types.length - 1));
   }
 }
 
@@ -389,7 +395,15 @@ function listResult(name: string, types: readonly Checked[]): Checked | undefine
   switch (name) {
     case "first": case "last": case "at": case "find":
       return list?.item ?? { type: "unknown" };
-    case "filter": case "sort": case "reverse": case "slice": case "unique": case "splice":
+    // filter() and count() know what they give only from the list they're
+    // given (seen 2026-11-28 in Chrome, two tabs: filter(), filter(1, …),
+    // filter("a", true), count() and count("a") are of no type known), where
+    // sort() and its kin give a list whatever they're given.
+    case "filter":
+      return list?.type === "array" ? list : { type: "unknown" };
+    case "count":
+      return list?.type === "array" ? { type: "number" } : { type: "unknown" };
+    case "sort": case "reverse": case "slice": case "unique": case "splice":
       return list?.type === "array" ? list : undefined;
     case "map":
       return types.length > 1 ? listOf(types[types.length - 1]) : undefined;
@@ -450,14 +464,14 @@ export function formulaValueTypeOf(
   expression: string,
   propertyType: FormulaPropertyType,
   nameType?: FormulaNameType,
-): { type: FormulaValueType; items?: FormulaValueType; item?: FormulaShape; mixed?: true } | null {
+): { type: FormulaValueType; items?: FormulaValueType; item?: FormulaShape; mixed?: true; source?: string } | null {
   let tree: FormulaNode;
   try {
     tree = parseFormulaTokens(tokenizeFormula(expression));
   } catch {
     return null;
   }
-  const { type, item, mixed } = new FormulaTypeChecker(propertyType, nameType).check(tree);
+  const { type, item, mixed, source } = new FormulaTypeChecker(propertyType, nameType).check(tree);
   const items = item?.type;
-  return { type, ...(items && items !== "undefined" ? { items } : {}), ...(item ? { item } : {}), ...(mixed ? { mixed } : {}) };
+  return { type, ...(items && items !== "undefined" ? { items } : {}), ...(item ? { item } : {}), ...(mixed ? { mixed } : {}), ...(source ? { source } : {}) };
 }

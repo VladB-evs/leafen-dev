@@ -3,7 +3,7 @@ package app
 import (
 	"fmt"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a page's move to another workspace does to each table that keeps
@@ -19,8 +19,8 @@ import (
 // templates, a form of theirs, or a file only they show. Such a row moves
 // (its workspace, and its storage owner where the two workspaces' owners
 // differ, changes; its ID stays), is cut (deleted once the move is done: the
-// old workspace's sharing, links and access, which the user's decision of
-// 2026-11-23 cuts), or is shown again (search: the moved pages are indexed
+// old workspace's sharing, links and access, which the move cuts), or is
+// shown again (search: the moved pages are indexed
 // again in their new workspace). A favorite of a moved page stays its
 // person's where that person is a member of the new workspace and goes
 // otherwise. Everything else stays where it is, and says why.

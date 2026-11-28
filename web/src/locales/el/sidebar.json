@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Κλείσιμο μενού χώρου εργασίας",
   "workspaceMenu": "Μενού χώρου εργασίας",
   "workspaceExportDialogTitle": "Εξαγωγή",
-  "workspaceExportNativeDescription": "Ένα πλήρες αντίγραφο ασφαλείας Leafen για μετακίνηση ή επαναφορά αυτού του χώρου εργασίας. Αυτή η μορφή διατηρεί τη δομή και τα μεταδεδομένα του Leafen.",
+  "workspaceExportNativeDescription": "Ένα αντίγραφο αυτού του χώρου εργασίας χωρίς απώλειες, μαζί με τα αρχεία και τα σχόλια, που το Leafen μπορεί να εισαγάγει σε έναν κενό χώρο εργασίας.",
   "workspaceExportCurrentJob": "Τρέχουσα εξαγωγή χώρου εργασίας",
   "workspaceExportStarting": "Έναρξη…",
   "workspaceExportRetry": "Επανάληψη",

@@ -67,6 +67,8 @@ function databaseFile(image: Element, context: HtmlContext) {
   const source = (image.getAttribute("src") ?? "").replace(/[\t\n\r]/g, "").trim();
   if (!source) return "";
   const reference = context.references.get(source);
+  // A cell holds no place for a file that didn't come in; it is reported with the page's.
+  if (reference?.kind !== "page" && reference?.missing) return "";
   if (reference && reference.kind !== "page") return `![${escapeImportMarkdown(reference.name)}](leafen-file:${reference.fileId})`;
   return `![](<${source.replace(/[\\<>&]/g, "\\$&")}>)`;
 }

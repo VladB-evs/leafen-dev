@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A report goes to a public tracker, so it holds made-up data only
@@ -48,6 +48,7 @@ func bugReportPersonal(app core.App, authority mcpAuthority, texts ...string) []
 		}
 		found = append(found, kind)
 	}
+	// dropped read: finds the person's name in a report only; unread, the name isn't looked for
 	if record, err := app.FindRecordById("users", authority.owner()); err == nil {
 		if name := strings.TrimSpace(record.GetString("name")); len([]rune(name)) >= 2 && strings.Contains(lower, strings.ToLower(name)) {
 			add("the person's name")

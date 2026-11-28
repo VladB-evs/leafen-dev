@@ -3,8 +3,8 @@ package app
 import (
 	"context"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The @ menu offers the databases database pages hold in their bodies, as

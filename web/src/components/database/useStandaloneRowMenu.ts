@@ -4,6 +4,7 @@ import { serverUrl } from "@/lib/serverOrigin";
 import { createDatabaseRowPageService } from "@/lib/databaseRowPageService";
 import { createPageAnalyticsPanelService } from "@/lib/pageAnalyticsPanelService";
 import { pageHref } from "@/lib/navigation";
+import { archivesPages, useWorkspaceGuest } from "@/lib/pageReaderChrome";
 import { pushRoute } from "@/lib/router";
 import { newId } from "@/lib/ids";
 import { restoreDatabaseRowPage } from "@/databaseRowPageApi";
@@ -97,6 +98,8 @@ export function useStandaloneRowMenu({ session, rowId, snapshot, rowTitle, readO
   const store = useOpenPageGraphStore();
   const analyticsService = useMemo(() => createPageAnalyticsPanelService(session), [session]);
   const workspaceId = snapshot?.workspaceId ?? "";
+  // A guest archives no row (archivesPages).
+  const archives = archivesPages(useWorkspaceGuest(workspaceId));
   const dataSourceId = snapshot?.row.dataSourceId ?? "";
   const moveTargets = useMemo<DatabaseRowMoveTarget[]>(() => [{ id: "", title: t("rowMenu:moveTopLevel"), kind: "page" }], [t]);
   const searchMoveTargets = useMemo(() => {
@@ -128,8 +131,8 @@ export function useStandaloneRowMenu({ session, rowId, snapshot, rowTitle, readO
   }
   // Archiving shows on the page at once — its banner comes or goes at the press,
   // and its notice — and the server is written after; one it refuses puts the
-  // page back as it was and takes the notice away, the toast saying why (user
-  // decision 2026-11-12). "보관 취소" waits for the write, whose hold would
+  // page back as it was and takes the notice away, the toast saying why.
+  // "보관 취소" waits for the write, whose hold would
   // archive it again meanwhile.
   async function setArchived(archived: boolean) {
     const before = snapshot;
@@ -163,7 +166,7 @@ export function useStandaloneRowMenu({ session, rowId, snapshot, rowTitle, readO
     rowTitle,
     snapshot,
     notifications: () => notifications,
-    onArchive: readOnly ? undefined : async (_, archived) => { await setArchived(archived); },
+    onArchive: readOnly || !archives ? undefined : async (_, archived) => { await setArchived(archived); },
     onOpenMode: () => undefined,
     onCopyLink: async () => {
       if (await copyText(serverUrl(pageHref(rowId)))) notify(t("rowMenu:toast.copiedLink"), "success");
@@ -176,9 +179,9 @@ export function useStandaloneRowMenu({ session, rowId, snapshot, rowTitle, readO
         t("pageTreeItem:movedPage"), t("pageTreeItem:couldntMovePage"));
     },
     onPreviewMove: (_, target) => service.previewMove(rowId, { kind: target.kind ?? "database", id: target.id }),
-    // The page leaves at the press, as a page sent to the trash does (user
-    // decision 2026-11-12), said so at once as Notion's ("휴지통으로 이동됨 ·
-    // 복원하기", seen 2026-11-13), its write going on past it; one the server
+    // The page leaves at the press, as a page sent to the trash does, said so at
+    // once as Notion's ("휴지통으로 이동됨 · 복원하기"), its write going on past
+    // it; one the server
     // refuses opens again, the notice gone and the toast saying why. Kept for
     // a server out of reach (rowTrashKept.ts), it stays gone.
     onTrash: async () => {

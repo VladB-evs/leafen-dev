@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A migration is one road that ends on its own (2026-11-16: in a real move
@@ -45,6 +45,7 @@ func notionMigrationFlowNext(app core.App, ownerID string, migration notionMigra
 		return notionMigrationDoneNext(app, ownerID, migration)
 	case migration.RunState == notionMigrationRunFailed:
 		started, stopped := int64(0), migration.RunEndedAt
+		// dropped read: words only; unread, the run's start goes unsaid
 		if stored, err := loadStoredJob(app, migration.ImportJobID, ownerID); err == nil {
 			started = stored.Created
 		}
@@ -59,6 +60,7 @@ func notionMigrationFlowNext(app core.App, ownerID string, migration notionMigra
 // detail — what it still does on its own.
 func notionMigrationRunningNext(app core.App, ownerID string, migration notionMigration, job *notionImportJob, steps bool) string {
 	next, big := "Running.", notionMigrationStageReading
+	// dropped read: words only; unread, the stage goes unsaid
 	if stored, err := loadStoredJob(app, migration.ImportJobID, ownerID); err == nil {
 		payload := notionImportJobPayload{}
 		if json.Unmarshal([]byte(stored.PayloadJSON), &payload) == nil {
@@ -78,7 +80,7 @@ func notionMigrationRunningNext(app core.App, ownerID string, migration notionMi
 			next += " " + where
 		}
 	}
-	language, _ := serverTextLanguage(app, ownerID, nil)
+	language, _ := serverTextLanguage(app, ownerID, nil) // dropped read: words only; unread, they take the default language
 	// The stage's line with its address leads (notion_migration_stage_lines.go).
 	lead := ""
 	if facts := notionMigrationStageLineNext(language, big); facts != "" {
@@ -169,6 +171,7 @@ const notionMigrationAfterNext = " What follows it, as Leafen's import window sa
 // conversation made goes on to the report.
 func notionMigrationDoneAgain(app core.App, ownerID string, migration notionMigration) string {
 	stored, err := loadNotionMigration(app, ownerID, migration.WorkspaceID, migration.ID)
+	// dropped read: words only; unread, none are added
 	if err != nil {
 		return ""
 	}

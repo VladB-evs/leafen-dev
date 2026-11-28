@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A tab's own page change keeps its page list current. The tab sends the
 // workspace refresh token its list was read with; when that list was still
@@ -27,19 +27,24 @@ func applyPageMetadataKeepingList(
 	status := pageMetadataApplied
 	refreshed := ""
 	err := app.RunInTransaction(func(txApp core.App) error {
-		before, _ := txApp.FindRecordById(pagesCollection, pageID)
+		before, found, err := findRecordByID(txApp, pagesCollection, pageID)
+		if err != nil {
+			return err
+		}
 		workspaceID := ""
-		if before != nil {
+		if found {
 			workspaceID = before.GetString("workspace")
 		}
 		current := workspaceID != "" && listCurrent(txApp, user, workspaceID, listToken)
-		var err error
 		response, status, err = applyPageMetadataInApp(txApp, user.Id, pageID, input, requestHash)
 		if err != nil || status != pageMetadataApplied || !current || response.Receipt.Duplicate {
 			return err
 		}
 		after, findErr := txApp.FindRecordById(pagesCollection, pageID)
-		if findErr != nil || pageMovedInList(before, after) {
+		if findErr != nil {
+			return findErr
+		}
+		if pageMovedInList(before, after) {
 			return nil
 		}
 		if snapshot, ok := workspaceChangeSnapshotOf(txApp, user.Id, workspaceID); ok {
@@ -75,6 +80,7 @@ func workspaceChangeSnapshotOf(app core.App, principalID, workspaceID string) (w
 	snapshots, err := readWorkspaceChangeSnapshots(app, principalID, []string{workspaceID})
 	if isPermissionDenied(err) {
 		guest, guestErr := readGuestWorkspaceChangeSnapshot(app, principalID, workspaceID, true)
+		// dropped read: unread, the list is taken as not current and read again
 		return guest, guestErr == nil
 	}
 	if err != nil {

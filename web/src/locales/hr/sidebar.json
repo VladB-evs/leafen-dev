@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Zatvori izbornik radnog prostora",
   "workspaceMenu": "Izbornik radnog prostora",
   "workspaceExportDialogTitle": "Izvoz",
-  "workspaceExportNativeDescription": "Potpuna sigurnosna kopija Leafena za premještanje ili vraćanje ovog radnog prostora. Taj format čuva strukturu i metapodatke Leafena.",
+  "workspaceExportNativeDescription": "Bezgubna kopija ovog radnog prostora, uključujući datoteke i komentare, koju Leafen može uvesti u prazan radni prostor.",
   "workspaceExportCurrentJob": "Trenutačni izvoz radnog prostora",
   "workspaceExportStarting": "Pokretanje…",
   "workspaceExportRetry": "Pokušajte ponovno",

@@ -278,7 +278,8 @@
     "meta": "La versione di questo server e il controllo di nuove versioni.",
     "currentTitle": "Versione attuale",
     "securityBand": "È disponibile l'aggiornamento di sicurezza {{version}}. Aggiorna questo server.",
-    "securityBandOpen": "Vedi l'aggiornamento"
+    "securityBandOpen": "Vedi l'aggiornamento",
+    "checkOutwardOff": "Disattivato finché le connessioni esterne di questo server sono disattivate (Accesso dall'esterno), quindi vengono usate solo le informazioni incluse nella release."
   },
   "map": {
     "title": "Sfondo mappa",
@@ -291,7 +292,8 @@
     "attribution": "Testo di attribuzione",
     "attributionPlaceholder": "Attribuzione richiesta dal fornitore dei tile",
     "attributionUrl": "Link di attribuzione",
-    "otherServers": "Per un altro server di tile, inserisci un indirizzo con i segnaposto {z}, {x} e {y} insieme all'attribuzione richiesta dal relativo fornitore."
+    "otherServers": "Per un altro server di tile, inserisci un indirizzo con i segnaposto {z}, {x} e {y} insieme all'attribuzione richiesta dal relativo fornitore.",
+    "outwardOff": "Le connessioni esterne di questo server sono disattivate (Accesso dall'esterno), quindi disegna solo un server di tile all'interno della sua rete; altrimenti le mappe mostrano il contorno incluso."
   },
   "schedule": {
     "title": "Backup programmati",
@@ -1246,7 +1248,8 @@
       "heldMoved": "I dati di questo server sono passati a un altro server, che ora risponde a questo indirizzo.",
       "heldWaiting": "Questo server apre il suo indirizzo dopo aver confermato di avere ancora i suoi dati; nel frattempo il suo standby potrebbe aver preso il controllo.",
       "heldReplicaUnreachable": "Questo server non riesce a raggiungere la sua replica, quindi il suo indirizzo aspetta lo standby o che la replica risponda di nuovo.",
-      "unknown": "L'indirizzo non è aperto. Il motivo è in Dettagli."
+      "unknown": "L'indirizzo non è aperto. Il motivo è in Dettagli.",
+      "outwardOff": "Le connessioni esterne di questo server sono disattivate, quindi il tunnel non riesce a raggiungere il suo servizio. Attivale in Connessioni esterne qui sotto."
     },
     "tokenInvalid": "Controlla il token del tunnel e il suo indirizzo, che inizia con https://.",
     "addressInvalid": "Inserisci un indirizzo che inizia con https://, come https://wiki.example.com",
@@ -1622,5 +1625,11 @@
     "changesNewest_one": "Viene mostrato solo il commit più recente ({{count}}).",
     "changesNewest_many": "Vengono mostrati solo i {{count}} commit più recenti.",
     "changesNewest_other": "Vengono mostrati solo i {{count}} commit più recenti."
+  },
+  "outward": {
+    "title": "Connessioni esterne",
+    "switch": "Connetti al di fuori di questa rete",
+    "help": "Il server si collega all'esterno della propria rete solo per ciò che elenca la guida al self-hosting: il controllo giornaliero di una nuova versione e l'elenco degli sponsor, il catalogo delle app, i tile delle mappe nei browser, le anteprime dei link, i tunnel e i servizi che colleghi. I dati dello spazio di lavoro non vengono inviati a nessuno di questi di propria iniziativa. Per una rete chiusa, disattiva questa opzione: il server non raggiunge più nulla al di fuori di questo computer e della sua rete, e il suo server di posta, il provider di accesso e i backup lì continuano a funzionare.",
+    "environmentOff": "Disattivato per l'intera installazione dalla variabile d'ambiente del server LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

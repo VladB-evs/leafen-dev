@@ -45,7 +45,7 @@
    take what is left and end in "…", the value and "⌄" keep their width.
    At 411 Notion's "2026년 11월 26일 오전 12:00" leaves its words whole
    (118.6px), its value being 16px on a 22px line (198.9px); Leafen's wider
-   digits (font decision B) still cut a letter or two there. The words stand
+   digits still cut a letter or two there. The words stand
    on a 20.4px line (17px × 1.2), the value's 22px line and its underline
    making the row 22.76 high there (Notion's, as above). */
 .phoneLabel {

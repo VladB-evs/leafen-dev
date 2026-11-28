@@ -1,6 +1,6 @@
 import { Extension, selectionToInsertionEnd } from "@tiptap/core";
 import { Fragment, Slice, type Node, type Schema } from "@tiptap/pm/model";
-import { Plugin, Selection, TextSelection, type EditorState } from "@tiptap/pm/state";
+import { Plugin, Selection, TextSelection, type EditorState, type Transaction } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
 import type { GraphBlockType } from "@/contentGraph";
 import { sanitizeTextSpans } from "@/lib/textOperations";
@@ -170,14 +170,16 @@ export const NativeTiptapClipboard = Extension.create<{ onRefused(error: RangeEr
         };
         return new Slice(Fragment.fromArray(Array.from({ length: slice.content.childCount }, (_, i) => clone(slice.content.child(i)))), slice.openStart, slice.openEnd);
       },
-      handlePaste: (view, event) => {
+      handlePaste: (view, event, slice) => {
         if (refused) { refused = false; return true; }
-        if (ownWords || !this.editor.isEditable || !event.clipboardData || view.state.selection.$from.parent.type.spec.code) return false;
+        // Words copied over a page's lines, pasted onto an empty line, are those lines (pasteOwnBlocksOntoEmptyLine).
+        if (ownWords) return pasteOwnBlocksOntoEmptyLine(view, slice);
+        if (!this.editor.isEditable || !event.clipboardData || view.state.selection.$from.parent.type.spec.code) return false;
         const data = event.clipboardData;
         const html = asText ? "" : data.getData("text/html"), text = data.getData("text/plain");
         // PM owns its exact native slice; transformPasted above gives copies
         // fresh native identities instead of retaining a synced occurrence ID.
-        if (html.includes("data-native-")) return false;
+        if (html.includes("data-native-")) return pasteOwnBlocksOntoEmptyLine(view, slice);
         try {
           const point = view.state.selection.$from;
           const container = point.depth > 1 ? point.node(point.depth - 1) : null;
@@ -315,20 +317,12 @@ export const NativeTiptapClipboard = Extension.create<{ onRefused(error: RangeEr
               tr.insert(at, fragment);
               if (!block) tr.setSelection(Selection.near(tr.doc.resolve(at + fragment.size), -1));
             } else {
-              if (emptyLine) {
-                const first = nodes[0];
-                const oldChildren = childGroup(container), newChildren = childGroup(first);
-                const children = [
-                  ...(oldChildren ? Array.from({ length: oldChildren.childCount }, (_, index) => oldChildren.child(index)) : []),
-                  ...(newChildren ? Array.from({ length: newChildren.childCount }, (_, index) => newChildren.child(index)) : []),
-                ];
-                const body = Array.from({ length: first.childCount }, (_, index) => first.child(index)).filter(child => child.type.name !== "nativeChildren");
-                nodes[0] = first.type.create({ ...first.attrs, id: container.attrs.id, sourceId: container.attrs.sourceId }, children.length
-                  ? [...body, view.state.schema.nodes.nativeChildren.create(null, children)] : body);
+              if (emptyLine) takeEmptyLine(tr, nodes, view.state.schema);
+              else {
+                const startLen = tr.steps.length;
+                tr.replaceSelection(new Slice(Fragment.fromArray(nodes), 0, 0));
+                selectionToInsertionEnd(tr, startLen, -1);
               }
-              const startLen = tr.steps.length;
-              tr.replaceSelection(new Slice(Fragment.fromArray(nodes), 0, 0));
-              selectionToInsertionEnd(tr, startLen, -1);
             }
             // Copied blocks left chosen show themselves (choosePasted), not the caret's line.
             const copied = internal.length > 0 || (!!html && notionCopy(data) !== false), chosen = selection.empty || chosenStay;
@@ -350,6 +344,47 @@ export const NativeTiptapClipboard = Extension.create<{ onRefused(error: RangeEr
     } })];
   },
 });
+
+/**
+ * Blocks pasted onto an empty line take its place, the first keeping its own
+ * kind, with the line's identity and its children after its own: put in at
+ * the caret, the first one's words were joined into the line and took its
+ * kind (a heading, a list item, a to-do or a quote pasted first came back a
+ * plain paragraph). The caret goes to the end of the last.
+ */
+function takeEmptyLine(tr: Transaction, nodes: Node[], schema: Schema) {
+  const point = tr.selection.$from, container = point.node(point.depth - 1), first = nodes[0];
+  const oldChildren = childGroup(container), newChildren = childGroup(first);
+  const children = [
+    ...(oldChildren ? Array.from({ length: oldChildren.childCount }, (_, index) => oldChildren.child(index)) : []),
+    ...(newChildren ? Array.from({ length: newChildren.childCount }, (_, index) => newChildren.child(index)) : []),
+  ];
+  const body = Array.from({ length: first.childCount }, (_, index) => first.child(index)).filter(child => child.type.name !== "nativeChildren");
+  const blocks = [first.type.create({ ...first.attrs, id: container.attrs.id, sourceId: container.attrs.sourceId }, children.length
+    ? [...body, schema.nodes.nativeChildren.create(null, children)] : body), ...nodes.slice(1)];
+  const from = point.before(point.depth - 1), fragment = Fragment.fromArray(blocks);
+  tr.replaceWith(from, point.after(point.depth - 1), fragment);
+  tr.setSelection(Selection.near(tr.doc.resolve(from + fragment.size), -1));
+  nodes.splice(0, nodes.length, ...blocks);
+}
+
+/**
+ * This editor's own copy of several blocks (its slice, given fresh
+ * identities by transformPasted) pasted onto an empty line takes the line's
+ * place as blocks from elsewhere do (takeEmptyLine); words copied within one
+ * block, and a paste anywhere else, go as the editor pastes its own.
+ */
+function pasteOwnBlocksOntoEmptyLine(view: EditorView, slice: Slice): boolean {
+  const { selection } = view.state, point = selection.$from;
+  const container = point.depth > 1 ? point.node(point.depth - 1) : null;
+  const blocks = Array.from({ length: slice.content.childCount }, (_, index) => slice.content.child(index));
+  if (!selection.empty || container?.type.name !== "nativeBlock" || container.attrs.kind !== "paragraph" || point.parent.content.size
+    || blocks.length < 2 || blocks.some(block => block.type.name !== "nativeBlock")) return false;
+  const tr = view.state.tr;
+  takeEmptyLine(tr, blocks, view.state.schema);
+  view.dispatch(tr.scrollIntoView().setMeta("paste", true).setMeta("uiEvent", "paste"));
+  return true;
+}
 
 /**
  * The block a paste of blocks goes after: the caret's line, or of the blocks

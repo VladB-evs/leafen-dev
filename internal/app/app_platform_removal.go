@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Taking an app off the server (docs/app-platform.md 6): an administrator
@@ -228,8 +228,9 @@ func purgeTrashedApp(app core.App, invalidator workspaceRoomInvalidator, install
 			continue
 		}
 		requestID := "leafen-app-trash:" + workspace.WorkspaceID
-		if earlier, err := loadWorkspaceDeletionByTarget(app, workspace.AccountID, workspace.WorkspaceID); err == nil &&
-			earlier.Status != workspaceDeletionStatusCompleted {
+		if earlier, err := loadWorkspaceDeletionByTarget(app, workspace.AccountID, workspace.WorkspaceID); storageFailure(err) {
+			return err
+		} else if err == nil && earlier.Status != workspaceDeletionStatusCompleted {
 			requestID = earlier.RequestID
 		}
 		release := acquireProductOperationLock("permanent-workspace-delete", workspace.WorkspaceID)

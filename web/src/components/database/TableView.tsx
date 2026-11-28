@@ -641,7 +641,7 @@ function NativeTableView({ snapshot, operations, readOnly = false, staticReadOnl
       onAddGroupRow={readOnly ? undefined : (groupKey) => void addRow(null, null, groupKey, newRowOpensItsPage())}
       onEditEmptyGroupFilters={tableViewFiltered(snapshot.view.config) && (!readOnly || snapshot.dataSource?.sourcePageInTrash) ? operations.openFilterSettings : undefined}
       onAddGroupRowFirst={readOnly ? undefined : (groupKey, beforeRowId) => void addRow(null, null, groupKey, true, beforeRowId ?? undefined)}
-      onGroupMenu={readOnly || !groupProperty ? undefined : (group, element, naming) => setGroupMenu({ group, position: popoverAnchorOf(element), returnTo: element, naming })}
+      onGroupMenu={readOnly || !groupProperty ? undefined : (group, element, naming) => setGroupMenu({ group: { ...group, rows: group.rows.map(({ row }) => ({ row: row.row })) }, position: popoverAnchorOf(element), returnTo: element, naming })}
       groupCounts={snapshot.view.config.showGroupCounts === true}
       groupAdd={addKind && groupProperty ? (className) => <ViewGroupAdd kind={addKind} property={groupProperty} environment={snapshot.propertyCellEnvironment}
         className={className} taken={addKind === "option" ? groupOptionNames(groupProperty) : projection.groups.map((group) => group.label ?? "")}
@@ -701,7 +701,7 @@ function NativeTableView({ snapshot, operations, readOnly = false, staticReadOnl
           onLimitLargeCounts={(limit) => updateViewConfig({ limitLargeCounts: limit || undefined }, `view-limit-large-counts:${snapshot.view.id}`)} />
       </>} />
     {inWidget && noResultsBox}
-    {groupMenu && groupProperty && <ViewGroupOptions at={groupMenu} property={groupProperty} config={snapshot.view.config} structureLocked={structureLocked}
+    {groupMenu && groupProperty && <ViewGroupOptions at={groupMenu} property={groupProperty} config={snapshot.view.config} structureLocked={structureLocked} people={{ environment: snapshot.propertyCellEnvironment, has: (id) => projection.groups.some((group) => group.key === viewGroupAddedKey("person", id)), write: (rows) => void mutate(`group-person:${groupMenu.group.key}`, (context) => operations.commitRows(rows, context)) }}
       onConfig={(next) => replaceViewConfig(next, `view-group-options:${snapshot.view.id}`)}
       onProperty={(next) => void mutate(`property:${next.id}`, (context) => operations.commitProperties([next], context))}
       onTrash={(ids) => void mutate(`group-trash:${groupMenu.group.key}`, (context) => operations.deleteRows(ids, context))}

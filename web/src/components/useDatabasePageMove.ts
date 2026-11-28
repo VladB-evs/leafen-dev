@@ -24,7 +24,7 @@ import { useProductPages } from "./product/productPagesContext";
  * Notion's does (seen 2026-11-11), and "실행 취소" puts it back where it was.
  * The sidebar shows it there at the press — last under that page, or gone
  * from the wiki until the list is read again — and back where it was when it
- * stays (user decision 2026-11-12: a press answers on the next frame); gone
+ * stays (a press answers on the next frame); gone
  * from the wiki, it leaves the open page's view of the wiki at the press too.
  * Its notice's "실행 취소" shows it back where it was at the press, in the
  * sidebar and the wiki's views, until the server put it back.
@@ -51,11 +51,14 @@ export function useDatabasePageMove(
     // Out of the database or the wiki's place it went to, back where it was.
     // Moved within its wiki, it is a change of its place kept and sent as its
     // menu's changes are (keepAndSendPageMetadata, by the wiki's route).
+    // The list read after it, which fails without the server, is no failure of the move kept: offline it still
+    // stands moved, said so, and goes once the server answers.
     const placeInWiki = (change: { parentId: string; position?: number }) => keepAndSendPageMetadata(session, outbox, page, change);
+    const listAgain = () => Promise.resolve(refreshPages?.()).catch(() => undefined);
     const putBack = async (target: DatabaseRowMoveDestination) => {
       if (withinWiki(target)) {
         await placeInWiki({ parentId: page.parentId ?? page.wikiRootId ?? "", position: page.position });
-        await refreshPages?.();
+        await listAgain();
         return;
       }
       if (!source) return;
@@ -90,12 +93,12 @@ export function useDatabasePageMove(
       move: async (target: DatabaseRowMoveDestination, accepted: string[]) => {
         if (withinWiki(target)) {
           const moved = await placeInWiki({ parentId: target.id });
-          await refreshPages?.();
+          await listAgain();
           return moved;
         }
         source = (await service.refresh(page.id))?.row.dataSourceId ?? "";
         const moved = await service.move(page.id, target, accepted);
-        await Promise.resolve(refreshPages?.()).catch(() => undefined);
+        await listAgain();
         return moved;
       },
       undo: async (target: DatabaseRowMoveDestination) => {
@@ -106,7 +109,7 @@ export function useDatabasePageMove(
           back();
         } catch (error) {
           back(true);
-          await Promise.resolve(refreshPages?.()).catch(() => undefined);
+          await listAgain();
           throw error;
         }
       },
@@ -139,7 +142,7 @@ export async function putPageBackFromDatabase(session: Session, before: Page) {
 }
 
 /**
- * putPageBackFromDatabase shown at the press (user decision 2026-11-12: a
+ * putPageBackFromDatabase shown at the press (a
  * press answers on the next frame — the sidebar and the database's views
  * changed once the server had put it back): the page, with the pages
  * `listed` under it, is back in the sidebar where it was, edited now, as the

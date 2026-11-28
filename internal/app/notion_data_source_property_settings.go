@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notionRenamedPropertyRefusal refuses a changed property that came in by
@@ -128,12 +128,12 @@ func notionDataSourceRelationRequestConfig(
 	}
 	internalID, err := resolveNotionDataSourceInternalID(app, authorization.Container.WorkspaceID, publicID)
 	if err != nil {
-		return nil, missing()
+		return nil, refusedUnlessStorage(missing(), err)
 	}
 	if _, err := authorizeNotionDataSourceParentCurrent(
 		app, authorization.Identity, internalID, permissionWorkspaceRead,
 	); err != nil {
-		return nil, missing()
+		return nil, refusedUnlessStorage(missing(), err)
 	}
 	result["relationDatabaseId"] = internalID
 	// A pair only follows the relation to the database it was made for.

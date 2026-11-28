@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The MCP tools name a data source by the ID the public API gives it, as
@@ -25,6 +25,7 @@ func mcpDataSourceURL(app core.App, dataSourceID string) string {
 // one's, as ensureNotionObjectIdentity takes it.
 func mcpDataSourcePublicID(app core.App, dataSourceID string) string {
 	workspaceID := ""
+	// dropped read: an id for the agent only; unread, the source's own id is told
 	if err := app.DB().NewQuery(`SELECT [[workspace_id]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": dataSourceID}).Row(&workspaceID); err != nil || workspaceID == "" {
 		return dataSourceID

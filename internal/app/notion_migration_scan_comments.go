@@ -18,8 +18,8 @@ import (
 // Notion (its searches and queries are POSTs that change nothing), so the
 // update and insert capabilities may stay off. The agent ticks it itself on
 // the connection's own page in Notion, after one yes, and shows the person
-// only that step where it can't (2026-11-22, the user: everything a person
-// can do, an agent does to the end — "사람보고 해달라고 징징하면 안되").
+// only that step where it can't (everything a person can do, an agent does to
+// the end, never handing it back to them).
 
 // notionMigrationIssueCommentsUnreadable is the scan's issue for a
 // connection Notion keeps every comment from.

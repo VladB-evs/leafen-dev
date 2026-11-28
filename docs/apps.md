@@ -4,7 +4,8 @@ A Leafen app adds screens, server-side logic, data and agent tools to a Leafen
 server without changing Leafen itself. An administrator installs it, approves
 exactly what it may reach, and chooses who may use it. This guide covers making
 one; [Building on Leafen](developers.md) covers programs that call Leafen from
-outside.
+outside, and [The app platform's design](app-platform.md) maps the design's
+section numbers, which Leafen's code cites, to this guide.
 
 The app SDK in [`sdk/app`](../sdk/app) — the screen module, the manifest's
 schema and types, the Go and Rust worker helpers and the example — is licensed under the

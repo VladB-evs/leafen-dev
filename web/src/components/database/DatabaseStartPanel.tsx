@@ -18,6 +18,7 @@ import { foundDatabaseSourcePlace } from "@/lib/pagePath";
 import type { EditorDatabaseStartActions } from "@/components/editor/editorRuntimeTypes";
 import { dataSourceDisplayTitle, inlineDatabasePlaceholderTitle } from "@/components/editor/databaseTitles";
 import { DatabaseStarterCustomizer } from "./DatabaseStarterCustomizer";
+import { useStarterTip } from "./DatabaseStarterTip";
 import { bringNewDatabaseUp } from "./newDatabaseScroll";
 import windowStyles from "@/components/sidebar/AddPageWindow.module.css";
 import styles from "./DatabaseStartPanel.module.css";
@@ -158,6 +159,7 @@ export function DatabaseStartPanel({ session, workspaceId, pageId, pageTitle, bl
     return () => controller.abort();
   }, [session, pageId, chart, link]);
   const suggested = used ? suggestedDatabaseStarters(used, (candidate) => shown(label(candidate.name))) : [];
+  const starterTip = useStarterTip(); // a suggestion's sketch beside it while pointed at
   const only = addedSource ? dataSourceId : undefined;
   // Opened with its database low in the window, the page first brings it up
   // (bringNewDatabaseUp). Opened again by a linked view's "←", its database
@@ -321,7 +323,8 @@ export function DatabaseStartPanel({ session, workspaceId, pageId, pageTitle, bl
         onChoose={(source) => { noteLinkedFromStartPanel(blockId, "start"); void apply(() => linkSource(source)); }} /> : null}
       {!chart && suggested.length ? <div className={`${styles.heading} ${styles.listHeading}`}>{t("startPanel.suggested")}</div> : null}
       {!chart && suggested.map((candidate) => <button key={candidate.key} type="button" className={`${styles.item} ${styles.start}`} data-starter-template={candidate.key}
-        {...row(`template:${candidate.key}`)} onClick={() => pick(candidate)}><span className={styles.mark} data-tone={candidate.tone} aria-hidden="true"><StarterTemplateIcon icon={candidate.icon} size={16} /></span>{label(candidate.name)}</button>)}
+        {...row(`template:${candidate.key}`)} {...starterTip.rowProps(candidate)} onClick={() => pick(candidate)}><span className={styles.mark} data-tone={candidate.tone} aria-hidden="true"><StarterTemplateIcon icon={candidate.icon} size={16} /></span>{label(candidate.name)}</button>)}
+      {starterTip.tip}
       <hr className={styles.rule} />
       <button type="button" className={`${styles.item} ${styles.small} ${styles.start}`} {...row("link")} onClick={() => setScreen("link")}>
         <ArrowUpRightIcon size="regular" aria-hidden="true" />{t("linkExistingDataSource")}</button>

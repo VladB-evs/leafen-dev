@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -78,7 +78,7 @@ func serveNotionDataSourceChange(
 		event.App, bearer, dataSourceID, permissionWorkspaceWrite,
 	)
 	if errors.Is(err, errDatabaseRowPageNotFound) {
-		if state, stateErr := loadNotionDataSourceTrashState(
+		if state, stateErr := loadNotionDataSourceTrashState( // dropped read: words of the not-found answer only; unread, the general one is told
 			event.App, bearer.WorkspaceID, dataSourceID,
 		); stateErr == nil && state.trashed() {
 			// A data source in the trash isn't found for a change, as
@@ -86,7 +86,7 @@ func serveNotionDataSourceChange(
 			// change comes out first (notion_data_source_trash_turn.go).
 			return notionNamedObjectNotFound(event, "data_source", notionDashedUUID(strings.TrimSpace(publicID)))
 		}
-		if moving, moveErr := dataSourceMoveActive(event.App, dataSourceID); moveErr == nil && moving {
+		if moving, moveErr := dataSourceMoveActive(event.App, dataSourceID); moveErr == nil && moving { // dropped read: words of the not-found answer only; unread, the general one is told
 			return notionCompatibilityError(event, http.StatusConflict, "conflict_error",
 				"The data source is still moving. Retry the request to see the result.")
 		}

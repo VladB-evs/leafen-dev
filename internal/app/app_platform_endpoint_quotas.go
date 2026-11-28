@@ -7,13 +7,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// An app's endpoints within limits (document apps decision of 2026-10-10,
-// 8): requests a minute for each person and at once for the app, and how
+// An app's endpoints within limits: requests a minute for each person and at
+// once for the app, and how
 // much its endpoints may keep for each person — none of the app's own by
 // default, the organization's storage limit still applying — each of which
 // an administrator raises or lowers for the app. What they did is counted by
@@ -211,13 +211,21 @@ func appEndpointStorageLeft(app core.App, installID, userID string, limits appEn
 // and the limits, for the administrator's usage window.
 func loadAppEndpointUsage(app core.App, install storedAppInstall, manifest appManifest, since time.Time) (*appEndpointUsageWire, error) {
 	installID := install.ID
-	usage := &appEndpointUsageWire{Limits: loadAppEndpointLimits(app, installID),
+	limits, err := loadAppEndpointLimits(app, installID)
+	if err != nil {
+		return nil, err
+	}
+	usage := &appEndpointUsageWire{Limits: limits,
 		Defaults:  appEndpointLimitsWire{PerMinute: appEndpointDefaultPerMinute, Concurrent: appEndpointDefaultConcurrent},
 		Endpoints: []appEndpointInfoWire{}}
 	// Addresses are paths here; the route puts the server's address before them.
 	for _, endpoint := range manifest.Endpoints {
+		open, err := appEndpointOpened(app, install, endpoint)
+		if err != nil {
+			return nil, err
+		}
 		usage.Endpoints = append(usage.Endpoints, appEndpointInfoWire{Key: endpoint.Key, Name: endpoint.Name,
-			Address: appEndpointAddress("", install.Slug, endpoint.Key), Public: endpoint.Public, Open: appEndpointOpened(app, install, endpoint)})
+			Address: appEndpointAddress("", install.Slug, endpoint.Key), Public: endpoint.Public, Open: open})
 	}
 	if err := app.DB().NewQuery(`SELECT COALESCE(SUM([[requests]]), 0), COALESCE(SUM([[refused]]), 0), COALESCE(SUM([[received_bytes]]), 0),
 			COALESCE(SUM([[sent_bytes]]), 0) FROM {{leafen_app_endpoint_usage}} WHERE [[install_id]] = {:install} AND [[hour]] >= {:since}`).

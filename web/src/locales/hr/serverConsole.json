@@ -278,7 +278,8 @@
     "meta": "Verzija ovog poslužitelja i provjera novih verzija.",
     "currentTitle": "Trenutačna verzija",
     "securityBand": "Sigurnosno ažuriranje {{version}} je dostupno. Ažurirajte ovaj poslužitelj.",
-    "securityBandOpen": "Pogledajte ažuriranje"
+    "securityBandOpen": "Pogledajte ažuriranje",
+    "checkOutwardOff": "Isključeno dok su vanjske veze ovog poslužitelja isključene (pristup izvana), pa se koriste samo podaci priloženi uz izdanje."
   },
   "map": {
     "title": "Pozadina karte",
@@ -291,7 +292,8 @@
     "attribution": "Tekst atribucije",
     "attributionPlaceholder": "Atribucija koju pružatelj pločica zahtijeva",
     "attributionUrl": "Veza atribucije",
-    "otherServers": "Za drugi poslužitelj pločica unesite adresu s oznakama {z}, {x} i {y} zajedno s atribucijom koju zahtijeva njegov pružatelj."
+    "otherServers": "Za drugi poslužitelj pločica unesite adresu s oznakama {z}, {x} i {y} zajedno s atribucijom koju zahtijeva njegov pružatelj.",
+    "outwardOff": "Vanjske veze ovog poslužitelja su isključene (pristup izvana), pa crta samo poslužitelj pločica unutar njegove mreže; inače karte prikazuju priloženi obris."
   },
   "schedule": {
     "title": "Zakazane sigurnosne kopije",
@@ -1246,7 +1248,8 @@
       "heldMoved": "Podaci ovog poslužitelja premješteni su na drugi poslužitelj koji sada odgovara na ovoj adresi.",
       "heldWaiting": "Ovaj poslužitelj otvara svoju adresu nakon što potvrdi da još ima svoje podatke; njegov pričuvni poslužitelj možda je preuzeo.",
       "heldReplicaUnreachable": "Ovaj poslužitelj ne može doći do svoje replike pa njegova adresa čeka pričuvni poslužitelj ili da se replika ponovno javi.",
-      "unknown": "Adresa nije otvorena. Razlog piše u detaljima."
+      "unknown": "Adresa nije otvorena. Razlog piše u detaljima.",
+      "outwardOff": "Vanjske veze ovog poslužitelja su isključene pa tunel ne može doći do svoje usluge. Uključite ih u odjeljku Vanjske veze u nastavku."
     },
     "tokenInvalid": "Provjerite token tunela i njegovu adresu koja počinje s https://.",
     "addressInvalid": "Unesite adresu koja počinje s https://, npr. https://wiki.example.com",
@@ -1622,5 +1625,11 @@
     "changesNewest_one": "Prikazan je samo {{count}} najnoviji commit.",
     "changesNewest_few": "Prikazana su samo {{count}} najnovija commita.",
     "changesNewest_other": "Prikazano je samo {{count}} najnovijih commitova."
+  },
+  "outward": {
+    "title": "Vanjske veze",
+    "switch": "Poveži se izvan ove mreže",
+    "help": "Poslužitelj izlazi izvan svoje mreže samo zbog onoga što navodi vodič za samostalno hostiranje: dnevne provjere nove verzije i popisa sponzora, kataloga aplikacija, pločica karata u preglednicima, pretpregleda poveznica, tunela i usluga na koje se povezujete. Podaci radnog prostora sami ne odlaze ni u jedno od njih. Za zatvorenu mrežu ovo isključite: poslužitelj tada ne dopire ni do čega izvan ovog računala i njegove mreže, a njegov poštanski poslužitelj, davatelj prijave i sigurnosne kopije u njoj nastavljaju raditi.",
+    "environmentOff": "Isključeno za cijelu implementaciju varijablom okruženja poslužitelja LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

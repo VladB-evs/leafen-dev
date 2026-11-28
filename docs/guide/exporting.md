@@ -66,6 +66,39 @@ workspace.
 Both are described in
 [Self-hosting: Moving to another server](../self-hosting.md#moving-to-another-server).
 
+## Take it anywhere
+
+Your work isn't tied to Leafen:
+
+- **The software.** Leafen is open source under the AGPL-3.0: you can run it
+  on any computer or server, and anyone can carry on fixing it from the
+  public source.
+- **One folder.** Everything a server holds is in its data folder. Its
+  database, `data.db`, is a SQLite file (its logs are in a second one,
+  `auxiliary.db`): with Leafen stopped, `sqlite3 data.db` opens it, or a copy
+  of it. Page titles are in `leafen_pages`, the
+  values of database rows in `leafen_database_row_values` (as JSON) and the
+  blocks of a page in `leafen_blocks`; a page's text is kept in its
+  collaborative-editing document in the same file, so read the text through
+  an export rather than from the tables.
+- **Moving it.** Stop Leafen, copy the whole folder to the other computer and
+  start Leafen there with `--dir` naming it; or make a backup file with
+  `leafen backup` and restore it into a new folder with `leafen restore`
+  ([Backups](backups.md)). A server people use moves with **Move to another
+  server**, as [above](#move-a-workspace-or-a-server).
+- **Exports.** **Markdown & CSV** writes each page as Markdown and each
+  database as a CSV of its rows; **HTML** writes each page as a web page,
+  with its databases as CSV beside it. In the CSV a formula's and a rollup's
+  result is written as its value, and a relation as the related page's name
+  with a link to its file. The formula itself, the relation as a link both
+  ways, and the views (their filters, sorts and layouts) are not in these
+  files.
+- **Leafen archive.** It keeps everything, formulas, relations, views and
+  files included, in the format [Leafen workspace bundles](../bundle.md)
+  describes; that description is under the Apache License 2.0, so any tool
+  may follow it. What another tool takes in from these files is up to that
+  tool.
+
 ## Back up the whole server
 
 An administrator's **Backup file** (Settings → Server → **Backups**) and

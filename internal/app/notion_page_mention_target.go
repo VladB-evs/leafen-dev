@@ -6,8 +6,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page mention names a page or, as in Notion, a database row page. Both
@@ -71,7 +71,10 @@ func notionIdentityCloses(app core.App, identity notionOAuthBearerIdentity) sear
 // database by to a connection: its public ID in the connection's workspace,
 // or the ID written for one that isn't there or not in it.
 func notionDatabaseMentionPublicID(app core.App, workspaceID, databaseID string) (string, error) {
-	database, found, _ := loadNotionMentionedDatabase(app, databaseID)
+	database, found, err := loadNotionMentionedDatabase(app, databaseID)
+	if err != nil {
+		return "", err
+	}
 	if !found || database.WorkspaceID != workspaceID {
 		return databaseID, nil
 	}
@@ -187,6 +190,7 @@ func pageMentionTargetNow(app core.App, pageID string) (string, string, bool) {
 		Title        string `db:"title"`
 		DataSourceID string `db:"data_source_id"`
 	}{}
+	// dropped read: names only; unread, the mention keeps its written words
 	if pageID == "" || app.DB().NewQuery(`
 		SELECT [[workspace]], [[title]], [[data_source_id]] FROM {{leafen_pages}} WHERE [[id]] = {:id}
 	`).Bind(dbx.Params{"id": pageID}).One(&stored) != nil {
@@ -224,7 +228,7 @@ func databaseRowPageTitleAsMentioned(app core.App, readerID, rowID string) strin
 		}
 		name := ""
 		if span.Mention == "database" {
-			name, _, _ = databaseContainerTitle(app, span.DatabaseID)
+			name, _, _ = databaseContainerTitle(app, span.DatabaseID) // dropped read: words only; unread, as one with no name
 		} else {
 			name, _, _ = pageMentionTargetNow(app, span.PageID)
 		}
@@ -250,9 +254,10 @@ func databaseRowPageTitle(app core.App, rowID string) string {
 	`).Bind(dbx.Params{"rowId": rowID}).Row(&raw)
 	if errors.Is(err, sql.ErrNoRows) {
 		title := ""
-		_ = app.DB().NewQuery(`
+		// dropped read: as any read of the title below, unread reads untitled.
+		_, _ = queryRow(app.DB().NewQuery(`
 			SELECT [[title]] FROM {{leafen_pages}} WHERE [[id]] = {:rowId} AND [[database_template]]
-		`).Bind(dbx.Params{"rowId": rowID}).Row(&title)
+		`).Bind(dbx.Params{"rowId": rowID}), &title)
 		return strings.TrimSpace(title)
 	}
 	if err != nil {

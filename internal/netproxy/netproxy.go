@@ -1,6 +1,6 @@
 // Package netproxy is the proxy Leafen's requests out go through, so a
-// company's network that lets out only its proxy works with nothing to set
-// (the bots-as-accounts decision, 2026-10-21 18:00): Leafen's own setting
+// company's network that lets out only its proxy works with nothing to
+// set: Leafen's own setting
 // where one is set — the desktop app's, or a server administrator's — else
 // the environment's (HTTPS_PROXY, HTTP_PROXY, NO_PROXY), else the system's
 // (macOS's and Windows' proxy settings, an automatic configuration script
@@ -11,12 +11,14 @@
 package netproxy
 
 import (
+	"context"
 	"errors"
 	"net"
 	"net/http"
 	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/net/http/httpproxy"
@@ -167,8 +169,37 @@ func current() inForce {
 	return inForce{source: SourceNone, unfollowed: state.unfollowed}
 }
 
-// ForURL is the proxy for an address, or nil to reach it directly.
+// guard is the check every address passes before Leafen reaches out to
+// it, by a proxy or directly (SetGuard).
+var guard atomic.Pointer[func(context.Context, string) error]
+
+// SetGuard gives the check every request out passes first, by the host it
+// is for: Leafen's switch for a closed network (outward_connections.go in
+// the app). Every transport whose Proxy is ForRequest — the default one,
+// its clones and Leafen's own — passes it on each request, whether a
+// proxy carries it or not.
+func SetGuard(check func(ctx context.Context, host string) error) {
+	guard.Store(&check)
+}
+
+// Guard says why a host may not be reached, or nil.
+func Guard(ctx context.Context, host string) error {
+	if check := guard.Load(); check != nil {
+		return (*check)(ctx, host)
+	}
+	return nil
+}
+
+// ForURL is the proxy for an address, or nil to reach it directly; an
+// address Guard refuses is an error.
 func ForURL(target *url.URL) (*url.URL, error) {
+	return forURL(context.Background(), target)
+}
+
+func forURL(ctx context.Context, target *url.URL) (*url.URL, error) {
+	if err := Guard(ctx, target.Hostname()); err != nil {
+		return nil, err
+	}
 	state := current()
 	if state.simpleDirect && !strings.Contains(target.Hostname(), ".") {
 		return nil, nil
@@ -182,7 +213,9 @@ func ForURL(target *url.URL) (*url.URL, error) {
 }
 
 // ForRequest is ForURL for an http.Transport's Proxy.
-func ForRequest(request *http.Request) (*url.URL, error) { return ForURL(request.URL) }
+func ForRequest(request *http.Request) (*url.URL, error) {
+	return forURL(request.Context(), request.URL)
+}
 
 // Install makes the proxy the default transport's, which http.Get and the
 // clients cloned from it after use.

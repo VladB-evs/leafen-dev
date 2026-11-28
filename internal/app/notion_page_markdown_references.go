@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's Markdown names its sub-pages and databases with <page> and
@@ -279,6 +279,7 @@ func loadNotionMarkdownReferences(
 		switch {
 		case standsFor != "":
 			page, err := findRecordRemembered(app, pagesCollection, standsFor)
+			// dropped read: a read's references only; unread, the reference is left out, never one in the trash
 			if err != nil || page.GetBool("in_trash") {
 				continue
 			}

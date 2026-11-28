@@ -3,9 +3,8 @@ import { serverAskSignal } from "./serverAnswers";
 
 // The packaged app remembers a server at an address whose DNS someone else
 // answers — its Tailscale address (ts.net) — and refuses another one later
-// (decided 2026-10-17; 2026-10-19 moved from the TLS key to the server's
-// signed identity, since Tailscale makes a new certificate key at each
-// renewal). The app's shell reads, over one
+// (by the server's signed identity, not the TLS key, since Tailscale makes
+// a new certificate key at each renewal). The app's shell reads, over one
 // connection, the certificate key the server shows and the server's own
 // identity key that signed it; the window remembers the identity the first
 // time the server says the address is its Tailscale address. A server

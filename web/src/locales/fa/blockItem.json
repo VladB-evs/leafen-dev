@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "بارگذاری فایل انجام نشد.",
   "uploadServerUnreachable": "بارگذاری {{fileName}} انجام نشد: سرور در دسترس نیست.",
   "uploadFileTooLarge": "فایل بیش از حد بزرگ است. محدودیت فعلی بارگذاری ۵ گیگابایت است.",
-  "uploadUnsafeFileType": "امکان بارگذاری فایل‌های محتوای وب فعال مانند HTML، SVG، XML و JavaScript وجود ندارد.",
   "uploadFinalizing": "در حال نهایی‌سازی",
   "uploadingFile": "در حال بارگذاری {{fileName}}",
   "uploadPreparing": "در حال آماده‌سازی",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} نسخه حذف شد.",
     "removedAll_other": "{{count}} نسخه حذف شد.",
     "unavailable": "بلوک اصلی در دسترس نیست.",
+    "noAccess": "بدون دسترسی",
+    "noAccessBody": "فقط کسانی که می‌توانند صفحهٔ اصلی را باز کنند می‌توانند محتوای آن را ببینند.",
+    "accessRequested": "درخواست دسترسی ثبت شد",
+    "accessRequestLater": "بعداً دوباره تلاش کنید",
     "unsyncAllKept_one": "{{count}} نسخه بدون تغییر ماند: نمی‌توانید صفحه یا محتوای آن را تغییر دهید.",
     "unsyncAllKept_other": "{{count}} نسخه بدون تغییر ماندند: نمی‌توانید صفحه‌ها یا محتوای آن‌ها را تغییر دهید.",
     "unsyncedAll_one": "همگام‌سازی {{count}} نسخه لغو شد.",
@@ -593,6 +596,7 @@
     "openInLeafen": "باز کردن در Leafen"
   },
   "blockEmpty": {
+    "missing": "«{{name}}» هنگام واردکردن نیامد — اینجا اضافه‌اش کنید",
     "upload": "بارگذاری",
     "link": "پیوند",
     "chooseFile": "انتخاب فایل",

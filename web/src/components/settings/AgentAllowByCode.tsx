@@ -34,7 +34,7 @@ function refusalText(failure: unknown, t: TFunction) {
 
 /**
  * An agent on another computer asks to connect with no key and shows its
- * person a code (the user decision of 2026-11-13: Leafen is used in the
+ * person a code (Leafen is used in the
  * conversation with an agent). The person allows it in their conversation
  * with an agent already connected, or here — in the phone app's settings,
  * with no agent connected yet: the code shows which agent asked, from where,

@@ -12,12 +12,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A workspace moved to another server stays here reading only, and what it
-// made public stays public here (user decision 2026-11-07): its public links
+// made public stays public here: its public links
 // and published sites keep answering until the same page is made public on
 // the new server, and then they close here on their own, so a link never
 // goes dark and the same page is not public in two places for long. The old
@@ -139,6 +139,7 @@ func (out *workspaceMoveOut) followOnce(ctx context.Context, following *workspac
 		Code        string `db:"code_json"`
 		Origin      string `db:"origin"`
 	}{}
+	// dropped read: a look of the follow only; unread, the next look reads them again
 	if err := app.DB().NewQuery(`SELECT [[move]].[[workspace_id]], [[code]].[[code_json]], [[code]].[[origin]]
 		FROM {{leafen_workspace_moves_out}} [[move]]
 		JOIN {{leafen_workspace_move_out_codes}} [[code]] ON [[code]].[[workspace_id]] = [[move]].[[workspace_id]]

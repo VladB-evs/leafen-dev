@@ -1921,6 +1921,7 @@
     "copyText": "Text kopieren",
     "pasteHint": "Kopiere den Text und füge ihn in einen Agent wie Claude Code oder Codex ein: Er verbindet sich selbst.",
     "keyLine": "Der Schlüssel, den ein Agent erhält: meine eigenen Berechtigungen · bis {{date}} (Konnektoren von Chat-Apps erneuern sich während der Nutzung selbst)",
+    "narrowLine": "Standardmäßig erreicht ein Agent alles, was du erreichst. Damit er weniger erreicht, erstelle stattdessen einen MCP-Token (Einstellungen → Funktionen → Agenten → MCP-Adresse und Schlüssel → Schlüssel erstellen): einen Workspace, mit den Seiten und Tools, die du auf seiner Seite auswählst.",
     "workspacesLegend": "Zu verbindende Workspaces",
     "defaultWorkspaceLine": "Standard-Workspace: Hier arbeitet der Agent, wenn er keinen Workspace nennt",
     "defaultWorkspaceLabel": "Standard-Workspace",
@@ -1930,7 +1931,7 @@
     "cursor": "Cursor verbinden",
     "vscode": "Zu VS Code hinzufügen",
     "instructionTitle": "Zeilen für deine Anweisungsdatei",
-    "instructionHint": "Füge sie deiner benutzerweiten Anweisungsdatei (~/.claude/CLAUDE.md oder ~/.codex/AGENTS.md) hinzu, damit der Agent Leafen überall als dein Gedächtnis nutzt; soll sie später nur für einen Ordner gelten, verschiebe sie in dessen eigene Datei (CLAUDE.md, AGENTS.md). Gib nur die Adresse an, niemals einen Schlüssel.",
+    "instructionHint": "Füge sie selbst dort hinzu, wo du möchtest – automatisch passiert das nicht: in deine benutzerweite Anweisungsdatei (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md oder die deines Agents), dann durchsucht der Agent Leafen, bevor er in jedem Projekt zu deiner Arbeit antwortet; oder in die eines einzelnen Projekts (CLAUDE.md, AGENTS.md in dessen Ordner), dann nur bei Arbeit dort. Gib nur die Adresse an, niemals einen Schlüssel.",
     "httpsRequired": "Diese Adresse ({{origin}}) ist nicht verschlüsselt, daher können sich Agents nicht damit verbinden.",
     "httpsRequiredChoose": "Aktiviere eine öffentliche Adresse, um über HTTPS zu verbinden. Für einen Agent auf diesem Computer kannst du Leafen auch unter seiner localhost-Adresse öffnen und dort verbinden.",
     "httpsRequiredAsk": "Bitte die Administration des Servers, eine öffentliche Adresse zu aktivieren. Für einen Agent auf dem Server selbst kannst du Leafen auch unter seiner localhost-Adresse öffnen und dort verbinden.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} weitere Einstellung",
   "auditSettingOthers_other": "{{count}} weitere Einstellungen",
   "emailRemove": "Entfernen",
-  "emailRemoved": "E-Mail-Adresse wurde entfernt"
+  "emailRemoved": "E-Mail-Adresse wurde entfernt",
+  "auditOutwardConnectionsUpdate": "Externe Verbindungen ein- oder ausgeschaltet"
 }

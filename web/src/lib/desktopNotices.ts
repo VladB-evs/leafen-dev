@@ -18,8 +18,8 @@ import { rememberedServerIdentity } from "./serverKeyPin";
  * count on the app's icon, as Notion's desktop app does while open. On by
  * default on a desktop, turned off per device in Settings → Notifications.
  *
- * A phone's app gets no push (Leafen runs no push relay, decided
- * 2026-10-19): while it is open the window keeps the unread count on the
+ * A phone's app gets no push (Leafen runs no push relay): while it is open
+ * the window keeps the unread count on the
  * icon and hands what it watched to the app, which asks the server what came
  * since when the system wakes it in the background and shows that (the iOS
  * shell's notices_ios.go; Android's LeafenNotices.java, as

@@ -11,9 +11,9 @@ import (
 	"time"
 	"unicode"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The outside services a connection's person connected to Leafen, for every
@@ -246,7 +246,14 @@ func callMCPServiceTool(ctx context.Context, app core.App, authority mcpAuthorit
 	// destroy something — waits for their yes, asked inside their
 	// conversation with the agent (person_ask.go).
 	asks := !stored.AlwaysAllow && mcpServiceToolRun(tool, chosen) == mcpServiceRunAsk
-	if asks && !mcpServiceAllowedForHour(app, authority, service.ID, tool.Name) {
+	if asks {
+		allowed, err := mcpServiceAllowedForHour(app, authority, service.ID, tool.Name)
+		if err != nil {
+			return nil, err
+		}
+		asks = !allowed
+	}
+	if asks {
 		inputHash, canonical := mcpServiceInputHash(service.ID, tool.Name, input.Arguments)
 		ask := mcpServiceAsk(app, authority, service, tool, canonical)
 		outcome, err := askPerson(mcpApprovalRequests{app: app, authority: authority, serviceID: service.ID, tool: tool.Name,
@@ -322,6 +329,7 @@ func maskMCPServiceAnswer(app core.App, serviceID string, answer *mcp.CallToolRe
 			secrets = append(secrets, value)
 		}
 	}
+	// dropped read: the headers sent are masked above whatever this reads; unread, the kept tokens aren't added, and the service never had the refresh one
 	if stored, err := loadMCPServiceByID(app, serviceID); err == nil {
 		for _, sealed := range []string{stored.Access, stored.Refresh} {
 			if token, err := decryptAdministratorSetting(app, sealed); sealed != "" && err == nil {

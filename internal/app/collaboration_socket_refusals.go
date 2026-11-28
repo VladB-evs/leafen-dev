@@ -1,12 +1,11 @@
 package app
 
 import (
-	"net"
 	"net/http"
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A refused live page connection is noted in the server's output as any
@@ -38,10 +37,7 @@ func (log *collaborationRefusalLog) note(app core.App, request *http.Request, pe
 	}
 	who := person
 	if who == "" && request != nil {
-		who, _, _ = net.SplitHostPort(request.RemoteAddr)
-		if who == "" {
-			who = request.RemoteAddr
-		}
+		who = requestClientAddress(request)
 	}
 	key := who + "\x00" + code + "\x00" + stage
 	now := time.Now()

@@ -5,14 +5,14 @@ import (
 	"slices"
 	"unicode/utf16"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
 // notionMarkdownKeptPieces is a block's text that page Markdown rewrites
 // with its words and marks as they are, in the pieces Notion leaves it in:
 // its reading's own, which it joins only for a block whose words or marks
-// change (seen 2026-11-11, worker w319: "a :x: b" — a name no custom emoji
+// change (seen 2026-11-11: "a :x: b" — a name no custom emoji
 // has — is "a ", ":x:" and " b"; "**a****b**" and "<b>a</b><b>b</b>" two
 // bold pieces, two like <span>s and two <code>s two; "[a](u)[b](u)", an
 // escape, an entity, a <br> and "10:30:45" one piece; the words a "v1"

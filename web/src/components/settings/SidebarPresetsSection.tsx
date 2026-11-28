@@ -50,7 +50,7 @@ function SidebarPresetIcon({ preset }: { preset: SidebarPreset | null }) {
 /**
  * The settings window's "사이드바", as Notion's "Sidebar" (seen 2026-10-11,
  * 2026-11-06 and 2026-11-09), whose presets are tabs; Leafen's sidebar is
- * one list without tabs (the one-sidebar decision of 2026-10-29), so a preset
+ * one list without tabs, so a preset
  * is what it adds to the list (sidebar_presets.go). "탭 사전 설정" with "새
  * 탭": a new row "새 탭" with "워크스페이스에서 생성함" and "선택 항목",
  * chosen with its name's field ready; "기본" and "선택", each preset with

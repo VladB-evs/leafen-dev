@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's fetch lists what stands above a page, nearest first (seen
@@ -143,10 +143,11 @@ func (walk *mcpAncestorWalk) step(page *core.Record) (*core.Record, error) {
 		// the one an inline one of several sources keeps, which its block's
 		// title is (databaseOwnName).
 		inline, own := true, ""
+		// dropped read: names only; unread, the database is named as an inline one
 		if top, found, err := loadDatabasePageBlock(walk.app, source.OwnerID, source.PageID); err == nil && found &&
 			top.ID == blockID && holder != nil && isFullPageDatabase(holder) {
 			inline, own = false, walk.fullPageKeptName(top, holder)
-		} else if wikiPageID, err := wikiPageOfDatabase(walk.app, containerID); err == nil && wikiPageID != "" {
+		} else if wikiPageID, err := wikiPageOfDatabase(walk.app, containerID); err == nil && wikiPageID != "" { // dropped read: names only; unread, the database is named as an inline one
 			inline = false
 		} else if ownNamed {
 			own = title
@@ -277,6 +278,7 @@ func mcpPageAncestorIDs(app core.App, pageID string) ([]string, error) {
 			ParentID     string `db:"parent_id"`
 			DataSourceID string `db:"data_source_id"`
 		}
+		// dropped read: the ancestors named for the agent only; unread, the list ends there
 		if err := app.DB().NewQuery(`SELECT [[parent_id]], [[data_source_id]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
 			Bind(dbx.Params{"id": current}).One(&parent); err != nil {
 			break
@@ -284,8 +286,10 @@ func mcpPageAncestorIDs(app core.App, pageID string) ([]string, error) {
 		next := parent.ParentID
 		if parent.DataSourceID != "" && (next == "" || next == parent.DataSourceID) {
 			var holder string
-			_ = app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
-				Bind(dbx.Params{"id": parent.DataSourceID}).Row(&holder)
+			// dropped read: as a parent not read above, the ancestors listed
+			// end there.
+			_, _ = queryRow(app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
+				Bind(dbx.Params{"id": parent.DataSourceID}), &holder)
 			next = holder
 		}
 		if next == "" || seen[next] {

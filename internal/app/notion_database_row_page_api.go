@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	sqlite3 "modernc.org/sqlite/lib"
 )
 
@@ -240,7 +240,7 @@ func serveNotionDatabaseRowPagePropertyRetrieve(
 	}
 	pageSize, err := notionPagePropertyPageSize(event.Request)
 	if err != nil {
-		return notionPageValidationError(event, "page_size must be a number.")
+		return refusalUnlessStorage(err, func() error { return notionPageValidationError(event, "page_size must be a number.") })
 	}
 	// A rollup's cursor names a related page and an item in it
 	// (notion_rollup_property_items.go).

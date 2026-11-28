@@ -6,12 +6,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The desktop app's own update list (decided 2026-10-17: the Mac app fetches
+// The desktop app's own update list (the Mac app fetches
 // a new version by itself and switches to it the next time it starts; the
-// Windows zip only says a newer version is out, decided 2026-11-17, and the
+// Windows zip only says a newer version is out, and the
 // Microsoft Store updates its app). It is a list of its own beside the
 // release notice, signed by the same release key, naming the Mac's files with
 // their SHA-256; a file may come only from Leafen's GitHub releases (or, in

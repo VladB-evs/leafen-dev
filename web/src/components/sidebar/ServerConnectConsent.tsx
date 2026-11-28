@@ -14,8 +14,8 @@ function hostOf(origin: string): string {
 }
 
 /**
- * Another server's page asks to list this account's workspaces (the
- * multi-server decision's 2026-10-07 addition): once signed in here, the
+ * Another server's page asks to list this account's workspaces: once signed
+ * in here, the
  * person allows it — this server's list key goes back to that page — or not.
  */
 export function ServerConnectConsent({ session }: { session: Session }) {

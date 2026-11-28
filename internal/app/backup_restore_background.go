@@ -6,11 +6,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A restore asked for in the app puts its backup together for as long as
-// that takes, apart from the request (user 2026-11-22): a large backup comes
+// that takes, apart from the request: a large backup comes
 // down from a WebDAV server or S3 storage far slower than a screen waits for
 // an answer — it gives a write up after 30 seconds, an agent's call or a
 // tunnel not much later — and the request given up on took the restore down

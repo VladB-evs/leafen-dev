@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notionPagePropertyQueryShape is a page property's query, which Notion
@@ -46,7 +46,7 @@ func serveNotionPagePropertyRetrieve(
 	}
 	pageSize, err := notionPagePropertyPageSize(event.Request)
 	if err != nil {
-		return notionPageValidationError(event, "page_size must be a number.")
+		return refusalUnlessStorage(err, func() error { return notionPageValidationError(event, "page_size must be a number.") })
 	}
 	items, err := notionPageTitleAsRead(event.App, newNotionBlockFileCapabilityIssuer(event.Request, authorization.Identity),
 		authorization.Identity, authorization.Page.Page)
@@ -55,6 +55,7 @@ func serveNotionPagePropertyRetrieve(
 	}
 	// A cursor of no form the list gives is let be (notionDatabaseRowPagePropertyStart).
 	start, _, err := notionDatabaseRowPagePropertyStart(event.Request)
+	// dropped read: a cursor of no form the list gives is let be, as said above
 	if err != nil {
 		start = 0
 	}

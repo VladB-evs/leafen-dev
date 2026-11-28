@@ -6,7 +6,7 @@ import (
 	"errors"
 	"sort"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -32,6 +32,9 @@ func loadStructuralMutationBatch(
 ) (*structuralMutationBatch, error) {
 	if batch := batches[pageID]; batch != nil {
 		return batch, nil
+	}
+	if err := refuseReadSnapshotWrite(app, "a page's structure read to change it"); err != nil {
+		return nil, err
 	}
 	if _, err := recoverTrailingUnownedStructuralUpdate(app, pageID); err != nil {
 		return nil, err
@@ -63,6 +66,23 @@ func loadStructuralMutationBatch(
 	}
 	batches[pageID] = batch
 	return batch, nil
+}
+
+// readStructuralDocument is a page's structure read to read only, writing
+// nothing, as a read snapshot reads: the stored document, or for a page whose
+// body was written with it before anyone's change, its stored blocks, as
+// loadStructuralMutationBatch takes them.
+func readStructuralDocument(app core.App, pageID string) (*crdt.Doc, error) {
+	doc, _, err := loadYgoStructuralDoc(app, pageID)
+	if err != nil {
+		return nil, err
+	}
+	if len(doc.GetMap(ygoBlockMetadataRoot).Keys()) == 0 {
+		if err := seedStructuralGraphDocument(app, pageID, doc); err != nil {
+			return nil, err
+		}
+	}
+	return doc, nil
 }
 
 // saveStructuralMutationBatches keeps what imports, migrations, duplicates

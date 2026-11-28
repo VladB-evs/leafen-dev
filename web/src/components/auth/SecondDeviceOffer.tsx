@@ -22,8 +22,8 @@ import { pageMarkSource } from "@/lib/pageMark";
  * (2026-10-29, as Notion's sign-up). Opened from this computer's own address
  * it shows no QR (2026-10-26: it opened nothing), only the backup sign-in.
  *
- * It says what scanning does (user decision 2026-11-22: the QR and the code
- * were one sentence, and nothing said what came of scanning): Leafen opens on
+ * It says what scanning does (the QR and the code in one sentence, with
+ * nothing on what came of scanning, had said too little): Leafen opens on
  * the phone, signed in, in a line of its own; typing the code, for a device
  * without a camera, in a small one; and the address the QR opens under it, to
  * check on the phone or type where a camera shows no link.

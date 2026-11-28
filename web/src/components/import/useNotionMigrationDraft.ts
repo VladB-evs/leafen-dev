@@ -16,8 +16,8 @@ import type {
 } from "../../notionImportWire.generated";
 import type { Session } from "../../types";
 
-// "직접 가져오기" as a migration with the "as is" draft (design-first Notion
-// migration decision, 3절 원칙 1): the chosen root is scanned a step at a
+// "직접 가져오기" as a migration with the "as is" draft (everything moves as it
+// is): the chosen root is scanned a step at a
 // time, the scan's draft plan is shown, and approving it saves the draft
 // with where it goes and runs it on the import engine. A migration going on
 // is picked up again when the screen opens. It follows the plan as it changes,

@@ -34,7 +34,8 @@
     "date": "Petsa",
     "list": "Lista",
     "people": "Mga tao",
-    "special": "Espesyal"
+    "special": "Espesyal",
+    "variables": "Mga variable"
   },
   "definition": "Kahulugan",
   "showDefinition": "Ipakita ang dokumentasyon",
@@ -90,6 +91,9 @@
     "argumentsMissing": "Kulang ang argumento ng {{name}}(): kailangan nito ng {{expected}} ngunit {{given}} lang ang mayroon.",
     "argumentExtra": "Masyadong maraming argumento para sa {{name}}().",
     "callFailed": "Hindi naisagawa ang {{name}}().",
+    "notCalled": "Kailangan ng {{name}}() ang panaklong nito para gumana.",
+    "noArguments": "Walang tinatanggap na value ang {{name}}(), kaya hindi ito magagamit pagkatapos ng isang value.",
+    "identifierExpected": "Dapat may pangalan dito.",
     "roundNonInteger": "Ang pag-round ay nangangailangan ng buong bilang ng decimal places, hindi {{precision}}.",
     "roundTooManyPlaces": "Hanggang 12 decimal places lang ang pag-round, kaya hindi gagana ang {{precision}}.",
     "toNumberList": "Hindi maaaring ilagay ang listahan sa toNumber(); gamitin ang first() o at() para sa isang item, o map() para sa bawat isa.",

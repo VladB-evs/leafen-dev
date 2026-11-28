@@ -12,11 +12,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Outside access to a packaged app's own server (decided 2026-10-13: the
-// built-in tunnel's setting works there too; 2026-10-20: the server answers
+// Outside access to a packaged app's own server (the built-in tunnel's
+// setting works there too, and the server answers
 // there as any server does, its devices, invitations and backup sign-ins
 // included). A web agent's request to connect through the tunnel waits on a
 // small page at the tunnel's address while the owner answers it in the app's

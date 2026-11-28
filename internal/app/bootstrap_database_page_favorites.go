@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A person's favorite database pages — a database's rows and templates,
@@ -80,7 +80,11 @@ func databasePageFavoritesWhere(app core.App, principalID, where string, params 
 // database page: People's own by People's rule (a restricted member reads
 // none of it), a row or template by its database's.
 func databasePageFavoriteReads(app core.App, principalID, pageID string) (bool, error) {
-	if page, err := app.FindRecordById(pagesCollection, pageID); err == nil && !isDatabaseRowPageRecord(page) {
+	page, err := app.FindRecordById(pagesCollection, pageID)
+	if storageFailure(err) {
+		return false, err
+	}
+	if err == nil && !isDatabaseRowPageRecord(page) {
 		if _, _, people, err := peopleDatabasePageOf(app, page); err != nil || people {
 			if err != nil {
 				return false, err

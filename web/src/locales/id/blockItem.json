@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Unggahan file gagal.",
   "uploadServerUnreachable": "Tidak dapat mengunggah {{fileName}}: server tidak dapat dijangkau.",
   "uploadFileTooLarge": "File terlalu besar. Batas unggahan saat ini adalah 5 GB.",
-  "uploadUnsafeFileType": "File konten web aktif seperti HTML, SVG, XML, dan JavaScript tidak dapat diunggah.",
   "uploadFinalizing": "Menyelesaikan",
   "uploadingFile": "Mengunggah {{fileName}}",
   "uploadPreparing": "Menyiapkan",
@@ -303,6 +302,10 @@
     "removeAllConfirm": "Blok yang disinkronkan ini memiliki lebih dari 10 salinan. Membatalkan sinkronisasi semuanya akan menghapus setiap salinan, dan tindakan ini tidak dapat dibatalkan. Lanjutkan?",
     "removedAll_other": "{{count}} salinan dihapus.",
     "unavailable": "Blok asli tidak tersedia.",
+    "noAccess": "Tidak ada akses",
+    "noAccessBody": "Hanya orang yang dapat membuka halaman asli yang dapat melihat isinya.",
+    "accessRequested": "Akses diminta",
+    "accessRequestLater": "Coba lagi nanti",
     "unsyncAllKept_other": "{{count}} salinan dibiarkan apa adanya: Anda tidak dapat mengubah halamannya atau kontennya.",
     "unsyncedAll_other": "Sinkronisasi {{count}} salinan dibatalkan.",
     "removeAllConfirmAction": "Batal sinkronkan semua",
@@ -572,6 +575,7 @@
     "openInLeafen": "Buka di Leafen"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” tidak ikut masuk saat impor — tambahkan di sini",
     "upload": "Unggah",
     "link": "Tautan",
     "chooseFile": "Pilih file",

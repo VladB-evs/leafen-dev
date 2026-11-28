@@ -6,7 +6,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // A database title or text value Notion formatted keeps its formatting,
@@ -260,7 +260,9 @@ func resolveNotionImportSpans(spans []graphTextSpan, resolver *notionImportRefer
 		default:
 			span.DatabaseID = nativeID
 			// A data source's takes its name (notion_import_data_source_resolve.go).
-			if words, named := notionImportSourceMentionWords(resolver.app, attribute, nativeID); named {
+			if words, named, err := notionImportSourceMentionWords(resolver.app, attribute, nativeID); err != nil {
+				return false, err
+			} else if named {
 				span.Text = words
 			}
 		}

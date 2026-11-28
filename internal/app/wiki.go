@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -106,9 +106,7 @@ func admitWikiMutation(
 			if loadErr != nil {
 				return loadErr
 			}
-			if _, authErr := authorizeWorkspace(
-				txApp, actorID, job.WorkspaceID, permissionWorkspaceRead,
-			); authErr != nil {
+			if authErr := authorizeWikiActor(txApp, actorID, job, false); authErr != nil {
 				return refusedUnlessStorage(errWikiNotFound, authErr)
 			}
 			result = wikiMutationAdmission{Job: job, Duplicate: true}
@@ -129,6 +127,9 @@ func admitWikiMutation(
 		}
 		if authorization.AccessRole < pageAccessRoleEdit {
 			return errWikiNotFound
+		}
+		if err := refuseGuestWikiChange(txApp, actorID, authorization); err != nil {
+			return refusedUnlessStorage(errWikiNotFound, err)
 		}
 		target := authorization.Page
 		fenced, fenceErr := wikiMutationFenceActive(txApp, targetPageID)

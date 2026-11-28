@@ -217,7 +217,7 @@ export function PhoneFilterList({ view, properties, snapshot, editable, advanced
         onPick={(property) => openProperty(property.id)} />}
       {adding ? (
         <PhoneSheet title={t("sheetFilterByProperty")} onClose={() => setAdding(false)} data={{ "data-phone-filter-by-property": "" }}>
-          {/* Each widget source's properties apart under its name, as Notion's iPhone (w1554, 2026-11-17). */}
+          {/* Each widget source's properties apart under its name, as Notion's iPhone (2026-11-17). */}
           {dashboardSources ? <DashboardFilterPropertyPicker sheet multiSource sources={dashboardSources} exclude={filtered}
             onPick={(propertyId) => { setAdding(false); openProperty(propertyId); }} />
             : <DatabasePropertyPicker sheet keepOrder sheetOpensMore={false} emptyApart placeholder={labels.filterBy} properties={ordered.filter(({ id }) => !filtered.includes(id))}

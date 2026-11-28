@@ -11,6 +11,7 @@ import { workspaceDeletionDriver as deletionDriver } from "./resumeWorkspaceDele
 import { startLeavingWorkspace, stopLeavingWorkspace } from "@/lib/workspaceLeaving";
 import { normalizeWorkspaceSlug, workspaceSettingsRevision } from "./workspaceSettingsOverviewModel";
 import { createWorkspaceSettingsMutationDriver } from "./workspaceSettingsMutationDriver";
+import { errorField } from "@/lib/errorField";
 
 const settingsMutationDriver = createWorkspaceSettingsMutationDriver({
   updateWorkspaceSettings: api.updateWorkspaceSettings,
@@ -171,7 +172,7 @@ export function useWorkspaceSettingsOverview(input: WorkspaceSettingsOverviewInp
       await commitPatch({ landingPageId });
       return "saved";
     } catch (error) {
-      if ((error as { code?: unknown } | null)?.code === workspaceMembershipErrorCodes.landingPageHidden) return "hidden";
+      if (errorField(error, "code") === workspaceMembershipErrorCodes.landingPageHidden) return "hidden";
       if (contextKeyRef.current === contextKey) {
         setWorkspaceErrorAt("landing");
         setWorkspaceError(settingsErrorMessage(error, input.message("errUpdateLandingPage")));

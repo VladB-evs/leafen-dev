@@ -18,6 +18,7 @@ const LINES: Record<string, string> = {
   "certificate-elsewhere": "serverConsole:tunnel.failureKinds.certificateElsewhere",
   "own-address": "serverConsole:tunnel.failureKinds.ownAddress",
   "no-tailscale": "serverConsole:tunnel.failureKinds.noTailscale",
+  "outward-off": "serverConsole:tunnel.failureKinds.outwardOff",
   "held-moved": "serverConsole:tunnel.failureKinds.heldMoved",
   "held-waiting": "serverConsole:tunnel.failureKinds.heldWaiting",
   "held-replica-unreachable": "serverConsole:tunnel.failureKinds.heldReplicaUnreachable",

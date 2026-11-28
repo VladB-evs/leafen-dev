@@ -10,8 +10,8 @@ const HEADINGS = new Set(["heading_1", "heading_2", "heading_3", "heading_4",
 
 /**
  * A changed line of an update — the workspace's and the page's alike — drawn
- * by its block's kind as Notion's (seen 2026-11-17 by workers w1645 and
- * w1658, two tabs each, 1440 dark): a toggle's caret in a 14px box 6px from
+ * by its block's kind as Notion's (seen 2026-11-17, two tabs each, 1440
+ * dark): a toggle's caret in a 14px box 6px from
  * either side and 6px down, its words 26px in; a bulleted item's bullet and a
  * numbered one's "1.", always 1, in 28px; a to-do's 16px box 3px down, 6px
  * before its words, blue with a tick when done; a heading's and a toggle

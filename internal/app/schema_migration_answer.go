@@ -13,9 +13,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // While a start brings the data up to date — re-checking the schema a new
@@ -339,7 +339,8 @@ var migrationAnswerWords = map[string][2]string{
 	"updating":     {"Leafen is updating", "리펜을 업데이트하는 중입니다"},
 	"updatingBody": {"This page opens Leafen once the update is done.", "업데이트가 끝나면 이 페이지에서 리펜이 열립니다."},
 	"failed":       {"Leafen couldn’t finish updating", "리펜 업데이트를 마치지 못했습니다"},
-	"failedBody":   {"The person who runs this server can see why in the server log.", "이 서버를 운영하는 사람이 서버 로그에서 이유를 볼 수 있습니다."},
+	"failedBody": {"The person who runs this server sees why with leafen update-failure on it (with Docker: docker compose exec leafen leafen update-failure).",
+		"이 서버를 운영하는 사람은 서버에서 leafen update-failure를 실행하면 이유를 봅니다(Docker: docker compose exec leafen leafen update-failure)."},
 }
 
 // writeMigrationAnswerPage is the page a browser gets: Leafen is updating,
@@ -354,6 +355,10 @@ func writeMigrationAnswerPage(response http.ResponseWriter, request *http.Reques
 	title, body := word("updating"), word("updatingBody")
 	if failed {
 		title, body = word("failed"), word("failedBody")
+		// A noted failure says its reason in a few words (update_failure_reason.go).
+		if failure != nil {
+			body = failure.reason(language)
+		}
 	}
 	nonce := security.RandomString(24)
 	header := response.Header()
@@ -369,6 +374,9 @@ func writeMigrationAnswerPage(response http.ResponseWriter, request *http.Reques
 		`<h1 id="title">` + html.EscapeString(title) + `</h1><p id="body">` + html.EscapeString(body) + `</p>`
 	if failed && failure != nil {
 		page += `<p id="way">` + html.EscapeString(failure.wayBack(language)) + `</p>`
+		for _, line := range failure.whereWhy(language) {
+			page += `<p class="why">` + html.EscapeString(line) + `</p>`
+		}
 	}
 	if !failed {
 		// It asks health every two seconds: open once it answers, the

@@ -51,9 +51,9 @@ var notionFileUploadDefaultTypes = map[string]string{
 }
 
 // notionFileUploadTypes is each media type uploads take, with the extension
-// Notion gives a name without one (measured 2026-11-11). The active ones
-// (scripts, styles, XML, SVG) pass here and are refused by Leafen's file
-// policy after.
+// Notion gives a name without one (measured 2026-11-11). Scripts, styles,
+// XML and SVG are kept too, as Notion keeps them, and served as Leafen's file
+// policy decides (product_file_served_type.go).
 var notionFileUploadTypes = map[string]string{
 	"audio/aac": "adts", "audio/midi": "mid", "audio/mpeg": "mpga", "audio/mp4": "m4a",
 	"video/mp4": "mp4", "application/mp4": "mp4", "audio/ogg": "oga", "audio/wav": "wav",
@@ -258,7 +258,7 @@ func notionFileUploadTypeExtension(mediaType string) string {
 	return notionFileUploadOtherTypes[mediaType]
 }
 
-// notionFileUploadStoredType is the type Leafen keeps and serves a Notion
+// notionFileUploadStoredType is the type Leafen keeps a Notion
 // upload's file as: its media type alone, through the file policy, with an
 // mp4 Notion calls application/mp4 kept as the video it is.
 func notionFileUploadStoredType(name string, contentType string) (string, error) {

@@ -2,15 +2,15 @@ import type { CanonicalTextRange } from "@/lib/textMatch";
 import type { SearchHit } from "./searchModel";
 
 /**
- * The search window's lead, as Notion's (seen 2026-11-24 in three tabs by
- * w2486 and in two by w2496, its request leaving them out of what the server
+ * The search window's lead, as Notion's (seen 2026-11-24 in five tabs, its
+ * request leaving them out of what the server
  * is asked): up to three pages the person opened lately whose titles answer
  * the words typed stand over the results, with no line of their bodies,
  * their titles marking the words that answered, their preview the page
  * itself (SearchHighlightPanel). Notion's window finds them among the pages
  * its browser keeps; here they are among the person's visits the server
  * keeps (page_visits.go), the same on every device, a page in the trash or
- * under one never among them (user decision 2026-11-24, B).
+ * under one never among them.
  *
  * A title answers as Notion's window reads it: its words are the runs
  * between spaces, in lower case, and each run's parts of Latin letters and

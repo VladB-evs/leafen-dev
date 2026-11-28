@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "ဤရွေးချယ်မှုကို ဖျက်မလား။",
   "defaultOptionKept": "ပုံသေ ရွေးချယ်မှုကို ဖျက်၍မရပါ။",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "အခြား ရွေးချယ်မှုတစ်ခုတွင် ဤအမည် ရှိပြီးဖြစ်ပါသည်။",
+  "optionNameTakenOk": "OK",
   "optionDescription": "ရွေးချယ်မှု ဖော်ပြချက်",
   "optionDescriptionPlaceholder": "ဖော်ပြချက် ထည့်ရန်…",
   "addOptionDescription": "ဖော်ပြချက် ထည့်ရန်",

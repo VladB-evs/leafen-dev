@@ -52,11 +52,11 @@ type appManifest struct {
 	// may use it are in each, as a shared vault follows a group.
 	Groups bool `json:"groups,omitempty"`
 	// The screen compiles WebAssembly, as a document engine's converter does:
-	// its frame's scripts may then be WebAssembly too (document apps
-	// decision of 2026-10-10, 5). Without it the frame refuses to compile.
+	// its frame's scripts may then be WebAssembly too. Without it the frame
+	// refuses to compile.
 	WebAssembly bool `json:"webAssembly,omitzero"`
 	// The screen runs scripts it makes as it goes — eval, inline scripts — as
-	// an office editor does (script-eval decision of 2026-10-10, answer B):
+	// an office editor does:
 	// in the frame with no origin it opens in, its sandbox and the addresses
 	// it may reach as they are; the administrator sees it in the review as a
 	// high risk.
@@ -80,8 +80,7 @@ type appManifestSurfaces struct {
 	FullPage  *appManifestEntry  `json:"fullPage,omitempty"`
 	Blocks    []appManifestBlock `json:"blocks,omitempty"`
 	SidePanel *appManifestEntry  `json:"sidePanel,omitempty"`
-	// Files a person opens with the app from a file block's menu (document
-	// apps decision of 2026-10-10, 5).
+	// Files a person opens with the app from a file block's menu.
 	FileOpeners []appManifestFileOpener `json:"fileOpeners,omitempty"`
 	// Tools the app moves content from, each a card on the import screen
 	// that opens its screen (docs/app-platform.md 10-1).
@@ -108,7 +107,7 @@ type appManifestFileOpener struct {
 	// The screen edits the file and saves it back, one person at a time.
 	Edit bool `json:"edit,omitzero"`
 	// The blank files of its types the screen starts from, for the
-	// library's "새 문서" (document apps decision of 2026-10-11, 12).
+	// library's "새 문서".
 	NewFiles []appManifestNewFile `json:"newFiles,omitempty"`
 }
 
@@ -253,7 +252,7 @@ type appManifestWebhook struct {
 // Bitwarden-compatible API — the app answers at its address under Leafen's
 // (/app-endpoints/<slug>/<key>/), every path and method below it going to the
 // worker function, for programs outside Leafen signed in with the person's
-// app password (document apps decision of 2026-10-10, 8). Methods narrows
+// app password. Methods narrows
 // what it takes; Public lets it answer without signing in, once an
 // administrator allows that.
 type appManifestEndpoint struct {
@@ -322,8 +321,8 @@ type appManifestAction struct {
 }
 
 // offeredToAgents says whether agents may call the action: what a person
-// does on the app's screen an agent does too (agent full-permission decision
-// of 2026-10-16, 6), unless the app keeps it with "tool": false.
+// does on the app's screen an agent does too, unless the app keeps it with
+// "tool": false.
 func (action appManifestAction) offeredToAgents() bool {
 	return action.Tool == nil || *action.Tool
 }

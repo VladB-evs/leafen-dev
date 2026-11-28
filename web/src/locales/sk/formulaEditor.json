@@ -34,7 +34,8 @@
     "date": "Dátum",
     "list": "Zoznam",
     "people": "Ľudia",
-    "special": "Špeciálne"
+    "special": "Špeciálne",
+    "variables": "Premenné"
   },
   "definition": "Definícia",
   "showDefinition": "Zobraziť dokumentáciu",
@@ -90,6 +91,9 @@
     "argumentsMissing": "Funkcii {{name}}() chýbajú argumenty: očakáva {{expected}}, ale má {{given}}.",
     "argumentExtra": "Funkcia {{name}}() má príliš veľa argumentov.",
     "callFailed": "Funkciu {{name}}() sa nepodarilo spustiť.",
+    "notCalled": "{{name}}() potrebuje na spustenie zátvorky.",
+    "noArguments": "{{name}}() neprijíma žiadne hodnoty, preto sa nedá použiť za hodnotou.",
+    "identifierExpected": "Patrí sem názov.",
     "roundNonInteger": "Počet desatinných miest pri zaokrúhľovaní musí byť celé číslo, nie {{precision}}.",
     "roundTooManyPlaces": "Zaokrúhľovanie končí na 12 desatinných miestach, takže {{precision}} nebude fungovať.",
     "toNumberList": "Zoznam sa nedá vložiť do toNumber(); na jeden prvok použite first() alebo at(), na každý map().",

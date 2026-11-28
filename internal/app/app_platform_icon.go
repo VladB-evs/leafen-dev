@@ -10,8 +10,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An installed app's own picture, where Leafen lists it (2026-10-16: Server ›
@@ -65,10 +65,12 @@ func appPackageIcon(app core.App, packageHash string, manifest appManifest) stri
 	if appIconKind(manifest.Icon) == "" {
 		return ""
 	}
+	// dropped read: an icon only; unread, the app shows its letter
 	if file, err := findAppPackageFile(app, packageHash, manifest.Icon); err != nil || file.Size > appInlineIconMaxBytes {
 		return ""
 	}
 	data, err := loadAppPackageFile(app, packageHash, manifest.Icon)
+	// dropped read: an icon only; unread, the app shows its letter
 	if err != nil {
 		return ""
 	}
@@ -90,7 +92,10 @@ func appIconURL(app core.App, install storedAppInstall, manifest appManifest) st
 
 func appIconRoute(event *core.RequestEvent) error {
 	installs, err := loadAppInstalls(event.App, "[[id]] = {:id}", dbx.Params{"id": event.Request.PathValue("install")})
-	if err != nil || len(installs) != 1 {
+	if err != nil {
+		return err
+	}
+	if len(installs) != 1 {
 		return appHomeScreenNotFound(event)
 	}
 	token, err := appIconToken(event.App, installs[0])
@@ -99,7 +104,7 @@ func appIconRoute(event *core.RequestEvent) error {
 	}
 	_, manifest, err := loadAppPackage(event.App, installs[0].PackageHash)
 	if err != nil {
-		return appHomeScreenNotFound(event)
+		return refusalUnlessStorage(err, func() error { return appHomeScreenNotFound(event) })
 	}
 	data, kind := appHomeScreenIcon(event.App, installs[0], manifest)
 	header := event.Response.Header()

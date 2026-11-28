@@ -14,7 +14,7 @@ export function desktopOwnServer(): boolean {
 }
 
 /**
- * "브라우저에서 열기" (the multi-server decision, 2026-10-20): the desktop app's
+ * "브라우저에서 열기": the desktop app's
  * own server opens in this computer's browser, on the page of a one-time
  * device code that signs that browser in as a device of this account
  * (desktop/local_browser.go).

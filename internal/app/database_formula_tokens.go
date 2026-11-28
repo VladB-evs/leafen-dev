@@ -55,7 +55,7 @@ func scanDatabaseFormulaTokens(runes []rune) ([]databaseFormulaToken, rune, bool
 			tokens = append(tokens, databaseFormulaToken{kind: databaseFormulaTokenString, value: string(value)})
 		case databaseFormulaASCIIDigit(current):
 			start := index
-			index = databaseFormulaNumberEnd(runes, index, false)
+			index = databaseFormulaNumberRead(runes, index)
 			tokens = append(tokens, databaseFormulaToken{kind: databaseFormulaTokenNumber, value: string(runes[start:index])})
 		case databaseFormulaNameStart(current):
 			start := index

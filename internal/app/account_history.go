@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// An account's history (the audit decision of 2026-10-21 20:05, 1): a
+// An account's history: a
 // person's sign-ins, reads, edits, permission changes, tokens and
 // connections and agent work, newest first in one list, from the sign-in
 // records and the organization's audit events, which journal the workspaces'
@@ -83,19 +83,33 @@ func readAccountHistoryRoute(event *core.RequestEvent) error {
 	notFound := func() error {
 		return apiError(event, http.StatusNotFound, errorCodeOrganizationAuditNotFound, "No history to show.")
 	}
-	if _, err := authorizeOrganization(event.App, viewer.Id, organizationID, permissionOrganizationActive); err != nil || !accountOfOrganization(event.App, organizationID, userID) {
+	if _, err := authorizeOrganization(event.App, viewer.Id, organizationID, permissionOrganizationActive); err != nil {
+		return refusalUnlessStorage(err, notFound)
+	}
+	if member, err := accountOfOrganization(event.App, organizationID, userID); err != nil {
+		return organizationAuditError(event, err, "account-history-member")
+	} else if !member {
 		return notFound()
 	}
 	scope := ""
+	audit, err := authorizedOrganizationAudit(event.App, viewer.Id, organizationID)
+	if err != nil {
+		return organizationAuditError(event, err, "account-history-audit")
+	}
 	switch {
 	case viewer.Id == userID:
 		scope = "self"
-	case authorizedOrganizationAudit(event.App, viewer.Id, organizationID):
+	case audit:
 		scope = "all"
-	case accountHistoryPolicyOf(event.App, organizationID).ScopedView:
-		scope = "scoped"
 	default:
-		return notFound()
+		policy, err := accountHistoryPolicyOf(event.App, organizationID)
+		if err != nil {
+			return organizationAuditError(event, err, "account-history-policy")
+		}
+		if !policy.ScopedView {
+			return notFound()
+		}
+		scope = "scoped"
 	}
 	limit := accountHistoryPerPage
 	if raw := strings.TrimSpace(event.Request.URL.Query().Get("limit")); raw != "" {
@@ -113,7 +127,10 @@ func readAccountHistoryRoute(event *core.RequestEvent) error {
 	flushReadLog(event.App)
 	reader := accountHistoryReader{app: event.App, organizationID: organizationID, userID: userID, viewerID: viewer.Id, scope: scope,
 		full: map[string]bool{}, readable: map[string]bool{}, titles: map[string]*string{}}
-	items, next := reader.page(cursor, limit)
+	items, next, err := reader.page(cursor, limit)
+	if err != nil {
+		return organizationAuditError(event, err, "account-history-read")
+	}
 	if viewer.Id != userID && cursor.Kind == "" {
 		if err := insertOrganizationAuditEvent(event.App, organizationAuditEvent{OrganizationID: organizationID, ActorID: viewer.Id,
 			Action: "account_history.view", TargetType: "user", TargetID: userID, Metadata: map[string]any{"scope": scope}}); err != nil {
@@ -125,17 +142,22 @@ func readAccountHistoryRoute(event *core.RequestEvent) error {
 }
 
 // accountOfOrganization is whether someone is a member of the organization.
-func accountOfOrganization(app core.App, organizationID, userID string) bool {
+func accountOfOrganization(app core.App, organizationID, userID string) (bool, error) {
 	found := 0
-	_ = app.DB().NewQuery(`SELECT
+	_, err := queryRow(app.DB().NewQuery(`SELECT
 		EXISTS (SELECT 1 FROM {{leafen_organization_memberships}} WHERE [[organization]] = {:organization} AND [[user]] = {:user})`).
-		Bind(dbx.Params{"organization": organizationID, "user": userID}).Row(&found)
-	return found == 1
+		Bind(dbx.Params{"organization": organizationID, "user": userID}), &found)
+	return found == 1, err
 }
 
-func authorizedOrganizationAudit(app core.App, viewerID, organizationID string) bool {
+// authorizedOrganizationAudit is whether the viewer reads the organization's
+// whole audit log; err is the check the database failed, not a refusal.
+func authorizedOrganizationAudit(app core.App, viewerID, organizationID string) (bool, error) {
 	_, err := authorizeOrganization(app, viewerID, organizationID, permissionOrganizationAuditLog)
-	return err == nil
+	if storageFailure(err) {
+		return false, err
+	}
+	return err == nil, nil
 }
 
 type accountHistoryReader struct {
@@ -147,18 +169,25 @@ type accountHistoryReader struct {
 
 // page is the history after a cursor, as many items as the viewer may see up
 // to limit, and where the next page starts.
-func (reader accountHistoryReader) page(cursor accountHistoryCursor, limit int) ([]accountHistoryItem, string) {
+func (reader accountHistoryReader) page(cursor accountHistoryCursor, limit int) ([]accountHistoryItem, string, error) {
 	shown := []accountHistoryItem{}
 	position := cursor
 	for pass := 0; pass < accountHistoryPasses; pass++ {
-		batch, safe, more := reader.batch(position)
+		batch, safe, more, err := reader.batch(position)
+		if err != nil {
+			return nil, "", err
+		}
 		for _, item := range batch {
 			// Past the safe cut a source may have more not read yet.
 			if more && safe.older(item) {
 				break
 			}
 			position = accountHistoryCursor{At: item.At, Kind: item.Kind, ID: item.ID}
-			if seen, ok := reader.seen(item); ok {
+			seen, ok, err := reader.seen(item)
+			if err != nil {
+				return nil, "", err
+			}
+			if ok {
 				if shown = append(shown, seen); len(shown) > limit {
 					break
 				}
@@ -168,23 +197,35 @@ func (reader accountHistoryReader) page(cursor accountHistoryCursor, limit int) 
 			break
 		}
 		if !more {
-			return shown, ""
+			return shown, "", nil
 		}
 	}
 	if len(shown) > limit {
 		last := shown[limit-1]
-		return shown[:limit], accountHistoryCursor{At: last.At, Kind: last.Kind, ID: last.ID}.String()
+		return shown[:limit], accountHistoryCursor{At: last.At, Kind: last.Kind, ID: last.ID}.String(), nil
 	}
 	// Passes ran out with nothing more to show yet: go on from where they got.
-	return shown, position.String()
+	return shown, position.String(), nil
 }
 
 // batch reads each source's next items after a position, newest first; safe
 // is the oldest item every source has been read to, when some had more.
-func (reader accountHistoryReader) batch(position accountHistoryCursor) ([]accountHistoryItem, accountHistoryCursor, bool) {
-	sources := [][]accountHistoryItem{reader.audits(position, false)}
+func (reader accountHistoryReader) batch(position accountHistoryCursor) ([]accountHistoryItem, accountHistoryCursor, bool, error) {
+	own, err := reader.audits(position, false)
+	if err != nil {
+		return nil, accountHistoryCursor{}, false, err
+	}
+	sources := [][]accountHistoryItem{own}
 	if reader.scope != "scoped" {
-		sources = append(sources, reader.audits(position, true), reader.signIns(position))
+		toMe, err := reader.audits(position, true)
+		if err != nil {
+			return nil, accountHistoryCursor{}, false, err
+		}
+		signIns, err := reader.signIns(position)
+		if err != nil {
+			return nil, accountHistoryCursor{}, false, err
+		}
+		sources = append(sources, toMe, signIns)
 	}
 	merged := []accountHistoryItem{}
 	safe, more := accountHistoryCursor{}, false
@@ -209,7 +250,7 @@ func (reader accountHistoryReader) batch(position accountHistoryCursor) ([]accou
 		}
 		return left.ID > right.ID
 	})
-	return merged, safe, more
+	return merged, safe, more, nil
 }
 
 // after is the SQL for a source's items of a kind after a position.
@@ -229,7 +270,7 @@ func accountHistoryAfter(position accountHistoryCursor, kind, at, id string, par
 
 // audits are the organization's audit events the account did, or, toMe,
 // those others did to it.
-func (reader accountHistoryReader) audits(position accountHistoryCursor, toMe bool) []accountHistoryItem {
+func (reader accountHistoryReader) audits(position accountHistoryCursor, toMe bool) ([]accountHistoryItem, error) {
 	kind, who := "audit", "[[actor_id]] = {:user}"
 	if toMe {
 		kind, who = "to_me", "[[subject_id]] = {:user} AND [[actor_id]] != {:user}"
@@ -240,10 +281,12 @@ func (reader accountHistoryReader) audits(position accountHistoryCursor, toMe bo
 	}
 	params := dbx.Params{"organization": reader.organizationID, "user": reader.userID, "limit": accountHistoryFetch}
 	rows := []storedOrganizationAuditEvent{}
-	_ = reader.app.DB().NewQuery(`SELECT [[id]], [[organization_id]], [[workspace_id]], [[actor_id]], [[action]], [[subject_type]],
-		[[subject_id]], [[metadata_json]], [[created]], ` + organizationAuditGonePeopleSQL + ` FROM {{leafen_organization_audit_events}}
-		WHERE [[organization_id]] = {:organization} AND ` + who + ` AND ` + accountHistoryAfter(position, kind, "[[created]]", "[[id]]", params) + `
-		ORDER BY [[created]] DESC, [[id]] DESC LIMIT {:limit}`).Bind(params).All(&rows)
+	if err := queryAll(reader.app.DB().NewQuery(`SELECT [[id]], [[organization_id]], [[workspace_id]], [[actor_id]], [[action]], [[subject_type]],
+		[[subject_id]], [[metadata_json]], [[created]], `+organizationAuditGonePeopleSQL+` FROM {{leafen_organization_audit_events}}
+		WHERE [[organization_id]] = {:organization} AND `+who+` AND `+accountHistoryAfter(position, kind, "[[created]]", "[[id]]", params)+`
+		ORDER BY [[created]] DESC, [[id]] DESC LIMIT {:limit}`).Bind(params), &rows); err != nil {
+		return nil, err
+	}
 	items := make([]accountHistoryItem, 0, len(rows))
 	for _, row := range rows {
 		metadata := map[string]any{}
@@ -262,11 +305,11 @@ func (reader accountHistoryReader) audits(position accountHistoryCursor, toMe bo
 		}
 		items = append(items, item)
 	}
-	return items
+	return items, nil
 }
 
 // signIns are the account's sign-in attempts.
-func (reader accountHistoryReader) signIns(position accountHistoryCursor) []accountHistoryItem {
+func (reader accountHistoryReader) signIns(position accountHistoryCursor) ([]accountHistoryItem, error) {
 	params := dbx.Params{"user": reader.userID, "limit": accountHistoryFetch}
 	// Sign-ins keep their time in nanoseconds.
 	after := "1"
@@ -282,36 +325,46 @@ func (reader accountHistoryReader) signIns(position accountHistoryCursor) []acco
 		}
 	}
 	rows := []storedAuthAuditEvent{}
-	_ = reader.app.DB().NewQuery(`SELECT [[id]], [[method]], [[phase]], [[outcome]], [[reason_code]], [[reason_status]], [[diagnostic_reference]], [[user_agent]], [[ip]], [[occurred_at]]
-		FROM {{leafen_auth_audit_events}} WHERE [[owner_id]] = {:user} AND ` + after + `
-		ORDER BY [[occurred_at]] DESC, [[id]] DESC LIMIT {:limit}`).Bind(params).All(&rows)
+	if err := queryAll(reader.app.DB().NewQuery(`SELECT [[id]], [[method]], [[phase]], [[outcome]], [[reason_code]], [[reason_status]], [[diagnostic_reference]], [[user_agent]], [[ip]], [[occurred_at]]
+		FROM {{leafen_auth_audit_events}} WHERE [[owner_id]] = {:user} AND `+after+`
+		ORDER BY [[occurred_at]] DESC, [[id]] DESC LIMIT {:limit}`).Bind(params), &rows); err != nil {
+		return nil, err
+	}
 	items := make([]accountHistoryItem, 0, len(rows))
 	for _, row := range rows {
 		items = append(items, accountHistoryItem{ID: "sign_in:" + row.ID, Kind: "sign_in", Action: row.Method, At: row.OccurredAt / 1_000_000,
 			Outcome: row.Outcome, Reason: row.ReasonCode, ReasonStatus: row.ReasonStatus, Method: row.Method, Phase: row.Phase, Device: row.UserAgent})
 	}
-	return items
+	return items, nil
 }
 
 // seen is an item as the viewer may see it, or not at all.
-func (reader accountHistoryReader) seen(item accountHistoryItem) (accountHistoryItem, bool) {
+func (reader accountHistoryReader) seen(item accountHistoryItem) (accountHistoryItem, bool, error) {
 	if item.PageID != "" && item.TargetName == nil {
 		item.TargetName = reader.title(item.PageID)
 	}
-	switch reader.scope {
-	case "scoped":
-		return item, item.PageID != "" && reader.hasFull(item.PageID)
+	if reader.scope != "scoped" {
+		return item, true, nil
 	}
-	return item, true
+	if item.PageID == "" {
+		return item, false, nil
+	}
+	full, err := reader.hasFull(item.PageID)
+	return item, full, err
 }
 
-func (reader accountHistoryReader) hasFull(pageID string) bool {
+// hasFull is whether the viewer has full access to a page; err is the check
+// the database failed, not a refusal.
+func (reader accountHistoryReader) hasFull(pageID string) (bool, error) {
 	if known, ok := reader.full[pageID]; ok {
-		return known
+		return known, nil
 	}
 	_, err := authorizePageAccessRole(reader.app, reader.viewerID, pageID, pageAccessRoleFullAccess)
+	if storageFailure(err) {
+		return false, err
+	}
 	reader.full[pageID] = err == nil
-	return err == nil
+	return err == nil, nil
 }
 
 // title is a page's title now, "" for one without, or nil for a page gone,
@@ -321,8 +374,9 @@ func (reader accountHistoryReader) title(pageID string) *string {
 		return title
 	}
 	var title *string
+	// dropped read: the item's words only; unread, it reads as a page gone
 	if page, err := reader.app.FindRecordById(pagesCollection, pageID); err == nil {
-		name, _ := workspaceActivityPageName(reader.app, page)
+		name, _ := workspaceActivityPageName(reader.app, page) // dropped read: the item's words only; unread, it reads untitled
 		title = &name
 	}
 	reader.titles[pageID] = title

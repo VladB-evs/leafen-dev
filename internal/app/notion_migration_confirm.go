@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A migration asks the person once (2026-11-16: a real move asked where it
@@ -116,6 +116,7 @@ func notionMigrationConfirmOf(app core.App, ownerID, workspaceID string, state n
 	confirm.Destination.Recommendation = notionMigrationConfirmPrivateTop
 	if confirm.Destination.PageID != "" {
 		confirm.Destination.Recommendation = notionMigrationConfirmKeepPlace
+		// dropped read: words only; unread, the destination goes untitled
 		if page, err := app.FindRecordById(pagesCollection, confirm.Destination.PageID); err == nil {
 			confirm.Destination.Title = page.GetString("title")
 		}
@@ -200,7 +201,7 @@ func withNotionMigrationConfirm(app core.App, ownerID, workspaceID string, outpu
 		output.Next = strings.Replace(notionMigrationConfirmNext, notionMigrationFirstWordsMark, "“"+confirm.FirstWords+"”", 1)
 		// The run's first line goes with the yes that starts it: an agent says
 		// the stage as it calls the run (notion_migration_stage_lines.go).
-		language, _ := serverTextLanguage(app, ownerID, nil)
+		language, _ := serverTextLanguage(app, ownerID, nil) // dropped read: words only; unread, they take the default language
 		output.Next += " On their yes, as the run starts, its line to the person, in Leafen's words: “" +
 			notionMigrationStageLine(language, notionMigrationStageReading) + "”"
 	}

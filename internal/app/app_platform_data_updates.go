@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Updating an app's data structure (docs/app-platform.md 6): a new version's
@@ -339,10 +339,12 @@ func appDataChangeLine(change appDataChangeWire) string {
 // opens there.
 func catchUpAppDataEverywhere(app core.App, install storedAppInstall) {
 	_, manifest, err := loadAppPackage(app, install.PackageHash)
+	// dropped read: catches up now only; a workspace not caught up tries again when the app opens there, as said above
 	if err != nil {
 		return
 	}
 	workspaces, err := loadAppWorkspaces(app, install.ID)
+	// dropped read: catches up now only; a workspace not caught up tries again when the app opens there, as said above
 	if err != nil {
 		return
 	}

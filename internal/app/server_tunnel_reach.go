@@ -14,18 +14,20 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
 	"leafen.org/leafen/internal/portmap"
 )
 
-// What the server measures of its network when Tailscale can't be used (the
-// built-in tunnel decision's changes of 2026-10-19): whether it reaches the
+// What the server measures of its network when Tailscale can't be used:
+// whether it reaches the
 // internet at all (a closed network uses a company address), whether it
 // reaches Tailscale's control and why not, its public IPv4 and global IPv6,
 // and whether its router opens ports by itself (only asked, nothing opened).
 // The address choice changes its layout by these, and the text an agent is
-// given carries them, so the agent starts from facts.
+// given carries them, so the agent starts from facts. A server whose outside
+// connections are off (outward_connections.go) is on a closed network by its
+// own setting and measures nothing: it says so at once (OutwardOff).
 
 const (
 	// reachInternetEnv and reachTailscaleEnv point the measures elsewhere,
@@ -63,6 +65,10 @@ type serverReach struct {
 	// The server looks like a company's, which is offered its own address
 	// first (server_tunnel_company.go); not part of the measure.
 	Company bool `json:"company"`
+	// OutwardOff says the server's outside connections are off, so nothing
+	// was measured: the internet and Tailscale it may not reach, and its
+	// router's port mapping, a way in from outside, isn't one it takes.
+	OutwardOff bool `json:"outwardOff,omitempty"`
 }
 
 var (
@@ -86,7 +92,15 @@ func readServerReachRoute(event *core.RequestEvent) error {
 }
 
 // measureServerReach measures, or answers the measure of the last minute.
+// With the server's outside connections off it answers a closed network at
+// once: measuring would only meet its own refusals and wait out the router's
+// replies, some five seconds the first run's address step showed as
+// "Checking the network…" before it offered the company address.
 func measureServerReach(ctx context.Context, tunnel *serverTunnel, fresh bool) serverReach {
+	if outwardConnectionsOff() {
+		return serverReach{OS: runtime.GOOS, Arch: runtime.GOARCH, Container: runningInContainer(), IPv6: portmap.GlobalIPv6(),
+			TailscaleProblem: "unreachable", Situation: reachSituationClosed, CheckedAt: time.Now().UnixMilli(), OutwardOff: true}
+	}
 	reachMu.Lock()
 	defer reachMu.Unlock()
 	if !fresh && reachLast != nil && time.Since(time.UnixMilli(reachLast.CheckedAt)) < reachCacheFor {

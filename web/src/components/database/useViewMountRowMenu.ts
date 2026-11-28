@@ -9,6 +9,7 @@ import { createDatabaseRowPageService, type DatabaseRowPageService } from "@/lib
 import { dataSourceInTrash } from "@/lib/dataSourcePage";
 import type { NativeTableProductAdapter } from "@/lib/nativeTableProductAdapter";
 import { pageHref } from "@/lib/navigation";
+import { archivesPages, useWorkspaceGuest } from "@/lib/pageReaderChrome";
 import type { PageAnalyticsPanelService } from "@/lib/pageAnalyticsView";
 import { useProductToast } from "@/lib/productToast";
 import { createRelationDatabaseSearch } from "@/lib/relationDatabaseSearch";
@@ -128,6 +129,8 @@ export function useViewMountRowMenu({
   // People's rows have a menu of their own for whoever writes their values (databasePagelessRows.ts).
   const menuWritable = !rowsReadOnly && (Boolean(menuService) || pageless !== null);
   const pageMenuWritable = menuWritable || underLock;
+  // A guest archives no row (archivesPages): its row menus offer no "보관".
+  const archives = archivesPages(useWorkspaceGuest(workspaceId));
   const copyLinks = async (rowIds: readonly string[], href: (rowId: string) => string) => {
     if (await copyText(rowIds.map((rowId) => serverUrl(href(rowId))).join("\n"))) notify(t("toast.copiedLink"), "success");
     else notify(t("toast.couldntCopyLink"), "error");
@@ -169,7 +172,7 @@ export function useViewMountRowMenu({
     // Its own source's rows are where that source is; rows another source lent the list wait for their page's read.
     rowPlace: (row) => row.dataSourceId === source.id ? { workspaceId, containerPageId: source.pageId ?? pageId } : undefined,
     // "내 작업"'s menu has no 보관, as Notion's (seen 2026-11-15).
-    onArchive: pageMenuWritable && !tasks ? async (rowId, archived) => { await setRowArchived(rowId, archived); } : undefined,
+    onArchive: pageMenuWritable && !tasks && archives ? async (rowId, archived) => { await setRowArchived(rowId, archived); } : undefined,
     notifications: session ? (rowId) => ({
       read: async (signal) => (await api.readDatabaseRowNotificationPreference(session, rowId, signal)).level,
       save: async (level) => (await api.saveDatabaseRowNotificationPreference(session, rowId, level)).level,

@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A teamspace no owner answers — none at all, only restricted ones, or ones
 // whose accounts can't act now — has the workspace's owner standing in for

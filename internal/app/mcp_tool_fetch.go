@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // errMCPFetchNothing is fetch's refusal of what it can't open: an ID or an
@@ -232,6 +232,7 @@ func mcpPageAddressDatabaseContainer(app core.App, pageID string) string {
 	if containerID := mcpFullPageDatabaseContainer(app, pageID); containerID != "" {
 		return containerID
 	}
+	// dropped read: reads an address only; unread, the page is read as itself
 	if place, signpost, err := loadDatabasePagePlace(app, pageID); err == nil && signpost {
 		return place.ContainerID
 	}
@@ -243,14 +244,16 @@ func mcpPageAddressDatabaseContainer(app core.App, pageID string) string {
 // page's ID (notion_wiki_identity.go); "" for any other page.
 func mcpFullPageDatabaseContainer(app core.App, pageID string) string {
 	record, err := app.FindRecordById(pagesCollection, pageID)
+	// dropped read: reads an address only; unread, the page is read as itself
 	if err != nil {
 		return ""
 	}
 	if !isFullPageDatabase(record) {
-		wikiContainerID, _ := wikiDatabaseOfPage(app, record.Id)
+		wikiContainerID, _ := wikiDatabaseOfPage(app, record.Id) // dropped read: as the page not read above, it is read as a page
 		return wikiContainerID
 	}
 	containerID := ""
+	// dropped read: reads an address only; unread, the page is read as itself
 	if err := app.DB().NewQuery(`
 		SELECT [[id]] FROM {{leafen_database_containers}}
 		WHERE [[page_id]] = {:pageId} AND [[kind]] = 'source' AND [[parent_block_id]] = ''

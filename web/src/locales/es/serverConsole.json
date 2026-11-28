@@ -278,7 +278,8 @@
     "meta": "La versión de este servidor y la comprobación de si hay versiones nuevas.",
     "currentTitle": "Versión actual",
     "securityBand": "Ya está disponible la actualización de seguridad {{version}}. Actualiza este servidor.",
-    "securityBandOpen": "Ver la actualización"
+    "securityBandOpen": "Ver la actualización",
+    "checkOutwardOff": "Desactivada mientras las conexiones externas de este servidor estén desactivadas (Acceso desde el exterior), así que solo se usa la información incluida en la versión."
   },
   "map": {
     "title": "Fondo del mapa",
@@ -291,7 +292,8 @@
     "attribution": "Texto de atribución",
     "attributionPlaceholder": "Atribución que exige el proveedor de mosaicos",
     "attributionUrl": "Enlace de atribución",
-    "otherServers": "Para otro servidor de mosaicos, ingresa una dirección con los marcadores de posición {z}, {x} e {y} junto con la atribución que exija su proveedor."
+    "otherServers": "Para otro servidor de mosaicos, ingresa una dirección con los marcadores de posición {z}, {x} e {y} junto con la atribución que exija su proveedor.",
+    "outwardOff": "Las conexiones externas de este servidor están desactivadas (Acceso desde el exterior), así que solo dibuja un servidor de mosaicos dentro de su red; de lo contrario, los mapas muestran el contorno incluido."
   },
   "schedule": {
     "title": "Copias de seguridad programadas",
@@ -1246,7 +1248,8 @@
       "heldMoved": "Los datos de este servidor se movieron a otro servidor, que ahora responde en esta dirección.",
       "heldWaiting": "Este servidor abre su dirección cuando confirma que aún conserva sus datos; puede que su servidor de respaldo haya tomado el control.",
       "heldReplicaUnreachable": "Este servidor no puede comunicarse con su réplica, así que su dirección espera al servidor de respaldo o a que la réplica vuelva a responder.",
-      "unknown": "La dirección no está abierta. Detalles indica el motivo."
+      "unknown": "La dirección no está abierta. Detalles indica el motivo.",
+      "outwardOff": "Las conexiones externas de este servidor están desactivadas, así que el túnel no puede llegar a su servicio. Actívalas en Conexiones externas, abajo."
     },
     "tokenInvalid": "Revisa el token del túnel y su dirección, que empieza por https://.",
     "addressInvalid": "Ingresa una dirección que empiece por https://, como https://wiki.example.com",
@@ -1622,5 +1625,11 @@
     "changesNewest_one": "Solo se muestra el más reciente: {{count}}.",
     "changesNewest_many": "Solo se muestran los {{count}} más recientes.",
     "changesNewest_other": "Solo se muestran los {{count}} más recientes."
+  },
+  "outward": {
+    "title": "Conexiones externas",
+    "switch": "Conectar fuera de esta red",
+    "help": "El servidor sale de su red solo para lo que enumera la guía de autoalojamiento: la comprobación diaria de una versión nueva y la lista de patrocinadores, el catálogo de aplicaciones, los mosaicos de mapas en los navegadores, las vistas previas de enlaces, los túneles y los servicios que conectas. Los datos del espacio de trabajo no van a ninguno de ellos por sí solos. En una red cerrada, desactívalo: el servidor entonces no llega a nada más allá de este equipo y su red, y su servidor de correo, su proveedor de inicio de sesión y sus copias de seguridad allí siguen funcionando.",
+    "environmentOff": "Desactivado para toda la implementación por la variable de entorno del servidor LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

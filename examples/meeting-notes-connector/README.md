@@ -15,10 +15,12 @@ Node.js 20 or later; no dependencies.
 
 ## Run it with a key
 
-1. In Leafen, open the workspace's Settings → **Agents** → **MCP address and
-   keys** → **Create key**, with **Change structure** under **What this key
-   may do** (subscribing needs it; filling pages needs only **Edit content**).
-   Copy the key under **Key for the Leafen API** (`lmc_…`).
+1. In Leafen, open the workspace's Settings → Features → **Agents** → **MCP
+   address and keys** → **Create key**, and copy the key under **Key for the
+   Leafen API** (`lmc_…`). It does what you may in that workspace until you
+   turn tools off on its page; then it holds the API to what the tools left
+   on need, and subscribing needs `structure` (filling pages, only
+   `content`).
 2. Make `serve` reachable from the Leafen server — a public `https` address in
    front of it. On a development server, allow one loopback receiver instead:
    start Leafen with `LEAFEN_WEBHOOK_ALLOWED_LOOPBACK=127.0.0.1:8787`.

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // The check's two-way relations: in Notion a two-way relation names its rows
@@ -19,7 +19,7 @@ import (
 // Only rows are compared: a row that stands for a template the run makes
 // (notionMigrationVerifyTemplateRows) is left out on either side. Notion
 // doesn't name a template back from the rows its relation names — seen
-// 2026-11-24 on the gate's synthetic source, by the API (상대 하나's
+// 2026-11-24 on a synthetic source, by the API (상대 하나's
 // "Related to 장부 표" lists 장부 하나 and 장부 넷, not the template 새 항목
 // naming it) and on its page in Notion alike — and such a row is taken away
 // only once the databases of its body are copied into the template, after

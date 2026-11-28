@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type pageMetadataCommitResult struct {
@@ -37,6 +37,7 @@ func workspaceUserState(app core.App, ownerID string) (*core.Record, error) {
 	// the owner's first page found none at once, and the one saved second
 	// failed on the owner's unique index (2026-11-18).
 	if err := app.Save(state); err != nil {
+		// dropped read: unread, the save's own failure is answered
 		if made, findErr := app.FindFirstRecordByData(userStateCollection, "owner", ownerID); findErr == nil {
 			return made, nil
 		}

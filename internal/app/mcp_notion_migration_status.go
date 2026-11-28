@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A migration as its agent follows it: one stage to look at, the link the
@@ -129,7 +129,7 @@ func leafenMCPNotionMigrationStatusOf(
 	app core.App, authority mcpAuthority, migration notionMigration, listing mcpAnswerListing, detail, steps bool,
 ) leafenMCPNotionMigrationStatusOutput {
 	ownerID := authority.owner()
-	language, _ := serverTextLanguage(app, ownerID, nil)
+	language, _ := serverTextLanguage(app, ownerID, nil) // dropped read: words only; unread, they take the default language
 	output := leafenMCPNotionMigrationStatusOutput{Migration: notionMigrationStatusFieldsIn(notionMigrationAnswered(migration), detail, language)}
 	var left []leafenMCPNotionFormatLeft
 	var job *notionImportJob
@@ -169,7 +169,9 @@ func leafenMCPNotionMigrationStatusOf(
 	if migration.RunState == notionMigrationRunDone {
 		text := notionImportNotWholeText(language, migration.Source)
 		output.CheckGroups = notionMigrationReportGroupsSaid(notionMigrationVerifyGroups(migration.RunReport.Verify, language, text))
+		// dropped read: a report's file groups only; unread, none are listed this time
 		if settled, err := notionMigrationIssuesSettled(app, migration.ID); err == nil {
+			// dropped read: a report's file groups only; unread, none are listed this time
 			if files, counts, err := loadNotionMigrationReportFiles(app, migration.ImportJobID, migration.ID, settled); err == nil {
 				output.FileGroups = notionMigrationReportGroupsSaid(notionMigrationReportFileGroups(
 					notionMigrationReportDetails{Files: files, FileCounts: counts}, text))

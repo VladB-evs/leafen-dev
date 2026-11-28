@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A migration's run tells the person, in their inbox and by push, as each
@@ -38,9 +38,8 @@ func notifyNotionMigrationStagesEnded(app core.App, job storedJob, migrationID s
 // notifyNotionMigrationStage tells the person a stage ended, once a run. It
 // opens the person's live view of the move, Leafen's import window, while
 // the run goes, so they get the link at every stage whatever their agent
-// says (user decision 2026-11-23 "묶어서 올려"; the command
-// session's choice the same day, as agents kept the address to their own
-// thinking); as the run ends, the moved content
+// says (agents kept the address to their own thinking); as the run ends,
+// the moved content
 // (settleNotionMigrationNoticeHeads).
 func notifyNotionMigrationStage(app core.App, job storedJob, migrationID, ended, now string, estimate notionMigrationEstimate) error {
 	language, err := serverTextLanguage(app, job.Owner, nil)
@@ -97,6 +96,7 @@ func notifyNotionMigrationDone(app core.App, job storedJob, migrationID string) 
 func upsertNotionMigrationNotice(app core.App, job storedJob, migrationID, kind, pageID, title, line string) error {
 	target, noticePage := "/settings?section=import&source=notion", workspaceNoticePagePrefix+job.WorkspaceID
 	if pageID != "" {
+		// dropped read: a notice's link only; unread, it opens the import settings
 		if opened, err := pageNotificationTarget(app, pageID); err == nil && opened != "" {
 			target, noticePage = opened, pageID
 		}

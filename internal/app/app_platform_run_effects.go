@@ -8,8 +8,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a run changed besides page history, for the person's list of what
@@ -107,6 +107,7 @@ func appRunComments(app core.App, userID, encoded string, from int) ([]appRunCom
 			Revision int    `db:"revision"`
 			Title    string `db:"title"`
 		}{}
+		// dropped read: shown in a run's history only; unread, the comment isn't shown
 		if err := app.DB().NewQuery(`SELECT [[comment]].[[page_id]], [[comment]].[[author_id]], [[comment]].[[body_json]], [[comment]].[[revision]],
 				COALESCE([[page]].[[title]], '') AS [[title]]
 			FROM {{leafen_comments}} [[comment]] LEFT JOIN {{leafen_pages}} [[page]] ON [[page]].[[id]] = [[comment]].[[page_id]]
@@ -114,6 +115,7 @@ func appRunComments(app core.App, userID, encoded string, from int) ([]appRunCom
 			Bind(dbx.Params{"id": effect.CommentID, "page": effect.PageID}).One(&row); err != nil {
 			continue
 		}
+		// dropped read: a run's history only; unread, the comment isn't shown, never one the reader can't open
 		if _, err := authorizePageBody(app, userID, row.PageID, permissionWorkspaceRead); err != nil {
 			continue
 		}
@@ -156,9 +158,11 @@ func appRunChangedRowNames(app core.App, ids []string) []appRunRowWire {
 			break
 		}
 		database := ""
-		_ = app.DB().NewQuery(`SELECT COALESCE([[source]].[[title]], '') FROM {{leafen_database_rows}} [[row]]
+		// dropped read: the database's name only labels the row in the run's
+		// list; unread, the row shows by its own title alone.
+		_, _ = queryRow(app.DB().NewQuery(`SELECT COALESCE([[source]].[[title]], '') FROM {{leafen_database_rows}} [[row]]
 			LEFT JOIN {{leafen_data_sources}} [[source]] ON [[source]].[[id]] = [[row]].[[data_source_id]] WHERE [[row]].[[id]] = {:row}`).
-			Bind(dbx.Params{"row": id}).Row(&database)
+			Bind(dbx.Params{"row": id}), &database)
 		rows = append(rows, appRunRowWire{RowID: id, Title: databaseRowPageTitle(app, id), Database: database})
 	}
 	return rows
@@ -169,6 +173,7 @@ func appRunChangedRowNames(app core.App, ids []string) []appRunRowWire {
 // changed them.
 func appRunChangedRowIDs(app core.App, pageID string, scope appRunVersionScope) []string {
 	payloads, params := []string{}, dbx.Params{"page": pageID}
+	// dropped read: a run's history only; unread, no changed rows are listed
 	if err := app.DB().NewQuery(`SELECT [[event]].[[payload]] FROM {{leafen_page_history_events}} [[event]]
 		JOIN {{leafen_page_history_versions}} [[version]] ON [[version]].[[page_id]] = [[event]].[[page_id]] AND [[version]].[[version_cursor]] = [[event]].[[version_cursor]]
 		WHERE [[event]].[[page_id]] = {:page} AND ` + scope.where(params) + `

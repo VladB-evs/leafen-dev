@@ -34,7 +34,8 @@
     "date": "วันที่",
     "list": "รายการ",
     "people": "ผู้คน",
-    "special": "พิเศษ"
+    "special": "พิเศษ",
+    "variables": "ตัวแปร"
   },
   "definition": "คำจำกัดความ",
   "showDefinition": "แสดงเอกสารประกอบ",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() มีอาร์กิวเมนต์ไม่พอ: ต้องใช้ {{expected}} แต่มี {{given}}",
     "argumentExtra": "{{name}}() มีอาร์กิวเมนต์มากเกินไป",
     "callFailed": "เรียกใช้ {{name}}() ไม่ได้",
+    "notCalled": "{{name}}() ต้องมีวงเล็บจึงจะเรียกใช้ได้",
+    "noArguments": "{{name}}() ไม่รับค่า จึงใช้ต่อจากค่าไม่ได้",
+    "identifierExpected": "ตรงนี้ต้องเป็นชื่อ",
     "roundNonInteger": "การปัดเศษต้องใช้จำนวนตำแหน่งทศนิยมเป็นจำนวนเต็ม ไม่ใช่ {{precision}}",
     "roundTooManyPlaces": "การปัดเศษทำได้ถึง 12 ตำแหน่งทศนิยม ดังนั้น {{precision}} จึงใช้ไม่ได้",
     "toNumberList": "ใส่รายการลงใน toNumber() ไม่ได้ ให้ใช้ first() หรือ at() เพื่อดึงมาหนึ่งรายการ หรือ map() เพื่อแปลงทีละรายการ",

@@ -3,11 +3,12 @@ package app
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"path/filepath"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A read that must see one moment of the database — a page's content graph,
@@ -53,6 +54,19 @@ func (app *readSnapshotApp) IsTransactional() bool        { return true }
 
 // RunInTransaction reads on in the snapshot.
 func (app *readSnapshotApp) RunInTransaction(fn func(core.App) error) error { return fn(app) }
+
+// refuseReadSnapshotWrite turns away, by its name, a loader that reads to
+// change and writes as it reads, called inside a read snapshot: the
+// snapshot's connection refuses the write, and the read then failed as if
+// the storage were down, every time (a page's comment list answered 503
+// with a discussion on a table cell or a caption). Such a loader has a
+// read-only twin for what only reads.
+func refuseReadSnapshotWrite(app core.App, loader string) error {
+	if _, reading := app.(*readSnapshotApp); reading {
+		return fmt.Errorf("%s writes as it reads, so it can't run in a read snapshot: read with its read-only twin", loader)
+	}
+	return nil
+}
 
 // openReadSnapshotPool opens the snapshots' pool on the data database. What
 // logs the data database's statements (--dev, sql_trace.go) logs the

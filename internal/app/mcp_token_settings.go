@@ -10,10 +10,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // An MCP token's own page, as Notion's /developers/mcp-tokens/〈id〉 (seen
@@ -22,7 +22,7 @@ import (
 // hands everything over to its agent — "모두 맡기기(묻지 않음)", off unless
 // its person or, asking them once, its agent turned it on
 // (mcp_token_hand_over.go) — and the pages it reaches. Its key shows again to its person, as Notion's
-// eye shows it (decided 2026-11-13): kept sealed with the settings key, its
+// eye shows it: kept sealed with the settings key, its
 // hash checking each call (mcp_token_sealed_schema.go). Only its person sees
 // and changes these, signed in — not an administrator, nor a key, which
 // can't widen itself; its agent sets only its own "모두 맡기기", through its
@@ -87,7 +87,7 @@ type mcpTokenSettingsView struct {
 	// Its agent turned Notion's tools on for its list (mcp_token_notion_tools.go).
 	NotionTools bool `json:"notionTools"`
 	// "모든 페이지": every page its person reads, those made later too; off,
-	// only Pages and what is under them (MCP token decision of 2026-11-10, 3).
+	// only Pages and what is under them.
 	AllPages bool               `json:"allPages"`
 	Pages    []mcpTokenPageView `json:"pages"`
 	// Whether its key is kept to be shown again: not for one made before keys

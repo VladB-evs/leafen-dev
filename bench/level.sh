@@ -4,7 +4,7 @@
 # load (load.mjs), then the server stops and the copy goes. Results add to
 # BENCH_DIR/results.jsonl.
 #
-#   LEAFEN_BIN=./bench-run/leafen BENCH_DIR=./bench-run sh bench/level.sh 300k 30000
+#   LEAFEN_BIN=./bench-run/leafen BENCH_DIR=./bench-run sh bench/level.sh 30k 30000
 #   (a name, the people at once, and their think time in ms: 100000 is
 #   Microsoft's typical user, 60000 its heavy one)
 set -eu

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How a request reached the server, https or http — one rule for the
@@ -74,6 +74,7 @@ func noteHTTPSOrigin(origin string) {
 // at over https, as the server starts.
 func loadHTTPSHosts(app core.App) {
 	origins := []string{}
+	// dropped read: a cache of the server's https addresses at start only; unread, each is learned as it is used
 	if err := app.DB().NewQuery(`SELECT [[origin]] FROM {{leafen_server_administrator_addresses}}`).Column(&origins); err != nil {
 		return
 	}

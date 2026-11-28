@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // recordDatabaseOptionTypeChange keeps a status made a select and back as

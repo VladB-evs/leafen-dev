@@ -28,8 +28,7 @@ import (
 // files so an installed version is exactly those bytes, and a signature, if
 // any, must sign that fingerprint with the key the manifest names. A large
 // package is read from a file on disk, each of its files spooled to a file of
-// its own, so reading never holds more than the manifest and data/ in memory
-// (document apps decision of 2026-10-10, 5).
+// its own, so reading never holds more than the manifest and data/ in memory.
 
 const (
 	appManifestFile       = "leafen-app.json"

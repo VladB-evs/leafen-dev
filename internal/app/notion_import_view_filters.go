@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // A Notion view's filter, sorts and quick filters keep the conditions on

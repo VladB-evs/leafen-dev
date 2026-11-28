@@ -7,8 +7,8 @@ import (
 	"time"
 )
 
-// A database date value someone marks as a deadline they must not miss (the
-// 2026-10-14 decision, 8) carries "deadline": the days before it its
+// A database date value someone marks as a deadline they must not miss
+// carries "deadline": the days before it its
 // notices go, as "7,3,1,0" — 0 is the day itself. A notice goes at 9:00 on
 // its day, on the date's clock, and a deadline is its end when it has one:
 // a day's deadline lasts until that day ends, a time's until that time.

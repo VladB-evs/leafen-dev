@@ -137,8 +137,8 @@ export function NativeTableViewMount({
   // pieces, dropped for a newer press), from the rows and the view as last
   // placed: a value picked shows in its cell at once and its row moves, goes
   // or comes as soon as the order is worked out, and a filter or sort picked
-  // lights its pill at once, the rows following (user decision 2026-11-12;
-  // Notion's moves the row some 40 ms after the pick, seen 2026-11-12).
+  // lights its pill at once, the rows following (Notion's moves the row some
+  // 40 ms after the pick).
   const placing = useDeferredPlacing(rows, view);
   // With sub-items, the rows shown around those the filter keeps fade.
   const { placedRows, fadedRowIds } = useMemo(() => {

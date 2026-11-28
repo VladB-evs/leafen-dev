@@ -4,12 +4,12 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A page moved to another workspace on the same server moves there, as the
-// user decided on 2026-11-23 ("진짜 옮기기로"), beyond Notion, which copies it
+// A page moved to another workspace on the same server moves there, beyond
+// Notion, which copies it
 // (its help "Move & duplicate content between workspaces", read
 // 2026-11-23): the page, the pages under it, their databases, rows, data
 // sources, views, templates, comments, history, favorites and files keep

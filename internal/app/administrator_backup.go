@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 const administratorBackupJobKind = "administrator-backup"
@@ -194,6 +194,7 @@ func (r *durableJobRunner) getCurrentAdministratorBackup(event *core.RequestEven
 // server still keeps.
 func (r *durableJobRunner) keptAdministratorBackup(app core.App, owner string) (administratorBackupJob, bool) {
 	artifacts := []storedAdministratorBackupArtifact{}
+	// dropped read: only offers the last kept backup beside an unfinished one; unread, it isn't offered this time
 	if err := app.DB().NewQuery(`
 		SELECT [[job_id]], [[owner]], [[filename]], [[bytes]], [[sha256]], [[created_at]]
 		FROM {{leafen_administrator_backup_artifacts}}
@@ -210,6 +211,7 @@ func (r *durableJobRunner) keptAdministratorBackup(app core.App, owner string) (
 		if exists, err := backups.Exists(artifact.Filename); err != nil || !exists {
 			continue
 		}
+		// dropped read: only offers the last kept backup beside an unfinished one; unread, it isn't offered this time
 		if job, err := r.administratorBackupResponse(artifact.JobID, owner); err == nil && job.Status == administratorBackupStatusCompleted {
 			return job, true
 		}

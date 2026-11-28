@@ -6,7 +6,7 @@
 // with pageNameRecords.ts and graphRowNames.ts. A place that worked a name
 // out of the page it held named it as it was when it took it: a page made
 // from a template was titled, and the filter in its own body still named it
-// "새 페이지" (user, 2026-11-20 on the NAS).
+// "새 페이지".
 //
 // So this check refuses, outside the owner:
 //   - importing the formatters that name a page from what is held

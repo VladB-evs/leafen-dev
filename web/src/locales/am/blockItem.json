@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "ፋይል መስቀል አልተሳካም።",
   "uploadServerUnreachable": "{{fileName}}ን መስቀል አልተቻለም፤ አገልጋዩ ሊደረስበት አይችልም።",
   "uploadFileTooLarge": "ፋይሉ በጣም ትልቅ ነው። የአሁኑ የመስቀል ገደብ 5 GB ነው።",
-  "uploadUnsafeFileType": "እንደ HTML፣ SVG፣ XML እና JavaScript ያሉ ንቁ የድረ-ገጽ ይዘት ፋይሎች መስቀል አይቻልም።",
   "uploadFinalizing": "በማጠናቀቅ ላይ",
   "uploadingFile": "{{fileName}} በመስቀል ላይ",
   "uploadPreparing": "በመዘጋጀት ላይ",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} ቅጂ ተወግዷል።",
     "removedAll_other": "{{count}} ቅጂዎች ተወግደዋል።",
     "unavailable": "ዋናው ብሎክ አይገኝም።",
+    "noAccess": "መዳረሻ የለም",
+    "noAccessBody": "የመነሻውን ገጽ ማክፈት የሚችሉ ሰዎች ብቻ ውስጡ ያለውን ማየት ይችላሉ።",
+    "accessRequested": "መዳረሻ ተጠይቋል",
+    "accessRequestLater": "በኋላ እንደገና ይሞክሩ",
     "unsyncAllKept_one": "{{count}} ቅጂ እንዳለ ተቀርቷል፦ ገጹን ወይም ይዘቱን መቀየር አይችሉም።",
     "unsyncAllKept_other": "{{count}} ቅጂዎች እንዳሉ ተቀርተዋል፦ ገጾቻቸውን ወይም ይዘታቸውን መቀየር አይችሉም።",
     "unsyncedAll_one": "{{count}} ቅጂ ከማመሳሰል ተለቋል።",
@@ -593,6 +596,7 @@
     "openInLeafen": "በLeafen ክፈት"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” ከማስገቢያው ጋር አልመጣም — እዚህ ይጨምሩት",
     "upload": "ስቀል",
     "link": "አገናኝ",
     "chooseFile": "ፋይል ይምረጡ",

@@ -6,6 +6,7 @@ import type { Session } from "@/types";
 import type { TFunction } from "i18next";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { errorField } from "@/lib/errorField";
 
 type NotionImportScope = Awaited<ReturnType<typeof api.notionImportScope>>;
 
@@ -106,7 +107,7 @@ export function useNotionImportScope({ confirm, open, refuse, session, workspace
     // waited out Notion's request limit isn't waited out twice.
     const read = checking
       ? checking.catch((error: unknown) => {
-        if ((error as { name?: unknown } | null)?.name !== "AbortError") throw error;
+        if (errorField(error, "name") !== "AbortError") throw error;
         return fresh();
       })
       : fresh();

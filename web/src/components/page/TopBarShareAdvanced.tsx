@@ -47,7 +47,7 @@ export function TopBarShareAdvanced({ state, loadApps, database, disabled, pageR
   const { phone } = useSidebarLayout(true);
   // A phone's names the sheet's head "‹ 고급", as Notion's (seen 2026-10-27), with its count 4px after it in the
   // line's middle, as the computer's head has it (Notion's "고급 1" read 2026-11-18 on a Galaxy A90 at 411: the
-  // words and an 18.3px mark in a 22px line, gap 4; w1949 saw "고급 2" too).
+  // words and an 18.3px mark in a 22px line, gap 4; "고급 2" seen too).
   const count = shareAdvancedCount(state);
   const headTitle = useMemo(() => count
     ? <span className={advanced.advancedHeadTitle}>{t("advanced")}<AdvancedCountMark count={count} head /></span> : t("advanced"), [count, t]);
@@ -119,7 +119,7 @@ type AgentGrantScope = PublicMutationAgentGrantScopeInput["scope"];
  * Who may give agents access, as this person reads it. A guest reads "모든 권한이 있는 사용자만" whatever the page
  * holds, as Notion's (seen 2026-11-16 in Chrome 1440 on one synthetic page: the owner's "사용 권한이 있는 모든 사용자",
  * the same page's guest with full access "모든 권한이 있는 사용자만", its ✓ there too; a guest who may edit read the same
- * on a database and a page the same night, w1377). A guest with full access still changes the page's own choice: the
+ * on a database and a page the same night). A guest with full access still changes the page's own choice: the
  * one picked reaches the owner, the guest's line stays as it was.
  */
 function shownAgentScope(state: PublicMutationState | null): AgentGrantScope {
@@ -169,8 +169,8 @@ function AgentGrantPicker({ value, disabled, phone, onChange }: { value: AgentGr
   const [choosing, setChoosing] = useState(false);
   // A phone's row is Notion's (seen 2026-10-27): a 40px tile, 17px words and
   // the choice grey. Its choices are the menu laid in a whole sheet, as
-  // Notion's (read 2026-11-18 on a Galaxy A90 at 411, twice, w1938 and
-  // w1945): an empty 44px head under the grip, no title or "✕", then the
+  // Notion's (read 2026-11-18 on a Galaxy A90 at 411, twice): an empty 44px
+  // head under the grip, no title or "✕", then the
   // menu's 300px with the sheet's 16px in — one white 12px-round group
   // 268px across of 45px rows, the 17px choice 16px in and its ✓ 16px from
   // the end (TopBarShareAdvanced.module.css).

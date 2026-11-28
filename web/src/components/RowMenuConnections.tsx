@@ -81,9 +81,17 @@ export function usePageConnectionLists(connections: PageConnections, query: stri
  * "개발자 포털", with no way back to a list it doesn't have (Notion's, seen
  * 2026-11-16 in Chrome at 1440 on People's page and on a page's "더 보기 ›").
  */
-export function RowMenuConnectionsSubmenu({ row, connections, onClose, onAnswered = onClose }: {
+export function RowMenuConnectionsSubmenu({ row, connections, guest = false, onClose, onAnswered = onClose }: {
   row: HTMLElement;
   connections: PageConnections;
+  /**
+   * The reader is a guest of the page's workspace: a page with none has only
+   * "연결 관리" and "개발자 포털", no search nor connections to add, given
+   * edit or full access alike, as Notion's (seen 2026-11-28 in Chrome at
+   * 1440, two tabs at different times, a page's and a row's page's "더 보기
+   * ›"; its workspace's owner had the search and the gallery above them).
+   */
+  guest?: boolean;
   onClose: () => void;
   /** Closes it and the lists it stands in once "연결 해제" is answered. */
   onAnswered?: () => void;
@@ -179,6 +187,13 @@ export function RowMenuConnectionsSubmenu({ row, connections, onClose, onAnswere
       <span>{t("connections.manage")}</span>
     </button>
   );
+  const developers = (
+    <button type="button" role="menuitem" className={styles.submenuItem} data-page-connections-developers
+      onClick={() => go(developerToolsHref("start"))}>
+      <ArrowUpRightIcon size="regular" aria-hidden="true" />
+      <span>{t("connections.developerPortal")}</span>
+    </button>
+  );
   const notes = <>
     {connections.loaded && !connections.manageable ? <p className={styles.submenuNote} data-page-connections-locked>{t("connections.fullAccessOnly")}</p> : null}
     {connections.message ? <p className={styles.submenuNote} role="alert" data-error>{connections.message}</p> : null}
@@ -192,6 +207,16 @@ export function RowMenuConnectionsSubmenu({ row, connections, onClose, onAnswere
     </span>
   );
 
+  // A guest's, with none: Notion's box of two rows, 180 wide.
+  if (guest && firstAdd) {
+    return (
+      <RowMenuBesideSubmenu row={row} width={180} label={t("actions.connections")} onClose={onClose} focusFirst>
+        {connections.message ? <p className={styles.submenuNote} role="alert" data-error>{connections.message}</p> : null}
+        {manage}
+        {developers}
+      </RowMenuBesideSubmenu>
+    );
+  }
   return (
     <RowMenuBesideSubmenu row={row} width={358} label={t("actions.connections")} onClose={onClose} focusFirst={!keepsKeys}>
       {adding || firstAdd ? <>
@@ -221,11 +246,7 @@ export function RowMenuConnectionsSubmenu({ row, connections, onClose, onAnswere
         {notes}
         <div className={styles.divider} role="separator" />
         {manage}
-        <button type="button" role="menuitem" className={styles.submenuItem} data-page-connections-developers
-          onClick={() => go(developerToolsHref("start"))}>
-          <ArrowUpRightIcon size="regular" aria-hidden="true" />
-          <span>{t("connections.developerPortal")}</span>
-        </button>
+        {developers}
       </> : <>
         {active.length ? <div className={styles.sectionLabel}>{t("connections.active")}</div> : null}
         {active.map((item, index) => (

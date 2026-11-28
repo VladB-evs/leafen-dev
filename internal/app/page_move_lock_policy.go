@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // pageMoveLockConflict is the sole server-side policy owner for movement out
 // of a locked parent or into a locked destination. The caller supplies the

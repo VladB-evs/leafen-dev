@@ -34,7 +34,8 @@
     "date": "Date",
     "list": "List",
     "people": "People",
-    "special": "Special"
+    "special": "Special",
+    "variables": "Variables"
   },
   "definition": "Definition",
   "showDefinition": "Show documentation",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() is short of arguments: it needs {{expected}} and has {{given}}.",
     "argumentExtra": "Too many arguments for {{name}}().",
     "callFailed": "{{name}}() could not run.",
+    "notCalled": "{{name}}() needs its parentheses to run.",
+    "noArguments": "{{name}}() takes no values, so it can’t be used after one.",
+    "identifierExpected": "A name belongs here.",
     "roundNonInteger": "Rounding needs a whole number of decimal places, not {{precision}}.",
     "roundTooManyPlaces": "Rounding stops at 12 decimal places, so {{precision}} won’t work.",
     "toNumberList": "A list can’t go into toNumber(); use first() or at() for one item, or map() for each.",

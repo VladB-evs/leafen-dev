@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // leafenMCPNotionImportIssues are a run's items of what hasn't come whole for
@@ -22,11 +22,12 @@ func leafenMCPNotionImportIssues(
 	}
 	// An ended run's items came with their pages; a run still going reads them.
 	if job.Status == durableJobStatusQueued || job.Status == notionImportStatusRunning {
+		// dropped read: a status's items only; unread, they are told as more to come
 		if err := notionImportNotWholeWithPages(app, job.ID, migration.ID, tally); err != nil {
 			return nil, true
 		}
 	}
-	language, _ := serverTextLanguage(app, authority.owner(), nil)
+	language, _ := serverTextLanguage(app, authority.owner(), nil) // dropped read: words only; unread, they take the default language
 	text := notionImportNotWholeText(language, migration.Source)
 	issues := make([]leafenMCPNotionImportIssue, 0, min(len(tally), leafenMCPNotionMigrationStatusIssues))
 	for _, item := range tally[:min(len(tally), leafenMCPNotionMigrationStatusIssues)] {

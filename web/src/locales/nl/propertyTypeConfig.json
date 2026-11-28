@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Deze optie verwijderen?",
   "defaultOptionKept": "De standaardoptie kan niet worden verwijderd.",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Een andere optie heeft deze naam al.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Optiebeschrijving",
   "optionDescriptionPlaceholder": "Een beschrijving toevoegen…",
   "addOptionDescription": "Een beschrijving toevoegen",

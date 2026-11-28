@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Închide meniul spațiului de lucru",
   "workspaceMenu": "Meniul spațiului de lucru",
   "workspaceExportDialogTitle": "Export",
-  "workspaceExportNativeDescription": "O copie de rezervă completă Leafen pentru mutarea sau restaurarea acestui spațiu de lucru. Acest format păstrează structura și metadatele Leafen.",
+  "workspaceExportNativeDescription": "O copie fără pierderi a acestui spațiu de lucru, inclusiv fișierele și comentariile, pe care Leafen o poate importa într-un spațiu de lucru gol.",
   "workspaceExportCurrentJob": "Exportul curent al spațiului de lucru",
   "workspaceExportStarting": "Se pornește…",
   "workspaceExportRetry": "Reîncearcă",

@@ -12,14 +12,17 @@ function accessRequestOutcomeOf(error: unknown): AccessRequestOutcome {
   return "failed";
 }
 
-/** Asks the people with full access to a page for access to it. */
-export async function requestPageAccess(
-  session: Session, pageId: string, role: AccessRequestPageInput["role"] = "view",
-): Promise<AccessRequestOutcome> {
+/**
+ * Asks the people with full access to a page for access to it. `refused`
+ * names a refusal of the caller's own first (a wait the server asks for).
+ */
+export async function requestPageAccess<Own extends string = never>(
+  session: Session, pageId: string, role: AccessRequestPageInput["role"] = "view", refused?: (error: unknown) => Own | undefined,
+): Promise<AccessRequestOutcome | Own> {
   try {
     await api.requestPageAccess(session, pageId, role);
     return "requested";
   } catch (error) {
-    return accessRequestOutcomeOf(error);
+    return refused?.(error) ?? accessRequestOutcomeOf(error);
   }
 }

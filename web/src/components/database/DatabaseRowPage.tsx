@@ -549,14 +549,14 @@ export function DatabaseRowPage({
               onHistoryRestored?.();
             }, () => setTemplatesSet(false));
           }} /> : null}
-      {body ?? (session && workspaceId && (bodyReadOnly === false || snapshot.body.length > 0) ? (
+      {body ?? (session && workspaceId && (bodyReadOnly === false || snapshot.body.length > 0 || (snapshot.accessRole !== "view" && !inTrash)) ? (
         <RowPageBodyEditor key={`${snapshot.row.id}:${bodyGeneration}`} session={session}
           rowId={snapshot.row.id} workspaceId={workspaceId} tableOfContentsDisplay={snapshot.row.tableOfContentsDisplay} readOnly={bodyReadOnly !== false || lockedForMe} lockedForMe={lockedForMe} databasesLockable={lockedForMe && bodyReadOnly === false}
           suggesting={suggesting.active} peek={mode === "full" ? undefined : mode} whole={mode === "full"} onSuggestingChange={suggesting.control?.onChange}
           onCanSuggestChange={suggesting.onBodyCanSuggest} onContentChange={hearBodyContent} fullPageDatabase={fullPageDatabase}
           template={snapshot.template === true} pageStarter={!templatePrompt && !templatesSet && bodyEmpty && !takingTemplate} focusRef={rowBodyFocus}
           presentAs={{ id: snapshot.row.id, workspaceId, title: storedTitle, icon: presentation.icon, iconType: presentation.iconType, kind: fullPageDatabase ? "database" : "page" } as ProductPage} />
-      // A body nobody here can write that has nothing in it shows nothing, as Notion's (seen 2026-10-30, in trash).
+      // A body nobody here can write or suggest on that has nothing in it shows nothing, as Notion's (seen 2026-10-30, in trash); a commenter suggests on it.
       ) : snapshot.body.map((block) => (
         <div className={styles.block} data-block-type={block.type} key={block.id}>
           {readableValue(block.content) || "\u00A0"}
@@ -646,7 +646,7 @@ export function DatabaseRowPage({
         <div className={`${styles.rowPeekScroll} nscroll`} data-page-scroll data-side-panel={sidePanelShown ? "true" : undefined}>
           {banner ? null : trashBanner}
           <DatabaseRowArchiveBanner archivedAt={snapshot.row.archivedAt} archivedBy={snapshot.row.archivedBy}
-            currentUserId={currentUserId} onUnarchive={onUnarchive} />
+            currentUserId={currentUserId} workspaceId={snapshot.workspaceId} onUnarchive={onUnarchive} />
           <RowPageCover row={presentation} compact={mode !== "full"} onChange={onPresentationChange} />
           <div ref={findRootRef} className={styles.rowPeekDoc} data-has-cover={presentation.cover ? "true" : "false"}
             data-font={pageStyle.font} data-small-text={pageStyle.smallText} data-full-width={pageStyle.fullWidth || pageLayout?.options.fullWidth === true} data-row-page="true" data-row-page-row={snapshot.row.id} data-row-page-mode={mode} data-row-peek-search-root

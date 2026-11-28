@@ -124,7 +124,8 @@ export const FORMULA_FUNCTIONS = new Set([
   "filter", "some", "every", "map", "flat", "splice", "count",
 ]);
 
-export const FORMULA_LITERALS = new Set(["true", "false", "null", "current", "index", "and", "or", "not"]);
+// current and index are names only where a function runs for each item (formulaReferences.ts formulaVariableNames).
+export const FORMULA_LITERALS = new Set(["true", "false", "null", "and", "or", "not"]);
 
 /**
  * What a backslash and the next character write in a string, as Notion's
@@ -279,7 +280,8 @@ export function tokenizeFormula(input: string, shown = false): FormulaToken[] {
       let value = ch;
       let seenDot = false;
       i += 1;
-      while (i < input.length && (/[0-9]/.test(input[i]) || (input[i] === "." && !seenDot && /[0-9]/.test(input[i + 1] ?? "")))) {
+      // A 0 is a number of its own before another digit ("01" is 0, then 1 not wanted, seen 2026-11-28 in Chrome, two tabs).
+      while (i < input.length && !(value === "0" && /[0-9]/.test(input[i])) && (/[0-9]/.test(input[i]) || (input[i] === "." && !seenDot && /[0-9]/.test(input[i + 1] ?? "")))) {
         if (input[i] === ".") seenDot = true;
         value += input[i];
         i += 1;

@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's API lists a block's comments by the block alone and says nothing
@@ -99,6 +99,7 @@ func notionMigrationCommentAsking(app core.App, migrationID string) (dbx.Params,
 // without a reading of them.
 func notionMigrationReadDiscussions(app core.App, migrationID string) (blocks, bodies int, ok bool) {
 	reader, found, err := loadNotionMigrationFormatsReader(app, migrationID)
+	// dropped read: counts for the report only; unread, the discussions go uncounted
 	if err != nil || !found || reader.Discussions == nil {
 		return 0, 0, false
 	}

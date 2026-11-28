@@ -158,8 +158,8 @@ export function usePageMenuActions({
       const nextTitle = change.title === undefined ? baseline.title : change.title;
       const optimistic = { ...optimisticPageMetadata(baseline, change, session.user.id), title: nextTitle };
       latestPages.current.set(page.id, optimistic);
-      // The list shows the change before the server answers (user decision
-      // 2026-11-12: a press answers on the next frame), a page going to the
+      // The list shows the change before the server answers (a press answers on
+      // the next frame), a page going to the
       // trash too, which leaves the sidebar at once; a refusal reads the list
       // again below, which puts it back. The page open, or one it is under,
       // the menu that trashes it takes from the list as it moves on (RowMenu).

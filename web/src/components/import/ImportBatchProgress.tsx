@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "@/api";
 import { waitForDurableJob } from "@/lib/durableJobPolling";
+import { importMissingFiles, type ImportMissingFile } from "@/lib/importMissingFiles";
 import { pageHref } from "@/lib/navigation";
 import { productErrorMessage } from "@/lib/productErrorPresentation";
 import type { Session } from "@/types";
@@ -35,10 +36,12 @@ const ROW_LABEL: Record<WorkspaceImportBatchItem["state"], string> = {
  * opened, from the files just sent or in a window opened after a reload or
  * from another tab.
  */
-export function ImportBatchProgress({ initial, session, workspaceId, onFinished, onOpen, onLeave }: {
+export function ImportBatchProgress({ initial, session, workspaceId, onFinished, onOpen, onLeave, retryMissing }: {
   initial: WorkspaceImportJob;
   session: Session;
   workspaceId: string;
+  /** Sends the files that didn't come in again, where they are still at hand; answers those still missing. */
+  retryMissing?: (missing: readonly ImportMissingFile[]) => Promise<ImportMissingFile[]>;
   /** It ended, here or while away. */
   onFinished?: (job: WorkspaceImportJob) => void;
   /** Ends in the finished window, whose button leaves for what it made. */
@@ -52,6 +55,9 @@ export function ImportBatchProgress({ initial, session, workspaceId, onFinished,
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [finishedShown, setFinishedShown] = useState(true);
+  // The files still missing once a "try again" answered, else as the rows name them.
+  const [stillMissing, setStillMissing] = useState<ImportMissingFile[] | null>(null);
+  const [retrying, setRetrying] = useState(false);
   const known = useRef(new Map<number, WorkspaceImportBatchItem>());
   const finishedRef = useRef(onFinished);
   finishedRef.current = onFinished;
@@ -156,9 +162,19 @@ export function ImportBatchProgress({ initial, session, workspaceId, onFinished,
   useEffect(() => { if (gone) leaveRef.current?.(); }, [gone]);
   if (ended) {
     if (gone) return null;
+    const missing = stillMissing ?? importMissingFiles(rows);
+    const retry = retryMissing && missing.length ? async () => {
+      setRetrying(true);
+      try {
+        setStillMissing(await retryMissing(missing));
+      } finally {
+        setRetrying(false);
+      }
+    } : undefined;
     return someIn ? (
       <ImportFinishedWindow names={rows.map((row) => row.name)} onClose={() => setFinishedShown(false)}
-        onOpen={opens && onOpen ? () => onOpen(pageHref(opens)) : undefined} />
+        onOpen={opens && onOpen ? () => onOpen(pageHref(opens)) : undefined}
+        missing={missing.map((file) => file.name)} tried={stillMissing !== null} retrying={retrying} onRetry={retry} />
     ) : (
       <ImportFailedWindow names={rows.map((row) => row.name)} onClose={() => setFinishedShown(false)}
         message={rows.length ? noteOf(rows.find((row) => noteOf(row)) ?? rows[0]!) : error} />

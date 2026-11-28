@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Nabigo ang pag-upload ng file.",
   "uploadServerUnreachable": "Hindi ma-upload ang {{fileName}}: hindi maabot ang server.",
   "uploadFileTooLarge": "Masyadong malaki ang file. 5 GB ang kasalukuyang limitasyon sa pag-upload.",
-  "uploadUnsafeFileType": "Hindi maaaring i-upload ang mga aktibong web content file tulad ng HTML, SVG, XML, at JavaScript.",
   "uploadFinalizing": "Tinatapos",
   "uploadingFile": "Ina-upload ang {{fileName}}",
   "uploadPreparing": "Inihahanda",
@@ -310,6 +309,10 @@
     "removedAll_one": "Inalis ang {{count}} kopya.",
     "removedAll_other": "Inalis ang {{count}} kopya.",
     "unavailable": "Hindi available ang orihinal na block.",
+    "noAccess": "Walang access",
+    "noAccessBody": "Tanging ang mga taong makakabukas ng page ng orihinal ang makakakita ng laman nito.",
+    "accessRequested": "Naihiling ang access",
+    "accessRequestLater": "Subukan muli mamaya",
     "unsyncAllKept_one": "{{count}} kopya ang naiwan gaya ng dati: hindi mo mababago ang page nito o ang nilalaman nito.",
     "unsyncAllKept_other": "{{count}} kopya ang naiwan gaya ng dati: hindi mo mababago ang mga page o nilalaman ng mga ito.",
     "unsyncedAll_one": "In-unsync ang {{count}} kopya.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Buksan sa Leafen"
   },
   "blockEmpty": {
+    "missing": "Hindi kasama sa pag-import ang “{{name}}” — idagdag ito rito.",
     "upload": "I-upload",
     "link": "Link",
     "chooseFile": "Pumili ng file",

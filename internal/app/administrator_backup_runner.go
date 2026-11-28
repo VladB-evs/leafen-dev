@@ -9,8 +9,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func (r *durableJobRunner) applyAdministratorBackupChunk(ctx context.Context, job storedJob) error {

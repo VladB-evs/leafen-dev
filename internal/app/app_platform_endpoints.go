@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -17,12 +16,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// An app's endpoints (document apps decision of 2026-10-10, 8): a program
+// An app's endpoints: a program
 // outside Leafen — a file manager on WebDAV, a password manager's extension —
 // reaches the app at /app-endpoints/<slug>/<key>/ on Leafen's own address, so
 // nobody sets up a name or certificate for it. It signs in with the person's
@@ -57,11 +56,7 @@ type appPasswordFailures struct {
 }
 
 func (failures *appPasswordFailures) key(request *http.Request, username string) string {
-	host, _, err := net.SplitHostPort(request.RemoteAddr)
-	if err != nil {
-		host = request.RemoteAddr
-	}
-	return host + "\x00" + strings.ToLower(username)
+	return requestClientAddress(request) + "\x00" + strings.ToLower(username)
 }
 
 func (failures *appPasswordFailures) blocked(key string, now time.Time) bool {
@@ -111,55 +106,6 @@ type appEndpointPerson struct {
 	PasswordID, UserID, TenancyKey string
 }
 
-// appEndpointSignIn reads the request's app password for the install:
-// Basic with the person's email (or the password's ID) as the name, or a
-// bearer. An unknown password, a name that isn't its person's, or a person
-// no longer granted the app are all the same refusal.
-func appEndpointSignIn(app core.App, request *http.Request, install storedAppInstall, now time.Time) (appEndpointPerson, string, bool) {
-	username, secret, basic := request.BasicAuth()
-	if !basic {
-		bearer, found := strings.CutPrefix(request.Header.Get("Authorization"), "Bearer ")
-		if !found {
-			return appEndpointPerson{}, "", false
-		}
-		secret = strings.TrimSpace(bearer)
-	}
-	if secret == "" {
-		return appEndpointPerson{}, username, false
-	}
-	stored := struct {
-		ID         string `db:"id"`
-		UserID     string `db:"user_id"`
-		TenancyKey string `db:"tenancy_key"`
-		LastUsedAt int64  `db:"last_used_at"`
-		Email      string `db:"email"`
-	}{}
-	if err := app.DB().NewQuery(`SELECT [[password]].[[id]], [[password]].[[user_id]], [[password]].[[tenancy_key]],
-			[[password]].[[last_used_at]], [[user]].[[email]]
-		FROM {{leafen_app_passwords}} [[password]] JOIN {{users}} [[user]] ON [[user]].[[id]] = [[password]].[[user_id]]
-		WHERE [[password]].[[secret_hash]] = {:hash} AND [[password]].[[install_id]] = {:install}`).
-		Bind(dbx.Params{"hash": appPasswordHash(secret), "install": install.ID}).One(&stored); err != nil {
-		return appEndpointPerson{}, username, false
-	}
-	// An account with no email signs in with the password's ID; an empty name never matches.
-	if basic && (stored.Email == "" || !strings.EqualFold(strings.TrimSpace(username), stored.Email)) && username != stored.ID {
-		return appEndpointPerson{}, username, false
-	}
-	if active, err := accountMayAct(app, stored.UserID); err != nil || !active {
-		return appEndpointPerson{}, username, false
-	}
-	if granted, err := appGranted(app, install.ID, stored.TenancyKey, stored.UserID); err != nil || !granted {
-		return appEndpointPerson{}, username, false
-	}
-	if workspaces, err := appPersonOrdinaryWorkspaces(app, stored.UserID, stored.TenancyKey); err != nil || len(workspaces) == 0 {
-		return appEndpointPerson{}, username, false
-	}
-	if now.Sub(time.UnixMilli(stored.LastUsedAt)) >= appPasswordUsedEvery {
-		_, _ = app.DB().Update(appPasswordsTable, dbx.Params{"last_used_at": now.UnixMilli()}, dbx.HashExp{"id": stored.ID}).Execute()
-	}
-	return appEndpointPerson{PasswordID: stored.ID, UserID: stored.UserID, TenancyKey: stored.TenancyKey}, username, true
-}
-
 // appEndpointAuthority is what the worker may do as the person: their app
 // connection, made as opening the app makes it when they haven't yet.
 func appEndpointAuthority(app core.App, install storedAppInstall, manifest appManifest, person appEndpointPerson) (*userKeyAuthority, error) {
@@ -173,8 +119,8 @@ func appEndpointAuthority(app core.App, install storedAppInstall, manifest appMa
 		return nil, err
 	}
 	readyAppPersonData(app, usable, person.UserID)
-	if authority, err := appPersonAuthority(app, install, manifest, person.TenancyKey, person.UserID); err == nil {
-		return authority, nil
+	if authority, err := appPersonAuthority(app, install, manifest, person.TenancyKey, person.UserID); err == nil || storageFailure(err) {
+		return authority, err
 	}
 	if _, err := prepareAppForPerson(app, usable, person.UserID); err != nil {
 		return nil, err
@@ -255,9 +201,14 @@ func serveAppEndpoint(event *core.RequestEvent) error {
 	// to the worker, as a Bitwarden client's token does. Until then it is a
 	// person's like any other.
 	person, limitKey := appEndpointPerson{}, ""
-	public := appEndpointOpened(event.App, install, endpoint)
+	public, err := appEndpointOpened(event.App, install, endpoint)
+	if err != nil {
+		return appEndpointFailure(event, "Leafen couldn't read the app.", err)
+	}
 	if public {
-		person.TenancyKey = appEndpointPublicTenancy(event.App, install, event.Request)
+		if person.TenancyKey, err = appEndpointPublicTenancy(event.App, install, event.Request); err != nil {
+			return appEndpointFailure(event, "Leafen couldn't read the app.", err)
+		}
 		limitKey = "public:" + appPasswordMisses.key(event.Request, "")
 	} else {
 		username, _, _ := event.Request.BasicAuth()
@@ -266,7 +217,10 @@ func serveAppEndpoint(event *core.RequestEvent) error {
 			event.Response.Header().Set("Retry-After", strconv.Itoa(int(appPasswordFailureWindow.Seconds())))
 			return appEndpointPlain(event, http.StatusTooManyRequests, "Too many wrong passwords; try again later.")
 		}
-		signedIn, _, ok := appEndpointSignIn(event.App, event.Request, install, now)
+		signedIn, _, ok, err := appEndpointSignIn(event.App, event.Request, install, now)
+		if err != nil {
+			return appEndpointFailure(event, "Leafen couldn't read the app password.", err)
+		}
 		if !ok {
 			if event.Request.Header.Get("Authorization") != "" {
 				appPasswordMisses.miss(misses, now)
@@ -277,7 +231,10 @@ func serveAppEndpoint(event *core.RequestEvent) error {
 		}
 		person, limitKey = signedIn, signedIn.UserID
 	}
-	limits := loadAppEndpointLimits(event.App, install.ID)
+	limits, err := loadAppEndpointLimits(event.App, install.ID)
+	if err != nil {
+		return appEndpointFailure(event, "Leafen couldn't read the app.", err)
+	}
 	ticket := uint64(0)
 	defer appEndpointGates.leave(install.ID, &ticket)
 	release, refusal := appEndpointGates.admit(install.ID, limitKey, limits, now, &ticket)
@@ -316,7 +273,9 @@ func serveAppEndpoint(event *core.RequestEvent) error {
 	if declared := event.Request.ContentLength; declared > fileTransferMaxFileBytes {
 		return appEndpointPlain(event, http.StatusRequestEntityTooLarge, "The request is larger than Leafen keeps.")
 	} else if declared > appEndpointBodyMaxBytes || (asFile && declared > 0) {
-		if left, err := appEndpointStorageLeft(event.App, install.ID, person.UserID, limits, declared); err != nil || !left {
+		if left, err := appEndpointStorageLeft(event.App, install.ID, person.UserID, limits, declared); err != nil {
+			return appEndpointFailure(event, "Leafen couldn't read what the person keeps.", err)
+		} else if !left {
 			return appEndpointPlain(event, http.StatusInsufficientStorage,
 				"You keep as much through this app as its administrator allows; remove files you don't need.")
 		}
@@ -493,7 +452,9 @@ func appEndpointKeepBody(event *core.RequestEvent, actor func() (appEndpointActo
 		spool.Close()
 		os.Remove(spool.Name())
 	}()
-	if left, err := appEndpointStorageLeft(event.App, installID, who.personID(), limits, size); err != nil || !left {
+	if left, err := appEndpointStorageLeft(event.App, installID, who.personID(), limits, size); err != nil {
+		return fileTransferFile{}, false, appEndpointFailure(event, "Leafen couldn't read what the person keeps.", err)
+	} else if !left {
 		return refuse(http.StatusInsufficientStorage, "You keep as much through this app as its administrator allows; remove files you don't need.")
 	}
 	contentType := event.Request.Header.Get("Content-Type")
@@ -533,20 +494,5 @@ func appEndpointServeFile(event *core.RequestEvent, actor func() (appEndpointAct
 		return appEndpointPlain(event, http.StatusBadGateway, "The app's answer isn't one Leafen sends.")
 	}
 	defer read.Filesystem.Close()
-	if event.Response.Header().Get("Content-Type") == "" {
-		event.Response.Header().Set("Content-Type", read.Record.GetString("content_type"))
-	}
-	event.Response.Header().Set("Content-Disposition", "attachment")
-	return serveNamedFile(read.Filesystem, event.Response, event.Request, read.Record.BaseFilesPath()+"/"+read.Record.GetString("blob"),
-		read.Record.GetString("original_name"))
-}
-
-// appEndpointPublicTenancy is the organization an unsigned request names
-// with ?org=, when the app has a workspace there; otherwise none.
-func appEndpointPublicTenancy(app core.App, install storedAppInstall, request *http.Request) string {
-	organization := request.URL.Query().Get("org")
-	if organization == "" || !appWorkspaceTenancyKnown(app, install.ID, "org:"+organization) {
-		return ""
-	}
-	return "org:" + organization
+	return serveStoredFileAsAnswer(event, read.Filesystem, read.Record)
 }

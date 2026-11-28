@@ -274,7 +274,7 @@ func (checker *notionFormulaChecker) call(name string, values []*databaseFormula
 		// A method's target is named after what is inside it.
 		types = append(types, checker.check(values[0], scope))
 		if known {
-			checker.problem(notionFormulaArgumentProblem(name, 0, types[0], method))
+			checker.problem(checker.argumentProblem(name, 0, types[0], method))
 		}
 	}
 	if !known && method {
@@ -284,7 +284,7 @@ func (checker *notionFormulaChecker) call(name string, values []*databaseFormula
 	case !method && name == "prop":
 		return checker.property(values, scope)
 	case !method && (name == "let" || name == "lets"):
-		return checker.let(name, values, scope)
+		return checker.let(values, scope)
 	}
 	arity, counted := notionFormulaArity[name]
 	opened := len(checker.problems)
@@ -305,7 +305,7 @@ func (checker *notionFormulaChecker) call(name string, values []*databaseFormula
 		if counted && arity[1] != notionFormulaAnyCount && index >= arity[1] {
 			checker.problemBefore(before, "Too many arguments for "+name+"().")
 		}
-		checker.problemBefore(before, notionFormulaArgumentProblem(name, index, kind, method))
+		checker.problemBefore(before, checker.argumentProblem(name, index, kind, method))
 	}
 	if !known {
 		return ""
@@ -329,22 +329,7 @@ func (checker *notionFormulaChecker) call(name string, values []*databaseFormula
 		// The first kind's concat() joins texts alone (notionFormulaConvert).
 		checker.problem("concat() can't take these values here.")
 	}
-	switch name {
-	case "if":
-		if len(types) == 3 {
-			return notionFormulaShared(types[1], types[2])
-		}
-		return ""
-	case "ifs":
-		results := []string{}
-		for index := 1; index < len(types); index += 2 {
-			results = append(results, types[index])
-		}
-		if len(types)%2 == 1 {
-			results = append(results, types[len(types)-1])
-		}
-		return notionFormulaShared(results...)
-	case "empty":
+	if name == "empty" {
 		return notionFormulaEmptyType(values, method)
 	}
 	if kind, listed := notionFormulaListResult(name, types); listed {
@@ -353,37 +338,35 @@ func (checker *notionFormulaChecker) call(name string, values []*databaseFormula
 	return notionFormulaReturns[name]
 }
 
+// property reads prop("Name"); a name not written as text leaves prop itself
+// not defined, as Notion's (seen 2026-11-28: prop(Price), prop(1), prop()
+// and prop("")).
 func (checker *notionFormulaChecker) property(values []*databaseFormulaNode, scope map[string]string) string {
-	if len(values) == 1 && values[0].kind == databaseFormulaNodeString {
+	if len(values) == 1 && values[0].kind == databaseFormulaNodeString && values[0].text != "" {
 		kind, exists := checker.properties[values[0].text]
 		return checker.named(values[0].text, kind, exists)
 	}
+	checker.problem("prop is not defined.")
 	for _, value := range values {
 		checker.check(value, scope)
 	}
 	return ""
 }
 
-// let checks let(name, value, body) and lets(name, value, …, body): each
-// name is the type of its value in what follows. Without its three values,
-// let's are values like any other ("let(x)": x is not defined).
-func (checker *notionFormulaChecker) let(name string, values []*databaseFormulaNode, scope map[string]string) string {
-	if name == "let" && (len(values) < 3 || values[0].kind != databaseFormulaNodeIdentifier) {
-		for _, value := range values {
-			checker.check(value, scope)
-		}
-		return ""
-	}
-	if len(values) == 0 {
-		return ""
-	}
-	inner := scope
+// let checks let() and lets() alike, as Notion's does (seen 2026-11-28
+// through the API and in the editor): each value with one after it is a name,
+// of that value's type in what follows — one that isn't a name is refused —,
+// and an odd last value is what they give (let(x) works out x, which nothing
+// names; let(x, 1) gives nothing; let(x, 2, x * 3, 9) is refused).
+func (checker *notionFormulaChecker) let(values []*databaseFormulaNode, scope map[string]string) string {
+	inner, refused := scope, false
 	last := len(values) - 1
-	if name == "let" {
-		last = 2
-	}
-	for index := 0; index+1 < last; index += 2 {
+	for index := 0; index < last; index += 2 {
 		if values[index].kind != databaseFormulaNodeIdentifier {
+			if !refused {
+				checker.problem("A name belongs here.")
+				refused = true
+			}
 			checker.check(values[index], inner)
 		}
 		kind := checker.check(values[index+1], inner)
@@ -391,11 +374,10 @@ func (checker *notionFormulaChecker) let(name string, values []*databaseFormulaN
 			inner = notionFormulaWith(inner, map[string]string{values[index].text: kind})
 		}
 	}
-	result := checker.check(values[last], inner)
-	for _, extra := range values[last+1:] {
-		checker.check(extra, inner)
+	if len(values)%2 == 0 {
+		return ""
 	}
-	return result
+	return checker.check(values[last], inner)
 }
 
 func notionFormulaWith(scope map[string]string, names map[string]string) map[string]string {

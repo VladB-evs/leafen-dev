@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // pagePermissionRestricted is the role a permission line names when a page

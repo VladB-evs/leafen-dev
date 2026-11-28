@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Falha ao carregar o ficheiro.",
   "uploadServerUnreachable": "Não foi possível carregar {{fileName}}: não é possível contactar o servidor.",
   "uploadFileTooLarge": "O ficheiro é demasiado grande. O limite atual de carregamento é 5 GB.",
-  "uploadUnsafeFileType": "Não é possível carregar ficheiros de conteúdo Web ativo, como HTML, SVG, XML e JavaScript.",
   "uploadFinalizing": "A finalizar",
   "uploadingFile": "A carregar {{fileName}}",
   "uploadPreparing": "A preparar",
@@ -317,6 +316,10 @@
     "removedAll_many": "{{count}} cópias removidas.",
     "removedAll_other": "{{count}} cópias removidas.",
     "unavailable": "O bloco original não está disponível.",
+    "noAccess": "Sem acesso",
+    "noAccessBody": "Só quem consegue abrir a página do original pode ver o que ele contém.",
+    "accessRequested": "Acesso solicitado",
+    "accessRequestLater": "Tente mais tarde",
     "unsyncAllKept_one": "{{count}} cópia ficou como estava: não é possível alterar a página nem o conteúdo.",
     "unsyncAllKept_many": "{{count}} cópias ficaram como estavam: não é possível alterar as páginas nem o conteúdo.",
     "unsyncAllKept_other": "{{count}} cópias ficaram como estavam: não é possível alterar as páginas nem o conteúdo.",
@@ -614,6 +617,7 @@
     "openInLeafen": "Abrir no Leafen"
   },
   "blockEmpty": {
+    "missing": "«{{name}}» não veio com a importação — adicione-o aqui",
     "upload": "Carregar",
     "link": "Link",
     "chooseFile": "Escolher ficheiro",

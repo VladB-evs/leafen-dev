@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // User HTML (docs/app-platform.md 14): an uploaded HTML file — an
@@ -141,6 +141,9 @@ func issuePublicHTMLFrameRoute(event *core.RequestEvent) error {
 		}
 	}
 	files, err := loadGraphFileAuthorityRecords(event.App, workspace.Id, []string{fileID})
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || !isSandboxedHTML(files[fileID].ContentType) {
 		return publicContentFileNotFound(event)
 	}
@@ -160,17 +163,27 @@ func serveHTMLFrameRoute(event *core.RequestEvent) error {
 		return event.NoContent(http.StatusNotFound)
 	}
 	record, err := event.App.FindRecordById(filesCollection, fileID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || !isSandboxedHTML(record.GetString("content_type")) {
 		return event.NoContent(http.StatusNotFound)
 	}
-	if pending, err := productFileDeletionPending(event.App, fileID); err != nil || pending {
+	if pending, err := productFileDeletionPending(event.App, fileID); err != nil {
+		return err
+	} else if pending {
 		return event.NoContent(http.StatusNotFound)
 	}
 	workspace, err := event.App.FindRecordById(workspacesCollection, record.GetString("workspace"))
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || workspace.GetString("deletion_job_id") != "" {
 		return event.NoContent(http.StatusNotFound)
 	}
-	if allowed, err := userHTMLAllowed(event.App, workspace.GetString("organization")); err != nil || !allowed {
+	if allowed, err := userHTMLAllowed(event.App, workspace.GetString("organization")); err != nil {
+		return err
+	} else if !allowed {
 		return event.NoContent(http.StatusForbidden)
 	}
 	fsys, err := event.App.NewFilesystem()

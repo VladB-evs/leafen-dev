@@ -46,8 +46,8 @@
   opacity: 0.6;
 }
 
-/* The first screen's one dim line under its button (user decision
-   2026-11-19): the question, and the link that opens the restore. */
+/* The first screen's one dim line under its button: the question, and the
+   link that opens the restore. */
 .restoreLink {
   margin: 12px 0 0;
   color: var(--text-tertiary);

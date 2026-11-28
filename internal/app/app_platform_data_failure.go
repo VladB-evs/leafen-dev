@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An app's data that couldn't be made in a workspace, or brought up to the
@@ -34,7 +34,9 @@ const (
 // people open the app, and says when it couldn't keep it. A person's is
 // kept with the first person it failed for.
 func noteAppDataFailure(app core.App, install storedAppInstall, failure error, kind appDataFailureKind, actorID string) error {
-	if last, _ := appDataFailureReason(app, install.ID, kind); last == failure.Error() {
+	if last, err := appDataFailureReason(app, install.ID, kind); err != nil {
+		return err
+	} else if last == failure.Error() {
 		return nil
 	}
 	detail := map[string]any{"error": failure.Error()}
@@ -96,6 +98,23 @@ func noteAppPersonDataOutcome(app core.App, install storedAppInstall, tenancyKey
 	return noteAppDataFailure(app, install, failure, appDataFailurePerson, userID)
 }
 
+// showAppInstallStopReason puts in the app's details why it was revoked or
+// stopped.
+func showAppInstallStopReason(app core.App, install storedAppInstall, wire *appInstallWire) error {
+	column, reason := "", (*string)(nil)
+	switch install.Status {
+	case "revoked":
+		column, reason = "revoked_reason", &wire.RevokedReason
+	case "stopped":
+		column, reason = "paused_reason", &wire.PausedReason
+	default:
+		return nil
+	}
+	_, err := queryRow(app.DB().NewQuery(`SELECT [[`+column+`]] FROM {{leafen_app_installs}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": install.ID}), reason)
+	return err
+}
+
 // showAppDataFailures puts what the app's details say of its data in them:
 // an organization's (appDataFailureShown) and how many people's own data
 // still failed, with the reason most of them failed for.
@@ -106,6 +125,7 @@ func showAppDataFailures(app core.App, install storedAppInstall, wire *appInstal
 		Reason string `db:"reason"`
 		People int    `db:"people"`
 	}{}
+	// dropped read: shown only; unread, no failures are listed this time
 	if err := app.DB().NewQuery(`SELECT [[link]].[[person_data_failure]] AS [[reason]], COUNT(*) AS [[people]]
 		FROM {{leafen_app_connections}} [[link]]
 		JOIN {{leafen_mcp_connections}} [[connection]] ON [[connection]].[[id]] = [[link]].[[connection_id]] AND [[connection]].[[revoked_at]] = 0
@@ -129,6 +149,7 @@ func appDataFailureShown(app core.App, install storedAppInstall) (reason string,
 		Failed int `db:"failed"`
 		Behind int `db:"behind"`
 	}{}
+	// dropped read: shown only; unread, no failure is shown this time
 	if err := app.DB().NewQuery(`SELECT
 			COALESCE(SUM([[setup_state]] = {:failed}), 0) AS [[failed]],
 			COALESCE(SUM([[setup_state]] = {:done} AND [[data_package]] != {:package}), 0) AS [[behind]]
@@ -138,11 +159,11 @@ func appDataFailureShown(app core.App, install storedAppInstall) (reason string,
 		return "", false
 	}
 	if left.Failed > 0 {
-		reason, _ = appDataFailureReason(app, install.ID, appDataFailureSetup)
+		reason, _ = appDataFailureReason(app, install.ID, appDataFailureSetup) // dropped read: the details only show it; unread, none
 		return reason, false
 	}
 	if left.Behind > 0 {
-		reason, _ = appDataFailureReason(app, install.ID, appDataFailureUpdate)
+		reason, _ = appDataFailureReason(app, install.ID, appDataFailureUpdate) // dropped read: the details only show it; unread, none
 		return reason, reason != ""
 	}
 	return "", false

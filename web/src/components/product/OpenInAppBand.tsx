@@ -19,8 +19,8 @@ function dismissed(): boolean {
 }
 
 /**
- * A phone's browser offers the Leafen app (the multi-server decision's
- * 2026-10-20 "같은 날 다듬음"): a thin band opening this page in the app,
+ * A phone's browser offers the Leafen app: a thin band opening this page in
+ * the app,
  * which signs in through this browser where it isn't signed in. An iPhone's
  * Safari adds "add to Home Screen", whose sheet says a home-screen Leafen
  * gets notifications and how to add it, with a one-time code to sign in

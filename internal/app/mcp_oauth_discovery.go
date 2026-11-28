@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type mcpOAuthAuthorizationServerMetadata struct {
@@ -93,7 +93,7 @@ func framingOrigins(request *http.Request) ([]string, error) {
 // outwardServerOrigin is the address a person takes elsewhere — a link, a code
 // an agent connects with, an address to register, each in the answer to their own
 // signed-in request: the written address, else a running tunnel's, else as the
-// request sees it (tunnel decision of 2026-10-13, 5). A mail, read by someone
+// request sees it. A mail, read by someone
 // else than who asked for it, takes mailServerOrigin.
 func outwardServerOrigin(request *http.Request) (string, error) {
 	if origin := configuredPublicOrigin(); origin != "" {

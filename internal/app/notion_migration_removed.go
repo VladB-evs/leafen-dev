@@ -10,13 +10,13 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
-// What the source deleted, when the same plan runs again (decision "설계 우선
-// Notion 이사" 3절 원칙 4; 2026-10-13: a line changed in a bundle's source, or
+// What the source deleted, when the same plan runs again (what changed in
+// Notion during the move comes; 2026-10-13: a line changed in a bundle's source, or
 // a block deleted in Notion, stayed beside what replaced it). A run again
 // takes away a block the source no longer has inside a page it read again,
 // as deleting it on screen does — to the page's version history and the

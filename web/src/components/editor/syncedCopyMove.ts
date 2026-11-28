@@ -150,8 +150,8 @@ function crossingPlan(adapter: NativeEditorGraphAdapter, direction: "up" | "down
 }
 
 /**
- * Blocks crossing the edge shown at the press where they go (user decision
- * 2026-11-12: a press answers on the next frame — they went and came only
+ * Blocks crossing the edge shown at the press where they go (a press answers
+ * on the next frame — they went and came only
  * once the server had carried them and both pages were read again): gone
  * from the graph the source draws, and in the destination's at their spots,
  * each right after the block it follows, with the text they had; let go once

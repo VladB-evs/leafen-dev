@@ -17,11 +17,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Moving a whole server to another (the agent decision of 2026-10-19 09:31):
+// Moving a whole server to another:
 // the new server, empty but for its administrator, opens a place to receive
 // for an hour and gives a code; the old server, given it, stops taking
 // changes, lets go of its address and writes a snapshot — the scheduled
@@ -120,9 +120,10 @@ func serverMoveRequestOrigin(request *http.Request) string {
 // (workspaceArchiveTargetPageSQL) — the rule of every page count a person
 // sees (2026-11-17: a server of five pages showed 7 sent and 7 taken in, and
 // two edits of its People database among the edits).
-func countServerContents(app core.App) administratorServerMoveCounts {
+// Counts not read are an error, never a server holding nothing.
+func countServerContents(app core.App) (administratorServerMoveCounts, error) {
 	counts := administratorServerMoveCounts{}
-	_ = app.DB().NewQuery(`WITH [[server_made]] AS (
+	_, err := queryRow(app.DB().NewQuery(`WITH [[server_made]] AS (
 			SELECT [[page]].[[id]] FROM {{leafen_pages}} AS [[page]] WHERE NOT (`+workspaceArchiveTargetPageSQL("[[page]]")+`)
 		)
 		SELECT
@@ -130,8 +131,16 @@ func countServerContents(app core.App) administratorServerMoveCounts {
 		(SELECT COUNT(*) FROM {{leafen_workspaces}}),
 		(SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[id]] NOT IN (SELECT [[id]] FROM [[server_made]])),
 		(SELECT COUNT(*) FROM {{leafen_files}}),
-		(SELECT COUNT(*) FROM {{leafen_page_history_events}} WHERE [[page_id]] NOT IN (SELECT [[id]] FROM [[server_made]]))`).
-		Row(&counts.People, &counts.Workspaces, &counts.Pages, &counts.Files, &counts.Edits)
+		(SELECT COUNT(*) FROM {{leafen_page_history_events}} WHERE [[page_id]] NOT IN (SELECT [[id]] FROM [[server_made]]))`),
+		&counts.People, &counts.Workspaces, &counts.Pages, &counts.Files, &counts.Edits)
+	return counts, err
+}
+
+// serverContentsShown is countServerContents for a screen that only shows
+// them.
+func serverContentsShown(app core.App) administratorServerMoveCounts {
+	// dropped read: shown only; unread, they show as none until read again.
+	counts, _ := countServerContents(app)
 	return counts
 }
 

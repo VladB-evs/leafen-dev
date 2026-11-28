@@ -5,8 +5,8 @@ import (
 	"encoding/hex"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -142,7 +142,7 @@ func (r *durableJobRunner) finishWorkspaceMarkdownReplace(
 	payload workspaceImportJobPayload,
 ) error {
 	if _, err := loadStoredWorkspaceImportSource(r.app, job.ID); err != nil {
-		return workspaceImportStateErrorAt("replace-finish-source")
+		return refusedUnlessStorage(workspaceImportStateErrorAt("replace-finish-source"), err)
 	}
 	err := r.app.RunInTransaction(func(txApp core.App) error {
 		current, err := loadStoredJob(txApp, job.ID, job.Owner)

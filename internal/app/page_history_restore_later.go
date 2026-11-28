@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -161,7 +161,7 @@ func isPageHistoryDatabaseBlock(app core.App, id string, entry structuralBlockMe
 	}
 	page, err := app.FindRecordById(pagesCollection, child)
 	if err != nil {
-		return false, nil
+		return false, refusedUnlessStorage(nil, err)
 	}
 	return isFullPageDatabase(page), nil
 }
@@ -171,6 +171,9 @@ func isPageHistoryDatabaseBlock(app core.App, id string, entry structuralBlockMe
 func trashPageHistoryLaterSubPages(app core.App, actorID, requestID string, pageIDs []string) error {
 	for _, id := range pageIDs {
 		page, err := app.FindRecordById(pagesCollection, id)
+		if storageFailure(err) {
+			return err
+		}
 		if err != nil || page.GetBool("in_trash") {
 			continue
 		}

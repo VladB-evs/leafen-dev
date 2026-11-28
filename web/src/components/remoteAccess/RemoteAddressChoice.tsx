@@ -48,10 +48,9 @@ type Step = "checking" | "choose" | "own" | "domain" | "domainCheck" | "tailscal
 
 /**
  * Choosing the server's outside address once, when something first needs
- * one (the built-in tunnel decision's changes of 2026-10-19): agents on the
- * internet, phones and people outside reach the server only at an address of
- * its own. One thing is decided here (the one-thing-per-screen decision of
- * 2026-11-09): whether it opens from anywhere. The recommended way is the one
+ * one: agents on the internet, phones and people outside reach the server
+ * only at an address of its own. One thing is decided here: whether it opens
+ * from anywhere. The recommended way is the one
  * large button — a free public address from the administrator's own
  * Tailscale, signed in right here — with an example under it of what an
  * address does (OutsideAddressGuide); once chosen, a QR opens the sign-in on
@@ -167,7 +166,7 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
 
   // Handed to an agent, or given here, the screen notices the address set and
   // its check; an agent's `leafen tailscale` or `leafen address` from the
-  // terminal is followed from the choice as well (user decision 2026-11-09).
+  // terminal is followed from the choice as well.
   // While Tailscale or a quick tunnel opens, the screen follows it, a little
   // more often. One of the person's tabs in sight asks for all of them; a tab
   // behind asks nothing (2026-11-13: every tab asked every three seconds).
@@ -331,8 +330,7 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
             <span>{t("serverConsole:tunnel.tailscalePlan")}</span>
           </button>
           {/* A company's or home server with a way in already (port forwarding, a
-              domain) is pointed at its own domain without opening "다른 방법" (user
-              decision 2026-11-13). A server seen as a company's never comes here: it
+              domain) is pointed at its own domain without opening "다른 방법". A server seen as a company's never comes here: it
               opens on its own screen ("own", companyBody), so the two never meet. */}
           <button type="button" className={styles.directHint} disabled={busy || step === "checking"} data-remote-direct-hint onClick={openDomain}>
             <Trans t={t} i18nKey="serverConsole:remoteChoice.directHint" components={{ way: <strong /> }} />
@@ -356,8 +354,8 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
               </button>
             </div>
           </details>
-          {/* Doing it is the way, "나중에" a small one that says what waiting costs (the
-              one-program decision of 2026-10-27, 7) — in the first run's step and Settings' dialog alike. */}
+          {/* Doing it is the way, "나중에" a small one that says what waiting costs —
+              in the first run's step and Settings' dialog alike. */}
           <div className={styles.screenLater}>
             <button type="button" className={styles.laterLink} disabled={busy} data-remote-choice="later" onClick={() => onClose()}>
               {t("serverConsole:remoteChoice.later")}

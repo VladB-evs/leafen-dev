@@ -44,9 +44,24 @@ export function joinFromView(event: Event, moved: EditorSelection): PageViewJoin
   return detail?.shift && detail.down && event.target instanceof Element ? { view: event.target, moving: "page", selection: moved } : null;
 }
 
-/** The page's blocks of a joined choice moved by its own walk: the join goes on with them. */
-export function keepJoin(join: JoinRef, selection: EditorSelection) {
-  if (join.current) join.current.selection = selection;
+/**
+ * The page's blocks of a joined choice moved by its own walk: Shift
+ * stretching them, the join goes on with them; a walk without it moves the
+ * choice on to the blocks alone, the view's items let go, as Notion's ↓
+ * chooses only the block after (seen 2026-11-27); one that moved nothing,
+ * at the page's end, keeps it. The one place a walk of the page's blocks
+ * decides the join's end.
+ */
+export function keepJoin(join: JoinRef, selection: EditorSelection, stretching: boolean) {
+  const joined = join.current;
+  if (!joined) return;
+  const same = selection.size === joined.selection.size && [...selection].every((id) => joined.selection.has(id));
+  if (stretching || same) {
+    joined.selection = selection;
+    return;
+  }
+  join.current = null;
+  if (joined.view.isConnected) tell(joined.view, { act: "end" });
 }
 
 /** A joined choice whose page half went another way (a press, an undo): the view lets its items go too. */

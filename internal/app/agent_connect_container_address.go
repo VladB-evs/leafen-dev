@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The address `leafen connect` names for the server. On this computer it is

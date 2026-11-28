@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // An answer larger than leafen_call gives back (an export's file, a backup's
@@ -238,9 +238,12 @@ func operationAnswerConnectionHolds(app core.App, payload operationAnswerDownloa
 		OwnerID   string `db:"owner_id"`
 		RevokedAt int64  `db:"revoked_at"`
 	}{}
-	err := app.DB().NewQuery(`SELECT [[owner_id]], [[revoked_at]] FROM {{leafen_mcp_connections}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": payload.ConnectionID}).One(&connection)
-	if err != nil || connection.OwnerID != payload.PrincipalID || connection.RevokedAt != 0 {
+	found, err := queryOne(app.DB().NewQuery(`SELECT [[owner_id]], [[revoked_at]] FROM {{leafen_mcp_connections}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": payload.ConnectionID}), &connection)
+	if err != nil {
+		return false, err
+	}
+	if !found || connection.OwnerID != payload.PrincipalID || connection.RevokedAt != 0 {
 		return false, nil
 	}
 	if holds, err := connectionLineageHolds(app, payload.ConnectionID); err != nil || !holds {

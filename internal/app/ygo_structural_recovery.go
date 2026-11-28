@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const graphStructureOrphanRecoveredCauseCode = "GRAPH_STRUCTURE_ORPHAN_RECOVERED"

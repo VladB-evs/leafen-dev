@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const maxDatabaseQueryBodyBytes = 256 * 1024
@@ -32,8 +32,7 @@ func handleDatabaseQuery(event *core.RequestEvent) error {
 		return writeDatabaseQueryError(event, errors.New(errorCodeDatabaseQueryInvalid))
 	}
 	// Read as its asker means it (database_query_asked.go); a linked view reads its source's rows.
-	databaseQueryAsAsked(event, user.Id, &input)
-	pageID, err := databaseQuerySourcePage(event.App, user.Id, pageID, input)
+	pageID, err := databaseQuerySourcePageAsAsked(event, user.Id, pageID, &input)
 	if err != nil {
 		return writeDatabaseQueryError(event, err)
 	}

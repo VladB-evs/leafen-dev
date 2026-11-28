@@ -3,8 +3,8 @@ package app
 import (
 	"context"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // A data source's fetch reads it through the page holding it, in a
@@ -79,6 +79,7 @@ func readMCPDataSource(ctx context.Context, app core.App, dataSourceID string) (
 		}
 		// A data source's URL is its database's, as Notion's fetch gives it.
 		url := mcpDataSourceURL(txApp, dataSourceID)
+		// dropped read: an address only; unread, the source's own is given
 		if containerID, err := loadDatabaseSQLSourceContainerID(txApp, location); err == nil {
 			url = mcpDatabaseAddress(authority, containerID)
 		}

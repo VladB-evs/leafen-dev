@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's get-file-download-urls (seen 2026-11-13) gives fresh download
@@ -173,6 +173,7 @@ func mcpBlockFileReadable(app core.App, authority mcpAuthority, blockID, fileID 
 		return false
 	}
 	block, found, err := loadStoredNotionBlock(app, resolved)
+	// dropped read: unread, the file is taken as one the agent can't open, the narrower side
 	if err != nil || !found || graphCalloutIconFileID(block.Type, json.RawMessage(block.Content)) != fileID {
 		return false
 	}
@@ -180,5 +181,6 @@ func mcpBlockFileReadable(app core.App, authority mcpAuthority, blockID, fileID 
 		return false
 	}
 	page, err := authorizePageBody(app, authority.PrincipalID, block.PageID, permissionWorkspaceRead)
+	// dropped read: unread, the file is taken as one the agent can't open, the narrower side
 	return err == nil && page.Workspace.WorkspaceID == block.WorkspaceID
 }

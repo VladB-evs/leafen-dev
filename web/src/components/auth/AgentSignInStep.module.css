@@ -1,5 +1,5 @@
 /* The sentence a person sends their agent, large in the middle of the step,
-   with its one copy button beside it (user decision 2026-11-22): the
+   with its one copy button beside it: the
    sentence wraps as its words do, its code stays whole. */
 .sentence {
   display: flex;

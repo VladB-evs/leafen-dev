@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func (r *durableJobRunner) applyWorkspaceArchiveImportChunk(job storedJob, payload workspaceImportJobPayload) error {
@@ -30,7 +30,7 @@ func (r *durableJobRunner) applyWorkspaceArchiveImportChunkKind(job storedJob, p
 	}
 	source, err := loadStoredWorkspaceImportSource(r.app, job.ID)
 	if err != nil || source.Format != workspaceImportFormatNativeArchiveV2 {
-		return workspaceImportStateError()
+		return refusedUnlessStorage(workspaceImportStateError(), err)
 	}
 	if !payload.SourceVerified {
 		if err := verifyWorkspaceImportSource(r.app.DataDir(), source); err != nil {
@@ -472,7 +472,7 @@ func (r *durableJobRunner) publishWorkspaceArchiveImport(
 	}
 	roots, err := loadWorkspaceArchiveImportPageIDs(txApp, current.ID, true)
 	if err != nil || (len(roots) == 0 && !empty) {
-		return workspaceImportStateErrorAt("archive-publish-roots")
+		return refusedUnlessStorage(workspaceImportStateErrorAt("archive-publish-roots"), err)
 	}
 	if len(roots) > 0 {
 		payload.RootPageID = roots[0]

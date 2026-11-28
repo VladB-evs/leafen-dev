@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func completeAuthProviderSignIn(
@@ -26,11 +26,15 @@ func completeAuthProviderSignIn(
 	// A first sign-in makes an account, its password one no one knows,
 	// hashed before the transaction (password_outside_transaction.go).
 	newPassword := preparedPassword{}
-	if _, identityExists, err := findAuthProviderUser(app, state.Provider, claims.Issuer, claims.Subject); err == nil && !identityExists {
+	if _, identityExists, err := findAuthProviderUser(app, state.Provider, claims.Issuer, claims.Subject); err != nil {
+		return "", err
+	} else if !identityExists {
 		if _, err := findAccountByEmail(app, claims.Email); errors.Is(err, sql.ErrNoRows) {
-			if prepared, err := unknownPassword(app, "lap_"); err == nil {
-				newPassword = prepared
+			prepared, err := unknownPassword(app, "lap_")
+			if err != nil {
+				return "", err
 			}
+			newPassword = prepared
 		}
 	}
 	err = app.RunInTransaction(func(txApp core.App) error {

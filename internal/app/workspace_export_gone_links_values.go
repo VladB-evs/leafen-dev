@@ -5,7 +5,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // The parts of an archive that name a database out of sight through a

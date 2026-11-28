@@ -84,7 +84,7 @@ export function appCallAnswerer({ app: opened, session, tokenRef, t, language, n
     return tokenRef.current.token;
   }
 
-  // People's credentials (the mail decision of 2026-10-07): Leafen asks for
+  // People's credentials: Leafen asks for
   // them in its own window with the person's own sign-in, never the app's
   // token, and the app learns only which are given.
   async function credentials(method: string, key: string): Promise<unknown> {

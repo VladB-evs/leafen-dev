@@ -17,10 +17,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Two of three (decided 2026-10-18, the standby's arbiter): the place is
+// Two of three (the standby's arbiter): the place is
 // the pair's judge, and the two servers also ask each other directly, at the
 // addresses the connection code and the standby's beat carry, signed with a
 // secret only the pair holds. A primary pauses only when it can reach

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's database block keeps a title of its own apart from its sources'
@@ -49,6 +49,7 @@ func databaseBlockTitle(content map[string]any) (string, bool) {
 func loadDatabaseBlockContent(app core.App, ownerID, pageID, blockID string) map[string]any {
 	content := map[string]any{}
 	stored, found, err := storedDatabaseBlockContent(app, ownerID, pageID, blockID)
+	// dropped read: names only; unread, the block reads as one with no content of its own
 	if err != nil || !found || json.Unmarshal([]byte(stored), &content) != nil {
 		return map[string]any{}
 	}

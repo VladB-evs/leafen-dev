@@ -3,12 +3,12 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A sub-page's making is no line of its own in Notion's workspace updates
-// (seen 2026-11-17 04:4x by worker w1588 in two tabs, and 05:0x again in the
-// free test workspace's '모든 워크스페이스 업데이트', first account): a page
+// (seen 2026-11-17 in two tabs, and again later in the free test workspace's
+// '모든 워크스페이스 업데이트'): a page
 // made under another — by "/페이지", by the "+" on its row in the sidebar, or
 // as a copy of a sub-page — lists no "〈x〉 페이지를 생성했습니다 · 〈위〉".
 // Its name is an edit of it, "〈x〉 페이지를 편집했습니다 · 〈위〉" with "Aa

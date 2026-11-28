@@ -26,7 +26,7 @@ const avoid = { ko: [], en: [] }
 const lines = readFileSync(join(root, 'docs', 'screen-words.md'), 'utf8').split('\n')
 for (const line of lines.slice(lines.findIndex((each) => /^\|\s*-/u.test(each)) + 1)) {
   if (!line.startsWith('|')) break
-  const [meaning, korean, english, , koreanAvoid = '', englishAvoid = ''] = cells(line)
+  const [meaning, korean, english, koreanAvoid = '', englishAvoid = ''] = cells(line)
   for (const item of patterns(koreanAvoid)) avoid.ko.push({ ...item, use: korean, meaning })
   for (const item of patterns(englishAvoid)) avoid.en.push({ ...item, use: english, meaning })
 }

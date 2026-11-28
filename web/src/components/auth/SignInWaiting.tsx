@@ -137,7 +137,8 @@ function ServerAwayCard({ inWindow, tryAgain }: { inWindow: boolean; tryAgain: (
           <div className={styles.notice} role="status" aria-live="polite">
             <strong>{t(`authGate:serverAway.${kind}.title`)}</strong>
             <p className={css.address} dir="ltr" data-sign-in-server-address>{serverOrigin()}</p>
-            <p>{t(`authGate:serverAway.${kind}.body`)}</p>
+            {/* A failed update's reason and way back are on the server's own page at that address (schema_migration_answer.go). */}
+            <p>{t(kind === "updateFailed" ? "authGate:serverAway.updateFailed.whereWhy" : `authGate:serverAway.${kind}.body`)}</p>
           </div>
           <button className={styles.primary} type="button" disabled={trying} autoFocus={!inWindow} onClick={() => void looking.current(true)}
             data-sign-in-server-retry>

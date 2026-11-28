@@ -27,9 +27,11 @@ let steps = 0;
  * 2026-11-07; DatabaseTitleField), with the keys a page's title has there
  * (PageHeader): Escape takes the caret to its start (seen 2026-11-06), ⌘Z is
  * the page's, a run of typing one step of it (seen 2026-11-05), ⌘⇧R opens
- * the rename popover, ⌘A chooses the name and then the body, and Enter, or ↓
- * at its end, goes to the database under it. A page just made asks for its
- * caret (requestPageTitleFocus).
+ * the rename popover, ⌘A chooses the name and then the body, and ↓ at its
+ * end goes to the database under it. Enter leaves the caret where it is, in
+ * the name (Notion's, seen 2026-11-28 in Chrome in two tabs at two times, a
+ * letter typed after it landing there). A page just made asks for its caret
+ * (requestPageTitleFocus).
  */
 export function DatabasePageNameField({ pageId, title, name, className, label, untitled, onFocusBody, onRename }: {
   pageId: string;
@@ -117,10 +119,12 @@ export function DatabasePageNameField({ pageId, title, name, className, label, u
       onFocusBody("select");
       return true;
     }
+    // Enter adds no line to a name, and stays in it.
+    if (fieldEnter(event)) return true;
     // A full-page database's title has no line to go to. The arrow on at its
     // end goes to it: ← where the name reads from the right (lineArrowStep).
     const on = (event.key === "ArrowLeft" || event.key === "ArrowRight") && lineArrowStep(event.key, event.target as Element, typed.current) > 0;
-    if (fieldEnter(event) || (event.key === "ArrowDown" || on) && plain && at && at.start === at.length && at.end === at.length) {
+    if ((event.key === "ArrowDown" || on) && plain && at && at.start === at.length && at.end === at.length) {
       onFocusBody("start");
       return true;
     }

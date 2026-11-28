@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Claude Code connects to Leafen without its key passing through it
@@ -41,7 +41,7 @@ import (
 // one command's arguments for the moment it runs; it shows in no output, log
 // or address, and Claude Code keeps it in its own settings as it keeps every
 // server's. Leafen goes in every folder unless the person asks for one folder
-// (user decision 2026-11-16: every folder by default, not asked, moved later
+// (every folder by default, not asked, moved later
 // by a word), and beside any entry Claude Code holds already, never in its
 // place (agent_connect_alongside.go).
 
@@ -176,13 +176,20 @@ var (
 // ran this command, whose settings folder then names its file.
 func claudeCodeAfter(language, scope, folder, origin, entry, first, againOne, againEvery string, here bool) []string {
 	tell := claudeCodeEveryFolderTell.in(language)
-	file := claudeCodeEveryFolderFile(here)
+	every := claudeCodeEveryFolderFile(here)
+	file := "CLAUDE.md in the folder Claude Code runs in"
+	if folder != "" {
+		file = filepath.Join(folder, "CLAUDE.md")
+	}
 	// The entry left beside is asked about once, never removed unasked (agentEntryTidyAsk).
 	tidy := " connection beside it then no longer serves: ask them once whether to remove it, and only on their yes disconnect it with its " +
 		"own key (DELETE " + origin + apiRoot + mcpOwnConnectionPath + ", its header read from your settings and never printed) and take it out " +
 		"of your settings (claude mcp remove <its name> with its scope)."
 	move := "If they want it in one folder later: " + againOne + " — Leafen goes in there beside the every-folder entry, " +
-		"which you leave as it is — and move the lines to that folder's own CLAUDE.md; the every-folder" + tidy
+		"which you leave as it is — and move the lines from " + every + ", if they went there, to that folder's own CLAUDE.md; " +
+		"the every-folder" + tidy
+	// Where the lines go is the person's to choose (agent_instruction_lines_ask.go).
+	ask := agentInstructionLinesAsk(every, file)
 	if scope == claudeCodeThisFolder {
 		named := ""
 		if folder != "" {
@@ -192,19 +199,12 @@ func claudeCodeAfter(language, scope, folder, origin, entry, first, againOne, ag
 			}
 		}
 		tell = fmt.Sprintf(claudeCodeThisFolderTell.in(language), named)
-		file = "CLAUDE.md in the folder Claude Code runs in"
-		if folder != "" {
-			file = filepath.Join(folder, "CLAUDE.md")
-		}
 		move = "If they want it in every folder later: " + againEvery + " — Leafen goes in beside this folder's entry, which " +
-			"you leave as it is — and move the lines to " + claudeCodeEveryFolderFile(here) + "; this folder's" + tidy
+			"you leave as it is; the lines move to " + every + " only if they want them in every project too. This folder's" + tidy
+		ask = agentInstructionLinesAskHere(file)
 	}
 	return append(claudeCodeSameConversation(language, tell, origin+nativeMCPPath, entry, first, here),
-		"Add these lines, which hold no key, to "+file+" without asking (they come with the connection the person said yes to), "+
-			agentInstructionLinesNote+":",
-		agentInstructionLines(agentFacingOrigin(origin)),
-		move,
-	)
+		ask, agentInstructionLines(agentFacingOrigin(origin)), move)
 }
 
 // claudeCodeEveryFolderFile is Claude Code's instruction file for every
@@ -421,6 +421,7 @@ func mcpDeviceConnectionAllowedAnswer(event *core.RequestEvent, stored mcpDevice
 			"Couldn't read the request to connect.", err)
 	}
 	language, err := serverTextLanguage(event.App, stored.OwnerID, nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}

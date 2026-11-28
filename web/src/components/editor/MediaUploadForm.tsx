@@ -77,6 +77,17 @@ export function UploadingMedia({ kind, file, progress }: {
   </>;
 }
 
+/**
+ * The row of an empty image or file block an import left where a file it
+ * couldn't bring in stood: the file's name, to add it again there; none for
+ * any other empty block.
+ */
+export function missingFileRow(block: GraphBlock) {
+  const name = typeof block.content.name === "string" ? block.content.name.trim() : "";
+  if (!name || String(block.content.fileId ?? "").trim() || String(block.content.url ?? "").trim()) return undefined;
+  return blockItemText("blockEmpty.missing", { name });
+}
+
 // Notion's words for each block's row, window and link (seen 2026-10-18).
 export function emptyText(kind: DroppedFileBlockType) {
   const text = (key: string) => blockItemText(`blockEmpty.${key}`);

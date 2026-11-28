@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Upakiaji wa faili umeshindwa.",
   "uploadServerUnreachable": "Imeshindwa kupakia {{fileName}}: seva haipatikani.",
   "uploadFileTooLarge": "Faili ni kubwa mno. Kikomo cha sasa cha upakiaji ni 5 GB.",
-  "uploadUnsafeFileType": "Faili za maudhui hai ya wavuti kama vile HTML, SVG, XML na JavaScript haziwezi kupakiwa.",
   "uploadFinalizing": "Inakamilika",
   "uploadingFile": "Inapakia {{fileName}}",
   "uploadPreparing": "Inaandaliwa",
@@ -310,6 +309,10 @@
     "removedAll_one": "Nakala {{count}} imeondolewa.",
     "removedAll_other": "Nakala {{count}} zimeondolewa.",
     "unavailable": "Kizuizi asili hakipatikani.",
+    "noAccess": "Hakuna ufikiaji",
+    "noAccessBody": "Watu wanaoweza kufungua ukurasa wa asili pekee ndio wanaoweza kuona kilichomo.",
+    "accessRequested": "Ufikiaji umeombwa",
+    "accessRequestLater": "Jaribu tena baadaye",
     "unsyncAllKept_one": "Nakala {{count}} iliachwa kama ilivyokuwa: huwezi kubadilisha ukurasa wake au maudhui yake.",
     "unsyncAllKept_other": "Nakala {{count}} ziliachwa kama zilivyokuwa: huwezi kubadilisha kurasa zao au maudhui yao.",
     "unsyncedAll_one": "Nakala {{count}} imeacha kusawazishwa.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Fungua katika Leafen"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” haikuja pamoja na uingizaji — iongeze hapa",
     "upload": "Pakia",
     "link": "Kiungo",
     "chooseFile": "Chagua faili",

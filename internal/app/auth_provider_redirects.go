@@ -8,13 +8,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The return address a sign-in provider has for this server, kept so a
 // change of the server's address doesn't stop Google or OIDC sign-in (the
-// multi-server decision's 2026-10-20 change "서버 주소는 바뀔 수 있다": the
 // provider's console holds the old address, which the server can't change).
 // While the old address forwards here, sign-ins keep going back through it
 // and its forward carries them on; the administrator is shown the new value
@@ -34,12 +33,14 @@ type authProviderRedirect struct {
 	AddedURI    string `db:"added_uri"`
 }
 
-func loadAuthProviderRedirect(app core.App, provider string) (authProviderRedirect, bool) {
+// loadAuthProviderRedirect is the return address kept for an outside
+// client, whether one is; err is that not read.
+func loadAuthProviderRedirect(app core.App, provider string) (authProviderRedirect, bool, error) {
 	kept := authProviderRedirect{}
-	err := app.DB().NewQuery(`SELECT [[provider]], [[client_id]], [[redirect_uri]], [[succeeded_at]], [[added_uri]]
+	found, err := queryOne(app.DB().NewQuery(`SELECT [[provider]], [[client_id]], [[redirect_uri]], [[succeeded_at]], [[added_uri]]
 		FROM {{leafen_auth_provider_redirects}} WHERE [[provider]] = {:provider}`).
-		Bind(dbx.Params{"provider": provider}).One(&kept)
-	return kept, err == nil
+		Bind(dbx.Params{"provider": provider}), &kept)
+	return kept, found, err
 }
 
 // registeredAuthProviderReturn is the earlier return address the provider
@@ -56,7 +57,13 @@ func registeredAuthProviderReturn(kept authProviderRedirect, clientID, current s
 // authProviderReturnFor is where a sign-in starting at current goes back to:
 // the provider's earlier address while it forwards here, else current.
 func authProviderReturnFor(app core.App, config authProviderConfig, current string) string {
-	kept, ok := loadAuthProviderRedirect(app, config.ID)
+	kept, ok, err := loadAuthProviderRedirect(app, config.ID)
+	if err != nil {
+		// Unread, the sign-in goes back to the address the server names now,
+		// which the administrator registers when they change it.
+		app.Logger().Warn("leafen sign-in return address not read", "provider", config.ID, "error", err)
+		return current
+	}
 	if !ok || strings.EqualFold(kept.AddedURI, current) {
 		return current
 	}
@@ -150,6 +157,7 @@ func NotifyReturnChange(app core.App, people []string, organizationID, address, 
 	projections := []productNotificationProjection{}
 	for _, person := range people {
 		workspaceID, err := personNoticeWorkspace(app, person, organizationID)
+		// dropped read: a notice only; unread, that person's notice is left out
 		if err != nil || workspaceID == "" {
 			continue
 		}
@@ -172,8 +180,10 @@ func NotifyReturnChange(app core.App, people []string, organizationID, address, 
 // provider's return address after a change: the earlier one sign-ins still
 // go back through, and whether they said the current one is added.
 func projectAuthProviderReturn(app core.App, provider, clientID, current string) (string, bool) {
-	kept, ok := loadAuthProviderRedirect(app, provider)
-	if !ok {
+	kept, ok, err := loadAuthProviderRedirect(app, provider)
+	// dropped read: shown to the administrator only; unread, no earlier
+	// address is shown this time.
+	if err != nil || !ok {
 		return "", false
 	}
 	registered := registeredAuthProviderReturn(kept, clientID, current)
@@ -244,7 +254,10 @@ func setAuthProviderReturnAdded(event *core.RequestEvent) error {
 // outside client named key, or takes it back; sql.ErrNoRows when nothing is
 // kept for it, and whether anything changed.
 func setKeptReturnAdded(txApp core.App, key, current string, added bool) (authProviderRedirect, bool, error) {
-	kept, ok := loadAuthProviderRedirect(txApp, key)
+	kept, ok, err := loadAuthProviderRedirect(txApp, key)
+	if err != nil {
+		return kept, false, err
+	}
 	if !ok || current == "" {
 		return kept, false, sql.ErrNoRows
 	}
@@ -255,7 +268,7 @@ func setKeptReturnAdded(txApp core.App, key, current string, added bool) (authPr
 	if strings.EqualFold(kept.AddedURI, value) {
 		return kept, false, nil
 	}
-	_, err := txApp.DB().NewQuery(`UPDATE {{leafen_auth_provider_redirects}}
+	_, err = txApp.DB().NewQuery(`UPDATE {{leafen_auth_provider_redirects}}
 		SET [[added_uri]] = {:added}, [[updated_at]] = {:now} WHERE [[provider]] = {:provider}`).
 		Bind(dbx.Params{"added": value, "now": time.Now().UnixMilli(), "provider": key}).Execute()
 	return kept, err == nil, err

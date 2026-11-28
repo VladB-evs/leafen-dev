@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's discussions read as Notion's MCP writes them (seen 2026-11-11 and
@@ -153,6 +153,9 @@ func resolveMCPDiscussionRoot(
 	records []commentRecord,
 ) (commentRecord, bool, error) {
 	wantedPage, wantedBlock, wantedID, err := parseMCPDiscussionID(app, authority, raw)
+	if storageFailure(err) {
+		return commentRecord{}, false, failedBecause(errMCPToolFailed, err)
+	}
 	if err != nil || wantedPage != "" && wantedPage != pageID {
 		return commentRecord{}, false, mcpInvalid("discussion_id isn't a discussion on this page: notion-get-comments lists them")
 	}
@@ -351,7 +354,8 @@ func notionMCPRichTextFromSpan(
 			// One of a block reads with the block's words now, leading to
 			// the page at the block, as a block's text reads it
 			// (notionBlockMentionReading).
-			if block, there := pageMentionAnchorBlock(app, span.PageID, span.BlockID); there {
+			// dropped read: words only; unread, the mention reads as unresolved.
+			if block, there, _ := pageMentionAnchorBlock(app, span.PageID, span.BlockID); there {
 				plain = pageMentionBlockWords(app, block,
 					pageMentionBlockSayerClosing(app, func() searchMentionCloser { return closed }, workspaceID))
 			}

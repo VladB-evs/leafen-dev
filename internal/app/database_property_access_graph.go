@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"sort"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A content graph read as its reader may see it under the databases'
@@ -284,8 +284,10 @@ func propertyAccessManager(app core.App, readerID, dataSourceID string, roles ma
 		PageID string `db:"page_id"`
 		Wiki   bool   `db:"wiki"`
 	}{}
-	if err := app.DB().NewQuery(`SELECT [[page_id]], [[wiki]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": dataSourceID}).One(&stored); err != nil || stored.Wiki {
+	if found, err := queryOne(app.DB().NewQuery(`SELECT [[page_id]], [[wiki]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": dataSourceID}), &stored); err != nil {
+		return false, err
+	} else if !found || stored.Wiki {
 		return false, nil
 	}
 	if full, known := roles[stored.PageID]; known {

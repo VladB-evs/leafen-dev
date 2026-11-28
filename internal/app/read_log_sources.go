@@ -1,10 +1,11 @@
 package app
 
 import (
+	"errors"
 	"sort"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The ways in a read log records (read_log.go): each serves its reads to
@@ -55,26 +56,27 @@ func recordPublicContentReads(app core.App, snapshot publicContentSnapshotRespon
 // of its top pages the export took, as the whole of them.
 func recordExportReads(app core.App, userID string, job workspaceExportJob) {
 	reads := []contentRead{}
+	var failed error
 	switch job.Scope.Kind {
 	case workspaceExportScopeWorkspace:
 		tops := []string{}
 		// The top pages are read by their parent, the row and import marks
 		// after the row (+): SQLite, which has no statistics, took the
 		// (workspace, import) index and read the workspace's every page.
-		_ = app.DB().NewQuery(`
+		failed = queryColumn(app.DB().NewQuery(`
 			SELECT 'page:' || [[id]] FROM {{leafen_pages}}
 			WHERE [[workspace]] = {:workspaceId} AND [[parent_id]] = '' AND +[[data_source_id]] = '' AND +[[notion_import_staging]] = FALSE
 				AND ([[teamspace_id]] != '' OR [[private_owner_id]] = {:userId})
 			UNION SELECT 'page:' || [[page_id]] FROM {{leafen_workspace_export_scope_pages}} WHERE [[job_id]] = {:jobId}
-		`).Bind(dbx.Params{"workspaceId": job.WorkspaceID, "userId": userID, "jobId": job.ID}).Column(&tops)
+		`).Bind(dbx.Params{"workspaceId": job.WorkspaceID, "userId": userID, "jobId": job.ID}), &tops)
 		reads = sortedReadIDs("scope", contentReadOpen, tops)
 	default:
 		pages := []struct {
 			ID      string `db:"page_id"`
 			RowPage bool   `db:"row_page"`
 		}{}
-		_ = app.DB().NewQuery(`SELECT [[page_id]], [[row_page]] FROM {{leafen_workspace_export_scope_pages}} WHERE [[job_id]] = {:jobId}`).
-			Bind(dbx.Params{"jobId": job.ID}).All(&pages)
+		failed = queryAll(app.DB().NewQuery(`SELECT [[page_id]], [[row_page]] FROM {{leafen_workspace_export_scope_pages}} WHERE [[job_id]] = {:jobId}`).
+			Bind(dbx.Params{"jobId": job.ID}), &pages)
 		for _, page := range pages {
 			kind := "page"
 			if page.RowPage {
@@ -83,12 +85,18 @@ func recordExportReads(app core.App, userID string, job workspaceExportJob) {
 			reads = append(reads, contentRead{Kind: kind, ID: page.ID, How: contentReadOpen})
 		}
 		rows := []string{}
-		_ = app.DB().NewQuery(`
+		failed = errors.Join(failed, queryColumn(app.DB().NewQuery(`
 			SELECT [[row]].[[id]] FROM {{leafen_database_rows}} AS [[row]]
-			WHERE (` + databaseSourceRowsSQL("[[row]]", "{:target}") + `) OR [[row]].[[page_id]] = {:target}
+			WHERE (`+databaseSourceRowsSQL("[[row]]", "{:target}")+`) OR [[row]].[[page_id]] = {:target}
 				OR [[row]].[[page_id]] IN (SELECT [[page_id]] FROM {{leafen_workspace_export_scope_pages}} WHERE [[job_id]] = {:jobId})
-		`).Bind(dbx.Params{"target": job.Scope.TargetID, "jobId": job.ID}).Column(&rows)
+		`).Bind(dbx.Params{"target": job.Scope.TargetID, "jobId": job.ID}), &rows))
 		reads = append(reads, sortedReadIDs("row", contentReadOpen, rows)...)
+	}
+	// The export went out: what it read is recorded as far as it was read,
+	// and a read that failed is said in the server's log, as one the read
+	// log couldn't keep is.
+	if failed != nil {
+		app.Logger().Warn("leafen read log: an export's reads not all recorded", "job", job.ID, "error", failed)
 	}
 	recordContentReads(app, job.WorkspaceID, contentReader{UserID: userID, Via: contentReadViaExport, Client: job.Format}, reads)
 }

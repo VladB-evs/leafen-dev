@@ -7,7 +7,7 @@ import {
   FORMULA_CATALOG, FORMULA_CATALOG_GROUPS, type FormulaCatalogEntry, type FormulaCatalogGroup, type FormulaValueKind,
 } from "./formulaFunctionCatalog";
 import { formulaTypeProblems, formulaValueTypeOf, type FormulaValueType } from "./formulaTypes";
-import { formulaHelperContext } from "./formulaHelperContext";
+import { formulaBlankComments, formulaHelperContext, formulaVariablesAt } from "./formulaHelperContext";
 import type { FormulaMethodPlace } from "./formulaMethodForm";
 import { formulaPropertyTypes } from "./formulaPropertyTypes";
 import { formulaScopeNameType, type FormulaScopeName } from "./formulaScopeNames";
@@ -17,7 +17,8 @@ import { formulaScopeNameType, type FormulaScopeName } from "./formulaScopeNames
 // the name being typed at the cursor, what choosing a suggestion writes, and
 // which suggestions it offers where the cursor is.
 
-export type FormulaResultType = "text" | "number" | "checkbox" | "date" | "list" | "page" | "person";
+// A relation's page is a block, as Notion's editor names it (seen 2026-11-28 in Chrome, two tabs: '[Row] 유형:블록 목록').
+export type FormulaResultType = "text" | "number" | "checkbox" | "date" | "list" | "block" | "person";
 
 export function formulaResultType(value: FormulaValue): FormulaResultType | null {
   if (value == null || value === "") return null;
@@ -25,7 +26,7 @@ export function formulaResultType(value: FormulaValue): FormulaResultType | null
   if (typeof value === "boolean") return "checkbox";
   if (value instanceof FormulaDate) return "date";
   if (Array.isArray(value)) return "list";
-  if (isFormulaReference(value)) return value.kind === "person" ? "person" : "page";
+  if (isFormulaReference(value)) return value.kind === "person" ? "person" : "block";
   return "text";
 }
 
@@ -38,9 +39,11 @@ export function formulaResultEmpty(value: FormulaValue) {
 
 // formulaListItemType is the type every item of a list has, when they share
 // one: Notion's editor names such a list by it ("숫자 목록", seen 2026-10-08),
-// and a list of lists by what the inner lists hold ([[1], [2]] is "숫자 목록").
+// and a list of lists by what the inner lists hold ([[1], [2]] is "숫자 목록";
+// [1, [2]] and [[1], 2] are "목록", seen 2026-11-28 in Chrome, two tabs).
 export function formulaListItemType(value: FormulaValue): FormulaResultType | null {
   if (!Array.isArray(value) || !value.length) return null;
+  if (value.some(Array.isArray) && !value.every(Array.isArray)) return null;
   const types = new Set(value.map((item) => (Array.isArray(item) ? formulaListItemType(item) : formulaResultType(item))));
   const [type] = types;
   return types.size === 1 ? type : null;
@@ -252,6 +255,8 @@ export function formulaWordAt(expression: string, cursor: number): { start: numb
   // Any letter counts, so a name shown in Korean is found by it (Notion's "페이지" finds "페이지 실행", seen 2026-10-24).
   while (start > 0 && /[\p{L}\p{N}_]/u.test(expression[start - 1])) start -= 1;
   while (start < cursor && /[0-9]/.test(expression[start])) start += 1;
+  // A number's exponent ("1e3", "1.5E2") is not a name, where "1e" is (seen 2026-11-28 in Chrome, two tabs).
+  if (start > 0 && /[0-9.]/.test(expression[start - 1]) && /^[eE][0-9]+$/.test(expression.slice(start, cursor))) return { start: cursor, word: "" };
   const word = expression.slice(start, cursor);
   return word === "true" || word === "false" ? { start: cursor, word: "" } : { start, word };
 }
@@ -290,8 +295,10 @@ export function formulaPropertyChoices(
 }
 
 export type FormulaSuggestionGroup =
-  | { group: "names"; names: FormulaScopeName[] }
-  | { group: "properties"; properties: DbProperty[] }
+  // variables: the names let() and lets() give and current and index, where they may stand (formulaVariablesAt).
+  | { group: "names" | "variables"; names: FormulaScopeName[] }
+  // dotted: written after a "." the choice brings (right after a page, formulaSuggestions).
+  | { group: "properties"; properties: DbProperty[]; dotted?: true }
   // method: where its functions are called on the value before the caret (formulaMethodForm.ts).
   | { group: FormulaCatalogGroup; entries: FormulaCatalogEntry[]; method?: FormulaMethodPlace };
 
@@ -310,21 +317,32 @@ export type { FormulaScopeName } from "./formulaScopeNames";
 // by the same rule: "to" finds nextWorkday() beside toNumber() and today().
 export function formulaSuggestions(
   expression: string, cursor: number, properties: readonly DbProperty[], names: readonly FormulaScopeName[] = [],
+  related?: Readonly<Record<string, readonly DbProperty[]>>,
 ): FormulaSuggestionGroup[] {
   // In a text value, its closing quote not yet before the caret, there are none ("결과 없음"), as Notion's (formulaEditorKeys.ts).
   if (formulaInText(expression, cursor)) return [];
   // Characters no token starts with right before the caret are passed over, as Notion's ("'abc'" offers what abc
   // finds, "1 + @" what follows the "+"; seen 2026-11-28 in Chrome).
   const unread = formulaInvalidCharacters(tokenizeFormula(expression.slice(0, cursor))).at(-1);
-  const { start, word } = formulaWordAt(expression, unread?.through === cursor ? unread.start : cursor), needle = word.toLowerCase();
+  // A comment reads as a space (formulaHelperContext.ts formulaBlankComments).
+  const plain = formulaBlankComments(expression.slice(0, cursor));
+  const { start, word } = formulaWordAt(plain.text, unread?.through === cursor ? unread.start : cursor), needle = word.toLowerCase();
   const typeOf = (name: string) => (formulaPageField(properties, name) ?? resolveFormulaPropertyReference(properties, name))?.type;
-  const context = formulaHelperContext(expression.slice(0, start), typeOf, names);
+  const read = formulaHelperContext(plain.text.slice(0, start), typeOf, names, formulaPropertyTypes(properties, true));
+  const context = read.kind === "value" && plain.closed && !word ? { ...read, operators: null } : read;
   if (context.kind === "none") return [];
   // Where a page name stands for the page (an automation's "페이지 실행"), its
   // properties are offered only after its ".", first, as Notion's are (seen
   // 2026-10-23); the names alone elsewhere.
   const paged = names.some((name) => name.page);
   const afterPage = paged && context.kind === "value" && context.dotted && (context.of?.includes("page") ?? false);
+  // So are a relation's page's, after its "." — and id() is not offered there (seen 2026-11-28 in Chrome, two tabs:
+  // prop("Rel").first(). lists the properties, then and() to unequal()).
+  const own = properties.find((property) => property.databaseId)?.databaseId;
+  // Right after one, with no name typed, they come first too, written with a "." when chosen (prop("Rel").first()
+  // lists them, then == and != and and() to unequal(); choosing Text writes .Text — seen once in Chrome, 2026-11-28).
+  const ofPage = context.kind === "value" && !context.spaced && context.page && (context.dotted || !needle) ? context.page : undefined;
+  const pageProps = ofPage ? ofPage === own ? properties : formulaPropertyChoices(related?.[ofPage] ?? [], { id: "", databaseId: ofPage }) : undefined;
   // An operator by the kinds it takes, a function by its own; a value of a type not known takes no operator.
   const takes = (entry: FormulaCatalogEntry) => {
     if (context.kind !== "value") return entry.after !== undefined;
@@ -332,25 +350,31 @@ export function formulaSuggestions(
     const kinds: readonly FormulaValueKind[] = (entry.group === "builtins" ? context.operators : context.of) ?? ["unknown"];
     return entry.after?.some((kind) => kinds.includes(kind)) ?? false;
   };
+  const variables = !needle && (context.kind === "start" || context.kind === "operand") ? formulaVariablesAt(plain.text.slice(0, start)) : [];
   // A typed name finds any function and property by its letters, an operator or a value only where one may stand
   // (Notion's, seen 2026-11-28 in Chrome: "a" and "1 + a" offer false but not and, "1 a" neither, "true o" or).
   const offered = (entry: FormulaCatalogEntry) => {
-    if (entry.unlisted) return false;
+    if (entry.unlisted || (pageProps && entry.key === "id")) return false;
     // After a value a typed name finds no let() or lets(), which name values, and after its "." only what is called
     // on it (Notion's, seen 2026-11-28 in Chrome: "1le" and "1 le" offer length() but no let(), "1.da" median() alone).
     const afterValue = context.kind === "value";
     if (needle && entry.group !== "builtins" && !(afterValue && context.dotted)) return !(afterValue && entry.names);
-    if (context.kind === "start") return entry.group !== "builtins" || entry.start === true;
-    if (context.kind === "operand") return entry.group !== "builtins" || (needle !== "" && entry.start === true);
+    // Where current stands not, true and false don't ("[1].map(", seen 2026-11-28 in Chrome, two tabs).
+    if (context.kind !== "value") {
+      return entry.group !== "builtins" || (entry.start === true && (needle !== "" || !variables.includes("current") && context.values.includes(entry.label)));
+    }
     if (context.operatorsOnly) return entry.group === "builtins" && takes(entry);
     if (context.dotted) return entry.group !== "builtins" && takes(entry);
     if (context.spaced) return entry.group === "builtins" ? takes(entry) : !entry.names;
     return takes(entry);
   };
-  const ranked = <T,>(items: readonly T[], name: (item: T) => string) => {
+  // The name typed itself comes first ("e" lists e() before exp(), seen 2026-11-28 in Chrome, two tabs); the
+  // operators and values keep their order ("t" lists not before true).
+  const ranked = <T,>(items: readonly T[], name: (item: T) => string, keepOrder = false) => {
     if (!needle) return [...items];
     const rank = (item: T) => {
       const text = name(item).toLowerCase();
+      if (text.replace(/\(\)$/u, "") === needle) return -1;
       if (text.startsWith(needle)) return 0;
       if (text.includes(needle)) return 1;
       let at = 0;
@@ -358,14 +382,14 @@ export function formulaSuggestions(
       return at === needle.length ? 2 : 3;
     };
     return items.map((item) => ({ item, rank: rank(item) })).filter(({ rank }) => rank < 3)
-      .sort((left, right) => left.rank - right.rank).map(({ item }) => item);
+      .sort((left, right) => keepOrder ? 0 : left.rank - right.rank).map(({ item }) => item);
   };
   // Right after a value with no name typed, or after its ".", a function is called on the value.
   const method: FormulaMethodPlace | undefined = context.kind !== "value" || context.spaced ? undefined
     : context.dotted ? "dotted" : needle ? undefined : "after";
   const groups: FormulaSuggestionGroup[] = [];
   for (const group of FORMULA_CATALOG_GROUPS) {
-    const entries = ranked(FORMULA_CATALOG.filter((entry) => entry.group === group && offered(entry)), (entry) => entry.label);
+    const entries = ranked(FORMULA_CATALOG.filter((entry) => entry.group === group && offered(entry)), (entry) => entry.label, group === "builtins");
     if (entries.length) groups.push({ group, entries, ...(method && group !== "builtins" ? { method } : {}) });
   }
   // Right after a value with no name typed, or after its ".", nothing but what joins it or is called on it; a name
@@ -374,14 +398,18 @@ export function formulaSuggestions(
   const onValue = context.kind === "value" && !context.spaced && (context.dotted || !needle);
   const pageFields = names.find((name) => name.page && name.fields)?.fields?.map(({ property }) => property);
   const shown = afterPage ? ranked(pageFields ?? properties, (property) => property.name)
-    : paged || onValue ? [] : ranked(properties, (property) => property.name);
+    : pageProps ? ranked(pageProps, (property) => property.name) : paged || onValue ? [] : ranked(properties, (property) => property.name);
   const named = afterPage || onValue ? [] : ranked(names, (name) => `${name.label} ${name.name}`);
   const valueGroups: FormulaSuggestionGroup[] = [
+    ...(variables.length ? [{ group: "variables" as const, names: variables.map(formulaVariableName) }] : []),
     ...(named.length ? [{ group: "names" as const, names: named }] : []),
-    ...(shown.length ? [{ group: "properties" as const, properties: shown }] : []),
+    ...(shown.length ? [{ group: "properties" as const, properties: shown, ...(pageProps && context.kind === "value" && !context.dotted ? { dotted: true as const } : {}) }] : []),
   ];
   return [...valueGroups, ...groups];
 }
+
+// A name a formula gives as its helper lists it: the name itself, of no property's type.
+const formulaVariableName = (name: string): FormulaScopeName => ({ name, label: name, type: "formula", description: "" });
 
 // The help for a property, as Notion's (seen 2026-11-03, a database of every
 // kind): its kind's line, the property itself, then Notion's examples for the
@@ -442,7 +470,9 @@ export function formulaStaticResult(
   if (alone) return { type: alone.page ? "block" : alone.type === "person" ? "person" : alone.type === "date" ? "date" : "text" };
   if (!trimmed) return { type: "unknown" };
   const shape = formulaValueTypeOf(trimmed, formulaPropertyTypes(properties, true, related), formulaScopeNameType(names));
-  return { type: STATIC_RESULT[shape?.type ?? "unknown"], ...(shape?.items ? { items: STATIC_RESULT[shape.items] } : {}),
+  // A list of lists is named by what the inner lists hold ([[1], [2]] 숫자 목록).
+  const items = shape?.items === "array" ? shape.item?.item?.type : shape?.items;
+  return { type: STATIC_RESULT[shape?.type ?? "unknown"], ...(items ? { items: STATIC_RESULT[items] } : {}),
     ...(shape?.mixed ? { mixed: shape.mixed } : {}) };
 }
 
@@ -454,5 +484,5 @@ export function formulaLoneListItems(expression: string, properties: readonly Db
   let name = "";
   try { name = quoted ? String(JSON.parse(quoted)) : ""; } catch { return undefined; }
   const type = name ? (formulaPageField(properties, name) ?? resolveFormulaPropertyReference(properties, name))?.type : undefined;
-  return type === "person" ? "person" : type === "relation" ? "page" : type === "multi_select" ? "text" : undefined;
+  return type === "person" ? "person" : type === "relation" ? "block" : type === "multi_select" ? "text" : undefined;
 }

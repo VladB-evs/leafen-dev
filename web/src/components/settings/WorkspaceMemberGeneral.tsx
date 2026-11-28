@@ -7,6 +7,7 @@ import { workspaceMembershipErrorCodes } from "@/workspaceMembershipWire.generat
 import { styles } from "./workspaceSettingsOverviewStyles";
 import general from "./WorkspaceGeneral.module.css";
 import { WorkspaceIdSection } from "./WorkspaceSettingsOverview";
+import { errorField } from "@/lib/errorField";
 
 /**
  * 일반 of someone who doesn't manage the workspace, as Notion's member's (seen
@@ -39,7 +40,7 @@ export function WorkspaceMemberGeneral({ session, workspace, onNavigate, onWorks
       onNavigate?.("/");
       await onWorkspaceRefresh();
     } catch (reason) {
-      setError(t((reason as { code?: string } | null)?.code === workspaceMembershipErrorCodes.memberLeaveManaged
+      setError(t(errorField(reason, "code") === workspaceMembershipErrorCodes.memberLeaveManaged
         ? "memberLeaveManaged" : "memberRemoveFailed"));
     } finally {
       setBusy(false);

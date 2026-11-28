@@ -345,7 +345,7 @@ export function DatabaseToolbarMenus({
   const newViewLayoutTypes: GraphViewType[] = isDashboardWidget(activeView) ? [...LAYOUT_VIEW_TYPES]
     : [...LAYOUT_VIEW_TYPES, activeView.type === "form" ? "form" : "dashboard"];
   // A layout tab lists its pages, so it isn't turned into a dashboard, nor is a dashboard's widget. The tile follows
-  // Notion's Business plan, Leafen's (user 2026-11-15): there an existing view's layout lists ten, the dashboard last;
+  // Notion's Business plan, Leafen's: there an existing view's layout lists ten, the dashboard last;
   // Plus and free list nine, only "+" and "새 보기" offering a dashboard (seen 2026-11-05/06 free; 2026-11-18 Plus in
   // six databases, inline and full page, a chart too; Business a full page's table, board and chart).
   const layoutTypes = layoutViewTypes(activeView, Boolean(onTurnIntoDashboard) && activeView.type !== "form" && !layoutTab

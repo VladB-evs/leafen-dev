@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var databaseAutomationDeliveryErrorCode = regexp.MustCompile(`^[a-z0-9_]{1,80}$`)

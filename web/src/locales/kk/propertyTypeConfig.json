@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Бұл опцияны жою керек пе?",
   "defaultOptionKept": "Әдепкі опцияны жою мүмкін емес",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Басқа опцияда бұл атау әлдеқашан бар.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Опция сипаттамасы",
   "optionDescriptionPlaceholder": "Сипаттама қосу…",
   "addOptionDescription": "Сипаттама қосу",

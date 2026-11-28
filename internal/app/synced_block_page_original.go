@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A synced block copy may show a whole page's body instead of an original
@@ -113,7 +113,9 @@ func loadSyncedPageOriginal(app core.App, principalID, pageID string) (syncedBlo
 // original block, or on the page whose body it shows.
 func syncedOriginalPlace(app core.App, original string) string {
 	var page int
-	_ = app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": original}).Row(&page)
+	// dropped read: a refusal's words only; unread, they name the original
+	// as a block.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_pages}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": original}), &page)
 	if page > 0 {
 		return "on the page whose body it shows, page " + strconv.Quote(original)
 	}
@@ -197,5 +199,6 @@ func isDatabaseRowPage(app core.App, pageID string) (bool, error) {
 // trash now, for readers that show such a copy a notice instead.
 func syncedPageOriginalTrashed(app core.App, pageID string) bool {
 	_, trashed, err := loadPageTrashEffect(app, pageID)
+	// dropped read: a notice only; unread, the copy shows without it
 	return err == nil && trashed
 }

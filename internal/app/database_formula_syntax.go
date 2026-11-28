@@ -180,7 +180,7 @@ type databaseFormulaSyntax struct {
 	// notion reads as Notion's parser does, today's way or with legacy its
 	// first kind's (notion_formula_dialect.go).
 	notion, legacy bool
-	// chained reads comparisons chained, noting the parentheses that keep it (database_formula_comparison.go).
+	// chained reads as Leafen did before, noting the parentheses that keep it (database_formula_comparison.go, _grammar.go).
 	chained *databaseFormulaChainParens
 }
 
@@ -286,14 +286,14 @@ func (syntax *databaseFormulaSyntax) expression() (*databaseFormulaNode, error) 
 	if elvis, read, err := syntax.notionElvis(condition); read {
 		return elvis, err
 	}
-	whenTrue, err := syntax.expression()
+	whenTrue, err := syntax.branch(false)
 	if err != nil {
 		return nil, err
 	}
 	if !syntax.match(databaseFormulaTokenColon, "") {
 		return nil, databaseFormulaExpected(":")
 	}
-	whenFalse, err := syntax.expression()
+	whenFalse, err := syntax.branch(true)
 	if err != nil {
 		return nil, err
 	}
@@ -408,7 +408,7 @@ func (syntax *databaseFormulaSyntax) unary() (*databaseFormulaNode, error) {
 		return nil, err
 	}
 	defer syntax.leave(databaseFormulaUnaryCost)
-	operand, err := syntax.unary()
+	operand, err := syntax.unaryOperand()
 	if err != nil {
 		return nil, err
 	}
@@ -443,8 +443,8 @@ func (syntax *databaseFormulaSyntax) primary() (*databaseFormulaNode, error) {
 	case token != nil && token.kind == databaseFormulaTokenIdentifier:
 		syntax.index++
 		node = &databaseFormulaNode{kind: databaseFormulaNodeIdentifier, text: token.value}
-		// A block_property reference Notion's API takes stands for a property's value.
-		if !notionFormulaBlockReference(token.value) && syntax.match(databaseFormulaTokenParen, "(") {
+		// A block_property reference Notion's API takes stands for a property's value; true and false are values.
+		if !notionFormulaBlockReference(token.value) && token.value != "true" && token.value != "false" && syntax.match(databaseFormulaTokenParen, "(") {
 			arguments, err := syntax.sequence(databaseFormulaTokenParen, ")")
 			if err != nil {
 				return nil, err

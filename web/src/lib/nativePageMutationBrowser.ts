@@ -105,8 +105,8 @@ export interface NativePageMutationBrowser<TResult> {
   tellPagesNotYetMade(): () => void;
   /** The structure changes kept for a page, oldest first, but those of the writes named `shown`. */
   pendingGraphOperations(pageId: string, shown?: readonly string[]): Promise<unknown[]>;
-  /** The writes of structure changes kept for a page, oldest first, each with its id. */
-  pendingGraphWrites(pageId: string): Promise<{ mutationId: string; operations: unknown[] }[]>;
+  /** The writes of structure changes kept for a page, oldest first, each with its id, and a row's values written by its own route. */
+  pendingGraphWrites(pageId: string): Promise<{ mutationId: string; operations: unknown[]; rowValues?: NativeGraphMutation["rowValues"] }[]>;
   /** The settings changes kept for each page, oldest first: what a page list read from the server is shown with until they go. */
   pendingPageMetadata(): Promise<Map<string, NativeMetadataMutation[]>>;
   /** The pages whose changes this device keeps, of any app's format, or "every" when that can't be read now (nativeOutboxKeptPages.ts). */
@@ -150,7 +150,7 @@ export function createNativePageMutationOutboxBrowser<TResult>(options: {
   /** Whether a change kept here that failed waits for the server rather than being refused (nativePageMutationFailure.ts graphWriteWaitsForServer). */
   waitsForServer?: (error: unknown) => boolean;
   /** Puts in the store, as it opens, what a tab gone kept as it was typed (typedDraftSender.ts recoverTypedDrafts). */
-  recoverTyped?: (store: Pick<LeavingChangesStore, "keepGraph" | "keepMetadata" | "replay"> & { pendingGraph(): Promise<Map<string, NativeGraphMutation[]>> }) => Promise<void>;
+  recoverTyped?: (store: Pick<LeavingChangesStore, "keepGraph" | "keepMetadata" | "replay"> & Pick<ReturnType<typeof createNativePageMutationOutbox<TResult>>, "pendingGraph" | "pendingMetadata">) => Promise<void>;
 }): NativePageMutationBrowser<TResult> {
   let disposed = false;
   // Each page's texts take turns however the store opens, or without it.
@@ -219,8 +219,9 @@ export function createNativePageMutationOutboxBrowser<TResult>(options: {
       // A change kept past the store as a page went is one kept before this tab opened (ownUnanswered), and so is a value a tab gone typed.
       const keptBefore = { keepMetadata: owner.keepMetadata, replay: owner.replay,
         keepGraph: (input: NativeGraphMutation) => owner.keepGraph(input).then((kept) => { if (kept) tracker.keptBefore(input); return kept; }) };
-      void leaving.moveInto(keptBefore);
-      void options.recoverTyped?.({ ...keptBefore, pendingGraph: owner.pendingGraph }).catch(() => undefined);
+      // What was typed goes in after what was written down as a page went: the store holds what the fields sent before their records are read.
+      void leaving.moveInto(keptBefore).catch(() => undefined).then(() => options.recoverTyped?.({ ...keptBefore, pendingGraph: owner.pendingGraph,
+        pendingMetadata: owner.pendingMetadata })).catch(() => undefined);
       return { ...result, legacy, owner };
     });
     // Another tab kept the store past the wait (deviceStoreLock.ts): it is

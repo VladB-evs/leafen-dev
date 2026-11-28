@@ -3,8 +3,8 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A status condition may name a whole group, as Notion's does (seen
@@ -115,6 +115,7 @@ func (state *databaseAutomationEvaluationState) statusProperty(
 		"owner": candidate.OwnerID, "pageId": candidate.PageID,
 		"databaseId": candidate.DatabaseID, "id": propertyID,
 	}).One(&property)
+	// dropped read: unread, the property is taken as gone and the automation doesn't run this time — never one that shouldn't
 	if err != nil {
 		property = storedDatabaseQueryProperty{}
 	}

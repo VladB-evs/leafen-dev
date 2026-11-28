@@ -4,13 +4,13 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An agent that runs commands connects with the one-time code of Leafen's
 // connection text in one command, which trades the code and puts what it
 // trades for straight into the agent's own settings, so the key shows in no
-// conversation and no output (user 2026-11-19: the code traded for a key was
+// conversation and no output (the code traded for a key is
 // the intended road, ahead of a sign-in through the browser; the text had
 // sent Claude Code to /mcp and a browser instead, and the Claude app's Code
 // tab, which can't load a server added mid-conversation, then asked for a new
@@ -63,8 +63,8 @@ func tomlBasicString(value string) string {
 // show Leafen's tools yet and has no Leafen program beside it (Leafen in
 // Docker, on another computer): the header comes from Claude Code's own
 // `claude mcp get` straight into curl's standard input, so the key is in no
-// command, output or conversation. The same line is in the web's connection
-// text (web/src/lib/agentConnection.ts).
+// command, output or conversation. The connection text's Claude Code script
+// gives the same line (agent_connect_script_claude.go).
 func claudeCodeHTTPCall(name, address string) string {
 	return `"${CLAUDE_CODE_EXECPATH:-claude}" mcp get ` + name + ` | sed -n 's/^ *\(Authorization: .*\)$/\1/p' | curl -sS ` +
 		shellQuoted(address) + ` -H @- -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' ` +

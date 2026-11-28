@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // How update-sidebar-tabs reads the tab it is sent into Leafen's sidebar
@@ -183,7 +183,7 @@ func (reader *mcpSidebarReader) teamspaceSection(object map[string]any) (sidebar
 		return sidebarLayoutSectionWire{}, mcpDenied("%q isn't a teamspace of this workspace: notion-get-teams lists them", address)
 	}
 	if _, _, _, err := authorizeTeamspace(reader.app, reader.authority.PrincipalID, owner, id, false); err != nil {
-		return sidebarLayoutSectionWire{}, mcpDenied("the person isn't in the teamspace %s: join it first", address)
+		return sidebarLayoutSectionWire{}, mcpRefusedUnlessStorage(mcpDenied("the person isn't in the teamspace %s: join it first", address), err)
 	}
 	return sidebarLayoutSectionWire{ID: sidebarSectionTeamspace, TeamspaceID: id, Sort: sidebarSectionSortManual, Limit: sidebarSectionDefaultLimit}, nil
 }
@@ -316,15 +316,20 @@ func (reader *mcpSidebarReader) newRowShortcut(shortcut *sidebarLayoutShortcutWi
 		dataSourceID = mcpLocalID(reader.app, source)
 	}
 	location, err := loadMCPDataSourceLocation(reader.app, dataSourceID)
+	if storageFailure(err) {
+		return failedBecause(errMCPToolFailed, err)
+	}
 	if err != nil || location.WorkspaceID != reader.workspaceID || !reader.readable(location.PageID) {
 		return mcpDenied("%s isn't a database you can open in this workspace", source)
 	}
 	viewID, _ := object["viewId"].(string)
 	if viewID == "" {
-		_ = reader.app.DB().NewQuery(`
+		if _, err := queryRow(reader.app.DB().NewQuery(`
 			SELECT [[id]] FROM {{leafen_database_views}} WHERE [[data_source_id]] = {:source}
 			ORDER BY [[position]], [[id]] LIMIT 1
-		`).Bind(map[string]any{"source": location.ID}).Row(&viewID)
+		`).Bind(map[string]any{"source": location.ID}), &viewID); err != nil {
+			return err
+		}
 	}
 	view, err := loadMCPViewLocation(reader.app, viewID)
 	if err != nil || view.DataSourceID != location.ID {
@@ -343,6 +348,9 @@ func (reader *mcpSidebarReader) template(object map[string]any) (string, error) 
 	}
 	id := mcpLocalID(reader.app, address)
 	page, err := reader.app.FindRecordById(pagesCollection, id)
+	if storageFailure(err) {
+		return "", failedBecause(errMCPToolFailed, err)
+	}
 	if err != nil || !isDatabaseTemplatePageRecord(page) || page.GetString("workspace") != reader.workspaceID {
 		return "", mcpInvalid("templateUrl %q isn't a database template in this workspace", address)
 	}

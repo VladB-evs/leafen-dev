@@ -3,8 +3,8 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A duplicated database row gets its row page's icon and body with it, as a
@@ -45,7 +45,9 @@ func duplicatePageDuplicationRowPages(
 	}
 	// A copy into another workspace names its own copies of the files; a
 	// cover or icon that is no stored file — an address, a gradient — stays.
+	// A mapping not read is no copy: the failure goes up once the rows are copied.
 	var files func(string) string
+	var filesFailure error
 	if job.crossWorkspace() {
 		files = func(value string) string {
 			id, managed := productFilePresentationID(value)
@@ -53,7 +55,11 @@ func duplicatePageDuplicationRowPages(
 				return value
 			}
 			mappings, err := pageDuplicationReferenceMappings(app, jobID, "file", []string{id})
-			if err != nil || mappings[id] == "" {
+			if err != nil {
+				filesFailure = err
+				return ""
+			}
+			if mappings[id] == "" {
 				return ""
 			}
 			return productFilePresentationWithID(value, mappings[id])
@@ -70,6 +76,9 @@ func duplicatePageDuplicationRowPages(
 			pageDuplicationBodyCustomEmoji(app, jobID), syncedCopies, pageDuplicationBodyRewrite(app, job),
 		); err != nil {
 			return err
+		}
+		if filesFailure != nil {
+			return filesFailure
 		}
 		if job.crossWorkspace() {
 			if err := remapPageDuplicationRowCustomEmojiIcon(app, jobID, row.TargetID); err != nil {

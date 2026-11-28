@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // People's own page-level rule, as Notion's People shows it in its share
 // window's "고급" — "Person — 편집 허용", with no menu, counted as "고급 1" on

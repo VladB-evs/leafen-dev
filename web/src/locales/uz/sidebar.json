@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Ish maydoni menyusini yopish",
   "workspaceMenu": "Ish maydoni menyusi",
   "workspaceExportDialogTitle": "Eksport",
-  "workspaceExportNativeDescription": "Bu ish maydonini ko‘chirish yoki tiklash uchun to‘liq Leafen zaxira nusxasi. Bu format Leafen tuzilmasi va metama’lumotlarini saqlaydi.",
+  "workspaceExportNativeDescription": "Bu ish maydonining fayllar va izohlar bilan birga yo'qotishsiz nusxasi; Leafen uni bo'sh ish maydoniga import qilishi mumkin.",
   "workspaceExportCurrentJob": "Joriy ish maydoni eksporti",
   "workspaceExportStarting": "Boshlanmoqda...",
   "workspaceExportRetry": "Qayta urinish",

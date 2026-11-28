@@ -20,7 +20,7 @@ import { useDatabaseStructureLocked } from "./databaseStructureLock";
 import { useDatabasePropertySettings } from "./databasePropertySettings";
 import { NativePickerOption, useNativeAutocomplete } from "@/lib/nativeAutocomplete";
 import { useCellText } from "./cellText";
-import { optionNameWithoutCommas, optionRenameChange } from "./optionNameText";
+import { optionNameTaken, optionNameWithoutCommas, optionRenameChange } from "./optionNameText";
 
 /**
  * A select's, a multi-select's or a status's open picker (PropertySelectCell):
@@ -160,8 +160,8 @@ export function PropertySelectPicker({
   function setOptionColor(id: string, color: ColorName) {
     updateOptions(options.map((o) => (o.id === id ? recoloredOption(o, color) : o)));
   }
-  // The options with one renamed as it is saved, or null for no name.
-  const optionsRenamed = (id: string, name: string) => name.trim()
+  // The options with one renamed as it is saved, or null for no name or another option's (optionNameTaken).
+  const optionsRenamed = (id: string, name: string) => name.trim() && !optionNameTaken(prop.config, id, name)
     ? sortedOptions(options.map((o) => (o.id === id ? { ...o, name: name.trim() } : o)), optionSortOf(prop.config)) : null;
   function renameOption(id: string, name: string) {
     const next = optionsRenamed(id, name);
@@ -337,6 +337,7 @@ export function PropertySelectPicker({
               // letter went into the picker's field).
               onClose={() => { inputRef.current?.focus({ preventScroll: true }); setColorPickerFor(null); }}
               onRename={(name) => renameOption(option.id, name)}
+              nameTaken={(name) => optionNameTaken(prop.config, option.id, name)}
               typedChange={(name, graph) => {
                 const next = name.trim() !== option.name ? optionsRenamed(option.id, name) : null;
                 return optionRenameChange(graph, prop.id, next && optionsConfig(next));

@@ -8,8 +8,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page mention may name a block on its page, as Notion's mention of a
@@ -82,13 +82,13 @@ func anchorPageMention(app core.App, workspaceID string, span *graphTextSpan) (s
 }
 
 // pageMentionAnchorBlock is a page mention's block while it is still on
-// the mention's page.
-func pageMentionAnchorBlock(app core.App, pageID, blockID string) (storedNotionBlock, bool) {
+// the mention's page; err is that not read.
+func pageMentionAnchorBlock(app core.App, pageID, blockID string) (storedNotionBlock, bool, error) {
 	block, found, err := loadStoredNotionBlock(app, blockID)
 	if err != nil || !found || block.PageID != pageID {
-		return storedNotionBlock{}, false
+		return storedNotionBlock{}, false, err
 	}
-	return block, true
+	return block, true, nil
 }
 
 // pageMentionBlockWords is what a mention of a block reads by, as Notion
@@ -103,6 +103,7 @@ func pageMentionBlockWords(app core.App, block storedNotionBlock, say func(graph
 		return expression
 	}
 	document, found, err := loadYgoDoc(app, block.PageID)
+	// dropped read: words only; unread, the block's mention reads by its written words
 	if err != nil || !found {
 		return ""
 	}
@@ -146,7 +147,7 @@ func pageMentionBlockSayerClosing(app core.App, closer func() searchMentionClose
 			}
 			name := ""
 			if span.Mention == "database" {
-				name, _, _ = databaseContainerTitle(app, span.DatabaseID)
+				name, _, _ = databaseContainerTitle(app, span.DatabaseID) // dropped read: words only; unread, as one with no name
 				name = notionDatabaseShownTitle(name)
 			} else {
 				name, _, _ = pageMentionTargetNow(app, span.PageID)
@@ -159,6 +160,7 @@ func pageMentionBlockSayerClosing(app core.App, closer func() searchMentionClose
 			return "@" + notionMentionedDateText(span)
 		case "person":
 			names, err := personMentionNames(app, workspaceID, []string{span.UserID})
+			// dropped read: words only; unread, the mention keeps its written words
 			if err != nil {
 				return span.Text
 			}
@@ -188,7 +190,8 @@ func notionBlockMentionReading(
 ) map[string]any {
 	ownerID, workspaceID := authorization.Page.Workspace.OwnerID, authorization.Page.Workspace.WorkspaceID
 	words := written
-	if block, there := pageMentionAnchorBlock(app, target.InternalID, blockID); there {
+	// dropped read: words only; unread, the mention reads by its written words.
+	if block, there, _ := pageMentionAnchorBlock(app, target.InternalID, blockID); there {
 		words = notionBlockMentionWords(app, authorization.Identity, ownerID, workspaceID, block)
 	}
 	if words == "" {
@@ -248,7 +251,8 @@ func (reader notionMarkdownReader) blockMention(
 		return span.Text
 	}
 	return func(pageAddress, pageID, blockID string) (string, string, bool) {
-		block, there := pageMentionAnchorBlock(app, pageID, blockID)
+		// dropped read: words only; unread, the mention reads by its address.
+		block, there, _ := pageMentionAnchorBlock(app, pageID, blockID)
 		switch {
 		case reader.InternalIDs && there:
 			return pageAddress + mcpBlockAnchor(block.ID), pageMentionBlockWords(app, block, say), true

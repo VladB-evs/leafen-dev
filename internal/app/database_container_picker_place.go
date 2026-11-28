@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A search of the sources to link, search or relate to finds a source by its
 // place too, as Notion's does (seen 2026-11-14: "경로부모" lists "경로부모 표"

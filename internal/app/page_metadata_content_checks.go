@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // checkPageMetadataContent holds a metadata change to the page's content
 // rules. What a page is called is its content: a title, icon or cover that

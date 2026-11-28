@@ -31,6 +31,9 @@ const (
 	tunnelFailureOwnAddress = "own-address"
 	// Tailscale isn't built into this server (a phone's).
 	tunnelFailureNoTailscale = "no-tailscale"
+	// The server's outside connections are off, and the tunnel would reach
+	// its own service outside (outward_connections.go).
+	tunnelFailureOutwardOff = "outward-off"
 	// Remote access is held back here, not failing (replica_remote_access.go):
 	// the data moved to another server, which answers at the address; a
 	// paired primary waits to confirm it still holds its data; a primary

@@ -255,17 +255,6 @@ export function createNativePageExportAdapter(
       });
     },
 
-    /** The page as Markdown text, for "페이지 내용 복사하기", rather than as a file. */
-    async readPageMarkdown(page: NativePageExportTarget, context: NativePageExportContext) {
-      const { response, signal } = await runScoped(page, context, {
-        format: workspaceExportFormats.pageMarkdown,
-        scopeKind: workspaceExportScopeKinds.page,
-      });
-      const text = await response.text();
-      signal.throwIfAborted();
-      return text;
-    },
-
     exportPageAsNotionMarkdown(page: NativePageExportTarget, context: NativePageExportContext) {
       return exportScoped(page, context, {
         fileName: (target) => `${safeLeafenFileStem(exportFileTitle(target))}-notion.md`,
@@ -339,4 +328,3 @@ const nativePageExportAdapter = createNativePageExportAdapter();
 
 export const exportPageDocument = nativePageExportAdapter.exportPageDocument;
 export const printPage = nativePageExportAdapter.printPage;
-export const readPageMarkdown = nativePageExportAdapter.readPageMarkdown;

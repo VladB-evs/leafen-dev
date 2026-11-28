@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // A change a subscription can ask for becomes an event in its workspace,
@@ -164,7 +164,9 @@ func eventWebhookWanted(app core.App, workspaceID, eventType string) (bool, erro
 // eventWebhookWantsAny is whether some subscription wants any of the kinds.
 func eventWebhookWantsAny(app core.App, workspaceID string, eventTypes ...string) bool {
 	for _, eventType := range eventTypes {
-		if wanted, err := eventWebhookWanted(app, workspaceID, eventType); err == nil && wanted {
+		// dropped read: unread, the kind is taken as wanted — the event is
+		// kept and its delivery reads the subscriptions again.
+		if wanted, err := eventWebhookWanted(app, workspaceID, eventType); err != nil || wanted {
 			return true
 		}
 	}
@@ -251,6 +253,7 @@ func recordPageHistoryWebhookEvent(app core.App, page *core.Record, version stor
 		input.Data = map[string]any{"parent": eventWebhookParent(page), "updated_blocks": eventWebhookBlockList(blocks)}
 	case pageHistoryEventPage, pageHistoryEventMetadata:
 		changed, err := pageHistoryChangedFields(app, page.Id, version.VersionCursor, payload)
+		// dropped read: an outside event only; unread, this change sends none, as a delivery that fails
 		if err != nil || len(changed) == 0 {
 			return
 		}
@@ -332,4 +335,20 @@ func recordCommentWebhookEvent(app core.App, eventType string, comment storedCom
 		PageID: comment.PageID, ActorID: actorID, Connection: pageHistoryConnectionOf(app),
 		Data: map[string]any{"page_id": comment.PageID, "parent": parent},
 	})
+}
+
+// eventWebhookDeliveryVisible says the subscription may see the event's
+// page; err is the event's page not read — the delivery is tried on the
+// next turn, not withheld as one the subscription may not see.
+func eventWebhookDeliveryVisible(app core.App, subscription storedEventWebhookSubscription, eventID string) (bool, error) {
+	var pageID string
+	if _, err := queryRow(app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_webhook_events}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": eventID}), &pageID); err != nil {
+		return false, err
+	}
+	if subscription.Kind == notionWebhookKind {
+		_, visible := notionWebhookGrantMaySee(app, subscription, pageID)
+		return visible, nil
+	}
+	return eventWebhookSubscriptionMaySee(app, subscription, pageID), nil
 }

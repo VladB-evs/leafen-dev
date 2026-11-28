@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func recordWorkspaceDatabaseActivities(app core.App, page *core.Record, version storedPageHistoryVersion, origin string,

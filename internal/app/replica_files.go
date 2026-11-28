@@ -15,11 +15,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The replica's files (decided 2026-10-17): everything of the data folder a
+// The replica's files: everything of the data folder a
 // snapshot keeps — the files people put in, the secrets, the keys — goes
 // into the backups' contents as it changes, every few seconds, beside the
 // snapshots' own, and a piece, a short list of what changed, says which

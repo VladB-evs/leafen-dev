@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The account's display preferences other than its language, kept apart
@@ -94,6 +94,7 @@ func loadAccountTimeZone(app core.App, userID string) string {
 		return ""
 	}
 	var zone string
+	// dropped read: the zone only words the times shown; unread, they are worded without the person's own zone
 	if err := app.DB().NewQuery(`
 		SELECT [[time_zone]] FROM {{leafen_account_display_preferences}} WHERE [[owner_id]] = {:ownerId}
 	`).Bind(dbx.Params{"ownerId": userID}).Row(&zone); err != nil || !validAccountTimeZone(zone) {

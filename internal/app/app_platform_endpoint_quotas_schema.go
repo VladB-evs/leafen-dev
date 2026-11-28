@@ -1,12 +1,12 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// What an app's endpoints may use and used (document apps decision of
-// 2026-10-10, 8): an administrator's limits for the app, the hours' counts,
+// What an app's endpoints may use and used: an administrator's limits for the
+// app, the hours' counts,
 // and the files its endpoints kept for each person.
 
 const (
@@ -18,13 +18,16 @@ const (
 )
 
 // loadAppEndpointLimits is what an administrator set for the app's
-// endpoints, or the defaults: no storage limit of the app's own beyond the
-// organization's.
-func loadAppEndpointLimits(app core.App, installID string) appEndpointLimitsWire {
+// endpoints, or the defaults when they set none: no storage limit of the
+// app's own beyond the organization's. Limits not read are an error, never
+// the defaults.
+func loadAppEndpointLimits(app core.App, installID string) (appEndpointLimitsWire, error) {
 	limits := appEndpointLimitsWire{PerMinute: appEndpointDefaultPerMinute, Concurrent: appEndpointDefaultConcurrent}
-	_ = app.DB().NewQuery(`SELECT [[per_minute]], [[concurrent]], [[person_storage_mb]] FROM {{leafen_app_endpoint_limits}}
-		WHERE [[install_id]] = {:install}`).Bind(dbx.Params{"install": installID}).Row(&limits.PerMinute, &limits.Concurrent, &limits.PersonStorageMB)
-	return limits
+	if _, err := queryRow(app.DB().NewQuery(`SELECT [[per_minute]], [[concurrent]], [[person_storage_mb]] FROM {{leafen_app_endpoint_limits}}
+		WHERE [[install_id]] = {:install}`).Bind(dbx.Params{"install": installID}), &limits.PerMinute, &limits.Concurrent, &limits.PersonStorageMB); err != nil {
+		return appEndpointLimitsWire{}, err
+	}
+	return limits, nil
 }
 
 // appEndpointStoredBytes is what an app's endpoints keep now for a person —
@@ -41,12 +44,14 @@ func appEndpointStoredBytes(app core.App, installID, userID string) (int64, erro
 // appEndpointOpened reports whether an administrator opened a public
 // endpoint for the app's permissions as they are now; an update that
 // changes them closes it again.
-func appEndpointOpened(app core.App, install storedAppInstall, endpoint appManifestEndpoint) bool {
+func appEndpointOpened(app core.App, install storedAppInstall, endpoint appManifestEndpoint) (bool, error) {
 	if !endpoint.Public {
-		return false
+		return false, nil
 	}
 	hash := ""
-	_ = app.DB().NewQuery(`SELECT [[permissions_hash]] FROM {{leafen_app_endpoint_public}} WHERE [[install_id]] = {:install} AND [[endpoint_key]] = {:key}`).
-		Bind(dbx.Params{"install": install.ID, "key": endpoint.Key}).Row(&hash)
-	return hash != "" && hash == install.PermissionsHash
+	if _, err := queryRow(app.DB().NewQuery(`SELECT [[permissions_hash]] FROM {{leafen_app_endpoint_public}} WHERE [[install_id]] = {:install} AND [[endpoint_key]] = {:key}`).
+		Bind(dbx.Params{"install": install.ID, "key": endpoint.Key}), &hash); err != nil {
+		return false, err
+	}
+	return hash != "" && hash == install.PermissionsHash, nil
 }

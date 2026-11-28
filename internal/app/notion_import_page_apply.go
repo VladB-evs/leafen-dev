@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // applyNotionPage makes the page a staged Notion page stands for, in its
@@ -208,7 +208,10 @@ func notionImportBlockParent(
 			return "", "", errors.New(errorCodeNotionImportCreateFailed)
 		}
 		parent, found, err := loadStoredNotionBlock(app, parentID)
-		if err != nil || !found {
+		if err != nil {
+			return "", "", err
+		}
+		if !found {
 			return "", "", errors.New(errorCodeNotionImportCreateFailed)
 		}
 		return parent.PageID, parentID, nil

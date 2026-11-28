@@ -84,8 +84,8 @@ function reorderedTeamspaces(all: readonly { id: string }[], shownOrder: readonl
 }
 
 /**
- * The sidebar's sections in the reader's order (the one-sidebar decision of
- * 2026-10-29), Notion's since its 2026-09 redesign — favorites, teamspaces,
+ * The sidebar's sections in the reader's order, Notion's since its 2026-09
+ * redesign — favorites, teamspaces,
  * private pages, shared pages and, once added, the recent pages —, each
  * sorting and counting its pages as
  * its "…" menu says, with "모두 보기" past the count, and "사이드바 사용자
@@ -218,7 +218,7 @@ export function SidebarPageSections({
     if (sidebarSectionTeamspace(key)) return !guest && Boolean(teamspaceOf(key));
     return !guest || known === "favorites" || known === "shared" || guestPrivate && known === "private";
   };
-  // A phone's drawer holds the same list (the one-sidebar decision's 10).
+  // A phone's drawer holds the same list.
   const onSidebar = sidebarShownSections(layout, tab).filter(forReader);
   // A teamspace with a section of its own leaves the teamspaces section, as Notion's (seen 2026-11-11).
   const teamspacesWithoutSection = joinedTeamspaces.filter((teamspace) => !onSidebar.includes(teamspaceSectionKey(teamspace.id)));

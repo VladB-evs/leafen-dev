@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // countWorkspaceMoveContents is what a move checks it carried: the
@@ -17,9 +17,10 @@ import (
 // a file's other references are found by the file, the workspace read after
 // (+), or SQLite, which keeps no statistics, reads the workspace's every
 // reference for each file.
-func countWorkspaceMoveContents(app core.App, workspaceID string) (int, int, int) {
+// Counts not read are an error, never a workspace holding nothing.
+func countWorkspaceMoveContents(app core.App, workspaceID string) (int, int, int, error) {
 	var pages, files, comments int
-	_ = app.DB().NewQuery(`WITH [[own]] AS (
+	_, err := queryRow(app.DB().NewQuery(`WITH [[own]] AS (
 			SELECT [[page]].[[id]] FROM {{leafen_pages}} AS [[page]]
 			WHERE [[page]].[[workspace]] = {:id} AND NOT (`+workspaceArchiveTargetPageSQL("[[page]]")+`)
 		)
@@ -35,6 +36,30 @@ func countWorkspaceMoveContents(app core.App, workspaceID string) (int, int, int
 						AND [[other]].[[page_id]] NOT IN (SELECT [[id]] FROM [[own]]))),
 		(SELECT COUNT(*) FROM {{leafen_comments}} WHERE [[workspace_id]] = {:id}
 			AND [[page_id]] NOT IN (SELECT [[id]] FROM [[own]]))`).
-		Bind(dbx.Params{"id": workspaceID}).Row(&pages, &files, &comments)
+		Bind(dbx.Params{"id": workspaceID}), &pages, &files, &comments)
+	return pages, files, comments, err
+}
+
+// workspaceMoveContentsShown is countWorkspaceMoveContents for a screen that
+// only shows them.
+func workspaceMoveContentsShown(app core.App, workspaceID string) (int, int, int) {
+	// dropped read: shown only; unread, they show as none until read again.
+	pages, files, comments, _ := countWorkspaceMoveContents(app, workspaceID)
 	return pages, files, comments
+}
+
+// workspaceMoveAccountsHere are the people of a receiving workspace's
+// organization after a cursor, a window of them and one more.
+func workspaceMoveAccountsHere(app core.App, workspaceID, after string) ([]workspaceMoveAccount, error) {
+	accounts := []workspaceMoveAccount{}
+	err := queryAll(app.DB().NewQuery(`
+		SELECT [[user]].[[id]], [[user]].[[name]], lower([[user]].[[email]]) AS [[email]]
+		FROM {{leafen_workspaces}} [[workspace]]
+		JOIN {{leafen_organization_memberships}} [[member]]
+			ON [[member]].[[organization]] = [[workspace]].[[organization]] AND [[member]].[[status]] = 'active'
+		JOIN {{users}} [[user]] ON [[user]].[[id]] = [[member]].[[user]]
+		WHERE [[workspace]].[[id]] = {:workspaceId} AND [[user]].[[id]] > {:after}
+		ORDER BY [[user]].[[id]] LIMIT {:limit}
+	`).Bind(dbx.Params{"workspaceId": workspaceID, "after": after, "limit": workspaceMoveAccountsWindow + 1}), &accounts)
+	return accounts, err
 }

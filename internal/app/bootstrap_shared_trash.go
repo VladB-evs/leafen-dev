@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // markSharedPagesUnderUnseenTrash marks in the trash, for the person reading
 // them, the pages shared with them that sit under a page in the trash whose

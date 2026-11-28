@@ -10,8 +10,7 @@ import (
 // (mcpFetchTextValueForm). The fetch says so after the page while one of its
 // values reads escaped or holds a line break, where an agent checks a write
 // against what it wrote, and says nothing on the others, as every row an
-// agent read said it again (user 2026-11-26, an agent's real use: its
-// tokens ran out reading).
+// agent read said it again, and an agent's tokens ran out reading.
 
 // mcpFetchEscapedValue finds what the Markdown of a value writes apart from
 // its words: a literal character escaped, or a line break.
@@ -31,7 +30,7 @@ func mcpFetchTextValueNote(properties map[string]any) string {
 // mcpTimesNoteWhereHeld is what follows a data source's table head of the
 // clock its times are on (mcpTimesOnClock): said only while the table has
 // a column holding a time — a date, or the times Leafen sets — as a source
-// without one said it on every fetch (user 2026-11-26, an agent's real use).
+// without one said it on every fetch.
 func mcpTimesNoteWhereHeld(properties []notionMCPDataSourceProperty, clock *time.Location) string {
 	for _, property := range properties {
 		switch property.Type {

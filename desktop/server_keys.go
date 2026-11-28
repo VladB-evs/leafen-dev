@@ -21,8 +21,8 @@ import (
 // ServerKeys reads which server the window reaches at an address whose DNS
 // someone else answers (Tailscale's ts.net): the window
 // remembers the server's own identity there and refuses another later
-// (decided 2026-10-17, moved to the server's signed identity 2026-10-19 —
-// Tailscale makes a new certificate key at each renewal). The window's own
+// (the server's signed identity, as Tailscale makes a new certificate key
+// at each renewal). The window's own
 // connection checks the certificate; this reads, over one connection, the
 // certificate key the server shows and the identity that signed it.
 type ServerKeys struct{}

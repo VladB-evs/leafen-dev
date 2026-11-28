@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's Markdown writes each block's text as Notion's page Markdown does
@@ -185,7 +185,7 @@ func notionMarkdownText(spans []graphTextSpan, mentions notionMarkdownMentions) 
 }
 
 // notionMarkdownJoinedSpans are a text's spans as Notion's Markdown writes
-// them (seen 2026-11-11, worker w255): neighbours alike in all but their
+// them (seen 2026-11-11): neighbours alike in all but their
 // words are one, and a span of no words that is no mention or equation goes
 // ("<i>a </i><i> b</i>" is "<i>a  b</i>", "[a](u)[b](u)" is "[ab](u)").
 func notionMarkdownJoinedSpans(spans []graphTextSpan) []graphTextSpan {
@@ -409,7 +409,7 @@ func notionMarkdownLinkTarget(link string) string {
 	// Any other link the text keeps — an address written without its scheme,
 	// as the public API takes it, or an anchor its reader keeps
 	// (notionMarkdownReader.textLink) — is written as kept, as Notion's page
-	// Markdown writes it in both versions (worker w220, 2026-11-10).
+	// Markdown writes it in both versions (seen 2026-11-10).
 	if kept := strings.TrimSpace(link); validGraphTextLink(kept) {
 		return kept
 	}

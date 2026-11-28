@@ -34,7 +34,8 @@
     "date": "Kwanan wata",
     "list": "Jeri",
     "people": "Mutane",
-    "special": "Na musamman"
+    "special": "Na musamman",
+    "variables": "Masu canji"
   },
   "definition": "Ma'ana",
   "showDefinition": "Nuna takardun bayani",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() ba shi da isassun hujjoji: yana bukatar {{expected}} amma yana da {{given}}.",
     "argumentExtra": "Hujjoji sun yi yawa ga {{name}}().",
     "callFailed": "Ba a iya gudanar da {{name}}() ba.",
+    "notCalled": "{{name}}() yana buƙatar baka don yin aiki.",
+    "noArguments": "{{name}}() ba ya ɗaukar kowane ƙima, don haka ba za a iya amfani da shi bayan ƙima ba.",
+    "identifierExpected": "Ana sa ran suna a nan.",
     "roundNonInteger": "Kewayawa na bukatar cikakken adadin wuraren decimal, ba {{precision}} ba.",
     "roundTooManyPlaces": "Kewayawa yana tsayawa a wuraren decimal 12, don haka {{precision}} ba zai yi aiki ba.",
     "toNumberList": "Ba za a iya saka jeri a cikin toNumber() ba; yi amfani da first() ko at() don abu ɗaya, ko map() don kowanne.",

@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 var (
@@ -179,7 +179,7 @@ func authorizePublicMutationManager(app core.App, actorID, pageID string) (pageA
 // fence.go), but what it made public may still be turned off — a site taken
 // down, a link turned off — by its owner with full access to the page, so a
 // page public here and on the new server can be closed here
-// (workspace_move_follow.go, user decision 2026-11-07).
+// (workspace_move_follow.go).
 func authorizePublicMutationFor(app core.App, actorID, pageID string, input publicMutationInput) (pageAuthorization, error) {
 	turnsOff := input.Action == publicMutationActionUnpublishSite ||
 		input.Action == publicMutationActionSetWebSharing && input.Enabled != nil && !*input.Enabled

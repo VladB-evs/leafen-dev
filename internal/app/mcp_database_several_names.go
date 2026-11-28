@@ -3,12 +3,12 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database of several data sources without a name of its own goes by its
-// sources' names in fetch, as Notion's MCP names it (seen 2026-11-22 on
-// worker w2295's inline database of two sources, the second unnamed: "The
+// sources' names in fetch, as Notion's MCP names it (seen 2026-11-22 on an
+// inline database of two sources, the second unnamed: "The
 // title of this Database is: w2295 E1 및 새 데이터 소스", the data sources
 // "w2295 E1" and "새 데이터 소스", their states' "name" "w2295 E1" and "",
 // and the <database> tag on the page it is in holding no title, as an
@@ -29,6 +29,7 @@ import (
 // them while the questions were Korean (2026-11-27).
 func mcpReaderLanguage(app core.App, principalID string) string {
 	language, err := serverTextLanguage(app, principalID, nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		return accountLanguageEn
 	}
@@ -62,6 +63,7 @@ func mcpDataSourceShownTitle(app core.App, principalID string, location mcpDataS
 // shows other sources beside it.
 func mcpDataSourceAmongSeveral(app core.App, location mcpDataSourceLocation) bool {
 	containerID, err := loadDatabaseSQLSourceContainerID(app, location)
+	// dropped read: words only; unread, the source is named as its database's only one
 	if err != nil {
 		return false
 	}
@@ -72,6 +74,7 @@ func mcpDataSourceAmongSeveral(app core.App, location mcpDataSourceLocation) boo
 // data source.
 func databaseShowsSeveralSources(app core.App, containerID string) bool {
 	members, err := loadMCPDatabaseContainerShownMembers(app, containerID)
+	// dropped read: names only; unread, the database goes by its own title
 	return err == nil && len(members) > 1
 }
 
@@ -83,6 +86,7 @@ func databaseShowsSeveralSources(app core.App, containerID string) bool {
 func notionMarkdownInlineDatabaseTitle(app core.App, database notionMarkdownDatabase) (string, []graphTextSpan, bool) {
 	if database.Kind == databaseContainerKindSource && databaseShowsSeveralSources(app, database.ContainerID) {
 		names, err := databaseContainerNames(app, []string{database.ContainerID})
+		// dropped read: names only; unread, the database goes by its own title
 		if name := names[database.ContainerID]; err == nil && name.Several {
 			return name.Title, name.Spans, true
 		}

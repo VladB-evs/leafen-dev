@@ -5,14 +5,14 @@ import (
 	"errors"
 	"io"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
 )
 
 // An app's files are kept in the server's file storage by their SHA-256, as
 // people's files are, so a package of up to two gigabytes never sits in the
-// database or whole in memory (document apps decision of 2026-10-10, 5); its
+// database or whole in memory; its
 // file rows keep the path, size, fingerprint and type. Packages kept before
 // hold their bytes in the row, which is read as before. The administrator may
 // set a lower limit on a package's size than the most Leafen takes.
@@ -22,6 +22,7 @@ const appPackageFileStorePrefix = "leafen_app_files/"
 // appPackageLimit is the largest package this server takes now.
 func appPackageLimit(app core.App) int64 {
 	settings, err := loadAppPlatformSettings(app)
+	// dropped read: unread, the server's own largest package is the limit — still a limit
 	if err != nil || settings.MaxPackageBytes <= 0 || settings.MaxPackageBytes > appPackageMaxBytes {
 		return appPackageMaxBytes
 	}

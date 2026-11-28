@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Fayl yüklənə bilmədi.",
   "uploadServerUnreachable": "{{fileName}} yüklənə bilmədi: serverə çatmaq mümkün deyil.",
   "uploadFileTooLarge": "Fayl çox böyükdür. Hazırkı yükləmə həddi 5 GB-dır.",
-  "uploadUnsafeFileType": "HTML, SVG, XML və JavaScript kimi aktiv veb məzmun faylları yüklənə bilməz.",
   "uploadFinalizing": "Yekunlaşdırılır",
   "uploadingFile": "{{fileName}} yüklənir",
   "uploadPreparing": "Hazırlanır",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} nüsxə silindi.",
     "removedAll_other": "{{count}} surət silindi.",
     "unavailable": "Orijinal blok əlçatan deyil.",
+    "noAccess": "İcazə yoxdur",
+    "noAccessBody": "Yalnız orijinalın səhifəsini aça bilən şəxslər onun məzmununu görə bilər.",
+    "accessRequested": "Giriş tələb edildi",
+    "accessRequestLater": "Sonra yenidən cəhd edin",
     "unsyncAllKept_one": "{{count}} nüsxə olduğu kimi qaldı: onun səhifəsini və ya məzmununu dəyişmək mümkün deyil.",
     "unsyncAllKept_other": "{{count}} surət olduğu kimi qaldı: onların səhifələrini və ya məzmunlarını dəyişmək mümkün deyil.",
     "unsyncedAll_one": "{{count}} nüsxə sinxrondan çıxarıldı.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen-də aç"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” idxal zamanı gəlmədi — onu buraya əlavə edin",
     "upload": "Yüklə",
     "link": "Link",
     "chooseFile": "Fayl seç",

@@ -18,10 +18,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The server's signing identity for the apps (decided 2026-10-19, built-in
+// The server's signing identity for the apps (built-in
 // Tailscale): an address whose DNS someone else answers — Tailscale's
 // ts.net — could be given a certificate the server didn't get, so the
 // packaged apps remember the server there. Tailscale makes a new certificate

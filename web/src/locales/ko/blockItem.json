@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "파일을 업로드하지 못했습니다.",
   "uploadServerUnreachable": "서버에 연결할 수 없어 {{fileName}} 파일을 업로드하지 못했습니다.",
   "uploadFileTooLarge": "파일이 너무 큽니다. 현재 업로드 한도는 5 GB입니다.",
-  "uploadUnsafeFileType": "HTML, SVG, XML, JavaScript 같은 실행 가능한 웹 콘텐츠 파일은 업로드할 수 없습니다.",
   "uploadFinalizing": "마무리 중",
   "uploadingFile": "{{fileName}} 업로드 중",
   "uploadPreparing": "준비 중",
@@ -306,6 +305,10 @@
     "removedAll_one": "사본 {{count}}개를 삭제했습니다.",
     "removedAll_other": "사본 {{count}}개를 삭제했습니다.",
     "unavailable": "원본 블록을 사용할 수 없습니다.",
+    "noAccess": "사용 권한 없음",
+    "noAccessBody": "원본이 있는 페이지를 열 수 있는 사람만 이 내용을 볼 수 있습니다.",
+    "accessRequested": "권한 요청 완료",
+    "accessRequestLater": "나중에 다시 시도하기",
     "unsyncAllKept_one": "사본 {{count}}개는 그대로 남았습니다. 그 페이지나 내용을 바꿀 수 없습니다.",
     "unsyncAllKept_other": "사본 {{count}}개는 그대로 남았습니다. 그 페이지나 내용을 바꿀 수 없습니다.",
     "unsyncedAll_one": "사본 {{count}}개의 동기화를 해제했습니다.",
@@ -578,6 +581,7 @@
     "openInLeafen": "리펜에서 열기"
   },
   "blockEmpty": {
+    "missing": "가져오기에서 빠진 “{{name}}” — 여기에 넣으세요",
     "upload": "업로드",
     "link": "링크",
     "chooseFile": "파일을 선택하세요",

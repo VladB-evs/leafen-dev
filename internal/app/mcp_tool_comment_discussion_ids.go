@@ -3,8 +3,8 @@ package app
 import (
 	"fmt"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // mcpDiscussionID is a discussion's address, as Notion's names one: its
@@ -29,6 +29,7 @@ func mcpDiscussionAddress(pageID, blockID, key string) string {
 // that comment is deleted and a reply takes over (comment_thread_handover.go).
 func mcpDiscussionKey(app core.App, workspaceID, rootID string) string {
 	kept := ""
+	// dropped read: an id for the agent only; unread, the discussion goes by its root's own id
 	if err := app.DB().NewQuery(`
 		SELECT [[notion_discussion_id]] FROM {{leafen_comments}}
 		WHERE [[id]]={:id} AND [[workspace_id]]={:workspaceId}

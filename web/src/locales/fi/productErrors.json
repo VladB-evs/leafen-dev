@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen ei voinut vahvistaa, valmistuiko pääsyavaimen muutos.",
         "stateCheckAction": "Päivitä pääsyavainten luettelo ennen kuin yrität uudelleen. Jos uusi avain luotiin mutta sitä ei tallennettu tänne, tarkista laitteesi avaintenhallinta."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Lataa ulkoisten yhteyksien asetus",
+        "deniedEffect": "Ulkoisten yhteyksien asetusta ei ladattu; mitään ei muutettu.",
+        "uncertainEffect": "Leafen ei voinut vahvistaa, ovatko ulkoiset yhteydet käytössä.",
+        "stateCheckAction": "Lataa asetus uudelleen ennen sen muuttamista."
+      },
+      "save": {
+        "operation": "Ota ulkoiset yhteydet käyttöön tai poista ne käytöstä",
+        "deniedEffect": "Ulkoiset yhteydet pysyivät ennallaan.",
+        "uncertainEffect": "Leafen ei voinut vahvistaa, tallennettiinko muutos.",
+        "stateCheckAction": "Lataa asetus uudelleen ja tarkista, ovatko ulkoiset yhteydet käytössä, ennen kuin muutat sitä uudelleen."
+      }
     }
   },
   "correctable": {

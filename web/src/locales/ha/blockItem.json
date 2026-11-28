@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "An kasa loda fayil ɗin.",
   "uploadServerUnreachable": "An kasa loda {{fileName}}: ba a iya isa sabar ba.",
   "uploadFileTooLarge": "Fayil ɗin ya yi girma sosai. Iyakar lodawa a yanzu ita ce 5 GB.",
-  "uploadUnsafeFileType": "Ba a iya loda fayilolin abun cikin yanar gizo masu aiki kamar HTML, SVG, XML da JavaScript ba.",
   "uploadFinalizing": "Ana kammalawa",
   "uploadingFile": "Ana lodawa {{fileName}}",
   "uploadPreparing": "Ana shiryawa",
@@ -310,6 +309,10 @@
     "removedAll_one": "An cire kwafi {{count}}.",
     "removedAll_other": "An cire kwafi {{count}}.",
     "unavailable": "Tubalin asali ba ya samuwa.",
+    "noAccess": "Babu damar shiga",
+    "noAccessBody": "Waɗanda kawai za su iya buɗe shafin asalin ne za su iya ganin abin da yake ƙunshe.",
+    "accessRequested": "An nemi izini",
+    "accessRequestLater": "Sake gwadawa daga baya",
     "unsyncAllKept_one": "An bar kwafi {{count}} yadda yake: ba za a iya canza shafinsa ko abun cikinsa ba.",
     "unsyncAllKept_other": "An bar kwafi {{count}} yadda suke: ba za a iya canza shafukansu ko abun cikinsu ba.",
     "unsyncedAll_one": "An cire daidaitawar kwafi {{count}}.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Buɗe a Leafen"
   },
   "blockEmpty": {
+    "missing": "Ba a kawo “{{name}}” tare da shigo da fayil ɗin ba — ƙara shi a nan.",
     "upload": "Loda",
     "link": "Hanyar haɗi",
     "chooseFile": "Zaɓi fayil",

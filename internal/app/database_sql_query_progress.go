@@ -3,7 +3,7 @@ package app
 import (
 	"fmt"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // databaseSQLQuerySourcesUnchanged is whether no data source a query's job

@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page made from the "@" or "+" menu in a line, a table row's cell or a

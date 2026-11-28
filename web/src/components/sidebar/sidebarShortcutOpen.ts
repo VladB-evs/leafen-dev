@@ -45,7 +45,7 @@ export function openSidebarPageIn(pageId: string, mode: SidebarOpenMode, actions
  * the library, its documents, the tasks and an app open. A database's new
  * page is made on this device at the press from the database as read ahead
  * (useSidebarShortcutAhead), as a view section's "+" makes its row, and goes
- * to the server behind (user decision 2026-11-12: a press answers on the
+ * to the server behind (a press answers on the
  * next frame); read first at the press, it opened two round trips later and
  * not at all with the server out of reach (2026-11-14). Not read yet, the
  * database is read first, as before.

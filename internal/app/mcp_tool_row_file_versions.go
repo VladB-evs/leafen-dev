@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -51,7 +51,7 @@ func authorizeMCPRowFile(
 	}
 	row, err := authorizeDatabaseRowPage(app, authority.PrincipalID, rowID, requirement)
 	if err != nil {
-		return mcpRowFileTarget{}, mcpDenied("this account can't open or change that database item, or it is gone")
+		return mcpRowFileTarget{}, mcpRefusedUnlessStorage(mcpDenied("this account can't open or change that database item, or it is gone"), err)
 	}
 	if _, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: row.WorkspaceID}, requirement); err != nil {
 		return mcpRowFileTarget{}, mcpRefusedUnlessStorage(errMCPOutsideConnection, err)

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The old server's side of a move (server_move.go): given the new server's
@@ -160,8 +160,10 @@ func (out *serverMoveOut) start(event *core.RequestEvent) error {
 	if reached == "" {
 		return apiError(event, http.StatusBadGateway, errorCodeServerMoveUnreachable, "Couldn't reach the new server from this one at "+code.To+".")
 	}
-	schema := 0
-	_ = event.App.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`).Row(&schema)
+	schema, err := dataSchemaVersion(event.App)
+	if err != nil {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeServerMoveFailed, "Couldn't read this server's version.", err)
+	}
 	if NewerReleaseVersion(ReleaseVersion(), answer.Release) || schema > answer.SchemaVersion {
 		return apiError(event, http.StatusConflict, errorCodeServerMoveVersionOlder, "The new server is older than this one; update it first.")
 	}
@@ -174,7 +176,7 @@ func (out *serverMoveOut) start(event *core.RequestEvent) error {
 	from := firstNonEmpty(configuredPublicOrigin(), serverMoveRequestOrigin(event.Request))
 	out.set(func(status *administratorServerMoveOut) {
 		*status = administratorServerMoveOut{State: serverMoveOutCopying, To: reached, Release: answer.Release,
-			StartedAt: time.Now().UTC().Format(time.RFC3339), Counts: countServerContents(event.App)}
+			StartedAt: time.Now().UTC().Format(time.RFC3339), Counts: serverContentsShown(event.App)}
 	})
 	go out.run(code, from)
 	out.mu.Lock()
@@ -199,6 +201,7 @@ func (out *serverMoveOut) run(code serverMoveCode, from string) {
 		logDurableJobDiagnostic(app, errorCodeServerMoveFailed, newDiagnosticReference(), "", "server-move", stage, err)
 		_ = os.Remove(filepath.Join(app.DataDir(), replicaFencedName))
 		forgetDataMoved()
+		// dropped read: unread, the outside way stays stopped after the failed move until the next start or settings change brings it
 		if settings, loadErr := loadServerTunnelSettings(app); loadErr == nil {
 			_ = serverTunnelOf(app).apply(settings)
 		}
@@ -222,16 +225,24 @@ func (out *serverMoveOut) run(code serverMoveCode, from string) {
 		return
 	}
 	forgetDataMoved()
+	// The tunnel stops whether or not its settings read; only their note waits.
+	tunnel := serverTunnelOf(app)
+	tunnel.stop()
 	if settings, err := loadServerTunnelSettings(app); err == nil {
-		tunnel := serverTunnelOf(app)
-		tunnel.stop()
 		if settings.Mode != serverTunnelOff && settings.Mode != "" {
 			tunnel.set(serverTunnelStateOff, "", remoteAccessHeld(app))
 		}
 		tunnel.noteAddressChange(settings)
+	} else {
+		app.Logger().Warn("server move: the public address's settings not read", "error", err)
 	}
 	time.Sleep(serverMoveSettle)
-	counts := countServerContents(app)
+	// What the new server checks it took in: not read, nothing is sent.
+	counts, err := countServerContents(app)
+	if err != nil {
+		fail("counts", err)
+		return
+	}
 	out.set(func(status *administratorServerMoveOut) { status.Counts = counts })
 	ctx := context.Background()
 	store, err := newWebDAVBackupStore(ctx, code.To+apiRoot+"/server-move/in/"+code.ID+"/dav/", code.ID, code.Secret, scheduledBackupSpool(app))

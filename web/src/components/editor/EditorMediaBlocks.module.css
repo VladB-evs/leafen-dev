@@ -276,10 +276,10 @@ iframe.videoPlayer {
   background: transparent;
 }
 /* A document that will not draw keeps the frame the block's height inside
-   its line, as Notion's (seen 2026-11-15 at 1440, w1186: the block 372 for a
+   its line, as Notion's (seen 2026-11-15 at 1440: the block 372 for a
    Word file that would not draw, as for one drawn: 34 head, 320 + 2 frame),
    and says so as Notion's PDF view does for a document it can't draw (seen
-   2026-11-15, w1297, a .doc of random bytes: the frame on its element ground,
+   2026-11-15, a .doc of random bytes: the frame on its element ground,
    one 16/24 line 8px down and 16px in). A plain-table sheet's embed shows
    Notion's card instead (DocumentPreviewFailedCard). */
 .documentEmbedFailed {

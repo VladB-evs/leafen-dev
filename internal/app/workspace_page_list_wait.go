@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An open screen's change check may wait for its workspace's page list, or
@@ -106,10 +106,12 @@ const workspacePageListMarkSQL = `[[revision]].[[page_list_revision]] + COALESCE
 // doesn't wait on the whole workspace, which would tell them when pages they
 // can't see change.
 func workspacePageListSince(app core.App, principalID, workspaceID string) (int64, bool) {
+	// dropped read: unread, the person is taken as no member here and the guest's check answers
 	if _, err := readWorkspaceChangeSnapshots(app, principalID, []string{workspaceID}); err != nil {
 		return 0, false
 	}
 	var mark int64
+	// dropped read: unread, the person is taken as no member here and the guest's check answers
 	if err := app.DB().NewQuery(`
 		SELECT ` + workspacePageListMarkSQL + ` FROM {{leafen_workspace_content_revisions}} [[revision]]
 		WHERE [[revision]].[[workspace_id]] = {:workspaceId}

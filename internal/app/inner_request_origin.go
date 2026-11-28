@@ -10,7 +10,7 @@ import (
 
 // A request the server makes to its own router (inner_request_target.go)
 // arrives where the request it is made for arrived: at the same host, over
-// the same scheme (2026-11-23, the gate's lap 9: built bare, it arrived at
+// the same scheme (2026-11-23: built bare, it arrived at
 // http://example.com, so on a server without a public address every
 // address an answer built from it was example.com's, and an agent's
 // leafen_call asking for more, or making a connection, was refused as a

@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page a relation gives knows its data source ("block@<source>"), and its
@@ -157,6 +157,7 @@ func notionFormulaRelatedLoader(app core.App) notionFormulaRelated {
 			Type   string `db:"type"`
 			Config string `db:"config"`
 		}{}
+		// dropped read: unread, the related properties read as none and the formula is refused as naming none found, the narrower side
 		if err := app.DB().NewQuery(`
 			SELECT [[id]], [[name]], [[type]], [[config]] FROM {{leafen_database_properties}}
 			WHERE [[data_source_id]] = {:source} AND ` + databasePropertyNotTrashedSQL("[[id]]") + `

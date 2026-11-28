@@ -9,6 +9,6 @@ package app
 // foreign_key_child_indexes.go).
 const unclassifiedTablesStopStart = false
 
-// A release build logs a native route no key rule names and starts
-// (user_key_unclassified.go).
-const unclassifiedKeyRoutesStopStart = false
+// A release build logs a native route with no class or no key rule and
+// starts, refusing the one with no class (route_classes_check.go).
+const unclassifiedRoutesStopStart = false

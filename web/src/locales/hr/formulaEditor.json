@@ -34,7 +34,8 @@
     "date": "Datum",
     "list": "Popis",
     "people": "Osobe",
-    "special": "Posebno"
+    "special": "Posebno",
+    "variables": "Varijable"
   },
   "definition": "Definicija",
   "showDefinition": "Prikaži dokumentaciju",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() nema dovoljno argumenata: treba {{expected}}, a ima {{given}}.",
     "argumentExtra": "Previše argumenata za {{name}}().",
     "callFailed": "{{name}}() nije se mogao izvršiti.",
+    "notCalled": "{{name}}() treba zagrade da bi se izvršila.",
+    "noArguments": "{{name}}() ne prima vrijednosti pa se ne može upotrijebiti nakon vrijednosti.",
+    "identifierExpected": "Ovdje ide naziv.",
     "roundNonInteger": "Zaokruživanje zahtijeva cijeli broj decimalnih mjesta, a ne {{precision}}.",
     "roundTooManyPlaces": "Zaokruživanje je ograničeno na 12 decimalnih mjesta pa {{precision}} nije moguće.",
     "toNumberList": "Popis se ne može staviti u toNumber(); upotrijebite first() ili at() za jedan element ili map() za svaki.",

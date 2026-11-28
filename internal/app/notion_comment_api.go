@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 const notionAPICommentsPath = notionAPIRoot + "/comments"
@@ -89,6 +89,9 @@ func listNotionCommentRows(
 			return nil, nil, false, notionInvalid(errCommentInvalid, notionStartCursorInvalid+startCursor)
 		}
 		cursor, err := loadCommentByID(app, resolved.InternalID)
+		if storageFailure(err) {
+			return nil, nil, false, err
+		}
 		// A page's list holds its blocks' discussions that lost their
 		// content too.
 		listed := err == nil && cursor.TargetKind == target.TargetKind && cursor.TargetID == target.PageID &&
@@ -206,7 +209,9 @@ func serveNotionCommentCreate(event *core.RequestEvent) error {
 		}
 		parentID = root.ID
 	}
-	if notionCommentTargetInTrash(event, target) {
+	if trashed, err := notionCommentTargetInTrash(event, target); err != nil {
+		return err
+	} else if trashed {
 		return notionPageValidationError(event, notionArchivedCommentMessage)
 	}
 	attachmentIDs, err := notionCommentAttachmentIDs(event.App, target.Identity, input.Attachments)
@@ -308,7 +313,9 @@ func serveNotionCommentUpdate(event *core.RequestEvent, publicCommentID string) 
 	if err != nil || !ok {
 		return err
 	}
-	if notionCommentTargetInTrash(event, target) {
+	if trashed, err := notionCommentTargetInTrash(event, target); err != nil {
+		return err
+	} else if trashed {
 		return notionPageValidationError(event, notionArchivedCommentMessage)
 	}
 	existingBody, err := decodeNotionStoredCommentBody(row.BodyJSON)
@@ -369,7 +376,9 @@ func serveNotionCommentDelete(event *core.RequestEvent, publicCommentID string) 
 	if err != nil || !ok {
 		return err
 	}
-	if notionCommentTargetInTrash(event, target) {
+	if trashed, err := notionCommentTargetInTrash(event, target); err != nil {
+		return err
+	} else if trashed {
 		return notionPageValidationError(event, notionArchivedCommentMessage)
 	}
 	body, err := decodeNotionStoredCommentBody(row.BodyJSON)

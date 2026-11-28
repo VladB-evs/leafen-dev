@@ -6,8 +6,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // What the person's Notion tab shows when the reader hands its reading in
@@ -66,6 +66,7 @@ const notionMigrationFormatsCallWords = "Check key: this takes what the formats 
 func notionMigrationFormatsLanguage(app core.App, ownerID string, request *http.Request) int {
 	language := requestTextLanguageIn(app, request)
 	if ownerID != "" {
+		// dropped read: words' language only; unread, the request's is used
 		if chosen, err := serverTextLanguage(app, ownerID, request); err == nil {
 			language = chosen
 		}

@@ -280,7 +280,8 @@
     "meta": "Verze tohoto serveru a kontrola novějších verzí.",
     "currentTitle": "Aktuální verze",
     "securityBand": "Vyšla bezpečnostní aktualizace {{version}}. Aktualizujte tento server.",
-    "securityBandOpen": "Zobrazit aktualizaci"
+    "securityBandOpen": "Zobrazit aktualizaci",
+    "checkOutwardOff": "Vypnuto, dokud jsou vnější připojení tohoto serveru vypnutá (Přístup zvenčí), takže se používají jen informace přibalené k vydání."
   },
   "map": {
     "title": "Pozadí mapy",
@@ -293,7 +294,8 @@
     "attribution": "Text zdroje",
     "attributionPlaceholder": "Uvedení zdroje vyžadované poskytovatelem dlaždic",
     "attributionUrl": "Odkaz na zdroj",
-    "otherServers": "Pro jiný server dlaždic zadejte adresu se zástupnými symboly {z}, {x} a {y} spolu s uvedením zdroje, které vyžaduje jeho poskytovatel."
+    "otherServers": "Pro jiný server dlaždic zadejte adresu se zástupnými symboly {z}, {x} a {y} spolu s uvedením zdroje, které vyžaduje jeho poskytovatel.",
+    "outwardOff": "Vnější připojení tohoto serveru jsou vypnutá (Přístup zvenčí), takže mapy vykresluje jen server dlaždic v jeho síti; jinak mapy zobrazují přibalený obrys."
   },
   "schedule": {
     "title": "Naplánované zálohy",
@@ -1263,7 +1265,8 @@
       "heldMoved": "Data tohoto serveru se přesunula na jiný server, který nyní na této adrese odpovídá.",
       "heldWaiting": "Tento server otevře svou adresu, jakmile potvrdí, že stále má svá data; jeho záložní server mohl převzít provoz.",
       "heldReplicaUnreachable": "Tento server se nemůže spojit se svou replikou, takže jeho adresa čeká na záložní server nebo na to, až replika znovu odpoví.",
-      "unknown": "Adresa není otevřená. Důvod uvádějí Podrobnosti."
+      "unknown": "Adresa není otevřená. Důvod uvádějí Podrobnosti.",
+      "outwardOff": "Vnější připojení tohoto serveru jsou vypnutá, takže tunel se nedostane ke své službě. Zapněte je níže v části Vnější připojení."
     },
     "tokenInvalid": "Zkontrolujte token tunelu a jeho adresu, která začíná na https://.",
     "addressInvalid": "Zadejte adresu, která začíná na https://, například https://wiki.example.com",
@@ -1647,5 +1650,11 @@
     "changesNewest_few": "Zobrazují se pouze {{count}} nejnovější commity.",
     "changesNewest_many": "Zobrazuje se pouze {{count}} nejnovějšího commitu.",
     "changesNewest_other": "Zobrazuje se pouze {{count}} nejnovějších commitů."
+  },
+  "outward": {
+    "title": "Vnější připojení",
+    "switch": "Připojovat se mimo tuto síť",
+    "help": "Server se mimo svou síť připojuje jen kvůli tomu, co uvádí průvodce vlastním hostováním: denní kontrole nové verze a seznamu sponzorů, katalogu aplikací, mapovým dlaždicím v prohlížečích, náhledům odkazů, tunelům a službám, které připojíte. Data pracovního prostoru se do žádného z nich sama neodesílají. V uzavřené síti tuto možnost vypněte: server se pak nedostane za tento počítač a jeho síť; jeho poštovní server, poskytovatel přihlášení a zálohy tam fungují dál.",
+    "environmentOff": "Vypnuto pro celé nasazení pomocí serverové proměnné prostředí LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

@@ -1889,6 +1889,7 @@
     "copyText": "문구 복사",
     "pasteHint": "문구를 복사해 Claude Code·Codex 같은 에이전트에 붙여넣으면 에이전트가 스스로 연결합니다.",
     "keyLine": "에이전트가 받는 키: 내 권한 그대로 · {{date}}까지 (채팅 앱 커넥터는 쓰는 동안 스스로 갱신)",
+    "narrowLine": "에이전트는 기본으로 내가 닿는 곳에 모두 닿습니다. 더 좁히려면 대신 MCP 토큰을 만드세요(설정 → 기능 → 에이전트 → MCP 주소와 키 → 키 만들기). 워크스페이스 하나에, 토큰 페이지에서 선택한 페이지와 도구만 닿습니다.",
     "workspacesLegend": "연결할 워크스페이스",
     "defaultWorkspaceLine": "기본 워크스페이스: 에이전트가 워크스페이스를 따로 정하지 않을 때 일하는 곳",
     "defaultWorkspaceLabel": "기본 워크스페이스",
@@ -1898,7 +1899,7 @@
     "cursor": "Cursor 연결하기",
     "vscode": "VS Code에 추가",
     "instructionTitle": "지시 파일에 적을 내용",
-    "instructionHint": "사용자 전체 지시 파일(~/.claude/CLAUDE.md나 ~/.codex/AGENTS.md)에 넣으면 에이전트가 어디서나 리펜을 기억으로 사용합니다. 나중에 한 폴더에만 두려면 그 폴더의 지시 파일(CLAUDE.md, AGENTS.md)로 옮기세요. 주소만 적고 키는 적지 않습니다.",
+    "instructionHint": "넣을 곳은 직접 선택하세요(자동으로 넣지 않습니다). 사용자 전체 지시 파일(~/.claude/CLAUDE.md, ~/.codex/AGENTS.md 또는 쓰는 에이전트의 파일)에 넣으면 에이전트가 모든 프로젝트에서 내 일에 답하기 전에 리펜을 찾아보고, 한 프로젝트의 지시 파일(그 폴더의 CLAUDE.md, AGENTS.md)에 넣으면 그 프로젝트에서만 그렇게 합니다. 주소만 적고 키는 적지 않습니다.",
     "httpsRequired": "이 주소({{origin}})는 암호화되지 않은 주소라 에이전트를 연결할 수 없습니다.",
     "httpsRequiredChoose": "공개 주소를 켜면 HTTPS 주소로 연결할 수 있습니다. 이 컴퓨터의 에이전트라면 리펜을 localhost 주소로 열어 연결해도 됩니다.",
     "httpsRequiredAsk": "서버 관리자에게 공개 주소를 켜 달라고 하세요. 서버와 같은 컴퓨터의 에이전트라면 리펜을 localhost 주소로 열어 연결해도 됩니다.",
@@ -2777,5 +2778,6 @@
   "auditStatusActive": "활성",
   "auditSettingOthers_other": "다른 설정 {{count}}개",
   "emailRemove": "제거하기",
-  "emailRemoved": "이메일 주소를 성공적으로 제거했습니다."
+  "emailRemoved": "이메일 주소를 성공적으로 제거했습니다.",
+  "auditOutwardConnectionsUpdate": "외부 연결 켜기·끄기 변경"
 }

@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // pageDuplicationSurface names who asks for a copy. Notion's app keeps a
 // locked page from changing, while its API and MCP change pages regardless

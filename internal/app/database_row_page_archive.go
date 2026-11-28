@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database row page is archived by its own archive state, kept on its page
@@ -81,6 +81,9 @@ func applyNotionDatabaseRowPageArchive(
 	if archived == nil {
 		return nil
 	}
+	if err := refuseDatabaseRowPageGuestArchive(app, actorID, authority, *archived); err != nil {
+		return err
+	}
 	changed, err := applyDatabaseRowPageArchiveState(
 		app, authority.RowID, authority.WorkspaceID, authority.ContainerPageID, actorID,
 		*archived, time.Now().UTC().Format(time.RFC3339Nano),
@@ -107,6 +110,8 @@ func setDatabaseRowPageArchive(event *core.RequestEvent) error {
 		return apiError(event, http.StatusNotFound, errorCodeDatabaseRowPageNotFound, "Database row not found.")
 	case errors.Is(err, errDatabaseRowPageConflict):
 		return apiError(event, http.StatusConflict, errorCodeDatabaseRowPageConflict, "The database row changed. Try again.")
+	case errors.Is(err, errDatabaseRowPageGuestArchive):
+		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, refusalMessage("Couldn't change the archive state.", guestArchiveRefusal))
 	case err != nil:
 		return apiErrorWithCause(
 			event, http.StatusInternalServerError, errorCodeDatabaseRowPageFailed,
@@ -131,6 +136,10 @@ func updateDatabaseRowPageArchive(
 		}
 		if authority.AuthorityRevision != input.ExpectedAuthorityRevision {
 			return errDatabaseRowPageConflict
+		}
+		// A guest archives none, as a page's route refuses them (page_metadata_guest.go).
+		if err := refuseDatabaseRowPageGuestArchive(txApp, principalID, authority, input.Archived); err != nil {
+			return err
 		}
 		changed, err := applyDatabaseRowPageArchiveState(
 			txApp, rowID, authority.WorkspaceID, authority.ContainerPageID, principalID,

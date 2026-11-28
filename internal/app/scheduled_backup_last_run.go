@@ -4,14 +4,14 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A scheduled backup's last run as it ended — the step it got to, the bytes
 // and files it went through of all it had, what it sent, and when it
 // started and ended — stays with the schedule, so the status shows it after
-// the server starts again too (user 2026-11-22: a first backup ran 46
-// minutes and left only its time).
+// the server starts again too (a first backup can run 46 minutes, and
+// then only its time would be left).
 func ensureNativeScheduledBackupLastRunSchema(app core.App) error {
 	if _, err := app.DB().NewQuery(`ALTER TABLE {{leafen_scheduled_backups}}
 		ADD COLUMN [[last_run_json]] TEXT NOT NULL DEFAULT ''`).Execute(); err != nil {

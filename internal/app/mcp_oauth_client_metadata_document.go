@@ -17,8 +17,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An agent can name itself by the address of its published metadata
@@ -122,6 +122,7 @@ func resolveMCPOAuthMetadataClient(ctx context.Context, app core.App, clientID s
 		return storedMCPOAuthClient{}, seen.err
 	}
 	if known && seen.err == nil && time.Since(seen.at) < mcpOAuthClientMetadataFreshFor {
+		// dropped read: unread, the client's metadata is fetched again as for one not kept
 		if client, err := findMCPOAuthClient(app, clientID); err == nil {
 			return client, nil
 		}

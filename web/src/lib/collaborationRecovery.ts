@@ -13,6 +13,8 @@ export type CollaborationRecoveryCollectorOptions = {
 export type CollaborationRecoveryCollector = {
   collect: (update: Uint8Array, local?: boolean) => void;
   flush: () => Promise<void>;
+  /** This device's own updates collected and not yet in the copy (writing or waiting to), as one; null for none. */
+  ownNotKept: () => Uint8Array | null;
   whenIdle: () => Promise<void>;
   dispose: () => Promise<void>;
 };
@@ -46,6 +48,8 @@ export function createCollaborationRecoveryCollector(
   let timer: number | null = null;
   let disposed = false;
   let writeChain = Promise.resolve();
+  // This device's own updates on their way to the copy: written down too, should the page go first (pageTextLeaving.ts).
+  const ownWriting = new Set<Uint8Array>();
 
   const cancelTimer = () => {
     if (timer === null) return;
@@ -71,9 +75,11 @@ export function createCollaborationRecoveryCollector(
       options.onFailure(error);
       return writeChain;
     }
+    if (local) ownWriting.add(merged);
     writeChain = writeChain
       .then(() => appendTryingAgain(merged, local))
-      .catch((error) => { options.onFailure(error); });
+      .catch((error) => { options.onFailure(error); })
+      .finally(() => { ownWriting.delete(merged); });
     return writeChain;
   };
 
@@ -108,6 +114,15 @@ export function createCollaborationRecoveryCollector(
     },
     flush() {
       return queuePending();
+    },
+    ownNotKept() {
+      const updates = [...ownWriting, ...(pendingLocal ? pending : [])];
+      if (updates.length === 0) return null;
+      try {
+        return updates.length === 1 ? updates[0] : options.merge(updates);
+      } catch {
+        return null;
+      }
     },
     whenIdle() {
       return writeChain;

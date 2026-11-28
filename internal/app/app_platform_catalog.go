@@ -21,9 +21,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 
 	"leafen.org/leafen/internal/netproxy"
 )
@@ -399,7 +399,7 @@ func refreshDueAppCatalogs(app core.App, now time.Time) error {
 		return err
 	}
 	for _, catalog := range catalogs {
-		if catalog.Source == "url" && now.Sub(time.UnixMilli(catalog.FetchedAt)) >= appCatalogRefreshHours*time.Hour {
+		if catalog.Source == "url" && now.Sub(time.UnixMilli(catalog.FetchedAt)) >= appCatalogRefreshHours*time.Hour && outwardURLRefused(catalog.URL) == nil {
 			_ = refreshAppCatalog(app, catalog, now)
 		}
 	}
@@ -442,7 +442,7 @@ func browseAppCatalogs(app core.App) (appCatalogBrowseWire, error) {
 	}
 	installed := map[string]string{}
 	for _, install := range installs {
-		if _, manifest, err := loadAppPackage(app, install.PackageHash); err == nil {
+		if _, manifest, err := loadAppPackage(app, install.PackageHash); err == nil { // dropped read: shown in the catalog only; unread, the app isn't marked installed this time
 			installed[install.AppID] = manifest.Version
 		}
 	}

@@ -1921,6 +1921,7 @@
     "copyText": "Matnni nusxalash",
     "pasteHint": "Matnni nusxalab, Claude Code yoki Codex kabi agentga joylashtiring: u o'zi ulanadi.",
     "keyLine": "Agent oladigan kalit: mening o‘z ruxsatlarim · {{date}}gacha (chat ilovasi konnektorlari foydalanilayotganda o‘zlarini yangilaydi)",
+    "narrowLine": "Odatiy holatda agent siz yeta oladigan hamma joyga yetadi. Kamroq huquq berish uchun uning o‘rniga MCP tokeni yarating (Sozlamalar → Imkoniyatlar → Agentlar → MCP manzili va kalitlari → Kalit yaratish): bitta ish maydoni, token sahifasida tanlagan sahifalar va vositalar bilan.",
     "workspacesLegend": "Ulanadigan ish maydonlari",
     "defaultWorkspaceLine": "Standart ish maydoni: agent ish maydoni nomini aytmaganda shu yerda ishlaydi",
     "defaultWorkspaceLabel": "Standart ish maydoni",
@@ -1930,7 +1931,7 @@
     "cursor": "Cursor’ni ulash",
     "vscode": "VS Code’ga qo‘shish",
     "instructionTitle": "Ko‘rsatma faylingiz uchun satrlar",
-    "instructionHint": "Ularni foydalanuvchi darajasidagi ko‘rsatma faylingizga (~/.claude/CLAUDE.md yoki ~/.codex/AGENTS.md) qo‘shing — shunda agent Leafenni hamma joyda xotirangiz sifatida ishlatadi. Keyinchalik faqat bitta jildda saqlash uchun ularni o‘sha jildning o‘z fayliga (CLAUDE.md, AGENTS.md) ko‘chiring. Faqat manzilni yozing, hech qachon kalitni emas.",
+    "instructionHint": "Ularni o‘zingiz tanlagan joyga qo‘shing; buni siz uchun hech narsa avtomatik bajarmaydi: foydalanuvchi darajasidagi ko‘rsatma fayliga (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md yoki agentingizning o‘z fayli) qo‘shsangiz, agent har bir loyihada ishingiz haqida javob berishdan oldin Leafen’ni qidiradi; bitta loyihaning o‘z fayliga (uning papkasidagi CLAUDE.md, AGENTS.md) qo‘shsangiz, faqat shu loyihadagi ishlar uchun shunday qiladi. Faqat manzilni yozing, kalitni hech qachon yozmang.",
     "httpsRequired": "Bu manzil ({{origin}}) shifrlanmagan, shuning uchun agentlar unga ulana olmaydi.",
     "httpsRequiredChoose": "HTTPS orqali ulanish uchun ochiq manzilni yoqing. Shu kompyuterdagi agent uchun Leafenni localhost manzilida ochib, u yerda ham ulanishingiz mumkin.",
     "httpsRequiredAsk": "Server administratoridan ochiq manzilni yoqishni so‘rang. Serverning o‘z kompyuteridagi agent uchun Leafenni localhost manzilida ochib, u yerda ham ulanishingiz mumkin.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} ta boshqa sozlama",
   "auditSettingOthers_other": "{{count}} ta boshqa sozlama",
   "emailRemove": "Olib tashlash",
-  "emailRemoved": "Email manzili olib tashlandi"
+  "emailRemoved": "Email manzili olib tashlandi",
+  "auditOutwardConnectionsUpdate": "Tashqi ulanishlar yoqildi yoki o‘chirildi"
 }

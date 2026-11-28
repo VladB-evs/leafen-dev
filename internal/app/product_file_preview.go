@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
 	"github.com/spf13/cast"
 	"golang.org/x/sync/semaphore"
 	"golang.org/x/sync/singleflight"
@@ -53,9 +53,16 @@ const (
 	// keep, or PocketBase's own where that is lower
 	// (productFilePreviewPixelLimit). The original still opens and downloads.
 	productFilePreviewMaxPixels = 16_383 * 16_383
-	// PocketBase's thumbnails refuse an image with more pixels than this
-	// (since v0.40.6), unless PB_THUMBS_MAX_SOURCE_PIXELS says otherwise.
+	// PocketBase's thumbnails refuse an image with more pixels than this,
+	// unless the administrator's PB_THUMBS_MAX_SOURCE_PIXELS says otherwise:
+	// PocketBase's own default from v0.40.6, which the server keeps giving it
+	// (keepPocketBaseThumbLimit). v0.41.0 lowered that default to 100<<20,
+	// under which a photo of 105 to 262 million pixels — Notion shows a
+	// 200-megapixel one 2,048 wide — would go as the original at every look;
+	// the memory a preview's decoding takes is bounded here
+	// (productFilePreviewBudget) instead.
 	pocketBaseThumbMaxPixels = 250 << 20
+	pocketBaseThumbLimitEnv  = "PB_THUMBS_MAX_SOURCE_PIXELS"
 	// A preview waits this long for memory others' previews hold, then the
 	// original goes, kept by no cache, and a later look asks again.
 	productFilePreviewWait = 20 * time.Second
@@ -327,11 +334,21 @@ func productFilePreviewUnreadable(err error) bool {
 // refused there, and go as the original at every look rather than be
 // refused once.
 func productFilePreviewPixelLimit() int64 {
-	pocketBase := cast.ToInt64(os.Getenv("PB_THUMBS_MAX_SOURCE_PIXELS"))
+	pocketBase := cast.ToInt64(os.Getenv(pocketBaseThumbLimitEnv))
 	if pocketBase <= 0 {
 		pocketBase = pocketBaseThumbMaxPixels
 	}
 	return min(productFilePreviewMaxPixels, pocketBase)
+}
+
+// keepPocketBaseThumbLimit gives PocketBase's thumbnails the limit above
+// where the administrator set none, or one PocketBase can't read as a number
+// (which it takes for its own default): the variable is read by both, so a
+// limit an administrator sets still holds for both.
+func keepPocketBaseThumbLimit() {
+	if cast.ToInt64(os.Getenv(pocketBaseThumbLimitEnv)) <= 0 {
+		_ = os.Setenv(pocketBaseThumbLimitEnv, strconv.FormatInt(pocketBaseThumbMaxPixels, 10))
+	}
 }
 
 // deleteProductFilePreviews removes the previews made of a stored file, with

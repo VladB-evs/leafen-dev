@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An agent's plan is only what changes (2026-11-16: a real move listed every
@@ -92,6 +92,7 @@ func mcpNotionMigrationPlanAnswer(
 // for the save to refuse.
 func notionMigrationPlanWithAsIsRest(app core.App, ownerID, workspaceID, id string, plan notionMigrationPlan) notionMigrationPlan {
 	stored, err := loadNotionMigration(app, ownerID, workspaceID, id)
+	// dropped read: unread, the plan goes as given and the save, which reads it again, refuses
 	if err != nil || stored.Status != notionMigrationStatusScanned {
 		return plan
 	}

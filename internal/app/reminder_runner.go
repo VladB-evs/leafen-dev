@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -389,6 +389,7 @@ func reminderPreviewSpans(app core.App, pageID, blockID string, databaseDate boo
 // blockLineSpans is a block's line as it stands, none when it can't be read.
 func blockLineSpans(app core.App, pageID, blockID string) []graphTextSpan {
 	doc, found, err := loadYgoDoc(app, pageID)
+	// dropped read: none when it can't be read, as said above: the reminder goes without its line
 	if err != nil || !found {
 		return nil
 	}

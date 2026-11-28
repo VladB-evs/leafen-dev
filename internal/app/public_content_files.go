@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Published pages show their images, covers, icons and files to visitors,
@@ -151,8 +151,8 @@ func publicContentFileVisible(
 
 // servePublicProductFile serves a workspace file to a visitor: never for a
 // workspace being deleted, a file being uploaded or deleted, a disallowed
-// content type, or an organization whose policy blocks the actions. Types a
-// browser would run are sent as attachments in a sandbox.
+// content type, or an organization whose policy blocks the actions. It goes
+// out as every stored file does (product_file_served_type.go).
 func servePublicProductFile(
 	event *core.RequestEvent,
 	workspace *core.Record,
@@ -171,7 +171,7 @@ func servePublicProductFile(
 	}
 	files, err := loadGraphFileAuthorityRecords(event.App, workspace.Id, []string{fileID})
 	if err != nil {
-		return publicContentFileNotFound(event)
+		return refusalUnlessStorage(err, func() error { return publicContentFileNotFound(event) })
 	}
 	if contentTypes != nil {
 		if _, allowed := contentTypes[strings.ToLower(files[fileID].ContentType)]; !allowed {
@@ -180,7 +180,7 @@ func servePublicProductFile(
 	}
 	record, err := event.App.FindRecordById(filesCollection, fileID)
 	if err != nil {
-		return publicContentFileNotFound(event)
+		return refusalUnlessStorage(err, func() error { return publicContentFileNotFound(event) })
 	}
 	fsys, err := event.App.NewFilesystem()
 	if err != nil {
@@ -190,9 +190,7 @@ func servePublicProductFile(
 	if err := verifyProductFileStorageIdentity(event.App, fsys, record); err != nil {
 		return publicContentFileNotFound(event)
 	}
-	event.Response.Header().Set("Content-Type", record.GetString("content_type"))
-	event.Response.Header().Set("X-Content-Type-Options", "nosniff")
-	sandboxStoredFileDownload(event.Response.Header(), record.GetString("content_type"))
+	serving := setStoredFileServing(event.Response.Header(), event.Request, record.GetString("original_name"), record.GetString("content_type"))
 	event.Response.Header().Set("Cache-Control", cacheControl)
 	event.Response.Header().Set("Referrer-Policy", "no-referrer")
 	fileKey := record.BaseFilesPath() + "/" + record.GetString("blob")
@@ -208,5 +206,5 @@ func servePublicProductFile(
 	case outcome == productFilePreviewRefused:
 		return refuseProductFilePreview(event)
 	}
-	return serveNamedFile(fsys, event.Response, event.Request, fileKey, productFileResponseName(event.Request, record.GetString("original_name")))
+	return serveStoredFile(fsys, event.Response, event.Request, fileKey, productFileResponseName(event.Request, record.GetString("original_name")), serving)
 }

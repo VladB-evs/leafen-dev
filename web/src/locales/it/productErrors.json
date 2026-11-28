@@ -629,6 +629,20 @@
         "uncertainEffect": "Impossibile confermare se la modifica della passkey è stata completata.",
         "stateCheckAction": "Aggiorna l'elenco delle passkey prima di riprovare. Se hai creato una nuova chiave ma non è stata salvata qui, controlla il gestore delle chiavi del tuo dispositivo."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Carica l'impostazione delle connessioni esterne",
+        "deniedEffect": "L'impostazione delle connessioni esterne non è stata caricata; non è stato modificato nulla.",
+        "uncertainEffect": "Leafen non è riuscito a confermare se le connessioni esterne siano attive.",
+        "stateCheckAction": "Ricarica l'impostazione prima di modificarla."
+      },
+      "save": {
+        "operation": "Attiva o disattiva le connessioni esterne",
+        "deniedEffect": "Le connessioni esterne sono rimaste invariate.",
+        "uncertainEffect": "Leafen non è riuscito a confermare se la modifica sia stata salvata.",
+        "stateCheckAction": "Ricarica l'impostazione per verificare se le connessioni esterne sono attive prima di modificarla di nuovo."
+      }
     }
   },
   "correctable": {

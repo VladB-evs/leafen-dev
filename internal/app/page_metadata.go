@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func updatePageMetadata(event *core.RequestEvent) error {
@@ -46,10 +46,10 @@ func updatePageMetadataWithRooms(
 	}
 	input = normalizePageMetadataInput(input)
 	input, sent = pageMetadataInputSpellingTitle(input, sent)
-	// A title as its writer read it is the title stored (page_name_mentions.go),
-	// its spans too (page_title_spans.go).
-	if sent.Title != nil {
-		input = pageTitleInputAsStored(event.App, user.Id, pageID, input)
+	// A title as its writer read it is the title stored, its spans too (page_name_mentions.go, page_title_spans.go).
+	input, titleErr := pageTitleInputAsStored(event.App, user.Id, pageID, input, sent.Title != nil)
+	if titleErr != nil {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodePageMetadataUpdateFailed, "Couldn't save the page details.", titleErr)
 	}
 	if !validPageMetadataMutationInput(pageID, input) {
 		return apiError(event, http.StatusBadRequest, errorCodeInvalidInput, refusalMessage("Check the page details.", pageMetadataInputProblem(pageID, input)))
@@ -66,8 +66,10 @@ func updatePageMetadataWithRooms(
 	)
 	storeRoomTypingBeforeLock(event, pageID, input.IsLocked != nil)
 	err := event.App.RunInTransaction(func(txApp core.App) error {
-		input = pageMetadataInputKeepingUnsent(txApp, pageID, input, sent)
 		var err error
+		if input, err = pageMetadataInputKeepingUnsent(txApp, pageID, input, sent); err != nil {
+			return err
+		}
 		response, status, refreshed, err = applyPageMetadataKeepingList(txApp, user, pageID, input, requestHash, listToken)
 		return err
 	})
@@ -541,34 +543,4 @@ func validPagePresentationInput(input pageMetadataInput) bool {
 
 func validPagePositionInput(position *float64) bool {
 	return position == nil || (!math.IsNaN(*position) && !math.IsInf(*position, 0))
-}
-
-func pageMetadataOptionalStringHash(value *string) string {
-	if value == nil {
-		return "n;"
-	}
-	return "v" + strconv.Itoa(len(*value)) + ":" + *value + ";"
-}
-
-func pageMetadataOptionalIntHash(value *int) string {
-	if value == nil {
-		return "n;"
-	}
-	encoded := strconv.Itoa(*value)
-	return "v" + strconv.Itoa(len(encoded)) + ":" + encoded + ";"
-}
-
-func pageMetadataOptionalFloatHash(value *float64) string {
-	if value == nil {
-		return "n;"
-	}
-	encoded := strconv.FormatFloat(*value, 'g', -1, 64)
-	return "v" + strconv.Itoa(len(encoded)) + ":" + encoded + ";"
-}
-
-func pageMetadataOptionalBoolHash(value *bool) string {
-	if value == nil {
-		return "n;"
-	}
-	return "v" + strconv.FormatBool(*value) + ";"
 }

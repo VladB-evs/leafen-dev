@@ -1,5 +1,5 @@
 /* What a section holds follows the room the section has, as the window is
-   narrow on a middling screen too (user request 2026-10-04): rows stack and
+   narrow on a middling screen too: rows stack and
    wrap once the section is narrower than its rows need side by side. Each
    rule names the settings content before the class it reshapes, one step more
    specific than that class's own rule in its module, so the narrow layout
@@ -120,7 +120,7 @@
    They keep 190px rather than Notion's 200: Leafen's font draws a control
    some 10px wider (2026-10-30: "워크스페이스 소유자 ⌄" 156px to Notion's 145),
    which would otherwise send a row under where Notion's stays beside (the
-   font decision of 2026-10-30 08:37 keeps the font, not the broken lines). */
+   font is kept, not the broken lines). */
 :global([data-settings-content]) .securityRow.securityRow:has(> [data-app-select]),
 :global([data-settings-content]) .securityRow.securityRow:has(> button:last-child),
 :global([data-settings-content]) .securityRow.securityRow:has(> .sectionActions:last-child),

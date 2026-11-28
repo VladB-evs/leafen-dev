@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // schemaIndexReadPaths says which reads the schema's indexes serve: an index

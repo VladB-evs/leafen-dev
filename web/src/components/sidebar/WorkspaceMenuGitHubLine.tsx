@@ -22,7 +22,7 @@ export function useGitHubLineShown(): boolean {
 
 /**
  * "⭐ GitHub에서 리펜 응원하기" under the workspace menu's head, where Notion's
- * menu asks to try a plan (user decision 2026-11-25, in the sponsor credit's
+ * menu asks to try a plan (in the sponsor credit's
  * place; Leafen asks for no plan): a row as the menu's others, 28px with its
  * mark in the 20px place and 14px words, muted, as Notion's row there is the
  * menu's others' size; at the top of the phone's sheet of the same menu, a

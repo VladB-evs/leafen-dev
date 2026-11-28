@@ -10,13 +10,13 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A person's sidebar in a workspace, one list without tabs (the one-sidebar
-// decision of 2026-10-29): Notion's sections as its 2026-09 redesign has
+// A person's sidebar in a workspace, one list without tabs: Notion's
+// sections as its 2026-09 redesign has
 // them (seen 2026-09-29 and 2026-10-01): the order of its sections and, for each,
 // how its pages sort (by hand, or by when they were last edited, which
 // Notion starts with), how many it shows (5 to 100, 10 at first) and whether

@@ -3,8 +3,8 @@ package app
 import (
 	"net/http"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page an operation holds for a while — its blocks being moved, a wiki's
@@ -21,6 +21,7 @@ import (
 // "" for any other page, one being deleted for good included.
 func notionPageHeld(app core.App, identity notionOAuthBearerIdentity, pageID string) string {
 	page, err := findRecordRemembered(app, pagesCollection, pageID)
+	// dropped read: words only; unread, the page isn't said to be held
 	if err != nil || page.GetString("workspace") != identity.WorkspaceID ||
 		!notionOAuthIdentityAllowsPage(app, identity, pageAuthorization{Page: page}) {
 		return ""

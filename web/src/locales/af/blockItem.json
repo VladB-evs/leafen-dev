@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Lêeroplaai het misluk.",
   "uploadServerUnreachable": "Kon nie {{fileName}} oplaai nie: die bediener is onbereikbaar.",
   "uploadFileTooLarge": "Lêer is te groot. Die huidige oplaailimiet is 5 GB.",
-  "uploadUnsafeFileType": "Aktiewe webinhoudlêers soos HTML, SVG, XML en JavaScript kan nie opgelaai word nie.",
   "uploadFinalizing": "Word afgerond",
   "uploadingFile": "Laai {{fileName}} op",
   "uploadPreparing": "Word voorberei",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} kopie verwyder.",
     "removedAll_other": "{{count}} kopieë verwyder.",
     "unavailable": "Oorspronklike blok is nie beskikbaar nie.",
+    "noAccess": "Geen toegang",
+    "noAccessBody": "Net mense wat die oorspronklike se bladsy kan oopmaak, kan sien wat dit bevat.",
+    "accessRequested": "Toegang aangevra",
+    "accessRequestLater": "Probeer later weer",
     "unsyncAllKept_one": "{{count}} kopie is gelaat soos dit was: jy kan nie die bladsy of inhoud daarvan verander nie.",
     "unsyncAllKept_other": "{{count}} kopieë is gelaat soos hulle was: jy kan nie die bladsye of inhoud daarvan verander nie.",
     "unsyncedAll_one": "{{count}} kopie gedesinchroniseer.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Maak oop in Leafen"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” het nie saam met die invoer ingekom nie — voeg dit hier by",
     "upload": "Laai op",
     "link": "Skakel",
     "chooseFile": "Kies 'n lêer",

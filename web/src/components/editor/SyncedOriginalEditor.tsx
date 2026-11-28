@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useOpenPageGraphStore, usePageGraph, usePageGraphStore } from "@/lib/pageGraphStore";
 import { useProductPages, type ProductPages } from "@/components/product/productPagesContext";
 import { PageBodyDatabasePicker } from "@/components/product/PageBodyDatabasePicker";
@@ -10,6 +10,8 @@ import styles from "./editorStyles.generated.module.css";
 import { SyncedOriginalTrail } from "./syncedBlockContext";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { registerSyncedOriginalShown, type SyncedOriginalSide } from "./syncedCopyPlaces";
+import { SyncedNoAccess, useSyncedOriginalDenied } from "./SyncedNoAccess";
+import type { ProductStatusSink } from "@/lib/productStatus";
 
 const noPages: ProductPages = { pages: [], mentionPages: [], setData: () => {} };
 const noStatus = () => {};
@@ -50,11 +52,21 @@ export function SyncedOriginalEditor({ session, pageId, blockId, workspaceId, re
   const copyStore = useOpenPageGraphStore();
   const [databasePickerOpen, setDatabasePickerOpen] = useState(false);
   const page = useMemo(() => ({ id: pageId, workspaceId }), [pageId, workspaceId]);
+  // Until the original shows, a read of its page that failed says nothing: the copy's place says what is the matter
+  // — that the reader can't open it (SyncedNoAccess), or that it can't be had — with no error notice over it.
+  const showsOriginal = useRef(false);
+  showsOriginal.current = wholePage ? graph.blocks.length > 0 : graph.blocks.some((block) => block.id === blockId);
+  const productStatus = product.onStatus ?? noStatus;
+  const [readFailed, setReadFailed] = useState(false);
+  const onStatus = useCallback<ProductStatusSink>((message, tone) => {
+    if (tone !== "error" || showsOriginal.current) productStatus(message, tone);
+    else setReadFailed(true);
+  }, [productStatus]);
   const body = usePageBodyEditing({
-    bootstrapRevision: 0, graph, setGraph, onStatus: product.onStatus ?? noStatus, page,
+    bootstrapRevision: 0, graph, setGraph, onStatus, page,
     pages: product.pages, mentionPages: product.mentionPages, organizationId: product.organizationId,
     refreshPages: product.refreshPages, session, setData: product.setData, setDatabasePickerOpen, workspaceId,
-    mutationOutbox: product.mutationOutbox,
+    mutationOutbox: product.mutationOutbox, mayBeRefused: true,
   });
   const canEdit = !readOnly && body.graphCanEdit;
   const side = useRef<SyncedOriginalSide | null>(null);
@@ -65,8 +77,12 @@ export function SyncedOriginalEditor({ session, pageId, blockId, workspaceId, re
   const copyPageId = copy?.page().pageId, copyId = copy?.blockId;
   useEffect(() => copyPageId && copyId ? registerSyncedOriginalShown(copyPageId, copyId, () => side.current!) : undefined, [copyId, copyPageId]);
   const moveContext = body.editorBridge && copy ? { ...body.editorBridge.moveContext, syncedCopy: copy } : body.editorBridge?.moveContext;
-  if (wholePage ? body.graphUnavailable : !graph.blocks.some((block) => block.id === blockId)) {
-    return body.graphLoading ? null : <div className={styles.syncedMissing}>{blockItemText("synced.unavailable")}</div>;
+  const missing = !body.graphLoading && (wholePage ? body.graphUnavailable || graph.blocks.length === 0 : !showsOriginal.current);
+  // The server's answer to the original's own read that it isn't the reader's says so at once; a read that failed otherwise asks.
+  const asked = useSyncedOriginalDenied(session, pageId, missing && readFailed && !body.graphDenied);
+  if (missing && body.graphDenied || asked) return <SyncedNoAccess session={session} pageId={pageId} />;
+  if (wholePage ? body.graphUnavailable : !showsOriginal.current) {
+    return body.graphLoading || (readFailed && asked === null) ? null : <div className={styles.syncedMissing}>{blockItemText("synced.unavailable")}</div>;
   }
   return (
     <SyncedOriginalTrail.Provider value={inner}>

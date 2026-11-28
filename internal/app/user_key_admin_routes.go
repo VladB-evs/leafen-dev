@@ -38,7 +38,7 @@ var userKeyAdminRules = slices.Concat(
 		"DELETE /admin/backups/standby", "PUT /admin/backups/standby/auto", "POST /admin/backups/standby/code",
 		"DELETE /admin/backups/standby/join",
 		// The server's address, proxy and request log, and a server moving here.
-		"PUT /admin/network-proxy", "PUT /admin/request-log",
+		"PUT /admin/network-proxy", "PUT /admin/outward-connections", "PUT /admin/request-log",
 		"DELETE /admin/server-move/in",
 		"PUT /admin/tunnel", "POST /admin/tunnel/certificate-alert/clear", "POST /admin/tunnel/tailscale/logout",
 		// A workspace's content as the server's administrator sees it.
@@ -51,8 +51,8 @@ var userKeyAdminRules = slices.Concat(
 	// What can't be taken back — an app's secret or the credentials people
 	// gave it gone, a way backups are protected taken away, this server
 	// opened to be replaced by another server moving here — asked, as the
-	// token's switch says, once its handler checked it (agent key decision
-	// of 2026-11-16: every irreversible administrator's act asks its person).
+	// token's switch says, once its handler checked it (every irreversible
+	// administrator's act asks its person).
 	userKeyEach(func(methods, path string) userKeyRule {
 		return userKeyRoute(methods, path, userKeyScopeAdmin, userKeyPlacePerson, "").crossing().askedWhereItActs()
 	},
@@ -62,8 +62,8 @@ var userKeyAdminRules = slices.Concat(
 	// An administrator's safeguards — over what apps, agents and keys may do,
 	// how people sign in and share, and what is kept for oversight: an agent
 	// changing one, either way, asks its person every time, whatever its
-	// token's switch ("모두 맡기기" too) and with no hour (decided
-	// 2026-11-13), each once its handler checked the change
+	// token's switch ("모두 맡기기" too) and with no hour, each once its handler
+	// checked the change
 	// (user_key_acting_ask.go). Left to the
 	// token's switch: installing apps and deciding requests (within these
 	// policies), an app's limits, settings, secrets and hooks, the server's

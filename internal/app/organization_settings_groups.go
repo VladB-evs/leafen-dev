@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -217,12 +217,14 @@ func mutateManualOrganizationGroup(
 			return nil, "", organizationSettingsRefused("targetId names the group and secondaryTargetId the organization member")
 		}
 		var exists int
-		if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_organization_groups}} [[group]]
+		if _, err := queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_organization_groups}} [[group]]
 			JOIN {{leafen_organization_memberships}} [[membership]]
 				ON [[membership]].[[id]]={:memberId} AND [[membership]].[[organization]]=[[group]].[[organization_id]]
 			WHERE [[group]].[[id]]={:groupId} AND [[group]].[[organization_id]]={:organizationId}`).Bind(dbx.Params{
 			"memberId": memberID, "groupId": groupID, "organizationId": organizationID,
-		}).Row(&exists); err != nil || exists != 1 {
+		}), &exists); err != nil {
+			return nil, "", err
+		} else if exists != 1 {
 			return nil, "", organizationSettingsRefused("targetId names no group of this organization, or secondaryTargetId no member of it")
 		}
 		if input.Action == organizationSettingsActionGroupMemberAdd {

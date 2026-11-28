@@ -1,7 +1,7 @@
 // Leafen's entry in an agent's settings is named after the server, the same
 // in every folder and on every computer, so rules, skills and allow lists
-// that name its tools (mcp__leafen-maple-kdr__…) hold everywhere (user
-// 2026-11-27): leafen-<server>-<code>, its name in plain letters and its
+// that name its tools (mcp__leafen-maple-kdr__…) hold everywhere:
+// leafen-<server>-<code>, its name in plain letters and its
 // code (from the server's own ID, kept through backups, restores and moves),
 // so two servers of one name differ — leafen-<code> when the name has no
 // plain letters. Only where the settings hold that name already — another
@@ -28,16 +28,6 @@ function latinWord(text: string): string {
   return /[a-z0-9]+/u.exec(text.normalize("NFD").toLowerCase().replace(/\p{Mn}+/gu, ""))?.[0] ?? "";
 }
 
-/** How an entry beside another names its person: their name's first word, else their email's, else their account's ID. */
-export function agentPersonLatinName(person?: { id?: string; name?: string; email?: string }): string {
-  if (!person) return "";
-  for (const text of [person.name ?? "", (person.email ?? "").split("@")[0], person.id ?? ""]) {
-    const word = latinWord(text);
-    if (word) return word;
-  }
-  return "";
-}
-
 /**
  * The server's part of the names: its name in plain letters, as the server
  * makes it (serverLatinName in internal/app/server_name.go), none when it has
@@ -62,28 +52,4 @@ export function agentEntryNames(serverName = "", serverCode = "", person = ""): 
   const code = serverCode ? `-${serverCode.toLowerCase()}` : "";
   const word = cut(latinWord(person), PERSON_ROOM);
   return [named(code), ...(word ? [named(`${code}-${word}`)] : [])];
-}
-
-// A connection made by the text's commands is listed in Leafen by its
-// program, the computer the command runs on (uname -n, its first part;
-// Environment.MachineName in PowerShell) and, kept to one folder, that
-// folder, each in plain letters after " · " — written in the trade's JSON as
-// ·, so no shell or PowerShell changes it (agentConnectionListName in
-// internal/app/agent_entry_names.go).
-
-/** The POSIX shell that sets U to this computer's name. */
-export const LIST_NAME_COMPUTER = `U="$(uname -n 2>/dev/null | sed 's/[.].*//' | tr -cd 'A-Za-z0-9_-')"; `;
-
-/** The words that add U (and D, a folder's name) to a JSON string, inside the shell's double quotes. */
-export const LIST_NAME_WORDS = "${U:+ \\u00b7 $U}${D:+ \\u00b7 $D}";
-
-/**
- * The same name in PowerShell, as a JSON string's words: program, this
- * computer and, where folder holds, the folder it runs in (folder is a
- * PowerShell condition).
- */
-export function listNamePowerShell(program: string, folder = ""): string {
-  const parts = [`'${program}'`, "([Environment]::MachineName -replace '[^A-Za-z0-9_-]', '')",
-    ...(folder ? [`$(if (${folder}) { (Split-Path -Leaf (Get-Location).Path) -replace '[^A-Za-z0-9._-]', '' })`] : [])];
-  return `((@(${parts.join(", ")}) | Where-Object { $_ }) -join ' \\u00b7 ')`;
 }

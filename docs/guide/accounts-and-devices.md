@@ -51,7 +51,7 @@ people, people from a workspace's allowed email domains and people logging in
 with their organization's SSO; anyone else is told that sign-up is closed and
 whom to ask.
 
-In the desktop app and the iPhone app, the login page of the app's own
+In the desktop app and the iPhone app (once released), the login page of the app's own
 server first offers **Log in as this device's owner** (Touch ID, Face ID,
 Windows Hello or the device's password), as the
 [Desktop and phone apps](desktop-and-phone-apps.md) chapter shows.
@@ -59,13 +59,13 @@ Windows Hello or the device's password), as the
 ### With a code from another device
 
 1. On a device that is logged in, open the workspace name in the sidebar →
-   **Add a device** (or Settings → your name → **Devices** → **Add a
-   device**). It shows a QR code and a code of 12 digits, such as
+   **Add a device** (or Settings → Account, the row with your name →
+   **Devices** → **Add a device**). It shows a QR code and a code of 12 digits, such as
    `1234-5678-9012`.
 2. On the new device, choose **Log in with a code** and type the code, then
    **Continue**. Where the device has a camera, **Scan a QR code** on the same
-   screen reads the QR code instead: the Leafen phone app's scanner, or a browser's camera on an
-   https address. A phone's own camera app can open the QR code too.
+   screen reads the QR code instead with the browser's camera, on an https
+   address. A phone's own camera app can open the QR code too.
 3. The new device is logged in, and the first device says **The new device is
    logged in**.
 
@@ -87,11 +87,14 @@ computer with `leafen account device-code`, as
 [Self-hosting](../self-hosting.md#lost-devices-and-forgotten-passwords) shows.
 While no administrator has the server open on a device, the login screen
 opened on the server's own network (the same computer, a private network,
-Tailscale) adds one line under **Log in with a code**: "If you’re an
-administrator with no device logged in, get a one-time code from the
-server’s computer." **Show how** under it says where the server log is and
-that `leafen setup status` shows the code too. Opened from outside, the
-screen doesn't show that line.
+Tailscale) adds one line after **Log in with a code** and **Log in with
+AI**: "If you’re an administrator with no device logged in and no agent
+connected, get a one-time code from the server." **Show how** under it gives
+the command that prints the code on the server
+(`docker compose exec leafen leafen setup link`, and the same for other
+Docker and the program alone), where Synology's and Docker Desktop's
+container screens show it, and the words to ask an agent that runs the
+server. Opened from outside, the screen doesn't show that line.
 
 ### With an agent
 
@@ -118,7 +121,7 @@ It works once, for 5 minutes. The approval goes to your inbox, and the
 device appears in your devices list. The agent never sees a password or a
 code of its own: it only approves the code on a login screen, one it opened
 with your yes or one you sent it. Turn this off with **Login approval by
-agents** in Settings → your name → **Devices**.
+agents** in Settings → Account → **Devices**.
 
 ### With email and password
 

@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "فائل اپ لوڈ نہیں ہو سکی۔",
   "uploadServerUnreachable": "{{fileName}} اپ لوڈ نہیں ہو سکی: سرور سے رابطہ نہیں ہو سکا۔",
   "uploadFileTooLarge": "فائل بہت بڑی ہے۔ موجودہ اپ لوڈ حد 5 GB ہے۔",
-  "uploadUnsafeFileType": "HTML، SVG، XML اور JavaScript جیسی فعال ویب مواد فائلیں اپ لوڈ نہیں کی جا سکتی ہیں۔",
   "uploadFinalizing": "حتمی شکل دی جا رہی ہے",
   "uploadingFile": "{{fileName}} اپ لوڈ ہو رہی ہے",
   "uploadPreparing": "تیاری ہو رہی ہے",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} کاپی حذف کر دی گئی۔",
     "removedAll_other": "{{count}} کاپیاں حذف کر دی گئیں۔",
     "unavailable": "اصل بلاک دستیاب نہیں ہے۔",
+    "noAccess": "رسائی نہیں",
+    "noAccessBody": "صرف وہی لوگ جو اصل کا صفحہ کھول سکتے ہیں، دیکھ سکتے ہیں کہ اس میں کیا ہے۔",
+    "accessRequested": "رسائی کی درخواست",
+    "accessRequestLater": "بعد میں دوبارہ کوشش کریں",
     "unsyncAllKept_one": "{{count}} کاپی کو ویسے ہی چھوڑ دیا گیا: آپ اس کے صفحے یا مواد کو تبدیل نہیں کر سکتے۔",
     "unsyncAllKept_other": "{{count}} کاپیوں کو ویسے ہی چھوڑ دیا گیا: آپ ان کے صفحات یا مواد کو تبدیل نہیں کر سکتے۔",
     "unsyncedAll_one": "{{count}} کاپی کا سنکرون ختم کر دیا گیا۔",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen میں کھولیں"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” امپورٹ کے ساتھ نہیں آیا — اسے یہاں شامل کریں",
     "upload": "اپ لوڈ",
     "link": "لنک",
     "chooseFile": "فائل منتخب کریں",

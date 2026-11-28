@@ -5,7 +5,7 @@ import { popoverAnchorOf, type PopoverRect } from "@/lib/popoverPlacement";
 import type { DbProperty, DbView } from "@/lib/types";
 import { laneCell } from "./BoardLanes";
 import { GroupOptionsMenu } from "./GroupOptionsMenu";
-import { GroupRename } from "./GroupNameField";
+import { BoardGroupChipWindow, chipPerson, givePersonGroup } from "./BoardGroupChipWindow";
 import { boardGroupValueIds, isBoardSubGroupProperty, type BoardMainGroupProperty } from "./boardGrouping";
 import type { BoardBucket, BoardOption } from "./boardViewModel";
 import {
@@ -86,15 +86,18 @@ export function useBoardLanes({ props, view, snapshot, t, activeGroupProperty, c
     void writeView(viewConfigWithSubgroup(snapshot.view.config, next));
   }
   const toggled = (keys: Iterable<string>, key: string) => { const next = new Set(keys); if (next.has(key)) next.delete(key); else next.add(key); return next.size ? [...next] : undefined; };
-  // A sub-group's name chip renames its option in place (GroupRename), as a column's; one of no option of its own, or a locked one, opens nothing.
+  // A sub-group's name chip renames its option in place, or gives a person's another person (BoardGroupChipWindow), as a column's; one of no option or
+  // person of its own, or a locked one, opens nothing.
   const subgroupGraphProperty = subgroupProperty && !subValues ? snapshot.properties.find((candidate) => candidate.id === subgroupProperty.id) : undefined;
   function openLaneMenu(lane: BoardBucket<GraphRow>, element: HTMLElement, naming = false) {
-    if (naming && (readOnly || structureLocked || !optionNamed(subgroupGraphProperty?.config, lane.key))) return;
+    if (naming && (readOnly || structureLocked || !optionNamed(subgroupGraphProperty?.config, lane.key) && (ownSubgroup || !chipPerson(subgroupGraphProperty, lane.key)))) return;
     setLaneMenu({ lane, position: popoverAnchorOf(element), returnTo: element, naming });
   }
-  const laneMenuElement = laneMenu?.naming && subgroupGraphProperty ? <GroupRename property={subgroupGraphProperty} optionId={laneMenu.lane.key} name={laneMenu.lane.label}
-    returnTo={laneMenu.returnTo} onClose={() => setLaneMenu(null)}
-    onRename={(options) => void runMutation(`group-options:${subgroupGraphProperty.id}`, (context) => operations.updateGroupOptions(subgroupGraphProperty.id, options, context))} />
+  const laneMenuElement = laneMenu?.naming && subgroupGraphProperty ? <BoardGroupChipWindow property={subgroupGraphProperty} optionId={laneMenu.lane.key} name={laneMenu.lane.label}
+    returnTo={laneMenu.returnTo} onClose={() => setLaneMenu(null)} environment={snapshot.propertyCellEnvironment} has={(id) => Boolean(subLanes?.lanes.some((lane) => lane.key === id))}
+    onRename={(options) => void runMutation(`group-options:${subgroupGraphProperty.id}`, (context) => operations.updateGroupOptions(subgroupGraphProperty.id, options, context))}
+    onGive={(to) => void runMutation(`group-person:${laneMenu.lane.key}`, (context) => givePersonGroup(operations, context,
+      { property: subgroupGraphProperty, rows: laneMenu.lane.rows, from: laneMenu.lane.key, to }))} />
     : laneMenu && !laneMenu.naming && subgroupProperty ? <GroupOptionsMenu name={laneMenu.lane.label} position={laneMenu.position} returnTo={laneMenu.returnTo}
     countShown={laneCounts.has(laneMenu.lane.key)} structureLocked={structureLocked} color={laneMenu.lane.color}
     onColor={laneColors?.some((option) => option.id === laneMenu.lane.key) ? (color) => { setLaneMenu(null); void runMutation(`group-options:${subgroupProperty.id}`, (context) => operations.updateGroupOptions(subgroupProperty.id,

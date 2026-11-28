@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A road whose address names a page — the page itself (its pageId, a page
@@ -97,6 +97,7 @@ func failurePageAddress(event *core.RequestEvent) string {
 // database item's page as its items are decided, through its database's page
 // or its own shares (database_row_page.go); "" otherwise.
 func failureRoadHeld(app core.App, principalID, pageID string, role pageAccessRole) string {
+	// dropped read: words only; unread, the page's own way is told
 	if row, err := isDatabaseRowPageRoom(app, pageID); err == nil && row {
 		requirement := permissionWorkspaceWrite
 		if role == pageAccessRoleView {

@@ -4,6 +4,7 @@ import type { GraphProperty } from "@/contentGraph";
 import type { createDatabaseToolbarConfigService } from "@/lib/databaseToolbarConfigService";
 import { onTemplateDraftSent } from "@/lib/templateDraftSend";
 import { aborted, useSettingsReadUnanswered, useSettingsWriteUnanswered } from "./useSettingsWriteUnanswered";
+import { errorField } from "@/lib/errorField";
 
 /**
  * Reads a database's toolbar settings for its toolbar (NativeDatabaseToolbarMount):
@@ -58,7 +59,7 @@ export function useToolbarSettingsRead({
     // next read, and nothing failed to save.
     void service.refresh(pageId, dataSourceId).catch((error) => {
       if (readFor.current === key) readFor.current = "";
-      const gone = (error as { status?: unknown } | null)?.status === 404;
+      const gone = errorField(error, "status") === 404;
       if (current && !gone && !aborted(error) && !readUnanswered(error)) latest.current.onError(error);
     });
     return () => { current = false; };

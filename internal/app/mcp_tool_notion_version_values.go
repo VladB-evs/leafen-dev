@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The values the version tools write where fetch's differ, as Notion's
@@ -122,7 +122,7 @@ func mcpVersionRowProperties(
 }
 
 // mcpVersionColumnValue is a value as its SQLite column holds it, as the
-// version tools write a row's values (seen 2026-11-22, worker w2369: a
+// version tools write a row's values (seen 2026-11-22: a
 // relation's and a multi-select's "[\"…\"]" in view-version, a database's
 // and a row page's, and in get-version-changes, where fetch gives a list): a
 // list as its JSON text.

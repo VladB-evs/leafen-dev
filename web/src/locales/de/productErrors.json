@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen konnte nicht bestätigen, ob die Passkey-Änderung abgeschlossen wurde.",
         "stateCheckAction": "Aktualisiere die Passkey-Liste, bevor du es erneut versuchst. Prüfe den Schlüsselmanager deines Geräts, wenn ein neuer Schlüssel erstellt, aber nicht hier gespeichert wurde."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Einstellung für externe Verbindungen laden",
+        "deniedEffect": "Die Einstellung für externe Verbindungen wurde nicht geladen; es wurde nichts geändert.",
+        "uncertainEffect": "Leafen konnte nicht bestätigen, ob externe Verbindungen aktiviert sind.",
+        "stateCheckAction": "Lade die Einstellung neu, bevor du sie änderst."
+      },
+      "save": {
+        "operation": "Externe Verbindungen aktivieren oder deaktivieren",
+        "deniedEffect": "Externe Verbindungen sind unverändert geblieben.",
+        "uncertainEffect": "Leafen konnte nicht bestätigen, ob die Änderung gespeichert wurde.",
+        "stateCheckAction": "Lade die Einstellung neu, um zu prüfen, ob externe Verbindungen aktiviert sind, bevor du sie erneut änderst."
+      }
     }
   },
   "correctable": {

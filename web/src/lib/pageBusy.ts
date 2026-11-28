@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { errorField } from "./errorField";
 
 // A page an operation holds for a while — copied, its blocks moved, turned
 // into a wiki, deleted for good — takes no edits until it is done. The page
@@ -39,8 +40,7 @@ export const pageBusyCopyingDatabases = "copyingDatabases";
  * it refused is told and goes no more.
  */
 export function isPageBusyRefusal(error: unknown): boolean {
-  const refusal = error as { code?: unknown; status?: unknown } | null;
-  return Boolean(refusal) && refusal?.status === 423 && refusal.code === "LEAFEN_PAGE_BUSY";
+  return errorField(error, "status") === 423 && errorField(error, "code") === "LEAFEN_PAGE_BUSY";
 }
 
 // A read of a page open here refused while an operation holds it — one

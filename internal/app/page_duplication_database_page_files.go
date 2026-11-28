@@ -4,12 +4,12 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database's own pages — its rows and its templates — bring their files
-// into another workspace as a page does (the user, 2026-11-26: a page copied
+// into another workspace as a page does (a page copied
 // whole into another workspace showed its rows' attached files from the
 // first one; the copy's row bodies still named that workspace's files, a
 // person of the other workspace alone couldn't open them, and a row's cover

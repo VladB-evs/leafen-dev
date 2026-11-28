@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A block the editor sends moved only because blocks were added or deleted
 // before it keeps its place among the blocks that were there: it isn't a

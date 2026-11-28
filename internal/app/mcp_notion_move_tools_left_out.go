@@ -1,15 +1,15 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A connection with no Notion move to make leaves the move's tools after its
-// guide out of its list (the user, 2026-11-26: a session at work in a folder
+// guide out of its list (a session at work in a folder
 // whose connection reached one personal workspace, already moved, had all
-// thirteen on its list): one that can't make a move — the person's 06
-// decision 4, a list filtered by what the connection may do — and one whose
+// thirteen on its list): one that can't make a move — a list filtered by what
+// the connection may do — and one whose
 // workspaces' moves are done, as the server keeps them. A new Leafen's first
 // connection lists them all, so the first ten minutes stay as they are; a
 // move that goes on, or one in a workspace not moved yet, keeps them. The
@@ -35,6 +35,7 @@ func mcpNotionMoveToolsLeftOut(app core.App, authority mcpAuthority) string {
 	}
 	writable := 0
 	for _, workspaceID := range authority.WorkspaceIDs {
+		// dropped read: which tools are listed only; unread, the workspace isn't counted writable, the narrower side
 		if _, err := authorizeWorkspace(app, authority.owner(), workspaceID, permissionWorkspaceWrite); err == nil {
 			writable++
 		}
@@ -63,5 +64,6 @@ func mcpNotionMoveDoneIn(app core.App, owner, workspaceID string) bool {
 		FROM {{leafen_notion_migrations}} INDEXED BY [[idx_leafen_notion_migrations_owner]]
 		WHERE [[workspace_id]] = {:workspace} AND [[owner]] = {:owner}`).
 		Bind(dbx.Params{"workspace": workspaceID, "owner": owner}).One(&state)
+	// dropped read: which tools are listed only; unread, the move's tools stay listed
 	return err == nil && state.Done > 0 && state.Going == 0
 }

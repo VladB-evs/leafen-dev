@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Gagal memuat naik fail.",
   "uploadServerUnreachable": "Tidak dapat memuat naik {{fileName}}: pelayan tidak dapat dihubungi.",
   "uploadFileTooLarge": "Fail terlalu besar. Had muat naik semasa ialah 5 GB.",
-  "uploadUnsafeFileType": "Fail kandungan web aktif seperti HTML, SVG, XML dan JavaScript tidak boleh dimuat naik.",
   "uploadFinalizing": "Memuktamadkan",
   "uploadingFile": "Memuat naik {{fileName}}",
   "uploadPreparing": "Menyediakan",
@@ -303,6 +302,10 @@
     "removeAllConfirm": "Blok disegerakkan ini mempunyai lebih daripada 10 salinan. Menyahsegerak semuanya akan membuang setiap salinan, dan tindakan itu tidak boleh dibuat asal. Teruskan?",
     "removedAll_other": "{{count}} salinan dibuang.",
     "unavailable": "Blok asal tidak tersedia.",
+    "noAccess": "Tiada akses",
+    "noAccessBody": "Hanya orang yang boleh membuka halaman asal boleh melihat kandungannya.",
+    "accessRequested": "Akses diminta",
+    "accessRequestLater": "Cuba lagi nanti",
     "unsyncAllKept_other": "{{count}} salinan dibiarkan seperti sedia ada: anda tidak boleh menukar halaman atau kandungannya.",
     "unsyncedAll_other": "{{count}} salinan dinyahsegerakkan.",
     "removeAllConfirmAction": "Nyahsegerak semua",
@@ -572,6 +575,7 @@
     "openInLeafen": "Buka dalam Leafen"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” tidak disertakan semasa import — tambahkannya di sini",
     "upload": "Muat naik",
     "link": "Pautan",
     "chooseFile": "Pilih fail",

@@ -26,14 +26,14 @@ function markHandled(userId: string, at: number) {
 
 /**
  * The setup person's window follows an agent going through the first run by
- * commands (user decision 2026-11-09): while one was taken a short while ago
+ * commands: while one was taken a short while ago
  * it looks every few seconds — one tab in sight for all of the person's tabs,
  * which hear its answers (followFirstRun) — and as the person comes back to
  * the window, and opens the screen the agent's last command asked for, once
  * — `leafen setup notion`, or an agent waiting for the Notion token, the
  * Notion import, where the person pastes their token into Leafen's own field.
- * It does so while the first run's steps show too, over them (2026-11-19,
- * the s251 round: the window stayed on the agents step's "connected —
+ * It does so while the first run's steps show too, over them (2026-11-19:
+ * the window stayed on the agents step's "connected —
  * continue" until it was pressed, while the agent said the import opened);
  * the server passes the agents step an agent is connected for then, and
  * the steps follow that in FirstRunSteps.

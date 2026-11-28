@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Moving one workspace to another Leafen server, the sending side
@@ -95,10 +95,13 @@ func (out *workspaceMoveOut) read(event *core.RequestEvent) error {
 	}
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
 	status := readWorkspaceMoveOut(event.App, workspaceID)
+	// dropped read: a member's check; unread, the guest's check below reads again and answers
 	if _, err := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceRead); err != nil {
 		// A guest hears it too, and where the pages they were given went; no more.
 		if _, guestErr := readGuestWorkspaceChangeSnapshot(event.App, user.Id, workspaceID); guestErr != nil {
-			return apiError(event, http.StatusNotFound, errorCodeWorkspaceNotFound, "Workspace not found.")
+			return refusalUnlessStorage(guestErr, func() error {
+				return apiError(event, http.StatusNotFound, errorCodeWorkspaceNotFound, "Workspace not found.")
+			})
 		}
 		return event.JSON(http.StatusOK, workspaceMoveOutStatus{State: status.State, MovedTo: status.MovedTo})
 	}
@@ -113,6 +116,7 @@ func readWorkspaceMoveOut(app core.App, workspaceID string) workspaceMoveOutStat
 		ErrorCode string `db:"error_code"`
 		Report    string `db:"report_json"`
 	}{}
+	// dropped read: a status only; unread, the move is told as none this time and the screen asks again
 	if err := app.DB().NewQuery(`SELECT [[moved_to]], [[state]], [[step]], [[error_code]], [[report_json]]
 		FROM {{leafen_workspace_moves_out}} WHERE [[workspace_id]] = {:id}`).Bind(dbx.Params{"id": workspaceID}).One(&stored); err != nil {
 		return workspaceMoveOutStatus{State: "none"}
@@ -144,7 +148,10 @@ func (out *workspaceMoveOut) owner(event *core.RequestEvent, input *workspaceMov
 		return workspaceAuthorization{}, serverMoveCode{}, false
 	}
 	authorization, err := authorizeWorkspace(event.App, user.Id, strings.TrimSpace(event.Request.PathValue("workspaceId")), permissionWorkspaceOwner)
-	if err != nil {
+	if storageFailure(err) {
+		_ = apiErrorFrom(event, http.StatusInternalServerError, errorCodeWorkspaceMoveFailed, "Couldn't read the workspace.", err)
+		return workspaceAuthorization{}, serverMoveCode{}, false
+	} else if err != nil {
 		_ = apiError(event, http.StatusForbidden, errorCodePermissionDenied, "Only the workspace's owner moves a workspace.")
 		return workspaceAuthorization{}, serverMoveCode{}, false
 	}
@@ -201,8 +208,10 @@ func workspaceMoveCheckOf(ctx context.Context, app core.App, authorization works
 	if reached == "" {
 		return workspaceMoveCheck{}, "", errors.Join(errors.New("no answer"), lastErr)
 	}
-	schema := 0
-	_ = app.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`).Row(&schema)
+	schema, err := dataSchemaVersion(app)
+	if err != nil {
+		return workspaceMoveCheck{}, "", err
+	}
 	if answer.SchemaVersion < schema {
 		return workspaceMoveCheck{}, "", errors.New("the new server is older than this one; update it first")
 	}
@@ -219,7 +228,10 @@ func workspaceMoveCheckOf(ctx context.Context, app core.App, authorization works
 	for index := range people {
 		people[index].Suggestion = byEmail[strings.ToLower(people[index].Email)]
 	}
-	pages, _, _ := countWorkspaceMoveContents(app, authorization.WorkspaceID)
+	pages, _, _, err := countWorkspaceMoveContents(app, authorization.WorkspaceID)
+	if err != nil {
+		return workspaceMoveCheck{}, "", err
+	}
 	return workspaceMoveCheck{To: reached, Release: answer.Release, People: people, Accounts: answer.Accounts, PagesHere: pages}, reached, nil
 }
 

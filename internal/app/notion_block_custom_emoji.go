@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func authorizeNotionBlockCustomEmojiOperations(
@@ -72,8 +72,9 @@ func notionCustomEmojiContentCheck(app core.App, principalID, workspaceID string
 		accessible, found := checked[customEmojiID]
 		if !found {
 			var err error
+			// dropped read: unread, the emoji is taken as one the person can't use and refused, the narrower side
 			if _, accessible, err = loadNotionCustomEmojiMention(app, principalID, workspaceID, customEmojiID); err != nil {
-				return ""
+				accessible = false
 			}
 			checked[customEmojiID] = accessible
 		}

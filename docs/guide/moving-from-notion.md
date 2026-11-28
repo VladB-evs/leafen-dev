@@ -7,6 +7,7 @@ web/src/components/ImportedPeopleMapping.tsx
 web/src/locales/en/importDialog.json
 web/src/components/import/ImportBrowse.tsx
 web/src/components/import/ImportHistory.tsx
+web/src/components/import/ImportFinishedWindow.tsx
 web/src/locales/en/importedPeopleMapping.json
 internal/app/notion_migration_scan.go
 internal/app/notion_migration_plan.go
@@ -99,6 +100,12 @@ You can close the window at any time: the import goes on on the server and
 appears under **Completed**. When it is done, **Open the imported page** opens
 it and **Open the import report** opens the report page.
 
+A file Notion no longer gives, or one Leafen doesn't keep, keeps an empty
+place on its page, named after it. The window and the report say how many
+weren't copied and where; **Copy files again** copies them once Notion gives
+them again and puts each in its place, as importing again does, and you can
+also add one into its place by hand.
+
 ## Match Notion's people
 
 People in Notion pages (person properties, mentions, who made or changed a
@@ -136,7 +143,11 @@ stopped at without reading Notion again from the start. A canceled one offers
 The same **Import** page takes files: drop or choose ZIP, CSV, PDF, text,
 Markdown, HTML, Word or EPUB files. Each file becomes its own page, a CSV its
 own database, and a ZIP keeps its folders as pages. Formatting, links, tables
-and pictures are kept; colors, comments and page layout are not. A Notion
+and pictures are kept; colors, comments and page layout are not. A picture or
+file a page uses that couldn't be uploaded keeps an empty place on its page,
+named after it: the import's window says how many didn't come in and offers
+**Send them again** while the ZIP is still chosen, the import's log page lists
+each with its page, and you can add one into its place by hand. A Notion
 workspace keeps much more through the Notion import above than through a
 Notion export file.
 

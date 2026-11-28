@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The tunnels' door (2026-10-18): the address a person came from is taken
@@ -135,6 +135,8 @@ func handTunnelAddress(e *core.RequestEvent) {
 			// From outside all the same, though its loopback peer says this computer (setup_same_network.go).
 			markTunnelClientUnknown(e)
 		}
+		// Whatever else the request carries, this is who it is from (client_address.go).
+		markTunnelDoorPassed(e)
 	case loopback && e.Request.Header.Get("Cf-Connecting-Ip") != "" && runningTunnelOrigin() != "":
 		serverTunnelOf(e.App).noteDoorMissed()
 	}

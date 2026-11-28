@@ -17,8 +17,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Each subscription's events go out one at a time, in the order they
@@ -378,7 +378,7 @@ func eventWebhookSubscriptionMaySee(app core.App, subscription storedEventWebhoo
 		return false
 	}
 	denial, err := userKeyPolicyDenial(app, key, userKeyScopeRead, []string{subscription.WorkspaceID})
-	return err == nil && denial == ""
+	return err == nil && denial == "" // dropped read: unread, the subscription isn't sent this event — never one it may not see
 }
 
 // deliverDue sends, for each subscription with something waiting, its
@@ -401,7 +401,7 @@ func (runner *eventWebhookRunner) deliverDue(ctx context.Context, now time.Time)
 		}
 		subscription := storedEventWebhookSubscription{}
 		if err := runner.app.DB().NewQuery(`SELECT ` + eventWebhookSubscriptionColumns + `
-			FROM {{leafen_webhook_subscriptions}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": delivery.SubscriptionID}).One(&subscription); err != nil {
+			FROM {{leafen_webhook_subscriptions}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": delivery.SubscriptionID}).One(&subscription); err != nil { // dropped read: a turn of delivery; unread, the delivery stays due and goes at the next turn
 			continue
 		}
 		if err := runner.deliver(ctx, subscription, delivery, time.Now().UTC()); err != nil {
@@ -428,16 +428,9 @@ func (runner *eventWebhookRunner) deliver(
 		return err
 	}
 	if delivery.EventType != eventWebhookTest && delivery.EventType != notionWebhookVerify {
-		var pageID string
-		_ = runner.app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_webhook_events}} WHERE [[id]] = {:id}`).
-			Bind(dbx.Params{"id": delivery.EventID}).Row(&pageID)
-		visible := false
-		if subscription.Kind == notionWebhookKind {
-			_, visible = notionWebhookGrantMaySee(runner.app, subscription, pageID)
-		} else {
-			visible = eventWebhookSubscriptionMaySee(runner.app, subscription, pageID)
-		}
-		if !visible {
+		if visible, err := eventWebhookDeliveryVisible(runner.app, subscription, delivery.EventID); err != nil {
+			return err
+		} else if !visible {
 			return settle(eventWebhookDeliveryFailed, 0, eventWebhookWithheld, now.UnixMilli())
 		}
 	}

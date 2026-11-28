@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The pages directly under a page, or at a workspace's top, that the person
@@ -87,6 +87,9 @@ func readPageChildrenRoute(event *core.RequestEvent) error {
 	}
 	if parentID != "" {
 		authorization, err := authorizePage(event.App, user.Id, parentID, permissionWorkspaceRead)
+		if storageFailure(err) {
+			return err
+		}
 		if err != nil || authorization.Page.GetString("workspace") != workspaceID {
 			return apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.")
 		}

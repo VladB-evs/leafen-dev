@@ -6,15 +6,15 @@ import (
 	"sync"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Before an agent's key ends (mcp_token_lifetime.go) its person hears of it
 // in their inbox — and so by mail and push as their settings say — and its
 // agent in its answers, so the key is made again on its page, or the agent
-// connected again, before work stops (agent key decision of 2026-11-16); an
+// connected again, before work stops; an
 // agent connection hears it makes its key again itself.
 // Both come a week before its end; a key made for a week or less hears a day
 // before. A key made again is told of again before its new end. An OAuth
@@ -108,6 +108,7 @@ func noticeEndingMCPToken(app core.App, row endingMCPToken, now time.Time) error
 	}
 	if workspaceID != "" {
 		language, err := serverTextLanguage(app, row.OwnerID, nil)
+		// dropped read: words' language only; unread, they are in English
 		if err != nil {
 			language = accountLanguageEn
 		}

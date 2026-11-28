@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"strings"
 	"time"
+
+	"leafen.org/leafen/web"
 )
 
 // The catalog is exported from real native databases. It contains only
@@ -62,11 +64,6 @@ type databaseStarterTemplate struct {
 type databaseStarterCatalog struct {
 	Version   int                       `json:"version"`
 	Templates []databaseStarterTemplate `json:"templates"`
-	// Translations are the words a template is made with in each language;
-	// one a language leaves out stays as written, as Korean leaves the task
-	// tracker's and projects' "Done" (Notion's Korean starters read "시작 전",
-	// "진행 중", "Done", seen 2026-11-12, in the gallery and once made).
-	Translations map[string]map[string]string `json:"translations"`
 }
 
 func readDatabaseStarterCatalog() (databaseStarterCatalog, error) {
@@ -119,9 +116,36 @@ func remapDatabaseStarterValue(value any, ids map[string]string, labels map[stri
 	}
 }
 
-func databaseStarterLanguage(catalog databaseStarterCatalog, language string) map[string]string {
-	return catalog.Translations[strings.Split(strings.ToLower(language), "-")[0]]
+// databaseStarterLanguage is the words a template is made with in a
+// language, by the English it is written in: the screens' catalogs'
+// (web.DatabaseStarterWords), so the translation passes that fill the
+// screens fill these too. A word a language has no key for stays as written,
+// in English; Korean says the task tracker's and projects' "Done" as it is,
+// as Notion's Korean starters do (seen 2026-11-12 and 2026-11-28, in the
+// gallery and once made). None for English, the templates' own.
+func databaseStarterLanguage(language string) map[string]string {
+	code := leafenLanguageOfTag(language)
+	if language == "" || code == accountLanguageEn {
+		return nil
+	}
+	english, words := web.DatabaseStarterWords(accountLanguageEn), web.DatabaseStarterWords(code)
+	labels := make(map[string]string, len(words))
+	for key, word := range words {
+		source, ok := english[key]
+		if !ok || strings.TrimSpace(word) == "" {
+			continue
+		}
+		if name, item := strings.CutPrefix(key, databaseStarterItemNameKey); item && name != "" {
+			labels[databaseStarterItemNameLabel+source] = word
+			continue
+		}
+		labels[source] = word
+	}
+	return labels
 }
+
+// databaseStarterItemNameKey is the catalogs' group of item names.
+const databaseStarterItemNameKey = "itemName."
 
 // databaseStarterItemNameLabel keys the words an item name reads in a
 // language where the same English reads otherwise elsewhere in its template:

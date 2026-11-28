@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A cell keeps, through changes of its property's type, the value last
@@ -63,6 +63,8 @@ type databasePropertyConversionHistory struct {
 	own   map[string]any
 	past  []databasePropertyConversionPast
 	names databasePropertyConversionNames
+	// namesFailed is the first read of names the database failed.
+	namesFailed func() error
 }
 
 // loadDatabasePropertyConversionHistory follows a conversion back through the
@@ -71,7 +73,8 @@ type databasePropertyConversionHistory struct {
 func loadDatabasePropertyConversionHistory(
 	app core.App, conversion storedDatabasePropertyConversion,
 ) (databasePropertyConversionHistory, error) {
-	history := databasePropertyConversionHistory{own: map[string]any{}, names: databasePropertyConversionNamesIn(app)}
+	names, namesFailed := databasePropertyConversionNamesIn(app)
+	history := databasePropertyConversionHistory{own: map[string]any{}, names: names, namesFailed: namesFailed}
 	if json.Unmarshal([]byte(conversion.FromConfig), &history.own) != nil {
 		return history, errNotionDatabaseRowPageProjectionInvalid
 	}
@@ -248,6 +251,9 @@ func (history *databasePropertyConversionHistory) storedValue(
 			before = json.RawMessage(kept.Value)
 		}
 		left, err := past.left(kept, found, before, history.names)
+		if err == nil && history.namesFailed != nil {
+			err = history.namesFailed()
+		}
 		if err != nil {
 			return stored, err
 		}

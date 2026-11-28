@@ -1,4 +1,4 @@
-import { importFileLine, resolveArchivePath, type ImportAssetUploader, type ImportLeftOut, type ImportReference } from "./importReferences";
+import { importFileLine, missingFileReference, resolveArchivePath, type ImportAssetUploader, type ImportLeftOut, type ImportReference } from "./importReferences";
 import { listZipEntries, ZipReadError } from "./zipArchiveReader";
 import { escapeImportMarkdown } from "./importMarkdownText";
 import { blocksToMarkdown, HEADER_ROW, wrapInline, type Block } from "./importMarkdownBlocks";
@@ -206,8 +206,9 @@ export async function docxToImportMarkdown(file: Blob, uploadAsset?: ImportAsset
       if (!entry) continue;
       const name = entry.name.split("/").pop() ?? "image";
       const reference = await entry.blob().then((picture) => uploadAsset(name, picture), () => null);
-      if (reference) context.images.set(id, reference);
-      else leftOut?.add(name);
+      // Refused, its place stays after its paragraph, named, and it is reported.
+      context.images.set(id, reference ?? missingFileReference(name));
+      if (!reference) leftOut?.add(name);
     }
   }
   const blocks: Block[] = [];

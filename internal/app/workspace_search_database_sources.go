@@ -3,8 +3,8 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database held in a page's body with two or more sources is listed by
@@ -72,11 +72,13 @@ func searchUntitledDatabaseWords(app core.App, page *core.Record, title string) 
 		return ""
 	}
 	containerID := ""
+	// dropped read: search words only; unread, the database's sources' names aren't added
 	if app.DB().NewQuery(`SELECT `+fullPageDatabaseContainerSQL+` FROM {{leafen_pages}} [[page]] WHERE [[page]].[[id]] = {:id}`).
 		Bind(dbx.Params{"id": page.Id}).Row(&containerID) != nil || containerID == "" {
 		return ""
 	}
 	names, err := databaseContainerNames(app, []string{containerID})
+	// dropped read: search words only; unread, the database's sources' names aren't added
 	if err != nil {
 		return ""
 	}

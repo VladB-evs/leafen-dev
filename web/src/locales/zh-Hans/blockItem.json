@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "文件上传失败。",
   "uploadServerUnreachable": "无法上传 {{fileName}}：无法连接到服务器。",
   "uploadFileTooLarge": "文件过大。当前上传上限为 5 GB。",
-  "uploadUnsafeFileType": "无法上传 HTML、SVG、XML 和 JavaScript 等可执行的网页内容文件。",
   "uploadFinalizing": "正在完成",
   "uploadingFile": "正在上传{{fileName}}",
   "uploadPreparing": "正在准备",
@@ -303,6 +302,10 @@
     "removeAllConfirm": "此同步区块有超过 10 份副本。取消全部同步会删除每一份副本，且此操作无法撤消。是否继续？",
     "removedAll_other": "已删除 {{count}} 份副本。",
     "unavailable": "原始区块不可用。",
+    "noAccess": "无访问权限",
+    "noAccessBody": "只有能打开原始页面的人才能看到其中的内容。",
+    "accessRequested": "已申请访问权限",
+    "accessRequestLater": "请稍后重试",
     "unsyncAllKept_other": "{{count}} 份副本保持原样：无法更改其页面或内容。",
     "unsyncedAll_other": "已取消同步 {{count}} 份副本。",
     "removeAllConfirmAction": "全部取消同步",
@@ -572,6 +575,7 @@
     "openInLeafen": "在 Leafen 中打开"
   },
   "blockEmpty": {
+    "missing": "“{{name}}”未随导入一同带入——请在此处添加",
     "upload": "上传",
     "link": "链接",
     "chooseFile": "选择文件",

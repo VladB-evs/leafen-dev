@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database page's empty body lists its database's templates, as Notion's
@@ -49,7 +49,9 @@ func (ygo *pocketBaseYgoPersistence) applyDatabaseRowTemplate(event *core.Reques
 	}
 	// Its body's own databases come after the rest (database_row_page_database_copies.go):
 	// the page says so while they are copied in.
-	if copying, err := rowPageDatabasesCopying(event.App, rowID); err == nil && copying {
+	if copying, err := rowPageDatabasesCopying(event.App, rowID); err != nil {
+		return err
+	} else if copying {
 		return event.JSON(http.StatusOK, map[string]bool{"copyingDatabases": true})
 	}
 	return event.NoContent(http.StatusNoContent)

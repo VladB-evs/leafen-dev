@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const mcpConnectionListCursorVersion = 1
@@ -74,7 +74,9 @@ func readMCPConnectionList(event *core.RequestEvent) error {
 	}
 	limit, err := parseMCPConnectionListQuery(event.Request)
 	if err != nil {
-		return apiError(event, http.StatusBadRequest, errorCodeMCPConnectionListInvalid, "Check the MCP connection query range.")
+		return refusalUnlessStorage(err, func() error {
+			return apiError(event, http.StatusBadRequest, errorCodeMCPConnectionListInvalid, "Check the MCP connection query range.")
+		})
 	}
 	response, err := loadMCPConnectionListPage(
 		event.App, user.Id, event.Request.URL.Query().Get("cursor"), limit,

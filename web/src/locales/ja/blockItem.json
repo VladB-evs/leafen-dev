@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "ファイルのアップロードに失敗しました。",
   "uploadServerUnreachable": "サーバーに接続できないため、{{fileName}}をアップロードできませんでした。",
   "uploadFileTooLarge": "ファイルが大きすぎます。現在のアップロード上限は5 GBです。",
-  "uploadUnsafeFileType": "HTML、SVG、XML、JavaScriptなどの実行可能なウェブコンテンツファイルはアップロードできません。",
   "uploadFinalizing": "確定中",
   "uploadingFile": "{{fileName}}をアップロード中",
   "uploadPreparing": "準備中",
@@ -303,6 +302,10 @@
     "removeAllConfirm": "この同期ブロックのコピーは10個を超えています。すべての同期を解除するとすべてのコピーが削除され、元に戻すことはできません。続行しますか？",
     "removedAll_other": "{{count}}件のコピーを削除しました。",
     "unavailable": "オリジナルブロックは利用できません。",
+    "noAccess": "アクセス不可",
+    "noAccessBody": "オリジナルのページを開ける人だけが、その内容を表示できます。",
+    "accessRequested": "アクセスをリクエスト済み",
+    "accessRequestLater": "あとで試す",
     "unsyncAllKept_other": "{{count}}件のコピーはそのまま残りました。ページやコンテンツは変更できません。",
     "unsyncedAll_other": "{{count}}件のコピーの同期を解除しました。",
     "removeAllConfirmAction": "すべての同期を解除",
@@ -572,6 +575,7 @@
     "openInLeafen": "Leafenで開く"
   },
   "blockEmpty": {
+    "missing": "「{{name}}」はインポートに含まれていませんでした — ここに追加してください",
     "upload": "アップロード",
     "link": "リンク",
     "chooseFile": "ファイルを選択",

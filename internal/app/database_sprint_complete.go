@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -23,7 +23,7 @@ const (
 func trashDatabaseSprintPage(app core.App, actorID, pageID, requestID string) error {
 	page, err := app.FindRecordById(pagesCollection, pageID)
 	if err != nil {
-		return nil
+		return refusedUnlessStorage(nil, err)
 	}
 	if page.GetBool("in_trash") {
 		return nil
@@ -40,39 +40,10 @@ func trashDatabaseSprintPage(app core.App, actorID, pageID, requestID string) er
 	return err
 }
 
-func databaseSprintRelationIDs(records databasePageRecords, rowID, propertyID string) []string {
-	cell, exists, err := loadDatabaseCellRecord(records.app, records.pageID, rowID, propertyID)
-	if err != nil || !exists {
-		return []string{}
-	}
-	ids := []string{}
-	if values, ok := cell.Value.([]any); ok {
-		for _, value := range values {
-			if id, ok := value.(string); ok && id != "" {
-				ids = append(ids, id)
-			}
-		}
-	}
-	return ids
-}
-
-// databaseSprintRowUpdate rewrites some of a row's values, keeping its place.
-func databaseSprintRowUpdate(records databasePageRecords, rowID string, values map[string]graphRowValue) graphOperation {
-	stored, _, _ := loadDatabaseRowRecord(records.app, records.pageID, rowID)
-	var parent *string
-	if parentID := stored.SubitemParentID; parentID != "" {
-		parent = &parentID
-	}
-	return graphOperation{Kind: graphOperationKindUpsertRow, Row: &graphDatabaseRow{
-		ID: rowID, DataSourceID: stored.DataSourceID, SubitemParentID: parent, Position: stored.Position,
-		Values: values,
-	}}
-}
-
 // databaseTaskIsComplete says whether a task is done: its status is one of
 // the options of the task status property's Complete group, or, for a
-// checkbox status, checked.
-func databaseTaskIsComplete(app core.App, roles databaseTaskRoles) (func(rowID string) bool, error) {
+// checkbox status, checked; err is its status not read.
+func databaseTaskIsComplete(app core.App, roles databaseTaskRoles) (func(rowID string) (bool, error), error) {
 	property := struct {
 		Type   string `db:"type"`
 		Config string `db:"config"`
@@ -94,20 +65,22 @@ func databaseTaskIsComplete(app core.App, roles databaseTaskRoles) (func(rowID s
 			}
 		}
 	}
-	return func(rowID string) bool {
+	return func(rowID string) (bool, error) {
 		raw := ""
-		_ = app.DB().NewQuery(`
+		if _, err := queryRow(app.DB().NewQuery(`
 			SELECT [[value]] FROM {{leafen_database_row_values}} WHERE [[row_id]] = {:rowId} AND [[property_id]] = {:propertyId}
-		`).Bind(dbx.Params{"rowId": rowID, "propertyId": roles.StatusPropertyID}).Row(&raw)
+		`).Bind(dbx.Params{"rowId": rowID, "propertyId": roles.StatusPropertyID}), &raw); err != nil {
+			return false, err
+		}
 		var value any
 		// A status that sets none reads its default (databaseValueAsRead).
 		_ = json.Unmarshal(databaseValueAsRead(property.Type, property.Config, json.RawMessage(raw), ""), &value)
 		if property.Type == graphValueTypeCheckbox {
 			checked, _ := value.(bool)
-			return checked
+			return checked, nil
 		}
 		option, _ := value.(string)
-		return complete[option]
+		return complete[option], nil
 	}, nil
 }
 
@@ -250,7 +223,9 @@ func completeDatabaseSprint(
 			return changes, err
 		}
 		for _, taskID := range taskIDs {
-			if !complete(taskID) {
+			if done, err := complete(taskID); err != nil {
+				return changes, err
+			} else if !done {
 				moved = append(moved, taskID)
 			}
 		}
@@ -266,10 +241,10 @@ func completeDatabaseSprint(
 		chunk := moved[start:min(start+maxGraphMutationOperations, len(moved))]
 		err = applyDatabaseSprintMutation(ctx, ygo, actorID, stored.PageID, "sprint-done-"+id("tasks:"+chunk[0]), false,
 			func(records databasePageRecords) ([]graphOperation, error) {
-				operations := []graphOperation{}
+				operations, reads := []graphOperation{}, &databaseSprintReads{records: records}
 				for _, taskID := range chunk {
 					sprints := []string{}
-					for _, sprintID := range databaseSprintRelationIDs(records, taskID, stored.TaskSprintPropertyID) {
+					for _, sprintID := range reads.relationIDs(taskID, stored.TaskSprintPropertyID) {
 						if sprintID != current.ID {
 							sprints = append(sprints, sprintID)
 						}
@@ -277,11 +252,11 @@ func completeDatabaseSprint(
 					if mode == "next" {
 						sprints = append(sprints, newCurrentID)
 					}
-					operations = append(operations, databaseSprintRowUpdate(records, taskID, map[string]graphRowValue{
+					operations = append(operations, reads.rowUpdate(taskID, map[string]graphRowValue{
 						stored.TaskSprintPropertyID: databaseSprintValue(graphValueTypeRelation, sprints),
 					}))
 				}
-				return operations, nil
+				return operations, reads.failed
 			})
 		if err != nil {
 			return changes, err
@@ -292,19 +267,19 @@ func completeDatabaseSprint(
 			status := func(value string) graphRowValue {
 				return databaseSprintValue(graphValueTypeStatus, databaseSprintStatusPrefix+value)
 			}
-			operations := []graphOperation{}
+			operations, reads := []graphOperation{}, &databaseSprintReads{records: records}
 			if hasLast {
-				operations = append(operations, databaseSprintRowUpdate(records, last.ID, map[string]graphRowValue{
+				operations = append(operations, reads.rowUpdate(last.ID, map[string]graphRowValue{
 					stored.StatusPropertyID: status(databaseSprintStatusPast),
 				}))
 			}
 			remaining := []string{}
-			for _, taskID := range databaseSprintRelationIDs(records, current.ID, stored.SprintTasksPropertyID) {
+			for _, taskID := range reads.relationIDs(current.ID, stored.SprintTasksPropertyID) {
 				if !movedSet[taskID] {
 					remaining = append(remaining, taskID)
 				}
 			}
-			operations = append(operations, databaseSprintRowUpdate(records, current.ID, map[string]graphRowValue{
+			operations = append(operations, reads.rowUpdate(current.ID, map[string]graphRowValue{
 				stored.StatusPropertyID:      status(databaseSprintStatusLast),
 				stored.SprintTasksPropertyID: databaseSprintValue(graphValueTypeRelation, remaining),
 			}))
@@ -317,7 +292,7 @@ func completeDatabaseSprint(
 			}
 			tasks := []string{}
 			if !createCurrent {
-				tasks = databaseSprintRelationIDs(records, newCurrentID, stored.SprintTasksPropertyID)
+				tasks = reads.relationIDs(newCurrentID, stored.SprintTasksPropertyID)
 			}
 			// The moved tasks already name the sprint, so its side may hold
 			// them: each once.
@@ -342,21 +317,21 @@ func completeDatabaseSprint(
 			if createCurrent {
 				operations = append(operations, planned(newCurrentID, currentSequence, currentValues))
 			} else {
-				operations = append(operations, databaseSprintRowUpdate(records, newCurrentID, currentValues))
+				operations = append(operations, reads.rowUpdate(newCurrentID, currentValues))
 			}
 			if createNext {
 				operations = append(operations, planned(newNextID, nextSequence, map[string]graphRowValue{
 					stored.StatusPropertyID: status(databaseSprintStatusNext),
 				}))
 			} else {
-				operations = append(operations, databaseSprintRowUpdate(records, newNextID, map[string]graphRowValue{
+				operations = append(operations, reads.rowUpdate(newNextID, map[string]graphRowValue{
 					stored.StatusPropertyID: status(databaseSprintStatusNext),
 				}))
 			}
 			operations = append(operations, planned(newFutureID, sequence, map[string]graphRowValue{
 				stored.StatusPropertyID: status(databaseSprintStatusFuture),
 			}))
-			return operations, nil
+			return operations, reads.failed
 		})
 	if err != nil {
 		return changes, err
@@ -447,6 +422,7 @@ func (runner *databaseSprintRunner) Shutdown(ctx context.Context) error {
 // retried on the next turn with the same request, so it never doubles.
 func (runner *databaseSprintRunner) runTurn(ctx context.Context, now time.Time) {
 	due := []string{}
+	// dropped read: a turn of the sprint runner; unread, the due sprints wait for the next turn
 	if err := runner.app.DB().NewQuery(`
 		SELECT [[data_source_id]] FROM {{leafen_database_sprints}}
 		WHERE [[automatic]] = 1 AND [[next_rollover_at]] > 0 AND [[next_rollover_at]] <= {:now}
@@ -459,6 +435,7 @@ func (runner *databaseSprintRunner) runTurn(ctx context.Context, now time.Time) 
 			return
 		}
 		stored, enabled, err := loadDatabaseSprints(runner.app, dataSourceID)
+		// dropped read: a turn of the sprint runner; unread, this database waits for the next turn
 		if err != nil || !enabled || !stored.Automatic {
 			continue
 		}

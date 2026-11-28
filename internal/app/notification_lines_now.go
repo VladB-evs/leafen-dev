@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -60,6 +60,7 @@ func notificationInboxItemKinds(app core.App, items []notificationInboxRecord) {
 		}
 	}
 	kinds, err := loadPageNameKinds(app, ids)
+	// dropped read: words of a notice only; unread, the lines keep their kept words
 	if err != nil {
 		return
 	}
@@ -115,6 +116,7 @@ func noticeLinesNow(app core.App, lines []noticeNow) {
 		LastEditedBy string `db:"last_edited_by"`
 		Content      string `db:"mention_content"`
 	}{}
+	// dropped read: words of a notice only; unread, the lines keep their kept words
 	if err := app.DB().Select("id", "page_id", "last_edited_by").
 		AndSelect(`CASE WHEN instr([[content]], '"mention"') > 0 OR instr([[content]], '"link"') > 0
 			THEN [[content]] ELSE '' END AS [[mention_content]]`).
@@ -126,6 +128,7 @@ func noticeLinesNow(app core.App, lines []noticeNow) {
 		doc, read := docs[block.PageID]
 		if !read {
 			loaded, found, err := loadYgoDoc(app, block.PageID)
+			// dropped read: words of a notice only; unread, the line is shown as it was kept
 			if err != nil || !found {
 				loaded = nil
 			}

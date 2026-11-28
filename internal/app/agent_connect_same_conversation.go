@@ -8,8 +8,8 @@ import (
 
 // Once Leafen is in Claude Code's settings, the conversation that connected
 // it goes on with Leafen's tools, so its person never opens a new one between
-// connecting and their first request, such as moving their Notion (user
-// 2026-11-19: "the first ten minutes must be very smooth"). Measured with
+// connecting and their first request, such as moving their Notion (the
+// first ten minutes must be very smooth). Measured with
 // Claude Code 2.1.280 and 2.1.325 on 2026-11-19 (a throwaway settings
 // folder, with the model's answers scripted on this computer): a server
 // added during a conversation isn't in it, not on the next message nor
@@ -22,13 +22,13 @@ import (
 // beside Leafen's program, or calls Leafen's MCP over HTTP itself where the
 // program isn't (Docker, another computer: agent_connect_by_code.go), and
 // Leafen's tools show from the next conversation; it never sends its person
-// to one (user 2026-11-19). /reload-plugins itself gives the agent no turn
+// to one. /reload-plugins itself gives the agent no turn
 // (2026-11-21, the real Claude Code 2.1.330 on the Windows test machine: the
 // tools came in, and nothing went on for 25 seconds in three conversations,
 // while the agent had said it would go on once they typed it): so the person
 // is asked to type it and then send a word, ‘continue’, and the agent says so
-// and waits for that word. The web's connection text asks in the same words
-// (agentPrompt sameConversation).
+// and waits for that word. The connection text's Claude Code script asks in
+// the same words (claudeCodeSameConversationScript).
 
 // claudeCodeHost is where the Claude Code that runs a command is: in a
 // terminal, without one, or not known (a person ran it, or it runs where

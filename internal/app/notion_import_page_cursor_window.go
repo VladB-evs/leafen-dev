@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type pageCursorReservation struct {

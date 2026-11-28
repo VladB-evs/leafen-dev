@@ -1921,6 +1921,7 @@
     "copyText": "Tekst kopiëren",
     "pasteHint": "Kopieer de tekst en plak deze in een agent zoals Claude Code of Codex: die maakt zelf verbinding.",
     "keyLine": "De sleutel die een agent krijgt: mijn eigen machtigingen · tot {{date}} (connectors van chat-apps vernieuwen zichzelf tijdens gebruik)",
+    "narrowLine": "Standaard bereikt een agent alles wat jij ook bereikt. Wil je er een minder geven, maak er dan in plaats daarvan een MCP-token van (Instellingen → Functies → Agents → MCP-adres en sleutels → Sleutel maken): één workspace, met de pagina's en tools die je op de pagina ervan kiest.",
     "workspacesLegend": "Workspaces om te koppelen",
     "defaultWorkspaceLine": "Standaardworkspace: waar de agent werkt als hij geen workspace noemt",
     "defaultWorkspaceLabel": "Standaardworkspace",
@@ -1930,7 +1931,7 @@
     "cursor": "Cursor koppelen",
     "vscode": "Toevoegen aan VS Code",
     "instructionTitle": "Regels voor je instructiebestand",
-    "instructionHint": "Voeg ze toe aan het instructiebestand voor je hele gebruiker (~/.claude/CLAUDE.md of ~/.codex/AGENTS.md), zodat de agent Leafen overal als je geheugen gebruikt; om ze later tot één map te beperken, verplaats je ze naar het instructiebestand van die map (CLAUDE.md, AGENTS.md). Neem alleen het adres op, nooit een sleutel.",
+    "instructionHint": "Voeg ze toe waar je zelf kiest; niets doet dat automatisch voor je: aan je gebruikersbrede instructiebestand (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md of dat van je eigen agent), dan zoekt de agent in Leafen voordat hij antwoordt over je werk in elk project; of aan dat van één project (CLAUDE.md, AGENTS.md in de map), en dat geldt alleen voor werk in dat project. Vermeld alleen het adres, nooit een sleutel.",
     "httpsRequired": "Dit adres ({{origin}}) is niet versleuteld, dus agents kunnen er geen verbinding mee maken.",
     "httpsRequiredChoose": "Schakel een openbaar adres in om via HTTPS te verbinden. Voor een agent op deze computer kun je Leafen ook op het localhost-adres openen en daar verbinden.",
     "httpsRequiredAsk": "Vraag de beheerder van de server om een openbaar adres in te schakelen. Voor een agent op de computer van de server zelf kun je Leafen ook op het localhost-adres openen en daar verbinden.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} andere instelling",
   "auditSettingOthers_other": "{{count}} andere instellingen",
   "emailRemove": "Verwijderen",
-  "emailRemoved": "E-mailadres verwijderd"
+  "emailRemoved": "E-mailadres verwijderd",
+  "auditOutwardConnectionsUpdate": "Externe verbindingen aan- of uitgezet"
 }

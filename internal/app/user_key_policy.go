@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 const (
@@ -222,8 +222,8 @@ func requireUserKeyConfirmation(event *core.RequestEvent, key userKeyAuthority, 
 }
 
 // userKeyPolicyCap is the highest scope the organizations of the workspaces
-// allow a key: a key or agent connection does everything its person may
-// (agent full-permission decision of 2026-10-16), less only what an
+// allow a key: a key or agent connection does everything its person may,
+// less only what an
 // organization chose to hold back.
 func userKeyPolicyCap(app core.App, workspaceIDs []string) (userKeyScope, error) {
 	capped := userKeyScopeAdmin

@@ -249,7 +249,7 @@ export function AuthGateScreen(props: AuthGateScreenProps) {
               {busy ? t("authGate:setupWorking") : t("authGate:setupCta")}
             </button>
             {/* A lost server comes back here from its backups, without a name made first only to go (2026-11-06):
-                one dim line under the button, not a choice of the same size (user decision 2026-11-19). */}
+                one dim line under the button, not a choice of the same size. */}
             <p className={restoreStyles.restoreLink}>{t("authGate:setupRestoreAsk")}{" "}
               <button type="button" disabled={busy} onClick={() => setRestoring(true)} data-setup-restore-open>
                 {t("authGate:setupRestoreOpen")}

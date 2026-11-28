@@ -6,8 +6,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type storedWikiMutationItem struct {
@@ -44,9 +44,7 @@ func advanceWikiMutation(ctx context.Context, app core.App, jobID string) error 
 		if err != nil {
 			return err
 		}
-		if _, err = authorizeWorkspace(
-			txApp, job.ActorID, job.WorkspaceID, permissionWorkspaceWrite,
-		); err != nil {
+		if err = authorizeWikiActor(txApp, job.ActorID, job, true); err != nil {
 			return refusedUnlessStorage(errWikiConflict, err)
 		}
 		target, err := txApp.FindRecordById(pagesCollection, job.TargetPageID)

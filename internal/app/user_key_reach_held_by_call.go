@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A call an agent holds to one workspace itself — leafen_call or
 // leafen_operations given workspace_id, which works in that workspace alone
@@ -37,6 +37,7 @@ func userKeyWholeOf(authority userKeyAuthority) userKeyAuthority {
 func userKeyReachesSomeRefusal(app core.App, authority userKeyAuthority) string {
 	whole := userKeyWholeOf(authority)
 	if whole.MCP != authority.MCP {
+		// dropped read: words of a refusal only; unread, the general one is told
 		if reachesAll, err := userKeyReachesAllWorkspaces(app, whole); err == nil && reachesAll {
 			return userKeyHeldByCallMessage
 		}

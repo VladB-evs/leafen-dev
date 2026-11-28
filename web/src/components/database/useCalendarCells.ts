@@ -23,9 +23,8 @@ export function useCalendarCells(anchor: Date, layout: CalendarLayout, weekStart
   // A month newly shown starts again from its first weeks.
   const weeks = shown.at === anchor.getTime() ? shown.weeks : FIRST_WEEKS;
   // A month shown draws its own weeks on the press's frame and the weeks
-  // after them in the frames after, a newer press taking their place (user
-  // decision 2026-11-12; all 27 at once took a month's ‹ › from 64 to 152 ms
-  // at CPU ×2, 2026-11-15).
+  // after them in the frames after, a newer press taking their place (all 27
+  // at once took a month's ‹ › from 64 to 152 ms at CPU ×2).
   const [grownAt, setGrownAt] = useState<number | null>(null);
   const grown = running && grownAt === anchor.getTime();
   useEffect(() => {

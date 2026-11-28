@@ -3,7 +3,7 @@ package app
 import (
 	"sync"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A block's write records two versions of its page — its structure's and its

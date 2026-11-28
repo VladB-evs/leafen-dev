@@ -26,10 +26,10 @@ export default function PageLayoutTabHolderRead({ holder, children }: {
     bootstrapRevision: 0, graph, setGraph, onStatus: product.onStatus ?? noStatus, page,
     pages: product.pages, mentionPages: product.mentionPages, organizationId: product.organizationId,
     refreshPages: product.refreshPages, session: holder.session, setData: product.setData, setDatabasePickerOpen: noPicker,
-    workspaceId: holder.workspaceId, mutationOutbox: product.mutationOutbox, inlineDatabases: product.inlineDatabases,
+    workspaceId: holder.workspaceId, mutationOutbox: product.mutationOutbox, inlineDatabases: product.inlineDatabases, mayBeRefused: true,
   });
-  // Read, or not to be read: the tab then says its source can't be seen.
-  const read = (graph !== emptyContentGraph && !body.graphLoading && !body.graphAccessPending) || body.graphUnavailable;
+  // Read, or not to be read — the server's answer that the page isn't the reader's among them: the tab then says its source can't be seen.
+  const read = (graph !== emptyContentGraph && !body.graphLoading && !body.graphAccessPending) || body.graphUnavailable || body.graphDenied;
   const { databaseViewAdapter, tableAdapter, boardAdapter, timelineAdapter, graphCanEdit } = body;
   const environment = useMemo<PageLayoutTabEnvironment | null>(() => read && graph !== emptyContentGraph ? {
     dataSources: graph.dataSources, filterGraph: graph, databaseViewAdapter, tableAdapter, boardAdapter, timelineAdapter,

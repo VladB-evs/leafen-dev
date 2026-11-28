@@ -12,19 +12,19 @@ import (
 	"leafen.org/leafen/internal/managedsettings"
 )
 
-// FirstRun is the app's first start (the multi-server decision of
-// 2026-10-19): it asks before anything — signing in to a Leafen used already
+// FirstRun is the app's first start: it asks before anything — signing in
+// to a Leafen used already
 // or starting new on this computer, which makes this computer a server — and
 // starts its own server only when chosen — on a phone, Leafen tried alone
 // on the phone (the trial of 2026-10-20, back 2026-11-01). The steps after the
 // name and the language are the server's (internal/app/first_run_state.go).
 // An install that already has its own data (the app used before) keeps it
 // and is never asked. An agent going through the first run from a terminal
-// (`leafen-desktop setup`, user decision 2026-11-09) chooses as the person
+// (`leafen-desktop setup`) chooses as the person
 // told it: its request, beside the app's own data, shows to the window,
 // which goes on as if its button were pressed. Signing in with a one-time
-// code the person got from a device signed in there (user decision
-// 2026-11-13: the whole first run in the agent's conversation), the window
+// code the person got from a device signed in there (so the whole first
+// run can go on in the agent's conversation), the window
 // signs in itself and answers how it went, which the command says; past the
 // first screen, one of the app's windows adds that Leafen the same way, as
 // its account menu's "Add an account" would (TakeAgentSignIn).

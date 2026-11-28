@@ -5,10 +5,10 @@ import { pageCopyTitle } from "@/lib/pageDuplicationService";
 import { rowsWithSubitems } from "@/lib/rowsShownAtPress";
 
 // A database item's copy is drawn at the press, with its sub-items' copies,
-// under the IDs the server gives them, and made by the server behind (user
-// decision 2026-11-12: a press answers on the next frame — ⌘D, a row's and a
-// card's "복제" showed the copies only once the server had made them, 645–737
-// ms after the press on a NAS-class server, 2026-11-14). It is drawn as the
+// under the IDs the server gives them, and made by the server behind (a press
+// answers on the next frame — ⌘D, a row's and a card's "복제" showed the
+// copies only once the server had made them, 645–737 ms after the press on a
+// NAS-class server). It is drawn as the
 // server makes it (database_row_duplicate_tree.go planDatabaseRowDuplicate),
 // so the server's rows take its place unchanged.
 

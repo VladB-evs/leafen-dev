@@ -4,8 +4,8 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page record answers the Notion API with one public ID for its life, the
@@ -188,6 +188,7 @@ func notionPublicIDNamesDatabase(app core.App, publicID string) bool {
 		return false
 	}
 	var kind string
+	// dropped read: reads an id's kind only; unread, it is read as a page's and what reads it answers for itself
 	if err := app.DB().NewQuery(`SELECT [[kind]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": pageID}).Row(&kind); err != nil {
 		return false

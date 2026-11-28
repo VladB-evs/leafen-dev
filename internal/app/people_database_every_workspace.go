@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // Every workspace has its People database from the start, as each of
 // Notion's has its People, which its search finds in a workspace no one

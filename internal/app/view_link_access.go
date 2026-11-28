@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A view link made with a secret opens only with it: an automated browser
@@ -180,6 +180,7 @@ func recordViewLinkOpen(app core.App, link storedViewLink, outcome string, opene
 // the further windows of the same page.
 func recordViewLinkOpenOf(app core.App, token string, opener viewLinkOpener, now time.Time) {
 	link := storedViewLink{}
+	// dropped read: counts a link's opening only; unread, this one isn't counted
 	if err := app.DB().NewQuery(`SELECT * FROM {{leafen_view_links}} WHERE [[token_digest]] = {:digest}`).
 		Bind(dbx.Params{"digest": viewLinkDigest(token)}).One(&link); err == nil {
 		recordViewLinkOpen(app, link, viewLinkOpened, opener, now)
@@ -219,8 +220,10 @@ func listViewLinkOpens(event *core.RequestEvent) error {
 	}
 	linkID := strings.TrimSpace(event.Request.PathValue("viewLinkId"))
 	var owned int
-	if err := event.App.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_view_links}} WHERE [[id]] = {:id} AND [[owner_id]] = {:owner}`).
-		Bind(dbx.Params{"id": linkID, "owner": user.Id}).Row(&owned); err != nil || owned != 1 {
+	if _, err := queryRow(event.App.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_view_links}} WHERE [[id]] = {:id} AND [[owner_id]] = {:owner}`).
+		Bind(dbx.Params{"id": linkID, "owner": user.Id}), &owned); err != nil {
+		return err
+	} else if owned != 1 {
 		return apiError(event, http.StatusNotFound, errorCodeViewLinkNotFound, "View link not found.")
 	}
 	rows := []storedViewLinkOpen{}

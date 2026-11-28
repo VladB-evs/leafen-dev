@@ -23,8 +23,8 @@ import org.json.JSONObject;
 import java.util.Collections;
 
 /**
- * Leafen's notifications on Android without push (Leafen runs no push relay,
- * decided 2026-10-19): the app's page says what it watched — the server, its
+ * Leafen's notifications on Android without push (Leafen runs no push
+ * relay): the app's page says what it watched — the server, its
  * workspaces, what it has seen up to and the identity it remembers there —
  * and a job the system runs about every fifteen minutes (LeafenNoticeJob)
  * asks that server what came since, shows each as a notification and puts the

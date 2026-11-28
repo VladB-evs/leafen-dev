@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -47,7 +47,7 @@ func waitForPageTextStored(event *core.RequestEvent) error {
 	}
 	pageID := strings.TrimSpace(event.Request.PathValue("id"))
 	if _, err := authorizePage(event.App, user.Id, pageID, permissionWorkspaceRead); err != nil {
-		return writeGraphError(event, graphNotFoundError(), "read", errorCodeGraphReadFailed, "Could not read the page.")
+		return writeGraphError(event, refusedUnlessStorage(graphNotFoundError(), err), "read", errorCodeGraphReadFailed, "Could not read the page.")
 	}
 	input := struct {
 		State string `json:"state"`

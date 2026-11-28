@@ -276,7 +276,8 @@
     "meta": "Sigar wannan uwar garke, da duba sabbin sigogi.",
     "currentTitle": "Sigar yanzu",
     "securityBand": "Sabuntawar tsaro {{version}} ta fito. Sabunta wannan uwar garke.",
-    "securityBandOpen": "Duba sabuntawa"
+    "securityBandOpen": "Duba sabuntawa",
+    "checkOutwardOff": "A kashe yayin da haɗin waje na wannan uwar garke a kashe (Shiga daga waje), don haka ana amfani da bayanan da ke tare da fitowar kawai."
   },
   "map": {
     "title": "Bango na taswira",
@@ -289,7 +290,8 @@
     "attribution": "Rubutun ambato",
     "attributionPlaceholder": "Ambaton da mai samar da tayil ke buƙata",
     "attributionUrl": "Hanyar haɗin ambato",
-    "otherServers": "Don wani uwar garken tayil, shigar da adireshi mai wuraren maye gurbi {z}, {x} da {y} tare da ambaton da mai samar da shi ke buƙata."
+    "otherServers": "Don wani uwar garken tayil, shigar da adireshi mai wuraren maye gurbi {z}, {x} da {y} tare da ambaton da mai samar da shi ke buƙata.",
+    "outwardOff": "Haɗin waje na wannan uwar garke a kashe (Shiga daga waje), don haka uwar garken tile da ke cikin cibiyar sadarwarta kaɗai ke zana; in ba haka ba, taswirori suna nuna zanen da ke tare."
   },
   "schedule": {
     "title": "Kwafin ajiya na jadawali",
@@ -1229,7 +1231,8 @@
       "heldMoved": "Bayanan wannan uwar garke sun ƙaura zuwa wata uwar garke, wadda yanzu ke amsa a wannan adireshin.",
       "heldWaiting": "Wannan uwar garke tana buɗe adireshinta da zarar ta tabbatar cewa har yanzu tana riƙe da bayananta; madadin nata na iya maye gurbinta.",
       "heldReplicaUnreachable": "Wannan uwar garke ba ta iya isa ga kwafinta ba, don haka adireshinta yana jiran madadin, ko kwafin ya sake amsawa.",
-      "unknown": "Adireshin bai buɗe ba. Bayanai sun faɗi dalilin."
+      "unknown": "Adireshin bai buɗe ba. Bayanai sun faɗi dalilin.",
+      "outwardOff": "Haɗin waje na wannan uwar garke a kashe, don haka tunnel ɗin ba zai iya isa ga sabis ɗinsa ba. Kunna shi a ƙarƙashin Haɗin waje da ke ƙasa."
     },
     "tokenInvalid": "Ku duba tokan tunel ɗin da adireshinsa, wanda ke farawa da https://.",
     "addressInvalid": "Ku shigar da adireshin da ke farawa da https://, kamar https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Nuna kwamitoci",
     "changesNewest_one": "Ana nuna sabon {{count}} kawai.",
     "changesNewest_other": "Ana nuna sabbin {{count}} kawai."
+  },
+  "outward": {
+    "title": "Haɗin waje",
+    "switch": "Haɗa zuwa wajen wannan cibiyar sadarwa",
+    "help": "Uwar garken tana isa wajen cibiyar sadarwarta ne kawai don abin da jagorar sarrafa kai ta lissafa: dubawar yau da kullum don sabon siga da jerin masu tallafawa, kundin manhajoji, tile ɗin taswira a cikin burauza, samfotin hanyar haɗi, tunnels da sabis ɗin da aka haɗa. Bayanan wurin aiki ba sa zuwa ga ɗaya daga cikinsu da kansu. Don rufaffiyar cibiyar sadarwa, kashe wannan: sa'an nan uwar garken ba za ta isa wani abu bayan wannan kwamfuta da cibiyar sadarwarta ba, kuma uwar garken wasiƙa, mai samar da hanyar shiga, da kwafin ajiyar da ke can suna ci gaba da aiki.",
+    "environmentOff": "An kashe shi ga duk deployment ɗin ta hanyar maɓallin yanayi na uwar garke LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

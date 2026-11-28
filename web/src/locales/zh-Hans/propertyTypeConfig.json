@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "删除此选项？",
   "defaultOptionKept": "无法删除默认选项",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "另一个选项已使用此名称。",
+  "optionNameTakenOk": "OK",
   "optionDescription": "选项描述",
   "optionDescriptionPlaceholder": "添加描述…",
   "addOptionDescription": "添加描述",

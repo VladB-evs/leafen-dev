@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A template's body may hold template mentions, which take their value when
@@ -49,7 +49,9 @@ func newDatabaseTemplateUse(app core.App, actorID, timeZone string) (databaseTem
 		location = loaded
 	}
 	use := databaseTemplateUse{ActorID: actorID, At: time.Now(), Location: location}
-	if actor, err := app.FindRecordById("users", actorID); err == nil {
+	if actor, err := app.FindRecordById("users", actorID); storageFailure(err) {
+		return databaseTemplateUse{}, err
+	} else if err == nil {
 		use.ActorName = strings.TrimSpace(actor.GetString("name"))
 		if use.ActorName == "" {
 			use.ActorName, _, _ = strings.Cut(actor.GetString("email"), "@")

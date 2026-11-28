@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"sort"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A copy of blocks into a page — a button's blocks, a template's body, a
 // paste that copies — is part of the person's edit of that page, as Notion's
-// updates list it (seen 2026-11-17 by worker w1632 in two tabs, first
+// updates list it (seen 2026-11-17 in two tabs, first
 // account, test workspace: a button pressed a minute after its blocks were
 // typed lists them, then the blocks it put in, under one "〈page〉 페이지를
 // 편집했습니다"; one pressed eight minutes after is a line of its own, which

@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func startWikiMutation(event *core.RequestEvent) error {
@@ -62,10 +62,10 @@ func readWikiMutation(event *core.RequestEvent) error {
 	if err != nil {
 		return wikiAPIError(event, err, "read")
 	}
-	if _, err := authorizeWorkspace(
-		event.App, user.Id, job.WorkspaceID, permissionWorkspaceRead,
-	); err != nil {
-		return apiError(event, http.StatusNotFound, errorCodeJobNotFound, "Wiki change not found.")
+	if err := authorizeWikiActor(event.App, user.Id, job, false); err != nil {
+		return refusalUnlessStorage(err, func() error {
+			return apiError(event, http.StatusNotFound, errorCodeJobNotFound, "Wiki change not found.")
+		})
 	}
 	response, err := wikiMutationResponseForJob(job, false)
 	if err != nil {

@@ -17,13 +17,14 @@ import { userErrorText } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
 import { sharePermissionLabel } from "./TopBarSharePermissionPicker";
 import own from "./TopBarShareGuestLinks.module.css";
+import { errorField } from "@/lib/errorField";
 
 type Role = PageGuestLinkInput["role"];
 const EXPIRY_DAYS = [1, 7, 30] as const;
 
 /**
- * "게스트 초대 링크" in "고급" (Leafen's own: the user's 2026-11-23 "코드도 있어서
- * 바로 접속되는 계정으로", page_guest_links.go): a link that lets whoever opens
+ * "게스트 초대 링크" in "고급" (Leafen's own, an account with a code that
+ * gets in at once, page_guest_links.go): a link that lets whoever opens
  * it in as a guest of the pages chosen — this one first — with the role
  * chosen, until it expires, for one person unless it says otherwise. Its
  * code shows once, as it is made (the server keeps only its hash); the
@@ -100,7 +101,7 @@ function GuestLinks({ session, workspaceId, pageId, disabled, guestsAllowed }: {
       setMaking(false);
       void load();
     } catch (failure) {
-      const code = (failure as { code?: string } | null)?.code;
+      const code = errorField(failure, "code");
       const held = heldElsewhere(failure);
       setError(code === "LEAFEN_ORGANIZATION_SHARING_SECURITY_BLOCKED" ? t("guestLinkBlocked")
         : code === accessRequestErrorCodes.guestInviteRequiresApproval ? t("guestLinkOwnersOnly")
@@ -119,7 +120,7 @@ function GuestLinks({ session, workspaceId, pageId, disabled, guestsAllowed }: {
       setLinks((current) => (current ?? []).filter((item) => item.id !== link.id));
     } catch (failure) {
       // One already gone, or not the person's to turn off, leaves the list as the server has it.
-      const gone = (failure as { code?: string } | null)?.code === accessRequestErrorCodes.guestLinkNotFound;
+      const gone = errorField(failure, "code") === accessRequestErrorCodes.guestLinkNotFound;
       setError(gone ? t("guestLinkGone") : userErrorText(failure, t("guestLinkOffFailed")));
       if (gone) void load();
     }

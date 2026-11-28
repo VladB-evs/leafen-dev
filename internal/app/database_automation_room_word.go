@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A database's automations live outside its page's graph, whose read only
 // counts them (markAutomatedDatabases). Once one is made, changed, turned on

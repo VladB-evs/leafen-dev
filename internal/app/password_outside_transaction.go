@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // Hashing a password or checking one (bcrypt, about 65ms) in a write
 // transaction holds the server's only write connection, so every save waits
@@ -23,6 +23,7 @@ func preparePassword(app core.App, collection, plain string) preparedPassword {
 	if plain == "" {
 		return prepared
 	}
+	// dropped read: only hashes ahead of the transaction; unread, the transaction hashes it as before
 	if accounts, err := app.FindCollectionByNameOrId(collection); err == nil {
 		scratch := core.NewRecord(accounts)
 		scratch.SetPassword(plain)

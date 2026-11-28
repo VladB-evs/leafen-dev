@@ -11,12 +11,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The read log's records are gathered in memory and written apart from the
-// reads (the 2026-10-21 decision, 22:35): a read only notes what was given
+// reads: a read only notes what was given
 // and goes on, and a second later, or once readLogFlushRows records gather,
 // whichever comes first, they are written in one transaction. A person's
 // reads of one thing the same way within the ten minutes of a record add to
@@ -25,7 +25,7 @@ import (
 // are written, once for the many reads of a second. Everything gathered is
 // written before the server stops or restarts, before a backup and before
 // the log or the audit log is read; a server that dies loses at most the
-// last second's reads (product/docs/self-hosting.md).
+// last second's reads (docs/self-hosting.md).
 //
 // readLogFlushRows: five of the 100-row statements a list's reads were
 // written in, one transaction of a few milliseconds on the write connection

@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "File upload failed.",
   "uploadServerUnreachable": "Couldn’t upload {{fileName}}: the server can’t be reached.",
   "uploadFileTooLarge": "File is too large. The current upload limit is 5 GB.",
-  "uploadUnsafeFileType": "Active web content files such as HTML, SVG, XML, and JavaScript cannot be uploaded.",
   "uploadFinalizing": "Finalizing",
   "uploadingFile": "Uploading {{fileName}}",
   "uploadPreparing": "Preparing",
@@ -310,6 +309,10 @@
     "removedAll_one": "Removed {{count}} copy.",
     "removedAll_other": "Removed {{count}} copies.",
     "unavailable": "Original block is unavailable.",
+    "noAccess": "No access",
+    "noAccessBody": "Only people who can open the original’s page can see what it holds.",
+    "accessRequested": "Access requested",
+    "accessRequestLater": "Try again later",
     "unsyncAllKept_one": "{{count}} copy was left as it was: you can’t change its page or its content.",
     "unsyncAllKept_other": "{{count}} copies were left as they were: you can’t change their pages or their content.",
     "unsyncedAll_one": "Unsynced {{count}} copy.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Open in Leafen"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” didn’t come in with the import — add it here",
     "upload": "Upload",
     "link": "Link",
     "chooseFile": "Choose a file",

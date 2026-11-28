@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A migration's report page (decision "설계 우선 Notion 이사" 2절 5단계,
-// 4절): the run's last step writes, under the import's top page, what didn't
+// A migration's report page: the run's last step writes, under the import's
+// top page, what didn't
 // move and why first, with the check against Notion, then what moved against
 // what the scan counted, the structure the plan changed, the values preserved
 // or kept only in the report, and the views to rebuild — in the person's

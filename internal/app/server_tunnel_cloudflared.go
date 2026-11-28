@@ -8,12 +8,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -21,14 +19,49 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// cloudflared for the administrator's own tunnel: the one on the path, or
-// the latest release fetched once, and running it (server_tunnel.go keeps it
-// running).
+// cloudflared for the administrator's own tunnel: the one set or on the
+// path, or else the pinned release fetched once, and running it
+// (server_tunnel.go keeps it running).
 
-// cloudflaredPath finds cloudflared, fetching it the first time.
+// The cloudflared release fetched when none is installed: one version, each
+// file pinned by its SHA-256 — GitHub's digest of the release file, which
+// Cloudflare's release notes list too for the Linux and Windows files; for
+// the macOS archives the notes list the program inside instead (each of the
+// 2026.11.2 files was fetched and measured) — checked before anything of it
+// is written or run. Raising it is a line of
+// the release checklist: the new tag, and each file's digest from the
+// release (gh api repos/cloudflare/cloudflared/releases/tags/<tag> --jq
+// '.assets[] | .name+" "+.digest').
+var (
+	cloudflaredPinnedVersion = "2026.11.2"
+	cloudflaredReleaseBase   = "https://github.com/cloudflare/cloudflared/releases/download"
+	cloudflaredPinnedFiles   = map[string]string{
+		"cloudflared-linux-amd64":       "56f13335143ec0e22772963290683a84a04114a35ec64cbc794a4d39ff9bb8cf",
+		"cloudflared-linux-arm64":       "04a7b7f08bce85d56b26ffe1fdbfbb21a074495a363d16f0783c40e25b5c5281",
+		"cloudflared-linux-arm":         "d219494581180764c6d2454409691bb06879d01b43cdeae12476070a7e4e4762",
+		"cloudflared-linux-386":         "6bfb8ee3731194223d9a07f4a70f52c203525db5cccccbd55647a0d3c01641b1",
+		"cloudflared-darwin-amd64.tgz":  "6153d9ec629174882a3adbff2f7dc5a24b4f3bdd7ccc38eaa84fba26eb890311",
+		"cloudflared-darwin-arm64.tgz":  "f6d58eeec91ad1ec5fd1f7e4a587303772929b2625be5d24068033851c36ff55",
+		"cloudflared-windows-amd64.exe": "555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113",
+		"cloudflared-windows-386.exe":   "272154d4b8a83a2a9bd55502ab27e721838c42772396751eb5a5fc4739c9f23a",
+	}
+)
+
+// cloudflaredLocalName is the name the fetched program keeps in the data folder.
+func cloudflaredLocalName() string {
+	if runtime.GOOS == "windows" {
+		return "cloudflared.exe"
+	}
+	return "cloudflared"
+}
+
+// cloudflaredPath finds cloudflared: the one LEAFEN_CLOUDFLARED names or the
+// path holds, which the administrator put there and runs as it is; else the
+// copy fetched before, while it is still the pinned version and unchanged;
+// else the pinned release, fetched now.
 func cloudflaredPath(ctx context.Context, app core.App) (string, error) {
 	if explicit := strings.TrimSpace(os.Getenv("LEAFEN_CLOUDFLARED")); explicit != "" {
 		return explicit, nil
@@ -36,74 +69,65 @@ func cloudflaredPath(ctx context.Context, app core.App) (string, error) {
 	if found, err := exec.LookPath("cloudflared"); err == nil {
 		return found, nil
 	}
-	name := "cloudflared"
-	if runtime.GOOS == "windows" {
-		name += ".exe"
-	}
-	local := filepath.Join(app.DataDir(), "bin", name)
-	if info, err := os.Stat(local); err == nil && !info.IsDir() {
+	local := filepath.Join(app.DataDir(), "bin", cloudflaredLocalName())
+	if cloudflaredFetchedIntact(local) {
 		return local, nil
 	}
 	return local, downloadCloudflared(ctx, local)
 }
 
-// downloadCloudflared fetches the latest official release for this computer,
-// checks it against the SHA-256 the release publishes, and puts it at target.
+// cloudflaredFetchedIntact says whether the copy fetched before is the
+// pinned version and unchanged since, as its record beside it says: the
+// version and the SHA-256 of the program written. A copy with no record — a
+// release before the pin fetched the latest — or another version is fetched
+// again.
+func cloudflaredFetchedIntact(local string) bool {
+	record, err := os.ReadFile(local + ".sha256")
+	if err != nil {
+		return false
+	}
+	version, sum, found := strings.Cut(strings.TrimSpace(string(record)), " ")
+	if !found || version != cloudflaredPinnedVersion {
+		return false
+	}
+	program, err := os.ReadFile(local)
+	if err != nil {
+		return false
+	}
+	current := sha256.Sum256(program)
+	return hex.EncodeToString(current[:]) == sum
+}
+
+// downloadCloudflared fetches the pinned release's file for this computer,
+// refuses it unless its SHA-256 is the one pinned, and only then writes the
+// program at target with its record. The fetch goes by the default
+// transport, through the outside connections switch (outward_connections.go).
 func downloadCloudflared(ctx context.Context, target string) error {
 	asset := cloudflaredAsset()
-	if asset == "" {
+	want := cloudflaredPinnedFiles[asset]
+	if asset == "" || want == "" {
 		return fmt.Errorf("no cloudflared release for %s/%s; put cloudflared on the PATH", runtime.GOOS, runtime.GOARCH)
 	}
 	client := &http.Client{Timeout: 5 * time.Minute}
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.github.com/repos/cloudflare/cloudflared/releases/latest", nil)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, cloudflaredReleaseBase+"/"+cloudflaredPinnedVersion+"/"+asset, nil)
 	if err != nil {
 		return err
 	}
-	request.Header.Set("Accept", "application/vnd.github+json")
 	response, err := client.Do(request)
-	if err != nil {
-		return err
-	}
-	release := struct {
-		Assets []struct {
-			Name   string `json:"name"`
-			URL    string `json:"browser_download_url"`
-			Digest string `json:"digest"`
-		} `json:"assets"`
-	}{}
-	err = json.NewDecoder(io.LimitReader(response.Body, 4<<20)).Decode(&release)
-	response.Body.Close()
-	if err != nil || response.StatusCode != http.StatusOK {
-		return fmt.Errorf("the release list couldn't be read (%d)", response.StatusCode)
-	}
-	wantURL, wantDigest := "", ""
-	for _, candidate := range release.Assets {
-		if candidate.Name == asset {
-			wantURL, wantDigest = candidate.URL, strings.TrimPrefix(candidate.Digest, "sha256:")
-		}
-	}
-	if parsed, err := url.Parse(wantURL); err != nil || parsed.Scheme != "https" || len(wantDigest) != 64 {
-		return errors.New("the release has no checked file for this computer")
-	}
-	request, err = http.NewRequestWithContext(ctx, http.MethodGet, wantURL, nil)
-	if err != nil {
-		return err
-	}
-	response, err = client.Do(request)
 	if err != nil {
 		return err
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return fmt.Errorf("the release file couldn't be fetched (%d)", response.StatusCode)
+		return fmt.Errorf("cloudflared %s couldn't be fetched (%d)", cloudflaredPinnedVersion, response.StatusCode)
 	}
 	body, err := io.ReadAll(io.LimitReader(response.Body, serverTunnelBinaryMaxBytes+1))
 	if err != nil || len(body) > serverTunnelBinaryMaxBytes {
 		return errors.New("the release file is too large")
 	}
 	sum := sha256.Sum256(body)
-	if hex.EncodeToString(sum[:]) != strings.ToLower(wantDigest) {
-		return errors.New("the release file doesn't match its published SHA-256")
+	if hex.EncodeToString(sum[:]) != want {
+		return fmt.Errorf("the file fetched isn't cloudflared %s: its SHA-256 isn't the one pinned for it", cloudflaredPinnedVersion)
 	}
 	if strings.HasSuffix(asset, ".tgz") {
 		if body, err = cloudflaredFromArchive(body); err != nil {
@@ -117,7 +141,11 @@ func downloadCloudflared(ctx context.Context, target string) error {
 	if err := os.WriteFile(temporary, body, 0o755); err != nil {
 		return err
 	}
-	return os.Rename(temporary, target)
+	if err := os.Rename(temporary, target); err != nil {
+		return err
+	}
+	written := sha256.Sum256(body)
+	return os.WriteFile(target+".sha256", []byte(cloudflaredPinnedVersion+" "+hex.EncodeToString(written[:])+"\n"), 0o644)
 }
 
 func cloudflaredFromArchive(archive []byte) ([]byte, error) {
@@ -137,8 +165,14 @@ func cloudflaredFromArchive(archive []byte) ([]byte, error) {
 	}
 }
 
-// runOnce runs cloudflared until it exits, saying why it did.
+// runOnce runs cloudflared until it exits, saying why it did. cloudflared
+// and Tailscale reach their own services outside, so neither starts while
+// the server's outside connections are off; the administrator's own address
+// is served here and starts.
 func (tunnel *serverTunnel) runOnce(ctx context.Context, settings serverTunnelSettings, token string) tunnelFailure {
+	if settings.Mode != serverTunnelOwnAddress && outwardConnectionsOff() {
+		return failedTunnel(tunnelFailureOutwardOff, errOutwardConnectionsOff.Error()+".")
+	}
 	if settings.Mode == serverTunnelTailscale {
 		return tunnel.runTailscale(ctx)
 	}
@@ -177,8 +211,9 @@ func (tunnel *serverTunnel) runOnce(ctx context.Context, settings serverTunnelSe
 	scanner.Buffer(make([]byte, 64<<10), 64<<10)
 	for scanner.Scan() {
 		line := scanner.Text()
-		if strings.Contains(line, " ERR ") || strings.Contains(line, "error=") {
-			last = strings.TrimSpace(line)
+		// The last line that says what went wrong (server_tunnel_cloudflared_reason.go).
+		if reason := cloudflaredStopReason(line, token); reason != "" {
+			last = reason
 		}
 		switch settings.Mode {
 		case serverTunnelQuick:

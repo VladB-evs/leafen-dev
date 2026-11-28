@@ -16,8 +16,8 @@ import (
 	"time"
 )
 
-// A phone gets no push from Leafen (Leafen runs no push relay, decided
-// 2026-10-19): while the app is open its window keeps the unread count, and
+// A phone gets no push from Leafen (Leafen runs no push relay): while the
+// app is open its window keeps the unread count, and
 // when the system wakes the app for a background refresh the app asks the
 // server its window last watched what came since, as the desktop app does
 // while open, shows each as a notification and sets the count. The window

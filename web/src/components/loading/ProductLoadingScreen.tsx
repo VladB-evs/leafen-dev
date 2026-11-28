@@ -41,8 +41,8 @@ function joinShowing(source: string): Showing {
 
 /**
  * Minimal first-visit fallback: the mark alone in the middle of the screen,
- * as Notion's (the in-app credit and quotes were taken out, user decision
- * 2026-11-25 — a line that showed for a moment and went before it was read).
+ * as Notion's (with no line that shows for a moment and goes before it is
+ * read).
  * It stays empty for a quiet moment, so a returning person's workspace
  * replaces it before it shows — what the page showed before stays on screen
  * meanwhile. While the packaged app's own server starts, it says so under the
@@ -100,8 +100,10 @@ export function ProductLoadingScreen({
     >
       <div ref={content} className={`${styles.content} ${styles.loadingContent}`}
         onAnimationStart={(event) => { if (event.target === event.currentTarget && content.current) content.current.inert = false; }}>
+        {/* Its size where the screen asks for another than 48px — a phone, an installed app — is the page's own rule (index.html). */}
         <img
           className={styles.mark}
+          data-launch-mark=""
           src={pageMarkSource()}
           alt=""
           aria-hidden="true"

@@ -1,5 +1,5 @@
-// Command leafen is Leafen, one program (the one-program decision of
-// 2026-10-27): on a computer the Leafen server, running inside the app with
+// Command leafen is Leafen, one program: on a computer the Leafen server,
+// running inside the app with
 // the app's own data on the loopback interface, and the React product in
 // the app's window; without a window a server's command line
 // (server_command.go) — the Docker image carries that server alone

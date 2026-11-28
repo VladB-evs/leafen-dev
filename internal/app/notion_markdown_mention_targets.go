@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a page's Markdown reads of the pages its mentions name — whether a
@@ -50,7 +50,7 @@ func readerMentionTargets(app core.App, failed *error) notionMarkdownMentionTarg
 		},
 		learn: func(pageIDs []string, trash bool) {
 			if trash {
-				_ = primePageTrashEffectsRemembered(app, pageIDs)
+				_ = primePageTrashEffectsRemembered(app, pageIDs) // dropped read: a read ahead; what it misses is read one by one
 			}
 			if scoped {
 				learnMentionedPages(app, pages, pageIDs)
@@ -79,6 +79,7 @@ func learnMentionedPages(app core.App, pages map[string]*notionMarkdownMentioned
 			placeholders = append(placeholders, "{:"+name+"}")
 		}
 		rows := []notionMarkdownMentionedPage{}
+		// dropped read: a read's names only; unread, the mentions go as kept
 		if err := app.DB().NewQuery(`SELECT [[id]], [[title]], [[data_source_id]] FROM {{leafen_pages}}
 			WHERE [[id]] IN (` + strings.Join(placeholders, ",") + `)`).Bind(params).All(&rows); err != nil {
 			return
@@ -103,6 +104,7 @@ func (targets notionMarkdownMentionTargets) page(app core.App, pageID string) (n
 	stored := notionMarkdownMentionedPage{}
 	err := app.DB().NewQuery(`SELECT [[id]], [[title]], [[data_source_id]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": pageID}).One(&stored)
+	// dropped read: unread, the mention is read as one whose page isn't there; the read is the reader's, nothing is written
 	return stored, err == nil
 }
 

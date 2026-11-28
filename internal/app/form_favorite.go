@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func registerFormFavoriteRoutes(event *core.ServeEvent) {
@@ -67,7 +67,7 @@ func saveFormFavoriteRoute(event *core.RequestEvent) error {
 		return apiError(event, http.StatusNotFound, errorCodeFormNotFound, "Form not found.")
 	}
 	if err := authorizeFormDefinition(event.App, user.Id, link); err != nil {
-		return apiError(event, http.StatusNotFound, errorCodeFormNotFound, "Form not found.")
+		return refusalUnlessStorage(err, func() error { return apiError(event, http.StatusNotFound, errorCodeFormNotFound, "Form not found.") })
 	}
 	params := dbx.Params{"owner": user.Id, "workspace": link.WorkspaceID, "link": link.ID, "now": time.Now().UnixMilli()}
 	query := `DELETE FROM {{leafen_form_favorites}} WHERE [[owner_id]] = {:owner} AND [[form_link_id]] = {:link}`

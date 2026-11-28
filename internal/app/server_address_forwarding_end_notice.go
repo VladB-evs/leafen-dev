@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An earlier address's forward ends: its connections are told to move
-// first (2026-11-22, user decision (다) on the forward's end): about 14
+// first: about 14
 // days before it ends, once, and as it ends, once, each person whose
 // connection still came through it last — an agent's, a program's with a
 // key, a Notion-compatible integration's (connection_reach.go) — gets a
@@ -113,6 +113,7 @@ func tellConnectionsToMove(app core.App, forward addressForward, stage string, n
 	projections := []productNotificationProjection{}
 	for _, id := range order {
 		workspaceID, err := personNoticeWorkspace(app, id, "")
+		// dropped read: a notice only; unread, that person's notice is left out
 		if err != nil || workspaceID == "" {
 			continue
 		}

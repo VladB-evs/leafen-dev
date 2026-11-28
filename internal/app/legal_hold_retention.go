@@ -1,7 +1,7 @@
 package app
 
-// A retention sweep keeps what an active legal hold covers (the audit
-// decision's 2026-10-21 23:06 addition): a hold over all of an organization
+// A retention sweep keeps what an active legal hold covers: a hold over all
+// of an organization
 // keeps all its records, one over a workspace that workspace's, one over a
 // page the records about that page, one over a person what they did and
 // what they read. Every sweep asks here, by the record's columns, so a sweep

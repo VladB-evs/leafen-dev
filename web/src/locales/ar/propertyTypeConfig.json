@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "هل تريد حذف هذا الخيار؟",
   "defaultOptionKept": "لا يمكن حذف الخيار الافتراضي",
   "defaultOptionKeptOk": "موافق",
+  "optionNameTaken": "يوجد خيار آخر بهذا الاسم بالفعل.",
+  "optionNameTakenOk": "موافق",
   "optionDescription": "وصف الخيار",
   "optionDescriptionPlaceholder": "إضافة وصف...",
   "addOptionDescription": "إضافة وصف",

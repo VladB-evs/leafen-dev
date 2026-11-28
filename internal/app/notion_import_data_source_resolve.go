@@ -3,8 +3,8 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // dataSource is what a data source's pending mention names once the move is
@@ -30,18 +30,22 @@ func (resolver *notionImportReferenceResolver) dataSource(id string) (string, er
 
 // notionImportSourceMentionWords are the words of a data source's mention
 // named by its address: the source's name, "Untitled" for one not there;
-// false for any other mention.
-func notionImportSourceMentionWords(app core.App, attribute, nativeID string) (string, bool) {
+// false for any other mention; err is the source not read, which the
+// import keeps none of.
+func notionImportSourceMentionWords(app core.App, attribute, nativeID string) (string, bool, error) {
 	if attribute != "databaseId" || !strings.HasPrefix(nativeID, notionMarkdownDataSourceAddress) {
-		return "", false
+		return "", false, nil
 	}
 	dataSourceID, _, _, found, err := mentionedDataSource(app, nativeID)
-	if err != nil || !found {
-		return notionUnresolvedMentionTitle, true
+	if err != nil {
+		return "", false, err
+	}
+	if !found {
+		return notionUnresolvedMentionTitle, true, nil
 	}
 	name, err := mentionedDataSourceName(app, dataSourceID)
 	if err != nil {
-		return notionUnresolvedMentionTitle, true
+		return "", false, err
 	}
-	return name, true
+	return name, true, nil
 }

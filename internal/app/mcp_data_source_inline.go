@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // update-data-source's is_inline turns the database holding the data source
@@ -46,7 +46,10 @@ func mcpDataSourceTurnRefusal(app core.App, authority mcpAuthority, location mcp
 func mcpDataSourceTurnTarget(
 	app core.App, identity notionOAuthBearerIdentity, dataSourceID string, inline bool,
 ) (notionDatabaseContainer, pageAuthorization, bool, error) {
-	containerID := mcpOwningDatabaseContainer(app, dataSourceID)
+	containerID, err := mcpOwningDatabaseContainer(app, dataSourceID)
+	if err != nil {
+		return notionDatabaseContainer{}, pageAuthorization{}, false, err
+	}
 	if containerID == "" {
 		return notionDatabaseContainer{}, pageAuthorization{}, false, errMCPInlineWithoutDatabase
 	}

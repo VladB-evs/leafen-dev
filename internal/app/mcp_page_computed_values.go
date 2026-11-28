@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database page's formulas and rollups read through a page read (fetch,
@@ -9,7 +9,7 @@ import (
 // give them (projectMCPDataSourceRows), worked out for the agent reading.
 // Notion's MCP names them by formulaResult:// and rollupResult:// addresses
 // its fetch doesn't open (seen 2026-09-30); an agent read such an address
-// and found no value to read (user 2026-11-20), so Leafen gives the value.
+// and found no value to read, so Leafen gives the value.
 
 // mcpFetchedComputedValues are a database page's formula and rollup values
 // for the agent, by property ID, its reading of the pages they name and the

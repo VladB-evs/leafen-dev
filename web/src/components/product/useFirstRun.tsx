@@ -6,8 +6,8 @@ import { useWindowOverProduct } from "@/lib/productWindows";
 import { useSetupFollow } from "@/lib/setupFollow";
 import type { Session } from "@/types";
 
-// The first run's steps (FirstRunSteps, one flow in the app and in a browser
-// since the one-program decision of 2026-10-27, 5) over the product, and
+// The first run's steps (FirstRunSteps, one flow in the app and in a
+// browser) over the product, and
 // after them the phone a first setup on a local address held back. The
 // workspace then opens on its welcome page, as Notion's: moving from Notion
 // is Settings' import, and an outside agent connects in Settings' agents

@@ -96,7 +96,11 @@ func (syntax *databaseFormulaSyntax) notionFactor() (*databaseFormulaNode, error
 			return left, nil
 		}
 		var right *databaseFormulaNode
-		if right, err = syntax.power(); err != nil {
+		if operator == notionFormulaCalledValue && syntax.index+1 < len(syntax.tokens) && syntax.tokens[syntax.index+1].value == ")" {
+			// Called with nothing ("true()", "abs()()"): named a value that can't be called, as Notion's API does.
+			syntax.index += 2
+			right = &databaseFormulaNode{kind: databaseFormulaNodeList}
+		} else if right, err = syntax.power(); err != nil {
 			break
 		}
 		if constant && right.kind == databaseFormulaNodeIdentifier {

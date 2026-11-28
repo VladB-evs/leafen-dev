@@ -2,7 +2,7 @@
 
 package app
 
-import "github.com/pocketbase/dbx"
+import "ganigeorgiev.com/pocketbase/dbx"
 
 // appRunVersionScope is which page-history versions a run made, for what
 // the app did (app_platform_run_undo.go): the versions the run recorded as

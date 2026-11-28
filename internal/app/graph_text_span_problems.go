@@ -11,7 +11,7 @@ import (
 // checked, so a refusal names it: a page's title written with a mention of
 // kind "user" (Notion's API's word; Leafen's spans, as the screen writes
 // them, say "person") or a person mention without its userId was told
-// "titleSpans' texts must spell title" though they did (2026-11-26, w2720).
+// "titleSpans' texts must spell title" though they did (2026-11-26).
 
 // graphMentionKinds are the mentions a span takes, each with the field it
 // needs and the ones it takes: the date's three, an outside page's icon.

@@ -9,13 +9,13 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
-// The first run's name is confirmed in the agent's conversation (user
-// decision 2026-11-13, which took back the window's "Start" press of
-// 2026-11-09: Leafen can be set up without its screen ever being opened).
+// The first run's name is confirmed in the agent's conversation, not by a
+// "Start" press in the window: Leafen can be set up without its screen ever
+// being opened.
 // `leafen setup start --name` leaves the name with the running server,
 // which keeps it as a request waiting for its person (person_ask.go) and
 // gives the words the agent asks them in; the agent passes their yes on with
@@ -175,7 +175,8 @@ func (keeper *setupKeeper) startAdministrator(app core.App, name string, at int6
 	input := administratorSetupInput{Name: name, Password: security.RandomString(48)}
 	administrator, err := claimSetupAdministrator(context.Background(), app, input, false)
 	if err != nil {
-		reply := "Leafen couldn't make the first administrator; the server's log says why"
+		// Why, in the command's own answer: its agent reads no server log for it.
+		reply := "Leafen couldn't make the first administrator: " + err.Error()
 		if errors.Is(err, errSetupAlreadyClaimed) {
 			reply = "Leafen is set up already"
 		} else {

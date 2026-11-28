@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // An app's action from a database automation or button (docs/app-platform.md
@@ -74,11 +74,18 @@ func appAutomationRunAction(app core.App, install storedAppInstall, key, personI
 }
 
 // automationAppActionAllowed says the saving person may name the app's
-// action in an automation of this workspace.
-func automationAppActionAllowed(app core.App, authorization pageAuthorization, action interactiveAutomationAction) bool {
-	_, _, _, err := appAutomationAction(app, action.AppInstallID, action.AppAction, authorization.Workspace.PrincipalID,
-		appWorkspaceTenancyOf(app, authorization.Workspace.WorkspaceID))
-	return err == nil
+// action in an automation of this workspace; err is the workspace's
+// organization not read.
+func automationAppActionAllowed(app core.App, authorization pageAuthorization, action interactiveAutomationAction) (bool, error) {
+	tenancy, err := appWorkspaceTenancyOf(app, authorization.Workspace.WorkspaceID)
+	if err != nil {
+		return false, err
+	}
+	_, _, _, err = appAutomationAction(app, action.AppInstallID, action.AppAction, authorization.Workspace.PrincipalID, tenancy)
+	if storageFailure(err) {
+		return false, err
+	}
+	return err == nil, nil
 }
 
 // usableAppAutomations are the actions an automation may run — those that
@@ -117,14 +124,18 @@ func usableAppAutomations(manifest appManifest) []usableAppAutomationWire {
 	return automations
 }
 
-// appWorkspaceTenancyOf names the organization a workspace belongs to.
-func appWorkspaceTenancyOf(app core.App, workspaceID string) string {
+// appWorkspaceTenancyOf names the organization a workspace belongs to — the
+// server's for one of none; a workspace not read is an error, never the
+// server's.
+func appWorkspaceTenancyOf(app core.App, workspaceID string) (string, error) {
 	var organization string
-	_ = app.DB().NewQuery(`SELECT [[organization]] FROM {{leafen_workspaces}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": workspaceID}).Row(&organization)
-	if organization == "" {
-		return appTenancyServer
+	if _, err := queryRow(app.DB().NewQuery(`SELECT [[organization]] FROM {{leafen_workspaces}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": workspaceID}), &organization); err != nil {
+		return "", err
 	}
-	return "org:" + organization
+	if organization == "" {
+		return appTenancyServer, nil
+	}
+	return "org:" + organization, nil
 }
 
 // queueAutomationAppActions puts the run's app actions in their apps'
@@ -136,7 +147,10 @@ func queueAutomationAppActions(app core.App, candidate databaseAutomationEvaluat
 			continue
 		}
 		if tenancy == "" {
-			tenancy = appWorkspaceTenancyOf(app, candidate.WorkspaceID)
+			var err error
+			if tenancy, err = appWorkspaceTenancyOf(app, candidate.WorkspaceID); err != nil {
+				return err
+			}
 		}
 		via, definition := appAutomationViaDatabase, candidate.DefinitionID
 		if button, ok := strings.CutPrefix(definition, interactiveAutomationButtonDeliveryPrefix); ok {

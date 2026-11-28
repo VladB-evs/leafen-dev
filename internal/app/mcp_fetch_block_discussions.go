@@ -3,13 +3,13 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A fetch writes the words its discussions were left on in
 // <span discussion-urls="…"> whether or not it is asked for the discussions
-// themselves, as Notion's does (seen 2026-11-22, worker w2345, twice: a page's
+// themselves, as Notion's does (seen 2026-11-22, twice: a page's
 // fetch and a block's without include_discussions mark them; the option adds
 // the <page-discussions> alone), by the names a page's Markdown writes them
 // with (mcpWriteDiscussions). A block fetched by its own ID is the page the
@@ -63,7 +63,7 @@ func mcpReaddressDiscussions(addresses string, address func(page, block, key str
 
 // A block's fetch with include_discussions names, before what stands above
 // it, the discussions on it and on the blocks it holds, as Notion's does
-// (seen 2026-11-22, worker w2345, on a toggle, its line inside, a paragraph
+// (seen 2026-11-22, on a toggle, its line inside, a paragraph
 // and a second toggle): a <page-discussions> naming the block, counting the
 // open ones as a page's does — each once for every block it marks there —
 // and showing three in the page's get-comments order, resolved ones after;

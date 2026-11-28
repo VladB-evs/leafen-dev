@@ -5,8 +5,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The readable export formats (Markdown & CSV, HTML and printable HTML) turn

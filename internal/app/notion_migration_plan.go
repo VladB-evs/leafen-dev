@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A migration's plan (decision "설계 우선 Notion 이사" 3절 원칙 2, 4절): one
+// A migration's plan: one
 // declarative JSON per migration, made from its finished scan by the person
 // with their agent or from the as-is draft. Each save raises its revision
 // and is made over the revision it was read at, so a screen and an agent
@@ -171,7 +171,7 @@ func saveNotionMigrationPlanRoute(event *core.RequestEvent) error {
 }
 
 // notionMigrationAsIsPlan is the plan that moves everything the scan found
-// as it is (decision 3절 원칙 1): every database with every property in the
+// as it is: every database with every property in the
 // type it becomes, one Leafen has no type for reported; comments and files
 // brought; the import at the top of the person's private pages.
 func notionMigrationAsIsPlan(summary notionMigrationSummary) notionMigrationPlan {

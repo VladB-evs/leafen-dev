@@ -3,7 +3,7 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // In the first run an agent connects itself only after its person said yes
@@ -16,8 +16,8 @@ import (
 // --add-to claude-code went through on their yes to Leafen's question). So
 // `leafen setup status`, at the agents step, gives that question itself, in
 // the person's language, and what to run on their yes; the one question is
-// the only one asked (user 2026-11-19: no choices the person didn't ask
-// for). docs/install.md step 4 says the same.
+// the only one asked (no choices the person didn't ask for). docs/install.md
+// step 4 says the same.
 
 // agentConnectNamePlaceholder stands for the agent's name in the question
 // setup status gives, where the agent that runs it isn't known.
@@ -36,6 +36,7 @@ const agentConnectFirstRun = "run leafen connect --name \"" + agentConnectNamePl
 // account's workspaces, with the agent's name left as the placeholder.
 func setupAgentAsk(app core.App, owner string) string {
 	workspaces, err := userKeyChoosableWorkspaces(app, owner)
+	// dropped read: words of the first run only; unread, it shows no ask this time
 	if err != nil || len(workspaces) == 0 {
 		return ""
 	}

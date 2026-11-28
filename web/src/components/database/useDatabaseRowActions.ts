@@ -62,8 +62,8 @@ export function useDatabaseRowActions({ session, service, reread, rowPageSnapsho
   // Trash and archive show on the views at the press (`shown`, held over
   // every graph the page reads meanwhile); the server is written after and
   // the views read the page again. One the server refuses is taken back
-  // (`back`) before that read, and the toast says so (user decision
-  // 2026-11-12: a press answers on the next frame, the server is reconciled
+  // (`back`) before that read, and the toast says so (a press answers on the
+  // next frame, the server is reconciled
   // last). The row's page, open beside the views, reads its own again.
   // What it says comes at the press too, as Notion's ("휴지통으로 이동됨 ·
   // 복원하기", seen 2026-11-13), and goes when the server refuses; what it

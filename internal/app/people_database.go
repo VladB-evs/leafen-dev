@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -177,7 +177,7 @@ func savePeopleDatabasePage(app core.App, workspace *core.Record, pageID string)
 	// One another write made meanwhile — People's read, as the work after
 	// the workspace's request makes it — is the one it goes on with.
 	if err := app.Save(page); err != nil {
-		if _, findErr := app.FindRecordById(pagesCollection, pageID); findErr != nil {
+		if _, findErr := app.FindRecordById(pagesCollection, pageID); findErr != nil { // dropped read: unread, the save's own failure is answered
 			return err
 		}
 	}
@@ -488,7 +488,7 @@ func peopleRowPosition(joinedAt int64, userID string) string {
 
 func peopleWorkspaceOwner(app core.App, workspaceID string) string {
 	workspace, err := app.FindRecordById(workspacesCollection, workspaceID)
-	if err != nil {
+	if err != nil { // dropped read: names only; unread, the owner goes unnamed
 		return ""
 	}
 	return workspacePermissionOwnerID(workspace)

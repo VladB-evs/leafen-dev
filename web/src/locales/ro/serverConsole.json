@@ -278,7 +278,8 @@
     "meta": "Versiunea acestui server și verificarea noilor versiuni.",
     "currentTitle": "Versiunea actuală",
     "securityBand": "A apărut actualizarea de securitate {{version}}. Actualizați acest server.",
-    "securityBandOpen": "Vedeți actualizarea"
+    "securityBandOpen": "Vedeți actualizarea",
+    "checkOutwardOff": "Dezactivată cât timp conexiunile externe ale acestui server sunt oprite (Acces din exterior), așa că se folosesc doar informațiile incluse în versiune."
   },
   "map": {
     "title": "Fundal hartă",
@@ -291,7 +292,8 @@
     "attribution": "Text de atribuire",
     "attributionPlaceholder": "Atribuirea cerută de furnizorul de tile-uri",
     "attributionUrl": "Link de atribuire",
-    "otherServers": "Pentru un alt server de tile-uri, introduceți o adresă care conține substituenții {z}, {x} și {y}, împreună cu atribuirea cerută de furnizorul acestuia."
+    "otherServers": "Pentru un alt server de tile-uri, introduceți o adresă care conține substituenții {z}, {x} și {y}, împreună cu atribuirea cerută de furnizorul acestuia.",
+    "outwardOff": "Conexiunile externe ale acestui server sunt oprite (Acces din exterior), așa că desenează doar un server de tile-uri din rețeaua sa; altfel hărțile afișează doar conturul inclus."
   },
   "schedule": {
     "title": "Backup-uri programate",
@@ -1246,7 +1248,8 @@
       "heldMoved": "Datele acestui server au fost mutate pe alt server, care răspunde acum la această adresă.",
       "heldWaiting": "Acest server își deschide adresa după ce confirmă că își deține încă datele; este posibil ca rezerva sa să fi preluat controlul.",
       "heldReplicaUnreachable": "Acest server nu poate ajunge la replica sa, așa că adresa sa așteaptă rezerva sau ca replica să răspundă din nou.",
-      "unknown": "Adresa nu este deschisă. Motivul apare la Detalii."
+      "unknown": "Adresa nu este deschisă. Motivul apare la Detalii.",
+      "outwardOff": "Conexiunile externe ale acestui server sunt oprite, așa că tunelul nu poate ajunge la serviciul său. Activează-le din secțiunea Conexiuni externe de mai jos."
     },
     "tokenInvalid": "Verifică tokenul tunelului și adresa acestuia, care începe cu https://.",
     "addressInvalid": "Introdu o adresă care începe cu https://, de exemplu https://wiki.example.com",
@@ -1622,5 +1625,11 @@
     "changesNewest_one": "Se afișează doar cel mai recent {{count}}.",
     "changesNewest_few": "Se afișează doar cele mai recente {{count}}.",
     "changesNewest_other": "Se afișează doar cele mai recente {{count}}."
+  },
+  "outward": {
+    "title": "Conexiuni externe",
+    "switch": "Conectare în afara acestei rețele",
+    "help": "Serverul iese din rețeaua sa doar pentru lucrurile enumerate în ghidul de self-hosting: verificarea zilnică a unei versiuni noi și lista de sponsori, catalogul de aplicații, tile-urile de hartă din browser, previzualizările de linkuri, tunelurile și serviciile pe care le conectezi. Datele spațiului de lucru nu ajung la niciunul dintre ele de la sine. Pentru o rețea închisă, dezactivează această opțiune: serverul nu mai ajunge nicăieri dincolo de acest computer și de rețeaua sa, iar serverul de e-mail, furnizorul de autentificare și copiile de rezervă din interior continuă să funcționeze.",
+    "environmentOff": "Dezactivată pentru întreaga implementare de variabila de mediu a serverului LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

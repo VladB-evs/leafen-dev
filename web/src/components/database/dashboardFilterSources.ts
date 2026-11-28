@@ -13,8 +13,8 @@ export type DashboardFilterSource = { source: GraphDataSource; name: string; pro
  * A dashboard's filters pick and filter the properties of its widgets'
  * sources, each source's under its own name with how many widgets show it
  * ("작업 트래커 · 3개 보기"), as Notion's "필터 기준" (seen twice on 2026-11-17
- * at 1440 in the Business trial's synthetic dashboard, and on an iPhone by
- * w1554): the sources and their properties by name in English order, Latin
+ * at 1440 in a Business trial's synthetic dashboard, and on an iPhone): the
+ * sources and their properties by name in English order, Latin
  * before Hangul ("AB03c 1105" before "작업 트래커", "Q3 · Q4 · 날짜"), the
  * name property among them. A filter on a property narrows the widgets of
  * that property's source alone (dashboardFilter.ts). With no widget yet there

@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's read gives each stored file on it the base_version
@@ -129,6 +129,12 @@ func mcpFetchBlockFileVersions(app core.App, authority mcpAuthority, named []str
 		if !checked {
 			_, workspaceErr := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: block.WorkspaceID}, permissionWorkspaceRead)
 			page, pageErr := authorizePageBody(app, authority.PrincipalID, block.PageID, permissionWorkspaceRead)
+			if storageFailure(workspaceErr) {
+				return nil, failedBecause(errMCPToolFailed, workspaceErr)
+			}
+			if storageFailure(pageErr) {
+				return nil, failedBecause(errMCPToolFailed, pageErr)
+			}
 			reachable = workspaceErr == nil && pageErr == nil && page.Workspace.WorkspaceID == block.WorkspaceID
 			readable[place] = reachable
 		}
@@ -148,7 +154,7 @@ func mcpFetchRowFileVersions(app core.App, authority mcpAuthority, pageID string
 	row, err := authorizeDatabaseRowPage(app, authority.PrincipalID, pageID, permissionWorkspaceRead)
 	if err != nil {
 		// Not a database page, or one the read itself would have refused.
-		return nil, nil
+		return nil, refusedUnlessStorage(nil, err)
 	}
 	properties := []struct {
 		ID   string `db:"id"`

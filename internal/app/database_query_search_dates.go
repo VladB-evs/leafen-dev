@@ -51,6 +51,7 @@ func (people *databaseFormulaPeople) readerLanguage(principalID string) string {
 		return language
 	}
 	language, err := serverTextLanguageIn(people.request, people.app, principalID)
+	// dropped read: words' language only; unread, dates are read in the server's
 	if err != nil {
 		language = ""
 	}

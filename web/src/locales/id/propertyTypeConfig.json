@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Hapus opsi ini?",
   "defaultOptionKept": "Tidak dapat menghapus opsi default",
   "defaultOptionKeptOk": "OKE",
+  "optionNameTaken": "Opsi lain sudah menggunakan nama ini.",
+  "optionNameTakenOk": "OKE",
   "optionDescription": "Deskripsi opsi",
   "optionDescriptionPlaceholder": "Tambahkan deskripsi...",
   "addOptionDescription": "Tambahkan deskripsi",

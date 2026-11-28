@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/spf13/cobra"
 )
 
@@ -24,7 +24,7 @@ import (
 // a lost authenticator is the one thing a new password doesn't replace, and
 // the person sets it up again afterwards.
 //
-// `leafen account device-code` (the multi-server decision of 2026-10-20:
+// `leafen account device-code` (so
 // one who lost every device gets a new code from the server's command line)
 // gives the same person a one-time code that signs one device in, as a code
 // from a signed-in device does, and the audit log keeps it too.
@@ -150,8 +150,8 @@ func deviceCodeFromCommand(app core.App, user *core.Record) (accountDeviceCodeRe
 // deviceCodeCommandOrigin is the address the code's link opens: the one the
 // command was given, else the one the running server says it is at — from
 // anywhere where it has one, else on this computer (first_run_state.go), so
-// an agent can hand its person a link (user decision 2026-11-13: signing a
-// device in goes through the conversation too).
+// an agent can hand its person a link (signing a device in goes through
+// the conversation too).
 func deviceCodeCommandOrigin(app core.App) string {
 	if origin := configuredPublicOrigin(); origin != "" {
 		return origin
@@ -200,8 +200,12 @@ func accountResetPasswordCommand(pb *pocketbase.PocketBase) *cobra.Command {
 			for _, change := range changes {
 				send := accountSecurityNoticeMail(pb, reset.userID, change,
 					accountSecurityNoticeFacts{ByCommandLine: true, Origin: configuredPublicOrigin()}, nil)
-				if send != nil && send() != nil {
-					fmt.Fprintln(cmd.ErrOrStderr(), "The account's security notice couldn't be mailed; the server's log says why.")
+				if send == nil {
+					continue
+				}
+				// Why, here: the one who ran the command reads no server log for it.
+				if err := send(); err != nil {
+					fmt.Fprintf(cmd.ErrOrStderr(), "The account's security notice couldn't be mailed: %v\n", err)
 				}
 			}
 			fmt.Fprintf(out, "%s logs in with a one-time password now and chooses a new one then.\n", strings.TrimSpace(email))

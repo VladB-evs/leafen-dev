@@ -275,7 +275,7 @@
 }
 /* An account's "…", as Notion's (seen 2026-10-30): 209px, each row's 20px icon 12px in and its words 40px in.
    Leafen's Korean face is wider than Notion's, so it grows to show its words
-   whole rather than cut them (font decision B, 2026-10-30). */
+   whole rather than cut them. */
 .profileOptions {
   position: fixed;
   z-index: 60;

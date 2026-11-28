@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An inline database of several data sources with no name of its own comes
@@ -50,6 +50,7 @@ func notionDatabaseShownName(
 		return notionObjectTitle(database)
 	}
 	language, err := serverTextLanguage(app, personID, nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}
@@ -64,6 +65,7 @@ func notionMigrationScanDatabaseTitle(
 ) string {
 	owner := ""
 	if len(others) > 0 {
+		// dropped read: names in a scan only; unread, the database goes by its own title
 		if err := store.app.DB().NewQuery(`SELECT [[owner]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id}`).
 			Bind(dbx.Params{"id": store.migrationID}).Row(&owner); err != nil {
 			return notionObjectTitle(database)

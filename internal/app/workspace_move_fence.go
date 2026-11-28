@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A workspace moving to another Leafen server (workspace_move_out.go) takes
@@ -47,6 +47,7 @@ func workspaceMovedTo(app core.App, workspaceID string) (string, bool) {
 			MovedTo     string `db:"moved_to"`
 		}{}
 		// Before the table is made (an old data folder starting), nothing is fenced.
+		// dropped read: unread, it isn't kept as loaded and the next call reads again; a move put under way is fenced as it starts
 		if err := app.DB().NewQuery(`SELECT [[workspace_id]], [[moved_to]] FROM {{leafen_workspace_moves_out}}
 			WHERE [[state]] IN ('sending','moved')`).All(&rows); err != nil {
 			return "", false

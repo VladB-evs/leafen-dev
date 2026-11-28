@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // Public guests (docs/app-platform.md 9, T9): when an administrator lets an
@@ -64,6 +64,7 @@ func appGuestsEnabled(app core.App, installID string) bool {
 	var enabled int
 	err := app.DB().NewQuery(`SELECT [[enabled]] FROM {{leafen_app_guest_settings}} WHERE [[install_id]] = {:install}`).
 		Bind(dbx.Params{"install": installID}).Row(&enabled)
+	// dropped read: unread, guests are refused this time, the safe side
 	return err == nil && enabled == 1
 }
 
@@ -384,6 +385,9 @@ func guestRoomTicketRoute(event *core.RequestEvent) error {
 		return apiError(event, http.StatusUnauthorized, errorCodeAppGuestRefused, "The guest session ended.")
 	}
 	install, err := loadAppInstall(event.App, guest.InstallID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || install.Status != "active" {
 		return apiError(event, http.StatusNotFound, errorCodeAppInstallNotFound, "App not found.")
 	}
@@ -392,7 +396,9 @@ func guestRoomTicketRoute(event *core.RequestEvent) error {
 	if err != nil {
 		return appPlatformFailure(event, err)
 	}
-	if _, manifest, err := loadAppPackage(event.App, install.PackageHash); err == nil && manifest.Realtime != nil {
+	if _, manifest, err := loadAppPackage(event.App, install.PackageHash); err != nil {
+		return appPlatformFailure(event, err)
+	} else if manifest.Realtime != nil {
 		if code, reason := appRoomRegistry.refusal(appRoomName(install.ID, guest.Tenancy, guest.Room), install.ID, manifest, true); code != "" {
 			return apiError(event, http.StatusServiceUnavailable, code, reason)
 		}
@@ -409,6 +415,9 @@ func guestKVRoute(event *core.RequestEvent) error {
 		return apiError(event, http.StatusUnauthorized, errorCodeAppGuestRefused, "The guest session ended.")
 	}
 	install, err := loadAppInstall(event.App, guest.InstallID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || install.Status != "active" {
 		return apiError(event, http.StatusNotFound, errorCodeAppInstallNotFound, "App not found.")
 	}

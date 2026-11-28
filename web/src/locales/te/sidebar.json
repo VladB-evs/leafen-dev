@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "వర్క్‌స్పేస్ మెనూ మూసివేయండి",
   "workspaceMenu": "వర్క్‌స్పేస్ మెనూ",
   "workspaceExportDialogTitle": "ఎగుమతి",
-  "workspaceExportNativeDescription": "ఈ వర్క్‌స్పేస్‌ను తరలించడానికి లేదా పునరుద్ధరించడానికి పూర్తి Leafen బ్యాకప్. ఈ ఫార్మాట్ Leafen నిర్మాణాన్ని మరియు మెటాడేటాను సంరక్షిస్తుంది.",
+  "workspaceExportNativeDescription": "ఫైల్స్ మరియు కామెంట్లతో సహా ఈ వర్క్స్పేస్ యొక్క నష్టరహిత కాపీ, దీన్ని Leafen ఖాళీ వర్క్స్పేస్లోకి దిగుమతి చేయగలదు.",
   "workspaceExportCurrentJob": "ప్రస్తుత వర్క్‌స్పేస్ ఎగుమతి",
   "workspaceExportStarting": "ప్రారంభిస్తోంది...",
   "workspaceExportRetry": "మళ్లీ ప్రయత్నించండి",

@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/tools/filesystem"
-	"github.com/pocketbase/pocketbase/tools/filesystem/blob"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem/blob"
 )
 
 // s3BackupStore keeps scheduled backups in a bucket of S3-compatible storage
-// (user decision 2026-10-03: B2, R2, MinIO and the like), under a prefix,
+// (B2, R2, MinIO and the like), under a prefix,
 // in the same layout as a folder. A folder is only a prefix there, made by
 // what is put under it; an object has no rename, so a move copies and then
 // deletes, a snapshot's list last, and a snapshot is whole once its list is

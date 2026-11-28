@@ -89,7 +89,7 @@ month you began).
 
 - You license your name, logo and message for the listings above. What the
   message says is your responsibility; Leafen may translate it and shorten it
-  to fit. The maintainers may decline or remove a listing that doesn't fit
+  to fit. The maintainer may decline or remove a listing that doesn't fit
   these rules.
 - Sponsorship funds Leafen's development; a listing is a thank-you, with no
   guaranteed views. No refunds.

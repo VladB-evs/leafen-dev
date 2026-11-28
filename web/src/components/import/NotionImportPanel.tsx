@@ -52,7 +52,7 @@ const steps: Array<{
 
 /**
  * The Notion window, drawn by where the move stands, one thing to do at
- * each step (the user, 2026-11-13): the start hands it to an agent, with
+ * each step: the start hands it to an agent, with
  * "직접 가져오기" small; the token's step and the saved connection
  * (NotionImportAgentFirst); then by hand the roots and the draft, or the
  * agent's migration followed as it reads, plans and moves; and the end.

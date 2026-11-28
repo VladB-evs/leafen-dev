@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Search's index is made in the background: a change marks its page dirty
@@ -145,6 +145,7 @@ func (indexer *workspaceSearchIndexer) runTurn(ctx context.Context) {
 // takes a while).
 func workspaceSearchBacklog(app core.App, workspaceID string) bool {
 	var waiting int
+	// dropped read: unread, search isn't taken as behind and reads as it stands
 	if err := app.DB().NewQuery(`
 		SELECT COUNT(*) FROM (SELECT 1 FROM {{leafen_search_dirty}} WHERE [[workspace_id]] = {:workspaceId} LIMIT {:limit})
 	`).Bind(dbx.Params{"workspaceId": workspaceID, "limit": workspaceSearchProjectionWindow + 1}).Row(&waiting); err != nil {

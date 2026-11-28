@@ -9,10 +9,10 @@ import (
 )
 
 // Leafen goes into an agent's settings beside any entry there already, never
-// in place of one (user 2026-11-19: told by the connection text to remove a
-// leafen entry of the same address and add it again, an agent removed its
-// person's earlier connection — "connect in parallel; cutting the earlier
-// one off is for the person, in settings"). Leafen's entry is named
+// in place of one (told by the connection text to remove a
+// leafen entry of the same address and add it again, an agent once removed its
+// person's earlier connection; connecting goes beside it, and cutting the
+// earlier one off is for the person, in settings). Leafen's entry is named
 // leafen-<server>-<code>, or, where that is taken — another person's
 // connection, an earlier one — leafen-<server>-<code>-<person>
 // (agent_entry_names.go);
@@ -21,10 +21,11 @@ import (
 // instead of another added (agent_connect_reuse.go). An earlier one
 // Leafen refuses the key of, or one to this Leafen the agent won't use any
 // more, it asks its person once whether to remove, and only on their yes
-// disconnects it with its own key and takes it out of its settings (user
-// 2026-11-20: the agent had ended with "disconnect it yourself in Settings";
-// agentEntryTidyAsk); another person's stays as it is. The web's text takes
-// the same names and says the same (web/src/lib/agentEntryNames.ts).
+// disconnects it with its own key and takes it out of its settings (rather
+// than ending with "disconnect it yourself in Settings";
+// agentEntryTidyAsk); another person's stays as it is. The connection
+// text's scripts take the same names and say the same
+// (agent_connect_script.go).
 
 // agentEntryTidyAsk is what the agent does with an earlier entry Leafen went
 // in beside: never removed unasked; asked about once when it no longer
@@ -66,7 +67,7 @@ func freeClaudeCodeEntryName(program, folder string, names []string) (string, []
 
 // claudeCodeAddLine is the shell line that adds Leafen's entry, which source
 // prints, to Claude Code in scope under the first name it doesn't hold yet,
-// as the web's text does — unless an entry it holds at this Leafen works
+// as the connection text's script does — unless an entry it holds at this Leafen works
 // already (agent_connect_reuse.go), which it keeps: source runs only once
 // none works and a name is free, so otherwise nothing is made. Once it
 // added Leafen, it names the entries at this Leafen whose key Leafen refuses.

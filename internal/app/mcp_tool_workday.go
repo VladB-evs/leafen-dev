@@ -9,8 +9,8 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// A deadline counted on working days for an agent (the 2026-10-14
-// recommended structure decision, 8), the same count the formulas'
+// A deadline counted on working days for an agent, the same count the
+// formulas'
 // nextWorkday and addWorkdays make (business_calendar.go): a date plus
 // calendar days, moved to the next working day when it falls on a weekend
 // or a public holiday, or plus working days. It names the days it skipped

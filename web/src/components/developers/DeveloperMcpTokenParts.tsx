@@ -95,7 +95,7 @@ export function McpTokenTools({ settings, onChange }: { settings: McpTokenSettin
 /**
  * "콘텐츠 사용 권한", as Notion's (seen 2026-11-09): what the token reaches,
  * "편집 권한" to choose pages, and who may change that — with "모든 페이지"
- * at its top, on for a new token (MCP token decision of 2026-11-10, 3):
+ * at its top, on for a new token:
  * every page its person reads, later ones too. Off, or once a page is
  * chosen, it reaches the chosen pages and those under them, none chosen
  * reaching no page, as Notion's "페이지 사용 권한 없음".

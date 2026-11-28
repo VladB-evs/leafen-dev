@@ -1,0 +1,272 @@
+package app
+
+import (
+	"context"
+	"net"
+	"net/http"
+	"net/netip"
+	"os"
+	"slices"
+	"strings"
+	"sync/atomic"
+
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+)
+
+// Who a request comes from — the address every limit counts it by
+// (request_limits.go, the setup code's tries, sign-in requests), and what
+// sessions, sign-in notices and the request log write down — is decided in
+// one place, early for every request (leafenTunnelClientAddress,
+// server_tunnel.go), and PocketBase's RealIP() gives it after.
+//
+// A request whose connection comes from this computer or its network —
+// loopback, a private network, link-local, a tailnet (network_reach.go) —
+// may have come through a reverse proxy there (a NAS's, Caddy, Nginx, a
+// cloudflared or Docker beside the server): such a proxy adds the address it
+// was reached from on the right of X-Forwarded-For, so the person is the
+// nearest address there that is not such a proxy again, reading from the
+// right. Anything a person wrote themselves stands left of it and is never
+// reached. Without X-Forwarded-For, Forwarded's for= reads the same way, and
+// then X-Real-Ip alone. A request through Leafen's own tunnels comes with the
+// address they hand on (server_tunnel_door.go), and one whose connection is
+// from anywhere else is that address, whatever its headers say. Behind a
+// proxy elsewhere — one on a public address — every request counts as the
+// proxy's until an administrator names it in LEAFEN_TRUSTED_PROXIES
+// (addresses or ranges, separated by commas): before, everyone behind such a
+// proxy shared its one count, and a person could lock the rest out of
+// signing in.
+//
+// The headers must agree: an X-Real-Ip or a Forwarded beside the chain read
+// has to name the person found or a proxy right of them. One that doesn't
+// was written by someone a proxy let through, so the request counts as the
+// proxy's: whoever writes it shares a count with whoever else does, never
+// with a person they name.
+//
+// The first setup's same-network rule reads the same headers more strictly
+// (requestFromNetwork, setup_same_network.go): there, every address named
+// must be the network's.
+
+const trustedProxiesEnv = "LEAFEN_TRUSTED_PROXIES"
+
+// clientAddressHeader carries the decided address to RealIP(), as
+// PocketBase's trusted proxy header. Each process names it afresh: a copy of
+// the settings kept elsewhere — a backup, a build of before reading this data
+// folder — then trusts no header anyone could send.
+var clientAddressHeader = func() string {
+	suffix, err := randomHex(12)
+	if err != nil {
+		panic("leafen: no randomness for the client address")
+	}
+	return "Leafen-Client-" + suffix
+}()
+
+// tunnelDoorPassedKey marks a request whose address came through Leafen's
+// own tunnels (handTunnelAddress): it is final.
+type tunnelDoorPassedKey struct{}
+
+func markTunnelDoorPassed(e *core.RequestEvent) {
+	e.Request = e.Request.WithContext(context.WithValue(e.Request.Context(), tunnelDoorPassedKey{}, true))
+}
+
+// registerClientAddress makes RealIP() give the address settled for each
+// request; the hook that settles it is the tunnels' (server_tunnel.go).
+func registerClientAddress(event *core.ServeEvent) {
+	event.App.Settings().TrustedProxy.Headers = []string{clientAddressHeader}
+	event.App.Settings().TrustedProxy.UseLeftmostIP = false
+	if _, unread := trustedProxyRanges(); len(unread) > 0 {
+		event.App.Logger().Warn("Some of "+trustedProxiesEnv+" isn't an address or a range; it is left out.", "unread", strings.Join(unread, ", "))
+	}
+}
+
+// settleClientAddress decides who a request comes from and hands it on to
+// RealIP().
+func settleClientAddress(e *core.RequestEvent) {
+	peer := forwardedAddress(e.Request.RemoteAddr)
+	client := peer
+	if passed, _ := e.Request.Context().Value(tunnelDoorPassedKey{}).(bool); !passed {
+		client = clientAddressBehind(peer, e.Request.Header)
+	}
+	if client.IsValid() {
+		e.Request.Header.Set(clientAddressHeader, client.String())
+	} else {
+		e.Request.Header.Del(clientAddressHeader)
+	}
+}
+
+// requestClientAddress is who a request comes from, for code that holds the
+// request rather than its event: RealIP()'s answer, written as it writes it.
+func requestClientAddress(request *http.Request) string {
+	if settled := forwardedAddress(request.Header.Get(clientAddressHeader)); settled.IsValid() {
+		return settled.StringExpanded()
+	}
+	if address := forwardedAddress(request.RemoteAddr); address.IsValid() {
+		return address.StringExpanded()
+	}
+	return request.RemoteAddr
+}
+
+// clientAddressBehind is who a request comes from, given the address its
+// connection comes from and the headers the proxies in front wrote.
+func clientAddressBehind(peer netip.Addr, header http.Header) netip.Addr {
+	if !peer.IsValid() || !trustedProxyAddress(peer) {
+		return peer
+	}
+	chain, beside := forwardedChain(header)
+	client, at := peer, len(chain)
+	for at > 0 {
+		hop := chain[at-1]
+		if !hop.IsValid() {
+			break
+		}
+		client, at = hop, at-1
+		if !trustedProxyAddress(hop) {
+			break
+		}
+	}
+	for _, named := range beside {
+		if !named.IsValid() || !slices.Contains(chain[at:], named) {
+			return peer
+		}
+	}
+	return client
+}
+
+// forwardedChain is the addresses the proxies in front named, left to
+// right, from the one header read — X-Forwarded-For, else Forwarded, else
+// X-Real-Ip — and the last address of each other one present, which must
+// agree with it.
+func forwardedChain(header http.Header) (chain, beside []netip.Addr) {
+	forwardedFor := []netip.Addr{}
+	for _, value := range header.Values("X-Forwarded-For") {
+		for _, written := range strings.Split(value, ",") {
+			if written = strings.TrimSpace(written); written != "" {
+				forwardedFor = append(forwardedFor, forwardedAddress(written))
+			}
+		}
+	}
+	forwarded := []netip.Addr{}
+	for _, written := range forwardedForElements(header) {
+		forwarded = append(forwarded, forwardedAddress(written))
+	}
+	realIP, hasRealIP := netip.Addr{}, false
+	if values := header.Values("X-Real-Ip"); len(values) > 0 {
+		realIP, hasRealIP = forwardedAddress(values[len(values)-1]), true
+	}
+	switch {
+	case len(forwardedFor) > 0:
+		chain = forwardedFor
+		if len(forwarded) > 0 {
+			beside = append(beside, forwarded[len(forwarded)-1])
+		}
+	case len(forwarded) > 0:
+		chain = forwarded
+	case hasRealIP:
+		return []netip.Addr{realIP}, nil
+	}
+	if hasRealIP {
+		beside = append(beside, realIP)
+	}
+	return chain, beside
+}
+
+// forwardedOriginalAddresses lists every address the proxies in front named
+// as a request's origin, as written, in every header that names one.
+func forwardedOriginalAddresses(header http.Header) []string {
+	addresses := forwardedForElements(header)
+	for _, name := range []string{"X-Forwarded-For", "X-Real-Ip"} {
+		for _, value := range header.Values(name) {
+			for _, address := range strings.Split(value, ",") {
+				if address = strings.TrimSpace(address); address != "" {
+					addresses = append(addresses, address)
+				}
+			}
+		}
+	}
+	return addresses
+}
+
+// forwardedForElements are Forwarded's for= addresses, as written.
+func forwardedForElements(header http.Header) []string {
+	addresses := []string{}
+	for _, value := range header.Values("Forwarded") {
+		for _, element := range strings.Split(value, ",") {
+			for _, pair := range strings.Split(element, ";") {
+				name, given, found := strings.Cut(strings.TrimSpace(pair), "=")
+				if found && strings.EqualFold(strings.TrimSpace(name), "for") {
+					addresses = append(addresses, strings.Trim(strings.TrimSpace(given), `"`))
+				}
+			}
+		}
+	}
+	return addresses
+}
+
+// parseForwardedAddress reads an address as a connection or a proxy writes
+// it: bare, in brackets, or with its port. An obfuscated or "unknown" one
+// reads as nil.
+func parseForwardedAddress(written string) net.IP {
+	written = strings.TrimSpace(written)
+	if host, _, err := net.SplitHostPort(written); err == nil {
+		written = host
+	}
+	written = strings.Trim(written, "[]")
+	if zone := strings.IndexByte(written, '%'); zone >= 0 {
+		written = written[:zone]
+	}
+	return net.ParseIP(written)
+}
+
+// forwardedAddress is parseForwardedAddress's address as one value to
+// compare and count by; an unreadable one is the zero address.
+func forwardedAddress(written string) netip.Addr {
+	address, ok := netip.AddrFromSlice(parseForwardedAddress(written))
+	if !ok {
+		return netip.Addr{}
+	}
+	return address.Unmap()
+}
+
+// trustedProxyAddress says whether a request may have been handed on by a
+// proxy at this address: one on this computer or its network, or one an
+// administrator named.
+func trustedProxyAddress(address netip.Addr) bool {
+	if placeOfAddress(address) != placeAnywhere {
+		return true
+	}
+	ranges, _ := trustedProxyRanges()
+	for _, prefix := range ranges {
+		if prefix.Contains(address) {
+			return true
+		}
+	}
+	return false
+}
+
+type trustedProxyList struct {
+	written string
+	ranges  []netip.Prefix
+	unread  []string
+}
+
+var trustedProxiesRead atomic.Pointer[trustedProxyList]
+
+// trustedProxyRanges reads LEAFEN_TRUSTED_PROXIES, and what of it isn't an
+// address or a range.
+func trustedProxyRanges() ([]netip.Prefix, []string) {
+	written := os.Getenv(trustedProxiesEnv)
+	if read := trustedProxiesRead.Load(); read != nil && read.written == written {
+		return read.ranges, read.unread
+	}
+	list := &trustedProxyList{written: written}
+	for _, entry := range strings.FieldsFunc(written, func(r rune) bool { return r == ',' || r == ' ' || r == '\t' || r == '\n' }) {
+		if prefix, err := netip.ParsePrefix(entry); err == nil {
+			list.ranges = append(list.ranges, prefix.Masked())
+		} else if address := forwardedAddress(entry); address.IsValid() {
+			list.ranges = append(list.ranges, netip.PrefixFrom(address, address.BitLen()))
+		} else {
+			list.unread = append(list.unread, entry)
+		}
+	}
+	trustedProxiesRead.Store(list)
+	return list.ranges, list.unread
+}

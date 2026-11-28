@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's link blocks point at a page, a database or a comment. The editor
@@ -140,7 +140,9 @@ func resolvePageLinkPage(app core.App, principalID string, current pageAuthoriza
 		return pageLinkTarget{Copying: copying}, err
 	}
 	target := pageLinkTarget{Available: true, InTrash: trashed, PageID: pageID}
-	if page, err := app.FindRecordById(pagesCollection, pageID); err == nil {
+	if page, err := app.FindRecordById(pagesCollection, pageID); storageFailure(err) {
+		return pageLinkTarget{}, err
+	} else if err == nil {
 		// Its title as its reader reads it (page_name_mentions.go).
 		target.Title, target.Icon, target.IconType = pageTitleAsRead(app, principalID, page), page.GetString("icon"), page.GetString("icon_type")
 		return target, nil

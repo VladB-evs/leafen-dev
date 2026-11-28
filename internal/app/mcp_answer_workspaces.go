@@ -11,7 +11,7 @@ import (
 
 // Every tool answer, on a connection reaching several workspaces, names the
 // workspaces the call worked in, by ID and name, in its field
-// workspaces_worked_in (user 2026-11-24: an agent that put an upload, a copy
+// workspaces_worked_in (an agent that put an upload, a copy
 // or a page in another workspace than it meant should see it at once, not a
 // day later), inside the answer as its notes go (mcp_answer_notes.go). A call
 // works in a workspace where the connection's reach lets it in: its
@@ -125,14 +125,13 @@ func mcpAnswerWorkspaces() mcp.Middleware {
 // only the creations with no parent list it (mcp_tool_arguments.go): given
 // to another, it changes nothing and refuses nothing but what it names in
 // another workspace, whose refusal names both, by name and ID, whatever the
-// tool's own refusal said (command session 2026-11-24: an agent told "it is
+// tool's own refusal said (2026-11-24: an agent told "it is
 // outside the workspaces this connection was given" of a page its connection
 // reaches couldn't tell it had named another workspace).
 
 // mcpHeldWorkspaceLine says it at the end of every other tool's description,
 // on a connection reaching several workspaces (mcpListedArguments).
-const mcpHeldWorkspaceLine = " Any call may also give workspace_id, one of this connection's workspaces: " +
-	"it only checks, and what the call names in another is refused, naming both."
+const mcpHeldWorkspaceLine = " Takes workspace_id too, one of this connection's: a target in another is refused."
 
 // mcpHeldWorkspaceRefusal is the answer of a call workspace_id held to one
 // workspace: a refusal whose target was in another of the connection's names

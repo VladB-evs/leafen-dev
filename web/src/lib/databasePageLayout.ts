@@ -6,6 +6,7 @@ import type { Session } from "@/types";
 import { keepRowPageReads, readKeptRowPage } from "./keptRowPage";
 import { isServerUnreachable } from "./serverReach";
 import { useReadAgainWhenAnswered } from "./unansweredRead";
+import { errorField } from "@/lib/errorField";
 
 // A database's page layout, as Notion's "레이아웃 사용자 지정" (seen
 // 2026-10-12): one per data source, for every page in it. Read once per
@@ -204,7 +205,7 @@ export async function saveDatabasePageLayoutTabView(session: Session, pageId: st
       await applyDatabasePageLayout(session, pageId, dataSourceId, state.revision, layout);
       return;
     } catch (error) {
-      if (attempt > 0 || (error as { code?: string }).code !== "LEAFEN_DATABASE_PAGE_LAYOUT_CONFLICT") throw error;
+      if (attempt > 0 || errorField(error, "code") !== "LEAFEN_DATABASE_PAGE_LAYOUT_CONFLICT") throw error;
       loading.delete(dataSourceId);
       await load(session, pageId, dataSourceId);
     }
@@ -256,7 +257,7 @@ export async function saveDatabasePageLayoutComments(session: Session, pageId: s
       } catch (error) {
         loading.delete(dataSourceId);
         await load(session, pageId, dataSourceId);
-        if (conflicts++ > 0 || (error as { code?: string }).code !== "LEAFEN_DATABASE_PAGE_LAYOUT_CONFLICT") { change.pending = {}; throw error; }
+        if (conflicts++ > 0 || errorField(error, "code") !== "LEAFEN_DATABASE_PAGE_LAYOUT_CONFLICT") { change.pending = {}; throw error; }
         change.pending = { ...sending, ...change.pending };
         showComments(dataSourceId, change.pending);
       }

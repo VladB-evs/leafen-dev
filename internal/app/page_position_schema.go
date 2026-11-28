@@ -3,8 +3,8 @@ package app
 import (
 	"database/sql"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const pagePositionIndex = "idx_leafen_pages_workspace_parent_position"

@@ -6,8 +6,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -206,6 +206,7 @@ func interactiveAutomationFormTarget(app core.App, authorization pageAuthorizati
 			AND ` + databaseSourceNotTrashedSQL("[[view]].[[data_source_id]]")).Bind(dbx.Params{
 		"owner": authorization.Workspace.OwnerID, "databaseId": databaseID, "viewId": viewID,
 	}).One(&view)
+	// dropped read: unread, the button finds no form to open this time; pressed again, it reads again
 	if err != nil {
 		return "", "", false
 	}
@@ -216,6 +217,7 @@ func interactiveAutomationFormTarget(app core.App, authorization pageAuthorizati
 		return "", "", false
 	}
 	target, err := authorizePage(app, authorization.Workspace.PrincipalID, view.PageID, permissionWorkspaceRead)
+	// dropped read: unread, the button finds no form to open this time; pressed again, it reads again
 	if err == nil && target.Workspace.OwnerID == authorization.Workspace.OwnerID && !target.Page.GetBool("in_trash") {
 		return view.PageID, view.ContainerID, true
 	}

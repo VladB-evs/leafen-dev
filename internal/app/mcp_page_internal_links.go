@@ -6,8 +6,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -110,7 +110,7 @@ func mentionMCPInternalLinks(
 			}
 			// Only a link to this server names one of its pages: another
 			// server's address stays a link, as Notion's MCP keeps one to
-			// another host (seen 2026-11-11, worker w297).
+			// another host (seen 2026-11-11).
 			if id, blockID := mcpInternalPageID(span.Link); span.Link != "" && id != "" && !preserve && site.names(span.Link) {
 				readable, err := resolves(id)
 				if err != nil {
@@ -231,7 +231,9 @@ func mcpLinkedDatabasePage(app core.App, workspaceID, id string) (string, error)
 		return "", nil
 	case errors.Is(err, errInvalidNotionObjectIdentity):
 		identity.InternalID = id
-		if dashed := markdownMentionedDatabaseID(app, id); dashed != "" {
+		if dashed, err := markdownMentionedDatabaseID(app, id); err != nil {
+			return "", err
+		} else if dashed != "" {
 			identity.InternalID = dashed
 		}
 	case err != nil:

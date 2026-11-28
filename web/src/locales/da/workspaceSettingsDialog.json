@@ -1921,6 +1921,7 @@
     "copyText": "Kopiér tekst",
     "pasteHint": "Kopiér teksten, og indsæt den i en agent som Claude Code eller Codex: den opretter selv forbindelsen.",
     "keyLine": "Nøglen, som en agent får: mine egne tilladelser · indtil {{date}} (forbindelser i chat-apps fornyer sig selv, mens de er i brug)",
+    "narrowLine": "Som standard når en agent alt, hvad du når. Vil du give en agent mindre, skal du i stedet gøre den til et MCP-token (Indstillinger → Funktioner → Agenter → MCP-adresse og nøgler → Opret nøgle): ét arbejdsområde med de sider og værktøjer, du vælger på dens side.",
     "workspacesLegend": "Arbejdsområder, der skal forbindes",
     "defaultWorkspaceLine": "Standardarbejdsområde: hvor agenten arbejder, når den ikke angiver noget arbejdsområde",
     "defaultWorkspaceLabel": "Standardarbejdsområde",
@@ -1930,7 +1931,7 @@
     "cursor": "Forbind Cursor",
     "vscode": "Føj til VS Code",
     "instructionTitle": "Linjer til din instruktionsfil",
-    "instructionHint": "Føj dem til din globale instruktionsfil (~/.claude/CLAUDE.md eller ~/.codex/AGENTS.md), så agenten bruger Leafen som din hukommelse overalt; hvis du senere vil begrænse dem til én mappe, skal du flytte dem til den pågældende mappes egen fil (CLAUDE.md, AGENTS.md). Medtag kun adressen, aldrig en nøgle.",
+    "instructionHint": "Tilføj dem, hvor du selv vælger – intet gør det for dig: i din brugerdækkende instruktionsfil (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md eller din agents egen), og agenten søger i Leafen, før den svarer om dit arbejde i alle projekter; eller i ét projekts egen (CLAUDE.md, AGENTS.md i dets mappe), og så gælder det kun arbejdet der. Skriv kun adressen, aldrig en nøgle.",
     "httpsRequired": "Denne adresse ({{origin}}) er ikke krypteret, så agenter ikke kan oprette forbindelse til den.",
     "httpsRequiredChoose": "Slå en offentlig adresse til for at oprette forbindelse over HTTPS. Hvis agenten kører på denne computer, kan du også åbne Leafen på dens localhost-adresse og oprette forbindelse der.",
     "httpsRequiredAsk": "Bed serverens administrator om at slå en offentlig adresse til. Hvis agenten kører på serverens egen computer, kan du også åbne Leafen på dens localhost-adresse og oprette forbindelse der.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} anden indstilling",
   "auditSettingOthers_other": "{{count}} andre indstillinger",
   "emailRemove": "Fjern",
-  "emailRemoved": "E-mailadressen blev fjernet"
+  "emailRemoved": "E-mailadressen blev fjernet",
+  "auditOutwardConnectionsUpdate": "Udgående forbindelser slået til eller fra"
 }

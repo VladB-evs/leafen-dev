@@ -3,14 +3,14 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a key turns off that asks its person — a token's "모두 맡기기", an
 // outside service's tool run without asking, or all of a service's tools
 // always allowed — waits for their yes in the conversation, as turning
-// "모두 맡기기" on for its own token does (mcp_token_hand_over.go, decided
-// 2026-11-13); turning any back to asking, and every other setting, goes
+// "모두 맡기기" on for its own token does (mcp_token_hand_over.go); turning
+// any back to asking, and every other setting, goes
 // ahead at once. A body that isn't one asks, and its handler refuses it
 // before asking.
 

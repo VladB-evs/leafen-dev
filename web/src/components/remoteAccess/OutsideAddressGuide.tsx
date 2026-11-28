@@ -8,8 +8,8 @@ import type { TailscaleGuideLook } from "./tailscaleAddressGuideScreens";
 const SCENE_MS = [3400, 3600, 3000, 3800];
 
 /**
- * The example on the outside address's choice, before anything is chosen
- * (the one-thing-per-screen decision of 2026-11-09, 2): what an address of
+ * The example on the outside address's choice, before anything is chosen:
+ * what an address of
  * its own does — today only this computer opens Leafen, with Tailscale a free
  * account signs in, Leafen gets an address, and a phone and a chat app on the
  * internet open it there. Leafen's screen is drawn in the look it has where

@@ -69,8 +69,8 @@ function withLook(snapshot: DatabaseRowPageSnapshot | null, change: PagePresenta
 /**
  * Saves a database page's icon, cover or style, from its head and its menu —
  * a wiki's page's page menu too (WikiPageView) — as one step of the page's
- * ⌘Z. It shows on the page at the press (user decision 2026-11-12: a press
- * answers on the next frame) and is kept in the outbox behind the row's
+ * ⌘Z. It shows on the page at the press (a press answers on the next frame)
+ * and is kept in the outbox behind the row's
  * other changes, its making among them (rowValuesKept.ts); the page is read
  * again once it went, which puts it back where the server refused it
  * (2026-11-25: sent straight to the server, an icon picked on a new task

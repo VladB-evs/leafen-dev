@@ -262,6 +262,8 @@ export function NativeTimelineViewMount({
       openRowContextMenuFromElement,
       rowContextMenu,
       commitProperty: cellAdapter && !readOnly ? (property, context) => cellAdapter.commitProperties([property], () => isCurrent(context)) : undefined,
+      // Several rows written together, one step of ⌘Z: a person's group given another person from its chip (GroupPersonPicker).
+      commitRows: cellAdapter && !readOnly ? (rows, context) => cellAdapter.commitRows([...rows], () => isCurrent(context)) : undefined,
       trashRows: readOnly ? undefined : trashRows,
       duplicateRows: readOnly ? undefined : duplicateRows,
       openGroupSettings: onOpenGroupSettings,

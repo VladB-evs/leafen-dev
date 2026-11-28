@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -395,7 +395,7 @@ func projectScheduledBackupWithRestore(app core.App, stored storedScheduledBacku
 }
 
 // releaseRestoreKeepAfterBackup lets go of the data from before a restore
-// once a scheduled backup has succeeded after it (user decision 2026-10-03).
+// once a scheduled backup has succeeded after it.
 func releaseRestoreKeepAfterBackup(app core.App) error {
 	_, state, err := readRestoreStatus(app.DataDir())
 	if err != nil || state == nil || state.Before == "" {

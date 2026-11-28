@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/router"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/router"
 )
 
 // A page metadata change changes what it sends and leaves the rest as the
@@ -75,16 +75,17 @@ func (sent pageMetadataSentFields) leftOut() string {
 
 // pageMetadataInputKeepingUnsent is the change with the page's own title,
 // parent and trash state where its request left them out, read in the
-// change's transaction; a page not found is left for the change to answer.
+// change's transaction; a page not found is left for the change to answer,
+// and err is one not read — never a page whose fields are blank.
 func pageMetadataInputKeepingUnsent(
 	app core.App, pageID string, input pageMetadataInput, sent pageMetadataSentFields,
-) pageMetadataInput {
+) (pageMetadataInput, error) {
 	if sent.leftOut() == "" {
-		return input
+		return input, nil
 	}
 	page, err := app.FindRecordById(pagesCollection, pageID)
 	if err != nil {
-		return input
+		return input, refusedUnlessStorage(nil, err)
 	}
 	if sent.Title == nil {
 		input.Title = page.GetString("title")
@@ -95,5 +96,5 @@ func pageMetadataInputKeepingUnsent(
 	if sent.InTrash == nil {
 		input.InTrash = page.GetBool("in_trash")
 	}
-	return input
+	return input, nil
 }

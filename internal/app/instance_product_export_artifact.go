@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const instanceProductExportDirectory = "instance-product-exports"
@@ -412,6 +412,9 @@ func (r *durableJobRunner) downloadInstanceProductExport(event *core.RequestEven
 		return apiError(event, http.StatusConflict, errorCodeInstanceProductExportNotReady, "Only a completed product data export can be downloaded.")
 	}
 	artifact, err := loadInstanceProductExportArtifact(event.App, jobID, user.Id)
+	if storageFailure(err) {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeInstanceProductExportReadFailed, "Couldn't read the product data export.", err)
+	}
 	if err != nil || filepath.Base(artifact.Filename) != artifact.Filename || artifact.Format != instanceProductExportFormat || artifact.FormatVersion != instanceProductExportFormatVersion {
 		return apiError(event, http.StatusConflict, errorCodeInstanceProductExportArtifactInvalid, "Couldn't check the product data export file.")
 	}

@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "फ़ाइल अपलोड नहीं हो सकी।",
   "uploadServerUnreachable": "{{fileName}} अपलोड नहीं हो सका: सर्वर तक पहुँचा नहीं जा सकता।",
   "uploadFileTooLarge": "फ़ाइल बहुत बड़ी है। मौजूदा अपलोड सीमा 5 GB है।",
-  "uploadUnsafeFileType": "HTML, SVG, XML और JavaScript जैसी सक्रिय वेब सामग्री वाली फ़ाइलें अपलोड नहीं की जा सकतीं।",
   "uploadFinalizing": "पूरा किया जा रहा है",
   "uploadingFile": "{{fileName}} अपलोड हो रहा है",
   "uploadPreparing": "तैयारी हो रही है",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} प्रति हटाई गई।",
     "removedAll_other": "{{count}} प्रतियाँ हटाई गईं।",
     "unavailable": "मूल ब्लॉक उपलब्ध नहीं है।",
+    "noAccess": "पहुँच नहीं",
+    "noAccessBody": "जो लोग मूल का पेज खोल सकते हैं, वही देख सकते हैं कि उसमें क्या है।",
+    "accessRequested": "पहुँच का अनुरोध किया गया",
+    "accessRequestLater": "बाद में फिर से प्रयास करें",
     "unsyncAllKept_one": "{{count}} प्रति ज्यों की त्यों रखी गई: आप उसका पेज या उसकी सामग्री नहीं बदल सकते।",
     "unsyncAllKept_other": "{{count}} प्रतियाँ ज्यों की त्यों रखी गईं: आप उनके पेज या उनकी सामग्री नहीं बदल सकते।",
     "unsyncedAll_one": "{{count}} प्रति अनसिंक की गई।",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen में खोलें"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” आयात के साथ नहीं आया — इसे यहाँ जोड़ें",
     "upload": "अपलोड",
     "link": "लिंक",
     "chooseFile": "फ़ाइल चुनें",

@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Удалить этот вариант?",
   "defaultOptionKept": "Нельзя удалить вариант по умолчанию",
   "defaultOptionKeptOk": "ОК",
+  "optionNameTaken": "У другого варианта уже есть такое название.",
+  "optionNameTakenOk": "ОК",
   "optionDescription": "Описание варианта",
   "optionDescriptionPlaceholder": "Добавить описание…",
   "addOptionDescription": "Добавить описание",

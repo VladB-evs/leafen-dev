@@ -8,8 +8,8 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Dependencies are a relation within one data source, as in Notion: a row's
@@ -170,7 +170,9 @@ func normalizeDatabaseDependencies(app core.App, ownerID, pageID string, operati
 			}{}
 			if err := app.DB().NewQuery(`SELECT [[predecessor_row_id]], [[successor_row_id]] FROM {{leafen_database_dependency_edges}}
 				WHERE [[id]] = {:id} AND [[owner]] = {:owner} AND [[data_source_id]] = {:source}`).
-				Bind(dbx.Params{"id": deletion.ID, "owner": ownerID, "source": deletion.DataSourceID}).One(&link); err != nil {
+				Bind(dbx.Params{"id": deletion.ID, "owner": ownerID, "source": deletion.DataSourceID}).One(&link); storageFailure(err) {
+				return nil, err
+			} else if err != nil {
 				continue
 			}
 			if err := relink(binding, link.Successor, link.Predecessor, false); err != nil {

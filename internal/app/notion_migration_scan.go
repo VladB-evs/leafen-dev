@@ -10,15 +10,15 @@ import (
 	"time"
 )
 
-// The structure scan of a design-first Notion migration (B5, decision
-// "설계 우선 Notion 이사" 2·4절): the page tree under the chosen roots with
+// The structure scan of a design-first Notion migration: the page tree under
+// the chosen roots with
 // each page's block count, each database's properties (and the Leafen type
 // each becomes), its row count up to a cap, a few sample rows and whether
 // Notion gives its views, and what cannot move — the import's own loss
 // reasons, found from the structure alone. It reads in steps of a bounded
 // number of Notion requests and keeps where it is, so a person's screen or
 // an agent calls it again until it is done; bodies are counted, never read
-// out (decision 3절 원칙 5), and the Notion API version stays frozen (5절).
+// out, and the Notion API version stays frozen.
 // It goes to the end of the tree, however large and deep: what it finds is
 // kept as items (notion_migration_scan_items.go), each read Notion answer
 // written with the queue in one transaction.
@@ -188,6 +188,7 @@ func scanNotionMigrationDatabase(
 	// (notion_provider_data_sources.go), its rows through each.
 	sources, first, others := []string{}, notionProviderOtherDataSource{}, []notionProviderOtherDataSource{}
 	if notionProviderRefused(err) {
+		// dropped read: a second way to read the database from Notion; unread, the first refusal stands
 		if many, firstSource, otherSources, manyErr := client.databaseOfSources(ctx, item.ID, err); manyErr == nil {
 			database, err, first, others, sources = many, nil, firstSource, otherSources, []string{firstSource.ID}
 			for _, other := range others {

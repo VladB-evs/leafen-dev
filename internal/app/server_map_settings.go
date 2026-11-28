@@ -11,8 +11,10 @@ import (
 // Map views draw street-level tiles that each browser fetches straight from
 // the tile server, OpenStreetMap's public tiles unless the administrator
 // names another server. The administrator, or LEAFEN_MAP_TILES_DISABLED, can
-// turn external tiles off; maps then draw only the outline bundled with the
-// product. Tiles always show their attribution.
+// turn external tiles off, and so do the server's outside connections turned
+// off, for a tile server outside its network (outward_connections.go); maps
+// then draw only the outline bundled with the product. Tiles always show
+// their attribution.
 
 const (
 	defaultMapTileURL        = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -43,10 +45,16 @@ func publicRuntimeMap(settings storedAdministratorSettings, loaded bool) publicR
 		return publicRuntimeMapConfig{}
 	}
 	if settings.MapTileURL == "" {
+		if outwardURLRefused(defaultMapTileURL) != nil {
+			return publicRuntimeMapConfig{}
+		}
 		return publicRuntimeMapConfig{
 			TilesEnabled: true, TileURL: defaultMapTileURL,
 			Attribution: defaultMapAttribution, AttributionURL: defaultMapAttributionURL,
 		}
+	}
+	if outwardURLRefused(settings.MapTileURL) != nil {
+		return publicRuntimeMapConfig{}
 	}
 	return publicRuntimeMapConfig{
 		TilesEnabled: true, TileURL: settings.MapTileURL,

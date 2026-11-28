@@ -53,9 +53,8 @@ export function HomeSectionHead({ id, icon, tip, widget, children }: { id: strin
 
 /**
  * Home's "최근 방문": the pages the reader opened last in the workspace,
- * newest first (the one-sidebar decision of 2026-10-29, 2: Home holds the
- * documents visited and edited last), as Notion's cards with who edited each
- * last and when, then "+ 새 페이지" (the decision of 2026-10-31).
+ * newest first (Home holds the documents visited and edited last), as
+ * Notion's cards with who edited each last and when, then "+ 새 페이지".
  */
 export function HomeRecentVisits({ session, workspaceId, onCreatePage, canCreatePage = true }: {
   session: Session; workspaceId: string; onCreatePage?: () => void; canCreatePage?: boolean;

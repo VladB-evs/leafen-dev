@@ -3,7 +3,7 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The names an app's data takes where people see them — its workspace, its
@@ -15,11 +15,13 @@ import (
 // chose when the app names itself in that language, else in the language of
 // the texts Leafen writes for it, else the app's default name.
 func appNameFor(app core.App, manifest appManifest, userID string) string {
+	// dropped read: names only; unread, the app's default name is used
 	if stored, err := storedAccountLanguage(app, userID); err == nil {
 		if name := appNameIn(manifest, stored.LanguagePreference); name != "" {
 			return name
 		}
 	}
+	// dropped read: names only; unread, the app's default name is used
 	if language, err := serverTextLanguage(app, userID, nil); err == nil {
 		if name := appNameIn(manifest, language); name != "" {
 			return name
@@ -34,6 +36,7 @@ func appNameFor(app core.App, manifest appManifest, userID string) string {
 func appOrganizationName(app core.App, manifest appManifest, tenancyKey string) string {
 	owner := ""
 	if organizationID, ok := strings.CutPrefix(tenancyKey, "org:"); ok && tenancyKey != appTenancyServer {
+		// dropped read: names only; unread, the app's default name is used
 		if organization, err := app.FindRecordById(organizationsCollection, organizationID); err == nil {
 			owner = organization.GetString("owner")
 		}
@@ -78,11 +81,13 @@ func appPlaceTitles(name, language string) (viewTeamspace string, roots map[stri
 func appOrganizationLanguage(app core.App, tenancyKey string) string {
 	owner := ""
 	if organizationID, ok := strings.CutPrefix(tenancyKey, "org:"); ok && tenancyKey != appTenancyServer {
+		// dropped read: words' language only; unread, the server's is used
 		if organization, err := app.FindRecordById(organizationsCollection, organizationID); err == nil {
 			owner = organization.GetString("owner")
 		}
 	}
 	language, err := serverTextLanguage(app, owner, nil)
+	// dropped read: words' language only; unread, Korean is used, as for no owner
 	if err != nil {
 		return accountLanguageKo
 	}

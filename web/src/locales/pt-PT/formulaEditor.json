@@ -34,7 +34,8 @@
     "date": "Data",
     "list": "Lista",
     "people": "Pessoas",
-    "special": "Especial"
+    "special": "Especial",
+    "variables": "Variáveis"
   },
   "definition": "Definição",
   "showDefinition": "Mostrar documentação",
@@ -90,6 +91,9 @@
     "argumentsMissing": "A função {{name}}() tem poucos argumentos: são necessários {{expected}} e só foram indicados {{given}}.",
     "argumentExtra": "A função {{name}}() tem demasiados argumentos.",
     "callFailed": "Não foi possível executar {{name}}().",
+    "notCalled": "A função {{name}}() precisa dos parênteses para ser executada.",
+    "noArguments": "A função {{name}}() não aceita valores, por isso não pode ser usada depois de um valor.",
+    "identifierExpected": "Aqui deve estar um nome.",
     "roundNonInteger": "O arredondamento requer um número inteiro de casas decimais, não {{precision}}.",
     "roundTooManyPlaces": "O arredondamento vai até às 12 casas decimais, por isso {{precision}} não funciona.",
     "toNumberList": "Não é possível passar uma lista para toNumber(); use first() ou at() para um item, ou map() para cada um.",

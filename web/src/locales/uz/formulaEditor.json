@@ -34,7 +34,8 @@
     "date": "Sana",
     "list": "Ro'yxat",
     "people": "Odamlar",
-    "special": "Maxsus"
+    "special": "Maxsus",
+    "variables": "O‘zgaruvchilar"
   },
   "definition": "Ta’rif",
   "showDefinition": "Hujjatni ko‘rsatish",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() funksiyasida argumentlar yetarli emas: {{expected}} ta kerak, {{given}} ta berilgan.",
     "argumentExtra": "{{name}}() funksiyasi uchun argumentlar juda ko‘p.",
     "callFailed": "{{name}}() funksiyasini ishga tushirib bo‘lmadi.",
+    "notCalled": "{{name}}() ishlashi uchun qavslar qo‘shilishi kerak.",
+    "noArguments": "{{name}}() qiymat qabul qilmaydi, shuning uchun qiymatdan keyin ishlatilmaydi.",
+    "identifierExpected": "Bu yerda nom bo‘lishi kerak.",
     "roundNonInteger": "Yaxlitlash uchun kasr xonalari butun son bo‘lishi kerak, {{precision}} emas.",
     "roundTooManyPlaces": "Yaxlitlash 12 kasr xonasida to‘xtaydi, shuning uchun {{precision}} ishlamaydi.",
     "toNumberList": "Ro‘yxatni toNumber() funksiyasiga berib bo‘lmaydi; bitta element uchun first() yoki at(), har biri uchun esa map() funksiyasidan foydalaning.",

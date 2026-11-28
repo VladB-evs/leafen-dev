@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "ફાઇલ અપલોડ નિષ્ફળ ગયું.",
   "uploadServerUnreachable": "{{fileName}} અપલોડ કરી શકાયું નહીં: સર્વર સુધી પહોંચી શકાયું નહીં.",
   "uploadFileTooLarge": "ફાઇલ ખૂબ મોટી છે. હાલની અપલોડ મર્યાદા 5 GB છે.",
-  "uploadUnsafeFileType": "HTML, SVG, XML અને JavaScript જેવી સક્રિય વેબ સામગ્રીની ફાઇલો અપલોડ કરી શકાતી નથી.",
   "uploadFinalizing": "અંતિમ થઈ રહ્યું છે",
   "uploadingFile": "{{fileName}} અપલોડ થઈ રહ્યું છે",
   "uploadPreparing": "તૈયારી થઈ રહી છે",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} નકલ દૂર કરી.",
     "removedAll_other": "{{count}} નકલો દૂર કરી.",
     "unavailable": "મૂળ બ્લોક ઉપલબ્ધ નથી.",
+    "noAccess": "ઍક્સેસ નથી",
+    "noAccessBody": "મૂળના પેજને ખોલી શકે તેવા લોકો જ તેમાં શું છે તે જોઈ શકે છે.",
+    "accessRequested": "એક્સેસની વિનંતી થઈ",
+    "accessRequestLater": "પછી ફરી પ્રયાસ કરો",
     "unsyncAllKept_one": "{{count}} નકલ જેમ હતી તેમ રહી: તેનું પૃષ્ઠ કે તેની સામગ્રી બદલી શકાય નહીં.",
     "unsyncAllKept_other": "{{count}} નકલો જેમ હતી તેમ રહી: તેમનાં પૃષ્ઠો કે તેમની સામગ્રી બદલી શકાય નહીં.",
     "unsyncedAll_one": "{{count}} નકલનું સિંક હટાવ્યું.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafen માં ખોલો"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” આયાત સાથે આવ્યું નથી — તેને અહીં ઉમેરો",
     "upload": "અપલોડ",
     "link": "લિંક",
     "chooseFile": "ફાઇલ પસંદ કરો",

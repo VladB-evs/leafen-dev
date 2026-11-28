@@ -13,11 +13,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The browser that restored a lost server at its first start signs in once,
-// as the restored server's owner (user decision 2026-11-07): the restored data
+// as the restored server's owner: the restored data
 // knows none of the browser's sign-ins when every device that had one is gone
 // with the old server, and who may set a server up may fill it from a backup
 // and so come in as its owner. The restore gives that browser a pass whose
@@ -128,7 +128,9 @@ func signInAfterSetupRestore(event *core.RequestEvent) error {
 	if pass == "" || len(pass) > 128 {
 		return invalid()
 	}
-	if configured, err := administratorConfigured(event.App); err != nil || !configured {
+	if configured, err := administratorConfigured(event.App); err != nil {
+		return err
+	} else if !configured {
 		return invalid()
 	}
 	if err := takeSetupRestoreSignIn(event.App.DataDir(), pass, time.Now()); err != nil {
@@ -139,7 +141,7 @@ func signInAfterSetupRestore(event *core.RequestEvent) error {
 	}
 	owner, err := restoredServerOwner(event.App)
 	if err != nil {
-		return invalid()
+		return refusalUnlessStorage(err, invalid)
 	}
 	event.Response.Header().Set("Cache-Control", "no-store")
 	return writeAdministratorSession(event, owner, "")

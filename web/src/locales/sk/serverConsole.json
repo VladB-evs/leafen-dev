@@ -280,7 +280,8 @@
     "meta": "Verzia tohto servera a kontrola novších verzií.",
     "currentTitle": "Aktuálna verzia",
     "securityBand": "Vyšla bezpečnostná aktualizácia {{version}}. Aktualizujte tento server.",
-    "securityBandOpen": "Zobraziť aktualizáciu"
+    "securityBandOpen": "Zobraziť aktualizáciu",
+    "checkOutwardOff": "Vypnuté, kým sú externé pripojenia tohto servera vypnuté (Prístup zvonku), takže sa používajú len informácie pribalené k vydaniu."
   },
   "map": {
     "title": "Podklad mapy",
@@ -293,7 +294,8 @@
     "attribution": "Text atribúcie",
     "attributionPlaceholder": "Atribúcia vyžadovaná poskytovateľom dlaždíc",
     "attributionUrl": "Odkaz atribúcie",
-    "otherServers": "Pre iný server dlaždíc zadajte adresu so zástupnými znakmi {z}, {x} a {y} spolu s atribúciou, ktorú vyžaduje jeho poskytovateľ."
+    "otherServers": "Pre iný server dlaždíc zadajte adresu so zástupnými znakmi {z}, {x} a {y} spolu s atribúciou, ktorú vyžaduje jeho poskytovateľ.",
+    "outwardOff": "Externé pripojenia tohto servera sú vypnuté (Prístup zvonku), takže kreslí len server dlaždíc v rámci jeho siete; inak mapy zobrazujú len vstavaný obrys."
   },
   "schedule": {
     "title": "Plánované zálohy",
@@ -1263,7 +1265,8 @@
       "heldMoved": "Údaje tohto servera sa presunuli na iný server, ktorý teraz na tejto adrese odpovedá.",
       "heldWaiting": "Tento server otvorí svoju adresu, až keď potvrdí, že svoje údaje stále drží; možno ho prevzal záložný server.",
       "heldReplicaUnreachable": "Tento server sa nedokáže spojiť so svojou replikou, preto adresa čaká na záložný server alebo na to, kým replika znova odpovie.",
-      "unknown": "Adresa nie je otvorená. Dôvod nájdete v Podrobnostiach."
+      "unknown": "Adresa nie je otvorená. Dôvod nájdete v Podrobnostiach.",
+      "outwardOff": "Externé pripojenia tohto servera sú vypnuté, takže tunel nedosiahne svoju službu. Zapnite ich nižšie v časti Externé pripojenia."
     },
     "tokenInvalid": "Skontrolujte token tunela a jeho adresu, ktorá začína na https://.",
     "addressInvalid": "Zadajte adresu, ktorá začína na https://, napríklad https://wiki.example.com",
@@ -1647,5 +1650,11 @@
     "changesNewest_few": "Zobrazujú sa len najnovšie {{count}} commity.",
     "changesNewest_many": "Zobrazuje sa len {{count}} najnovších commitov.",
     "changesNewest_other": "Zobrazuje sa len {{count}} najnovších commitov."
+  },
+  "outward": {
+    "title": "Externé pripojenia",
+    "switch": "Pripájať sa mimo tejto siete",
+    "help": "Server vychádza mimo svojej siete len kvôli tomu, čo uvádza príručka na vlastný hosting: každodenná kontrola novej verzie a zoznam sponzorov, katalóg aplikácií, mapové dlaždice v prehliadačoch, náhľady odkazov, tunely a služby, ktoré pripojíte. Údaje pracovného priestoru samé od seba nikam z toho neodchádzajú. Pri uzavretej sieti to vypnite: server potom nevychádza nikam za tento počítač a jeho sieť a jeho poštový server, poskytovateľ prihlásenia a zálohy v nej fungujú ďalej.",
+    "environmentOff": "Vypnuté pre celé nasadenie premennou prostredia servera LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

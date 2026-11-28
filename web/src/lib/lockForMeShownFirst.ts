@@ -8,7 +8,7 @@ import { noteUnlockedInThisTab } from "./pageUnlockSession";
  * 2026-11-16 in Chrome: a page's and a database page's "잠금" turned in 48 to
  * 163 ms, their requests ending 240 to 1,700 ms after). The server is told
  * after, and one it refuses goes back to what showed before the press, the
- * caller saying so (user decision 2026-11-12: a press answers on the next
+ * caller saying so (a press answers on the next
  * frame, the server is reconciled last). Of presses made on one page before
  * the server answered, the last one decides what shows. Every place that
  * offers it goes through here: a page's (usePageLockState.ts) and a database

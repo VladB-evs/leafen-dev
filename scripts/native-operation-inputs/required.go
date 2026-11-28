@@ -328,12 +328,43 @@ func refusal(expression ast.Expr) bool {
 }
 
 // emptyField is the field a check finds empty: X.F == "", == nil, == 0,
-// len(X.F) == 0, strings.TrimSpace(X.F) == "", X.F <= 0, X.F < 1.
+// len(X.F) == 0, strings.TrimSpace(X.F) == "", X.F <= 0, X.F < 1 — and a
+// value a field holds found empty, X.F.G == "", needs that field, F: an
+// automation refused without scope.type was refused without its scope, and
+// named none.
 func emptyField(expression ast.Expr, variable string) string {
 	if operand := emptyOperand(expression); operand != nil {
-		return fieldOf(operand, variable)
+		if name := fieldOf(operand, variable); name != "" {
+			return name
+		}
+		return holdingField(operand, variable)
 	}
 	return ""
+}
+
+// holdingField is the field of variable that holds what an expression reads
+// a level or more down (X.F.G: F), through a call that takes it alone.
+func holdingField(expression ast.Expr, variable string) string {
+	for {
+		switch current := expression.(type) {
+		case *ast.CallExpr:
+			if len(current.Args) != 1 {
+				return ""
+			}
+			expression = current.Args[0]
+		case *ast.ParenExpr:
+			expression = current.X
+		case *ast.SelectorExpr:
+			if held, isSelector := current.X.(*ast.SelectorExpr); isSelector {
+				if name := selectorField(held, variable); name != "" {
+					return name
+				}
+			}
+			expression = current.X
+		default:
+			return ""
+		}
+	}
 }
 
 // emptyOperand is what a check finds empty.

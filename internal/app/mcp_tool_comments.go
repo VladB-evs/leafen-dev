@@ -11,10 +11,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 type notionMCPGetCommentsInput struct {
@@ -310,6 +310,7 @@ func createMCPComment(
 	replyTo, replyKind := replyInput, "comment"
 	if discussionInput != "" {
 		replyTo, replyKind = discussionInput, "discussion"
+		// dropped read: reads an id only; unread, it goes on as written and is told as not found
 		if _, _, id, err := parseMCPDiscussionID(app, authority, discussionInput); err == nil {
 			replyTo = id
 		}
@@ -435,6 +436,7 @@ func mcpDiscussionRootID(app core.App, authority mcpAuthority, id string) string
 		workspaces = append(workspaces, workspaceID)
 	}
 	rootID := ""
+	// dropped read: unread, the id is told as no discussion here and the agent may ask again; nothing is changed
 	if err := app.DB().Select("id").From("leafen_comments").
 		Where(dbx.And(dbx.In("workspace_id", workspaces...), dbx.HashExp{"notion_discussion_id": id, "parent_id": ""})).
 		OrderBy("created_at", "id").Limit(1).Row(&rootID); err != nil || rootID == "" {

@@ -7,20 +7,20 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_sign_in_requests lets an agent already connected approve a
 // browser's sign-in (agent_sign_in_requests.go) with the code Leafen's
 // sign-in screen shows: one on a screen it opened itself in a browser it
 // works in, after asking its person once and pressing "Sign in with an
-// agent" there itself (2026-11-22, the user: an agent asks "may I sign in?",
-// then signs in itself — every agent, not only one), or one its person gives
+// agent" there itself (an agent asks "may I sign in?", then signs in itself
+// — every agent, not only one), or one its person gives
 // it. Any other code — from another page, a file or a message — it takes
 // only from the person. When the person gave it the code
 // asking to be signed in or to approve it, the agent approves it at once,
-// with no second yes (decided 2026-11-21: the question once put to a
+// with no second yes (the question once put to a
 // program's window was closed unseen by one, and every sign-in failed);
 // only when that isn't clear does it ask them first in the conversation
 // (askFirst), with the browser, the address and country it asked from and
@@ -70,10 +70,12 @@ var (
 // whom, which browser, from where and when.
 func mcpSignInAsk(app core.App, request agentSignInRequest, ownerID string) personAsk {
 	language, err := serverTextLanguage(app, ownerID, nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}
 	account := ownerID
+	// dropped read: a name only; unread, the account goes by its id
 	if user, err := app.FindRecordById("users", ownerID); err == nil {
 		account = firstNonempty(strings.TrimSpace(user.GetString("name")), user.Email(), ownerID)
 	}
@@ -103,6 +105,7 @@ func mcpSignInAsk(app core.App, request agentSignInRequest, ownerID string) pers
 func mcpSignInDevice(app core.App, request agentSignInRequest, ownerID string) *leafenSignInRequestDevice {
 	location, asked, ends := personLocation(app, ownerID), time.UnixMilli(request.CreatedAt), time.UnixMilli(request.ExpiresAt)
 	language, err := serverTextLanguage(app, ownerID, nil)
+	// dropped read: words' language only; unread, they are in English
 	if err != nil {
 		language = accountLanguageEn
 	}

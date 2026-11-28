@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -25,8 +25,8 @@ const (
 	releaseListURLEnv = "LEAFEN_RELEASE_LIST_URL"
 	updateCheckEnv    = "LEAFEN_UPDATE_CHECK"
 	// A day: a new sponsor's month starts the next day, a logo or slogan taken
-	// down is gone within a day, and so is a release or security notice late
-	// (decision of 2026-10-20). Each check only asks whether a list changed.
+	// down is gone within a day, and so is a release or security notice late.
+	// Each check only asks whether a list changed.
 	releaseManifestInterval   = 24 * time.Hour
 	releaseManifestJitter     = 2 * time.Hour
 	releaseManifestIdleDelay  = 6 * time.Hour
@@ -64,6 +64,7 @@ func loadReleaseManifestState(app core.App) (storedReleaseManifestState, error) 
 func currentReleaseNotice(app core.App) (releaseNotice, string, storedReleaseManifestState) {
 	bundled := bundledReleaseNoticePayload()
 	state, err := loadReleaseManifestState(app)
+	// dropped read: unread, the notice that came with this version is shown
 	if err != nil || state.PayloadJSON == "" {
 		return bundled, "bundled", state
 	}
@@ -78,6 +79,7 @@ func currentReleaseNotice(app core.App) (releaseNotice, string, storedReleaseMan
 func currentSponsorList(app core.App) sponsorList {
 	bundled := bundledSponsorListPayload()
 	state, err := loadReleaseManifestState(app)
+	// dropped read: unread, the list that came with this version is shown
 	if err != nil || state.SponsorPayloadJSON == "" {
 		return bundled
 	}
@@ -216,7 +218,8 @@ func (runner *releaseManifestRunner) runTurn(ctx context.Context) (time.Duration
 		return 0, err
 	}
 	source := releaseListURL()
-	if !settings.UpdateCheckEnabled || updateCheckDisabledByEnvironment() || source == "" {
+	// Off with the server's outside connections too (outward_connections.go).
+	if !settings.UpdateCheckEnabled || updateCheckDisabledByEnvironment() || source == "" || outwardURLRefused(source) != nil {
 		return releaseManifestIdleDelay, nil
 	}
 	state, err := loadReleaseManifestState(runner.app)

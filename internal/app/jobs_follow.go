@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // GET /jobs/{id} follows every long job an answer names by its jobId
@@ -135,6 +135,7 @@ func followWorkspaceDeletionJob(event *core.RequestEvent, rooms workspaceRoomInv
 	if err != nil {
 		return workspaceDeletionError(event, err, "follow")
 	}
+	// dropped read: unread, this follow doesn't carry the deletion on; it goes on when read again
 	if job.Status != workspaceDeletionStatusCompleted && reauthorizeWorkspaceDeletion(event.App, user.Id, job) == nil {
 		release := acquireProductOperationLock("permanent-workspace-delete", job.WorkspaceID)
 		defer release()

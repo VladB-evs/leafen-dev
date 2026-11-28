@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Ștergeți această opțiune?",
   "defaultOptionKept": "Nu se poate șterge opțiunea implicită",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "O altă opțiune folosește deja acest nume.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Descriere opțiune",
   "optionDescriptionPlaceholder": "Adaugă o descriere…",
   "addOptionDescription": "Adaugă o descriere",

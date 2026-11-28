@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The 30 days after a permanent deletion (the page trash decision's
-// 2026-09-30 addition, as Notion keeps a deleted page): a page someone deletes
+// The 30 days after a permanent deletion (as Notion keeps a deleted page):
+// a page someone deletes
 // for good, or whose 30 days in the trash are up, leaves everyone's sight at
 // once, its fence keeping every read and write out as a deletion under way
 // does, and goes for good only 30 days later. Until then the workspace's owner
@@ -412,6 +412,7 @@ func recoverDeletedPage(rooms workspaceRoomInvalidator) func(*core.RequestEvent)
 		}
 		// A row's restore asks for its authority revision.
 		response := pageDeletedPageRecoverResponse{}
+		// dropped read: the answer's revision only; unread, the restore asks it again
 		if authority, err := loadDatabaseRowPageAuthority(event.App, pageID); err == nil {
 			response.AuthorityRevision = authority.AuthorityRevision
 		}

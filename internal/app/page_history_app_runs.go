@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"errors"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A version an app's run makes names the run, beside the connection it came
@@ -68,6 +68,7 @@ func pageHistoryVersionAppRun(app core.App, versionID string) (string, error) {
 // go on in another's version.
 func pageHistorySameAppRun(app core.App, versionID string, connection pageHistoryConnection) bool {
 	runID, err := pageHistoryVersionAppRun(app, versionID)
+	// dropped read: history's grouping only; unread, the change starts a version of its own
 	return err == nil && runID == connection.AppRun
 }
 
@@ -90,18 +91,37 @@ func appRunPageVersions(app core.App, runID, pageID string) (map[string]bool, er
 // to through when given — and when through is given for a version an app's
 // run made (the run's "되돌리기" in what the app did), that run's versions
 // alone, however other runs' changes on the same connection fall between.
-func pageHistoryRevertPicks(app core.App, pageID string, target storedPageHistoryVersion, input pageHistoryRevertRequest) func(storedPageHistoryVersion) bool {
+func pageHistoryRevertPicks(app core.App, pageID string, target storedPageHistoryVersion, input pageHistoryRevertRequest) (func(storedPageHistoryVersion) bool, error) {
 	if !input.Connection {
-		return func(version storedPageHistoryVersion) bool { return version.VersionCursor == target.VersionCursor }
+		return func(version storedPageHistoryVersion) bool { return version.VersionCursor == target.VersionCursor }, nil
 	}
 	if input.Through > 0 {
-		if runID, err := pageHistoryVersionAppRun(app, target.ID); err == nil && runID != "" {
-			if made, err := appRunPageVersions(app, runID, pageID); err == nil {
-				return func(version storedPageHistoryVersion) bool { return made[version.ID] }
+		runID, err := pageHistoryVersionAppRun(app, target.ID)
+		if storageFailure(err) {
+			return nil, err
+		}
+		if err == nil && runID != "" {
+			made, err := appRunPageVersions(app, runID, pageID)
+			if storageFailure(err) {
+				return nil, err
+			}
+			if err == nil {
+				return func(version storedPageHistoryVersion) bool { return made[version.ID] }, nil
 			}
 		}
 	}
 	return func(version storedPageHistoryVersion) bool {
 		return version.ConnectionID == target.ConnectionID && (input.Through == 0 || version.CreatedAt <= input.Through)
-	}
+	}, nil
+}
+
+// pageHistoryVersionRevertedBy says whether the person took back the changes
+// from that version on, by a revert's receipt.
+func pageHistoryVersionRevertedBy(app core.App, actorID, pageID, versionID string) bool {
+	var count int
+	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_page_history_restore_receipts}}
+		WHERE [[page_id]] = {:page} AND [[actor_id]] = {:actor} AND [[restored_version_id]] = {:version}
+			AND [[request_hash]] LIKE {:revert}`).
+		Bind(dbx.Params{"page": pageID, "actor": actorID, "version": versionID, "revert": pageHistoryRevertHashPrefix + "%"}).Row(&count)
+	return err == nil && count > 0 // dropped read: shown in an app run's history only; unread, the version isn't marked reverted
 }

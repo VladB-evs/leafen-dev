@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -268,7 +268,7 @@ func authorizeDatabaseRowPageAnyTrash(
 	}
 	row, rowErr := findRecordRemembered(app, pagesCollection, authority.RowID)
 	if rowErr != nil {
-		return databaseRowPageAuthority{}, err
+		return databaseRowPageAuthority{}, refusedUnlessStorage(err, rowErr)
 	}
 	if _, found, sourceErr := authorizeRowPageInTrashedSource(app, principalID, row, requirement); sourceErr != nil && !isPermissionDenied(sourceErr) {
 		return databaseRowPageAuthority{}, sourceErr

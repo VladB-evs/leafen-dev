@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"slices"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's Private and Shared sidebar lists (seen 2026-11-13): the top pages

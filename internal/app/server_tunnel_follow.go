@@ -25,6 +25,7 @@ func (tunnel *serverTunnel) followSettings(ctx context.Context) {
 		case <-ticker.C:
 		}
 		settings, err := loadServerTunnelSettings(tunnel.app)
+		// dropped read: a look of the follow only; unread, the next look reads them again
 		if err != nil {
 			continue
 		}

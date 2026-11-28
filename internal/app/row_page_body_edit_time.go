@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database page's last edited time is its row page's (leafen_database_row_pages):
@@ -44,6 +44,7 @@ func noteRowPageBodyEdited(ctx context.Context, app core.App, pageID string) err
 // page keeps it; "" for a page that is none.
 func databaseRowPageEditedAt(app core.App, rowID string) string {
 	var edited int64
+	// dropped read: words only; unread, no edit time is told
 	if app.DB().NewQuery(`SELECT [[updated]] FROM {{leafen_database_row_pages}} WHERE [[row_id]]={:rowId}`).
 		Bind(dbx.Params{"rowId": rowID}).Row(&edited) != nil || edited <= 0 {
 		return ""

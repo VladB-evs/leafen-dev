@@ -3,11 +3,11 @@ package app
 import (
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The workspace menu's "GitHub에서 리펜 응원하기" line (user decision
-// 2026-11-25, where the sponsor credit was) shows to a person until they
+// The workspace menu's "GitHub에서 리펜 응원하기" line (where the sponsor
+// credit was) shows to a person until they
 // press it once; the account keeps that it was pressed, beside its display
 // preferences, so it shows on none of their devices again
 // (account_display_preferences.go carries it as githubSupportOpened).

@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "このオプションを削除しますか？",
   "defaultOptionKept": "デフォルトのオプションは削除できません",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "この名前は別のオプションですでに使用されています。",
+  "optionNameTakenOk": "OK",
   "optionDescription": "オプションの説明",
   "optionDescriptionPlaceholder": "説明を追加する...",
   "addOptionDescription": "説明を追加",

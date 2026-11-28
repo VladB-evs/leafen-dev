@@ -89,7 +89,7 @@ export function leaveSidePeek(close: () => void) {
  * Answers how a press closes it: in the press's own frame it starts sliding
  * out, unheard, and the page starts taking its room back, and `close` takes
  * it off the screen once it has slid out, or at the next press if that comes
- * first (user decision 2026-11-12: a press answers on the next frame — taken
+ * first (a press answers on the next frame — taken
  * away in the press, its page's editor and the view under it drawn again held
  * that frame, 88–112 ms to the first paint on a NAS-class server with the
  * browser's CPU ×2, 136–168 from its "…" menu's trash, 2026-11-13; taken

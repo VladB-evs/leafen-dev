@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Неуспешно качване на файла.",
   "uploadServerUnreachable": "Неуспешно качване на {{fileName}}: сървърът е недостъпен.",
   "uploadFileTooLarge": "Файлът е твърде голям. Текущото ограничение за качване е 5 GB.",
-  "uploadUnsafeFileType": "Активни файлове с уеб съдържание като HTML, SVG, XML и JavaScript не могат да бъдат качени.",
   "uploadFinalizing": "Финализиране",
   "uploadingFile": "Качване на {{fileName}}",
   "uploadPreparing": "Подготовка",
@@ -310,6 +309,10 @@
     "removedAll_one": "Премахнато е {{count}} копие.",
     "removedAll_other": "Премахнати са {{count}} копия.",
     "unavailable": "Оригиналният блок не е наличен.",
+    "noAccess": "Няма достъп",
+    "noAccessBody": "Само хората, които могат да отворят страницата на оригинала, виждат какво съдържа.",
+    "accessRequested": "Заявен достъп",
+    "accessRequestLater": "Опитайте отново по-късно",
     "unsyncAllKept_one": "{{count}} копие остана както си беше: страницата или съдържанието му не могат да бъдат променени.",
     "unsyncAllKept_other": "{{count}} копия останаха както си бяха: страниците или съдържанието им не могат да бъдат променени.",
     "unsyncedAll_one": "Синхронизацията е прекратена за {{count}} копие.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Отваряне в Leafen"
   },
   "blockEmpty": {
+    "missing": "„{{name}}“ не пристигна с импортирането — добавете го тук",
     "upload": "Качване",
     "link": "Връзка",
     "chooseFile": "Избор на файл",

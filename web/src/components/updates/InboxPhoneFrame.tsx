@@ -7,7 +7,7 @@ import styles from "./InboxPhoneFrame.module.css";
 
 // A phone's inbox in the Notion Android app's frame (measured 2026-11-21 on
 // the A90 at 411, light, twice: with a notification and empty; phones follow
-// the app — the phone basis decision): the sidebar's warm ground, a top bar of
+// the app): the sidebar's warm ground, a top bar of
 // the workspace's icon and the inbox's tab, the list's head with its filter
 // and "⋯" on the first group's line, rows to the screen's edge, and round
 // search and new page buttons at the foot. The app's other tabs (home, chat,
@@ -19,7 +19,7 @@ import styles from "./InboxPhoneFrame.module.css";
  * app's stands last, 75 wide and 20 from the edge, pressed, its tray filled
  * with a red dot while something is unread. The tab is the inbox's as the
  * drawer's tab bar has it: pressed again it closes the inbox, back to the
- * drawer (2026-11-27, the user's hand test on a Galaxy Fold's outer screen:
+ * drawer (seen 2026-11-27 on a Galaxy Fold's outer screen:
  * drawn as a mark, it took the press and did nothing; the app's own press on
  * its tab not seen — its inbox is a panel of real pages).
  */

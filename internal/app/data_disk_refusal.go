@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A write refused for the disk (data_disk_floor.go) says which of two it
@@ -67,6 +67,7 @@ func serverDiskAskerAdministers(event *core.RequestEvent) bool {
 		return false
 	}
 	administrator, err := isAdministrator(event.App, event.Auth.Id)
+	// dropped read: words only; unread, the refusal is worded for someone who doesn't administer the server
 	return err == nil && administrator
 }
 

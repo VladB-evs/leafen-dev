@@ -6,7 +6,7 @@
 // calls again as it renders, in StrictMode twice; a timer; a promise), and
 // one that read the handler's event.currentTarget then found null: a library
 // column's menu threw "Cannot read properties of null (reading
-// 'isConnected')" from its updater and never opened (2026-11-21, gate lap 6).
+// 'isConnected')" from its updater and never opened (2026-11-21).
 //
 // So a handler reads its event's currentTarget itself, into a name the later
 // function uses, and this check refuses a read of a parameter's

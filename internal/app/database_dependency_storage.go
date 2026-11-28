@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type storedDatabaseDependencyBinding struct {
@@ -57,7 +57,7 @@ func confirmDatabaseDependencyBinding(
 		app, expected.Owner, expected.PageID, expected.DataSourceID,
 	)
 	if err != nil {
-		return dependencyStaleError()
+		return refusedUnlessStorage(dependencyStaleError(), err)
 	}
 	if actual.Revision != expected.Revision || actual.DataKey != expected.DataKey ||
 		actual.PredecessorPropertyID != expected.PredecessorPropertyID ||

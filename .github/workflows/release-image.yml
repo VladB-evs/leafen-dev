@@ -1,0 +1,195 @@
+# The release image. A release tag (v<version>) pushed to this repository
+# builds Leafen's Docker image here, for linux/amd64 and linux/arm64, from the
+# commit the tag names: a checkout of this repository at that commit and its
+# Dockerfile, the release build (leafen_release) of the version the tag names.
+# BuildKit attaches the image's SBOM and its provenance, which names this
+# repository and the commit; the image goes to the GitHub Container Registry
+# and is then signed keyless with cosign, by a certificate that names this
+# workflow and the tag. The maintainer copies the same image index, by its
+# digest, to Docker Hub, and builds and signs the desktop packages on their
+# Mac from the same commit (docs/development.md, "Release builds", says how
+# to verify an image).
+#
+# To build a tag again, run this workflow by hand with the tag as its ref.
+name: Release image
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+# Each job asks for what it needs and no more.
+permissions: {}
+
+concurrency:
+  group: release-image-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GHCR_IMAGE: ghcr.io/leafen-org/leafen
+
+jobs:
+  image:
+    name: Build the image and push it
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write # pushes the image to the GitHub Container Registry
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      commit: ${{ steps.release.outputs.commit }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      # The whole history: the server's build stamp lists the commits before
+      # the one it is built from, and the tag is checked against main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      # The tag is v<major>.<minor>.<patch>, its version is web/package.json's,
+      # and its commit is on main. :latest follows the highest release on
+      # main, so a fix released for an older line leaves it where it is.
+      - name: The release the tag names
+        id: release
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*) tag=${GITHUB_REF#refs/tags/} ;;
+            *)
+              echo "::error::Run this workflow on a release tag (v<version>); $GITHUB_REF is not one."
+              exit 1
+              ;;
+          esac
+          version=${tag#v}
+          if ! printf '%s\n' "$version" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+'; then
+            echo "::error::$tag is not v<major>.<minor>.<patch>."
+            exit 1
+          fi
+          named=$(node -p 'require("./web/package.json").version')
+          if [ "$named" != "$version" ]; then
+            echo "::error::$tag names version $version, but web/package.json names $named."
+            exit 1
+          fi
+          commit=$(git rev-parse 'HEAD^{commit}')
+          if ! git merge-base --is-ancestor "$commit" origin/main; then
+            echo "::error::$tag names $commit, which is not on main."
+            exit 1
+          fi
+          tags="$GHCR_IMAGE:$version"
+          highest=$(git tag --list --merged origin/main 'v*' | sed -n 's/^v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$/\1/p' | sort -V | tail -n 1)
+          if [ "$highest" = "$version" ]; then
+            tags="$tags,$GHCR_IMAGE:latest"
+          fi
+          {
+            echo "version=$version"
+            echo "commit=$commit"
+            echo "tags=$tags"
+          } >> "$GITHUB_OUTPUT"
+          echo "Leafen $version from $commit, tagged $tags"
+
+      # What the server says of its own build: this commit and its history
+      # (scripts/stamp-build.mjs; the files are ignored by Git and go into the
+      # build context from here).
+      - name: The server's build stamp
+        run: node scripts/stamp-build.mjs
+
+      # Without a cache the build holds the Go module cache, two platforms'
+      # Go build caches, the web build's packages and two server programs on
+      # the runner's disk at once: the toolchains the runner comes with and
+      # this build doesn't use make room for them.
+      - name: Make room on the runner's disk
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          cache-binary: false
+
+      - name: Sign in to the GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # No build cache: a release is built from its sources alone. The two
+      # platforms' Go builds run here at once (the Dockerfile cross-compiles),
+      # into one image index.
+      - name: Build the image for amd64 and arm64 and push it
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            LEAFEN_BUILD_TAGS=leafen_release
+            LEAFEN_VERSION=${{ steps.release.outputs.version }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.release.outputs.version }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.release.outputs.commit }}
+          annotations: |
+            index:org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            index:org.opencontainers.image.revision=${{ steps.release.outputs.commit }}
+            index:org.opencontainers.image.licenses=AGPL-3.0-only
+          tags: ${{ steps.release.outputs.tags }}
+          provenance: mode=max
+          sbom: true
+          push: true
+
+  sign:
+    name: Sign the image and check it
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      packages: write # stores the signature beside the image
+      id-token: write # the workflow's identity, which the signing certificate names
+    env:
+      VERSION: ${{ needs.image.outputs.version }}
+      COMMIT: ${{ needs.image.outputs.commit }}
+      DIGEST: ${{ needs.image.outputs.digest }}
+    steps:
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        with:
+          cosign-release: v3.1.4
+
+      - name: Sign in to the GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The image index, by its digest: the index lists the two platforms'
+      # images and their SBOM and provenance. Docker Hub's copy of it has the
+      # same digest, so this signature is checked on ghcr for both.
+      - name: Sign the image (cosign, keyless)
+        run: cosign sign --yes "$GHCR_IMAGE@$DIGEST"
+
+      # As a person checks it (docs/development.md): the signature by the
+      # release tag's name, the provenance naming this repository and the
+      # commit, and an SBOM for each platform.
+      - name: Verify the signature, the provenance and the SBOM
+        run: |
+          cosign verify "$GHCR_IMAGE:$VERSION" \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
+          echo "$GHCR_IMAGE:$VERSION is signed by $GITHUB_WORKFLOW_REF"
+          docker buildx imagetools inspect "$GHCR_IMAGE@$DIGEST" --format '{{json .Provenance}}' > provenance.json
+          for platform in linux/amd64 linux/arm64; do
+            jq -e --arg p "$platform" 'has($p)' provenance.json > /dev/null || { echo "::error::No provenance for $platform."; exit 1; }
+          done
+          grep -qF "github.com/$GITHUB_REPOSITORY" provenance.json || { echo "::error::The provenance doesn't name github.com/$GITHUB_REPOSITORY."; exit 1; }
+          grep -qF "$COMMIT" provenance.json || { echo "::error::The provenance doesn't name $COMMIT."; exit 1; }
+          docker buildx imagetools inspect "$GHCR_IMAGE@$DIGEST" --format '{{json .SBOM}}' > sbom.json
+          for platform in linux/amd64 linux/arm64; do
+            jq -e --arg p "$platform" 'has($p)' sbom.json > /dev/null || { echo "::error::No SBOM for $platform."; exit 1; }
+          done
+          echo "$DIGEST: provenance names github.com/$GITHUB_REPOSITORY at $COMMIT; an SBOM for each platform"

@@ -3,7 +3,7 @@ package app
 import (
 	"slices"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // productMigrationImpact is build-time ownership metadata kept beside the

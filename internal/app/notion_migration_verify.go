@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A migration's run ends by checking what it made against what it read from
@@ -70,8 +70,8 @@ func checkNotionMigration(app core.App, jobID, migrationID string, plan notionMi
 		converters: map[string]*notionImportViewConverter{},
 	}
 	owner := ""
-	_ = app.DB().NewQuery(`SELECT [[owner]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id}`).Bind(dbx.Params{"id": migrationID}).Row(&owner)
-	v.language, _ = serverTextLanguage(app, owner, nil)
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[owner]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id}`).Bind(dbx.Params{"id": migrationID}), &owner) // dropped read: for the language below only
+	v.language, _ = serverTextLanguage(app, owner, nil)                                                                                                     // dropped read: words only; unread, they take the default language
 	for _, database := range plan.Databases {
 		key := notionMigrationSourceKey(database.SourceID)
 		if database.Action == "merge" {

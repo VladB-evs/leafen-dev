@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Tải tệp lên không thành công.",
   "uploadServerUnreachable": "Không thể tải lên {{fileName}}: không thể kết nối đến máy chủ.",
   "uploadFileTooLarge": "Tệp quá lớn. Giới hạn tải lên hiện tại là 5 GB.",
-  "uploadUnsafeFileType": "Không thể tải lên các tệp nội dung web có thể thực thi như HTML, SVG, XML và JavaScript.",
   "uploadFinalizing": "Đang hoàn tất",
   "uploadingFile": "Đang tải {{fileName}} lên",
   "uploadPreparing": "Đang chuẩn bị",
@@ -303,6 +302,10 @@
     "removeAllConfirm": "Thành phần nội dung đồng bộ này có hơn 10 bản sao. Hủy đồng bộ hóa tất cả sẽ xóa mọi bản sao và không thể hoàn tác. Bạn có muốn tiếp tục không?",
     "removedAll_other": "Đã xóa {{count}} bản sao.",
     "unavailable": "Thành phần nội dung gốc không khả dụng.",
+    "noAccess": "Không có quyền truy cập",
+    "noAccessBody": "Chỉ những người có thể mở trang của bản gốc mới xem được nội dung bên trong.",
+    "accessRequested": "Đã yêu cầu quyền truy cập",
+    "accessRequestLater": "Thử lại sau",
     "unsyncAllKept_other": "{{count}} bản sao được giữ nguyên: bạn không thể thay đổi trang hoặc nội dung của chúng.",
     "unsyncedAll_other": "Đã hủy đồng bộ hóa {{count}} bản sao.",
     "removeAllConfirmAction": "Hủy đồng bộ hóa tất cả",
@@ -572,6 +575,7 @@
     "openInLeafen": "Mở trong Leafen"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” không được nhập vào cùng — hãy thêm nó ở đây",
     "upload": "Tải lên",
     "link": "Liên kết",
     "chooseFile": "Chọn tệp",

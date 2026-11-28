@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 var (
@@ -95,9 +95,8 @@ func loadOrganizationAuditRetentionPolicyContext(
 }
 
 // storeOrganizationAuditRetentionPolicy keeps an organization's period, or
-// with 0 drops it: an organization without one keeps its audit log (the
-// audit decision's 2026-10-21 22:25 addition — Leafen doesn't choose a
-// period for anyone).
+// with 0 drops it: an organization without one keeps its audit log (Leafen
+// doesn't choose a period for anyone).
 func storeOrganizationAuditRetentionPolicy(
 	app core.App,
 	organizationID string,

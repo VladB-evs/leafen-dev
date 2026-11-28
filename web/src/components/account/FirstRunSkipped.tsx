@@ -7,8 +7,8 @@ import { styles } from "./accountSettingsStyles";
 /**
  * "설치 때 건너뛴 것 마저 하기": the first run's steps left for later — the
  * outside address and outside agents — brought back from
- * Settings, in the app and in a browser alike (the one-program decision of
- * 2026-10-27, 5); Settings closes and the steps show (useFirstRun).
+ * Settings, in the app and in a browser alike; Settings closes and the steps
+ * show (useFirstRun).
  */
 export function FirstRunSkipped({ session }: { session: Session }) {
   const { t } = useTranslation("desktopBackground");

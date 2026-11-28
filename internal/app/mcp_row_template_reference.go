@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notion-create-pages' template_id and notion-update-page's apply_template
@@ -58,7 +58,9 @@ func mcpRowTemplateID(
 	held := ""
 	if pageID, err := resolveNotionParentPageRecordID(app, templateID); err == nil {
 		held = pageID
-	} else if database, ok, _ := loadNotionMentionedDatabase(app, mcpRowTemplateDatabaseID(app, templateID)); ok {
+	} else if database, ok, err := loadNotionMentionedDatabase(app, mcpRowTemplateDatabaseID(app, templateID)); err != nil {
+		return "", err
+	} else if ok {
 		held = database.PageID
 	}
 	if held == "" {
@@ -98,6 +100,7 @@ func mcpTemplateDatabaseNamed(app core.App, authority mcpAuthority, templateID s
 		SourceID string `db:"data_source_id"`
 		Deleted  string `db:"deleted_at"`
 	}{}
+	// dropped read: names only; unread, the template goes unnamed
 	if err := app.DB().NewQuery(`
 		SELECT [[template]].[[data_source_id]], COALESCE([[state]].[[deleted_at]], '') AS [[deleted_at]]
 		FROM {{leafen_database_templates}} AS [[template]]
@@ -112,6 +115,7 @@ func mcpTemplateDatabaseNamed(app core.App, authority mcpAuthority, templateID s
 	}
 	sourceID, unnamed := found.SourceID, kind+" of another database"
 	page, err := authorizeMCPPageRead(app, authority.PrincipalID, templateID)
+	// dropped read: names only; unread, the template is named as another database's
 	if err != nil || !mcpAuthorityReachesPage(app, authority, page.Page) {
 		return unnamed, true
 	}
@@ -120,6 +124,7 @@ func mcpTemplateDatabaseNamed(app core.App, authority mcpAuthority, templateID s
 		return unnamed, true
 	}
 	location, err := loadMCPDataSourceLocationToRead(app, sourceID)
+	// dropped read: names only; unread, the template is named as another database's
 	if err != nil {
 		return unnamed, true
 	}

@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -48,7 +48,7 @@ func attachPageBlockFileRoute(event *core.RequestEvent) error {
 	}
 	pageID, blockID := strings.TrimSpace(event.Request.PathValue("pageId")), strings.TrimSpace(event.Request.PathValue("blockId"))
 	if _, err := authorizePageBody(event.App, user.Id, pageID, permissionWorkspaceWrite); err != nil {
-		return apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.")
+		return refusalUnlessStorage(err, func() error { return apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.") })
 	}
 	input := pageFileAttachInput{}
 	if err := event.BindBody(&input); err != nil || strings.TrimSpace(input.FileID) == "" {

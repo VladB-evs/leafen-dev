@@ -88,8 +88,8 @@ func notionImportStatusFields(job *notionImportJob, detail bool) map[string]any 
 // notionImportGoingFields is a running import as a short status carries it:
 // without its counts — what it read, made and asked for comments so far —
 // which Leafen's import window shows live and the person follows there
-// (user decision 2026-11-23 "묶어서 올려"; the same day an agent passed them
-// on at each status). Its stage, step, progress (the share done and the time
+// (rather than an agent passing them on at each status). Its stage, step,
+// progress (the share done and the time
 // left) and why it stopped stay; detail gives the counts.
 func notionImportGoingFields(fields map[string]any) map[string]any {
 	for _, key := range []string{"commentBlocksDone", "commentBlocksTotal", "commentPagesDone", "commentPagesTotal", "report"} {

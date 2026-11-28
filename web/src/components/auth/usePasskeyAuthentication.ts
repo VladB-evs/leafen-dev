@@ -8,6 +8,7 @@ import { passkeyErrorLine } from "@/lib/passkeyErrorMessage";
 import { authWords, type AuthText } from "@/lib/authLine";
 import { authErrorCodes } from "@/authWire.generated";
 import type { AuthErrorContext } from "@/lib/authErrorPresentation";
+import { errorField } from "@/lib/errorField";
 
 type Run = (load: () => Promise<Session | null>, publish: (session: Session | null) => void | Promise<void>,
   context: AuthErrorContext, failure: (error: unknown) => boolean) => Promise<void>;
@@ -47,7 +48,7 @@ export function usePasskeyAuthentication({ step, otherServer, origin, run, accep
     }, async (session) => { if (session && !active.signal.aborted) await acceptSession(session); }, "auth.passkey", (error) => {
       if (active.signal.aborted) return true;
       if (offerCapacity(error)) return true;
-      if ((error as { code?: string })?.code === authErrorCodes.passkeyInvalid) pending.current = null;
+      if (errorField(error, "code") === authErrorCodes.passkeyInvalid) pending.current = null;
       setError(passkeyErrorLine(error, "auth.passkey"));
       return true;
     });

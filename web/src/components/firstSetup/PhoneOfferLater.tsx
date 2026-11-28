@@ -11,7 +11,7 @@ import { FirstRunLayer } from "./FirstRunLayer";
 
 /**
  * The phone a first setup on an address only this computer opens couldn't
- * offer (the first-setup decision of 2026-10-26, 3): once the server has an
+ * offer: once the server has an
  * outside address and the account still has one device, "이제 휴대폰도
  * 등록해 두세요" with its QR and code, once. The address choice's own last
  * screen, which shows a phone's QR, settles it as well.

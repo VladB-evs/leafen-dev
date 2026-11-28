@@ -1921,6 +1921,7 @@
     "copyText": "Kopieer teks",
     "pasteHint": "Kopieer die teks en plak dit in 'n agent soos Claude Code of Codex: dit koppel homself.",
     "keyLine": "Die sleutel wat 'n agent kry: my eie toestemmings · tot {{date}} (geselsapp-konnektore vernuwe hulself terwyl hulle gebruik word)",
+    "narrowLine": "Standaard bereik ’n agent alles wat jy bereik. Om een minder toegang te gee, maak dit eerder ’n MCP-token (Instellings → Kenmerke → Agente → MCP-adres en sleutels → Skep sleutel): een werkruimte, met die bladsye en gereedskap wat jy op sy bladsy kies.",
     "workspacesLegend": "Werkruimtes om te verbind",
     "defaultWorkspaceLine": "Verstekwerkruimte: waar die agent werk wanneer dit geen werkruimte noem nie",
     "defaultWorkspaceLabel": "Verstekwerkruimte",
@@ -1930,7 +1931,7 @@
     "cursor": "Koppel Cursor",
     "vscode": "Voeg by VS Code",
     "instructionTitle": "Reëls vir jou instruksielêer",
-    "instructionHint": "Voeg dit by jou gebruikerswye instruksielêer (~/.claude/CLAUDE.md of ~/.codex/AGENTS.md) sodat die agent Leafen oral as jou geheue gebruik; om dit later tot een vouer te beperk, skuif dit na daardie vouer se eie een (CLAUDE.md, AGENTS.md). Sluit net die adres in, nooit 'n sleutel nie.",
+    "instructionHint": "Voeg dit by waar jy kies, want niks doen dit vir jou nie: by jou gebruikerwye instruksielêer (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md of jou agent se eie), en die agent deursoek Leafen voordat dit oor jou werk in elke projek antwoord; of by een projek se eie (CLAUDE.md, AGENTS.md in sy vouer), en net werk in daardie projek doen dit. Sluit net die adres in, nooit ’n sleutel nie.",
     "httpsRequired": "Hierdie adres ({{origin}}) is nie geïnkripteer nie, so agente kan nie daaraan koppel nie.",
     "httpsRequiredChoose": "Skakel 'n openbare adres aan om oor HTTPS te koppel. Vir 'n agent op hierdie rekenaar kan jy Leafen ook by sy localhost-adres oopmaak en daar koppel.",
     "httpsRequiredAsk": "Vra die bediener se administrateur om 'n openbare adres aan te skakel. Vir 'n agent op die bediener se eie rekenaar kan jy Leafen ook by sy localhost-adres oopmaak en daar koppel.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} ander instelling",
   "auditSettingOthers_other": "{{count}} ander instellings",
   "emailRemove": "Verwyder",
-  "emailRemoved": "E-posadres verwyder"
+  "emailRemoved": "E-posadres verwyder",
+  "auditOutwardConnectionsUpdate": "Buiteverbindings aan- of afgeskakel"
 }

@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database's version, as Notion's view-version gives it (seen 2026-11-13):
@@ -159,10 +159,10 @@ func readMCPVersionDatabase(app core.App, authority mcpAuthority, target mcpHist
 	}
 	// A linked database is named as the data source it shows.
 	if database.Inline && len(database.SourceIDs) == 0 {
-		if members, err := loadMCPDatabaseContainerMemberships(app, database.ContainerID); err == nil && len(members) > 0 {
+		if members, err := loadMCPDatabaseContainerMemberships(app, database.ContainerID); err == nil && len(members) > 0 { // dropped read: names only; unread, the database goes by its own name
 			state.Name = ""
-			_ = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
-				Bind(dbx.Params{"id": members[0].DataSourceID}).Row(&state.Name)
+			_, _ = queryRow(app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
+				Bind(dbx.Params{"id": members[0].DataSourceID}), &state.Name) // dropped read: words only; unread, it goes unnamed
 		}
 	}
 	order, err := mcpDatabaseTabOrder(app, database.ContainerID)

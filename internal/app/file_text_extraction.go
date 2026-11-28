@@ -16,15 +16,15 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/ledongthuc/pdf"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // The words of pdf, docx, xlsx, pptx, HWP, HWPX, OpenDocument (odt, ods,
 // odp) and older Office (doc, xls, ppt) files reach search, so an
-// agent or a person finds a document nobody has opened (document apps
-// decision of 2026-10-10, 4). The server reads each such file once, lightly —
+// agent or a person finds a document nobody has opened. The server reads each
+// such file once, lightly —
 // the text only, no layout — and keeps it beside the file; a page's search
 // body takes the text of its file blocks as it takes their place in the page,
 // and a database page's that of the files its properties hold. What can read
@@ -388,7 +388,7 @@ func runFileTextTurn(ctx context.Context, app core.App) (int, error) {
 func readFileText(app core.App, fileID string) error {
 	record, err := app.FindRecordById(filesCollection, fileID)
 	if err != nil {
-		return nil
+		return refusedUnlessStorage(nil, err)
 	}
 	status, text, partial := fileTextStatusSkipped, "", ""
 	kind := fileTextKind(record.GetString("content_type"), record.GetString("original_name"))

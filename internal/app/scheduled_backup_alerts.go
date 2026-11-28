@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // When scheduled backups keep failing: from the second failure in a row the
@@ -71,6 +71,10 @@ func mailServerAdministrators(app core.App, settings storedAdministratorSettings
 	failed := []error{}
 	for _, id := range administrators {
 		user, err := app.FindRecordById("users", id)
+		if storageFailure(err) {
+			failed = append(failed, err)
+			continue
+		}
 		if err != nil || strings.TrimSpace(user.Email()) == "" {
 			continue
 		}

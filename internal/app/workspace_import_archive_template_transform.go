@@ -140,6 +140,7 @@ func rewriteWorkspaceImportArchiveTemplateSpans(db *sql.DB, raw json.RawMessage)
 	rewritten := make(map[string]json.RawMessage, len(spans))
 	for sourceID, value := range spans {
 		targetID, err := workspaceImportArchiveReference(db, sourceID, workspaceExportItemProperty)
+		// dropped read: a read of the archive's own file: one that fails is the archive's, the span left out
 		if err != nil {
 			continue
 		}
@@ -170,6 +171,7 @@ func rewriteWorkspaceImportArchiveTemplateProperties(
 	rewritten := make(map[string]json.RawMessage, len(properties))
 	for sourceID, value := range properties {
 		targetID, err := workspaceImportArchiveReference(db, sourceID, workspaceExportItemProperty)
+		// dropped read: a read of the archive's own file: one that fails is the archive's, the value left out
 		if err != nil {
 			continue
 		}

@@ -3,7 +3,7 @@ package app
 import (
 	"database/sql"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A content change chooses the IDs of what it writes — a block's, a data

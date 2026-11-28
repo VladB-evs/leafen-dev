@@ -16,9 +16,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	ygowebsocket "github.com/reearth/ygo/provider/websocket"
 	"golang.org/x/time/rate"
 )
@@ -147,7 +147,9 @@ func appRoomSenderOf(app core.App, grant appRoomGrant) appRoomSender {
 	}
 	sender := appRoomSender{Person: grant.PersonID}
 	var name, email string
-	_ = app.DB().NewQuery(`SELECT [[name]], [[email]] FROM {{users}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": grant.PersonID}).Row(&name, &email)
+	// dropped read: the name only labels the sender's messages in the room;
+	// unread, they show without one.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[name]], [[email]] FROM {{users}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": grant.PersonID}), &name, &email)
 	if sender.Name = strings.TrimSpace(name); sender.Name == "" {
 		sender.Name = email
 	}
@@ -205,11 +207,17 @@ func (rooms *appRooms) serve(app core.App) func(*core.RequestEvent) error {
 			return apiError(event, http.StatusUnauthorized, errorCodeAppRoomRefused, "The room ticket isn't valid.")
 		}
 		install, err := loadAppInstall(app, grant.InstallID)
+		if storageFailure(err) {
+			return err
+		}
 		if err != nil || install.Status != "active" || install.RemovedAt != 0 {
 			return apiError(event, http.StatusNotFound, errorCodeAppInstallNotFound, "App not found.")
 		}
 		_, manifest, err := loadAppPackage(app, install.PackageHash)
-		if err != nil || manifest.Realtime == nil {
+		if err != nil {
+			return appPlatformFailure(event, err)
+		}
+		if manifest.Realtime == nil {
 			return apiError(event, http.StatusForbidden, errorCodeAppRoomRefused, "The app has no rooms.")
 		}
 		name := appRoomName(grant.InstallID, grant.Tenancy, grant.Room)
@@ -364,11 +372,13 @@ func (rooms *appRooms) answerFromWorker(app core.App) ygowebsocket.StatelessHook
 		}
 		go runGuarded(app, "app room message", func() {
 			install, err := loadAppInstall(app, grant.InstallID)
+			// dropped read: a room message is passed to the worker as it comes; unread, this one isn't, and the room goes on
 			if err != nil || install.Status != "active" {
 				return
 			}
 			_, manifest, err := loadAppPackage(app, install.PackageHash)
 			// A loop app's messages go only to its room's loop.
+			// dropped read: a room message is passed to the worker as it comes; unread, this one isn't, and the room goes on
 			if err != nil || manifest.Realtime == nil || manifest.Realtime.Worker == "" || manifest.Realtime.Loop {
 				return
 			}

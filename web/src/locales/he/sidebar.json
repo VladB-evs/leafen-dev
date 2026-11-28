@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "סגירת תפריט סביבת העבודה",
   "workspaceMenu": "תפריט סביבת העבודה",
   "workspaceExportDialogTitle": "ייצוא",
-  "workspaceExportNativeDescription": "גיבוי מלא של Leafen להעברה או לשחזור של סביבת העבודה הזו. הפורמט הזה שומר על המבנה והמטא-נתונים של Leafen.",
+  "workspaceExportNativeDescription": "עותק ללא אובדן של סביבת העבודה הזו, כולל קבצים ותגובות, שניתן לייבא באמצעות Leafen אל סביבת עבודה ריקה.",
   "workspaceExportCurrentJob": "ייצוא סביבת העבודה הנוכחי",
   "workspaceExportStarting": "בתהליך התחלה...",
   "workspaceExportRetry": "לנסות שוב",

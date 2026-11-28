@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // workspaceExportDateMention is a date mention as an export writes it. The
@@ -57,6 +57,7 @@ func workspaceExportLanguage(app core.App, job storedJob, payload workspaceExpor
 	if payload.Language != "" {
 		return payload.Language
 	}
+	// dropped read: words' language only; unread, the default is used
 	if language, err := serverTextLanguage(app, job.Owner, nil); err == nil {
 		return language
 	}

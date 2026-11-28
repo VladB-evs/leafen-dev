@@ -34,7 +34,8 @@
     "date": "તારીખ",
     "list": "સૂચિ",
     "people": "લોકો",
-    "special": "વિશેષ"
+    "special": "વિશેષ",
+    "variables": "ચલો"
   },
   "definition": "વ્યાખ્યા",
   "showDefinition": "દસ્તાવેજીકરણ બતાવો",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}()માં આર્ગ્યુમેન્ટ ઓછા છે: {{expected}} આર્ગ્યુમેન્ટની જરૂર છે, પણ {{given}} જ છે.",
     "argumentExtra": "{{name}}() માટે આર્ગ્યુમેન્ટ ઘણા વધારે છે.",
     "callFailed": "{{name}}() ચલાવી શકાયું નથી.",
+    "notCalled": "{{name}}() ચલાવવા માટે તેના કૌંસ જરૂરી છે.",
+    "noArguments": "{{name}}() કોઈ મૂલ્યો લેતું નથી, તેથી તેને કોઈ મૂલ્ય પછી વાપરી શકાતું નથી.",
+    "identifierExpected": "અહીં નામ આવવું જોઈએ.",
     "roundNonInteger": "રાઉન્ડિંગ માટે દશાંશ સ્થાનોની પૂર્ણ સંખ્યા જરૂરી છે, {{precision}} નહીં.",
     "roundTooManyPlaces": "રાઉન્ડિંગ 12 દશાંશ સ્થાનો પર અટકે છે, તેથી {{precision}} કામ નહીં કરે.",
     "toNumberList": "સૂચિને toNumber()માં પસાર કરી શકાતી નથી; એક વસ્તુ માટે first() અથવા at() વાપરો, અથવા દરેક માટે map() વાપરો.",

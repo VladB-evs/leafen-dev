@@ -9,8 +9,8 @@ import styles from "./AdministratorSettingsPage.module.css";
 
 /**
  * 백업 상태: the last backup with what it went through and sent, a backup
- * going now as far as it has got (user 2026-11-22: 46 minutes said only
- * "백업하는 중"), the last attempt's failure and where it stopped, the next
+ * going now as far as it has got (46 minutes can say only "백업하는 중"
+ * otherwise), the last attempt's failure and where it stopped, the next
  * backup and a backup now, how many are kept, and the way to restoring.
  */
 export function ScheduledBackupStatus({ schedule, running, canRun, busy, ranHere, error, message, placeSet, onRunNow, onWriteHere, onOpenRestore }: {

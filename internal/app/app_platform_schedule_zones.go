@@ -9,9 +9,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Where and for whom a schedule runs (docs/app-platform.md 11): its time
@@ -108,10 +108,16 @@ func personAppSchedules(app core.App, userID string) ([]appPersonScheduleWire, e
 	schedules := []appPersonScheduleWire{}
 	for _, installID := range installIDs {
 		install, err := loadAppInstall(app, installID)
+		if storageFailure(err) {
+			return nil, err
+		}
 		if err != nil {
 			continue
 		}
 		_, manifest, err := loadAppPackage(app, install.PackageHash)
+		if storageFailure(err) {
+			return nil, err
+		}
 		if err != nil {
 			continue
 		}

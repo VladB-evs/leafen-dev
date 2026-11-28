@@ -34,7 +34,8 @@
     "date": "تاریخ",
     "list": "فهرست",
     "people": "افراد",
-    "special": "ویژه"
+    "special": "ویژه",
+    "variables": "متغیرها"
   },
   "definition": "تعریف",
   "showDefinition": "نمایش مستندات",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() آرگومان کم دارد: به {{expected}} آرگومان نیاز دارد، اما {{given}} آرگومان گرفته است.",
     "argumentExtra": "تعداد آرگومان‌های {{name}}() بیش از حد است.",
     "callFailed": "{{name}}() اجرا نشد.",
+    "notCalled": "{{name}}() برای اجرا به پرانتز نیاز دارد.",
+    "noArguments": "{{name}}() هیچ مقداری نمی‌گیرد، بنابراین نمی‌توان آن را بعد از یک مقدار به کار برد.",
+    "identifierExpected": "اینجا باید یک نام باشد.",
     "roundNonInteger": "تعداد رقم‌های اعشار برای گرد کردن باید عدد صحیح باشد، نه {{precision}}.",
     "roundTooManyPlaces": "گرد کردن تا ۱۲ رقم اعشار بیشتر نمی‌رود، بنابراین {{precision}} کار نمی‌کند.",
     "toNumberList": "فهرست را نمی‌توان به toNumber() داد؛ برای یک مورد از first() یا at() و برای هر مورد از map() استفاده کنید.",

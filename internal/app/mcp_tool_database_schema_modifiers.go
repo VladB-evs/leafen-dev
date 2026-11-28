@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's CREATE TABLE lets a column say more after its type (seen in its
@@ -262,19 +262,23 @@ func mcpDatabaseSchemaOptionID(propertyID, kind string, index int) string {
 // following their device or not chosen, Korean, as an agent's path carries
 // no request of theirs (personLanguageCode).
 func mcpPersonWords(app core.App, principalID string) func(string) string {
-	same := func(word string) string { return word }
-	catalog, err := readDatabaseStarterCatalog()
-	if err != nil {
-		return same
-	}
-	words := databaseStarterLanguage(catalog, personLanguageCode(app, principalID, nil))
+	words := databaseStarterLanguage(personLanguageCode(app, principalID, nil))
 	return func(word string) string {
 		if translated, found := words[word]; found {
+			return translated
+		}
+		if translated, found := words[notionTypeWordSpellings[word]]; found {
 			return translated
 		}
 		return word
 	}
 }
+
+// notionTypeWordSpellings are the official database types' words Notion's
+// API spells as the screens' words don't: the projects type's last status
+// "Cancelled" (notion_database_types.go, seen 2026-11-05) is the screens'
+// "Canceled" (docs/screen-words.md), which the words are written under.
+var notionTypeWordSpellings = map[string]string{"Cancelled": "Canceled"}
 
 // newStatusWords puts a new status's three options and groups in the words
 // of the person who makes it, as Notion names a status property it makes

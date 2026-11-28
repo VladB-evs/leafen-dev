@@ -323,7 +323,7 @@ export function useBlockSelectionKeys({ adapter, rootRef, nested, rootBlockId, s
         if (event.shiftKey && !join.current && (join.current = joinViewFromBelow(adapter.graph, rootRef.current, current, moved, event.key === "ArrowUp"))) return;
         const next = placeChoice(selectable(moved.selection), moved.places);
         walk.current = { ends: moved.walk, selection: next };
-        keepJoin(join, next);
+        keepJoin(join, next, event.shiftKey);
         setSelection(next);
         show(moved.walk?.focus, event.shiftKey && event.key === "ArrowDown");
       } else if (event.key === "Tab") {

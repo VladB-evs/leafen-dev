@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -93,7 +93,7 @@ func applyPublicSitePreview(app core.App, state storedPublicMutationState, input
 		}
 		files, err := loadGraphFileAuthorityRecords(app, state.WorkspaceID, []string{image.fileID})
 		if err != nil {
-			return publicMutationFieldRefused(image.field, "%s names no file of the workspace", image.field)
+			return refusedUnlessStorage(publicMutationFieldRefused(image.field, "%s names no file of the workspace", image.field), err)
 		}
 		for _, file := range files {
 			if _, allowed := publicSiteAssetContentTypes[strings.ToLower(file.ContentType)]; !allowed {

@@ -34,7 +34,8 @@
     "date": "Tarehe",
     "list": "Orodha",
     "people": "Watu",
-    "special": "Maalum"
+    "special": "Maalum",
+    "variables": "Vigezo"
   },
   "definition": "Ufafanuzi",
   "showDefinition": "Onyesha nyaraka",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() inakosa hoja: inahitaji {{expected}} lakini ina {{given}}.",
     "argumentExtra": "Hoja nyingi mno kwa {{name}}().",
     "callFailed": "{{name}}() haikuweza kuendeshwa.",
+    "notCalled": "{{name}}() inahitaji mabano ili ifanye kazi.",
+    "noArguments": "{{name}}() haipokei thamani, kwa hivyo haiwezi kutumika baada ya thamani.",
+    "identifierExpected": "Hapa panatakiwa jina.",
     "roundNonInteger": "Ufupishaji unahitaji nambari kamili ya sehemu za desimali, si {{precision}}.",
     "roundTooManyPlaces": "Ufupishaji hufikia kikomo cha sehemu 12 za desimali, kwa hivyo {{precision}} haiwezi kutumika.",
     "toNumberList": "Orodha haiwezi kuingizwa kwenye toNumber(); tumia first() au at() kwa kipengee kimoja, au map() kwa kila kimoja.",

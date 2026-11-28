@@ -7,8 +7,7 @@ import type { RichtextPageLinks } from "./richtextPageLinks";
 // A published page shows its text as the server projected it for the
 // visitor: a page or database it mentions opens inside the share link or
 // site, and one the visitor cannot open shows only "사용 권한 없음", as
-// Notion's public pages do (seen 2026-10-01), a page's leading to its own
-// address in the app (user decision 2026-10-01).
+// Notion's public pages do, a page's leading to its own address in the app.
 
 /** The published page's links for its text, or null in the app. */
 export function usePublicRichtextLinks(): RichtextPageLinks | null {

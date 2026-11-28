@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"crypto/tls"
 	"errors"
 	"fmt"
@@ -11,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const authSMTPTimeout = 5 * time.Second
@@ -109,6 +110,9 @@ func smtpFailedAt(step smtpStep, err error) error { return smtpStepError{step: s
 
 func sendConfiguredSMTP(settings storedAdministratorSettings, password, recipient string, message []byte) (smtpDeliveryOutcome, error) {
 	address := net.JoinHostPort(settings.SMTPHost, fmt.Sprint(settings.SMTPPort))
+	if err := outwardDestinationRefused(context.Background(), settings.SMTPHost); err != nil {
+		return smtpDeliverySettledFailure, smtpFailedAt(smtpStepConnect, err)
+	}
 	dialer := &net.Dialer{Timeout: authSMTPTimeout}
 	var connection net.Conn
 	var err error

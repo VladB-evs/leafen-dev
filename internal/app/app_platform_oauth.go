@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // Outside sign-in for apps (docs/app-platform.md 8): a person connects an
@@ -154,7 +154,7 @@ func completeAppOAuth(ctx context.Context, app core.App, state, code string) (st
 	err := app.DB().NewQuery(`SELECT [[install_id]], [[provider]], [[person_id]], [[verifier]], [[redirect_uri]], [[expires_at]]
 		FROM {{leafen_app_oauth_states}} WHERE [[state_hash]] = {:hash}`).Bind(dbx.Params{"hash": hash}).One(&row)
 	if err != nil {
-		return storedAppInstall{}, "", fmt.Errorf("%w: the login expired or was used; start again", errAppOAuthFailed)
+		return storedAppInstall{}, "", refusedUnlessStorage(fmt.Errorf("%w: the login expired or was used; start again", errAppOAuthFailed), err)
 	}
 	if _, err := app.DB().Delete(appOAuthStatesTable, dbx.HashExp{"state_hash": hash}).Execute(); err != nil {
 		return storedAppInstall{}, "", err

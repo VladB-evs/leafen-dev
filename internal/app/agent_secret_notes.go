@@ -6,14 +6,14 @@ import (
 )
 
 // The operations that take or answer with a secret, and what the operations
-// list (leafen_operations) says beside each (user decision 2026-11-22: an
+// list (leafen_operations) says beside each (an
 // agent puts a secret in itself without the value entering its
 // conversation): an agent that can run commands is pointed first to
 // `leafen mcp secret` on its computer, naming the file, environment variable
 // or keychain item that holds each value, and keeps what the operation
 // answers with the same way (mcp_secret_command.go). It is guidance, never a
-// gate: leafen_call takes and answers the same fields as before ("mcp로
-// 모든게 다 되야되", 11:2x). Only an agent that may not handle secrets leaves
+// gate: leafen_call takes and answers the same fields as before, as every task
+// goes through MCP. Only an agent that may not handle secrets leaves
 // them to its person (secretsFromPerson, where a person step holds the
 // operation: person_step_operations.go).
 
@@ -24,7 +24,7 @@ import (
 // outside service's key or token, a mail server's password, a code another
 // server made — which the agent puts in from where it is, or a value nobody
 // holds yet: a password made for someone, a person's new one. Such a field is
-// Made (user 2026-11-23 "에이전트가 알아서 해줘야지", "이거 대원칙 어기는거잖아"):
+// Made (an agent does it by itself, never handing it to its person):
 // left out, Leafen makes it (newMadePassword) and answers it
 // this once in the field named, so an agent keeps it with --save-file and
 // hands it over without seeing it, and an agent not allowed to handle

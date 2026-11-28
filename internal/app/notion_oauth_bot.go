@@ -6,8 +6,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A public connection is its own bot user, as a Notion public connection
@@ -47,6 +47,7 @@ func notionMentionBot(app core.App, workspaceID, userID string) (notionDirectory
 		return notionDirectoryBot{}, false
 	}
 	bot, found, err := findNotionDirectoryBot(app, workspaceID, userID)
+	// dropped read: names only; unread, the mention is read as a person's
 	return bot, err == nil && found
 }
 
@@ -73,6 +74,7 @@ func notionTokenMentionBot(app core.App, workspaceID, userID string) (peopleValu
 	}
 	bots, err := loadPeopleValueBots(app, workspaceID, []string{id})
 	bot, found := bots[id]
+	// dropped read: names only; unread, the mention is read as a person's
 	return bot, err == nil && found && bot.TokenID != ""
 }
 

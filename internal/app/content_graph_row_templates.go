@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A row made on a device first (web lib/rowMadeHere.ts) starts from a
@@ -155,8 +155,12 @@ func (p *pocketBaseYgoPersistence) writeRowBodyMadeHere(event *core.RequestEvent
 	if err := validateContentGraphCompoundInput(&input); err != nil {
 		return err
 	}
-	restoreGraphWriteAsStored(p.app, &input)
-	appGraphWriteInMadeNames(p.app, event.Get(userKeyAuthorityKey), &input)
+	if err := restoreGraphWriteAsStored(p.app, &input); err != nil {
+		return err
+	}
+	if err := appGraphWriteInMadeNames(p.app, event.Get(userKeyAuthorityKey), &input); err != nil {
+		return err
+	}
 	_, err = p.applyContentGraphMutationContext(event.Request.Context(), principalID, fill.RowID, input,
 		contentGraphMutationHooks{EnforcePageLock: true, PersonChange: true, LiftedTextBlockIDs: lifted, SearchFromNamedBlocks: true,
 			StructuralAppend: true, Words: words, TellRoom: true})

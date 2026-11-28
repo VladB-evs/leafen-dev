@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A thread on words in a simple table's cell is its row's, as Notion's is
@@ -90,6 +90,7 @@ func commentTableCellThreads(app core.App, pageID string, blockIDs []string) map
 		ID      string `db:"id"`
 		Content string `db:"content"`
 	}{}
+	// dropped read: places discussions only; unread, they are listed without their cells
 	if err := app.DB().NewQuery(`
 		SELECT [[id]],[[content]] FROM {{leafen_blocks}} WHERE [[page_id]]={:pageId} AND [[type]]={:type}
 	`).Bind(dbx.Params{"pageId": pageID, "type": graphBlockTypeTableRow}).All(&rows); err != nil {

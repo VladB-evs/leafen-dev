@@ -3,8 +3,8 @@ package app
 import (
 	"context"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Notion's setup guide and memory search, as Leafen has them (Notion's MCP,

@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "பணியிட மெனுவை மூடு",
   "workspaceMenu": "பணியிட மெனு",
   "workspaceExportDialogTitle": "ஏற்றுமதி",
-  "workspaceExportNativeDescription": "இந்தப் பணியிடத்தை இடமாற்றுவதற்கும் மீட்டமைப்பதற்கும் ஒரு முழுமையான Leafen காப்புப்பிரதி. இந்த வடிவம் Leafen கட்டமைப்பையும் மெட்டாடேட்டாவையும் பாதுகாக்கிறது.",
+  "workspaceExportNativeDescription": "கோப்புகள் மற்றும் கருத்துகள் உட்பட இந்தப் பணியிடத்தின் இழப்பற்ற நகல்; Leafen இதைக் காலியான பணியிடத்தில் இறக்குமதி செய்ய முடியும்.",
   "workspaceExportCurrentJob": "தற்போதைய பணியிட ஏற்றுமதி",
   "workspaceExportStarting": "தொடங்குகிறது…",
   "workspaceExportRetry": "மீண்டும் முயற்சி",

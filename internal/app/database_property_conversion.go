@@ -6,12 +6,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -367,7 +366,7 @@ func databasePropertyConversionOperations(
 	if targetConfig == nil {
 		targetConfig = map[string]any{}
 	}
-	names := databasePropertyConversionNamesIn(app)
+	names, namesFailed := databasePropertyConversionNamesIn(app)
 	rules, err := databasePropertyConversionRulesFor(conversion.ListedOptions, conversion.FromType, conversion.ToType,
 		fromConfig, targetConfig, names)
 	if err != nil {
@@ -423,6 +422,10 @@ func databasePropertyConversionOperations(
 		} else {
 			value, spans, err = read(from)
 		}
+		if err == nil {
+			// A name the database failed to read writes no value from it.
+			err = namesFailed()
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -459,44 +462,6 @@ func databasePropertyConversionOperations(
 		Name: stored.Name, Position: stored.Position, Config: config,
 	}}
 	return append([]graphOperation{property}, operations...), nil
-}
-
-func databasePropertyConversionNamesIn(app core.App) databasePropertyConversionNames {
-	return databasePropertyConversionNames{
-		Person: databasePropertyConversionPersonName(app),
-		Page:   func(id string) string { return databaseRowPageTitle(app, id) },
-		Rows: func(dataSourceID string) []databasePropertyConversionRow {
-			rows := []databasePropertyConversionRow{}
-			if err := app.DB().NewQuery(`
-				SELECT [[row]].[[id]] AS [[id]], COALESCE([[title]].[[value]], '') AS [[title]]
-				FROM {{leafen_database_rows}} AS [[row]]
-				LEFT JOIN {{leafen_database_row_values}} AS [[title]]
-					ON [[title]].[[row_id]] = [[row]].[[id]] AND [[title]].[[type]] = 'title'
-				WHERE ` + databaseSourceRowsSQL("[[row]]", "{:source}") + `
-					AND NOT EXISTS (SELECT 1 FROM {{leafen_database_row_trash}} AS [[trash]] WHERE [[trash]].[[row_id]] = [[row]].[[id]])
-				ORDER BY [[row]].[[position]], [[row]].[[id]]`,
-			).Bind(dbx.Params{"source": dataSourceID}).All(&rows); err != nil {
-				return nil
-			}
-			for index := range rows {
-				rows[index].Title = databaseRowTitleText(rows[index].Title)
-			}
-			return rows
-		},
-	}
-}
-
-func databasePropertyConversionPersonName(app core.App) func(string) string {
-	return func(id string) string {
-		record, err := app.FindRecordById("users", id)
-		if err != nil {
-			return ""
-		}
-		if name := strings.TrimSpace(record.GetString("name")); name != "" {
-			return name
-		}
-		return record.GetString("email")
-	}
 }
 
 func settleDatabasePropertyConversionTurn(app core.App, turn databasePropertyConversionTurn) error {

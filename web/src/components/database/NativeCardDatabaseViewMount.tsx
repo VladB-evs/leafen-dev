@@ -283,6 +283,9 @@ export function NativeCardDatabaseViewMount({
     return tableAdapter?.commitRows([{ ...row, values: { ...row.values, [propertyId]: { type: property.type, value } } }], () => isCurrent(context as CalendarViewOperationContext)) ?? Promise.resolve();
   };
 
+  // Several rows written together, one step of ⌘Z: a person's group given another person from its chip (GroupPersonPicker).
+  const commitRows = (rows: readonly GraphRow[], context: { signal: AbortSignal }) => tableAdapter?.commitRows([...rows], () => isCurrent(context as CalendarViewOperationContext)) ?? Promise.resolve();
+
   // A card or post starts with what the view's filters ask for, as a table's row does.
   const filterSeeds = () => graphViewFilterSeeds(properties, view,
     { currentUserId, currentPageId: contextPageId ?? pageId }, nativeBoardQueryBounds);
@@ -296,6 +299,7 @@ export function NativeCardDatabaseViewMount({
     const operations: GalleryViewOperations = {
       createRow: (context, seeds, place, alongside) => createRow({ ...filterSeeds(), ...seeds }, context, null, place, false, alongside),
       moveRows,
+      commitRows,
       setRowProperty: updateRow,
       ...noResults,
       ...(tableAdapter && !structureLocked ? {
@@ -334,6 +338,7 @@ export function NativeCardDatabaseViewMount({
     const operations: ListViewOperations = {
       createRow: (seeds, context, parentId, place, atOnce, alongside) => createRow(seedRecord(seeds), context, parentId, place, atOnce, alongside),
       moveRows,
+      commitRows,
       loadMoreCards, madeRowIds: currentWindow.made, setCardLoadLimit,
       isCurrent,
       loadSubitemRows: (parentId) => Promise.resolve(localWindow(parentId)),

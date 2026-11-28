@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What an agent's action waiting for its person reads as — the question
@@ -208,10 +208,12 @@ type mcpActionNamer struct {
 	names    map[string]string
 }
 
+// Its reads only word an approval and fail closed: a read that failed leaves
+// the id unnamed, as one the person doesn't reach — it names nothing more.
 func newMCPActionNamer(app core.App, personID, operation, language string) *mcpActionNamer {
 	namer := &mcpActionNamer{app: app, personID: personID, language: language, names: map[string]string{}}
 	if _, path, _ := strings.Cut(operation, " "); strings.HasPrefix(path, "/admin/") {
-		namer.admin, _ = isAdministrator(app, personID)
+		namer.admin, _ = isAdministrator(app, personID) // dropped read: fails closed, as the namer's reads do
 	}
 	return namer
 }
@@ -251,7 +253,7 @@ func (namer *mcpActionNamer) named(field, id string, values [][2]string) (string
 	switch field {
 	case "workspaceId", "workspaceIds":
 		return namer.remembered("workspace", id, func() (string, bool) {
-			if role, _ := workspaceRoleOf(app, person, id); role == "" && !namer.admin {
+			if role, _ := workspaceRoleOf(app, person, id); role == "" && !namer.admin { // dropped read: fails closed
 				return "", false
 			}
 			return namer.column(`SELECT [[name]] FROM {{leafen_workspaces}} WHERE [[id]] = {:id}`, id)
@@ -259,6 +261,7 @@ func (namer *mcpActionNamer) named(field, id string, values [][2]string) (string
 	case "pageId", "pageIds", "navigationPageIds":
 		return namer.remembered("page", id, func() (string, bool) {
 			page, err := app.FindRecordById(pagesCollection, id)
+			// dropped read: names in the approval's words only; unread, the id goes unnamed
 			if err != nil || !namer.admin && !namer.opens(id) {
 				return "", false
 			}
@@ -273,7 +276,7 @@ func (namer *mcpActionNamer) named(field, id string, values [][2]string) (string
 				return "", false
 			}
 			return mcpNamedOrCalled(databaseRowPageTitle(app, id), func() string {
-				row, _ := app.FindRecordById(pagesCollection, id)
+				row, _ := app.FindRecordById(pagesCollection, id) // dropped read: unread, it is called untitled
 				return mcpUntitledPageNameIn(app, namer.language, row)
 			}), true
 		})
@@ -285,7 +288,7 @@ func (namer *mcpActionNamer) named(field, id string, values [][2]string) (string
 			}
 			title, _ := namer.column(`SELECT [[title]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`, id)
 			return mcpNamedOrCalled(title, func() string {
-				location, _ := loadMCPDataSourceLocationToRead(app, id)
+				location, _ := loadMCPDataSourceLocationToRead(app, id) // dropped read: unread, it is called untitled
 				return mcpUntitledDataSourceNameIn(app, namer.language, location)
 			}), true
 		})
@@ -303,14 +306,16 @@ func (namer *mcpActionNamer) named(field, id string, values [][2]string) (string
 	case "userId", "userIds", "accountId", "principalId":
 		return namer.remembered("person", id, func() (string, bool) {
 			shared := 0
-			_ = app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_workspace_memberships}} [[them]]
+			// dropped read: fails closed, as the namer's reads do.
+			_, _ = queryRow(app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_workspace_memberships}} [[them]]
 				JOIN {{leafen_workspace_memberships}} [[me]] ON [[me]].[[workspace_id]] = [[them]].[[workspace_id]]
 				WHERE [[them]].[[user_id]] = {:id} AND [[me]].[[user_id]] = {:person}`).
-				Bind(dbx.Params{"id": id, "person": person}).Row(&shared)
+				Bind(dbx.Params{"id": id, "person": person}), &shared)
 			if shared == 0 && !namer.admin && !namer.sharesOrganization(id) {
 				return "", false
 			}
 			var name, email string
+			// dropped read: names in the approval's words only; unread, the person goes unnamed
 			if err := app.DB().NewQuery(`SELECT [[name]], [[email]] FROM {{users}} WHERE [[id]] = {:id}`).
 				Bind(dbx.Params{"id": id}).Row(&name, &email); err != nil {
 				return "", false
@@ -323,7 +328,7 @@ func (namer *mcpActionNamer) named(field, id string, values [][2]string) (string
 			if !found {
 				return "", false
 			}
-			if role, _ := workspaceRoleOf(app, person, workspaceID); role == "" {
+			if role, _ := workspaceRoleOf(app, person, workspaceID); role == "" { // dropped read: fails closed
 				return "", false
 			}
 			return namer.column(`SELECT [[name]] FROM {{leafen_workspace_permission_groups}} WHERE [[id]] = {:id}`, id)
@@ -358,7 +363,7 @@ func (namer *mcpActionNamer) named(field, id string, values [][2]string) (string
 			if !found {
 				return "", false
 			}
-			if role, _ := workspaceRoleOf(app, person, workspaceID); role == "" {
+			if role, _ := workspaceRoleOf(app, person, workspaceID); role == "" { // dropped read: fails closed
 				return "", false
 			}
 			return namer.column(`SELECT [[email]] FROM {{leafen_workspace_invitations}} WHERE [[id]] = {:id}`, id)
@@ -384,6 +389,7 @@ func (namer *mcpActionNamer) named(field, id string, values [][2]string) (string
 
 func (namer *mcpActionNamer) column(query, id string) (string, bool) {
 	value := ""
+	// dropped read: names in the approval's words only; unread, the id goes unnamed
 	if err := namer.app.DB().NewQuery(query).Bind(dbx.Params{"id": id}).Row(&value); err != nil {
 		return "", false
 	}
@@ -393,21 +399,24 @@ func (namer *mcpActionNamer) column(query, id string) (string, bool) {
 // opens says the person reads the page.
 func (namer *mcpActionNamer) opens(pageID string) bool {
 	_, err := authorizePageAccessRole(namer.app, namer.personID, pageID, pageAccessRoleView)
+	// dropped read: names in the approval's words only; unread, the page is taken as one the person can't open
 	return err == nil
 }
 
 func (namer *mcpActionNamer) memberOfOrganization(organizationID string) bool {
 	count := 0
-	_ = namer.app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_organization_memberships}} WHERE [[organization]] = {:organization}
-		AND [[user]] = {:person}`).Bind(dbx.Params{"organization": organizationID, "person": namer.personID}).Row(&count)
+	// dropped read: fails closed, as the namer's reads do.
+	_, _ = queryRow(namer.app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_organization_memberships}} WHERE [[organization]] = {:organization}
+		AND [[user]] = {:person}`).Bind(dbx.Params{"organization": organizationID, "person": namer.personID}), &count)
 	return count > 0 || namer.admin
 }
 
 func (namer *mcpActionNamer) sharesOrganization(userID string) bool {
 	count := 0
-	_ = namer.app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_organization_memberships}} [[them]]
+	// dropped read: fails closed, as the namer's reads do.
+	_, _ = queryRow(namer.app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_organization_memberships}} [[them]]
 		JOIN {{leafen_organization_memberships}} [[me]] ON [[me]].[[organization]] = [[them]].[[organization]]
-		WHERE [[them]].[[user]] = {:id} AND [[me]].[[user]] = {:person}`).Bind(dbx.Params{"id": userID, "person": namer.personID}).Row(&count)
+		WHERE [[them]].[[user]] = {:id} AND [[me]].[[user]] = {:person}`).Bind(dbx.Params{"id": userID, "person": namer.personID}), &count)
 	return count > 0
 }
 

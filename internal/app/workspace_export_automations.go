@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // workspaceExportItemDatabaseAutomation is an archive's database automation.
 const workspaceExportItemDatabaseAutomation = "databaseAutomation"

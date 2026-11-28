@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen nie może potwierdzić, czy zmiana klucza dostępu została zakończona.",
         "stateCheckAction": "Odśwież listę kluczy dostępu przed ponowną próbą. Jeśli nowy klucz został utworzony, ale nie został tu zapisany, sprawdź menedżer kluczy na swoim urządzeniu."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Wczytanie ustawienia połączeń zewnętrznych",
+        "deniedEffect": "Ustawienie połączeń zewnętrznych nie zostało wczytane; nic nie zostało zmienione.",
+        "uncertainEffect": "Leafen nie może potwierdzić, czy połączenia zewnętrzne są włączone.",
+        "stateCheckAction": "Przed zmianą wczytaj ustawienie ponownie."
+      },
+      "save": {
+        "operation": "Włączenie lub wyłączenie połączeń zewnętrznych",
+        "deniedEffect": "Połączenia zewnętrzne pozostały bez zmian.",
+        "uncertainEffect": "Leafen nie może potwierdzić, czy zmiana została zapisana.",
+        "stateCheckAction": "Przed ponowną zmianą wczytaj ustawienie, aby sprawdzić, czy połączenia zewnętrzne są włączone."
+      }
     }
   },
   "correctable": {

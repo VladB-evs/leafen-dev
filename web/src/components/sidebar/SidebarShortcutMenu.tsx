@@ -36,8 +36,8 @@ export function sidebarOpenModeLabel(mode: SidebarOpenMode, t: (key: string) => 
  * A shortcut's moving and removing rows, as Notion ends every shortcut's
  * menu (seen 2026-10-30): "위로 옮기기" unless it is first, "아래로 옮기기"
  * unless it is last, "단축키 제거", then a line and "사이드바 사용자 지정".
- * Notion's "탭으로 이동" among them goes with its tabs (the one-sidebar
- * decision of 2026-10-29). In a customize list the row's × removes it.
+ * Notion's "탭으로 이동" among them goes with its tabs. In a customize list
+ * the row's × removes it.
  */
 export function sidebarShortcutArrangeRows(t: (key: string) => string, { close, onMove, onRemove, onCustomize, customizing = false }: {
   close(restoreFocus?: boolean): void;

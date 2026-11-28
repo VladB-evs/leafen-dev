@@ -4,15 +4,15 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The server's settings are saved in one request (PATCH /admin/settings),
 // and some of them are an administrator's safeguards over who comes in: who
 // may sign up, whether existing accounts may be added to workspaces, whether
 // sign-up confirms the email address, and the sign-in providers. An agent
-// changing one of these asks its person every time (user_key_admin_routes.go,
-// decided 2026-11-13); a request that changes only the server's mail, map,
+// changing one of these asks its person every time (user_key_admin_routes.go);
+// a request that changes only the server's mail, map,
 // updates, name and the rest goes ahead as before.
 
 // administratorSettingsChangeSafeguards says the request changes one of
@@ -21,6 +21,7 @@ import (
 // can't read, or a body that isn't the settings' JSON, ask.
 func administratorSettingsChangeSafeguards(app core.App, _ userKeyAuthority, body []byte) bool {
 	current, err := loadAdministratorSettings(app)
+	// dropped read: unread, the change is taken as one the safeguard holds, the safe side
 	if err != nil {
 		return true
 	}

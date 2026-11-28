@@ -34,7 +34,8 @@
     "date": "日付",
     "list": "リスト",
     "people": "ユーザー",
-    "special": "特別"
+    "special": "特別",
+    "variables": "変数"
   },
   "definition": "定義",
   "showDefinition": "ドキュメントを表示",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}()の引数が足りません。{{expected}}個必要ですが、{{given}}個しかありません。",
     "argumentExtra": "{{name}}()の引数が多すぎます。",
     "callFailed": "{{name}}()を実行できませんでした。",
+    "notCalled": "{{name}}()を実行するには括弧が必要です。",
+    "noArguments": "{{name}}()は値を受け取らないため、値の後に使えません。",
+    "identifierExpected": "ここには名前が必要です。",
     "roundNonInteger": "丸めの桁数は整数で指定してください。{{precision}}は使用できません。",
     "roundTooManyPlaces": "丸めの桁数は12桁までなので、{{precision}}は使用できません。",
     "toNumberList": "リストはtoNumber()に渡せません。1つの項目ならfirst()かat()を、各項目ならmap()を使ってください。",

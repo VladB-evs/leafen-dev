@@ -6,8 +6,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database's, its data sources' and its views' events, as Notion's
@@ -235,6 +235,9 @@ func recordDatabaseHistoryWebhookEvents(
 		// own, in the trash from the start; its parent is still the
 		// database it left.
 		origin, told := "", false
+		// dropped read: webhook events are recorded beside the change and never
+		// fail it (recordEventWebhookEvent logs one it can't record); unread,
+		// the database is told of as one not in the trash.
 		if trashed, _ := databaseContainerIsTrashed(app, containerID); trashed && !note.Existed {
 			for otherID, other := range all {
 				if len(note.SourcesAfter) > 0 && slices.Contains(other.SourcesBefore, note.SourcesAfter[0]) &&
@@ -326,9 +329,11 @@ func recordDatabaseHistoryWebhookEvents(
 		Kind   string `db:"kind"`
 	}{}
 	if encoded, err := json.Marshal(deleted); err == nil && len(deleted) > 0 {
-		_ = app.DB().NewQuery(`SELECT [[container]].[[id]], [[container]].[[page_id]], [[container]].[[parent_block_id]], [[container]].[[kind]]
+		// dropped read: recorded beside the change, as above; unread, the
+		// deleted blocks' databases aren't told of.
+		_ = queryAll(app.DB().NewQuery(`SELECT [[container]].[[id]], [[container]].[[page_id]], [[container]].[[parent_block_id]], [[container]].[[kind]]
 			FROM json_each({:ids}) AS [[gone]] JOIN {{leafen_database_containers}} AS [[container]] ON [[container]].[[id]] = [[gone]].[[value]]
-			ORDER BY [[gone]].[[key]]`).Bind(dbx.Params{"ids": string(encoded)}).All(&containers)
+			ORDER BY [[gone]].[[key]]`).Bind(dbx.Params{"ids": string(encoded)}), &containers)
 	}
 	for _, container := range containers {
 		if container.PageID != page.Id {
@@ -388,6 +393,7 @@ func recordFullPageDatabaseWebhookEvent(app core.App, eventType string, page *co
 	err := app.DB().NewQuery(`SELECT [[id]] FROM {{leafen_database_containers}}
 		WHERE [[page_id]] = {:page} AND [[kind]] = 'source' ORDER BY [[position]], [[id]] LIMIT 1`).
 		Bind(dbx.Params{"page": page.Id}).Row(&container)
+	// dropped read: an outside event only; unread, this change sends none, as a delivery that fails
 	if err != nil {
 		return
 	}
@@ -398,21 +404,26 @@ func recordFullPageDatabaseWebhookEvent(app core.App, eventType string, page *co
 	})
 }
 
-// ownDatabaseContainer is the database that owns a data source.
+// ownDatabaseContainer is the database that owns a data source, for the
+// parent a webhook event names.
 func ownDatabaseContainer(app core.App, sourceID string) string {
 	container := ""
-	_ = app.DB().NewQuery(`SELECT [[membership]].[[container_id]] FROM {{leafen_database_container_sources}} [[membership]]
+	// dropped read: recorded beside the change (recordEventWebhookEvent);
+	// unread, the event names the page as the source's parent.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[membership]].[[container_id]] FROM {{leafen_database_container_sources}} [[membership]]
 		JOIN {{leafen_database_containers}} [[container]] ON [[container]].[[id]] = [[membership]].[[container_id]]
 		WHERE [[membership]].[[data_source_id]] = {:source} AND [[membership]].[[source_container_id]] = ''
 			AND [[container]].[[kind]] = 'source'
-		ORDER BY [[container]].[[id]] LIMIT 1`).Bind(dbx.Params{"source": sourceID}).Row(&container)
+		ORDER BY [[container]].[[id]] LIMIT 1`).Bind(dbx.Params{"source": sourceID}), &container)
 	return container
 }
 
 func databaseContainerParentBlock(app core.App, containerID string) string {
 	parent := ""
-	_ = app.DB().NewQuery(`SELECT [[parent_block_id]] FROM {{leafen_database_containers}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": containerID}).Row(&parent)
+	// dropped read: recorded beside the change (recordEventWebhookEvent);
+	// unread, the event names the page as the database's parent.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT [[parent_block_id]] FROM {{leafen_database_containers}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": containerID}), &parent)
 	return parent
 }
 

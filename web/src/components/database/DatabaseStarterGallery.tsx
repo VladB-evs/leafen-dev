@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DatabaseContainerPickerResponse, DatabaseContainerSource } from "@/lib/databaseContainerPicker";
-import { databaseStarterLabel as label, databaseStarterProperties, databaseStarterTemplates, type DatabaseStarterTemplate } from "@/lib/databaseStarterCatalog";
+import { databaseStarterLabel as label, databaseStarterTemplates, type DatabaseStarterTemplate } from "@/lib/databaseStarterCatalog";
 import { foundDatabaseSourcePlace } from "@/lib/pagePath";
 import { useProductPages } from "@/components/product/productPagesContext";
-import { DatabaseStarterPreview } from "./DatabaseStarterPreview";
+import { DatabaseStarterPreview, StarterSketch } from "./DatabaseStarterPreview";
 import { PlaceLine } from "../PlaceLine";
 import { dataSourceDisplayTitle } from "../editor/databaseTitles";
 import styles from "./DatabaseStarterGallery.module.css";
@@ -62,9 +62,7 @@ export function DatabaseStarterGallery({ query, busy, loadSources, onSource, onT
       <div className={styles.grid}>{visibleTemplates.map(template => <button key={template.key} type="button" className={styles.card} data-tone={template.tone}
         data-starter-template={template.key} disabled={busy} onClick={() => onTemplate(template)}>
         <div className={styles.cardText}><strong>{label(template.name)}</strong><small>{label(template.description)}</small></div>
-        <DatabaseStarterPreview title={label(template.name)} icon={template.icon} view={template.views[0]} properties={template.previewPropertyIds
-          ? template.previewPropertyIds.flatMap(id => template.properties.find(p => p.id === id) ?? [])
-          : databaseStarterProperties(template, template.features.filter(f => f.defaultOn).map(f => f.key))} thumbnail />
+        <StarterSketch template={template} />
       </button>)}</div>
     </section> : null}
   </div>;

@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // pageDuplicationMaxBodyBytes holds a request naming its copy with a title as
@@ -53,6 +53,8 @@ func startPageDuplication(event *core.RequestEvent) error {
 	if besideItsSource(body, input) {
 		if source, err := event.App.FindRecordById(pagesCollection, sourcePageID); err == nil {
 			input.DestinationParentID = source.GetString("parent_id")
+		} else if storageFailure(err) {
+			return pageDuplicationError(event, err, "source-read")
 		}
 	}
 	input.RequestID = strings.TrimSpace(input.RequestID)
@@ -112,7 +114,7 @@ func readPageDuplication(event *core.RequestEvent) error {
 	if err := authorizePageDuplicationTarget(
 		event.App, user.Id, job,
 	); err != nil {
-		return pageDuplicationError(event, errPageDuplicationNotFound, "authorize-read")
+		return pageDuplicationError(event, refusedUnlessStorage(errPageDuplicationNotFound, err), "authorize-read")
 	}
 	response, err := pageDuplicationResponseForJob(job, false)
 	if err != nil {

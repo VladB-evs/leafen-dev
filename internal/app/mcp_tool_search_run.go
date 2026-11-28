@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // One step of an MCP search over a workspace: it checks matches from a
@@ -201,6 +201,7 @@ func (run mcpSearchRun) results(
 			// highlight says it (mcp_plain_titles.go), by the name it goes by
 			// everywhere (databaseNameFrom): one of several without a name of
 			// its own by its sources' names listed.
+			// dropped read: names only; unread, the database goes by its own title
 			if names, err := databaseContainerNames(app, []string{row.PageID}); err == nil && names[row.PageID].Sourced {
 				name := names[row.PageID]
 				result.Title = mcpDatabaseNameShown(app, authority, row.WorkspaceID, name)
@@ -246,6 +247,7 @@ func (run mcpSearchRun) results(
 			ID: row.PageID, WorkspaceID: row.WorkspaceID, Title: mcpTitleAsShown(app, authority, row.WorkspaceID, row.PageID, row.Title),
 			URL: mcpPageURL(authority, row.PageID), Highlight: highlight, indexed: mcpTitleAsIndexed(app, row.PageID, row.Title),
 		}
+		// dropped read: a result's path only; unread, it goes without one
 		if record, err := app.FindRecordById(pagesCollection, row.PageID); err == nil {
 			if ancestors, err := mcpPageAncestors(app, authority, record); err == nil {
 				if path := mcpAncestorPath(app, ancestors); path != nil {
@@ -267,6 +269,7 @@ func (run mcpSearchRun) results(
 				// sources' names listed (databaseNameFrom), as it is found by
 				// them (searchUntitledDatabaseWords).
 				if isFullPageDatabase(record) && strings.TrimSpace(row.Title) == "" {
+					// dropped read: names only; unread, the database goes by its own title
 					if names, err := databaseContainerNames(app, []string{container}); err == nil && len(names[container].Sources) > 0 {
 						name := names[container]
 						result.Title = mcpDatabaseNameShown(app, authority, row.WorkspaceID, name)
@@ -279,6 +282,7 @@ func (run mcpSearchRun) results(
 			} else if isFullPageDatabase(record) {
 				result.Type, result.URL = "database", mcpPageAddress(app, authority, row.PageID)
 			}
+			// dropped read: a result's dates only; unread, it goes without them
 			if facts, err := loadMCPPageFacts(app, record, time.Now(), authority.clock()); err == nil {
 				result.Timestamp, result.Verification = mcpSearchTimestamp(facts.LastEditedAt, authority.clock()), &facts.Verification
 			}

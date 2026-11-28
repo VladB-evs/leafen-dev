@@ -14,11 +14,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 )
 
 const (
@@ -37,9 +37,8 @@ const (
 	localOwnerGuardPriority = apis.DefaultCorsMiddlewarePriority - 10
 )
 
-// LocalOwner is the server a packaged client runs on its device, as decided
-// 2026-09-24 and changed 2026-10-20 (the multi-server decision: one account
-// flow for every server): it answers only its own window's address and
+// LocalOwner is the server a packaged client runs on its device, with one
+// account flow for every server: it answers only its own window's address and
 // takes no sign-ups, but its accounts are made and signed in to as on any
 // server. Its first setup, a name, is opened by the setup code the shell
 // hands its window alone. An earlier version made a hidden owner that the
@@ -114,19 +113,20 @@ func (owner *LocalOwner) Origin() string {
 }
 
 // SetupCode is the code that opens the server's first setup, which the shell
-// hands its window alone, or "" once the server is set up.
-func (owner *LocalOwner) SetupCode(app core.App) string {
+// hands its window alone, or "" once the server is set up; err is the setup
+// not read — never a server set up.
+func (owner *LocalOwner) SetupCode(app core.App) (string, error) {
 	if configured, err := administratorConfigured(app); err != nil || configured {
-		return ""
+		return "", err
 	}
-	return setupCodeStateOf(app).link
+	return setupCodeStateOf(app).link, nil
 }
 
 // Waiting says whether an earlier version's hidden owner is still waiting
-// for its window to keep a sign-in.
-func (owner *LocalOwner) Waiting(app core.App) bool {
+// for its window to keep a sign-in; err is that not read.
+func (owner *LocalOwner) Waiting(app core.App) (bool, error) {
 	_, err := app.FindAuthRecordByEmail("users", localOwnerEmail)
-	return err == nil
+	return rowFound(err)
 }
 
 func localOwnerOf(app core.App) *LocalOwner {
@@ -138,7 +138,7 @@ func localOwnerOf(app core.App) *LocalOwner {
 // host, as a rebound name does, or sent from a page elsewhere than the
 // server's own or the packaged client's. At the outside address the owner
 // turned on — the tunnel's, or an earlier one forwarding here — the server
-// answers as any server does (the multi-server decision, 2026-10-20: devices,
+// answers as any server does (devices,
 // invitations and backup sign-ins come in there too), but for the window's
 // own routes. The window's frame of a provider's player comes in at
 // localhost and passes (localhostProviderFrame). What the server sends its

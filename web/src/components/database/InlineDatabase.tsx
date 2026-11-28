@@ -172,36 +172,40 @@ function InlineDatabaseView({
   const locked = structureLocked || (blockLocked && !unlockedForMe);
   // A view block's lock — its block's, or its own page's — locks its views, not its source.
   const sourceLocked = (structureLocked && !(ownPage && viewBlock)) || (blockLocked && !unlockedForMe && !viewBlock);
-  // Its block menu's "아이콘 편집" and "이름 바꾸기" open the icon picker below
-  // its title and select the title, showing a hidden title meanwhile. Its
-  // title's "⋯ › 제목 편집" does the same, but a linked view's names its
-  // source in place under its "↗" (`title`), as Notion's (seen 2026-11-28 in
-  // Chrome in two tabs at two times: the source's name chosen in the head and
-  // renamed there, the source's own head with it).
+  // Its block menu's "아이콘 편집" opens the icon picker below its title, and
+  // its "이름 바꾸기" the small name box under it (`rename`), showing a hidden
+  // title meanwhile. Its title's "⋯ › 제목 편집" chooses the name in place,
+  // a linked view's its source's under its "↗" (`title`), as Notion's (seen
+  // 2026-11-28 in Chrome in two tabs at two times: the source's name chosen in
+  // the head and renamed there, the source's own head with it).
   const [editing, setEditing] = useState<"icon" | "rename" | "title" | null>(null);
   // Drawn twice (opened alone in a peek over its page), the copy that shows answers.
   const copy = { blockId: block.id, alone: ownPage };
   useInlineDatabaseRequests(block.id, (request) => {
     if ((request !== "icon" && request !== "rename" && request !== "title") || readOnly || locked) return;
-    setEditing(request !== "title" ? request : databaseBlockMembers(block).linked.some((member) => member.dataSourceId === source.id) ? "title" : "rename");
+    // A view block with no source of its own to name in place — a dashboard — opens its box.
+    const inPlace = !viewBlock || databaseBlockMembers(block).linked.some((member) => member.dataSourceId === source.id);
+    setEditing(request === "title" && !inPlace ? "rename" : request);
   }, copy);
-  // Its name has the caret as "이름 바꾸기" draws it, in the same step (RenameTitleField's rule).
+  // Its name has the caret as "제목 편집" draws it, in the same step (RenameTitleField's rule).
   useLayoutEffect(() => {
-    if (editing === "rename" || editing === "title") titleField.current?.selectAll();
+    if (editing === "title") titleField.current?.selectAll();
   }, [editing]);
-  // A linked database's name and icon are its own, its source's staying as
-  // they are (Notion's, seen 2026-10-15): "이름 바꾸기" opens Notion's small
-  // box under its "↗ 〈source〉", and "아이콘 편집" its icon's picker. A view
-  // block with no name row — a dashboard — opens either over its tabs, the
-  // row staying hidden (ViewBlockNameEditor).
+  // "이름 바꾸기" opens the small name box under its title row (viewBlockNameAt), as
+  // Notion's (seen 2026-11-28 in Chrome in two tabs at two times): a database's
+  // names its source, the title following each key. A linked database's name
+  // and icon are its own, its source's staying as they are (seen 2026-10-15):
+  // its box names it, under its "↗ 〈source〉", and "아이콘 편집" opens its
+  // icon's picker. A view block with no name row — a dashboard — opens either
+  // over its tabs, the row staying hidden (ViewBlockNameEditor).
   const wrapperRef = useRef<HTMLDivElement>(null);
   useDatabaseHolderMarks(wrapperRef);
   const [renameAt, setRenameAt] = useState<{ top: number; left: number } | null>(null);
   useEffect(() => {
     const header = wrapperRef.current?.querySelector("[data-inline-database-header]");
-    if (!viewBlock || !(editing === "rename" || (editing === "icon" && !header))) { setRenameAt(null); return; }
+    if (!(editing === "rename" || (editing === "icon" && viewBlock && !header))) { setRenameAt(null); return; }
     const box = (header ?? wrapperRef.current?.querySelector("[data-database-chrome]") ?? wrapperRef.current)?.getBoundingClientRect();
-    if (box) setRenameAt(header ? { top: box.bottom + 2, left: Math.max(POPOVER_MARGIN, box.left - 8) } : viewBlockNameAt(box.left, box.bottom, POPOVER_MARGIN));
+    if (box) setRenameAt(viewBlockNameAt(box.left, box.bottom, POPOVER_MARGIN));
     // Its rename leaves nothing chosen, before Escape or after (Notion's, seen 2026-11-06).
     if (editing === "rename") choosePageBlocks(viewProps.pageId, []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -305,17 +309,20 @@ function InlineDatabaseView({
         titleTyped({ title: headSource.title, spans: headSource.titleSpans as TextSpan[] | undefined }, { title, spans });
         databaseViewAdapter.changeTitle(headSource, title, spans);
       }}
-      onFinish={() => { titleBurst.current = null; if (editing === "rename" || editing === "title") setEditing(null); }}
-      // Enter keeps the caret in the title, as Notion's (seen 2026-11-03), unless it was only opened to rename.
+      onFinish={() => { titleBurst.current = null; if (editing === "title") setEditing(null); }}
+      // Enter takes the caret to the name's start and keeps it in the name, again and again — pressed into, from
+      // "⋯ › 제목 편집" and a linked view's source named in place alike (Notion's, seen 2026-11-28 in Chrome, two tabs
+      // at two times, a letter typed after it landing first).
       // Escape takes the caret to the name's start, and from there leaves it (Notion's, seen 2026-11-06).
       onKeyDown={(event) => {
         const at = titleField.current?.range();
-        if (event.key === "Escape" && editing !== "rename" && at && at.start + at.end > 0) {
+        if (event.key === "Escape" && at && at.start + at.end > 0) {
           titleField.current?.caretAt(0);
           return true;
         }
-        if (fieldEnter(event) && editing === "rename") {
-          (event.target as HTMLElement).blur(); return true;
+        if (fieldEnter(event)) {
+          titleField.current?.caretAt(0);
+          return true;
         }
         if (primaryModifier(event) && !event.altKey && (chordLetter(event) === "z" || chordLetter(event) === "y")) {
           // Its ⌘Z is the page's, what was typed here one step of it, as Notion's (seen 2026-11-05).
@@ -323,7 +330,7 @@ function InlineDatabaseView({
           requestPageUndo(viewProps.pageId, event.shiftKey || chordLetter(event) === "y");
           return true;
         }
-        return fieldEnter(event) ? true : undefined;
+        return undefined;
       }} />
   );
   // The view's "데이터 소스 제목 표시" switch hides the title, leaving its tabs first, as Notion's (seen 2026-09-30);
@@ -436,7 +443,7 @@ function InlineDatabaseView({
             if (change.iconType) databaseViewAdapter.setLinkedPresentation(block, { icon: { icon: change.icon ?? "", iconType: change.iconType as NonNullable<GraphDataSource["iconType"]> } });
           }}
           onClose={() => setEditing(null)} />
-      ) : renameAt && editing && editing !== "title" && viewBlock && !readOnly && !locked ? (
+      ) : renameAt && (editing === "rename" || (editing === "icon" && viewBlock)) && !readOnly && !locked ? (
         <ViewBlockNameEditor editing={editing} at={renameAt} blockId={block.id} workspaceId={viewProps.workspaceId}
           uploadPageId={linkedBlock ? viewProps.pageId : headSource.pageId ?? viewProps.pageId} title={headSource.title}
           icon={linkedBlock ? linkedDatabasePresentation(block).icon : headSource.icon ?? ""}

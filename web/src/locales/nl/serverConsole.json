@@ -276,7 +276,8 @@
     "meta": "De versie van deze server en het controleren op nieuwe versies.",
     "currentTitle": "Huidige versie",
     "securityBand": "Beveiligingsupdate {{version}} is beschikbaar. Werk deze server bij.",
-    "securityBandOpen": "De update bekijken"
+    "securityBandOpen": "De update bekijken",
+    "checkOutwardOff": "Uit zolang de externe verbindingen van deze server uit staan (Toegang van buitenaf), zodat alleen de informatie uit de release wordt gebruikt."
   },
   "map": {
     "title": "Kaartachtergrond",
@@ -289,7 +290,8 @@
     "attribution": "Toeschrijvingstekst",
     "attributionPlaceholder": "Toeschrijving die de tegelprovider vereist",
     "attributionUrl": "Toeschrijvingslink",
-    "otherServers": "Voer voor een andere tegelserver een adres met de plaatsaanduidingen {z}, {x} en {y} in, samen met de toeschrijving die de provider vereist."
+    "otherServers": "Voer voor een andere tegelserver een adres met de plaatsaanduidingen {z}, {x} en {y} in, samen met de toeschrijving die de provider vereist.",
+    "outwardOff": "De externe verbindingen van deze server staan uit (Toegang van buitenaf), dus tekent alleen een tileserver binnen het eigen netwerk; anders tonen kaarten de meegeleverde omtrek."
   },
   "schedule": {
     "title": "Geplande back-ups",
@@ -1229,7 +1231,8 @@
       "heldMoved": "De gegevens van deze server zijn naar een andere server verplaatst, die nu op dit adres antwoordt.",
       "heldWaiting": "Deze server opent zijn adres zodra hij bevestigt dat hij zijn gegevens nog heeft; misschien heeft zijn standby het overgenomen.",
       "heldReplicaUnreachable": "Deze server kan zijn replica niet bereiken, dus zijn adres wacht op de standby of tot de replica weer antwoordt.",
-      "unknown": "Het adres is niet geopend. Details zegt waarom."
+      "unknown": "Het adres is niet geopend. Details zegt waarom.",
+      "outwardOff": "De externe verbindingen van deze server staan uit, dus kan de tunnel zijn service niet bereiken. Zet ze aan onder Externe verbindingen hieronder."
     },
     "tokenInvalid": "Controleer het token van de tunnel en het adres, dat met https:// begint.",
     "addressInvalid": "Voer een adres in dat met https:// begint, zoals https://wiki.example.com",
@@ -1597,5 +1600,11 @@
     "changesShow": "Commits tonen",
     "changesNewest_one": "Alleen de nieuwste {{count}} wordt weergegeven.",
     "changesNewest_other": "Alleen de nieuwste {{count}} worden weergegeven."
+  },
+  "outward": {
+    "title": "Externe verbindingen",
+    "switch": "Buiten dit netwerk verbinden",
+    "help": "De server gaat alleen buiten zijn netwerk voor wat de handleiding voor zelf hosten noemt: de dagelijkse controle op een nieuwe versie en de lijst met sponsors, de app-catalogus, kaarttiles in browsers, linkvoorbeelden, tunnels en de services die je koppelt. Workspace-gegevens gaan nooit uit zichzelf naar een daarvan. Voor een gesloten netwerk zet je dit uit: de server gaat dan nergens verder dan deze computer en het netwerk daarvan, en de mailserver, inlogprovider en back-ups die daar staan, blijven werken.",
+    "environmentOff": "Uitgeschakeld voor de hele deployment door de serveromgevingsvariabele LEAFEN_OUTWARD_CONNECTIONS=off."
   }
 }

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How people come to apps (docs/app-platform.md 3). Installs are the
@@ -414,6 +414,9 @@ func appConsentedPermissions(app core.App, appID, consented string) ([]appPermis
 	}
 	for _, hash := range hashes {
 		_, manifest, err := loadAppPackage(app, hash)
+		if storageFailure(err) {
+			return nil, err
+		}
 		if err != nil {
 			continue
 		}

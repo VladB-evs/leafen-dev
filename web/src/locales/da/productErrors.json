@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen kunne ikke bekræfte, om ændringen af adgangsnøglen blev gennemført.",
         "stateCheckAction": "Opdater listen over adgangsnøgler, før du prøver igen. Kontrollér enhedens nøglehåndtering, hvis en ny nøgle blev oprettet, men ikke gemt her."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Indlæs indstillingen for udgående forbindelser",
+        "deniedEffect": "Indstillingen for udgående forbindelser blev ikke indlæst. Intet blev ændret.",
+        "uncertainEffect": "Leafen kunne ikke bekræfte, om udgående forbindelser er slået til.",
+        "stateCheckAction": "Genindlæs indstillingen, før du ændrer den."
+      },
+      "save": {
+        "operation": "Slå udgående forbindelser til eller fra",
+        "deniedEffect": "Udgående forbindelser forblev uændrede.",
+        "uncertainEffect": "Leafen kunne ikke bekræfte, om ændringen blev gemt.",
+        "stateCheckAction": "Genindlæs indstillingen for at se, om udgående forbindelser er slået til, før du ændrer den igen."
+      }
     }
   },
   "correctable": {

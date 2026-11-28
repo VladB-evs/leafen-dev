@@ -34,7 +34,8 @@
     "date": "Datum",
     "list": "Liste",
     "people": "Personen",
-    "special": "Speziell"
+    "special": "Speziell",
+    "variables": "Variablen"
   },
   "definition": "Definition",
   "showDefinition": "Dokumentation anzeigen",
@@ -90,6 +91,9 @@
     "argumentsMissing": "{{name}}() fehlen Argumente: Erwartet werden {{expected}}, angegeben sind {{given}}.",
     "argumentExtra": "Zu viele Argumente für {{name}}().",
     "callFailed": "{{name}}() konnte nicht ausgeführt werden.",
+    "notCalled": "{{name}}() benötigt Klammern, um ausgeführt zu werden.",
+    "noArguments": "{{name}}() nimmt keine Werte entgegen und kann daher nicht nach einem Wert verwendet werden.",
+    "identifierExpected": "Hier gehört ein Name hin.",
     "roundNonInteger": "Runden braucht eine ganze Zahl an Dezimalstellen, nicht {{precision}}.",
     "roundTooManyPlaces": "Runden ist bis 12 Dezimalstellen möglich, {{precision}} funktioniert daher nicht.",
     "toNumberList": "Eine Liste kann nicht an toNumber() übergeben werden. Verwende first() oder at() für ein einzelnes Element oder map() für jedes.",

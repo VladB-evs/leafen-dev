@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // An agent's tools for a design-first Notion migration (B5): find the
@@ -21,7 +21,7 @@ import (
 // done (notion_migrations.go). The Notion token is kept in Leafen, sealed —
 // an agent with a browser gets it in Notion, else the person pastes it into
 // the conversation, and the agent hands it over (mcp_notion_migration_connect
-// .go, user decisions 2026-11-13, -11-19, -11-20; notion_import_handoff.go)
+// .go, notion_import_handoff.go)
 // — and bodies are counted, not read out.
 
 const (
@@ -135,7 +135,7 @@ func registerMCPNotionMigrationTools(server *mcp.Server, app core.App, readOnly 
 		}
 		stored, err := loadNotionMigration(app, authority.owner(), workspace.WorkspaceID, input.MigrationID)
 		if err != nil {
-			return nil, leafenMCPNotionMigrationItemsOutput{}, mcpInvalid(mcpNotionMigrationIDAsked)
+			return nil, leafenMCPNotionMigrationItemsOutput{}, mcpRefusedUnlessStorage(mcpInvalid(mcpNotionMigrationIDAsked), err)
 		}
 		items, err := readNotionMigrationScanItems(app, stored, strings.TrimSpace(input.Kind), input.Cursor, input.PageSize)
 		if errors.Is(err, errNotionMigrationInvalid) {
@@ -372,6 +372,9 @@ func listMCPNotionMigrationSources(
 		return nil, output, nil
 	}
 	connection, err := loadNotionConnection(app, connectionID, authority.owner(), workspace.WorkspaceID)
+	if storageFailure(err) {
+		return nil, leafenMCPNotionMigrationSourcesOutput{}, failedBecause(errMCPToolFailed, err)
+	}
 	if err != nil {
 		return nil, leafenMCPNotionMigrationSourcesOutput{}, mcpInvalid("connection_id names a Notion connection of this workspace, as leafen_notion_migration_sources lists it")
 	}
@@ -420,7 +423,7 @@ func startMCPNotionMigration(
 		return nil, leafenMCPNotionMigrationOutput{}, mcpNotionMigrationStartNotMade(err)
 	}
 	link := notionMigrationLiveLink(app, authority, workspace.WorkspaceID)
-	language, _ := serverTextLanguage(app, authority.owner(), nil)
+	language, _ := serverTextLanguage(app, authority.owner(), nil) // dropped read: words only; unread, they take the default language
 	next := notionMigrationWithStageLine(notionMigrationStartedNext, language, notionMigrationStatusStage(migration, nil))
 	return nil, leafenMCPNotionMigrationOutput{Migration: migration, Link: link, Next: notionMigrationNamesLink(next, link),
 		StageLine: notionMigrationStageLineIn(language, migration, nil, link, 0)}, nil

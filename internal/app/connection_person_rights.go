@@ -6,12 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// A person's connection works as its person (user decisions of 2026-11-26,
-// on the agent full-permission decision of 2026-10-16), in one of two kinds,
+// A person's connection works as its person, in one of two kinds,
 // and neither has a grade of its own to pick, widen or show:
 //
 //   - An agent connection is its person's shadow: made by Leafen's MCP OAuth,
@@ -90,7 +89,7 @@ func mcpTokenNotAgent(doing string) string {
 // connectionNarrowing is what a connection's page narrows it to: the tools
 // turned off there and, its "모든 페이지" off, the pages chosen there (none
 // chosen: no page) — mcp_token_tools.go. Only an MCP token is narrowed, as
-// Notion's tokens pick their tools and pages (user decisions of 2026-11-26).
+// Notion's tokens pick their tools and pages.
 type connectionNarrowing struct {
 	DisabledTools []string
 	PagesNarrowed bool

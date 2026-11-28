@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"leafen.org/leafen/web"
 )
 
@@ -82,7 +82,7 @@ func servePublicSiteAsset(event *core.RequestEvent) error {
 	}
 	workspace, err := event.App.FindRecordById(workspacesCollection, site.WorkspaceID)
 	if err != nil {
-		return notFound()
+		return refusalUnlessStorage(err, notFound)
 	}
 	return servePublicProductFile(event, workspace, fileID, publicSiteAssetContentTypes,
 		[]string{dlpOutboundPublicSharing}, "public, max-age=300")
@@ -123,6 +123,7 @@ func servePublicSiteDocument(event *core.RequestEvent) error {
 			}
 			// A site that stands has its pages' reach; one that can't be
 			// read names no mentioned page in its head (publicHeadTitle).
+			// dropped read: so, the head's words only.
 			authorization, _ := authorizePublicPreview(event.App, publicContentSourceSite, slug, nil, now)
 			authorization.RootPageID = site.RootPageID
 			pageID := publicHeadPageID(event.App, publicContentSourceSite, slug, authorization, event.Request.URL.Query().Get("page"), now)

@@ -3,8 +3,8 @@ package app
 import (
 	"encoding/json"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A database of two or more data sources of its own has an icon of its own,
@@ -108,6 +108,8 @@ func databaseOfSeveralIconOf(app core.App, container notionDatabaseContainer, pa
 // databaseBlockContentOf is the content of a database's block
 // (notionDatabaseBlockContent), none where it can't be read.
 func databaseBlockContentOf(app core.App, container notionDatabaseContainer) []byte {
+	// dropped read: only the icon a reading shows comes of it; unread, the
+	// database shows its source's icon, as one whose block keeps none.
 	content, _ := notionDatabaseBlockContent(app, container)
 	return []byte(content)
 }

@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A linked starter reads only the selected, authorized source's view metadata.
@@ -51,9 +51,14 @@ func readDatabaseStarterSourceViews(event *core.RequestEvent) error {
 	 AND NOT EXISTS (SELECT 1 FROM {{leafen_database_container_trash}} WHERE [[container_id]]=[[container]].[[id]])
 	 LIMIT 1`).Bind(dbx.Params{"container": containerID, "source": sourceID}).One(&container)
 	if err != nil {
-		return apiError(event, http.StatusNotFound, errorCodeDatabaseNotFound, "Database not found.")
+		return refusalUnlessStorage(err, func() error {
+			return apiError(event, http.StatusNotFound, errorCodeDatabaseNotFound, "Database not found.")
+		})
 	}
 	auth, err := authorizePage(event.App, user.Id, container.PageID, permissionWorkspaceRead)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || auth.Page.GetBool("in_trash") || auth.Workspace.OwnerID != container.Owner || auth.Workspace.WorkspaceID != container.WorkspaceID {
 		return apiError(event, http.StatusNotFound, errorCodeDatabaseNotFound, "Database not found.")
 	}

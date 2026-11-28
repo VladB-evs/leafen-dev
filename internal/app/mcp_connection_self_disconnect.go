@@ -5,11 +5,11 @@ import (
 	"slices"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An agent disconnects its own earlier connection to this Leafen with that
-// connection's own key (2026-11-20, the user: when a new connection text
+// connection's own key (when a new connection text
 // puts Leafen beside an earlier one the agent no longer uses, it asks the
 // person once whether to remove it and, on their yes, removes it from its
 // settings and disconnects it here, instead of telling them to do it in
@@ -29,7 +29,7 @@ func registerMCPOwnConnectionRoutes(event *core.ServeEvent) {
 
 // checkOwnMCPConnection is the light check a connect command makes, before
 // it takes a new key, of a connection an agent holds to this Leafen already
-// (agent_connect_reuse.go, user 2026-11-20: a pasted text added a third
+// (agent_connect_reuse.go: a pasted text once added a third
 // connection beside one that worked): sent with that connection's key, it
 // answers 204 when the key is a live connection that reaches all its
 // person's workspaces (?all=1, as an agent connection does), every

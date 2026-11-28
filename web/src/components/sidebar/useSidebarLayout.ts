@@ -7,6 +7,7 @@ import type { Session } from "@/types";
 import { workspaceMembershipErrorCodes, type SidebarLayout } from "@/workspaceMembershipWire.generated";
 import { mergeSidebarLayouts, sameSidebarLayout } from "./sidebarLayoutMerge";
 import { DEFAULT_SIDEBAR_LAYOUT } from "./sidebarLayoutModel";
+import { errorField } from "@/lib/errorField";
 
 // One layout per reader and workspace, shared by everything that shows or
 // changes it — the sidebar and the library's teamspaces order alike — so a
@@ -258,8 +259,7 @@ export function useSidebarLayout(session: Session | null, workspaceId: string | 
     void save(key).catch((error: unknown) => {
       // The change stays here; the next one or the next read sends it again.
       // A layout too large to keep is said, since sending it again won't do.
-      const failure = error as { code?: unknown; status?: unknown } | null;
-      if (failure?.code === workspaceMembershipErrorCodes.sidebarLayoutTooLarge || failure?.status === 413) {
+      if (errorField(error, "code") === workspaceMembershipErrorCodes.sidebarLayoutTooLarge || errorField(error, "status") === 413) {
         toast?.notify(i18next.t("sidebar:layoutTooLarge"), "error");
       }
     });

@@ -7,14 +7,14 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Links Leafen hands an agent for the person to open — a screen, the
 // migration's top page and report, an app's screen — go by where the person
-// sees Leafen (person_window.go; user 2026-11-19, the first day's same cause:
-// in the desktop app a http://127.0.0.1 address opens a browser that isn't
+// sees Leafen (person_window.go: in the desktop app a http://127.0.0.1
+// address opens a browser that isn't
 // signed in, while the app's window is). In the app such a link is a leafen:
 // link to the app's own address, which the app takes and opens in its
 // signed-in window, the window coming to the front (the scheme the packaged
@@ -129,6 +129,7 @@ func workspaceLinkKey(app core.App, workspaceID string) string {
 		Name   string `db:"name"`
 		Domain string `db:"domain"`
 	}
+	// dropped read: a link's words only; unread, the workspace goes by its id
 	if err := app.DB().NewQuery(`SELECT [[name]], [[domain]] FROM {{` + workspacesCollection + `}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": workspaceID}).One(&row); err != nil {
 		return url.QueryEscape(workspaceID)

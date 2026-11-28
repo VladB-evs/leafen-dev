@@ -13,10 +13,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 // A batch of files, or the documents inside a ZIP, is one import job. The
@@ -315,6 +315,9 @@ func (r *durableJobRunner) declareWorkspaceImportBatchItems(event *core.RequestE
 		for _, item := range input.Items {
 			if item.FileID != "" {
 				file, err := txApp.FindRecordById(filesCollection, item.FileID)
+				if storageFailure(err) {
+					return err
+				}
 				if err != nil || !workspaceFileRecordBelongsTo(file, workspaceID) {
 					return workspaceImportInputError()
 				}

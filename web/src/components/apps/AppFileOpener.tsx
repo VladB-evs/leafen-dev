@@ -21,8 +21,8 @@ import styles from "./AppFileOpener.module.css";
 import { appBridgeRefusal } from "./appFrameBridge";
 import { useNoteUnderHead } from "./useNoteUnderHead";
 
-// A file opened with an app from its block's menu (document apps decision of
-// 2026-10-10, 5 and 11): the app's screen over the page, as Notion's media
+// A file opened with an app from its block's menu: the app's screen over the
+// page, as Notion's media
 // full screen, closed by its button or Escape. The app learns the file — its
 // block, page, id, name, type and size — and whether the person may change
 // the page; it reads the file through the native API as the person. Nobody

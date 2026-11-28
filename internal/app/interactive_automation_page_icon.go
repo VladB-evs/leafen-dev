@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A run's "페이지 아이콘 편집…", as Notion's (seen 2026-11-21 in a database's

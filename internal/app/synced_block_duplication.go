@@ -4,16 +4,16 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A copy of a page, of a page's body or of blocks takes a synced block
 // original as a new original, with its content, and a synced copy of an
 // original it copied shows the new one; a copy of an original it did not
 // copy keeps showing that original. Notion's page duplicate and its API's
-// template copy do so alike (seen 2026-11-14), which the user's decision
-// follows since that day. A database page's copy does the same, whether a
+// template copy do so alike (seen 2026-11-14), and Leafen follows them. A
+// database page's copy does the same, whether a
 // duplicate of it, of its page or database, or a template the Public API or
 // MCP applies; so does Notion (seen 2026-11-14), the originals on the
 // database pages, templates and pages one copy took all pointed at anew.

@@ -59,9 +59,9 @@ type Shown = { menu: RowMenuState | null; byRow: ByRow | null };
 /**
  * Which row menu is open, kept apart from the view that opens it: a press
  * that opens or closes one draws the menu alone, not the view, its open row
- * page or the toolbar holding the hook (user decision 2026-11-12, a press
- * redraws only what changed: a row's ⋮⋮ drew 146 parts of the view in its
- * press frame, an open row page's "…" 285 with its page, 2026-11-13).
+ * page or the toolbar holding the hook (a press redraws only what changed: a
+ * row's ⋮⋮ drew 146 parts of the view in its press frame, an open row page's
+ * "…" 285 with its page).
  */
 export type RowMenuStore = {
   get(): Shown;
@@ -289,7 +289,7 @@ export function RowContextMenuSurface({ store, options, close, onAnalytics, sugg
   // trashing all of them; its foot counts their titles' words and letters.
   const rows = menu?.rows;
   const rowsCounts = rows ? rowMenuDocumentStats([...rows.titles], 0) : null;
-  // The menu closes at the press; what it set off goes on behind it (user decision 2026-11-12).
+  // The menu closes at the press; what it set off goes on behind it.
   const onMove = options.onMove;
   const moveRows = rows && onMove ? async (target: DatabaseRowMoveTarget, accepted: string[]) => {
     close();

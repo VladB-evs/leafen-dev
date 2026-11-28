@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen geçiş anahtarı değişikliğinin tamamlanıp tamamlanmadığını doğrulayamadı.",
         "stateCheckAction": "Yeniden denemeden önce geçiş anahtarı listesini yenileyin. Yeni bir anahtar oluşturuldu ama burada kaydedilmediyse cihazınızın anahtar yöneticisini kontrol edin."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Dış bağlantılar ayarını yükleme",
+        "deniedEffect": "Dış bağlantılar ayarı yüklenmedi; hiçbir şey değişmedi.",
+        "uncertainEffect": "Leafen, dış bağlantıların açık olup olmadığını doğrulayamadı.",
+        "stateCheckAction": "Değiştirmeden önce ayarı yeniden yükleyin."
+      },
+      "save": {
+        "operation": "Dış bağlantıları açma veya kapatma",
+        "deniedEffect": "Dış bağlantılar olduğu gibi kaldı.",
+        "uncertainEffect": "Leafen, değişikliğin kaydedilip kaydedilmediğini doğrulayamadı.",
+        "stateCheckAction": "Tekrar değiştirmeden önce dış bağlantıların açık olup olmadığını görmek için ayarı yeniden yükleyin."
+      }
     }
   },
   "correctable": {

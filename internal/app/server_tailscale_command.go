@@ -8,14 +8,14 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase"
 	"github.com/spf13/cobra"
 )
 
 // tailscaleCommand turns remote access to the administrator's own Tailscale
 // from the command line, for an install whose screen hasn't been opened yet
-// (a NAS, Docker, an agent's terminal; decided 2026-10-19): the running
+// (a NAS, Docker, an agent's terminal): the running
 // server picks the setting up within seconds, and the command prints where to
 // sign in and to allow the public address — any browser, a phone's too — and
 // then the address.

@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "এই অপশনটি মুছে ফেলবেন?",
   "defaultOptionKept": "ডিফল্ট অপশনটি মোছা যাবে না",
   "defaultOptionKeptOk": "ঠিক আছে",
+  "optionNameTaken": "আরেকটি অপশন ইতিমধ্যে এই নামটি ব্যবহার করছে।",
+  "optionNameTakenOk": "ঠিক আছে",
   "optionDescription": "বিকল্পের বিবরণ",
   "optionDescriptionPlaceholder": "বিবরণ যোগ করুন…",
   "addOptionDescription": "বিবরণ যোগ করুন",

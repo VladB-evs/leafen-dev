@@ -8,7 +8,7 @@ import { createUrlMetadataApi } from "../../urlMetadataApi";
 import { usePublicFileUrl } from "../../lib/publicFileUrls";
 import { blockItemText } from "./blockItemLabels";
 import { PdfRowIcon } from "@/icons/leafen";
-import { MediaUploadForm, emptyText } from "./MediaUploadForm";
+import { MediaUploadForm, emptyText, missingFileRow } from "./MediaUploadForm";
 import { emptyRowMark } from "./emptyRowMarks";
 import { safeMediaUrl } from "./mediaBlockUrl";
 import { giveMediaLink } from "./mediaLinkBlock";
@@ -152,7 +152,8 @@ export function PdfBlock({ adapter, block, nested = false }: { adapter: NativeEd
   // other empty rows stand 8px in (measured 2026-11-15: A90 411 PDF 34–377 and 81 high, file, image, video
   // and audio 26–385 and 65 high; iPhone 402 PDF 34–367, the others 26–376). A desktop's stands as the others.
   const emptyIcon = emptyRowMark(phone ? "file" : "pdf");
-  const emptyRow = emptyText(phone ? "file" : "pdf").row;
+  // A PDF an import couldn't bring in names it, to add it again there.
+  const emptyRow = missingFileRow(block) ?? emptyText(phone ? "file" : "pdf").row;
   const inset = (empty: ReactNode) => phone ? <div className={emptyStyles.phonePdfInset}>{empty}</div> : empty;
   // A reader's empty PDF keeps its row, not the box of a PDF that didn't draw (Notion's, 2026-11-08).
   if (!externalURL && !managed && !unopened && adapter.readOnly) {

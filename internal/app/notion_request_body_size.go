@@ -5,8 +5,8 @@ import (
 	"io"
 	"net/http"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // notionPublicAPIMaxBodyBytes is the most a JSON body to the public API

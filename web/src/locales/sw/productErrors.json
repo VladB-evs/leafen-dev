@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen haikuweza kuthibitisha kama mabadiliko ya passkey yalikamilika.",
         "stateCheckAction": "Sasisha orodha ya passkey kabla ya kujaribu tena. Angalia kidhibiti cha funguo cha kifaa chako ikiwa ufunguo mpya uliundwa lakini haukuhifadhiwa hapa."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Pakia mpangilio wa miunganisho ya nje",
+        "deniedEffect": "Mpangilio wa miunganisho ya nje haukupakiwa; hakuna kilichobadilishwa.",
+        "uncertainEffect": "Leafen haikuweza kuthibitisha kama miunganisho ya nje imewashwa.",
+        "stateCheckAction": "Pakia upya mpangilio kabla ya kuubadilisha."
+      },
+      "save": {
+        "operation": "Washa au zima miunganisho ya nje",
+        "deniedEffect": "Miunganisho ya nje ilibaki kama ilivyokuwa.",
+        "uncertainEffect": "Leafen haikuweza kuthibitisha kama mabadiliko yalihifadhiwa.",
+        "stateCheckAction": "Pakia upya mpangilio ili uone kama miunganisho ya nje imewashwa kabla ya kuubadilisha tena."
+      }
     }
   },
   "correctable": {

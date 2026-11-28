@@ -5,16 +5,16 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What this connection can run, said beside each operation leafen_operations
 // (GET /operations with a key) finds or describes, with the grant it holds
-// once in the answer (2026-11-23, the user: an agent connected with their
-// administrator's grant refused to make an account and told the person to
-// sign up first — "에이전트가 내부적으로 내권한으로 할수있는지 한번 점검한후에
-// 할수있으면 군말없이 해줘야지", "에이전트 받은 권한 말이야. 사람의 권한이
-// 아니라"). It is judged as the key's check judges a call before its handler
+// once in the answer (an agent connected with its administrator's grant
+// refused to make an account and told the person to sign up first, where it
+// should check what its own grant allows — the agent's grant, not the
+// person's rights — and then do it). It is judged as the key's check judges a
+// call before its handler
 // (user_key_auth.go): the scope the operation needs — by its action, or by
 // the structural operations of its body — against the connection's, held to
 // what its workspaces' organizations allow keys; whether it needs a key for

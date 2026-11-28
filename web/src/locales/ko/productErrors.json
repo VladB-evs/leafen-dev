@@ -629,6 +629,20 @@
         "uncertainEffect": "패스키 변경이 완료되었는지 확인하지 못했습니다.",
         "stateCheckAction": "패스키 목록을 새로고침한 뒤 다시 시도하세요. 새 키를 만들었지만 여기에 저장되지 않았다면 기기의 키 관리 도구도 확인하세요."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "외부 연결 설정 불러오기",
+        "deniedEffect": "외부 연결 설정을 불러오지 못했으며 바뀐 것은 없습니다.",
+        "uncertainEffect": "외부 연결이 켜져 있는지 확인할 수 없습니다.",
+        "stateCheckAction": "바꾸기 전에 설정을 다시 불러오세요."
+      },
+      "save": {
+        "operation": "외부 연결 켜기·끄기",
+        "deniedEffect": "외부 연결은 그대로입니다.",
+        "uncertainEffect": "바뀐 것이 저장되었는지 확인할 수 없습니다.",
+        "stateCheckAction": "다시 바꾸기 전에 설정을 다시 불러와 외부 연결이 켜져 있는지 확인하세요."
+      }
     }
   },
   "correctable": {

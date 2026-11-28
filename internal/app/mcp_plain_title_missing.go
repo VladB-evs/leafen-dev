@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // What a title's mention of what is not there shows as Notion's fetch names
 // the title at its top (seen 2026-11-22, a reader of Korean: "T18  end" for
@@ -25,6 +25,7 @@ func mcpTitleMentionMissing(app core.App, span graphTextSpan) bool {
 		return span.BlockID == "" && notionUnresolvedPageMention(app, span.PageID)
 	}
 	_, found, err := loadNotionMentionedDatabase(app, span.DatabaseID)
+	// dropped read: words only; unread, the mention is taken as one whose database is there
 	return err == nil && !found
 }
 

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The data folder's disk keeps room for the database, its log and a backup
@@ -254,6 +254,7 @@ func notifyServerDiskLow(app core.App, episode string, free uint64) (bool, error
 	projections := []productNotificationProjection{}
 	for _, administrator := range administrators {
 		workspaceID, err := personNoticeWorkspace(app, administrator, "")
+		// dropped read: a notice only; unread, that administrator's notice is left out
 		if err != nil || workspaceID == "" {
 			continue
 		}

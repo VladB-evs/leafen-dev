@@ -212,7 +212,7 @@ export function SlashMenu({
   }, [htmlLead, lineEmpty, phone, query, results, t]);
   const visibleItems = useMemo(() => sections.flatMap((section) => section.items), [sections]);
   // Opened, it draws the rows its first screen shows, and the rest of its
-  // first page right after that frame is painted (user decision 2026-11-12: a
+  // first page right after that frame is painted (a
   // press answers on the next frame — its 78 rows took the "/" key 50 ms of
   // script and 15 ms of layout); a page more as its list is scrolled on, as
   // Notion's (slashMenuPages). A query typed later draws its first page at once.
@@ -301,7 +301,7 @@ export function SlashMenu({
   }, [active, fixedStyle, placeTip, listedItems]);
   // A name Leafen's Korean font draws wider than Notion's stays whole on its
   // row, as Notion's does (Korean's page mention item, 2026-11-01;
-  // a cut is a defect, font decision B): its letters close up by what it
+  // a cut is a defect): its letters close up by what it
   // overflows, at most 1px each, before it ends in "…".
   // All are measured first, then those over are closed up: one layout.
   useLayoutEffect(() => {

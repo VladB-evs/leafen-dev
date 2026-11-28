@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -311,7 +311,7 @@ func sendNotificationEmailBatch(
 	}
 	user, err := app.FindRecordById("users", userID)
 	if err != nil {
-		return skip("recipient_missing")
+		return refusalUnlessStorage(err, func() error { return skip("recipient_missing") })
 	}
 	recipient := strings.TrimSpace(user.Email())
 	if recipient == "" {
@@ -477,7 +477,7 @@ func loadNotificationEmailActors(app core.App, readerID, language string, items 
 			continue
 		}
 		actor, err := app.FindRecordById("users", item.ActorID)
-		if err != nil {
+		if err != nil { // dropped read: names in a mail only; unread, the actor goes unnamed
 			names[item.ActorID] = ""
 			continue
 		}

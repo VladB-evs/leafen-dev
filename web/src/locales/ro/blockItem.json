@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Încărcarea fișierului a eșuat.",
   "uploadServerUnreachable": "Nu s-a putut încărca {{fileName}}: serverul nu poate fi contactat.",
   "uploadFileTooLarge": "Fișierul este prea mare. Limita actuală de încărcare este de 5 GB.",
-  "uploadUnsafeFileType": "Fișierele cu conținut web activ, cum ar fi HTML, SVG, XML și JavaScript, nu pot fi încărcate.",
   "uploadFinalizing": "Se finalizează",
   "uploadingFile": "Se încarcă {{fileName}}",
   "uploadPreparing": "Se pregătește",
@@ -317,6 +316,10 @@
     "removedAll_few": "{{count}} copii eliminate.",
     "removedAll_other": "{{count}} de copii eliminate.",
     "unavailable": "Blocul original nu este disponibil.",
+    "noAccess": "Fără acces",
+    "noAccessBody": "Doar persoanele care pot deschide pagina originalului pot vedea ce conține.",
+    "accessRequested": "Acces solicitat",
+    "accessRequestLater": "Reîncearcă mai târziu",
     "unsyncAllKept_one": "{{count}} copie a rămas neschimbată: nu îi poți schimba pagina sau conținutul.",
     "unsyncAllKept_few": "{{count}} copii au rămas neschimbate: nu le poți schimba paginile sau conținutul.",
     "unsyncAllKept_other": "{{count}} de copii au rămas neschimbate: nu le poți schimba paginile sau conținutul.",
@@ -614,6 +617,7 @@
     "openInLeafen": "Deschide în Leafen"
   },
   "blockEmpty": {
+    "missing": "„{{name}}” nu a venit cu importul — adaugă-l aici",
     "upload": "Încărcare",
     "link": "Link",
     "chooseFile": "Alege un fișier",

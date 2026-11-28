@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A table view nobody arranged shows its source's title first and then the
@@ -116,8 +116,8 @@ var errNotionDataSourcePropertyLeft = errors.New("the property is left as it is"
 // (seen 2026-11-12): a button or a location is taken and not made, when
 // changing a source only beside a "name" (notionDataSourcePropertyChangeShape).
 // A last visited time is made either way, changing a source beside a name,
-// and a verification too, as any database may have one (user decision
-// 2026-10-30; Notion's API, on a plan without it, doesn't make it).
+// and a verification too, as any database may have one (Notion's API, on a
+// plan without it, doesn't make it).
 func notionDataSourceKindLeft(kind string) bool {
 	return kind == "button" || kind == "location"
 }

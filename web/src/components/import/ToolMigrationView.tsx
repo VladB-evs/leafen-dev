@@ -19,8 +19,8 @@ import { untitledPageDisplayTitle } from "../../lib/pageTitle";
 
 // The migration of a tool's bundle, once Leafen has it: its top page (or
 // the one chosen) handed to an agent that plans the move with the person,
-// as from Notion — moves go only through agents (the 2026-10-14 recommended
-// structure decision, 6) — or, for a tool moved before, the plan agreed then
+// as from Notion — moves go only through agents — or, for a tool moved
+// before, the plan agreed then
 // run again on the new bundle. `onDone` says the run is over.
 
 const pollMs = 1500;

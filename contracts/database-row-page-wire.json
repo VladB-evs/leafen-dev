@@ -578,6 +578,12 @@
           "tsType": "string"
         },
         {
+          "goName": "DataSourceID",
+          "jsonName": "dataSourceId",
+          "goType": "string",
+          "tsType": "string"
+        },
+        {
           "goName": "Title",
           "jsonName": "title",
           "goType": "string",

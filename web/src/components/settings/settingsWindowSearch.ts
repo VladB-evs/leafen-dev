@@ -163,6 +163,7 @@ const SETTINGS_SEARCH_ROWS: Record<SettingsSection, readonly SearchRow[]> = {
     ...drawnBy(["serverConsole:tunnel.way"], "serverConsole:tunnel.tailscale", "serverConsole:tunnel.ownAddress", "serverConsole:tunnel.quick", "serverConsole:tunnel.token"),
     ["networkProxy:title", "networkProxy:serverMeta"], ["networkProxy:mode"],
     ...drawnBy(["networkProxy:mode"], "networkProxy:address", "networkProxy:noProxy", "networkProxy:username", "networkProxy:password"),
+    ["serverConsole:outward.title"], ["serverConsole:outward.switch", "serverConsole:outward.help"],
     ["serverConsole:tunnel.way"],
     ...drawnBy(["serverConsole:tunnel.way"], "serverConsole:tunnel.addressField", "serverConsole:tunnel.tokenField"),
   ],

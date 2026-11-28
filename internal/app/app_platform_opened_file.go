@@ -7,12 +7,12 @@ import (
 	"regexp"
 	"slices"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// "Opened file only" (personAccess "openedFile", script-eval decision of
-// 2026-10-10): the narrowest reach an app may ask for. Its screen, opened on
+// "Opened file only" (personAccess "openedFile"): the narrowest reach an app
+// may ask for. Its screen, opened on
 // a file from the file's block, gets a token held to that file: it reads the
 // block's file, uploads, and saves to that block or to a copy it keeps
 // beside it — nothing else of the person's — and its own storage. Elsewhere
@@ -37,10 +37,13 @@ type appOpenedFile struct {
 }
 
 // appOpenedFileBlock checks that the person may read the page and that the
-// block on it holds a stored file, answering the block's own id.
-func appOpenedFileBlock(app core.App, userID string, opened appOpenedFile) (string, bool) {
-	if _, err := authorizePageBody(app, userID, opened.PageID, permissionWorkspaceRead); err != nil {
-		return "", false
+// block on it holds a stored file, answering the block's own id; err is a
+// read the database failed, not a refusal.
+func appOpenedFileBlock(app core.App, userID string, opened appOpenedFile) (string, bool, error) {
+	if _, err := authorizePageBody(app, userID, opened.PageID, permissionWorkspaceRead); storageFailure(err) {
+		return "", false, err
+	} else if err != nil {
+		return "", false, nil
 	}
 	blockID := opened.BlockID
 	if resolved, ok := resolveNotionBlockID(app, blockID); ok {
@@ -48,16 +51,16 @@ func appOpenedFileBlock(app core.App, userID string, opened appOpenedFile) (stri
 	}
 	block, found, err := loadStoredNotionBlock(app, blockID)
 	if err != nil || !found || block.PageID != opened.PageID {
-		return "", false
+		return "", false, err
 	}
 	if _, managed := graphManagedFileBlockTypes[block.Type]; !managed {
-		return "", false
+		return "", false, nil
 	}
 	content, err := parseGraphFileBlockContent(json.RawMessage(block.Content))
 	if err != nil || content.FileID == "" {
-		return "", false
+		return "", false, nil
 	}
-	return block.ID, true
+	return block.ID, true, nil
 }
 
 // appOpenedFileKeep adds a block — a copy the screen kept — to what its
@@ -138,6 +141,7 @@ func appOpenedFileAllows(app core.App, request *http.Request, authority userKeyA
 // appOpenedFileWorkspace is the workspace of the page a file was opened on.
 func appOpenedFileWorkspace(app core.App, pageID string) string {
 	page, err := app.FindRecordById(pagesCollection, pageID)
+	// dropped read: unread, the upload is taken as outside the opened file's workspace and refused, the narrower side
 	if err != nil {
 		return ""
 	}

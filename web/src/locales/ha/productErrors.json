@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen ba ta iya tabbatar da ko an kammala canjin passkey ba.",
         "stateCheckAction": "Ku sake sabunta jerin passkeys kafin ku sake gwadawa. Ku duba mai sarrafa maɓallan na'urarku idan an ƙirƙiri sabon maɓalli amma ba a ajiye shi a nan ba."
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "Loda saitin haɗin waje",
+        "deniedEffect": "Ba a loda saitin haɗin waje ba; ba a canza kome ba.",
+        "uncertainEffect": "Leafen ya kasa tabbatar ko haɗin waje a kunne yake.",
+        "stateCheckAction": "Sake loda saitin kafin a canza shi."
+      },
+      "save": {
+        "operation": "Kunna ko kashe haɗin waje",
+        "deniedEffect": "Haɗin waje ya kasance kamar yadda yake.",
+        "uncertainEffect": "Leafen ya kasa tabbatar ko an ajiye canjin.",
+        "stateCheckAction": "Sake loda saitin don ganin ko haɗin waje a kunne yake kafin a sake canza shi."
+      }
     }
   },
   "correctable": {

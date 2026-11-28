@@ -1,5 +1,5 @@
 // The language chosen before there is any account here: on the first screen
-// (the multi-server decision of 2026-10-19, 1: the app's first install and a
+// (the app's first install and a
 // server's first setup ask it first, chosen ahead from the device's
 // language) or at the sign-in screen's foot (SignInLanguage.tsx, as Notion's
 // signed-out login page). The screens before an account read in it — kept in

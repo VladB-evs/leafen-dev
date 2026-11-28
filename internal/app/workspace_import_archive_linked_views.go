@@ -30,6 +30,7 @@ func workspaceImportArchiveLinkedViewSources(db *sql.DB, blockID string) ([]work
 	for rows.Next() {
 		var sourceID, encoded string
 		view := workspaceImportArchiveLinkedView{}
+		// dropped read: a read of the archive's own file: one that fails is the archive's, refused as its input
 		if rows.Scan(&sourceID, &encoded) != nil || json.Unmarshal([]byte(encoded), &view.Value) != nil {
 			return nil, workspaceImportInputError()
 		}

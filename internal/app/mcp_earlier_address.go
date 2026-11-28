@@ -4,12 +4,12 @@ import (
 	"net/http"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/pocketbase/pocketbase/core"
 )
 
-// An agent connected at an earlier address goes on there while it forwards
-// (2026-11-22, the user: "응 다 넣어"): most MCP clients drop the
+// An agent connected at an earlier address goes on there while it forwards:
+// most MCP clients drop the
 // Authorization header on a redirect to another origin, or don't follow
 // one, so the 308 every other request there gets cut every agent off the
 // moment the address changed, leaving its person to connect it again. Its

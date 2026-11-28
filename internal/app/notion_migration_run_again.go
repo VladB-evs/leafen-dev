@@ -8,12 +8,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A migration's run after the first goes on from what already moved
-// (decision "설계 우선 Notion 이사" 3절 원칙 4; 2026-11-16: a real run again
+// (a real run again
 // after a stop made all 13,391 things anew in its count, asked 11,300 blocks
 // for their comments again for over an hour, gave every page it moved the
 // run's time as its last change, and reported 0 made). It reads Notion again,
@@ -80,6 +80,7 @@ func notionMigrationRunAgainOf(stored storedNotionMigration, stopped *notionImpo
 // job — the stopped one's, or the one going on — nil when it can't be read.
 func loadNotionMigrationStoppedPayload(app core.App, jobID string) *notionImportJobPayload {
 	job, err := loadStoredJob(app, jobID, "")
+	// dropped read: unread, the run starts as a new one, its stop not followed
 	if err != nil {
 		return nil
 	}
@@ -109,7 +110,7 @@ func notionMigrationKeepsStamp(app core.App, payload notionImportJobPayload, pag
 	if err := app.DB().NewQuery(`
 		SELECT COALESCE(CAST(strftime('%s', [[created]]) AS INTEGER), 0) * 1000 FROM {{leafen_pages}} WHERE [[id]]={:id}
 	`).Bind(dbx.Params{"id": pageID}).Row(&made); err != nil {
-		return false, nil
+		return false, refusedUnlessStorage(nil, err)
 	}
 	return made < before, nil
 }
@@ -244,17 +245,21 @@ func notionMigrationDatabaseRenamed(app core.App, source storedNotionSource, map
 	if !made {
 		return false, apply()
 	}
-	title := func() string {
+	title := func() (string, error) {
 		name := ""
-		_ = app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_data_sources}} WHERE [[id]]={:id}`).
-			Bind(dbx.Params{"id": dataSourceID}).Row(&name)
-		return name
+		_, err := queryRow(app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_data_sources}} WHERE [[id]]={:id}`).
+			Bind(dbx.Params{"id": dataSourceID}), &name)
+		return name, err
 	}
-	before := title()
+	before, err := title()
+	if err != nil {
+		return false, err
+	}
 	if err := apply(); err != nil {
 		return false, err
 	}
-	return title() != before, nil
+	after, err := title()
+	return after != before, err
 }
 
 // notionMigrationTallyText says a run again's counts as its progress and its
@@ -291,10 +296,12 @@ func notionMigrationEstimateAgain(app core.App, stored storedNotionMigration) (b
 		return again, 0
 	}
 	asked := 0
-	_ = app.DB().NewQuery(`
+	// dropped read: the estimate's words only; unread, none is counted as
+	// asked already.
+	_, _ = queryRow(app.DB().NewQuery(`
 		SELECT COUNT(*) FROM {{leafen_notion_migration_ledger}}
 		WHERE [[migration_id]]={:migrationId} AND [[kind]]={:kind} AND CAST([[state]] AS INTEGER) >= {:since}
-	`).Bind(dbx.Params{"migrationId": stored.ID, "kind": notionMigrationLedgerCommentsAsked, "since": since}).Row(&asked)
+	`).Bind(dbx.Params{"migrationId": stored.ID, "kind": notionMigrationLedgerCommentsAsked, "since": since}), &asked)
 	return again, asked
 }
 
@@ -406,6 +413,7 @@ func notionMigrationResumeMinutes(estimate *notionMigrationEstimate, step string
 // about how long — in the person's language; "" when its plan can't say.
 func notionMigrationRunAgainSentence(app core.App, ownerID string, migration notionMigration) string {
 	stored, err := loadNotionMigration(app, ownerID, migration.WorkspaceID, migration.ID)
+	// dropped read: words only; unread, none are added
 	if err != nil {
 		return ""
 	}

@@ -9,13 +9,13 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/router"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/router"
 )
 
-// A key or agent connection does everything its person may (agent
-// full-permission decision of 2026-10-16, 4): a route no rule names is not
+// A key or agent connection does everything its person may: a route no
+// rule names is not
 // closed to it but left to the handler's own checks of the person, with the
 // whole scope. The route can't say which workspace it acts in, so a key the
 // person held to some of their workspaces stays out of it; an app's token
@@ -39,18 +39,18 @@ func userKeyRuleOfRoute(method, path string) (userKeyRule, bool) {
 	return rule, true
 }
 
-// checkUnclassifiedKeyRoutes names, as the server starts, each route it
-// registered that no rule names: a key held to some workspaces can't use
-// one, so it shows the moment the server is first run, not only once
-// something lists the operations (2026-11-13: eight such routes were named
-// only then). A development build stops there, so a route added without its
-// rule is classified before it is merged, not found in a log later
-// (2026-11-23: the guest invite link's two routes were named only in the
-// log, and every connection short of a key for all workspaces read as
-// unable to make one); a release build starts as usual.
-func checkUnclassifiedKeyRoutes(app core.App, group any) error {
+// checkUnclassifiedKeyRoutes names, as the server starts
+// (checkRouteClasses), each route it registered that no rule names: a key
+// held to some workspaces can't use one, so it shows the moment the server is
+// first run, not only once something lists the operations (2026-11-13: eight
+// such routes were named only then). A development build stops there, so a
+// route added without its rule is classified before it is merged, not found
+// in a log later (2026-11-23: the guest invite link's two routes were named
+// only in the log, and every connection short of a key for all workspaces
+// read as unable to make one); a release build starts as usual.
+func checkUnclassifiedKeyRoutes(app core.App, routes []nativeRoute) error {
 	unclassified := []string{}
-	for _, route := range nativeRoutes(group) {
+	for _, route := range routes {
 		if _, named := userKeyRuleOfRoute(route.Method, route.Path); !named {
 			unclassified = append(unclassified, route.Method+" "+route.Path)
 		}
@@ -58,7 +58,7 @@ func checkUnclassifiedKeyRoutes(app core.App, group any) error {
 	if len(unclassified) == 0 {
 		return nil
 	}
-	if unclassifiedKeyRoutesStopStart {
+	if unclassifiedRoutesStopStart {
 		return fmt.Errorf("%d native routes aren't classified for keys: give each its rule in user_key_*_routes.go: %s",
 			len(unclassified), strings.Join(unclassified, ", "))
 	}

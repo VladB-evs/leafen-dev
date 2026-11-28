@@ -1921,6 +1921,7 @@
     "copyText": "Kopyahin ang text",
     "pasteHint": "Kopyahin ang text at i-paste ito sa agent tulad ng Claude Code o Codex: ito na mismo ang kumokonekta.",
     "keyLine": "Ang key na nakukuha ng isang agent: pareho sa mga permission ko · hanggang {{date}} (kusang nagre-renew ang mga connector ng chat app habang ginagamit)",
+    "narrowLine": "Bilang default, naaabot ng isang agent ang lahat ng naaabot mo. Para bawasan ang naaabot nito, gumawa na lang ng MCP token (Mga Setting → Mga Feature → Mga Agent → MCP address at mga key → Gumawa ng key): isang workspace, kasama ang mga page at tool na pipiliin mo sa page nito.",
     "workspacesLegend": "Mga workspace na ikokonekta",
     "defaultWorkspaceLine": "Default na workspace: kung saan gumagana ang agent kapag walang pinangalanang workspace",
     "defaultWorkspaceLabel": "Default na workspace",
@@ -1930,7 +1931,7 @@
     "cursor": "Ikonekta ang Cursor",
     "vscode": "Idagdag sa VS Code",
     "instructionTitle": "Mga linya para sa iyong instruction file",
-    "instructionHint": "Idagdag ang mga ito sa iyong instruction file na pang-buong user (~/.claude/CLAUDE.md o ~/.codex/AGENTS.md) para magamit ng agent ang Leafen bilang iyong memory saanman; para mamaya, isang folder lang ang saklaw nito, ilipat ang mga ito sa sariling (CLAUDE.md, AGENTS.md) ng folder na iyon. Address lang ang isama, hindi kailanman ang key.",
+    "instructionHint": "Idagdag ang mga ito sa lugar na pipiliin mo—walang awtomatikong gumagawa nito para sa iyo: sa iyong pangkalahatang file ng instruksyon ng user (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md o sariling file ng iyong agent), at hahanapin ng agent ang Leafen bago ito sumagot tungkol sa iyong trabaho sa bawat proyekto; o sa sariling file ng instruksyon ng isang proyekto (CLAUDE.md, AGENTS.md sa folder nito), at doon lang ito gagana. Ilagay lamang ang address, huwag kailanman ang key.",
     "httpsRequired": "Hindi naka-encrypt ang address na ito ({{origin}}), kaya hindi makakonekta ang mga agent dito.",
     "httpsRequiredChoose": "I-on ang pampublikong address para makakonekta gamit ang HTTPS. Para sa agent sa computer na ito, maaari mo ring buksan ang Leafen sa localhost address nito at kumonekta doon.",
     "httpsRequiredAsk": "Hilingin sa administrator ng server na i-on ang pampublikong address. Para sa agent sa mismong computer ng server, maaari mo ring buksan ang Leafen sa localhost address nito at kumonekta doon.",
@@ -2823,5 +2824,6 @@
   "auditSettingOthers_one": "{{count}} pang setting",
   "auditSettingOthers_other": "{{count}} pang setting",
   "emailRemove": "Alisin",
-  "emailRemoved": "Naalis ang email address"
+  "emailRemoved": "Naalis ang email address",
+  "auditOutwardConnectionsUpdate": "Pag-on o pag-off ng panlabas na koneksyon"
 }

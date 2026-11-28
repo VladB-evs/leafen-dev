@@ -9,6 +9,7 @@ import type { Session } from "@/types";
 import styles from "../AuthGate.module.css";
 import agent from "./AgentSignInStep.module.css";
 import { isSessionCapacity } from "./authGateRounds";
+import { errorField } from "@/lib/errorField";
 
 type Phase = "asking" | "waiting" | "declined" | "expired" | "capacity" | "failed";
 
@@ -18,8 +19,7 @@ const COPIED_FOR = 2_000;
 const LONGEST_WAIT = 15_000;
 
 /**
- * "AI로 로그인", once "에이전트로 로그인" (user decisions 2026-11-16 and
- * 2026-11-22): a short code for the person
+ * "AI로 로그인", once "에이전트로 로그인": a short code for the person
  * to give an agent already connected to Leafen, in the sentence to send it;
  * the agent shows them this browser — or Leafen's own app — and approves it,
  * and the one that asked signs in. The code lasts five minutes and is used
@@ -27,8 +27,8 @@ const LONGEST_WAIT = 15_000;
  * request up. The person usually waits in the agent's window, so a hidden tab
  * goes on asking, and asks at once as it comes back.
  *
- * The step says it plainly (user decision 2026-11-22: "아래 문장을 복사"
- * named a sentence the screen didn't show): "AI로 로그인", one line, the
+ * The step says it plainly (a "아래 문장을 복사" naming a sentence the screen
+ * didn't show had left people lost): "AI로 로그인", one line, the
  * sentence itself large with one copy button beside it — the code in it, kept
  * whole — and how long and how often it works in a small line under it.
  */
@@ -73,7 +73,7 @@ export function AgentSignInStep({ busy, onSession, back }: {
         setPhase("capacity");
         return;
       }
-      if ((caught as { status?: unknown } | null)?.status) {
+      if (errorField(caught, "status")) {
         // Used or unknown: the code can't be taken any more.
         pending.current = "";
         setPhase("expired");

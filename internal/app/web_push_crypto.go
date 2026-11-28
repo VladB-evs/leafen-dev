@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Web Push as browsers expect it: the instance's VAPID key signs who sends

@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "Prijenos datoteke nije uspio.",
   "uploadServerUnreachable": "Nije moguće prenijeti {{fileName}} jer poslužitelj nije dostupan.",
   "uploadFileTooLarge": "Datoteka je prevelika. Trenutačno ograničenje prijenosa je 5 GB.",
-  "uploadUnsafeFileType": "Nije moguće prenijeti datoteke s aktivnim web-sadržajem, kao što su HTML, SVG, XML i JavaScript.",
   "uploadFinalizing": "Dovršavanje",
   "uploadingFile": "Prijenos {{fileName}}",
   "uploadPreparing": "Pripremanje",
@@ -317,6 +316,10 @@
     "removedAll_few": "Uklonjene su {{count}} kopije.",
     "removedAll_other": "Uklonjeno je {{count}} kopija.",
     "unavailable": "Izvorni blok nije dostupan.",
+    "noAccess": "Nema pristupa",
+    "noAccessBody": "Samo ljudi koji mogu otvoriti stranicu izvornika mogu vidjeti što sadrži.",
+    "accessRequested": "Pristup zatražen",
+    "accessRequestLater": "Pokušajte kasnije",
     "unsyncAllKept_one": "{{count}} kopija ostala je nepromijenjena: ne možete promijeniti njezinu stranicu ni njezin sadržaj.",
     "unsyncAllKept_few": "{{count}} kopije ostale su nepromijenjene: ne možete promijeniti njihove stranice ni njihov sadržaj.",
     "unsyncAllKept_other": "{{count}} kopija ostalo je nepromijenjeno: ne možete promijeniti njihove stranice ni njihov sadržaj.",
@@ -614,6 +617,7 @@
     "openInLeafen": "Otvori u Leafenu"
   },
   "blockEmpty": {
+    "missing": "„{{name}}” nije stigao s uvozom — dodajte ga ovdje",
     "upload": "Prijenos",
     "link": "Poveznica",
     "chooseFile": "Odaberi datoteku",

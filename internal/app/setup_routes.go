@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The window's side of the first run's steps (first_run_state.go): which are
@@ -14,8 +14,8 @@ import (
 // the steps over, and those left for later brought back from Settings; while
 // an agent goes through the first run by commands, that person's window
 // follows it and opens the screen a command asked for. And, for a setup
-// screen open while an agent sets the server up from its conversation (user
-// decision 2026-11-13, first_run_person_ask.go), that it is set up now and,
+// screen open while an agent sets the server up from its conversation
+// (first_run_person_ask.go), that it is set up now and,
 // to the screen that holds the setup code, the one sign-in that lets it go
 // on as the first administrator the person said yes to.
 
@@ -153,7 +153,10 @@ func readSetupAgentStart(event *core.RequestEvent) error {
 		return apiError(event, http.StatusBadRequest, errorCodeInvalidInput, "Check the setup code.")
 	}
 	configured, err := administratorConfigured(event.App)
-	if err != nil || !configured {
+	if err != nil {
+		return err
+	}
+	if !configured {
 		return event.JSON(http.StatusOK, setupAgentStartResponse{})
 	}
 	if claims := setupClaimsOf(event.App); claims.own(input.Claim) {

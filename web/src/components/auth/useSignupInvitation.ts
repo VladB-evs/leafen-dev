@@ -6,6 +6,7 @@ import { replaceRoute } from "@/lib/router";
 import { dropSignupInvitationFromAddress, readSignupInvitation } from "@/lib/signupInvitation";
 import type { AuthGateControllerStep } from "./authGateStart";
 import type { InvitationDetails } from "./invitationLead";
+import { errorField } from "@/lib/errorField";
 
 const NO_DETAILS: InvitationDetails = { inviterName: "", workspaceName: "", pageTitle: "", message: "" };
 
@@ -47,7 +48,7 @@ export function useSignupInvitation({ setStep, setError, setDisplayName }: {
     },
     /** Whether `caught` ended the invitation, which then left the page as said above. */
     end(caught: unknown, { suggestedName = false } = {}): boolean {
-      if (!token || (caught as { code?: unknown } | null)?.code !== authErrorCodes.signupInvitationInvalid) return false;
+      if (!token || errorField(caught, "code") !== authErrorCodes.signupInvitationInvalid) return false;
       setToken("");
       setEmail("");
       setDetails(NO_DETAILS);

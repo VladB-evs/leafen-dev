@@ -66,14 +66,14 @@ const (
 	maxReleaseSponsorNameRunes  = 60
 	// A list's shares are whole basis points out of releaseShareWhole, so a
 	// list adds up to exactly one: no sponsor past a third, Leafen's own line
-	// at least 5% (revenue decision of 2026-10-17, 3). A sponsor of a
+	// at least 5%. A sponsor of a
 	// hundredth of a percent still shows.
 	releaseShareWhole       = 10_000
 	releaseSponsorMostShare = releaseShareWhole / 3
 	releaseHouseLeastShare  = releaseShareWhole / 20
 	// A slogan is one line the sidebar's second line can show: about thirty
 	// characters of a script whose characters are wide (Korean, Chinese,
-	// Japanese), sixty of one whose are narrow (decision of 2026-10-20).
+	// Japanese), sixty of one whose are narrow.
 	maxReleaseSloganWidth     = 60
 	maxReleaseSloganLanguages = 80
 )
@@ -112,7 +112,7 @@ type releaseManifestLatest struct {
 // sponsorList is the sponsor list. It carries each sponsor's share of the
 // showings, worked out where the list is made, and no amount: the list is a
 // public file, and neither what a sponsor pays nor the month's total is
-// published (revenue decision, 2026-10-19 change of 3).
+// published.
 type sponsorList struct {
 	Format   int                      `json:"format"`
 	IssuedAt string                   `json:"issuedAt"`
@@ -138,7 +138,7 @@ type releaseManifestSponsor struct {
 }
 
 // releaseManifestSlogan is a sponsor's one-line slogan in the language it was
-// written in and the languages it was translated to (decision of 2026-10-20).
+// written in and the languages it was translated to.
 type releaseManifestSlogan struct {
 	Language string            `json:"language"`
 	Text     map[string]string `json:"text"`

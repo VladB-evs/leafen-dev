@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // How far a Notion import has come, said the same on the import screen, in
@@ -129,6 +129,7 @@ func notionImportProgressOfFor(ctx context.Context, app core.App, job storedJob,
 			Estimate string `db:"estimate"`
 			Tally    string `db:"tally"`
 		}
+		// dropped read: progress words only; unread, the counts aren't added this time
 		if err := app.DB().NewQuery(`
 			SELECT COALESCE(json_extract([[summary_json]], '$.counts.pages'), 0) AS [[pages]],
 				COALESCE(json_extract([[summary_json]], '$.counts.rows'), 0) AS [[rows]],
@@ -181,6 +182,7 @@ func notionImportProgressOfFor(ctx context.Context, app core.App, job storedJob,
 		if job.Status != durableJobStatusQueued {
 			break
 		}
+		// dropped read: progress words only; unread, the time left isn't said
 		if language, err := serverTextLanguageIn(ctx, app, job.Owner); err == nil {
 			progress.LeftSay = notionMigrationLeftSay(language, run, now)
 		}
@@ -230,6 +232,7 @@ func logNotionImportProgress(app core.App, jobID string) {
 	notionImportProgressLogged.at[jobID] = time.Now()
 	notionImportProgressLogged.Unlock()
 	job, err := loadStoredJob(app, jobID, "")
+	// dropped read: a progress log line only; unread, none is logged
 	if err != nil {
 		return
 	}
@@ -241,6 +244,7 @@ func logNotionImportProgress(app core.App, jobID string) {
 		return
 	}
 	progress, err := notionImportProgressOf(app, job, payload)
+	// dropped read: a progress log line only; unread, none is logged
 	if err != nil {
 		return
 	}

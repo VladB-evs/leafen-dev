@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page under an operation that holds it for a while — its blocks being
@@ -105,6 +105,7 @@ func pageBusyForMember(app core.App, principalID, pageID string) string {
 // the page counted when copies is set (pageBusyReasonOf).
 func pageBusyForMemberOf(app core.App, principalID, pageID string, copies bool) string {
 	busy, err := pageBusyReasonOf(app, pageID, copies)
+	// dropped read: words only; unread, the page isn't said to be busy
 	if err != nil || busy == "" {
 		return ""
 	}
@@ -116,9 +117,11 @@ func pageBusyForMemberOf(app core.App, principalID, pageID string, copies bool) 
 		return busy
 	}
 	page, err := findRecordRemembered(app, pagesCollection, pageID)
+	// dropped read: words only; unread, the page isn't said to be busy
 	if err != nil {
 		return ""
 	}
+	// dropped read: words only; unread, the page isn't said to be busy
 	if _, err := authorizeWorkspace(app, principalID, page.GetString("workspace"), permissionWorkspaceRead); err != nil {
 		return ""
 	}

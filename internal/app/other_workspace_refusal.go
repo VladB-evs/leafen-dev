@@ -5,18 +5,18 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A change that would take something of one workspace into another is
-// refused, as the user decided on 2026-11-26 (a workspace divides its
+// refused (a workspace divides its
 // members, their roles and a partner contract's seats, and Notion relates and
 // links within one workspace too): a row into a database there, a page or a
 // row under a page or into a database there, a relation to a data source
 // there, a linked view of one. What takes a page over is its move whole, with
-// what is under it (POST /pages/{id}/workspace-move, the user's decision of
-// 2026-11-23), and its copy (POST /pages/{id}/duplicate with
+// what is under it (POST /pages/{id}/workspace-move), and its copy
+// (POST /pages/{id}/duplicate with
 // destinationWorkspaceId). Every way that refuses one says the same sentence
 // and what can be done instead: create it there and copy its content over,
 // or take a page over whole. A REST route answers it 400 under
@@ -87,9 +87,10 @@ func pageInOtherWorkspace(app core.App, principalID, pageID, here string) string
 		return ""
 	}
 	workspaceID := ""
+	// dropped read: words of a refusal only; unread, the general one is told
 	if row, err := authorizeDatabaseRowPage(app, principalID, pageID, permissionWorkspaceRead); err == nil {
 		workspaceID = row.WorkspaceID
-	} else if page, err := authorizePage(app, principalID, pageID, permissionWorkspaceRead); err == nil {
+	} else if page, err := authorizePage(app, principalID, pageID, permissionWorkspaceRead); err == nil { // dropped read: words of a refusal only; unread, the general one is told
 		workspaceID = page.Workspace.WorkspaceID
 	}
 	if workspaceID == here {
@@ -105,6 +106,7 @@ func dataSourceInOtherWorkspace(app core.App, principalID, dataSourceID, here st
 	if strings.TrimSpace(dataSourceID) == "" {
 		return "", ""
 	}
+	// dropped read: words of a refusal only; unread, the general one is told
 	if err := app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_data_sources}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": dataSourceID}).Row(&pageID); err != nil || pageID == "" {
 		return "", ""
@@ -116,12 +118,20 @@ func dataSourceInOtherWorkspace(app core.App, principalID, dataSourceID, here st
 }
 
 // rowDatabasePage is the page that holds a database's item, which goes over
-// whole with its database; "" when it isn't one.
+// whole with its database, for a refusal's words; "" when it isn't one.
 func rowDatabasePage(app core.App, rowID string) string {
-	pageID := ""
-	_ = app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_database_rows}} WHERE [[id]] = {:id}`).
-		Bind(dbx.Params{"id": rowID}).Row(&pageID)
+	// dropped read: a refusal's words only; unread, they name no database's
+	// page. What a move does reads it apart (rowDatabasePageRead).
+	pageID, _ := rowDatabasePageRead(app, rowID)
 	return pageID
+}
+
+// rowDatabasePageRead is rowDatabasePage with the read that failed.
+func rowDatabasePageRead(app core.App, rowID string) (string, error) {
+	pageID := ""
+	_, err := queryRow(app.DB().NewQuery(`SELECT [[page_id]] FROM {{leafen_database_rows}} WHERE [[id]] = {:id}`).
+		Bind(dbx.Params{"id": rowID}), &pageID)
+	return pageID, err
 }
 
 // rowUnderPageCrossing refuses a database's item moved out of its database

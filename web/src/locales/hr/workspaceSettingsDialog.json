@@ -1960,6 +1960,7 @@
     "copyText": "Kopiraj tekst",
     "pasteHint": "Kopirajte tekst i zalijepite ga u agenta kao što su Claude Code ili Codex: sam će se povezati.",
     "keyLine": "Ključ koji dobiva agent: moje vlastite ovlasti · do {{date}} (konektori chat aplikacija sami se obnavljaju dok se koriste)",
+    "narrowLine": "Agent prema zadanim postavkama doseže sve što dosežete i vi. Da biste mu dali manje, umjesto toga stvorite MCP token (Postavke → Značajke → Agenti → MCP adresa i ključevi → Stvori ključ): jedan radni prostor, sa stranicama i alatima koje odaberete na njegovoj stranici.",
     "workspacesLegend": "Radni prostori za povezivanje",
     "defaultWorkspaceLine": "Zadani radni prostor: gdje agent radi kada ne navede radni prostor",
     "defaultWorkspaceLabel": "Zadani radni prostor",
@@ -1969,7 +1970,7 @@
     "cursor": "Poveži Cursor",
     "vscode": "Dodaj u VS Code",
     "instructionTitle": "Sadržaj za datoteku s uputama",
-    "instructionHint": "Dodajte ih u svoju korisničku datoteku s uputama (~/.claude/CLAUDE.md ili ~/.codex/AGENTS.md) da bi agent svugdje koristio Leafen kao vašu memoriju; da biste ih kasnije zadržali u samo jednoj mapi, premjestite ih u datoteku s uputama te mape (CLAUDE.md, AGENTS.md). Uključite samo adresu, nikad ključ.",
+    "instructionHint": "Dodajte ih gdje želite — to ništa ne radi umjesto vas: u svoju datoteku s uputama na korisničkoj razini (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md ili vlastitu datoteku agenta), pa agent pretražuje Leafen prije odgovora o vašem radu u svakom projektu; ili u vlastitu datoteku jednog projekta (CLAUDE.md, AGENTS.md u njegovoj mapi), pa to vrijedi samo za rad u tom projektu. Navedite samo adresu, nikada ključ.",
     "httpsRequired": "Ova adresa ({{origin}}) nije šifrirana pa se agenti ne mogu na nju povezati.",
     "httpsRequiredChoose": "Uključite javnu adresu za povezivanje putem HTTPS-a. Za agenta na ovom računalu možete otvoriti Leafen na localhost adresi i povezati se ondje.",
     "httpsRequiredAsk": "Zamolite administratora poslužitelja da uključi javnu adresu. Za agenta na računalu samog poslužitelja možete otvoriti Leafen na localhost adresi i povezati se ondje.",
@@ -2879,5 +2880,6 @@
   "auditSettingOthers_few": "{{count}} druge postavke",
   "auditSettingOthers_other": "{{count}} drugih postavki",
   "emailRemove": "Ukloni",
-  "emailRemoved": "Adresa e-pošte je uklonjena"
+  "emailRemoved": "Adresa e-pošte je uklonjena",
+  "auditOutwardConnectionsUpdate": "Vanjske veze uključene ili isključene"
 }

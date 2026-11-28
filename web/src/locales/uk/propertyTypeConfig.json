@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "Видалити цей варіант?",
   "defaultOptionKept": "Не можна видалити основний варіант",
   "defaultOptionKeptOk": "OK",
+  "optionNameTaken": "Інший варіант уже має цю назву.",
+  "optionNameTakenOk": "OK",
   "optionDescription": "Опис варіанта",
   "optionDescriptionPlaceholder": "Додати опис…",
   "addOptionDescription": "Додати опис",

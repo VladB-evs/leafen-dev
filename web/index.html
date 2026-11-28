@@ -19,7 +19,7 @@
     <!-- Safari's share sheet and home screen take the touch icon (Notion's
          head gives one too); the tab keeps the small icon above. -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href="/manifest.webmanifest" data-light="/manifest.webmanifest" data-dark="/manifest-dark.webmanifest" />
     <title>Leafen</title>
     <!-- The person's light or dark look before anything is drawn: the app
          sets it only once its code runs, so a dark screen began light. The
@@ -50,11 +50,35 @@
       @keyframes boot-reveal{to{opacity:1}}
       @media (prefers-reduced-motion:reduce){#boot-screen>div{animation-duration:1ms}}
     </style>
+    <!-- The mark's size where the screen asks for another than 48px, by one
+         rule the page's loading screen and the app's (ProductLoadingScreen.tsx)
+         both follow. On a phone — a touch screen under 600px on its short
+         side, as the bar strips below take it — it is twice as large, 96px,
+         drawn from the 192px icon (the offline worker keeps it), so Leafen's
+         mark is plainly seen on the small screen; the lines under it stay 18px
+         below. Opened as an installed app on a touch screen, but an iPhone's,
+         the page comes after the launch screen Android's Chrome draws first:
+         the app's icon in the middle of the window at Android's launch-screen
+         size, 240dp, cut to the launcher's shape, which shows the middle of
+         the maskable icon (three quarters of it on a Galaxy's rounded square).
+         The mark carries on from it there, as large, in the same place and cut
+         the same way (seen on a Galaxy A90, One UI 4, Chrome 158: the icon 616
+         device px wide, the 48px mark centred on it; a Galaxy Fold's showed
+         the same). The offline worker keeps that icon too. -->
+    <style>
+      @media (hover:none) and (pointer:coarse) and (max-width:599px),(hover:none) and (pointer:coarse) and (max-device-width:599px),(hover:none) and (pointer:coarse) and (max-device-height:599px){
+        img[data-launch-mark],#boot-screen img[data-launch-mark]{width:96px;height:96px;content:url(/icon-192.png)}
+      }
+      @media (display-mode:standalone) and (hover:none) and (pointer:coarse){@supports not (-webkit-touch-callout:none){
+        img[data-launch-mark],#boot-screen img[data-launch-mark]{width:240px;height:240px;content:url(/icon-maskable-512.png);object-fit:cover;object-view-box:inset(12.5%);border-radius:35%}
+      }}
+    </style>
     <!-- A phone's status bar and the toolbar at its foot keep Leafen's soft
          ground, as Notion's in every screen (seen 2026-11-10, iPhone Safari:
          249,248,247, dark 32 — page, drawer, inbox, search, settings,
-         sheets); the page sets no theme-color, as Notion's, so Android's
-         Chrome keeps its own toolbar. Safari colors each bar from a short
+         sheets); in a browser tab the page sets no theme-color, as Notion's,
+         so Android's Chrome keeps its own toolbar; opened as an installed app
+         it names the same ground for the bars (theme-init.js). Safari colors each bar from a short
          fixed or sticky box at that edge of the screen — the one it took
          keeps its color while it stays, though moved off the screen, until
          it reads the bars again — then from a box fixed over the screen
@@ -91,7 +115,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <div id="boot-screen" aria-hidden="true"><div><img data-page-mark src="/icon-96.png" alt="" width="48" height="48" /><p></p></div></div>
+    <div id="boot-screen" aria-hidden="true"><div><img data-page-mark src="/icon-96.png" data-launch-mark alt="" width="48" height="48" /><p></p></div></div>
     <div class="bar-ground" data-edge="top" aria-hidden="true"></div>
     <div class="bar-ground" data-edge="bottom" aria-hidden="true"></div>
     <script type="module" src="/src/main.tsx"></script>

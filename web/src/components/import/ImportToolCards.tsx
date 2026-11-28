@@ -12,7 +12,7 @@ import { ImportSourceCard } from "./ImportBrowse";
 import { ToolImportWindow } from "./ToolImportWindow";
 import { clearLeftBundlePlaces } from "./useToolImport";
 
-// "다른 도구에서 가져오기" (decision "설계 우선 Notion 이사" 7절 4):
+// "다른 도구에서 가져오기":
 // a card for each tool an installed app moves content from, named as the app
 // names it with Leafen's "앱 · 〈앱〉" mark, and one more to find such apps.
 // As the cards show, the places earlier moves from these tools left behind go.

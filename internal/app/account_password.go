@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/security"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
 
 var (
@@ -13,7 +13,7 @@ var (
 	errAccountPasswordKnown       = errors.New("the account's password is known")
 )
 
-// A password is a backup sign-in (the multi-server decision of 2026-10-20):
+// A password is a backup sign-in:
 // one no one knows is set without a current password and ends no sign-in;
 // a known one is changed with it, which ends the other sign-ins; and it can
 // be forgotten again, leaving the account to its devices. The person's agent
@@ -81,8 +81,8 @@ type accountPasswordMade struct {
 }
 
 // accountNewPassword is the new password a request gives, typed twice, or —
-// both left out — the one Leafen makes for its person, answered once (user
-// 2026-11-23: their agent sets one without seeing it, agent_secret_notes.go).
+// both left out — the one Leafen makes for its person, answered once (so
+// their agent sets one without seeing it, agent_secret_notes.go).
 func accountNewPassword(input accountPasswordChangeInput) (string, *string, bool) {
 	if input.NewPassword == "" && input.NewPasswordConfirm == "" {
 		password, err := newMadePassword("")
@@ -140,7 +140,10 @@ func changeAccountPassword(event *core.RequestEvent) error {
 	// transaction (password_outside_transaction.go).
 	var currentPassword passwordCheck
 	newPassword := preparedPassword{plain: chosen}
-	if current, err := event.App.FindRecordById("users", user.Id); err == nil {
+	// The account not read is the server's failure, never a wrong password.
+	if current, err := event.App.FindRecordById("users", user.Id); storageFailure(err) {
+		return err
+	} else if err == nil {
 		if currentPassword = checkPassword(current, input.CurrentPassword); currentPassword.valid {
 			newPassword = preparePassword(event.App, "users", chosen)
 		}

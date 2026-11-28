@@ -5,8 +5,8 @@ package app
 import (
 	"net/http"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Why a person can't use an app here, so its page and its blocks say the one
@@ -123,6 +123,7 @@ func appAvailabilityFor(app core.App, userID, slug, appID, tenancy string) (appA
 
 // appInstallName is the name an installed app's package gives it, if it can be read.
 func appInstallName(app core.App, install storedAppInstall) map[string]string {
+	// dropped read: names only; unread, the app goes unnamed
 	if _, manifest, err := loadAppPackage(app, install.PackageHash); err == nil {
 		return appTextOrEmpty(manifest.Name)
 	}

@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // A reader's closer asked one target at a time read whether the reader may
 // open its page for each: a page whose body names many pages — sub-page
@@ -85,9 +85,11 @@ func ownCopyToComeLearningCloser(app core.App, principalID string) learningClose
 		reach := mentionMissing
 		if pageID != "" {
 			open, err := openablePageIDs(app, principalID, []string{pageID})
+			// dropped read: unread, the page is taken as one the person can't open, the narrower side
 			opens, toCome := err == nil && open[pageID], false
 			if !opens {
 				coming, comeErr := pagesOfOwnCopyToCome(app, principalID, []string{pageID})
+				// dropped read: unread, the page is taken as one the person can't open, the narrower side
 				toCome = err == nil && comeErr == nil && coming[pageID]
 			}
 			reach = ownCopyToComeReach(app, mention, pageID, opens, toCome)
@@ -124,6 +126,7 @@ func ownCopyToComeLearningCloser(app core.App, principalID string) learningClose
 				}
 			}
 			open, err := openablePageIDs(app, principalID, pageIDs)
+			// dropped read: unread, the rest are asked alone, as said there
 			if err != nil {
 				// The rest are asked alone, as before.
 				return
@@ -135,6 +138,7 @@ func ownCopyToComeLearningCloser(app core.App, principalID string) learningClose
 				}
 			}
 			toCome, err := pagesOfOwnCopyToCome(app, principalID, closed)
+			// dropped read: unread, the pages are taken as ones the person can't open, the narrower side
 			if err != nil {
 				return
 			}

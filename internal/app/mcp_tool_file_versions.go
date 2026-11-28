@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -59,7 +59,7 @@ type mcpFileVersionConflict struct {
 }
 
 // The same three ways out a person gets from Leafen when someone saved
-// first (document apps decision of 2026-10-10, 11).
+// first.
 func (conflict mcpFileVersionConflict) Error() string {
 	by := ""
 	if conflict.savedBy != "" {
@@ -260,6 +260,9 @@ func authorizeMCPPageFileBlock(
 		return storedNotionBlock{}, graphFileBlockContent{}, mcpRefusedUnlessStorage(errMCPOutsideConnection, err)
 	}
 	page, err := authorizePageBody(app, authority.PrincipalID, block.PageID, requirement)
+	if storageFailure(err) {
+		return storedNotionBlock{}, graphFileBlockContent{}, failedBecause(errMCPToolFailed, err)
+	}
 	if err != nil || page.Workspace.WorkspaceID != block.WorkspaceID {
 		return storedNotionBlock{}, graphFileBlockContent{}, mcpDenied("this account can't open or change the page that file is on")
 	}

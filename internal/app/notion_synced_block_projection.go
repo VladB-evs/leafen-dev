@@ -3,7 +3,7 @@ package app
 import (
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func projectNotionSyncedBlockContent(
@@ -24,6 +24,7 @@ func projectNotionSyncedBlockContent(
 	// (seen 2026-11-27), for a reader who may open it.
 	if page := syncedCopyPage(content); page != "" {
 		authorized, err := authorizePage(app, authorization.Identity.PrincipalID, page, permissionWorkspaceRead)
+		// dropped read: a projection only; unread, the copy shows as one the reader can't open
 		if err != nil || authorized.Workspace.WorkspaceID != authorization.Page.Workspace.WorkspaceID ||
 			!notionOAuthIdentityAllowsPage(app, authorization.Identity, authorized) {
 			return content
@@ -35,6 +36,7 @@ func projectNotionSyncedBlockContent(
 		return map[string]any{"synced_from": map[string]any{"type": "block_id", "block_id": publicID}}
 	}
 	source, found, err := loadStoredNotionBlock(app, sourceID)
+	// dropped read: a projection only; unread, the copy shows as it is kept
 	if err != nil {
 		return content
 	}
@@ -54,6 +56,7 @@ func projectNotionSyncedBlockContent(
 	page, err := authorizePage(
 		app, authorization.Identity.PrincipalID, source.PageID, permissionWorkspaceRead,
 	)
+	// dropped read: a projection only; unread, the copy shows as one the reader can't open
 	if err != nil || source.ID == authorization.Block.ID ||
 		!notionOAuthIdentityAllowsPage(app, authorization.Identity, page) {
 		return content

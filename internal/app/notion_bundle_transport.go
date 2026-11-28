@@ -13,8 +13,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A bundle another tool made comes in as a workspace of its own, which the
@@ -464,6 +464,7 @@ func notionSourceClient(app core.App, connectionID, token string) notionProvider
 	var staging string
 	err := app.DB().NewQuery(`SELECT [[staging_workspace_id]] FROM {{leafen_bundle_import_sources}} WHERE [[connection_id]] = {:id}`).
 		Bind(dbx.Params{"id": connectionID}).Row(&staging)
+	// dropped read: unread, the connection is read as a live one; a bundle's requests then fail and its import says so
 	if err == nil {
 		client = notionBundleClient(notionBundleIDs{app: app, connectionID: connectionID, stagingID: staging}, token)
 	}

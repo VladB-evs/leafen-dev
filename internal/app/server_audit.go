@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The server audit log shows server administrators, newest first and a
@@ -141,9 +141,8 @@ func listAdministratorAuditLog(event *core.RequestEvent) error {
 		actor, target := people[row.ActorID], people[row.TargetID]
 		// A line names an account as it stands, and a deleted one by no one
 		// but on its deletion line, which keeps the email it had then
-		// (deletionAuditEmail; user decision 2026-11-07, 2026-11-15: its
-		// sign-in lines still showed it). A sign-in attempt that named no
-		// account shows the address as it was typed.
+		// (deletionAuditEmail), its sign-in lines too. A sign-in attempt that
+		// named no account shows the address as it was typed.
 		if row.Kind == administratorAuditKindSignIn && row.TargetID == "" ||
 			row.Kind == administratorAuditKindAccount && visibleAccountEmail(target.Email) == "" && row.TargetMail != "" {
 			target.Email = row.TargetMail

@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/filesystem"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/filesystem"
 )
 
 func (r *durableJobRunner) retryNotionImportFileOutcome(event *core.RequestEvent) error {
@@ -56,7 +56,11 @@ func (r *durableJobRunner) retryNotionImportFileOutcome(event *core.RequestEvent
 			return nil
 		}
 		if task.Status == "copied" {
-			copiedOutcome = notionImportFileOutcomeFromStored(txApp, job.ID, task)
+			// dropped read: answered after the transaction as the task's error, its cause kept (task-error)
+			if copiedOutcome, readErr = notionImportFileOutcomeFromStored(txApp, job.ID, task); readErr != nil {
+				readDisposition = "task-error"
+				return nil
+			}
 			readDisposition = "copied"
 			return nil
 		}
@@ -69,6 +73,10 @@ func (r *durableJobRunner) retryNotionImportFileOutcome(event *core.RequestEvent
 			return nil
 		}
 		connection, connectionErr := loadNotionConnection(txApp, payload.ConnectionID, job.Owner, workspaceID)
+		if storageFailure(connectionErr) {
+			readErr, readDisposition = connectionErr, "connection-error"
+			return nil
+		}
 		if connectionErr != nil {
 			readDisposition = "connection-missing"
 			return nil
@@ -252,7 +260,7 @@ func (r *durableJobRunner) commitRecoveredNotionFile(
 	if err != nil {
 		return notionImportFileOutcome{}, err
 	}
-	return notionImportFileOutcomeFromStored(r.app, job.ID, task), nil
+	return notionImportFileOutcomeFromStored(r.app, job.ID, task)
 }
 
 // storeRecoveredNotionFile keeps a recovered Notion file in the workspace and
@@ -309,12 +317,12 @@ func storeRecoveredNotionFile(
 	return record, nil
 }
 
-func notionImportFileOutcomeFromStored(app core.App, jobID string, task storedNotionFileTask) notionImportFileOutcome {
+func notionImportFileOutcomeFromStored(app core.App, jobID string, task storedNotionFileTask) (notionImportFileOutcome, error) {
 	var parent struct {
 		PageID    string `db:"page_id"`
 		PageTitle string `db:"page_title"`
 	}
-	_ = app.DB().NewQuery(`
+	if _, err := queryOne(app.DB().NewQuery(`
 		SELECT COALESCE(mapping.[[native_id]], '') AS [[page_id]], parent.[[title]] AS [[page_title]]
 		FROM {{leafen_notion_import_sources}} source
 		JOIN {{leafen_notion_import_sources}} parent
@@ -322,9 +330,11 @@ func notionImportFileOutcomeFromStored(app core.App, jobID string, task storedNo
 		LEFT JOIN {{leafen_notion_import_mappings}} mapping
 			ON mapping.[[job_id]] = parent.[[job_id]] AND mapping.[[source_id]] = parent.[[source_id]] AND mapping.[[kind]] = 'page'
 		WHERE source.[[job_id]] = {:jobId} AND source.[[source_id]] = {:sourceId}
-	`).Bind(dbx.Params{"jobId": jobID, "sourceId": task.SourceID}).One(&parent)
+	`).Bind(dbx.Params{"jobId": jobID, "sourceId": task.SourceID}), &parent); err != nil {
+		return notionImportFileOutcome{}, err
+	}
 	return notionImportFileOutcome{
 		SourceID: task.SourceID, Status: task.Status, ErrorCode: task.ErrorCode,
 		FileID: task.FileID, PageID: parent.PageID, PageTitle: parent.PageTitle,
-	}
+	}, nil
 }

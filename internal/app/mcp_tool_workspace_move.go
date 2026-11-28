@@ -3,8 +3,8 @@ package app
 import (
 	"context"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_workspace_move lets an agent of a workspace's owner follow moving
@@ -76,7 +76,10 @@ func registerMCPWorkspaceMoveTool(server *mcp.Server, app core.App) {
 			return nil, leafenMCPWorkspaceMoveOutput{}, err
 		}
 		window := mcpAnswerWindowOf(listing, "people", people)
-		pages, files, comments := countWorkspaceMoveContents(app, workspace.WorkspaceID)
+		pages, files, comments, err := countWorkspaceMoveContents(app, workspace.WorkspaceID)
+		if err != nil {
+			return nil, leafenMCPWorkspaceMoveOutput{}, err
+		}
 		output := leafenMCPWorkspaceMoveOutput{
 			WorkspaceID: workspace.WorkspaceID, Release: ReleaseVersion(), PeopleTotal: len(people),
 			PeopleByRole: mcpAnswerGroupsOf(people, func(person workspaceMovePerson) string { return person.Role }, nil),

@@ -22,7 +22,7 @@ import { SuggestingModeContext } from "./suggestingMode";
 
 // A database's views (tables, boards, calendars, charts and their menus) come
 // apart from the editor, once the app is idle: a database made from "/" is
-// drawn on its press's own frame, as Notion's (user decision 2026-11-12; its
+// drawn on its press's own frame, as Notion's (its
 // code asked for at the press, the table showed 330 ms after the Enter on a
 // NAS — Notion's 55 — React holding back a part whose code comes late).
 let inlineDatabaseModule: Promise<typeof import("@/components/database/InlineDatabase")> | null = null;

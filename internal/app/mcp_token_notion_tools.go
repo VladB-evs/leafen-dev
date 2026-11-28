@@ -7,13 +7,13 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// Notion's tools on a connection's list (the Notion migration decision's
-// change 4, 2026-11-20): the native endpoint lists its core tools and
+// Notion's tools on a connection's list: the native endpoint lists its core
+// tools and
 // Notion's as Notion's own MCP lists them (mcp_core_tools.go), and an agent
 // that needs every notion-* name Leafen has — one written against the
 // claude.ai connector's names, or a person asking for them — turns them on

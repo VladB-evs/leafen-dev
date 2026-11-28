@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen 無法確認通行金鑰變更是否已完成。",
         "stateCheckAction": "請先重新整理通行金鑰清單，再重新嘗試。若已建立新金鑰但未儲存至此處，請檢查裝置的金鑰管理工具。"
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "載入外部連接設定",
+        "deniedEffect": "未載入外部連接設定；未進行任何變更。",
+        "uncertainEffect": "Leafen 無法確認外部連接是否已開啟。",
+        "stateCheckAction": "變更設定前，請先重新載入。"
+      },
+      "save": {
+        "operation": "開啟或關閉外部連接",
+        "deniedEffect": "外部連接維持不變。",
+        "uncertainEffect": "Leafen 無法確認變更是否已儲存。",
+        "stateCheckAction": "再次變更前，請重新載入設定，確認外部連接是否已開啟。"
+      }
     }
   },
   "correctable": {

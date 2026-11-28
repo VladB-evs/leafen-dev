@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // A job runner that stops moving leaves its stacks behind (2026-10-14: an
@@ -71,6 +71,7 @@ func (r *durableJobRunner) checkProgress(progress *durableJobProgress, now time.
 			ID        string `db:"id"`
 			NotBefore int64  `db:"not_before"`
 		}{}
+		// dropped read: only watches the queue; unread, this look is skipped and the next one looks again
 		if err := r.app.DB().NewQuery(`
 			SELECT [[id]], [[not_before]] FROM {{leafen_jobs}}
 			WHERE [[status]] = 'queued' AND [[not_before]] <= {:due} AND [[kind]] != {:notionKind}

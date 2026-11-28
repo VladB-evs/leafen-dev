@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/oauthex"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // A service that signs Leafen in only by its client ID metadata document —

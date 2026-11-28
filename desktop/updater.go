@@ -21,10 +21,10 @@ import (
 )
 
 // The app reads the signed desktop update list when it starts and every six
-// hours. On macOS it updates itself (decided 2026-10-17, updater_darwin.go):
+// hours. On macOS it updates itself (updater_darwin.go):
 // it fetches a newer version in the background, checks it and switches to it
 // the next time it starts, or now when the person restarts. Windows updates
-// only through the Microsoft Store (decided 2026-11-17: Leafen buys no
+// only through the Microsoft Store (Leafen buys no
 // Windows code signing certificate, so nothing could tell Leafen's program
 // from another signed one): the store updates its app (packaged_windows.go),
 // and the zip outside the store only says a newer version is out and opens

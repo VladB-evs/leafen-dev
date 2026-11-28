@@ -1,11 +1,13 @@
 import { readDatabaseRowPage, setDatabaseRowPagePresentation, writeDatabaseRowPageValues } from "@/databaseRowPageApi";
-import { databaseRowPageErrorCodes, type DatabaseRowPageActionResponse, type DatabaseRowPageValue } from "@/databaseRowPageWire.generated";
+import { databaseRowPageErrorCodes, type DatabaseRowPageActionResponse, type DatabaseRowPageSnapshot, type DatabaseRowPageValue } from "@/databaseRowPageWire.generated";
 import { markMyTaskDone } from "@/databaseToolbarConfigApi";
 import type { DatabaseMyTaskResult } from "@/databaseToolbarConfigWire.generated";
 import type { Session } from "@/types";
 import { contentGraphOutboxOf } from "./contentGraphSend";
 import { newId } from "./ids";
 import { keptChangeRoutes } from "./keptChangeRoutes";
+import { keptRowChange, rowPageWithKeptChanges, type KeptRowChange } from "./keptRowChanges";
+import { rowPageInPlaceOf } from "./keptRowPage";
 import { whenKeptChangeWent } from "./keptChangeWent";
 import type { NativeRowValues } from "./nativePageLaneEntries";
 import { pageRowMadeOn, rowNotYetMade, whenRowSaved } from "./rowMadeHere";
@@ -13,6 +15,7 @@ import { isRowValueChanged, rowValueNow } from "./rowTitleSave";
 import { sameTitle, type TitleValue } from "./titleMerge";
 import { sendTitleOverBase } from "./typedTitleSend";
 import { typedRowChange } from "./typedDraftSender";
+import { errorField } from "@/lib/errorField";
 
 // A row's values written through its own page's route — a row page opened
 // alone (StandaloneRowPage: a task's side peek in 내 작업, a sidebar row, the
@@ -101,8 +104,9 @@ export function sendKeptRowValues(session: Session, { mutationId, rowValues }: {
   signal?: AbortSignal): Promise<unknown> {
   const { rowId, input, taskStatus, presentation } = rowValues;
   if (taskStatus) {
-    const { workspaceId, ...status } = taskStatus;
-    return markMyTaskDone(session, workspaceId, rowId, { ...status, requestId: mutationId }, signal);
+    // What it shows here (`shows`) stays here: the server picks the value itself.
+    const { workspaceId, done, group, statusName } = taskStatus;
+    return markMyTaskDone(session, workspaceId, rowId, { done, group, statusName, requestId: mutationId }, signal);
   }
   if (presentation) return writePresentationAsHeld(session, rowId, presentation, signal);
   const write = (values: NonNullable<NativeRowValues["input"]>, id: string) => writeDatabaseRowPageValues(session, rowId, { ...values, mutationId: id }, signal);
@@ -152,10 +156,59 @@ async function writePresentationAsHeld(session: Session, rowId: string, presenta
     try {
       return await setDatabaseRowPagePresentation(session, rowId, { ...presentation, expectedAuthorityRevision: row.authorityRevision }, signal);
     } catch (error) {
-      const conflict = error && typeof error === "object" && Reflect.get(error, "code") === databaseRowPageErrorCodes.conflict;
+      const conflict = errorField(error, "code") === databaseRowPageErrorCodes.conflict;
       if (!conflict || tries >= ROW_CHANGED_TRIES || signal?.aborted) throw error;
     }
   }
+}
+
+// How long a row page's read, or 내 작업's, waits for the writes kept for its rows: read from
+// this device they take a moment, while the store another tab holds may not
+// answer at all, the page then shown as the server read it.
+const KEPT_READ_WAIT_MS = 300;
+
+/** The writes the outbox keeps for a page that wait for the server, oldest first; none past a moment's wait for them. */
+export async function keptWritesOn(session: Session, pageId: string) {
+  const outbox = contentGraphOutboxOf(session);
+  if (!outbox) return [];
+  let timer = 0;
+  const writes = await Promise.race([
+    outbox.pendingGraphWrites(pageId).catch(() => []),
+    new Promise<[]>((resolve) => { timer = window.setTimeout(() => resolve([]), KEPT_READ_WAIT_MS); }),
+  ]);
+  window.clearTimeout(timer);
+  return writes;
+}
+
+/** The values and look kept for a row that wait for the server, oldest first (keptRowChanges.ts). */
+async function keptChangesOfRow(session: Session, holderPageId: string, rowId: string): Promise<KeptRowChange[]> {
+  const place = pageRowMadeOn(rowId) ?? holderPageId;
+  if (!place) return [];
+  return (await keptWritesOn(session, place)).flatMap(({ rowValues }) => {
+    const change = rowValues?.rowId === rowId ? keptRowChange(rowValues) : null;
+    return change ? [change] : [];
+  });
+}
+
+/**
+ * A row page's read with what this device wrote of its row and keeps for the
+ * server on top — its values typed, its title, its look — as its database's
+ * page is drawn with them (snapshotKeptWrites.ts): a row page opened again
+ * while they wait showed the server's values.
+ */
+export async function rowPageWithKept(session: Session, snapshot: DatabaseRowPageSnapshot): Promise<DatabaseRowPageSnapshot> {
+  return rowPageWithKeptChanges(snapshot, await keptChangesOfRow(session, snapshot.row.containerPageId, snapshot.row.id));
+}
+
+/** A row page read from the server, with what this device keeps of its row on top (rowPageWithKept). */
+export function readRowPageWithKept(session: Session, rowId: string, options: Parameters<typeof readDatabaseRowPage>[2]) {
+  return readDatabaseRowPage(session, rowId, options).then((snapshot) => rowPageWithKept(session, snapshot));
+}
+
+/** A row page's copy here for a read that failed (rowPageInPlaceOf), with what this device keeps of its row on top. */
+export async function rowPageInPlaceWithKept(session: Session, rowId: string, error: unknown): Promise<DatabaseRowPageSnapshot | null> {
+  const kept = await rowPageInPlaceOf(session, rowId, error);
+  return kept && rowPageWithKept(session, kept);
 }
 
 // At hand for the outbox as the page goes (keptChangeRoutes.ts).

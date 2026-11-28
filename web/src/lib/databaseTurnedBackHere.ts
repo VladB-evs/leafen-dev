@@ -33,8 +33,8 @@ function withMissing<T extends { id: string }>(items: T[], more: readonly T[]): 
 /**
  * A full-page database turned inline where its page's link stands — taken
  * back by the page's ⌘Z after "페이지로 전환", or by its link's own
- * "인라인 데이터베이스로 전환" — shown so at once (user decision
- * 2026-11-12: a press answers on the next frame — its page's link stayed
+ * "인라인 데이터베이스로 전환" — shown so at once (a press answers on the
+ * next frame — its page's link stayed
  * some 1.1 s while the server took the page's four steps back, read
  * "휴지통에 있음" a moment once its page was in the trash, and then the
  * database came, 1.3–1.5 s on a NAS; Notion's comes back in 0.1 s with

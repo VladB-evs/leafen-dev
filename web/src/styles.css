@@ -86,7 +86,7 @@ button, input, textarea { font: inherit; }
 textarea { resize: none; }
 /* Korean breaks between any two syllables, so a squeezed button would stand
    a syllable a line ("취/소"); its label breaks only between words, and its
-   row makes room (user request 2026-10-04). */
+   row makes room. */
 :lang(ko) button { word-break: keep-all; }
 /* A button doesn't take a container's "anywhere" breaks for long text, which
    let a row squeeze it to a syllable or letter a line despite keep-all

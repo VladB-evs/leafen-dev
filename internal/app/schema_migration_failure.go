@@ -11,8 +11,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/pocketbase/pocketbase"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An update that failed isn't tried again by the same build on the same data
@@ -150,7 +150,9 @@ func noteUpdateFailure(app core.App, migrations string, fromSchema int, toSchema
 		FromSchema: fromSchema, ToSchema: toSchema, DataSchema: fromSchema, Code: code,
 		Error:    strings.TrimPrefix(strings.TrimPrefix(cause.Error(), code), ": "),
 		FailedAt: time.Now().UTC().Format(time.RFC3339Nano)}
-	_ = app.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`).Row(&failure.DataSchema)
+	// dropped read: the failure's words only; unread, the data's schema is
+	// said as the one the update started from.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT COALESCE(MAX([[version]]), 0) FROM {{leafen_schema_migrations}}`), &failure.DataSchema)
 	if previous, ok := previousServerBuild(app, build); ok {
 		failure.PreviousBuild, failure.PreviousRelease = previous.Build, previous.Release
 	}
@@ -257,10 +259,11 @@ func (failure *updateFailure) wayBack(language int) string {
 	return strings.Join(append(sentences, word("again")), " ")
 }
 
-// addUpdateFailure gives health's failed answer the failure and the way
-// back, in English.
+// addUpdateFailure gives health's failed answer the failure, its reason in a
+// few words (update_failure_reason.go) and the way back, in English.
 func addUpdateFailure(body map[string]any, failure *updateFailure) {
 	body["fromSchema"], body["toSchema"] = failure.FromSchema, failure.ToSchema
+	body["reasonKind"], body["reason"] = failure.reasonKind(), failure.reason(0)
 	body["failedAt"], body["dataChanged"], body["wayBack"] = failure.FailedAt, failure.dataChanged(), failure.wayBack(0)
 	if previous := failure.previous(); previous != "" {
 		body["previousRelease"] = previous

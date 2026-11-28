@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 func registerPasskeyRoutes(event *core.ServeEvent) {
@@ -85,17 +85,17 @@ func exchangePasskeyApp(event *core.RequestEvent) error {
 		if err := authorizePasskeySignIn(tx, user); err != nil {
 			return err
 		}
-		var remaining int64
-		if err := tx.DB().NewQuery(`SELECT [[expires_at]] FROM {{leafen_auth_sessions}}
+		var remaining, generation int64
+		if err := tx.DB().NewQuery(`SELECT [[expires_at]], [[token_issued_generation]] FROM {{leafen_auth_sessions}}
 			WHERE [[id]] = {:id} AND [[owner_id]] = {:user} AND [[revoked_at]] = 0 AND [[request_id]] GLOB 'passkey-login:*'`).
-			Bind(map[string]any{"id": receipt.SessionID, "user": receipt.UserID}).Row(&remaining); err != nil {
+			Bind(map[string]any{"id": receipt.SessionID, "user": receipt.UserID}).Row(&remaining, &generation); err != nil {
 			return refusedUnlessStorage(errPasskeyInvalid, err)
 		}
 		remaining -= time.Now().UTC().UnixMilli()
 		if remaining <= 0 {
 			return errPasskeyInvalid
 		}
-		token, err := newBrowserSessionToken(user, receipt.SessionID, time.Duration(remaining)*time.Millisecond)
+		token, err := newBrowserSessionToken(user, receipt.SessionID, generation, time.Duration(remaining)*time.Millisecond)
 		if err != nil {
 			return err
 		}

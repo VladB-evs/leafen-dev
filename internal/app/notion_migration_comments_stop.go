@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The comments come last, once the content is done and in its place
@@ -40,6 +40,7 @@ func notionMigrationCommentsStoppable(app core.App, job storedJob, payload notio
 	err := app.DB().NewQuery(`
 		SELECT COALESCE(json_extract([[run_report_json]], '$.commentsStopped'), 0) FROM {{leafen_notion_migrations}} WHERE [[id]]={:id}
 	`).Bind(dbx.Params{"id": payload.MigrationID}).Row(&stopped)
+	// dropped read: unread, the comments are taken as not stoppable now: no stop is offered, and a stop asked for is refused as at a time it can't
 	return err == nil && !stopped
 }
 
@@ -54,6 +55,7 @@ func (r *durableJobRunner) cancelOrStopNotionImport(event *core.RequestEvent) er
 	jobID := strings.TrimSpace(event.Request.PathValue("jobId"))
 	job, err := loadStoredJob(event.App, jobID, user.Id)
 	payload := notionImportJobPayload{}
+	// dropped read: unread, it goes the cancelling way, which refuses an import that shows its content as at any time it can't
 	if err != nil || job.Kind != notionImportJobKind || job.WorkspaceID != workspaceID ||
 		json.Unmarshal([]byte(job.PayloadJSON), &payload) != nil || !notionMigrationCommentsStoppable(event.App, job, payload) {
 		return r.cancelNotionImportJob(event)

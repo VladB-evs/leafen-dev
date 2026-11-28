@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
 )
 
 // A request's writes stop with the server, as the collaboration's do
@@ -223,6 +223,7 @@ func (app requestWriteApp) RunInTransaction(fn func(txApp core.App) error) error
 // lost after part of it was saved rather than busy (2026-11-18).
 func transactionRowChanges(txApp core.App) (int64, bool) {
 	var changes int64
+	// dropped read: unread, the transaction is taken as one of no change counted
 	if err := txApp.NonconcurrentDB().NewQuery(`SELECT total_changes()`).Row(&changes); err != nil {
 		return 0, false
 	}

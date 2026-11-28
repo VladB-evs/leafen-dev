@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -274,6 +274,7 @@ func (runner *slackNotificationRunner) slackUser(ctx context.Context, userID, co
 		ConnectionID string `db:"connection_id"`
 		SlackUserID  string `db:"slack_user_id"`
 	}{}
+	// dropped read: unread, the delivery is put off as retryable (slack_settings_unreadable)
 	if err := runner.app.DB().NewQuery(`
 		SELECT [[connection_id]], [[slack_user_id]] FROM {{leafen_slack_notification_settings}} WHERE [[user_id]] = {:userId}
 	`).WithContext(ctx).Bind(dbx.Params{"userId": userID}).One(&stored); err != nil {
@@ -286,6 +287,8 @@ func (runner *slackNotificationRunner) slackUser(ctx context.Context, userID, co
 	email := ""
 	if err == nil {
 		email = strings.TrimSpace(user.GetString("email"))
+	} else if storageFailure(err) {
+		return "", databaseAutomationDeliveryResultRetryable, "slack_settings_unreadable"
 	}
 	if email == "" {
 		return "", databaseAutomationDeliveryResultFailed, "slack_user_email_missing"

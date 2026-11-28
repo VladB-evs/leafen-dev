@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Taking a guest invite link (page_guest_links.go): the account — made by
@@ -114,6 +114,7 @@ func lockPageGuestLinkPages(app core.App, token string) func() {
 		return func() {}
 	}
 	link, err := loadUsablePageGuestLink(app, token, time.Now())
+	// dropped read: unread, no pages are locked; the invite's own read below refuses or fails as itself
 	if err != nil {
 		return func() {}
 	}

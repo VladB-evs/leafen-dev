@@ -22,6 +22,7 @@ import { inlineDatabaseFullPage, inlineDatabaseFullPageHref, inlineDatabaseShown
 import { inlineDatabasePeekHref } from "@/lib/pagePeek";
 import { requestInlineDatabase } from "@/lib/inlineDatabaseRequests";
 import { useRouter } from "@/lib/router";
+import { archivesPages, useWorkspaceGuest } from "@/lib/pageReaderChrome";
 import type { PageActionAccess } from "@/workspaceMembershipWire.generated";
 import type { BlockTurnChoice } from "./blockTurnInto";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
@@ -100,6 +101,8 @@ export function useBlockDatabaseMenu(adapter: NativeEditorGraphAdapter, block: G
   const toast = useOptionalProductToast();
   const productPages = useProductPages();
   const [canManage, setCanManage] = useState(false);
+  // A guest archives no database (archivesPages).
+  const archives = archivesPages(useWorkspaceGuest(adapter.workspaceId));
   const session = adapter.session, pageId = adapter.pageId, isDatabase = block.type === "inline_database";
   useEffect(() => {
     if (!open || !session || !isDatabase) return;
@@ -112,10 +115,12 @@ export function useBlockDatabaseMenu(adapter: NativeEditorGraphAdapter, block: G
   if (block.type !== "inline_database" || adapter.fixedBody || !viewAdapter) return undefined;
   // A view block's menu — a linked database's, a waiting link's or a
   // dashboard's (databaseViewBlock; Notion's, seen 2026-10-13, 2026-11-09 and
-  // 2026-11-25) — keeps its icon, favorite, lock (named "데이터베이스 잠금" as
-  // a database's, though it locks the block's views, whose settings end in
-  // "보기 잠금 해제"), "이름 바꾸기 ⌘⇧R", the ways to open it and its link; it
-  // has no simple table, CSV merge or archive. A linked
+  // 2026-11-25) — keeps its icon, favorite, "이름 바꾸기 ⌘⇧R", its lock, the
+  // ways to open it and its link; it has no simple table, CSV merge or
+  // archive. Its lock locks the block's views, and is named so, "보기 잠금",
+  // after its rename (Notion's linked view, seen 2026-11-28 in Chrome in two
+  // tabs at two times, made from a source's views and from the slash menu; on
+  // 2026-11-25 it was "데이터베이스 잠금" before the rename). A linked
   // database's icon and "이름 바꾸기" are its own name's and icon's, its
   // source's staying as they are (seen 2026-10-15). Once locked, a database's
   // menu, linked or not, keeps only the favorite, the opens, the link and
@@ -141,6 +146,8 @@ export function useBlockDatabaseMenu(adapter: NativeEditorGraphAdapter, block: G
   // Notion's (seen 2026-11-05; 2026-11-25: a second view of any kind, a table
   // too, takes the row away, and it comes back once that view is gone).
   const table = views.length === 1 && view?.type === "table";
+  const lockRow = (label: "lockDatabase" | "lockViews", en: string): BlockMenuDatabaseRow => ({ id: "lock", label: t(`databaseView:${label}`), en,
+    place: "top", switched: false, run: () => viewAdapter.setLocked(block, true), attributes: { "data-database-lock": "unlocked" } });
   const rows: (BlockMenuDatabaseRow | false)[] = [
     editable && !viewBlock && !locked && table && { id: "to-table", label: t("blockHandle:database.turnIntoSimpleTable"), en: "turn into simple table",
       place: "top", attributes: { "data-database-simple-table": true, title: canManage ? undefined : t("blockHandle:database.simpleTableNeedsFullAccess") },
@@ -167,10 +174,10 @@ export function useBlockDatabaseMenu(adapter: NativeEditorGraphAdapter, block: G
           .catch(() => notify(t("rowMenu:toast.couldntUpdateFavorites"), "error"));
       } },
     // Switched on, it stays open, now as a locked database's (Notion's, seen 2026-11-05).
-    editable && !locked && { id: "lock", label: t("databaseView:lockDatabase"), en: "lock database", place: "top", switched: false,
-      run: () => viewAdapter.setLocked(block, true), attributes: { "data-database-lock": "unlocked" } },
+    editable && !locked && !viewBlock && lockRow("lockDatabase", "lock database"),
     editable && !locked && (viewBlock || !!titleSource) && { id: "rename", label: t("blockHandle:media.rename"), en: "rename", place: "more",
       run: ask("rename"), shortcut: "renamePage" },
+    editable && !locked && viewBlock && lockRow("lockViews", "lock views"),
     editable && !viewBlock && !locked && !!openImport && !!view && { id: "merge-csv", label: t("blockHandle:database.mergeCSV"), en: "merge with csv", place: "more", run: () => {
       onDone();
       openImport!({ pageId: adapter.pageId, title: titleSource?.title ?? "", format: "csv", mergeIntoPage: true, mergeDataSourceId: view!.dataSourceId });
@@ -181,7 +188,7 @@ export function useBlockDatabaseMenu(adapter: NativeEditorGraphAdapter, block: G
     !!href && { id: "open-side", label: t("blockHandle:database.openInSidePeek"), en: "open in side peek", place: "open",
       hint: menuKeyHint("⌥Click"),
       run: () => { onDone(); router.push(inlineDatabasePeekHref(adapter.pageId, block.id, "side", view?.id)); } },
-    !adapter.readOnly && !viewBlock && !locked && { id: "archive", label: t(archived ? "pageArchive:unarchive" : "blockHandle:database.archive"),
+    !adapter.readOnly && !viewBlock && !locked && archives && { id: "archive", label: t(archived ? "pageArchive:unarchive" : "blockHandle:database.archive"),
       en: archived ? "unarchive" : "archive", place: "trash", attributes: { "data-database-archive": archived ? "archived" : "shown" },
       run: () => {
         onDone();

@@ -1,8 +1,8 @@
 package app
 
 // A person whose account is gone keeps no name on the organization's audit
-// lines but their own deletion's, which keeps the email they had then (user
-// decision 2026-11-07): the others say "알 수 없는 사용자", as they do for
+// lines but their own deletion's, which keeps the email they had then: the
+// others say "알 수 없는 사용자", as they do for
 // whoever did something. A line names a person by account — the one it
 // touched, the member a line of the organization's settings or a SCIM update
 // was about (metadata's userId), the member a group took or lost

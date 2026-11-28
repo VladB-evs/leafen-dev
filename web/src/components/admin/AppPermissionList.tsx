@@ -7,8 +7,8 @@ import reviewStyles from "./AppPackageReviewDialog.module.css";
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 // A group shows this many lines until asked for the rest. Lines an update
-// adds and high-risk lines always show: only the quieter ones fold (decided
-// 2026-11-05, a mail app's credential lines were folded away).
+// adds and high-risk lines always show: only the quieter ones fold (folded
+// away, a mail app's credential lines went unseen).
 const SHOWN = 3;
 // A list this short shows whole: folding a few lines saves nothing.
 const WHOLE_UP_TO = 10;

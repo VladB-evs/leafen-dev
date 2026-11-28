@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 type notionDatabaseRowPageRequestError struct {
@@ -240,8 +240,10 @@ func notionDatabaseRowPageRequestValue(
 		// doesn't name it keeps the item's, and null or "" clears it.
 		if _, named := date["deadline"]; !named && authorization.Authority.RowID != "" {
 			var stored string
-			_ = app.DB().NewQuery(`SELECT [[value]] FROM {{leafen_database_row_values}} WHERE [[row_id]] = {:rowId} AND [[property_id]] = {:propertyId}`).
-				Bind(dbx.Params{"rowId": authorization.Authority.RowID, "propertyId": property.ID}).Row(&stored)
+			if _, err := queryRow(app.DB().NewQuery(`SELECT [[value]] FROM {{leafen_database_row_values}} WHERE [[row_id]] = {:rowId} AND [[property_id]] = {:propertyId}`).
+				Bind(dbx.Params{"rowId": authorization.Authority.RowID, "propertyId": property.ID}), &stored); err != nil {
+				return graphRowValue{}, err
+			}
 			held := map[string]any{}
 			if json.Unmarshal([]byte(stored), &held) == nil {
 				if days, _ := held["deadline"].(string); days != "" {

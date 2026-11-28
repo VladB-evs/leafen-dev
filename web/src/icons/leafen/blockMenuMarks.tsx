@@ -134,7 +134,7 @@ export const MermaidIcon = (p: LeafenIconProps) => (
 /** An audio block: a speaker with two sound arcs. */
 export const AudioBlockIcon = (p: LeafenIconProps) => (
   <IconSvg {...p} viewBox="0 0 20 20" glyph="audio-block" line={1.25}>
-    <path d="M2.7 7.15h3.15l3.55-3.6a.55.55 0 0 1 .95.4v12.4a.55.55 0 0 1-.95.4l-3.55-3.6H2.7Z" />
+    <path d="M2.7 7.15h3.15l3.55-3.375a.55.55 0 0 1 .95.4v11.95a.55.55 0 0 1-.95.4l-3.55-3.375H2.7Z" />
     <path d="M12.85 7.1a4.6 4.6 0 0 1 0 5.8M15.7 5.25a8.7 8.7 0 0 1 0 9.5" />
   </IconSvg>
 );

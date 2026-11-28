@@ -3,8 +3,8 @@ package app
 import (
 	"net/http"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What a call made with a key leaves once it went through: a change is in
@@ -18,6 +18,7 @@ import (
 func recordUserKeyChange(event *core.RequestEvent, key userKeyAuthority, workspaceIDs []string) {
 	for _, workspaceID := range workspaceIDs {
 		var organizationID string
+		// dropped read: names the organizations the change is recorded for; unread, that workspace's isn't named
 		if err := event.App.DB().NewQuery(`SELECT [[organization]] FROM {{leafen_workspaces}} WHERE [[id]] = {:id}`).
 			Bind(dbx.Params{"id": workspaceID}).Row(&organizationID); err != nil || organizationID == "" {
 			continue

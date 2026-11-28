@@ -3,6 +3,7 @@ import {
   DIAGNOSTIC_TRACE_SCHEMA,
   isDiagnosticReference,
 } from './diagnosticTrace';
+import { errorField } from './errorField';
 
 const PRODUCT_LOG_OPERATIONS = [
   'api.request',
@@ -95,30 +96,13 @@ function safeErrorClass(error: unknown): string {
 }
 
 function safeStack(error: unknown): string | undefined {
-  if ((typeof error !== 'object' || error === null) && typeof error !== 'function') {
-    return undefined;
-  }
-  try {
-    const stack = Reflect.get(error, 'stack');
-    return typeof stack === 'string' ? stack : undefined;
-  } catch {
-    return undefined;
-  }
+  const stack = errorField(error, 'stack');
+  return typeof stack === 'string' ? stack : undefined;
 }
 
 function safeErrorStatus(error: unknown): unknown {
-  if (
-    (typeof error !== 'object' || error === null)
-    && typeof error !== 'function'
-  ) {
-    return undefined;
-  }
-  try {
-    const status = Reflect.get(error, 'status');
-    return status === undefined ? Reflect.get(error, 'code') : status;
-  } catch {
-    return undefined;
-  }
+  const status = errorField(error, 'status');
+  return status === undefined ? errorField(error, 'code') : status;
 }
 
 function boundedHttpStatus(value: unknown): number | undefined {
@@ -201,15 +185,7 @@ export function logProductError(
     fallbackStack = undefined;
   }
   const details = safeProductErrorDetails(error, fallbackStack);
-  let errorDiagnosticReference: unknown;
-  try {
-    errorDiagnosticReference = (typeof error === 'object' && error !== null)
-      || typeof error === 'function'
-      ? Reflect.get(error, 'reference')
-      : undefined;
-  } catch {
-    errorDiagnosticReference = undefined;
-  }
+  const errorDiagnosticReference = errorField(error, 'reference');
   const diagnosticReference = isDiagnosticReference(metadata.diagnosticReference)
     ? metadata.diagnosticReference
     : isDiagnosticReference(errorDiagnosticReference)

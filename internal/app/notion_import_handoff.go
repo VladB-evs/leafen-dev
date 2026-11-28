@@ -1,16 +1,14 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // What an agent does with the person while the workspace has no Notion
-// connection (2026-11-12, the user's own run on the NAS: the agent knew no
-// link to the token's screen; 2026-11-16, the user: it only named where to go
-// in Notion, where it should open the browser and go step by step with them;
-// 2026-11-19 22:1x, the user: it should get the token itself and keep them
-// in the conversation; 2026-11-20 04:5x, the user's NAS run: the Claude
-// app's agent, whose only browser was its own, handed every step to the
-// person, always made a new connection, and its connection text sent the
-// person to the import screen for the key — "채팅내에서 엔드투엔드"): Notion's
+// connection (an agent once knew no link to the token's screen, or only named
+// where to go in Notion where it should open the browser and go step by step
+// with them; it gets the token itself and keeps them in the conversation, end
+// to end — an app's agent whose only browser was its own had handed every step
+// to the person, always made a new connection, and its connection text sent the
+// person to the import screen for the key): Notion's
 // list of the person's connections, where a connection and its token are
 // made. An agent with a browser — theirs, or its own, where they sign in to
 // Notion once — says what it opens and why in one question that asks the
@@ -26,8 +24,8 @@ import "github.com/pocketbase/pocketbase/core"
 // not paste it there puts it in this server's import screen
 // (screen_instead), where they see Leafen (person_window.go): in the desktop
 // app's window, which the agent's wait for the token brings to the front on
-// it, with no address (2026-11-19, the s251 round: the address opened in a
-// browser not signed in, while the app's window was); else at the address
+// it, with no address (the address once opened in a browser not signed in,
+// while the app's window was); else at the address
 // the agent reached Leafen at, which the agent opens for them. The agent says
 // that step — its field and button — before it waits (the same round: it
 // waited two minutes in silence after "where do I put it?").
@@ -72,10 +70,10 @@ type notionImportHandoffFields struct {
 const notionConnectionsListedNext = "Call again with connection_id to list what it reaches."
 
 // The import screen in a browser not signed in to Leafen shows Leafen's
-// sign-in first (2026-11-16, the user's move: the agent's own browser was
-// stopped there and the token went through the conversation): the agent signs
+// sign-in first (an agent's own browser had stopped there, and the token
+// went through the conversation): the agent signs
 // it in by approving its code — in a browser it works in, after asking once,
-// pressing "Log in with AI" there itself (2026-11-22, the user); in
+// pressing "Log in with AI" there itself; in
 // another, with the sentence the person sends it (agentOutsideStepsRule).
 const notionImportScreenSignIn = "(if it shows Leafen's login: in a browser you work in, one question to them first, then \"Log in with AI\" " +
 	"pressed there by you and its code approved with leafen_sign_in_requests — only the code on a Leafen screen you opened with their yes; " +
@@ -97,7 +95,7 @@ const notionImportWaitAgain = "it lists none until the token is in. "
 
 // notionConnectionsPageWorkspace is the check before the connections page
 // is used: Notion opens it in the workspace used last, with no workspace in
-// its address (2026-11-21, w2130's walk: a fresh tab opened it in another
+// its address (a fresh tab once opened it in another
 // workspace than the one to move), so the agent looks which one it shows
 // and switches first, and never uses or makes a connection in another.
 const notionConnectionsPageWorkspace = "Notion opens that page in the workspace used last, so before anything else check which one it shows — its name at the foot " +

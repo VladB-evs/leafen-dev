@@ -8,13 +8,12 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"golang.org/x/oauth2"
 )
 
-// A service hub connection after the server's address changes (the
-// multi-server decision's 2026-10-20 change "서버 주소는 바뀔 수 있다"): its
+// A service hub connection after the server's address changes: its
 // sign-in goes back to the address stored with it, which forwards here, and
 // its tokens renew without one, so it goes on. At its next sign-in a client
 // the server registered itself, or one known by the server's client

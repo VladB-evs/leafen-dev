@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An agent names a database page's related pages by their addresses, their
@@ -198,6 +198,7 @@ func mcpRelationOtherObject(app core.App, id string) mcpRelationFound {
 			return mcpRelationFound{}
 		}
 		location, err := loadMCPDatabaseContainerLocationWith(app, containerID, true)
+		// dropped read: words for the agent only; unread, the relation's other side goes unnamed
 		if err != nil {
 			return mcpRelationFound{}
 		}
@@ -211,6 +212,7 @@ func mcpRelationOtherObject(app core.App, id string) mcpRelationFound {
 func mcpRelationSourceNamed(app core.App, dataSourceID string) string {
 	named := mcpDataSourceURL(app, dataSourceID)
 	var title string
+	// dropped read: names only; unread, the source goes by its address alone
 	if err := app.DB().NewQuery(`SELECT [[title]] FROM {{leafen_data_sources}} WHERE [[id]]={:id}`).
 		Bind(dbx.Params{"id": dataSourceID}).Row(&title); err == nil && strings.TrimSpace(title) != "" {
 		named += " (" + strconv.Quote(strings.TrimSpace(title)) + ")"

@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // interactiveAutomationOpenPageOutcome is what an "open_page" action tells
@@ -39,11 +39,13 @@ func interactiveAutomationOpenTarget(app core.App, authorization pageAuthorizati
 	if targetID == authorization.Page.Id {
 		return targetID, "", true
 	}
+	// dropped read: unread, the button opens what it finds next; pressed again, it reads again
 	if target, err := authorizePage(app, authorization.Workspace.PrincipalID, targetID, permissionWorkspaceRead); err == nil {
 		return targetID, "", target.Workspace.OwnerID == authorization.Workspace.OwnerID
 	}
 	if database, err := databaseAddressRecord(app, targetID); err == nil && database.PageID != "" {
 		holder, err := authorizePage(app, authorization.Workspace.PrincipalID, database.PageID, permissionWorkspaceRead)
+		// dropped read: unread, the button finds no page to open this time; pressed again, it reads again
 		if err != nil || holder.Workspace.OwnerID != authorization.Workspace.OwnerID {
 			return "", "", false
 		}
@@ -59,6 +61,7 @@ func interactiveAutomationOpenTarget(app core.App, authorization pageAuthorizati
 			AND ` + databaseRowNotTrashedSQL("[[row]].[[id]]")).Bind(dbx.Params{
 		"owner": authorization.Workspace.OwnerID, "pageId": authorization.Page.Id, "id": targetID,
 	}).Row(&count)
+	// dropped read: unread, the button finds no page to open this time; pressed again, it reads again
 	if err != nil || count != 1 {
 		return "", "", false
 	}

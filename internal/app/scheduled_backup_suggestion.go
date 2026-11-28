@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Scheduled backups are off until an administrator turns them on, so a
@@ -15,8 +15,8 @@ import (
 // them on, until one of them turns backups on or dismisses it. Worth keeping
 // is a page of one's own a week after the first workspace, pages brought in
 // from Notion among them: the first week is for finding one's way, without a
-// band over every page (user decision 2026-11-09; until then a day after ten
-// pages, so an import showed it the next day). Migration 544 keeps when the
+// band over every page (a day after ten pages would show it the day after
+// an import). Migration 544 keeps when the
 // suggestion was dismissed.
 
 const scheduledBackupSuggestionAge = 7 * 24 * time.Hour
@@ -35,6 +35,7 @@ func scheduledBackupTurnOnSuggested(app core.App, stored storedScheduledBackup, 
 	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_workspaces}} WHERE [[created]] <= {:cutoff}`).Bind(dbx.Params{
 		"cutoff": now.Add(-scheduledBackupSuggestionAge).UTC().Format("2006-01-02 15:04:05.000Z"),
 	}).Row(&oldWorkspaces)
+	// dropped read: a suggestion only; unread, it isn't suggested this time
 	if err != nil || oldWorkspaces == 0 {
 		return false
 	}

@@ -12,8 +12,8 @@ import {
 } from "@/workspaceMembershipWire.generated";
 
 /**
- * The sidebar is one list without tabs (the one-sidebar decision of
- * 2026-10-29): Notion's sections as its 2026-09 redesign has them (seen 2026-09-29 and
+ * The sidebar is one list without tabs: Notion's sections as its 2026-09
+ * redesign has them (seen 2026-09-29 and
  * 2026-10-01): each sorts its pages by hand or by when they were last edited
  * and shows 5 to 100 of them, with "모두 보기" past that; "위로 옮기기" and
  * "아래로 옮기기" change their order, "섹션 제거" takes one off the sidebar

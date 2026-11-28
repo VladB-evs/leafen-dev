@@ -3,11 +3,11 @@ package app
 import (
 	"errors"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// An organization's sign-in rules come before device registration (the
-// multi-server decision of 2026-10-20): one that signs its people in through
+// An organization's sign-in rules come before device registration: one that
+// signs its people in through
 // its SAML provider refuses a registered device's sign-in as any other
 // (sso_sign_in_policy.go), and one that asks for a password and 2-step
 // verification refuses a device that joined by a code. The organization

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // Scheduled backups are off until an administrator turns them on, and the
@@ -21,6 +21,7 @@ import (
 // scheduledBackupsOff says whether scheduled backups are off on this server.
 func scheduledBackupsOff(app core.App) bool {
 	stored, err := loadScheduledBackup(app)
+	// dropped read: a warning only; unread, it isn't shown this time
 	return err == nil && !stored.Enabled
 }
 
@@ -29,10 +30,13 @@ func scheduledBackupsOff(app core.App) bool {
 // its people's pages, which the server makes (workspaceArchiveTargetPageSQL),
 // nor an import's pages still being made.
 func serverHoldsCounts(app core.App) (pages, files int) {
-	_ = app.DB().NewQuery(`SELECT
+	// dropped read: the counts only word the notices that backups are off;
+	// unread, they read as a server holding nothing yet, which still says
+	// backups are off and where they are turned on.
+	_, _ = queryRow(app.DB().NewQuery(`SELECT
 		(SELECT COUNT(*) FROM {{leafen_pages}} AS [[page]] WHERE [[page]].[[in_trash]] = FALSE
 			AND [[page]].[[notion_import_staging]] = FALSE AND `+workspaceArchiveTargetPageSQL("[[page]]")+`),
-		(SELECT COUNT(*) FROM {{leafen_files}})`).Row(&pages, &files)
+		(SELECT COUNT(*) FROM {{leafen_files}})`), &pages, &files)
 	return pages, files
 }
 
@@ -97,6 +101,7 @@ func notionMigrationBackupsOffLine(app core.App, personID string) string {
 	pages, files := serverHoldsCounts(app)
 	screen := mcpScreen(mcpScreenLanguage(app, personID), "settings", "server", "serverBackups")
 	who := "the person turns them on in " + screen
+	// dropped read: words only; unread, the line names the administrator, the narrower way
 	if administrator, err := isAdministrator(app, personID); err != nil || !administrator {
 		who = "the server's administrator turns them on in " + screen + ", at the person's word"
 	}

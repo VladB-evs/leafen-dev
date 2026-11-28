@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_remote_access lets an agent of the server's administrator see how
@@ -55,7 +55,10 @@ func registerMCPRemoteAccessTool(server *mcp.Server, app core.App) {
 			return nil, leafenMCPRemoteAccessOutput{}, err
 		}
 		administrator, err := isAdministrator(app, authority.owner())
-		if err != nil || !administrator || authority.Scope < userKeyScopeAdmin {
+		if err != nil {
+			return nil, leafenMCPRemoteAccessOutput{}, failedBecause(errMCPToolFailed, err)
+		}
+		if !administrator || authority.Scope < userKeyScopeAdmin {
 			return nil, leafenMCPRemoteAccessOutput{}, errors.New("remote access is for the server's administrator, on a connection whose tools and organizations leave it everything")
 		}
 		return leafenMCPRemoteAccess(ctx, app, input)
@@ -147,8 +150,8 @@ func tailscaleMCPOutput(status serverTunnelStatus) leafenMCPRemoteAccessOutput {
 		output.Instructions = "The server answers at its Tailscale address. Connections pass Tailscale but are decrypted on this server."
 	case status.TailscaleLogin != "":
 		// The agent opens Tailscale's pages itself and goes through them
-		// (agent_outside_steps.go; 2026-11-22, the user: "mcp로 모든게 다
-		// 되야되" — the answer had left a browserless agent asking them to
+		// (agent_outside_steps.go: every task goes through MCP, and the answer
+		// had left a browserless agent asking them to
 		// sign in and connect the server): one yes covers adding the server
 		// and its public address, the next step's allowing; the person's
 		// hand is signing in alone, said as that one step; and the agent

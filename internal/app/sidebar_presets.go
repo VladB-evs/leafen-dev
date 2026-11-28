@@ -9,17 +9,17 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A workspace's sidebar tab presets, as Notion's settings "Sidebar" holds
 // them (seen 2026-10-11 and 2026-11-09): tabs its owners set up for its
 // members, each an icon and a name with the sections and the shortcuts a tab
 // holds — pages and database views among them, as Notion's, whose editor
-// says when not every member opens one. The sidebar is one list without tabs
-// (the one-sidebar decision of 2026-10-29), so a "Default" preset's sections
+// says when not every member opens one. The sidebar is one list without tabs,
+// so a "Default" preset's sections
 // and shortcuts are in a new member's sidebar after its own, and an
 // "Optional" one's a member may add while customizing it. The home tab is
 // Leafen's own preset, always first. A person's sidebar takes the default
@@ -74,6 +74,7 @@ func readSidebarPresetsRoute(event *core.RequestEvent) error {
 		return sidebarLayoutFailure(event, err)
 	}
 	_, ownerErr := authorizeWorkspace(event.App, user.Id, workspaceID, permissionWorkspaceOwner)
+	// dropped read: words for the screen only; unread, the presets show as not the person's to change
 	return event.JSON(http.StatusOK, sidebarPresetsResponse{Presets: presets, CanEdit: ownerErr == nil, Revision: revision})
 }
 

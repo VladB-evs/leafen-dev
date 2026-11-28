@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -308,6 +308,7 @@ func rewriteWorkspaceImportArchiveBlockTrashValue(db *sql.DB, field string, valu
 			// A detached data source may outlive the database it came from; a
 			// missing origin restores as its own database instead of failing.
 			target, err := workspaceImportArchiveReference(db, typed, workspaceExportItemBlock)
+			// dropped read: a read of the archive's own file: one that fails is the archive's, restored as its own database as said above
 			if err != nil {
 				return "", nil
 			}

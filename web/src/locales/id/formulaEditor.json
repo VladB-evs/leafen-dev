@@ -34,7 +34,8 @@
     "date": "Tanggal",
     "list": "Daftar",
     "people": "Orang",
-    "special": "Spesial"
+    "special": "Spesial",
+    "variables": "Variabel"
   },
   "definition": "Definisi",
   "showDefinition": "Tampilkan dokumentasi",
@@ -90,6 +91,9 @@
     "argumentsMissing": "Argumen {{name}}() kurang: perlu {{expected}}, tetapi hanya ada {{given}}.",
     "argumentExtra": "Terlalu banyak argumen untuk {{name}}().",
     "callFailed": "{{name}}() tidak dapat dijalankan.",
+    "notCalled": "{{name}}() memerlukan tanda kurung agar dapat dijalankan.",
+    "noArguments": "{{name}}() tidak menerima nilai, sehingga tidak dapat dipakai setelah nilai.",
+    "identifierExpected": "Nama seharusnya ada di sini.",
     "roundNonInteger": "Pembulatan memerlukan jumlah tempat desimal bilangan bulat, bukan {{precision}}.",
     "roundTooManyPlaces": "Pembulatan berhenti di 12 tempat desimal, jadi {{precision}} tidak dapat digunakan.",
     "toNumberList": "Daftar tidak dapat dimasukkan ke toNumber(); gunakan first() atau at() untuk satu item, atau map() untuk setiap item.",

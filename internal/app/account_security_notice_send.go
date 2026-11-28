@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // accountSecurityNoticeSent is a security notice as it goes: to whom, in
@@ -23,6 +23,7 @@ type accountSecurityNoticeSent struct {
 // accountSecurityNoticeSettings are the server's mail settings, when it mails.
 func accountSecurityNoticeSettings(app core.App) (storedAdministratorSettings, bool) {
 	settings, err := loadAdministratorSettings(app)
+	// dropped read: a notice only; mail settings not read send none this time, and the change itself stands
 	if err != nil || !settings.SMTPEnabled || settings.SMTPHost == "" || settings.SenderAddress == "" {
 		return storedAdministratorSettings{}, false
 	}

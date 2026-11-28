@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A page's file blocks — files, images, PDFs, videos, sounds and embeds
@@ -146,6 +146,8 @@ func readContentGraphFileBlocks(event *core.RequestEvent) error {
 		if err == nil {
 			wire := last.wire()
 			response.Last = &wire
+		} else if storageFailure(err) {
+			return err
 		}
 	}
 	return event.JSON(http.StatusOK, response)

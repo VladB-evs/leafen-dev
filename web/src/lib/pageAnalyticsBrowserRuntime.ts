@@ -6,6 +6,7 @@ import {
 import { pageAnalyticsErrorCodes } from "../pageAnalyticsWire.generated";
 import { logProductError } from "./safeErrorLog";
 import { serverScopedName } from "./serverOrigin";
+import { errorField } from "@/lib/errorField";
 
 export interface PageAnalyticsBrowserHost {
   readonly localStorage: Storage;
@@ -105,7 +106,7 @@ const REFUSED_FOR_GOOD: ReadonlySet<string> = new Set([
 ]);
 
 function refusedForGood(error: unknown): boolean {
-  const code = (error as { code?: unknown } | null)?.code;
+  const code = errorField(error, "code");
   return typeof code === "string" && REFUSED_FOR_GOOD.has(code);
 }
 

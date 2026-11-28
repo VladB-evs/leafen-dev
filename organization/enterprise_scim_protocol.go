@@ -10,11 +10,11 @@ import (
 
 	leafen "leafen.org/leafen/internal/app"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/elimity-com/scim"
 	scimErrors "github.com/elimity-com/scim/errors"
 	"github.com/elimity-com/scim/optional"
 	"github.com/elimity-com/scim/schema"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 const scimRequestPathPrefix = leafen.APIRoot + "/scim"

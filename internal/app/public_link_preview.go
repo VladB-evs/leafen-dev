@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"leafen.org/leafen/web"
 )
 
@@ -66,6 +66,7 @@ func publicHeadPageID(app core.App, source, key string, authorization publicVisi
 	if requested == "" || requested == authorization.RootPageID {
 		return authorization.RootPageID
 	}
+	// dropped read: a preview only; unread, the link previews as its root
 	if _, err := authorizePublicPreview(app, source, key, []string{requested}, now); err != nil {
 		return authorization.RootPageID
 	}
@@ -119,6 +120,7 @@ func publicPageHeadTitleAndCover(app core.App, authorization publicVisibilityAut
 // (publicTitlesSpansAsRead), and its cover.
 func publicPageRead(app core.App, authorization publicVisibilityAuthorization, pageID string) (string, []graphTextSpan, string) {
 	page, err := app.FindRecordById(pagesCollection, pageID)
+	// dropped read: a preview only; unread, the page previews untitled
 	if err != nil {
 		return "", nil, ""
 	}
@@ -139,6 +141,7 @@ func servePublicShareDocument(event *core.RequestEvent) error {
 	token := strings.TrimSpace(event.Request.PathValue("token"))
 	now := time.Now().UTC()
 	authorization, err := authorizePublicPreview(event.App, publicContentSourceShare, token, nil, now)
+	// dropped read: a preview only; unread, the link previews as the server, as said there
 	if err != nil {
 		// A link unknown, off or expired previews as the server (link_preview_card.go).
 		document = withServerCard(event, document)

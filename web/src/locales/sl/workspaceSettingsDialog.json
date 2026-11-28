@@ -1999,6 +1999,7 @@
     "copyText": "Kopiraj besedilo",
     "pasteHint": "Kopirajte besedilo in ga prilepite v agenta, kot sta Claude Code ali Codex: poveže se sam.",
     "keyLine": "Ključ, ki ga dobi agent: moja lastna dovoljenja · do {{date}} (konektorji klepetalnih aplikacij se med uporabo obnavljajo sami)",
+    "narrowLine": "Agent privzeto doseže vse, kar dosežete vi. Če mu želite dati manj, namesto tega ustvarite žeton MCP (Nastavitve → Funkcije → Agenti → Naslov MCP in ključi → Ustvari ključ): en delovni prostor, s stranmi in orodji, ki jih izberete na njegovi strani.",
     "workspacesLegend": "Delovni prostori za povezavo",
     "defaultWorkspaceLine": "Privzeti delovni prostor: tam, kjer agent dela, kadar ne navede delovnega prostora",
     "defaultWorkspaceLabel": "Privzeti delovni prostor",
@@ -2008,7 +2009,7 @@
     "cursor": "Poveži Cursor",
     "vscode": "Dodaj v VS Code",
     "instructionTitle": "Vrstice za datoteko z navodili",
-    "instructionHint": "Dodajte jih v svojo uporabniško datoteko z navodili (~/.claude/CLAUDE.md ali ~/.codex/AGENTS.md), da bo agent povsod uporabljal Leafen kot vaš spomin. Če jih želite pozneje omejiti na eno mapo, jih premaknite v datoteko te mape (CLAUDE.md, AGENTS.md). Vključite samo naslov, nikoli ključa.",
+    "instructionHint": "Dodajte jih, kamor želite – tega ne naredi nič namesto vas: v uporabniško datoteko z navodili (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md ali lastno datoteko vašega agenta), da agent pred odgovorom o vašem delu v vseh projektih poišče Leafen; ali v datoteko posameznega projekta (CLAUDE.md, AGENTS.md v njegovi mapi), da deluje samo tam. Vključite samo naslov, nikoli ključa.",
     "httpsRequired": "Ta naslov ({{origin}}) ni šifriran, zato se agenti ne morejo povezati z njim.",
     "httpsRequiredChoose": "Vklopite javni naslov za povezavo prek HTTPS. Za agenta na tem računalniku lahko Leafen odprete na naslovu localhost in se povežete tam.",
     "httpsRequiredAsk": "Prosite skrbnika strežnika, naj vklopi javni naslov. Za agenta na računalniku strežnika lahko Leafen odprete na naslovu localhost in se povežete tam.",
@@ -2935,5 +2936,6 @@
   "auditSettingOthers_few": "{{count}} druge nastavitve",
   "auditSettingOthers_other": "{{count}} drugih nastavitev",
   "emailRemove": "Odstrani",
-  "emailRemoved": "E-poštni naslov je odstranjen"
+  "emailRemoved": "E-poštni naslov je odstranjen",
+  "auditOutwardConnectionsUpdate": "Zunanje povezave vklopljene ali izklopljene"
 }

@@ -629,6 +629,20 @@
         "uncertainEffect": "Leafen የፓስኪ ለውጡ መጠናቀቁን ማረጋገጥ አልቻለም።",
         "stateCheckAction": "እንደገና ከመሞከርዎ በፊት የፓስኪ ዝርዝሩን ያድሱ። አዲስ ቁልፍ ተፈጥሮ እዚህ ካልተቀመጠ የመሣሪያዎን ቁልፍ አስተዳዳሪ ይመልከቱ።"
       }
+    },
+    "administratorOutwardConnections": {
+      "read": {
+        "operation": "የውጫዊ ግንኙነቶች ቅንብርን መጫን",
+        "deniedEffect": "የውጫዊ ግንኙነቶች ቅንብር አልተጫነም፤ ምንም አልተቀየረም።",
+        "uncertainEffect": "Leafen ውጫዊ ግንኙነቶች በርተዋል እንደሆነ ማረጋገጥ አልቻለም።",
+        "stateCheckAction": "ቅንብሩን ከመቀየርዎ በፊት እንደገና ይጫኑት።"
+      },
+      "save": {
+        "operation": "ውጫዊ ግንኙነቶችን ማብራት ወይም ማጥፋት",
+        "deniedEffect": "ውጫዊ ግንኙነቶች ሳይለወጡ ቀርተዋል።",
+        "uncertainEffect": "Leafen ለውጡ መቀመጡን ማረጋገጥ አልቻለም።",
+        "stateCheckAction": "እንደገና ከመቀየርዎ በፊት ውጫዊ ግንኙነቶች በርተዋል እንደሆነ ለማየት ቅንብሩን እንደገና ይጫኑ።"
+      }
     }
   },
   "correctable": {

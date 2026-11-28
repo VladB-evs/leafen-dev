@@ -1,12 +1,12 @@
 package app
 
 import (
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // validateWorkspaceExportLinksInside refuses an archive whose linked
-// databases or relations reach a database outside it, as decided 2026-09-24:
+// databases or relations reach a database outside it:
 // a page's archive names why, so the person can export the whole workspace
 // instead. `linkedScope` and `sourceScope` test whether the linking and the
 // linked database are inside. A database out of everyone's sight, in its 30

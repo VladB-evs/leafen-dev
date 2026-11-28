@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -127,7 +127,9 @@ func serveNotionUserList(event *core.RequestEvent) error {
 	}
 	pageSize, err := notionUserDirectoryPageSize(event.Request)
 	if err != nil {
-		return notionCompatibilityError(event, http.StatusBadRequest, notionErrorValidation, "page_size must be a number.")
+		return refusalUnlessStorage(err, func() error {
+			return notionCompatibilityError(event, http.StatusBadRequest, notionErrorValidation, "page_size must be a number.")
+		})
 	}
 	rawCursor := event.Request.URL.Query().Get("start_cursor")
 	cursor, err := decodeNotionUserDirectoryCursor(event.App, rawCursor, identity)

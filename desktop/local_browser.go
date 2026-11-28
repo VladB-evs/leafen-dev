@@ -11,8 +11,8 @@ import (
 // deviceCodeShape is how a device code shows (internal/app/account_device_codes.go).
 var deviceCodeShape = regexp.MustCompile(`^[0-9A-Z]{4}-[0-9A-Z]{4}$`)
 
-// LocalBrowser is the app's "Open in a browser" (the multi-server decision,
-// 2026-10-20): this computer's browser opens the app's own server at its
+// LocalBrowser is the app's "Open in a browser": this computer's browser
+// opens the app's own server at its
 // address here, on the page of a one-time device code the window made,
 // which signs that browser in as a device of the window's account.
 type LocalBrowser struct {

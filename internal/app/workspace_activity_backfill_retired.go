@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // The feed's groups once came from the organization audit log's earlier
 // rows, a row for every block of every saved version, which the job runner

@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A data source keeps the template it was made from, as Notion's keeps its
@@ -35,6 +35,9 @@ func readDatabaseStarterUsed(event *core.RequestEvent) error {
 		return apiError(event, http.StatusBadRequest, errorCodeDatabaseStarterInvalid, "Check the page.")
 	}
 	auth, err := authorizePage(event.App, user.Id, pageID, permissionWorkspaceRead)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || auth.Page.GetBool("in_trash") {
 		return apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.")
 	}
@@ -45,7 +48,9 @@ func readDatabaseStarterUsed(event *core.RequestEvent) error {
 		if holder == "" {
 			return event.JSON(http.StatusOK, response)
 		}
-		if parent, err := authorizePage(event.App, user.Id, holder, permissionWorkspaceRead); err != nil || parent.Page.GetBool("in_trash") {
+		if parent, err := authorizePage(event.App, user.Id, holder, permissionWorkspaceRead); storageFailure(err) {
+			return err
+		} else if err != nil || parent.Page.GetBool("in_trash") {
 			return event.JSON(http.StatusOK, response)
 		}
 	}

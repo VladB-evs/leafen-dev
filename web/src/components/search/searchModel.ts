@@ -282,7 +282,7 @@ export function localTitleHits(
  * stands where it put it, all it gave, those read after with them: one list
  * in one order, as Notion's quick find and its MCP search give it (seen
  * 2026-11-04), every page matching all the keywords before those matching
- * some (user decision 2026-10-31, A), a page matching some by its title too
+ * some, a page matching some by its title too
  * (2026-11-11: "W398 Qorlith only" stood before "W398 plain bodyfull",
  * holding both in its body). A page found here alone — before the server
  * answers, or not among what it gave yet — follows them in its own order,

@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_notion_migration_verify checks a migration's run against what it
@@ -36,7 +36,7 @@ func registerMCPNotionMigrationVerifyTool(server *mcp.Server, app core.App) {
 		}
 		stored, err := loadNotionMigration(app, authority.owner(), workspace.WorkspaceID, input.MigrationID)
 		if err != nil {
-			return nil, leafenMCPNotionMigrationVerifyOutput{}, mcpInvalid(mcpNotionMigrationIDAsked)
+			return nil, leafenMCPNotionMigrationVerifyOutput{}, mcpRefusedUnlessStorage(mcpInvalid(mcpNotionMigrationIDAsked), err)
 		}
 		switch {
 		case stored.ImportJobID == "" || stored.RunState == "":
@@ -50,6 +50,7 @@ func registerMCPNotionMigrationVerifyTool(server *mcp.Server, app core.App) {
 		}
 		// The report page says what is left now.
 		if runner, ok := app.Store().Get(durableJobRunnerStoreKey).(*durableJobRunner); ok {
+			// dropped read: refreshes the report page only; unread, it is refreshed at the run's next turn
 			if job, err := loadStoredJob(app, stored.ImportJobID, authority.owner()); err == nil {
 				payload := notionImportJobPayload{}
 				if json.Unmarshal([]byte(job.PayloadJSON), &payload) == nil && payload.MigrationID == stored.ID {
@@ -59,7 +60,7 @@ func registerMCPNotionMigrationVerifyTool(server *mcp.Server, app core.App) {
 				}
 			}
 		}
-		language, _ := serverTextLanguage(app, authority.owner(), nil)
+		language, _ := serverTextLanguage(app, authority.owner(), nil) // dropped read: words only; unread, they take the default language
 		groups := notionMigrationVerifyGroups(&verify, language, notionImportNotWholeText(language, stored.SourceLabel))
 		return nil, leafenMCPNotionMigrationVerifyOutput{Verify: notionMigrationVerifyAnswered(verify),
 			CheckGroups: notionMigrationReportGroupsSaid(groups), Next: notionMigrationVerifyNext(verify)}, nil

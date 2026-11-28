@@ -13,6 +13,8 @@
 // serverReach.ts isServerUnreachable), as a busy one always did: what waits
 // for the server goes once it takes requests again.
 
+import { errorField } from "./errorField";
+
 /** The server is busy and did none of the request (request_admission.go). */
 export const SERVER_BUSY_CODE = "LEAFEN_SERVER_BUSY";
 /** The server is near its memory's limit and did none of the request (memory_pressure.go). */
@@ -37,7 +39,7 @@ export async function admissionRefusal(response: Response): Promise<boolean> {
 
 /** Whether a failure is the server's refusal for now, which did none of the request. */
 export function isRefusedForNow(error: unknown): boolean {
-  const code = error && typeof error === "object" ? Reflect.get(error, "code") : undefined;
+  const code = errorField(error, "code");
   return typeof code === "string" && REFUSALS_FOR_NOW.has(code);
 }
 

@@ -8,16 +8,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"golang.org/x/sync/singleflight"
 )
 
 // An OAuth connection's access token lasts an hour; its refresh token, which
 // changes at every refresh (mcp_oauth_refresh_rotation.go), lasts 180 days
 // from its last refresh, so an agent that goes on using Leafen stays
-// connected with nothing for its person to do again (agent key decision of
-// 2026-11-16 — Notion's MCP refresh tokens last 180 days from the sign-in),
+// connected with nothing for its person to do again (Notion's MCP refresh
+// tokens last 180 days from the sign-in),
 // and one unused for that long signs in again.
 const (
 	mcpOAuthAccessLifetime  = time.Hour
@@ -101,6 +101,9 @@ func exchangeMCPOAuthAuthorizationCode(event *core.RequestEvent, runtime *mcpOAu
 		return oauthProtocolError(event, http.StatusBadRequest, "invalid_grant", "invalid authorization code")
 	}
 	client, err := findMCPOAuthClient(event.App, clientID)
+	if storageFailure(err) {
+		return err
+	}
 	if err != nil || !clientAllowsRedirect(client, redirectURI) {
 		return oauthProtocolError(event, http.StatusBadRequest, "invalid_grant", "invalid authorization code")
 	}

@@ -70,8 +70,8 @@ const PARTICLE_AS_NOTION = new Set(['blockHandle.tip.menu',
   'workspaceSettingsDialog.languageChangeConfirm', 'updatesPanel.versions.restoreTo'])
 const particlePair = rules.find(([, advice]) => advice.startsWith('write the particle pair'))[0]
 // Lines that space a person's name from "님" where Notion's same line does
-// (user decision 2026-10-28; Notion's ko file
-// writes some "{name} 님" and some "{name}님", seen 2026-11-15): the trashed
+// (Notion's ko file
+// writes some "{name} 님" and some "{name}님"): the trashed
 // page's band, the share list's role tips, the personal task list's name, a
 // person's pages heading and its empty box's line, and the access and
 // membership request lines. The inbox's rows and the version history's

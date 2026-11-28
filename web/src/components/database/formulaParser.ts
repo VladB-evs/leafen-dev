@@ -153,9 +153,11 @@ export class Parser {
     throw new Error("Unknown formula operator");
   }
 
-  // add joins text, a date as a mention of it, and otherwise adds numbers.
+  // add joins text, a date as a mention of it, and true or false as its word
+  // (seen 2026-11-28 in Chrome, two tabs, and through the API: true + true is
+  // "truetrue", 1 + (2 > 3) "1false"), and otherwise adds numbers.
   private add(left: FormulaValue, right: FormulaValue): FormulaValue {
-    const joins = (value: FormulaValue) => isFormulaText(value) || Array.isArray(value) || isFormulaReference(value);
+    const joins = (value: FormulaValue) => isFormulaText(value) || Array.isArray(value) || isFormulaReference(value) || typeof value === "boolean";
     if (joins(left) || joins(right)) return richValue([...formulaSpans(left, this.viewer), ...formulaSpans(right, this.viewer)]);
     return formulaAdd(toNumber(left), toNumber(right));
   }
@@ -213,10 +215,9 @@ export class Parser {
     }
     const values = this.each(Array.from({ length: count }, (_, index) => () => argument(index)));
     if (name === "prop") return formulaPropertyValue(this.resolveProp(toText(values[0] ?? "")));
-    if (name === "id") {
-      if (!values.length) return this.options.pageId ?? "";
-      return isFormulaReference(values[0]) ? values[0].id : "";
-    }
+    // An id written as a UUID is given without its dashes, as Notion's (seen 2026-11-28 in Chrome, two tabs, and
+    // through the API: 32 hex digits); the server's databaseFormulaID is the same.
+    if (name === "id") return formulaID(!values.length ? this.options.pageId ?? "" : isFormulaReference(values[0]) ? values[0].id : "");
     let result: { value: FormulaValue } | undefined;
     try {
       result = dateFunction(name, values, this.now(), this.viewer) ?? formulaFunction(name, values, this.viewer);
@@ -281,4 +282,9 @@ function placedRunError(error: unknown, name: string, at: FormulaNode) {
 function order(left: number, right: number) {
   if (Number.isNaN(left) || Number.isNaN(right)) return 2;
   return left < right ? -1 : left > right ? 1 : 0;
+}
+
+// formulaID is an id as id() gives it: a UUID's without its dashes.
+function formulaID(id: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(id) ? id.replaceAll("-", "") : id;
 }

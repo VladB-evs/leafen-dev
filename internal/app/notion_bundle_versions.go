@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // A run again takes the source's values only for what the source changed
@@ -159,6 +159,7 @@ func (ids notionBundleIDs) fileDigest(address string) string {
 		return ""
 	}
 	record, err := ids.app.FindRecordById(filesCollection, payload.FileID)
+	// dropped read: a version's digest only; unread, the file is taken as changed and copied again
 	if err != nil {
 		return ""
 	}

@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -67,8 +67,8 @@ func readAccountPasswordState(event *core.RequestEvent) error {
 	if mustChange {
 		// The new password replaces a temporary one typed to sign in; a
 		// device that joined with a code, a passkey or a provider has none
-		// to replace (the multi-server decision of 2026-10-20: passwords are
-		// a backup sign-in). The next sign-in with the password asks.
+		// to replace (passwords are a backup sign-in). The next sign-in with the
+		// password asks.
 		method, err := browserSessionSignInMethod(event.App, currentBrowserSessionID(event), user.Id)
 		if err != nil {
 			return apiErrorWithCause(

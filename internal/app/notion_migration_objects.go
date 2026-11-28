@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A property the plan turns into objects — a text, an option or people — becomes a
@@ -319,7 +319,9 @@ func (linker *notionImportLinker) keptObjectNames(key, dataSourceID, columnName 
 	if propertyID == "" {
 		// In the language the move's owner reads its report in (serverTextLanguage).
 		suffix := notionMigrationKeptSuffixes[0]
-		if language, err := serverTextLanguage(linker.app, linker.job.Owner, nil); err == nil && language == accountLanguageKo {
+		if language, err := serverTextLanguage(linker.app, linker.job.Owner, nil); err != nil {
+			return "", graphRowValue{}, err
+		} else if language == accountLanguageKo {
 			suffix = notionMigrationKeptSuffixes[1]
 		}
 		pageID, err := linker.dataSourcePage(dataSourceID)

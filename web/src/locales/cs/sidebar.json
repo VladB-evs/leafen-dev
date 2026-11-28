@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "Zavřít nabídku pracovního prostoru",
   "workspaceMenu": "Nabídka pracovního prostoru",
   "workspaceExportDialogTitle": "Exportovat",
-  "workspaceExportNativeDescription": "Úplná záloha produktu Leafen pro přesun nebo obnovení tohoto pracovního prostoru. Tento formát zachovává strukturu a metadata produktu Leafen.",
+  "workspaceExportNativeDescription": "Bezstratová kopie tohoto pracovního prostoru včetně souborů a komentářů, kterou lze v Leafenu importovat do prázdného pracovního prostoru.",
   "workspaceExportCurrentJob": "Aktuální export pracovního prostoru",
   "workspaceExportStarting": "Spouští se…",
   "workspaceExportRetry": "Zkusit znovu",

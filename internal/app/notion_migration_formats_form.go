@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A Notion form's own words, which Notion's API doesn't give a connection
@@ -77,6 +77,7 @@ func (matcher *notionMigrationFormatsMatcher) form(
 		boxLabels = append(boxLabels, strings.TrimSpace(notionQuestion.CheckboxLabel))
 	}
 	stored, err := matcher.formProperties(pageID, view.DataSourceID, asked)
+	// dropped read: unread, the questions are told as not matched and the reading lists them as left
 	if err != nil {
 		return append(left, "questions")
 	}

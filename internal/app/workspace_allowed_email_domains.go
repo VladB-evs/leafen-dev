@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's "허용된 이메일 도메인" (설정 → 일반, seen 2026-10-03, and its
@@ -378,7 +378,10 @@ func joinWorkspaceByEmailDomain(event *core.RequestEvent) error {
 		if _, err := advanceWorkspacePermissionCursor(txApp, workspaceID, now); err != nil {
 			return err
 		}
-		domains, _, _ := emailJoinsAvailable(txApp, user)
+		domains, _, err := emailJoinsAvailable(txApp, user)
+		if err != nil {
+			return err
+		}
 		return recordOrganizationAuditEvent(txApp, organizationAuditEvent{
 			ID:             core.GenerateDefaultRandomId(),
 			OrganizationID: organizationID, WorkspaceID: workspaceID, ActorID: user.Id,

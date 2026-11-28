@@ -1,10 +1,6 @@
 import { createDatabaseDeletedPropertiesSurface } from "@/lib/databaseDeletedProperties";
 import { useContext, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import {
-  databaseToolbarConfigErrorCodes,
-  type DatabaseToolbarConfigMetadataResponse,
-  type DatabaseToolbarTaskFeatureWire,
-} from "@/databaseToolbarConfigWire.generated";
+import { databaseToolbarConfigErrorCodes, type DatabaseToolbarConfigMetadataResponse, type DatabaseToolbarTaskFeatureWire } from "@/databaseToolbarConfigWire.generated";
 import type { GraphDataSource, GraphProperty, GraphRow, GraphView } from "@/contentGraph";
 import { createDatabaseToolbarConfigService } from "@/lib/databaseToolbarConfigService";
 import type { NativeBoardProductAdapter } from "@/lib/nativeBoardProductAdapter";
@@ -43,6 +39,7 @@ import { useNativePropertyCells } from "./useNativePropertyCells";
 import { aborted } from "./useSettingsWriteUnanswered";
 import { useToolbarSettingsRead } from "./useToolbarSettingsRead";
 import { readAfterSettingsSaved, settingsToWriteOn } from "./toolbarSettingsWrite";
+import { errorField } from "@/lib/errorField";
 
 const emptyTaskConfiguration: DatabaseToolbarTaskFeatureWire = {
   revision: 0,
@@ -315,7 +312,7 @@ export function NativeDatabaseToolbarMount({
     type TemplateOperation = Parameters<typeof mutate>[1];
     // A template's change shows on its menus at once and goes to the server
     // behind it, one after another, each by the revision the server last gave
-    // (user decision 2026-11-12: a press answers on the next frame). Shown
+    // (a press answers on the next frame). Shown
     // once answered and read again, a new template's page opened 677–709 ms
     // after the press on a NAS's 100 ms round trip (2026-11-13). Refused, the
     // settings are read again and the person hears why.
@@ -332,7 +329,7 @@ export function NativeDatabaseToolbarMount({
             if (operation && await mutate(context, operation)) return true;
           } catch (error) {
             const current = context.contextIdentity === currentSnapshot.current.contextIdentity;
-            if (tries > 1 && current && Reflect.get(Object(error), "code") === databaseToolbarConfigErrorCodes.conflict
+            if (tries > 1 && current && errorField(error, "code") === databaseToolbarConfigErrorCodes.conflict
               && await service?.refresh(pageId, source.id).catch(() => null)) continue;
             if (current && !aborted(error) && !unanswered(error)) onErrorRef.current(error);
           }

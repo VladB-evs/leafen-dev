@@ -101,8 +101,8 @@ export function DatabaseRowTrashBanner({
   const { t } = useTranslation("trashView");
   const [busy, setBusy] = useState(false);
   // "페이지 복원" takes the banner away at the press; one the server refuses
-  // brings it back (user decision 2026-11-12: a press answers on the next
-  // frame). Deleting for good is the server's to decide: the banner stays,
+  // brings it back (a press answers on the next frame). Deleting for good is
+  // the server's to decide: the banner stays,
   // its buttons pressed, until it answers.
   const [leftAt, setLeftAt] = useState("");
   if (!trashedAt || leftAt === trashedAt) return null;

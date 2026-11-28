@@ -21,7 +21,7 @@ type Step = "where" | "outside" | "opening" | "sentence" | "ended";
 const POLL_MS = 1_500;
 
 /**
- * "에이전트에게 맡기기" in a new server's restore (user decision 2026-11-19):
+ * "에이전트에게 맡기기" in a new server's restore:
  * first where the agent is — on this computer, it reaches the server as this
  * page does; elsewhere (a chat app), a way in from outside opens for the
  * restore alone, a one-time link or Tailscale, unless the server is reached

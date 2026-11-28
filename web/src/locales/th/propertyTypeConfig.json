@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "ลบตัวเลือกนี้ใช่ไหม?",
   "defaultOptionKept": "ไม่สามารถลบตัวเลือกเริ่มต้นได้",
   "defaultOptionKeptOk": "ตกลง",
+  "optionNameTaken": "มีตัวเลือกอื่นใช้ชื่อนี้อยู่แล้ว",
+  "optionNameTakenOk": "ตกลง",
   "optionDescription": "คำอธิบายตัวเลือก",
   "optionDescriptionPlaceholder": "เพิ่มคำบรรยาย…",
   "addOptionDescription": "เพิ่มคำอธิบาย",

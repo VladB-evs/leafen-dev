@@ -9,7 +9,7 @@ import (
 	"sync"
 	"unicode/utf16"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -171,6 +171,7 @@ func collaborationReaderUpdates(app core.App, readerID string) func(*crdt.Doc, [
 		if len(targets) == 0 {
 			return update
 		}
+		// dropped read: unread, what the reader can't open is learned again, the safe side
 		if current, err := currentAccessRevision(app); err != nil || current != revision || closer.closes == nil {
 			revision, closer = current, reader.learningCloses(app)
 		}

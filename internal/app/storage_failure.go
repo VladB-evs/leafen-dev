@@ -5,7 +5,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 	sqliteDriver "modernc.org/sqlite"
 )
 
@@ -56,4 +56,15 @@ func mcpRefusedUnlessStorage(refusal, err error) error {
 		return failedBecause(errMCPToolFailed, err)
 	}
 	return refusal
+}
+
+// refusalUnlessStorage answers refuse — which writes a route's refusal — for
+// a read or check err stopped, unless the database failed it: then err
+// itself, which the route answers as the server's failure (busy when the
+// database stayed busy), never as the refusal.
+func refusalUnlessStorage(err error, refuse func() error) error {
+	if storageFailure(err) {
+		return err
+	}
+	return refuse()
 }

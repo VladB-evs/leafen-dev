@@ -12,9 +12,11 @@ this folder out.
   featured ones (`"featured": true`) and examples (`"example": true`).
 - An app's worker source lives in `builtin-apps/<app>/worker/` (a Go module
   outside the executable). `node scripts/build-builtin-apps.mjs` builds it to
-  `workers/main.wasm` here and copies the app SDK into `ui/`, with the shared
-  screen modules (`builtin-apps/shared-ui`) its `shared-ui.json` names; `--check`
-  fails when they are stale (wasm builds match only from the same Go release).
+  `workers/main.wasm` here and copies into `ui/` the shared screen modules
+  (`builtin-apps/shared-ui`) its `shared-ui.json` names; `--check` fails when
+  they are stale (wasm builds match only from the same Go release). The app
+  SDK's screen module, `ui/leafen-app-sdk.js` in each app's package, isn't
+  kept here: the executable adds its one copy (`sdk/app/dist/index.js`).
 - Approvals (`approvals`): ask for approval, decide, and an overview; its rules
   are the worker's, and its requests database is locked.
 - Mail (`mail`): the person's inbox on the organization's mail server (IMAP

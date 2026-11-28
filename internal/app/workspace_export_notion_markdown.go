@@ -3,7 +3,7 @@ package app
 import (
 	"io"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // writeWorkspaceExportNotionMarkdown writes the page — or the block and what

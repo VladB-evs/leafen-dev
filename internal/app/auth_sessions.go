@@ -8,12 +8,12 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/hook"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
-	"github.com/pocketbase/pocketbase/tools/hook"
-	"github.com/pocketbase/pocketbase/tools/security"
 )
 
 const (
@@ -76,7 +76,7 @@ func registerAuthSessionRoutes(event *core.ServeEvent) {
 func browserSessionMetadataFromEvent(event *core.RequestEvent) browserSessionMetadata {
 	metadata := browserSessionMetadata{
 		UserAgent: boundedAuthSessionMetadata(event.Request.UserAgent(), maxAuthSessionUserAgentLength),
-		IP:        boundedAuthSessionMetadata(event.RemoteIP(), maxAuthSessionIPLength),
+		IP:        boundedAuthSessionMetadata(event.RealIP(), maxAuthSessionIPLength),
 	}
 	if key, keyed := userKeyOf(event); keyed {
 		metadata.CreatedByConnection = key.ConnectionID
@@ -129,7 +129,9 @@ func issueAuthenticatedBrowserSessionInTransaction(
 	)
 }
 
-func newBrowserSessionToken(user *core.Record, sessionID string, duration time.Duration) (string, error) {
+// newBrowserSessionToken is a token for a sign-in, of the given token
+// generation (auth_session_token_rotation.go).
+func newBrowserSessionToken(user *core.Record, sessionID string, generation int64, duration time.Duration) (string, error) {
 	if !user.Collection().IsAuth() {
 		return "", core.ErrNotAuthRecord
 	}
@@ -138,11 +140,12 @@ func newBrowserSessionToken(user *core.Record, sessionID string, duration time.D
 		return "", core.ErrMissingSigningKey
 	}
 	return security.NewJWT(jwt.MapClaims{
-		core.TokenClaimType:         core.TokenTypeAuth,
-		core.TokenClaimId:           user.Id,
-		core.TokenClaimCollectionId: user.Collection().Id,
-		core.TokenClaimRefreshable:  true,
-		authSessionClaim:            sessionID,
+		core.TokenClaimType:             core.TokenTypeAuth,
+		core.TokenClaimId:               user.Id,
+		core.TokenClaimCollectionId:     user.Collection().Id,
+		core.TokenClaimRefreshable:      true,
+		authSessionClaim:                sessionID,
+		authSessionTokenGenerationClaim: generation,
 	}, key, duration)
 }
 
@@ -158,6 +161,7 @@ func holdSignInThroughReadFailure(event *core.RequestEvent) error {
 		return event.Next()
 	}
 	record, err := event.App.FindAuthRecordByToken(token, core.TokenTypeAuth)
+	// dropped read: answered below: a token not read is told the server can't tell yet, never no sign-in
 	if err == nil {
 		event.Auth = record
 		return event.Next()
@@ -193,7 +197,7 @@ func validateBrowserSession(event *core.RequestEvent) error {
 	if _, keyed := userKeyOf(event); keyed {
 		return event.Next()
 	}
-	sessionID, err := activeBrowserSessionID(event.App, bearerToken(event.Request), event.Auth.Id)
+	sessionID, token, err := admittedBrowserSession(event.App, bearerToken(event.Request), event.Auth.Id)
 	if errors.Is(err, errAuthSessionInvalid) {
 		return authSessionInvalidAPIError(event)
 	}
@@ -206,7 +210,7 @@ func validateBrowserSession(event *core.RequestEvent) error {
 	}
 	event.Set(authSessionRequestKey, sessionID)
 	// A failed renewal leaves the sign-in as it was; the request goes on.
-	if err := renewBrowserSession(event, sessionID); err != nil {
+	if err := renewBrowserSession(event, sessionID, token); err != nil {
 		event.App.Logger().Warn("leafen session renewal failed", "error", err)
 	}
 	if err := noteAuthSessionUse(event.App, sessionID, time.Now()); err != nil {
@@ -216,37 +220,39 @@ func validateBrowserSession(event *core.RequestEvent) error {
 }
 
 // activeBrowserSessionID returns the session a browser token names while that
-// session is still open: owned by ownerID, not revoked or expired, and held by
-// an active account. Every surface that accepts a browser token admits it
-// through this one read, so a signed-out or revoked token is refused on HTTP
-// and on the collaboration socket alike. A token that names no open session
-// returns errAuthSessionInvalid; a failed read returns its storage error.
+// session is still open: owned by ownerID, not revoked or expired, held by an
+// active account, and the token one of the session's it still takes
+// (auth_session_token_rotation.go). Every surface that accepts a browser token
+// admits it through this one read, so a signed-out, revoked or replaced token
+// is refused on HTTP and on the collaboration socket alike. A token that names
+// no open session returns errAuthSessionInvalid; a failed read returns its
+// storage error.
 func activeBrowserSessionID(app core.App, token string, ownerID string) (string, error) {
-	claims, err := security.ParseUnverifiedJWT(token)
-	if err != nil {
-		return "", errAuthSessionInvalid
-	}
-	sessionID, _ := claims[authSessionClaim].(string)
-	if !validAuthSessionID(sessionID) || ownerID == "" {
-		return "", errAuthSessionInvalid
-	}
-	if err := openAuthSession(app, sessionID, ownerID); err != nil {
-		return "", err
-	}
-	return sessionID, nil
+	sessionID, _, err := admittedBrowserSession(app, token, ownerID)
+	return sessionID, err
 }
 
-// openAuthSession says whether a sign-in session is still open, the one
-// read every surface admits a person through — a browser token here —
-// returning errAuthSessionInvalid
-// for one that isn't, or a failed read's storage error.
+// openAuthSession says whether a sign-in session is still open, whatever
+// token it is on now (openAuthSessionState).
 func openAuthSession(app core.App, sessionID string, ownerID string) error {
+	_, err := openAuthSessionState(app, sessionID, ownerID)
+	return err
+}
+
+// openAuthSessionState says whether a sign-in session is still open, the one
+// read every surface admits a person through — a browser token here —
+// returning where its token stands, errAuthSessionInvalid for one that isn't,
+// or a failed read's storage error.
+func openAuthSessionState(app core.App, sessionID string, ownerID string) (authSessionTokenState, error) {
 	if !validAuthSessionID(sessionID) || ownerID == "" {
-		return errAuthSessionInvalid
+		return authSessionTokenState{}, errAuthSessionInvalid
 	}
-	makers := []string{}
+	rows := []struct {
+		authSessionTokenState
+		Maker string `db:"created_by_connection"`
+	}{}
 	err := app.DB().NewQuery(`
-		SELECT [[session]].[[created_by_connection]] FROM {{leafen_auth_sessions}} [[session]]
+		SELECT [[session]].[[created_by_connection]], ` + authSessionTokenColumnsSQL + ` FROM {{leafen_auth_sessions}} [[session]]
 		JOIN {{leafen_administrator_account_states}} [[account]]
 			ON [[account]].[[user_id]]=[[session]].[[owner_id]] AND [[account]].[[status]]='active'
 		WHERE [[session]].[[id]] = {:id} AND [[session]].[[owner_id]] = {:ownerId}
@@ -254,23 +260,23 @@ func openAuthSession(app core.App, sessionID string, ownerID string) error {
 			AND NOT ` + organizationSuspendedSQL("[[session]].[[owner_id]]") + `
 	`).Bind(dbx.Params{
 		"id": sessionID, "ownerId": ownerID, "now": time.Now().UTC().UnixMilli(),
-	}).Column(&makers)
+	}).All(&rows)
 	if err != nil {
-		return err
+		return authSessionTokenState{}, err
 	}
-	if len(makers) != 1 {
-		return errAuthSessionInvalid
+	if len(rows) != 1 {
+		return authSessionTokenState{}, errAuthSessionInvalid
 	}
 	// A session a connection's key signed in holds only while it does.
-	if holds, err := connectionLineageHolds(app, makers[0]); err != nil {
-		return err
+	if holds, err := connectionLineageHolds(app, rows[0].Maker); err != nil {
+		return authSessionTokenState{}, err
 	} else if !holds {
-		return errAuthSessionInvalid
+		return authSessionTokenState{}, errAuthSessionInvalid
 	}
 	// administratorAccountCanAuthenticate and an organization's suspension are
 	// enforced in the same bounded authority read as session validity so every
 	// authenticated request stays fail-closed without a second round-trip.
-	return nil
+	return rows[0].authSessionTokenState, nil
 }
 
 func authSessionInvalidAPIError(event *core.RequestEvent) error {

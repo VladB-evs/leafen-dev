@@ -12,8 +12,8 @@ import { sessionDevice } from "@/components/account/AccountDevicesSection";
 import { authAuditMethodText, authAuditReasonText, authAuditSignInText } from "@/lib/authAuditText";
 import styles from "./ReadLogDialog.module.css";
 
-// An account's history (the audit decision of 2026-10-21 20:05, 1; Leafen's
-// own): a person's sign-ins, reads, edits, permission
+// An account's history (Leafen's own): a person's sign-ins, reads, edits,
+// permission
 // changes and work through their connections, newest first, as much as the server
 // lets the reader see — and a line saying how much that is.
 

@@ -5,7 +5,7 @@ package app
 // 34 on 2026-11-16 — answer only that Leafen doesn't have them. An agent choosing among
 // its tools read them for nothing and tried them (2026-11-16: 28% of the
 // list), so a token lists them only when its page turns on "Notion에만 있는
-// 도구 이름" (decided 2026-11-16 by the command session): a connection that
+// 도구 이름": a connection that
 // needs every Notion name, such as an agent written against Notion's list.
 // Called by name, each still answers why and what to use instead.
 

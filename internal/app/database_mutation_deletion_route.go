@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const databaseMutationMaxBodyBytes = 4096
@@ -87,7 +87,7 @@ func readDatabaseMutationDeletion(event *core.RequestEvent) error {
 		return writeDatabaseMutationDeletionError(event, err, "read")
 	}
 	if _, err := authorizePageBody(event.App, user.Id, pageID, permissionWorkspaceWrite); err != nil {
-		return writeDatabaseMutationDeletionError(event, errDatabaseMutationNotFound, "authorize-read")
+		return writeDatabaseMutationDeletionError(event, refusedUnlessStorage(errDatabaseMutationNotFound, err), "authorize-read")
 	}
 	if job.Status == databaseMutationStatusPending {
 		notifyDatabaseMutationDeletionAfterCommit(event.App)

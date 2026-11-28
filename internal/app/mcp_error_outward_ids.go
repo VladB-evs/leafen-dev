@@ -3,8 +3,8 @@ package app
 import (
 	"regexp"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A refusal speaks in the addresses and IDs the agent has from Leafen's
@@ -35,6 +35,7 @@ func mcpOutwardIDs(app core.App, text string) string {
 				AND [[identity]].[[workspace_id]] = [[source]].[[workspace_id]] AND [[identity]].[[internal_id]] = [[source]].[[id]]
 			WHERE [[source]].[[id]] = {:id} LIMIT 1
 		`).Bind(dbx.Params{"id": id, "kind": notionObjectIdentityDataSource}).Row(&publicID)
+		// dropped read: words of an error only; unread, the address stays as written
 		if err != nil || publicID == "" {
 			return address
 		}
@@ -42,6 +43,7 @@ func mcpOutwardIDs(app core.App, text string) string {
 	})
 	return mcpOutwardUUIDPattern.ReplaceAllStringFunc(text, func(publicID string) string {
 		fileID := ""
+		// dropped read: words of an error only; unread, the id stays as written
 		if app.DB().NewQuery(`
 			SELECT [[internal_id]] FROM {{leafen_notion_object_identities}}
 			WHERE [[public_id]] = {:id} AND [[object_kind]] = {:kind}

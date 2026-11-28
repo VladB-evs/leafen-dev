@@ -3,11 +3,11 @@ package app
 import (
 	"context"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // A public connection's change to a page's body edits the page as its bot,
-// as Notion's does (seen 2026-11-22, worker w2345, twice: after the
+// as Notion's does (seen 2026-11-22, twice: after the
 // integration's update_content, block update or appended blocks the page's
 // last_edited_by was its bot, after an agent's MCP edit the person; its
 // appended blocks or update_content in a database page's body made that

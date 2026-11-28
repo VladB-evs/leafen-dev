@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/apis"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/apis"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -63,7 +63,7 @@ func (p *pocketBaseYgoPersistence) applyDatabaseStarter(event *core.RequestEvent
 	if input.ReplaceBlockID != "" {
 		apply = p.applyDatabaseStarterInPlace
 	}
-	response, stage, err := apply(event.Request.Context(), user.Id, pageID, *template, input, hash, databaseStarterLanguage(catalog, input.Language))
+	response, stage, err := apply(event.Request.Context(), user.Id, pageID, *template, input, hash, databaseStarterLanguage(input.Language))
 	if err != nil {
 		return writeDatabaseStarterError(event, err, stage)
 	}

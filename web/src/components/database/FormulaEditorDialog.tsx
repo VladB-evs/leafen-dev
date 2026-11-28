@@ -8,7 +8,7 @@ import { placeAround, popoverPlacementStyle, usePopoverPlacement, type PopoverRe
 import { CheckIcon, ChevronDown, FileText, X } from "@/components/icons";
 import { QuestionCircleIcon } from "@/icons/leafen/automationIcons";
 import { RichTextCellText } from "./RichTextCellText";
-import { formulaEditorPieces, formulaUnderlined } from "./formulaEditorPieces";
+import { formulaEditorPieces, formulaUnderlined, useFormulaPreviewRows } from "./formulaEditorPieces";
 import { formulaNameProblems, formulaNamedProblems } from "./formulaDraftProblems";
 import { evaluateFormulaRun, formulaDisplay, formulaItemText, type FormulaBounds } from "./formula";
 import { FormulaDebugValue } from "./FormulaDebugValue";
@@ -134,9 +134,7 @@ export function FormulaEditorDialog({ prop, props, pagesById, propsByDb, bounds,
   const [phone] = useState(phoneScreen);
   const overSheet = usePhoneSheetHead(null);
 
-  const rows = useMemo(() => Object.values(pagesById)
-    .filter((page) => page.parentType === "database" && page.parentId === prop.databaseId && !page.inTrash && !page.archivedAt)
-    .sort((left, right) => left.position - right.position), [pagesById, prop.databaseId]);
+  const rows = useFormulaPreviewRows(pagesById, prop.databaseId, rowId);
   const row = rows.find((candidate) => candidate.id === previewRowId) ?? rows[0] ?? null;
   const draftProp = useMemo(() => ({ ...prop, config: { ...prop.config, formula: draft } }), [prop, draft]);
 
@@ -231,14 +229,16 @@ export function FormulaEditorDialog({ prop, props, pagesById, propsByDb, bounds,
   // "출력 값 없음" is (seen 2026-11-12: [].first().upper() 텍스트, [].first()
   // 알 수 없음, [] 목록, an empty number 숫자, an empty people property 사람 목록).
   const empty = preview ? formulaResultEmpty(preview.value) : false;
-  const shape = empty && !selfReading ? formulaStaticResult(draft, props, names, propsByDb) : null;
+  // Whatever it gives, it is named by its own type (seen 2026-11-28 in Chrome, two tabs: 'if(true, 1, "a")' 1 알 수 없음,
+  // 'empty() + 1' 1 텍스트, '[1, [2]].first()' 1 알 수 없음).
+  const shape = selfReading ? null : formulaStaticResult(draft, props, names, propsByDb);
   const resultType = preview ? (selfReading ? "unknown" : shape ? shape.type : formulaResultType(preview.value)) : null;
-  const shapeItems = shape?.items && shape.items !== "unknown" ? shape.items : shape ? formulaLoneListItems(draft, props) : undefined;
+  const shapeItems = shape?.items && !["unknown", "undefined"].includes(shape.items) ? shape.items : shape ? formulaLoneListItems(draft, props) : undefined;
   const itemType = shape ? shapeItems ?? null : preview ? formulaListItemType(preview.value) : null;
   const typeName = resultType === "list" && itemType ? t(`listTypes.${itemType}`) : resultType ? t(`types.${resultType}`) : null;
 
   const choices = useMemo(() => formulaPropertyChoices(props, prop), [props, prop]);
-  const groups = useMemo(() => formulaSuggestions(draft, cursor, choices, names), [draft, cursor, choices, names]);
+  const groups = useMemo(() => formulaSuggestions(draft, cursor, choices, names, propsByDb), [draft, cursor, choices, names, propsByDb]);
   const enclosing = useMemo(() => groups.length ? "" : formulaEnclosingCall(draft, cursor), [groups, draft, cursor]);
 
   // A modal layer over the cell it opened from: Escape closes its picker,
@@ -291,7 +291,7 @@ export function FormulaEditorDialog({ prop, props, pagesById, propsByDb, bounds,
   }
 
   function insert(item: FormulaHelperItem) {
-    const text = item.kind === "name" ? item.name.name : item.kind === "property" ? formulaPropertyInsert(item.property)
+    const text = item.kind === "name" ? item.name.name : item.kind === "property" ? (item.dotted ? "." : "") + formulaPropertyInsert(item.property)
       : item.method ? formulaMethodInsert(item.entry.key, item.method) : item.entry.insert;
     const next = formulaInsert(draft, cursor, text);
     type(next.text, next.cursor, Boolean(formulaWordAt(draft, cursor).word));

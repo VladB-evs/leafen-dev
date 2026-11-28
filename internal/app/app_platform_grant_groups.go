@@ -6,12 +6,12 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // An app may be granted to an organization's groups, made by hand or kept by
-// SCIM (document apps decision of 2026-10-10, 10): the grant names the group,
+// SCIM: the grant names the group,
 // never its people, so whoever is in the group now may use the app, and one
 // SCIM takes out of the group may not. The hourly pass over app workspaces
 // takes people out of them as for any other grant change.

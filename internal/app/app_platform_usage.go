@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // What an app used (docs/app-platform.md 15): the last day's calls to
@@ -98,6 +98,7 @@ func loadAppUsage(app core.App, install storedAppInstall, manifest appManifest, 
 
 	if manifest.KV != nil {
 		names := map[string]string{}
+		// dropped read: names only; unread, the organizations go unnamed
 		if tenancies, err := appTenancies(app); err == nil {
 			for _, tenancy := range tenancies {
 				names[tenancy.Key] = tenancy.Name

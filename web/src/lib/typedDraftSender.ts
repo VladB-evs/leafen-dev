@@ -4,6 +4,7 @@ import { pageMetadataBaseline, type PageMetadataBaseline } from "./nativePageMet
 import { openTypedDrafts, type TypedDraft, type TypedDrafts, type TypedValue } from "./typedDrafts";
 import { afterNextPaint } from "./afterPress";
 import { endsTyping, holdUntilTypingEnds, TYPING_PAUSE_MS } from "./typedWrites";
+import { sameTitle } from "./titleMerge";
 import { graphOperationSubject, type GraphOperation } from "@/contentGraph";
 import type { Page } from "@/types";
 
@@ -124,6 +125,25 @@ export type TypedGraphClaim = { recordKey: string; mutationId: string; went(answ
 export type TypedField = ReturnType<typeof typedField>;
 
 /**
+ * A page's title or a row's value holding the words it was typed on: nothing
+ * was typed, and nothing goes. A field made writable — a page out of the
+ * trash, unlocked, or the person's access widened — draws its words again,
+ * which no key typed: kept and sent as typed, they went as a title edited on
+ * the cursor read before (2026-11-28, a page restored from its trash
+ * banner: refused for its cursor, then written again as edited).
+ */
+function typedNothing({ kind, value, base }: Omit<TypedDraft, "mutationId">) {
+  if (!value || !base || typeof base !== "object") return false;
+  if (kind === "pageTitle") {
+    const on = base as Pick<PageMetadataBaseline, "title" | "titleSpans">;
+    return sameTitle(value, { title: on.title, ...(on.titleSpans?.length ? { spans: on.titleSpans } : {}) });
+  }
+  const on = base as { value?: unknown; spans?: TypedValue["spans"] };
+  return kind === "rowValue" && (typeof on.value === "string" || on.value === null)
+    && sameTitle(value, { title: on.value ?? "", ...(on.spans?.length ? { spans: on.spans } : {}) });
+}
+
+/**
  * A field's typing: each key keeps its value on this device (`key`), and the
  * field sends it (`send`) once the typing pauses or ends. Each field has its
  * own — a page's title in its head and in a rename box write the same record,
@@ -183,6 +203,11 @@ export function typedField() {
      * field's own, through `send` below — runs once the typing pauses or ends.
      */
     key(draft: Omit<TypedDraft, "mutationId">, send: () => void) {
+      // Back to the words it was typed on, what was kept of it goes, and nothing is sent.
+      if (typedNothing(draft)) {
+        if (pending?.recordKey === draft.recordKey) sent();
+        return;
+      }
       keep(draft, send);
       if (!pending) return;
       window.clearTimeout(pending.timer);
@@ -219,9 +244,10 @@ export function typedField() {
   };
 }
 
-/** Where what a tab gone kept typed goes as Leafen opens: the outbox, and the content changes it holds already. */
+type KeptByPage = Promise<ReadonlyMap<string, readonly { mutationId: string }[]>>;
+/** Where what a tab gone kept typed goes as Leafen opens: the outbox, and the content and settings changes it holds already. */
 export type TypedDraftsRecovery = Pick<LeavingChangesStore, "keepGraph" | "keepMetadata" | "replay">
-  & { pendingGraph?(): Promise<ReadonlyMap<string, readonly { mutationId: string }[]>> };
+  & { pendingGraph?(): KeptByPage; pendingMetadata?(): KeptByPage };
 
 /**
  * Puts what a tab gone kept — closed, reloaded, its browser killed or its
@@ -230,15 +256,21 @@ export type TypedDraftsRecovery = Pick<LeavingChangesStore, "keepGraph" | "keepM
  */
 export async function recoverTypedDrafts(userId: string, store: TypedDraftsRecovery) {
   const left = await openTypedDrafts(userId).takeLeft();
-  // A change the outbox holds already — kept there as it went, its tab gone
-  // before its record here was taken off — stands as kept: written again, its
-  // words and the rest only the outbox keeps with it would go.
-  const outboxHolds = left.drafts.some(({ kind }) => kind !== "pageTitle") && store.pendingGraph
-    ? new Set([...(await store.pendingGraph().catch(() => new Map())).values()].flat().map(({ mutationId }) => mutationId)) : null;
+  // A change the outbox holds already — kept there as it went, or written
+  // down as its page went and moved in as the store opened, its tab gone
+  // before its record here was taken off — stands as kept: it is what its
+  // field sent, the newest under its ID, as a record here stands for the keys
+  // before the send. Written again, a record kept a few keys behind went
+  // first under the same ID, and the server refused the newer value after it
+  // (a title reloaded at once came back as its first two letters); a content
+  // change's words and the rest only the outbox keeps with it would go.
+  const held = async (pending?: () => KeptByPage) => pending
+    ? [...(await pending().catch(() => new Map())).values()].flat().map(({ mutationId }) => mutationId) : [];
+  const outboxHolds = left.drafts.length ? new Set([...await held(store.pendingGraph), ...await held(store.pendingMetadata)]) : null;
   let kept = 0;
   for (const draft of left.drafts) {
     const { value, row, operations } = draft;
-    if (draft.kind !== "pageTitle" && outboxHolds?.has(draft.mutationId)) continue;
+    if (outboxHolds?.has(draft.mutationId)) continue;
     // One the outbox refuses to keep (its page or value not one it takes) goes no further.
     const keeping = draft.kind === "pageTitle" && value ? store.keepMetadata({ baseline: draft.base as PageMetadataBaseline, mutationId: draft.mutationId,
       pageId: draft.hostPageId, change: { title: value.title, ...(value.spans ? { titleSpans: [...value.spans] } : {}) } })

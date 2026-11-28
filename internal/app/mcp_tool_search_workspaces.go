@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // notion-search searches every workspace the connection was given, as
@@ -64,10 +64,12 @@ func notionMCPSearchPlaced(app core.App, notion notionMCPSearchInput) string {
 		if err != nil || !ok {
 			return ""
 		}
+		// dropped read: narrows a search's workspace only; unread, it searches where the person may read, each result still checked
 		if record, err := app.FindRecordById(pagesCollection, in[0]); err == nil {
 			return record.GetString("workspace")
 		}
 		// An inline database is kept to by its own ID.
+		// dropped read: narrows a search's workspace only; unread, it searches where the person may read, each result still checked
 		if location, err := loadMCPDatabaseContainerLocationWith(app, in[0], true); err == nil {
 			return location.WorkspaceID
 		}
@@ -78,6 +80,7 @@ func notionMCPSearchPlaced(app core.App, notion notionMCPSearchInput) string {
 		if !ok {
 			return ""
 		}
+		// dropped read: narrows a search's workspace only; unread, it searches where the person may read, each result still checked
 		if location, err := loadMCPDataSourceLocationToRead(app, dataSourceID); err == nil {
 			return location.WorkspaceID
 		}

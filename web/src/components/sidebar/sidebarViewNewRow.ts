@@ -76,7 +76,7 @@ export function heldSidebarGraph(session: Session, pageId: string) {
  * database's own new rows are (rowMadeHere.ts): `shown` hears it at once,
  * its page opens from copies made here, and it goes to the server behind,
  * kept in the outbox while the server is out of reach; `saved` says when the
- * server has it (user decision 2026-11-12: a press answers on the next
+ * server has it (a press answers on the next
  * frame). One from a template comes with the template's title, values, icon
  * and body as read ahead here (useSidebarViewTemplateAhead,
  * rowTemplateHere.ts), and the server fills what it leaves empty as it makes

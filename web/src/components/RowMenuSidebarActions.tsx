@@ -13,6 +13,7 @@ import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import { titleWithClosedMentions } from "@/lib/closedMentions";
 import { menuKeyHint } from "@/lib/menuKeyHint";
 import { keepLayerKeys } from "@/lib/overlayLayer";
+import { archivesPages } from "@/lib/pageReaderChrome";
 
 /**
  * A sidebar page's own short menu, as Notion's "삭제, 복제 등…" (seen
@@ -140,7 +141,7 @@ export function RowMenuSidebarActions({
         ? item("rename", <ComposeIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.rename"), onRename, menuKeyHint("⌘⇧R"))
         : null}
       {canEdit && onMove && !lockedForMe ? item("move", <MoveIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.moveTo"), onMove, menuKeyHint("⌘⇧P"), guestRows ? !guestRows.move : false) : null}
-      {canEdit && onArchive && archiveState !== "inherited" && !guest
+      {canEdit && onArchive && archiveState !== "inherited" && archivesPages(guest)
         ? item("archive", <ArchiveIcon size="regular" aria-hidden="true" />,
           t(archiveState === "archived" ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onArchive, undefined, lockedForMe)
         : null}

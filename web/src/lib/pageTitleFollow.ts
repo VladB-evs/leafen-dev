@@ -104,6 +104,15 @@ export function createPageTitleFollow(initial: PageTitleBase, field: TitleField)
     }
   }
 
+  function heard(page: PageTitleBase) {
+    if (page.cursor <= base.cursor) return;
+    const held = waiting.length ? waiting[waiting.length - 1] : undefined;
+    if (held && held.made === undefined && held.page) {
+      if (held.page.cursor < page.cursor) held.page = page;
+    } else waiting.push({ page });
+    drain();
+  }
+
   // The server's title the field's text was typed on: the last one sent, or the server's.
   function typedOn(): PageTitleBase {
     const on = sending[sending.length - 1] ?? titleOf(base);
@@ -145,20 +154,18 @@ export function createPageTitleFollow(initial: PageTitleBase, field: TitleField)
       });
     },
     /** A newer title the server answered for the page. */
-    heard(page: PageTitleBase) {
-      if (page.cursor <= base.cursor) return;
-      const held = waiting.length ? waiting[waiting.length - 1] : undefined;
-      if (held && held.made === undefined && held.page) {
-        if (held.page.cursor < page.cursor) held.page = page;
-      } else waiting.push({ page });
-      drain();
-    },
+    heard,
     /**
      * The page as the app shows it: this person's own change made elsewhere
      * on the screen, before the server has it, shows in a field nobody is
      * writing in.
      */
     shown(page: PageTitleBase) {
+      // A newer page than the field's base is the server's answer to a change made here (a restore, a move): taken as one heard.
+      if (page.cursor > base.cursor) {
+        heard(page);
+        return;
+      }
       const value = field.read(), shown = titleOf(page);
       if (sameTitle(shown, value) || page.cursor !== base.cursor || sending.length || field.focused() || !sameTitle(value, last)) return;
       field.show(shown);

@@ -6,7 +6,7 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // The link phase's part of a split database's columns in the targets of its

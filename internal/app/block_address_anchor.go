@@ -4,7 +4,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Block addresses — a page's address at one of its blocks (#block-ID) — in
@@ -33,6 +33,7 @@ func blockIsPageItself(app core.App, pageID, blockID string) bool {
 		return false
 	}
 	own, err := loadFullPageDatabaseBlock(app, pageID)
+	// dropped read: an address only; unread, the block keeps its own anchor
 	return err == nil && sameAddressID(own, blockID)
 }
 

@@ -147,6 +147,8 @@
   "deleteOptionConfirm": "یہ آپشن حذف کریں؟",
   "defaultOptionKept": "ڈیفالٹ آپشن حذف نہیں کیا جا سکتا",
   "defaultOptionKeptOk": "ٹھیک ہے",
+  "optionNameTaken": "یہ نام پہلے سے کسی دوسرے آپشن کے پاس ہے۔",
+  "optionNameTakenOk": "ٹھیک ہے",
   "optionDescription": "آپشن کی تفصیل",
   "optionDescriptionPlaceholder": "تفصیل شامل کریں…",
   "addOptionDescription": "تفصیل شامل کریں",

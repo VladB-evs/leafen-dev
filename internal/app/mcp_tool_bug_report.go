@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/pocketbase/pocketbase/core"
 )
 
 // leafen_bug_report drafts a report of a problem in Leafen itself for the
@@ -14,7 +14,7 @@ import (
 // install filled in, the new-issue link with the draft in it and the issues
 // already there with the same words. It posts nothing: the agent shows the
 // person the draft and posts it, or hands them the link, only on their yes
-// (docs/bug-reports.md, user 2026-11-20).
+// (docs/bug-reports.md).
 
 type leafenMCPBugReportInput struct {
 	Title   string `json:"title,omitempty" jsonschema:"One line naming the symptom, as someone searching the issues for it would put it."`

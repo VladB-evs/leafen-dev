@@ -5,8 +5,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Notion's notion-create-pages moves a page here that a new page's <unknown
@@ -157,15 +157,18 @@ func mcpCreateMovedPage(app core.App, authority mcpAuthority, workspaceID, addre
 		}
 		// A full-page database is its page; an inline one is a block of another.
 		location, err := loadMCPDatabaseContainerLocation(app, containerID)
+		// dropped read: unread, the line is left as it is, as one naming no page here; nothing moves
 		if err != nil {
 			return "", "", false, false
 		}
+		// dropped read: unread, the line is left as it is, as one naming no page here; nothing moves
 		if record, err = app.FindRecordById(pagesCollection, location.PageID); err != nil || record.GetString("kind") != pageKindDatabase {
 			return "", "", false, false
 		}
 		tag = "database"
 	}
 	authorization, err := authorizePage(app, authority.PrincipalID, record.Id, permissionWorkspaceRead)
+	// dropped read: unread, the line is left as it is, as one naming no page here; nothing moves
 	if err != nil || authorization.Workspace.WorkspaceID != workspaceID ||
 		!mcpAuthorityReachesPage(app, authority, authorization.Page) {
 		return "", "", false, false
@@ -177,14 +180,17 @@ func mcpCreateMovedPage(app core.App, authority mcpAuthority, workspaceID, addre
 // access to, a database's page one it may change.
 func mcpCreateMovesPage(app core.App, principalID, pageID string) bool {
 	record, err := app.FindRecordById(pagesCollection, pageID)
+	// dropped read: unread, the move is refused this time, the safe side; nothing moves
 	if err != nil {
 		return false
 	}
 	if record.GetString("data_source_id") != "" {
 		_, err = authorizeDatabaseRowPage(app, principalID, pageID, permissionWorkspaceWrite)
+		// dropped read: unread, the move is refused this time, the safe side; nothing moves
 		return err == nil
 	}
 	_, err = authorizePageAccessRole(app, principalID, pageID, pageAccessRoleFullAccess)
+	// dropped read: unread, the move is refused this time, the safe side; nothing moves
 	return err == nil
 }
 

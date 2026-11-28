@@ -10,12 +10,12 @@ import (
 	"strings"
 	"time"
 
+	"ganigeorgiev.com/pocketbase/pocketbase"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/benbjohnson/litestream"
-	"github.com/pocketbase/pocketbase"
-	"github.com/pocketbase/pocketbase/core"
 )
 
-// Restoring from the continuous replica (decided 2026-10-17): another server
+// Restoring from the continuous replica: another server
 // given the same backup place puts the replica's database and files
 // together — a few seconds behind the server that wrote it — and takes the
 // replica over, so that server, back again, takes no more changes. From the

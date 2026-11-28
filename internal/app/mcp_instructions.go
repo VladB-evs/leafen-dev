@@ -16,12 +16,11 @@ import "fmt"
 // three kinds don't fit here, by the rule below) —
 // it looks through leafen_operations' groups (or searches them in
 // English, 2026-11-26) for what its connection can run and,
-// within the task, just does it (2026-11-23, the user: an agent with their
-// administrator's grant told the person to sign up first; 2026-11-22, the
-// user: "mcp로 모든게 다 되야되", after an agent turning on a NAS backup kept
+// within the task, just does it (an agent with their administrator's grant had
+// told the person to sign up first, and an agent turning on a NAS backup kept
 // saying "I can't, please do it"), that Leafen asks before what can't be
-// undone, that its notion-* tools are its own and call no Notion (2026-11-26,
-// the user: an agent told not to use Notion held back from them), that it
+// undone, that its notion-* tools are its own and call no Notion (an agent
+// told not to use Notion held back from them), that it
 // searches Leafen when a question concerns what is kept there (2026-11-26,
 // the same day: an agent in a folder of other work searched before every
 // answer) — the workspaces the connection reaches named before the rules
@@ -31,11 +30,11 @@ import "fmt"
 // how to reconnect. The strict Notion-compatible endpoints send none, as
 // Notion's. They are written for agents, not people, and so in English —
 // which is why the first rule has the agent say every line to the person in
-// their language, the lines between tool calls too (2026-11-20, the user's
-// NAS move: an agent told to speak Korean said its first lines in English,
+// their language, the lines between tool calls too (an agent told to speak
+// Korean said its first lines in English,
 // echoing the guide and the tools' answers) —, and short.
 //
-// What goes in them is by one rule (2026-11-23, the gate's lap 9: the rules
+// What goes in them is by one rule (2026-11-23: the rules
 // came to fill what Claude Code keeps, and the outside services' and the
 // apps' lines fell out whole). They are the only words an agent is sure to
 // read: Claude Code defers a server's tools when a session has many (tool
@@ -50,9 +49,9 @@ import "fmt"
 // and its switches, secrets, signing a browser in, offering a report after
 // the task, and what to do when its key is refused. Nothing in them has an
 // agent bring up what the person didn't ask about: no rule has it check the
-// inbox as a conversation starts (2026-11-24, the user: an agent answering a
-// question that had nothing to do with Leafen added a new-device sign-in
-// notice — "이런 쓸데없는데 주의를 뺏으면 어떻게해"); the inbox is read when
+// inbox as a conversation starts (an agent answering a question that had
+// nothing to do with Leafen added a new-device sign-in notice, which only took
+// the person's attention); the inbox is read when
 // the person asks (mcp_inbox.go). What applies only
 // as an agent calls one tool is that tool's description, read as it takes
 // the tool up: where leafen_search looks (its description, 2026-11-23),

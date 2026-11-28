@@ -24,7 +24,6 @@
   "uploadFailedUnknown": "ఫైల్ అప్లోడ్ విఫలమైంది.",
   "uploadServerUnreachable": "{{fileName}}ని అప్లోడ్ చేయలేకపోయాము: సర్వర్ అందుబాటులో లేదు.",
   "uploadFileTooLarge": "ఫైల్ చాలా పెద్దది. ప్రస్తుత అప్లోడ్ పరిమితి 5 GB.",
-  "uploadUnsafeFileType": "HTML, SVG, XML, JavaScript వంటి యాక్టివ్ వెబ్ కంటెంట్ ఫైల్లను అప్లోడ్ చేయడం సాధ్యపడదు.",
   "uploadFinalizing": "పూర్తి చేస్తోంది",
   "uploadingFile": "{{fileName}} అప్లోడ్ అవుతోంది",
   "uploadPreparing": "సిద్ధం చేస్తోంది",
@@ -310,6 +309,10 @@
     "removedAll_one": "{{count}} కాపీ తొలగించబడింది.",
     "removedAll_other": "{{count}} కాపీలు తొలగించబడ్డాయి.",
     "unavailable": "ఒరిజినల్ బ్లాక్ అందుబాటులో లేదు.",
+    "noAccess": "యాక్సెస్ లేదు",
+    "noAccessBody": "ఒరిజినల్ పేజీని తెరవగలిగిన వారు మాత్రమే అందులో ఉన్నది చూడగలరు.",
+    "accessRequested": "యాక్సెస్ అభ్యర్థించబడింది",
+    "accessRequestLater": "తర్వాత మళ్లీ ప్రయత్నించండి",
     "unsyncAllKept_one": "{{count}} కాపీ అలాగే ఉంచబడింది: దాని పేజీని లేదా కంటెంట్ను మీరు మార్చలేరు.",
     "unsyncAllKept_other": "{{count}} కాపీలు అలాగే ఉంచబడ్డాయి: వాటి పేజీలను లేదా కంటెంట్ను మీరు మార్చలేరు.",
     "unsyncedAll_one": "{{count}} కాపీ అన్సింక్ చేయబడింది.",
@@ -593,6 +596,7 @@
     "openInLeafen": "Leafenలో తెరవండి"
   },
   "blockEmpty": {
+    "missing": "“{{name}}” ఇంపోర్ట్‌లో రాలేదు — ఇక్కడ జోడించండి",
     "upload": "అప్‌లోడ్",
     "link": "లింక్",
     "chooseFile": "ఫైల్ను ఎంచుకోండి",

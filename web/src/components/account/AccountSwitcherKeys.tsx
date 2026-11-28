@@ -15,8 +15,8 @@ function hostOf(origin: string): string {
 }
 
 /**
- * The other servers' pages that list this account's workspaces here (the
- * multi-server decision's 2026-10-07 addition), each with when it was
+ * The other servers' pages that list this account's workspaces here, each
+ * with when it was
  * allowed and last asked, and taken back with one button.
  */
 export function AccountSwitcherKeys({ onSettled }: { onSettled?: () => void } = {}) {

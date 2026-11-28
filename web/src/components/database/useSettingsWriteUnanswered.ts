@@ -16,10 +16,10 @@ export const aborted = (error: unknown) => error instanceof DOMException && erro
  * (the settings window, the automations panel: settingsErrors
  * writeUncertain); its control shows what the server last said, and the
  * settings are read again once the server answers, so a change that landed
- * shows then (2026-11-17: offline, a sub-item setting sprang back with
- * nothing said, under the bar's "연결되면 변경을 보냅니다"). Notion's offline
- * settings were not observed (user decision 2026-11-17: fixed by principle,
- * DIV).
+ * shows then (offline, a sub-item setting had sprung back with nothing
+ * said, under the bar's "연결되면 변경을 보냅니다"). Notion's offline
+ * settings were not observed; this follows the rule that a write the server
+ * hasn't answered says so.
  *
  * Gives whether the error was one such, said here.
  */

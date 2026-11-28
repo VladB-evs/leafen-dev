@@ -5,7 +5,7 @@ import "encoding/json"
 // The version tools read a page's version with the suggested edits not yet
 // decided written into it, as Notion's get-version-changes and view-version
 // read a page holding suggestions made on its screen (seen 2026-11-22
-// through Notion's MCP, worker w2316): a suggested block is there as any
+// through Notion's MCP): a suggested block is there as any
 // block is, words suggested in and words suggested away are both in the
 // text, a replacement's new words before the words it replaces as its text
 // holds them ("## 구역 둘 — 새로운합성 기록", "제안 앞말 새말바꿀말

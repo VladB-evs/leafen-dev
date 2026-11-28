@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/reearth/ygo/crdt"
 )
 
@@ -56,6 +56,7 @@ func (p *pocketBaseYgoPersistence) settleChildPageBlockMoves(ctx context.Context
 	for _, jobID := range jobIDs {
 		for time.Now().Before(deadline) {
 			job, err := loadBlockMoveJobByID(p.app, jobID, "")
+			// dropped read: only waits for the move to settle; unread, it stops waiting and the move goes on by itself
 			if err != nil || job.Status != durableJobStatusQueued {
 				break
 			}

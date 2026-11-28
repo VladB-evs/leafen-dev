@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // applyDatabaseSprintViewConfigs points the sprint views at the sprints of
@@ -53,7 +53,9 @@ func applyDatabaseSprintViewConfigs(
 	}
 	sort.Strings(pageIDs)
 	for _, pageID := range pageIDs {
-		if page, err := app.FindRecordById(pagesCollection, pageID); err != nil || page.GetBool("in_trash") {
+		if page, err := app.FindRecordById(pagesCollection, pageID); storageFailure(err) {
+			return err
+		} else if err != nil || page.GetBool("in_trash") {
 			continue
 		}
 		pageViews := pages[pageID]

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/dbx"
 )
 
 // An agent starts a migration naming each root by its id and kind, as
@@ -66,6 +66,7 @@ func (store notionMigrationScanStore) titleRoot(id, parentID, title string) erro
 // titles that step read for its roots, for the step's answer.
 func (store notionMigrationScanStore) withRootTitles(stored storedNotionMigration) storedNotionMigration {
 	var rootsJSON string
+	// dropped read: names only; unread, the roots go as kept
 	if err := store.app.DB().NewQuery(`SELECT [[roots_json]] FROM {{leafen_notion_migrations}} WHERE [[id]]={:id}`).
 		Bind(dbx.Params{"id": store.migrationID}).Row(&rootsJSON); err == nil {
 		stored.RootsJSON = rootsJSON

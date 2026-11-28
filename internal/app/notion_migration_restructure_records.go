@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // The restructure steps that keep what the plan doesn't give a place: a
@@ -119,7 +119,7 @@ func reportNotionMigrationProperty(app core.App, job storedJob, payload notionIm
 	conversion, convertible := (*databasePropertyConversion)(nil), false
 	if _, isStored := databasePropertyConversionStoredTypes[stored.Type]; isStored {
 		conversion, err = newDatabasePropertyConversion(reported.Type, graphValueTypeRichText, stored.Config, nil,
-			databasePropertyConversionNames{Person: databasePropertyConversionPersonName(app)})
+			databasePropertyConversionNames{Person: databasePropertyConversionPersonName(app, nil)})
 		convertible = err == nil
 	}
 	if convertible && len(rows) > 0 {

@@ -15,8 +15,8 @@ import { pageMarkSource } from "@/lib/pageMark";
  * The language step: "언어", what it is for, the languages with the one
  * recommended (this device's) first and chosen to start, "시스템 설정", and
  * "계속". It is the first screen of the app's first install and of a
- * server's first setup, before any account (the multi-server decision of
- * 2026-10-19, 1), and the step an account without a language meets after
+ * server's first setup, before any account, and the step an account without
+ * a language meets after
  * signing in (AuthenticatedAccountGates). It reads in the language being
  * chosen, at once, as soon as its words are here.
  */
@@ -84,7 +84,7 @@ export function LanguageStep({ value, recommended, busy, error, onChange, onSubm
 
 /**
  * The first screen of the app's first install and of a server's first setup,
- * before any account (user 2026-11-19 "맨처음에 언어 선택 먼저"): "계속" moves the
+ * before any account: "계속" moves the
  * page to the language and keeps it for the screens before the account,
  * which takes it (lib/firstRunLanguage.ts). `onChosen` hears the language the
  * page read in before and the one it reads in now.

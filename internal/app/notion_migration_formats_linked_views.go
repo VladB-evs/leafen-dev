@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/dbx"
+import "ganigeorgiev.com/pocketbase/dbx"
 
 // A linked view names its source's data source and properties, which are on
 // the source's page: its settings from the reading are saved with those
@@ -51,6 +51,7 @@ func (matcher *notionMigrationFormatsMatcher) linkedViewReferences(
 // the reading names the view by the block showing it; else that database.
 func (matcher *notionMigrationFormatsMatcher) viewDatabase(databaseID, dataSourceID string) string {
 	var source string
+	// dropped read: names in the reading only; unread, the view is named by its database
 	if err := matcher.app.DB().NewQuery(`
 		SELECT [[source_id]] FROM {{leafen_notion_import_mappings}}
 		WHERE [[job_id]]={:jobId} AND [[kind]]='data_source' AND [[native_id]]={:dataSource} LIMIT 1

@@ -18,7 +18,7 @@
   "closeWorkspaceMenu": "वर्कस्पेस मेनू बंद करा",
   "workspaceMenu": "वर्कस्पेस मेनू",
   "workspaceExportDialogTitle": "एक्सपोर्ट",
-  "workspaceExportNativeDescription": "हा वर्कस्पेस हलवण्यासाठी किंवा पुनर्संचयित करण्यासाठी संपूर्ण Leafen बॅकअप आहे. हा फॉरमॅट Leafen ची संरचना आणि मेटाडेटा जपतो.",
+  "workspaceExportNativeDescription": "या वर्कस्पेसची फाइल्स आणि टिप्पण्यांसह नुकसानरहित प्रत, जी Leafen रिकाम्या वर्कस्पेसमध्ये आयात करू शकते.",
   "workspaceExportCurrentJob": "सध्याचा वर्कस्पेस एक्सपोर्ट",
   "workspaceExportStarting": "सुरू करत आहे...",
   "workspaceExportRetry": "पुन्हा प्रयत्न करा",

@@ -132,8 +132,7 @@ export function SidebarDatabaseViewSection({ view, limit, session, workspaceId, 
   useSidebarViewTemplateAhead(session, view, read.status === "ready" && read.canEdit);
   const shownView = sidebarSectionShownView(view, graph);
   // A row made here shows first in the section at once, until the section
-  // reads the server's own rows (user decision 2026-11-12: a press answers
-  // on the next frame).
+  // reads the server's own rows (a press answers on the next frame).
   const [made, setMade] = useState<readonly GraphRow[]>([]);
   useEffect(() => {
     if (!graph) return;

@@ -52,7 +52,7 @@ export function SidebarTeamspaceMenu({ teamspace, canCreate, onManage, onAct }: 
  *   2026-11-11; never in the sidebar; seen not red in a free workspace's
  *   table);
  * - "팀스페이스 보관" for its owners only, red, dim where it may not go.
- * Leafen's workspace has every Enterprise power (decision 2026-10-12), so a
+ * Leafen's workspace has every Enterprise power, so a
  * workspace owner who doesn't own the teamspace gets, in 설정 › 팀스페이스
  * (`privileged`), Notion's Enterprise rows first (its code, 2026-11-18):
  * "멤버로 참여" and "소유자로 참여" when not in it, "소유자 되기" and a red

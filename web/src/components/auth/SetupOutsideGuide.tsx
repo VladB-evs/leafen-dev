@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import styles from "../AuthGate.module.css";
 import guide from "./SetupOutsideGuide.module.css";
 import { SETUP_CODE_KEYBOARD } from "./codeKeyboard";
-import { ServerLogPlaces } from "./ServerLogPlaces";
 import { SetupCodePlace, useSetupStart } from "./SetupCodePlace";
+import { SetupLinkPlaces } from "./SetupLinkPlaces";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
 import { useSeenSetupStatus } from "@/lib/useSeenSetupStatus";
 
@@ -12,14 +12,17 @@ export { useSetupStart } from "./SetupCodePlace";
 
 /**
  * A server not set up yet, opened from the outside internet without its
- * setup link (user decision 2026-11-19): no code field, but what to do in
+ * setup link: no code field, but what to do in
  * plain words — open it from the server's own network, where it asks no
  * code (internal/app/setup_same_network.go), at the address the server knows
- * there if it knows one; from outside, open the setup link the server left in
- * its log, and where that log is. Typing the code is one of the other ways.
- * A server on a hosting platform it knows has no home network around it
- * (2026-11-27): the setup link in its log is the way, named in the
- * platform's words. A server given a code at its start shows the code field
+ * there if it knows one; from outside, the setup link the install command
+ * printed in its own window, and where it shows again — the one command
+ * that prints only it, where to click on a NAS or a desktop — or the words
+ * to ask an agent for it (no person is sent to read the server's log for it).
+ * Typing the code is one of the other ways. A server
+ * on a hosting platform it knows has no home network around it
+ * (2026-11-27): the setup link is the way, where that platform shows it, in
+ * its words. A server given a code at its start shows the code field
  * instead (SetupCodePlace.tsx). Leafen's own screen: Notion has no server to set up.
  */
 export function SetupOutsideGuide({ onEnterCode }: { onEnterCode(): void }) {
@@ -30,14 +33,19 @@ export function SetupOutsideGuide({ onEnterCode }: { onEnterCode(): void }) {
     <div className={styles.form} data-setup-outside={platform || "home"}>
       <div className={styles.notice}>
         <strong>{t("setupOutsideTitle")}</strong>
-        <p>{t(platform ? "setupPlatformBody" : "setupOutsideBody")}</p>
+        <p>{t(platform ? "setupPlatformLinkBody" : "setupOutsideBody")}</p>
         {home ? <p data-setup-home-address>{t("setupOutsideHome")} <a href={home}>{home}</a></p> : null}
       </div>
       <section className={guide.away} aria-labelledby={platform ? undefined : "setup-outside-away"}>
         {platform ? null : <h2 id="setup-outside-away" className={guide.head}>{t("setupOutsideAwayTitle")}</h2>}
-        <p>{t(platform ? "setupLogWhere" : "setupOutsideAwayBody")}</p>
-        <ServerLogPlaces />
-        <p>{t("setupOutsideAgent")}</p>
+        {platform ? <p>{t("setupPlatformLinkWhere")}</p> : (
+          <>
+            <p>{t("setupLinkInWindow")}</p>
+            <p>{t("setupLinkAgain")}</p>
+          </>
+        )}
+        <SetupLinkPlaces />
+        <p>{t("setupLinkAgent")}</p>
       </section>
       <details className={styles.moreHelp} data-setup-outside-other>
         <summary>{t("setupOutsideOther")}</summary>
@@ -91,17 +99,20 @@ export function SetupCodeField({ value, onChange, disabled, chosen, rejection }:
           <SetupCodePlace id="setup-code-help" />
           <details className={styles.moreHelp} data-setup-link-place>
             <summary>{t("setupOutsideOther")}</summary>
-            <p>{t("setupGivenLink")}</p>
-            <ServerLogPlaces />
-            <p>{t("setupOutsideAgent")}</p>
+            <p>{t("setupGivenLinkOpen")}</p>
+            <SetupLinkPlaces />
+            <p>{t("setupLinkAgent")}</p>
           </details>
         </>
       ) : (
         <>
-          <p id="setup-code-help" className={styles.fieldHelp}>{t("setupCodeHelp")}</p>
-          {/* The variable is for the one who started the server: folded (2026-11-05). */}
-          <details className={styles.moreHelp}>
+          <p id="setup-code-help" className={styles.fieldHelp}>{t("setupCodeFromLink")}</p>
+          {/* Where the link shows again and the variable are for the one who started the server: folded (2026-11-05). */}
+          <details className={styles.moreHelp} data-setup-link-again>
             <summary>{t("setupCodeNoLink")}</summary>
+            <p>{t("setupLinkWhere")}</p>
+            <SetupLinkPlaces />
+            <p>{t("setupLinkAgent")}</p>
             <p>{t("setupCodeEnvHint")}</p>
           </details>
         </>

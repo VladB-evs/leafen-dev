@@ -123,7 +123,7 @@ export function BlockFrame({
     // a phone chose the block). The mouse's click there chooses it, as
     // Notion's (seen 2026-11-09 in Chrome). On a phone a bullet or number
     // tapped with the keyboard down puts nothing down and raises no keyboard,
-    // as Notion's Android app (seen 2026-11-21 on a Galaxy A90, w2270, twice;
+    // as Notion's Android app (seen 2026-11-21 on a Galaxy A90, twice;
     // with the keyboard up the caret goes to the line's start, as here).
     if (pressedByFinger()) {
       const text = ownText(event.currentTarget);

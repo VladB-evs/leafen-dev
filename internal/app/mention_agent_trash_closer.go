@@ -1,6 +1,6 @@
 package app
 
-import "github.com/pocketbase/pocketbase/core"
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
 
 // An agent reads a mention's words — a title's, a cell's, a comment's, what
 // its queries filter, search and sort by — as the page Markdown it reads beside
@@ -61,6 +61,7 @@ func agentTrashClosed(app core.App, closes searchMentionCloser) searchMentionClo
 func agentMentionInTrash(app core.App, mention, targetID string) bool {
 	if mention == "page" {
 		place, err := notionPageTrashPlace(app, targetID)
+		// dropped read: words for an agent only; unread, the page isn't said to be in the trash
 		return err == nil && place == notionInTrashItself
 	}
 	if mentionedDatabaseInTrash(app, targetID) {
@@ -71,5 +72,6 @@ func agentMentionInTrash(app core.App, mention, targetID string) bool {
 		return false
 	}
 	inTrash, err := pageInTrashPath(app, holder)
+	// dropped read: words for an agent only; unread, the page isn't said to be in the trash
 	return err == nil && inTrash
 }

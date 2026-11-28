@@ -41,7 +41,7 @@ import { tellSetUp } from "@/lib/agentStartRequest";
 import { passwordAcceptable } from "@/lib/passwordRule";
 import { markFreshAccount } from "@/lib/freshAccount";
 import { claimInput, type ClaimedSession, startFirstAdministrator } from "@/lib/firstAdministratorStart";
-import { deadResetLink, EMAIL_RE, isMFAChallenge, isSessionCapacity, signInThroughBrowserRound } from "./authGateRounds";
+import { authFailureCode, deadResetLink, EMAIL_RE, isMFAChallenge, isSessionCapacity, signInThroughBrowserRound } from "./authGateRounds";
 
 export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs = "", addingAccount = false, inWindow = false, pageWall = false }: {
   onSession: (session: Session) => void;
@@ -181,7 +181,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
       if (!operationLane.current.isCurrent(generation) || invitation.end(caught)) return;
       if (!onFailure?.(caught)) {
         const line = authErrorLine(caught, context);
-        standing.current = (caught as { code?: unknown } | null)?.code === authErrorCodes.passwordWait ? line : null;
+        standing.current = authFailureCode(caught) === authErrorCodes.passwordWait ? line : null;
         setError(line);
       }
     } finally {
@@ -261,7 +261,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
       "auth.serverSetup",
       (caught) => {
         // A wrong or missing code opens its field.
-        if (([administratorErrorCodes.setupCodeInvalid, administratorErrorCodes.setupCodeRequired] as string[]).includes((caught as { code?: string } | null)?.code ?? "")) setSetupCodeNeeded(true);
+        if (([administratorErrorCodes.setupCodeInvalid, administratorErrorCodes.setupCodeRequired] as string[]).includes(authFailureCode(caught))) setSetupCodeNeeded(true);
         return false;
       },
     );
@@ -284,7 +284,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
       "auth.signUp",
       (caught) => {
         // The invitation's address has an account: it signs in to accept it.
-        if ((caught as { code?: string } | null)?.code !== authErrorCodes.accountExists) return false;
+        if (authFailureCode(caught) !== authErrorCodes.accountExists) return false;
         switchStep("email");
         setNotice(authWords("authGate:invitationSignIn"));
         return true;
@@ -420,7 +420,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
       },
       "auth.mfa",
       (caught) => {
-        if ((caught as { code?: unknown } | null)?.code !== authErrorCodes.mfaChallengeInvalid) return false;
+        if (authFailureCode(caught) !== authErrorCodes.mfaChallengeInvalid) return false;
         // The request ended (timed out, or too many wrong codes): the sign-in
         // starts again at the password, the email kept, said as a notice.
         switchStep("email");

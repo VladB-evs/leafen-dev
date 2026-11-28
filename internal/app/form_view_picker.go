@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/pocketbase/dbx"
-	"github.com/pocketbase/pocketbase/core"
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -84,6 +84,7 @@ func readFormViewPicker(event *core.RequestEvent) error {
 		func(candidate *formViewPickerCandidate) (bool, error) {
 			page, seen := readable[candidate.PageID]
 			if !seen {
+				// dropped read: a picker's list only; unread, the form isn't offered this time, never one closed
 				if auth, err := authorizePage(judge, user.Id, candidate.PageID, permissionWorkspaceRead); err == nil &&
 					auth.Workspace.OwnerID == workspace.OwnerID && auth.Workspace.WorkspaceID == workspaceID {
 					// Not a page in the trash or under one (loadPageTrashEffects).

@@ -7,7 +7,7 @@ import (
 )
 
 // The organization's shared vaults as its owners and people admins see
-// them (decision "문서 앱과 플랫폼 확장" 7·9절): each vault's name, its members
+// them (a shared vault's members, not its contents): each vault's name, its members
 // — email, role and whether they wait to be confirmed — the Leafen groups it
 // follows and how many items it holds. Never what the items are: they stay
 // encrypted with keys only the members' devices hold.
