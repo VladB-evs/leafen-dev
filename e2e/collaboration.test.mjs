@@ -167,9 +167,22 @@ function lines(text) {
 }
 
 // Clicks into the paragraph holding `words`, goes to its start or end, and types.
+// As a person looks for the caret before typing, it types only once the caret
+// stands in that paragraph: the other person's words landing at the moment of
+// the click can leave the caret where it was, and the click is made again.
 async function typeIn(page, words, at, typing) {
-  await body(page).getByText(words).first().click()
-  await page.keyboard.press(at)
+  const target = body(page).getByText(words).first()
+  for (let tries = 1; ; tries++) {
+    await target.click()
+    await page.keyboard.press(at)
+    const inside = await target.evaluate((element) => {
+      const node = document.getSelection()?.anchorNode
+      return !!node && element.contains(node)
+    }).catch(() => false)
+    if (inside) break
+    if (tries >= 5) assert.fail(`the caret didn't go into the paragraph holding "${words}"`)
+    await new Promise((done) => setTimeout(done, 250))
+  }
   await page.keyboard.type(typing)
 }
 
