@@ -31,7 +31,7 @@
     "donut": "도넛",
     "number": "숫자"
   },
-  "dateRangeDays": "{{count}}일",
+  "dateRangeDays_other": "{{count}}일",
   "empty": "비어 있음",
   "legend": "차트 범례",
   "missingProperty": "저장된 속성",

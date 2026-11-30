@@ -19,8 +19,8 @@ type Hold = { settled: Promise<void>; release: () => void };
 
 const holds = new Set<Hold>();
 
-/** Holds reads asked for from now on until the returned release is called. */
-export function holdOwnWrite(): () => void {
+/** Holds reads asked for from now on until the returned release is called, which calls `landed` once. */
+export function holdOwnWrite(landed?: () => void): () => void {
   let release = () => {};
   const settled = new Promise<void>((resolve) => { release = resolve; });
   const hold: Hold = { settled, release };
@@ -29,6 +29,7 @@ export function holdOwnWrite(): () => void {
   return () => {
     if (done) return;
     done = true;
+    landed?.();
     holds.delete(hold);
     hold.release();
   };

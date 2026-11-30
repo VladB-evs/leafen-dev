@@ -78,6 +78,12 @@
     "added": "{{name}} đã được thêm vào không gian làm việc của bạn",
     "addToLibrary": "Thêm vào thư viện biểu tượng cảm xúc của không gian làm việc",
     "back": "Quay lại",
+    "link": {
+      "or": "hoặc",
+      "placeholder": "Dán liên kết hình ảnh…",
+      "next": "Tiếp theo",
+      "noImage": "Không tìm thấy ảnh tại liên kết này."
+    },
     "pasteHint": "hoặc nhấn {{mod}}+V để dán hình ảnh hoặc liên kết",
     "pasteLinkHint": "Dán liên kết hình ảnh bằng {{mod}}+V",
     "add": {

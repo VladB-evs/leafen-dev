@@ -74,13 +74,15 @@ func notionDashedUUID(id string) string {
 	return id[:8] + "-" + id[8:12] + "-" + id[12:16] + "-" + id[16:20] + "-" + id[20:]
 }
 
-// An ID in the address shaped as neither a UUID nor Leafen's own is refused
+// An ID in the address shaped as neither a UUID nor Leafen's own
+// (leafenOwnObjectID, a record's or one made from a digest) is refused
 // as Notion refuses it, not as an object it can't find (seen 2026-11-07: a
 // path that isn't valid, path.page_id not being a valid uuid, for every
 // object but an async task, which it looks for) —
 // a UUID as its bodies take one (seen 2026-11-12: 32 capital digits are
 // refused so, dashed capitals are an object it can't find).
 var (
+	// leafenOwnID is a record's own ID.
 	leafenOwnID = regexp.MustCompile(`^[a-z0-9]{15}$`)
 	// notionBodyUUID is a UUID as Notion's request bodies take one (seen
 	// 2026-11-11 on page, user and custom emoji mentions, page and block
@@ -102,7 +104,7 @@ func notionPathIDRefused(event *core.RequestEvent, asked notionAskedObject) (str
 // notionPathIDShapeRefused is Notion's refusal of an ID in the address
 // named name ("view", "query") that is no UUID nor Leafen's own.
 func notionPathIDShapeRefused(name, id string) (string, bool) {
-	if notionBodyUUID.MatchString(id) || leafenOwnID.MatchString(id) {
+	if notionBodyUUID.MatchString(id) || leafenOwnObjectID(id) {
 		return "", false
 	}
 	quoted, _ := json.Marshal(id)
@@ -121,6 +123,9 @@ func notionNotFoundSaid(event *core.RequestEvent, status int, code, message stri
 		return status, code, message, data
 	}
 	if refusal, refused := notionPathIDRefused(event, asked); refused {
+		return http.StatusBadRequest, notionErrorValidation, refusal, nil
+	}
+	if refusal, named := notionNotFoundNamedInstead(event); named {
 		return http.StatusBadRequest, notionErrorValidation, refusal, nil
 	}
 	name, botID := notionTokenBot(event)

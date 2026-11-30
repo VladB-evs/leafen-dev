@@ -10,6 +10,7 @@ import { keyCameLast } from "@/lib/lastPress";
 import { lastPointerMoveAt } from "@/lib/menuInputLead";
 import { keepLayerKeys } from "@/lib/overlayLayer";
 import { arrivalHoldsLight, besideListOf, pointerHeadsFor, SUBMENU_SETTLE_MS } from "@/lib/submenuHoverHold";
+import { BadgedLabel } from "./BadgedLabel";
 import { RowMenuBesideSubmenu, RowMenuSubmenuRow } from "./RowMenuSubmenus";
 import styles from "./RowMenu.module.css";
 import valueStyles from "./RowMenuValue.module.css";
@@ -75,7 +76,7 @@ export function pageMenuItem(busy: boolean) {
     if (!onClick || !show(label)) return null;
     const content = (on?: boolean) => <>
       {icon}
-      <span>{label}{options.badge ? <span className={styles.itemBadge}>{options.badge}</span> : null}</span>
+      <BadgedLabel label={label} badge={options.badge} badgeClassName={styles.itemBadge} />
       {options.hint ? <span className={styles.itemHint}>{options.hint}</span> : null}
       {on === undefined ? options.trailing : menuSwitch(on)}
     </>;

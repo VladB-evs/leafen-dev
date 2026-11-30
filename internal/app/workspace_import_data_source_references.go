@@ -81,6 +81,9 @@ func workspaceImportReference(address string) (graphTextSpan, bool) {
 		keepUnresolvedDataSourceMention(&span, written)
 		return span, span.Mention != ""
 	}
+	if written, date := strings.CutPrefix(address, workspaceImportDateReference); date {
+		return workspaceImportDateMention(written)
+	}
 	return graphTextSpan{}, false
 }
 
@@ -97,11 +100,15 @@ func (parser *workspaceImportInlineParser) referenceWords(text string, depth int
 
 // workspaceImportReferenceSpan is a reference's mention with its words: a
 // page's, or its ID for none; a data source's with its marks too, one not
-// there "Untitled".
+// there "Untitled"; a date's "@" and its words, or its date for none
+// (workspace_import_date_references.go), with its marks.
 func workspaceImportReferenceSpan(mention graphTextSpan, words string, style workspaceImportInlineStyle) graphTextSpan {
 	if mention.Mention == "page" {
 		mention.Text = cmp.Or(words, mention.PageID)
 		return mention
+	}
+	if mention.Mention == "date" {
+		mention.Text = "@" + cmp.Or(strings.TrimPrefix(strings.TrimSpace(words), "@"), mention.Date)
 	}
 	if mention.Text == "" {
 		mention.Text = cmp.Or(words, notionUnresolvedMentionTitle)

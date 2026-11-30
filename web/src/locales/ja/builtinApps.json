@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "ウェブクリップ",
+    "description": "クリッパー（MarkSnipや、Webhookに投稿するあらゆるツール）が送信したWebページを、自分の「Webクリップ」データベースのページとして保存します。",
+    "endpoints": {
+      "clip": {
+        "name": "クリッパーのクリップ送信先"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Webクリップを検索",
+        "description": "タイトル・アドレス・要約に含まれる言葉で検索し、その人のクリップを新しい順に表示します。",
+        "inputLabels": {
+          "query": "検索語",
+          "limit": "件数"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDFドキュメント",
+    "description": "ページ上のPDFファイルを開いて閲覧し、フォームの入力、テキスト・図形・ハイライトの追加を行い、PDFとして保存し直します。",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDFドキュメント"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "ハングル文書",
+    "description": "ページ上のハングル（HWP・HWPX）文書をHancom Officeなしで開いて閲覧・編集し、元の形式のまま保存します。",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "ハングル文書",
+          "newFiles": {
+            "0": {
+              "name": "ハングル文書"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "インポートツールボックス",
+    "description": "移行プランとレポートを通じて、他のツールのスペースとノートをLeafenに移します。Confluence、Evernote、Logseq、SiYuan、Markdownエクスポートに対応。",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "アカウントのスペース、またはそのHTMLエクスポート"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "ENEXエクスポートのノートブック"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "グラフフォルダー（ZIP）"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "dataフォルダ、またはノートブックの.sy.zipエクスポート"
+        },
+        "markdown": {
+          "name": "Markdownツール",
+          "description": "Bear、Joplin、Craft、RoamのMarkdownエクスポート"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluenceアカウント",
+        "help": "Atlassianアカウントのメールアドレスと、id.atlassian.com › セキュリティ › APIトークンで作成したAPIトークンです（Confluenceを読み取れるスコープ付きトークンでもかまいません）。パスワードではありません。",
+        "fields": {
+          "email": {
+            "name": "メールアドレス"
+          },
+          "token": {
+            "name": "APIトークン"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "承認",
+    "description": "承認を依頼し、自分の承認待ちを処理し、すべてのリクエストの状況を確認できます。",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "承認の概要"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "平日の承認待ちリマインダー"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "承認を依頼",
+        "description": "承認者にリクエストを送信します。",
+        "inputLabels": {
+          "requestId": "リクエスト",
+          "title": "タイトル",
+          "approver": "承認者",
+          "amount": "金額",
+          "reason": "理由",
+          "pageId": "ページ"
+        }
+      },
+      "draft": {
+        "name": "ここからリクエストを開始"
+      },
+      "discard": {
+        "name": "ドラフトを削除",
+        "description": "未送信の自分のドラフトを削除します。",
+        "inputLabels": {
+          "requestId": "リクエスト"
+        }
+      },
+      "approve": {
+        "name": "承認",
+        "inputLabels": {
+          "requestId": "リクエスト",
+          "note": "メモ"
+        }
+      },
+      "reject": {
+        "name": "却下",
+        "inputLabels": {
+          "requestId": "リクエスト",
+          "note": "メモ"
+        }
+      },
+      "pending": {
+        "name": "自分の承認待ち",
+        "description": "承認者が判断するのを待っているリクエストです。"
+      },
+      "overview": {
+        "name": "概要"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "承認の概要"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "承認を依頼"
+      }
+    }
+  },
+  "briefing": {
+    "name": "毎日のブリーフィング",
+    "description": "期限切れ・本日締め切り・今週締め切りの未完了タスクと未読のメンションをまとめ、指定した時刻に朝の通知を受け取れます。",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "今日のタスク"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "指定した時刻に行う毎日のブリーフィング"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "今日のブリーフィング",
+        "description": "期限日ごとに整理した未完了タスクと、未読のメンションです。"
+      }
+    }
+  },
+  "mail": {
+    "name": "メール",
+    "description": "組織のメールサーバーまたはGmailのメールボックスです。受信トレイ、各メッセージ、確認してから送信するメールを扱い、新着メールが届くと通知します。",
+    "settings": {
+      "imap": {
+        "name": "受信メールサーバー（IMAP）",
+        "help": "TLS接続用のアドレスです。通常はポート993です。"
+      },
+      "smtp": {
+        "name": "送信メールサーバー（SMTP）",
+        "help": "TLS接続用のアドレスです。通常はポート465です。"
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "メールアカウント",
+        "help": "組織のメールサーバー上のあなたのアカウントです。ユーザー名は通常、メールアドレスと同じです。",
+        "fields": {
+          "address": {
+            "name": "メールアドレス"
+          },
+          "user": {
+            "name": "ユーザー名"
+          },
+          "password": {
+            "name": "パスワード"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail（アプリパスワード）",
+        "help": "Gmailアドレスと、Googleアカウントで作成したアプリパスワードです（セキュリティ → 2段階認証プロセス → アプリパスワード、myaccount.google.com/apppasswords）。Googleのパスワードではありません。",
+        "fields": {
+          "address": {
+            "name": "Gmailアドレス"
+          },
+          "password": {
+            "name": "アプリパスワード"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "新着メールの通知"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "受信トレイ",
+        "description": "受信トレイの最新メッセージです。"
+      },
+      "read": {
+        "name": "メッセージを読む",
+        "description": "1件のメッセージの本文を読み、既読にします。"
+      },
+      "send": {
+        "name": "メールを送信",
+        "description": "メールアカウントからメッセージを送信します。",
+        "inputLabels": {
+          "to": "宛先",
+          "cc": "Cc",
+          "subject": "件名",
+          "body": "本文",
+          "inReplyTo": "返信先"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "オフィスエディタ",
+    "description": "ページにあるWord、Excel、PowerPoint（docx、xlsx、pptx）ファイルをブラウザ上でWordCraft、GridCraft、DeckCraftで開いて編集し、ファイル本来の形式で保存します。",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "オフィスエディタ",
+          "newFiles": {
+            "0": {
+              "name": "Wordドキュメント"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "オフィスエディタ",
+          "newFiles": {
+            "0": {
+              "name": "Excelスプレッドシート"
+            }
+          }
+        },
+        "pptx": {
+          "name": "オフィスエディタ",
+          "newFiles": {
+            "0": {
+              "name": "PowerPointプレゼンテーション"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "チームクイズ",
+    "description": "チームが追加した問題で、チームとそのゲストが同じテーブルで競うクイズです。",
+    "guests": {
+      "names": {
+        "table-1": "テーブル1",
+        "table-2": "テーブル2",
+        "table-3": "テーブル3",
+        "table-4": "テーブル4"
+      }
+    }
+  },
+  "vault": {
+    "name": "保管庫",
+    "description": "Bitwardenのアプリがサーバーとして使うパスワード保管庫です。デバイス上で暗号化されるため、Leafenでも読み取ることはできません。共有保管庫（ベータ版）は組織のグループに従います。",
+    "endpoints": {
+      "bw": {
+        "name": "Bitwardenアプリのサーバー"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "クローズ済み・未使用の保管庫を毎晩整理"
+      },
+      "follow": {
+        "name": "共有保管庫はグループに追従"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "マイ保管庫"
+      },
+      "prepare": {
+        "name": "保管庫を準備",
+        "inputLabels": {
+          "email": "Bitwardenのメールアドレス"
+        }
+      },
+      "signout": {
+        "name": "すべてのデバイスからログアウト"
+      },
+      "reset": {
+        "name": "自分の保管庫を削除して最初からやり直す"
+      },
+      "shared": {
+        "name": "マイ共有保管庫"
+      },
+      "orgVaults": {
+        "name": "組織の共有保管庫"
+      },
+      "link": {
+        "name": "共有保管庫にグループをリンク",
+        "inputLabels": {
+          "vault": "共有保管庫",
+          "group": "グループ"
+        }
+      },
+      "unlink": {
+        "name": "共有保管庫からグループのリンクを解除",
+        "inputLabels": {
+          "vault": "共有保管庫",
+          "link": "グループ"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "ドライブ",
+    "description": "Finder、Windowsエクスプローラー、Officeで、LeafenのページとファイルをWebDAV経由でフォルダーとして開きます。自分のファイルと共有ファイルの置き場所もあります。",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "オブシディアン",
+          "description": "ドライブに同期した保管庫、または保管庫のZIPファイル"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAVドライブ"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "オブシディアンの保管庫",
+        "description": "ドライブのフォルダーに同期された、その人のObsidian保管庫。"
+      },
+      "notes": {
+        "name": "メモを検索",
+        "description": "保管庫のメモを、名前または本文の単語で検索します。",
+        "inputLabels": {
+          "vault": "保管庫",
+          "query": "名前の単語",
+          "text": "本文の単語",
+          "limit": "件数"
+        }
+      },
+      "note": {
+        "name": "メモを読む",
+        "description": "書かれたままのメモを、フロントマター・リンク・タグとともに取得します。",
+        "inputLabels": {
+          "path": "パス"
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
-import { useId } from "react";
+import { useCallback, useId } from "react";
 import { useTranslation } from "react-i18next";
+import type { ProductStatusSink } from "@/lib/productStatus";
+import { useOptionalProductToast } from "@/lib/productToast";
 import type { Session } from "@/types";
 import { CommentsPanel } from "../CommentsPanel";
 import styles from "./DatabaseRowPage.module.css";
@@ -54,12 +56,15 @@ function RowPageDiscussions({ autoFocus = false, canComment, canEditPage, classN
   // The same database page shown twice keeps each discussion in its own place;
   // a preview's place is no page's, so the page's own field is never looked for in it.
   const hostId = `${preview ? "layout-preview-discussions" : "page-comments-inline"}-${rowId}-${useId()}`;
+  // What the server refuses — a comment, or a file for one — says so, as a page's discussion does.
+  const toast = useOptionalProductToast();
+  const onStatus = useCallback<ProductStatusSink>((message, tone) => toast?.notify(message, tone === "error" ? "error" : "default"), [toast]);
   return (
     <>
       <div id={hostId} className={className} data-row-page-comments data-layout-preview-discussions={preview || undefined}
         inert={preview || undefined} />
       <CommentsPanel inline inlineHostId={hostId} autoFocus={autoFocus} pageId={containerPageId} rowId={rowId} blockId={null}
-        session={session} canEditPage={canEditPage} canComment={canComment} workspaceId={workspaceId} onClose={() => {}} />
+        session={session} canEditPage={canEditPage} canComment={canComment} workspaceId={workspaceId} onClose={() => {}} onStatus={onStatus} />
     </>
   );
 }

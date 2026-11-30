@@ -19,6 +19,10 @@
       "caption": "Ponsel Anda, rekan kerja, dan aplikasi AI seperti Claude membuka Leafen di alamat itu."
     }
   ],
+  "networkScene": {
+    "title": "Hanya jaringan ini untuk saat ini",
+    "caption": "Saat ini ponsel dan komputer di jaringan yang sama dapat membuka Leafen. Dari luar jaringan itu, mereka tidak bisa masuk."
+  },
   "mock": {
     "pageTitle": "Memulai",
     "unreachable": "Situs ini tidak dapat dijangkau",

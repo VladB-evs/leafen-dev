@@ -1,10 +1,6 @@
-import { useTranslation } from "react-i18next";
 import type { GraphBlock } from "@/contentGraph";
-import { appText } from "@/components/admin/administratorAppsApi";
-import { fileOpenersFor, type AppOpenedFile } from "@/components/apps/AppFileOpener";
-import { openAppFile } from "@/components/apps/appFileOpening";
-import { useUsableAppList } from "@/components/apps/useUsableApps";
-import { useProductPages } from "@/components/product/productPagesContext";
+import type { AppOpenedFile } from "@/components/apps/AppFileOpener";
+import { useFileDocumentApp, type FileDocumentApp } from "@/components/apps/fileOpenRule";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 
 /** A file block's file as an app opens it: editing while the person may change the page. */
@@ -19,22 +15,12 @@ export function blockAppFile(adapter: NativeEditorGraphAdapter, block: GraphBloc
 
 /**
  * The document app for a file block's format, when the person has one, and
- * opening the file with it: one app per format opens it, to edit or, without
- * edit access or on a phone, to read (a reader, or anyone at a phone's
- * width, would otherwise have no block menu to open an HWP with, and its name
- * would open a blank tab).
+ * opening the file with it (fileOpenRule.ts): a reader, or anyone at a
+ * phone's width, would otherwise have no block menu to open an HWP with,
+ * and its name would open a blank tab.
  */
-export function useBlockDocumentApp(adapter: NativeEditorGraphAdapter, block: GraphBlock): { name: string; open: () => void } | undefined {
+export function useBlockDocumentApp(adapter: NativeEditorGraphAdapter, block: GraphBlock): FileDocumentApp | undefined {
   const fileId = typeof block.content.fileId === "string" ? block.content.fileId : "";
-  const usable = useUsableAppList(adapter.session, Boolean(fileId));
-  const organizationId = useProductPages()?.organizationId;
-  const { i18n } = useTranslation();
-  const session = adapter.session;
-  if (!fileId || !session) return undefined;
-  const found = fileOpenersFor(usable.apps, String(block.content.name ?? ""), String(block.content.contentType ?? ""), organizationId)[0];
-  if (!found) return undefined;
-  return {
-    name: appText(found.opener.name, i18n.language) || appText(found.app.name, i18n.language),
-    open: () => openAppFile({ session, ...found, file: blockAppFile(adapter, block) }),
-  };
+  return useFileDocumentApp(adapter.session, { name: String(block.content.name ?? ""), contentType: String(block.content.contentType ?? ""), fileId },
+    () => blockAppFile(adapter, block));
 }

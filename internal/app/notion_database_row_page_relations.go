@@ -8,6 +8,10 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
+// maxNotionDatabaseRowPageRelations is the most pages one request may name
+// in a relation, as Notion's API takes. It limits a write only: a stored
+// relation holds any number, as two-way relations, CSV merges and imports
+// make them, and every read gives them all (notionRelationRowsShown).
 const maxNotionDatabaseRowPageRelations = 100
 
 func notionDatabaseRowPageRelationTarget(
@@ -32,44 +36,78 @@ func projectNotionDatabaseRowPageRelations(
 	property storedNotionDatabaseRowPageProperty,
 	internalIDs []string,
 ) ([]map[string]any, error) {
-	if len(internalIDs) > maxNotionDatabaseRowPageRelations {
-		return nil, errNotionDatabaseRowPageProjectionInvalid
-	}
-	targetSource, err := notionDatabaseRowPageRelationTarget(property)
+	targets, err := notionRelationRowsShown(app, authorization.Identity, property, internalIDs)
 	if err != nil {
 		return nil, err
 	}
-	seen := make(map[string]struct{}, len(internalIDs))
-	result := make([]map[string]any, 0, len(internalIDs))
-	for _, internalID := range internalIDs {
-		internalID = strings.TrimSpace(internalID)
-		if internalID == "" {
-			return nil, errNotionDatabaseRowPageProjectionInvalid
+	result := make([]map[string]any, 0, len(targets))
+	for _, target := range targets {
+		// The related page's ID only: naming its database's and data
+		// source's too (ensureNotionDatabaseRowPagePublicIdentities) reads
+		// them again for every related row of the one database.
+		workspaceID := target.Authority.WorkspaceID
+		if target.Container.ContainerID != "" {
+			workspaceID = target.Container.WorkspaceID
 		}
-		if _, duplicate := seen[internalID]; duplicate {
-			return nil, errNotionDatabaseRowPageProjectionInvalid
-		}
-		seen[internalID] = struct{}{}
-		// A row the connection can't open, and one in the trash, are left
-		// out (database_relation_closed_targets.go), as Notion's API leaves
-		// out a trashed page (seen 2026-11-10); a write keeps them.
-		target, open, err := notionRelationRowOpen(app, authorization.Identity, nil, internalID)
+		pageID, err := ensureNotionObjectIdentity(app, notionObjectIdentityRowPage, workspaceID, target.Authority.RowID)
 		if err != nil {
 			return nil, err
 		}
-		if !open || target.Authority.TrashedAt != 0 {
-			continue
-		}
-		if target.Authority.DataSourceID != targetSource {
-			return nil, errNotionDatabaseRowPageProjectionInvalid
-		}
-		identities, err := ensureNotionDatabaseRowPagePublicIdentities(app, target)
-		if err != nil {
-			return nil, err
-		}
-		result = append(result, map[string]any{"id": identities.PageID})
+		result = append(result, map[string]any{"id": pageID})
 	}
 	return result, nil
+}
+
+// notionRelationRowsShown are the related rows a reader sees of a relation's
+// stored value, in its order, for the relation itself and every rollup over
+// it alike: each row once, of any number — Notion's API reads give every
+// related page (seen 2026-11-29: 119 listed to their end, and a rollup's
+// count and shown values over all of them). A row the reader can't open and
+// one in the trash are left out (database_relation_closed_targets.go), as
+// Notion's API leaves out a trashed page (seen 2026-11-10); a write keeps
+// them. So is a row no longer in the relation's data source, as a move to
+// another database leaves one in the relations that held it until they let
+// it go: Notion's reads leave a moved page out at once (seen 2026-11-29,
+// one-way and two-way relations alike).
+func notionRelationRowsShown(
+	app core.App, identity notionOAuthBearerIdentity, relation storedNotionDatabaseRowPageProperty, relatedIDs []string,
+) ([]notionDatabaseRowPageAuthorization, error) {
+	targetSource, err := notionDatabaseRowPageRelationTarget(relation)
+	if err != nil {
+		return nil, err
+	}
+	seen := make(map[string]struct{}, len(relatedIDs))
+	unique := make([]string, 0, len(relatedIDs))
+	for _, relatedID := range relatedIDs {
+		relatedID = strings.TrimSpace(relatedID)
+		if _, duplicate := seen[relatedID]; duplicate || relatedID == "" {
+			continue
+		}
+		seen[relatedID] = struct{}{}
+		unique = append(unique, relatedID)
+	}
+	// What judging each row reads, read for them all at once
+	// (database_relation_row_prime.go, page_share_prime.go): judged one by
+	// one, a page read of a row a thousand rows relate to took 2.6–4.1 s on a
+	// NAS-class server (2026-11-29).
+	if err := primeRelationRowsRemembered(app, unique); err != nil {
+		return nil, err
+	}
+	if err := primePageShareRoles(app, identity.PrincipalID, unique); err != nil {
+		return nil, err
+	}
+	shown := make([]notionDatabaseRowPageAuthorization, 0, len(unique))
+	for _, relatedID := range unique {
+		target, open, err := notionRelationRowOpen(app, identity, nil, relatedID)
+		if err != nil {
+			return nil, err
+		}
+		if !open || target.Authority.TrashedAt != 0 || target.Authority.DataSourceID != targetSource {
+			continue
+		}
+		shown = append(shown, target)
+	}
+	return shown, nil
 }
 
 func notionDatabaseRowPageRequestRelations(

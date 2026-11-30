@@ -3,7 +3,7 @@ import { i18next } from "@/i18n";
 import { startTransition, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import type * as Y from "yjs";
 import { announceWikiChange } from "@/lib/wikiChangeEvents";
-import { authenticatedProductErrorMessage } from "@/lib/authenticatedProductErrors";
+import { pageChangeFailureWords } from "@/lib/pageChangeFailureWords";
 import {
   isWikiDatabasePage,
   optimisticPageMetadata,
@@ -32,6 +32,13 @@ import { noteTrashMove } from "@/lib/pageTrashMoves";
 import { dropTypedPageTitle, knownPageName, showTypedPageTitle, typedPageTitle } from "@/lib/pageNames";
 import { notePageWriteOnItsWay, sendTypedPageTitles } from "@/lib/pageKindChange";
 import { typedChangeIdFor } from "@/lib/typedDraftSender";
+
+/** Whether a change puts the page elsewhere: under another page or teamspace, or at another place among its neighbours. */
+function changesPlace(change: NativePageMetadataChange, from: Page): boolean {
+  return change.inTrash === undefined && ((change.parentId !== undefined && change.parentId !== from.parentId)
+    || (change.teamspaceId !== undefined && change.teamspaceId !== (from.teamspaceId ?? ""))
+    || (change.position !== undefined && change.position !== from.position));
+}
 
 const COPY_OPENS_BY_MS = 1_600;
 // A copy not in the list yet is looked for again after this, twice as long
@@ -240,7 +247,8 @@ export function usePageMenuActions({
         if (change.title !== undefined) dropTypedPageTitle(page.id);
         if (isCurrent(generation, signal)) {
           putInList((current) => ({ ...current, pages: current.pages.map((item) => item.id === page.id ? { ...baseline, hasContent: item.hasContent ?? baseline.hasContent } : item) }));
-          onStatus(authenticatedProductErrorMessage(error, "pageTitleUpdate"), "error");
+          // It says why the server refused, or which change didn't happen (a sidebar drop's or a list's move included).
+          onStatus(pageChangeFailureWords(change, changesPlace(change, baseline), error), "error");
           await refreshBootstrap(session, signal);
         }
         return false;

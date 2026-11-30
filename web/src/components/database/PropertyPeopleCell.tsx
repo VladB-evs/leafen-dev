@@ -26,6 +26,7 @@ import sheet from "./PropertyPeopleSheet.module.css";
 import { SelfMark } from "@/components/people/SelfMark";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 import { focusOpenedField } from "@/components/editor/openedFieldCaret";
+import { peopleAnsweredFor, personTextHolds } from "@/lib/peopleSearchAnswer";
 
 export function PeopleReadonly({ value, userId, snapshot }: {
   value: unknown;
@@ -65,8 +66,9 @@ function organizationProfilePersonDescription(profile: OrganizationProfile) {
 
 export function personOptionMatches(label: string, description: string, userId: string, query: string) {
   if (!query) return true;
-  const haystack = `${label} ${description} ${userId}`.toLowerCase();
-  return query.split(/\s+/).filter(Boolean).every((token) => haystack.includes(token));
+  // Each word read as search reads it (personTextHolds): "nguyen" finds "Nguyễn".
+  const haystack = `${label} ${description} ${userId}`;
+  return query.split(/\s+/).filter(Boolean).every((token) => personTextHolds(haystack, token));
 }
 
 export function PropertyPeopleCell({ row, prop, snapshot, operations, context }: {
@@ -132,13 +134,14 @@ export function PropertyPeopleCell({ row, prop, snapshot, operations, context }:
   const chosenKey = ids.join("\u0000");
   const peopleOptions = useMemo(() => {
     const chosen = new Set(chosenKey ? chosenKey.split("\u0000") : []);
+    const answered = peopleAnsweredFor(searchedPeople, searchKey);
     const options = new Map<string, { id: string; label: string; description: string }>();
     // The people chosen stand only as chips in the field, out of the list, as
     // Notion's (seen 2026-11-07: "〈이름〉 ×" above, gone below).
     const addOption = (id: string | undefined | null, label: string, description: string) => {
       const normalizedId = id?.trim();
       if (!normalizedId || options.has(normalizedId) || chosen.has(normalizedId)) return;
-      if (!personOptionMatches(label, description, normalizedId, searchKey)) return;
+      if (!answered.has(normalizedId) && !personOptionMatches(label, description, normalizedId, searchKey)) return;
       options.set(normalizedId, { id: normalizedId, label, description });
     };
     if (snapshot.templateValues) {

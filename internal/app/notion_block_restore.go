@@ -134,6 +134,9 @@ func restoreNotionBlock(
 			},
 			BeforeApplyOperations: anchors.noting(validateRecoverableBlockTrashRestore(tombstone, snapshot, true)),
 			ExplicitStartBlockIDs: explicitStarts,
+			// Brought back, it leaves its page's last edited time as it was,
+			// as its taking out did (KeepsEditTime).
+			KeepsEditTime: true,
 			ApplyAdditionalText: func(
 				app core.App, _ pageAuthorization,
 			) (string, error) {

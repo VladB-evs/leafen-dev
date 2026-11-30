@@ -1,0 +1,16 @@
+/* An upload's progress and a refusal under the phone's "파일" rows, 16px in
+   as the rows' words are, 7 under the last row's white (the screen's rows
+   stand 28 apart; these stay close to the row they tell of). */
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block-start: -21px;
+  padding-inline: calc(16px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px));
+}
+
+.error {
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 19px;
+}

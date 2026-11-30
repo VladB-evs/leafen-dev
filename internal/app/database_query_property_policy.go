@@ -374,10 +374,9 @@ func databaseQueryTextFilter(actual, expected any, operator string, property sto
 		return left == right
 	case "does_not_equal":
 		return left != right
-	case "contains":
-		return strings.Contains(left, right)
-	case "does_not_contain":
-		return !strings.Contains(left, right)
+	case "contains", "does_not_contain":
+		// As the view's search compares (foldDatabaseViewSearchText): "cafe" is in "Café", "line" in "ＬＩＮＥ".
+		return strings.Contains(foldDatabaseViewSearchText(left), foldDatabaseViewSearchText(right)) == (operator == "contains")
 	case "starts_with":
 		return strings.HasPrefix(left, right)
 	case "ends_with":
@@ -401,7 +400,7 @@ const databaseQueryUnorderedSortKey = "\x00unordered"
 
 // databaseQueryPropertySortKey is a row's key for sorting by a property, and
 // whether the row has no value to sort by.
-func databaseQueryPropertySortKey(row databaseQueryRow, property storedDatabaseQueryProperty, context databaseQueryContext) (string, bool) {
+func databaseQueryPropertySortKey(row databaseQueryRow, property storedDatabaseQueryProperty, clock *time.Location, context databaseQueryContext) (string, bool) {
 	value := databaseQueryPropertyValue(row, property)
 	switch property.Type {
 	case graphValueTypeSelect, graphValueTypeStatus, graphValueTypeMultiSelect:
@@ -427,7 +426,7 @@ func databaseQueryPropertySortKey(row databaseQueryRow, property storedDatabaseQ
 		}
 		return databaseQueryNumberOrderKey(0), false
 	case graphValueTypeDate, graphValueTypeCreatedTime, graphValueTypeLastEditedTime, graphValueTypeLastVisitedTime:
-		key := databaseQueryDateSortKey(value)
+		key := databaseQueryDateSortKey(value, clock, databaseQuerySortDays(context))
 		return databaseNaturalOrderKey(key), key == ""
 	case graphValueTypeVerification:
 		key := databaseQueryVerificationSortKey(value)
@@ -530,19 +529,8 @@ func databaseQueryVerificationSortKey(value any) string {
 		return ""
 	}
 	date, _ := object["date"].(map[string]any)
-	if end := databaseQueryDateSortKey(date["end"]); end != "" {
+	if end := databaseQueryDateSortKey(date["end"], nil, nil); end != "" {
 		return end
 	}
 	return "9999-12-31T23:59:59.999999999Z"
-}
-
-func databaseQueryDateSortKey(value any) string {
-	raw := strings.TrimSpace(databaseQueryDateString(value))
-	if raw == "" {
-		return ""
-	}
-	if parsed, err := time.Parse(time.RFC3339Nano, raw); err == nil {
-		return parsed.UTC().Format(time.RFC3339Nano)
-	}
-	return raw
 }

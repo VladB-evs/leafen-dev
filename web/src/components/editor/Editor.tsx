@@ -18,7 +18,7 @@ import { EditorDropLayer } from "./EditorDropLayer";
 import { EditorSurface } from "./EditorSurface";
 import { SyncedEmptyContent } from "./SyncedEmptyContent";
 import { PageStarter } from "./PageStarter";
-import { openTogglesAround, useBlockAnchorScroll } from "./useBlockAnchorScroll";
+import { linkedBlockShown, openTogglesAround, useBlockAnchorScroll } from "./useBlockAnchorScroll";
 import { useBlockSelectionKeys } from "./useBlockSelectionKeys";
 import { allBlockSelection } from "./blockSelectionKeyboard";
 import { editorDescendantIds } from "./editorBlockIndex";
@@ -200,7 +200,8 @@ function EditorBody({ adapter, loading, rootBlockId = null, embedded = false, on
     (blockId) => openTogglesAround(adapter.graph.blocks, blockId, (toggle) => adapter.setToggleCollapsed(toggle, false)),
     // The block a fixed body is — a full-page database's, a database opened alone — is the page (BlockFrame's `fixed`).
     (blockId) => blockId === onlyBlockId || latest.current.fixedBody === true
-      && latest.current.graph.blocks.some((block) => block.id === blockId && !block.parentId));
+      && latest.current.graph.blocks.some((block) => block.id === blockId && !block.parentId),
+    (blockId) => linkedBlockShown(latest.current.graph.blocks, blockId));
   useBlockSelectionKeys({ adapter, rootRef, nested, rootBlockId, selectionRef, setSelection, engine: controller ?? undefined });
   useSuggestedRemovalKeys({ adapter, rootRef, nested, rootBlockId, selectionRef, setSelection, engine: controller ?? undefined, suggesting: suggesting.active });
   const chosenNow = useCallback(() => ui.get().selection, [ui]);

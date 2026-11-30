@@ -31,7 +31,9 @@
     "donut": "Rosca",
     "number": "Número"
   },
-  "dateRangeDays": "{{count}} dias",
+  "dateRangeDays_one": "{{count}} dia",
+  "dateRangeDays_many": "{{count}} dias",
+  "dateRangeDays_other": "{{count}} dias",
   "empty": "Vazio",
   "legend": "Legenda do gráfico",
   "missingProperty": "a propriedade salva",

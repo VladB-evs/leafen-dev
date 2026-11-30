@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "یہاں بلاک منتقل نہیں ہو سکتا",
   "copyViewLink": "ویو کا لنک کاپی کریں",
   "deletedBlock": "1 بلاک حذف ہو گیا",
-  "deletedBlocks": "{{count}} بلاک حذف ہو گئے",
+  "deletedBlocks_one": "{{count}} بلاک حذف ہوا",
+  "deletedBlocks_other": "{{count}} بلاک حذف ہوئے",
   "duplicateView": "ویو نقل کریں",
   "editIcon": "آئیکن میں ترمیم کریں",
   "editLayout": "لے آؤٹ میں ترمیم کریں",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "تصویر کی کیپشن",
     "closePreview": "تصویر کا پیش نظارہ بند کریں",
+    "closeKey": "Esc",
     "editLink": "لنک میں ترمیم کریں",
     "invalidLink": "درست تصویر کا لنک پیسٹ کریں۔",
     "preview": "تصویر کا پیش نظارہ",
@@ -164,7 +166,11 @@
     "cropFailed": "تصویر کاٹی نہیں جا سکی۔ موجودہ تصویر برقرار رکھی گئی ہے۔",
     "loadFailed": "تصویر لوڈ نہیں ہو سکی۔",
     "notFound": "تصویر کی فائل موجود نہیں ہے۔",
-    "failedAt": "{{host}} (خرابی {{status}})"
+    "failedAt": "{{host}} (خرابی {{status}})",
+    "back": "پچھلا",
+    "next": "اگلا",
+    "place_one": "{{count}} میں سے {{position}}",
+    "place_other": "{{count}} میں سے {{position}}"
   },
   "media": {
     "audioCaption": "آڈیو کیپشن",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{app}} میں {{fileName}} کھولیں",
     "previewNamed": "{{fileName}} کا پیش نظارہ",
     "previewDownload": "ڈاؤن لوڈ",
+    "previewDownloadDocument": "فائل ڈاؤن لوڈ کریں",
     "previewFailed": "اس دستاویز کا پیش نظارہ یہاں نہیں دکھایا جا سکتا۔ اسے کھولنے کے لیے ڈاؤن لوڈ کریں۔",
     "previewUnavailable": "پیش نظارہ لوڈ نہیں ہو سکا",
     "previewUnavailableReason": "یہ فائل کسی خرابی کی وجہ سے لوڈ نہیں ہو سکی۔",
@@ -228,6 +235,7 @@
     "previewAdded": "صفحے میں شامل کر دیا گیا",
     "previewAddFailed": "اس صفحے میں شامل نہیں کیا جا سکا",
     "previewAddNoAccess": "شامل نہیں کیا جا سکا: آپ اس صفحے میں ترمیم نہیں کر سکتے",
+    "previewAddLocked": "اسے شامل نہیں کیا جا سکا: یہ صفحہ مقفل ہے۔ پہلے صفحے کے اوپری حصے میں “مقفل” سے اسے غیر مقفل کریں۔",
     "previewCurrentPage": "موجودہ صفحہ",
     "previewNoPages": "کوئی نتیجہ نہیں",
     "previewNewPrivatePage": "نیا نجی صفحہ",

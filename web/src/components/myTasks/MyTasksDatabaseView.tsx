@@ -28,6 +28,7 @@ import { useTaskEditsShownAtOnce } from "./useTaskEditsShownAtOnce";
 import { useMyTasksUndo, type MyTasksStep } from "./useMyTasksUndo";
 import { fitMyTaskViews, orderAsList, orderKept, ownOrderKept, taskIdsNewestFirst, withOrder, withOwnRowOrder, type MyTaskViewOrder } from "./myTasksViewOrder";
 import { myTasksDropGroupOf, type MyTasksPlacing } from "./myTasksDropGroup";
+import { dueOf, dueValue, dueWritten, sameDue, taskWithDue } from "./myTaskDue";
 import { ASSIGNEE, DUE, GROUP_COLORS, GROUPS, groupOf, groupOfOption, MY_TASKS_PATH, MY_TASKS_TAB_ICON, nameOfOption, SOURCE, STATUS, statusChanges,
   statusOptionOf, statusWrite, taskRow, TITLE, withAssigneeAsMe, withTabIcon, type Group } from "./myTaskRows";
 import styles from "./MyTasksPage.module.css";
@@ -256,12 +257,8 @@ export function MyTasksDatabaseView({ session, workspaceId, tasks, sources, newR
     const read = latestTasks.current.get(row.id);
     if (!read) return;
     const showing = latestShown.current.get(row.id)?.values ?? {};
-    const shownDue = showing[DUE]?.value as { start?: string; end?: string } | null | undefined;
-    const task: DatabaseMyTask = {
-      ...read,
-      ...(showing[TITLE] ? { title: String(showing[TITLE].value ?? "") } : {}),
-      ...(showing[DUE] ? { dueStart: shownDue?.start ?? "", dueEnd: shownDue?.end ?? "" } : {}),
-    };
+    const titled: DatabaseMyTask = { ...read, ...(showing[TITLE] ? { title: String(showing[TITLE].value ?? "") } : {}) };
+    const task = showing[DUE] ? taskWithDue(titled, dueValue(showing[DUE].value)) : titled;
     // Each write kept in the outbox behind the task's making, on the page holding its database (rowValuesKept.ts).
     const steps: Array<() => Promise<unknown>> = [], source = sources.find(({ dataSourceId }) => dataSourceId === read.dataSourceId), holder = source?.pageId;
     const shown: GraphRow["values"] = {};
@@ -281,17 +278,15 @@ export function MyTasksDatabaseView({ session, workspaceId, tasks, sources, newR
       values[task.titlePropertyId] = { type: "title", value: title };
       shown[TITLE] = row.values[TITLE];
     }
-    // A date cell writes "start", "start/end" or an object with its reminder.
-    // A row that carries no date cell — a ⌘Z or ⌘⇧Z step's, which carries the
-    // cells it changed alone — leaves the task's date as it is.
-    const dueWritten = row.values[DUE]?.value as string | { start?: string; end?: string } | null | undefined;
-    const [start, end] = typeof dueWritten === "string" ? dueWritten.split("/") : [];
-    const due = typeof dueWritten === "string" ? { start, ...(end ? { end } : {}) } : dueWritten;
-    if (DUE in row.values && ((due?.start ?? "") !== task.dueStart || (due?.end ?? "") !== task.dueEnd)) {
-      if (task.dueDatePropertyId) {
-        values[task.dueDatePropertyId] = { type: "date", value: due ?? null };
-        shown[DUE] = { type: "date", value: due?.start ? due : null };
-      }
+    // A date cell writes "start", "start/end" or an object with its reminder,
+    // deadline or zone; it goes whole, its times on their writer's clock, as a
+    // database's own table writes one (myTaskDue.ts) — a reminder alone set
+    // changes it too. A row that carries no date cell — a ⌘Z or ⌘⇧Z step's,
+    // which carries the cells it changed alone — leaves the task's date as it is.
+    const due = DUE in row.values ? dueWritten(row.values[DUE]?.value) : undefined;
+    if (due !== undefined && !sameDue(due, dueOf(task)) && task.dueDatePropertyId) {
+      values[task.dueDatePropertyId] = { type: "date", value: due };
+      shown[DUE] = { type: "date", value: due };
     }
     const titleTyped = typed && holder && task.titlePropertyId && Object.keys(values).length === 1 && values[task.titlePropertyId] ? task.titlePropertyId : "";
     if (titleTyped) {

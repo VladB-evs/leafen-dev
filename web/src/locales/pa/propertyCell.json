@@ -26,6 +26,7 @@
   "editFiles": "{{name}} ਫ਼ਾਈਲਾਂ ਸੋਧੋ",
   "editFilesProperty": "ਫ਼ਾਈਲਾਂ ਵਿਸ਼ੇਸ਼ਤਾ ਸੋਧੋ",
   "filesSheetTitle": "ਫ਼ਾਈਲਾਂ ਵਿਸ਼ੇਸ਼ਤਾ",
+  "notANumber": "ਇਹ ਸੰਖਿਆ ਨਹੀਂ ਹੈ",
   "editMultiSelect": "{{name}} ਬਹੁ-ਚੋਣ ਸੋਧੋ",
   "editMultiSelectProperty": "ਬਹੁ-ਚੋਣ ਵਿਸ਼ੇਸ਼ਤਾ ਸੋਧੋ",
   "editPeople": "{{name}} ਲੋਕ ਸੋਧੋ",
@@ -101,6 +102,8 @@
   },
   "clearDate": "ਸਾਫ਼ ਕਰੋ",
   "endTime": "ਸਮਾਪਤੀ ਸਮਾਂ",
+  "invalidDate": "ਅਵੈਧ ਤਾਰੀਖ",
+  "invalidTime": "ਅਵੈਧ ਸਮਾਂ",
   "now": "ਹੁਣ",
   "dateFormat": {
     "label": "ਤਾਰੀਖ ਫਾਰਮੈਟ",
@@ -205,7 +208,8 @@
     "archived": "ਸਿਰਫ਼ ਆਰਕਾਈਵ ਕੀਤੇ ਪੇਜ"
   },
   "pagesPick": "ਇੱਕ ਪੇਜ ਚੁਣੋ",
-  "pagesChosen": "{{count}} ਚੁਣੇ ਗਏ",
+  "pagesChosen_one": "{{count}} ਚੁਣਿਆ",
+  "pagesChosen_other": "{{count}} ਚੁਣੇ",
   "pagesMore": "ਹੋਰ ਚੁਣੋ",
   "pagesChosenOne": "ਚੁਣਿਆ",
   "pagesChange": "ਚੋਣ ਬਦਲੋ",

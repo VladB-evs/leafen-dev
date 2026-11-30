@@ -20,7 +20,9 @@ import { PeekHalo } from "./PeekHalo";
 import { CardChoiceHalo, useChooseCard, useChooseCards } from "./cardSelection";
 import type { TimelineRowReorder } from "./useTimelineRowReorder";
 import { RowCommentCount } from "./RowCommentCount";
-import { inlineEndKey, inlineSign } from "@/lib/readingDirection";
+import { inlineSign } from "@/lib/readingDirection";
+import { columnWidthAfterKey } from "./columnWidthKeys";
+import { timelineTableColumnWidth } from "./timelineTableModel";
 import { sameOwnRowValues, useLiveWays } from "./memoizedViewItems";
 import { readsOtherRows } from "./otherRowsRead";
 import { holdMeasure } from "./heldStyleWrites";
@@ -129,7 +131,7 @@ function openKey(
 /** A shown column of the table panel; the title's (`title`) holds each row's name and fills what the others leave. */
 export type TimelineTableColumn = { property: DbProperty; title?: boolean; width: number; wrap: boolean };
 
-/** A table panel column's head, whose edge drags or arrows its width. */
+/** A table panel column's head, whose edge drags its width or takes its keys (columnWidthKeys). */
 function TimelineTableColumnHead({
   column,
   onResize,
@@ -167,13 +169,14 @@ function TimelineTableColumnHead({
       <span className={styles.timelineTableColumnName}>{column.property.name}</span>
       {onResize && (
         <span className={styles.timelineTableColumnResize} role="separator" aria-orientation="vertical" tabIndex={0}
-          aria-label={t("tableView:resizeColumnValue", { name: column.property.name, width: Math.round(width) })}
+          aria-label={t("tableView:resizeColumnValue", { name: column.property.name, count: Math.round(width), width: Math.round(width) })}
           data-timeline-table-resize={column.property.id}
           onPointerDown={begin}
           onKeyDown={(event) => {
-            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            const next = columnWidthAfterKey(event, column.width, timelineTableColumnWidth(column.property.type));
+            if (next === null) return;
             event.preventDefault();
-            onResize(column.property.id, column.width + (event.key === inlineEndKey(event.currentTarget) ? 12 : -12) * (event.shiftKey ? 4 : 1));
+            onResize(column.property.id, next);
           }} />
       )}
     </span>

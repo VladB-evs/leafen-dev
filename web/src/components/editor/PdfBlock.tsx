@@ -1,18 +1,13 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { BlockEmptyRow } from "./BlockEmptyPopover";
-import { api } from "../../api";
-import { isManagedFileBlock, type GraphBlock } from "../../contentGraph";
-import { createFileDownloadCapabilityResolver } from "../../lib/fileDownloadCapability";
-import { createPdfPreviewObjectURL, createPdfPreviewObjectURLFromResponse } from "../../lib/pdfPreview";
-import { createUrlMetadataApi } from "../../urlMetadataApi";
-import { usePublicFileUrl } from "../../lib/publicFileUrls";
+import type { GraphBlock } from "../../contentGraph";
 import { blockItemText } from "./blockItemLabels";
 import { PdfRowIcon } from "@/icons/leafen";
 import { MediaUploadForm, emptyText, missingFileRow } from "./MediaUploadForm";
 import { emptyRowMark } from "./emptyRowMarks";
-import { safeMediaUrl } from "./mediaBlockUrl";
 import { giveMediaLink } from "./mediaLinkBlock";
-import { PdfPages } from "./PdfPages";
+import { PdfViewer } from "./PdfViewer";
+import { pdfFileName, usePdfPreview } from "./usePdfPreview";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import styles from "./editorStyles.generated.module.css";
 import emptyStyles from "./BlockEmptyPopover.module.css";
@@ -25,124 +20,19 @@ import { useSidebarLayout } from "@/components/shell/AppShell";
 import { formatFileSize } from "../database/files";
 import { openPdfPreview } from "./useBlockFileMenu";
 
-// Status messages are kept as catalog keys and translated when shown.
-type PdfStatus =
-  | ""
-  | "pdf.loading"
-  | "pdf.notFound"
-  | "pdf.publicUnavailable"
-  | "pdf.previewFailed"
-  | "pdf.invalidLink"
-  | "pdf.linkPreviewFailed";
-
 export function PdfBlock({ adapter, block, nested = false }: { adapter: NativeEditorGraphAdapter; block: GraphBlock; nested?: boolean }) {
-  const managed = isManagedFileBlock(block);
-  const fileId = String(block.content.fileId ?? "");
-  // A link opens as a media block's (safeMediaUrl); one kept that opens nothing,
-  // as Notion's API keeps "mailto:…", can't be shown, as a link that fails to
-  // draw, as Notion's (seen 2026-11-10: "Failed to load PDF file.").
-  const externalURL = managed ? "" : safeMediaUrl(block.content.url);
-  const unopened = !managed && !externalURL && typeof block.content.url === "string" && block.content.url.trim() !== "";
-  // A linked PDF with no name kept is named by its address's last part, as a linked file's row (MediaBlockContent).
-  const fileName = String(block.content.name || (externalURL && new URL(externalURL).pathname.split("/").filter(Boolean).at(-1)) || "PDF");
-  // A phone draws the PDF as its file's row, as Notion's iPhone (PhonePdfRow).
+  // A phone draws the PDF as its file's row, as Notion's iPhone (PhonePdfRow), reading nothing until pressed.
   const { phone } = useSidebarLayout(true);
-  const [previewURL, setPreviewURL] = useState("");
-  const [status, setStatus] = useState<PdfStatus>(managed ? "pdf.loading" : "");
-  const [loading, setLoading] = useState(managed);
-  const publicFileUrl = usePublicFileUrl();
+  const source = usePdfPreview(adapter, block, phone);
+  const { managed, externalURL, unopened, previewURL, status, loading, broken } = source;
+  const fileName = pdfFileName(block, externalURL);
   const fileActions = useBlockFileActions(block, adapter.session);
   const figureRef = useRef<HTMLElement>(null), boxRef = useRef<HTMLDivElement>(null);
   const [dragged, setDragged] = useState<BlockBoxSize | null>(null);
-  // A file read but not drawable as a PDF keeps its box, tools and corners, its words at the top left, as
-  // Notion's (seen 2026-11-06: "Failed to load PDF file." in the 320px box); the words are ours (principle 5).
-  const [broken, setBroken] = useState(false);
   // Dragged past the column it stays so, as Notion's (seen 2026-11-15: 944 wide in a 704 column), its px kept (useKeptFrameShare).
   const storedWidth = useKeptFrameShare(figureRef, block.content, "pdf");
   const storedHeight = typeof block.content.height === "number" && block.content.height > 0 ? block.content.height : undefined;
   const width = dragged?.width ?? storedWidth, height = dragged?.height ?? storedHeight;
-
-  useEffect(() => {
-    setBroken(false);
-    // A phone's row reads nothing until it is pressed.
-    if (phone) {
-      setPreviewURL("");
-      setStatus("");
-      setLoading(false);
-      return;
-    }
-    if (!managed) {
-      // A linked PDF is read through the server and shown as the local PDF it
-      // was checked to be, as an uploaded one: the browser's viewer draws
-      // nothing in the isolated frame an outside page would get.
-      setPreviewURL("");
-      if (!externalURL || !adapter.session) {
-        setStatus(externalURL || unopened ? "pdf.linkPreviewFailed" : "");
-        setLoading(false);
-        return;
-      }
-      let live = true;
-      let linkedURL = "";
-      const controller = new AbortController();
-      setStatus("pdf.loading");
-      setLoading(true);
-      void createUrlMetadataApi().readLinkedPdf(adapter.session, externalURL, controller.signal)
-        .then(createPdfPreviewObjectURLFromResponse)
-        .then((url) => {
-          linkedURL = url;
-          if (!live) return URL.revokeObjectURL(url);
-          setPreviewURL(url);
-          setStatus("");
-          setLoading(false);
-        })
-        .catch(() => {
-          if (!live) return;
-          setStatus("pdf.linkPreviewFailed");
-          setLoading(false);
-        });
-      return () => {
-        live = false;
-        controller.abort();
-        if (linkedURL) URL.revokeObjectURL(linkedURL);
-      };
-    }
-    setPreviewURL("");
-    const readable = Boolean(adapter.session || publicFileUrl);
-    if (!readable || !fileId) {
-      setStatus(readable ? "pdf.notFound" : "pdf.publicUnavailable");
-      setLoading(false);
-      return;
-    }
-    let current = true;
-    let objectURL = "";
-    // A published page reads the file from its public route.
-    const resolver = publicFileUrl ? null : createFileDownloadCapabilityResolver(
-      () => api.managedFileCapability(adapter.session!, fileId),
-    );
-    setStatus("pdf.loading");
-    setLoading(true);
-    void createPdfPreviewObjectURL(async () => (
-      resolver ? (await resolver.resolve()).url : publicFileUrl!(fileId)
-    )).then((url) => {
-      objectURL = url;
-      if (!current) return URL.revokeObjectURL(url);
-      setPreviewURL(url);
-      setStatus("");
-      setLoading(false);
-    }).catch(() => {
-      if (current) {
-        // Read but no PDF (its bytes don't start as one): the broken box, as one pdf.js can't draw.
-        setBroken(true);
-        setStatus("");
-        setLoading(false);
-      }
-    });
-    return () => {
-      current = false;
-      resolver?.clear();
-      if (objectURL) URL.revokeObjectURL(objectURL);
-    };
-  }, [adapter.session, externalURL, fileId, managed, phone, publicFileUrl, unopened]);
 
   const statusText = status ? blockItemText(status) : "";
 
@@ -174,18 +64,7 @@ export function PdfBlock({ adapter, block, nested = false }: { adapter: NativeEd
     aria-busy={loading || undefined}>
     <div className={styles.pdfFrame}>
       <PictureHandlePlace align={align} />
-      {/* Uploaded or linked, a PDF shows as the local PDF it was checked to
-          be, its pages drawn by pdf.js as Notion's block draws them. */}
-      {broken ? <div ref={boxRef} className={styles.pdfPages} role="document" data-pdf-broken
-        aria-label={blockItemText("pdf.previewNamed", { fileName })} style={height ? { height } : undefined}>
-        <p className={styles.pdfBroken}>{blockItemText("pdf.previewFailed")}</p>
-      </div> : previewURL ? <PdfPages url={previewURL} title={blockItemText("pdf.previewNamed", { fileName })} boxRef={boxRef}
-        height={height}
-        onFailed={() => setBroken(true)} /> : <div className={styles.pdfUnavailable}>
-          <span>{statusText || blockItemText("pdf.previewUnavailable")}</span>
-          {externalURL && !loading ? <a href={externalURL} target="_blank" rel="noopener noreferrer"
-            data-pdf-open-original>{blockItemText("pdf.openOriginal")}</a> : null}
-        </div>}
+      <PdfViewer source={source} fileName={fileName} boxRef={boxRef} height={height} />
       {(previewURL || broken) && !adapter.readOnly ? <>
         <ImageBlockTools adapter={adapter} block={block} mode="pdf" align={align} />
         <BlockCornerHandles kind="pdf" figureRef={figureRef} boxRef={boxRef} onSize={setDragged} onEnd={(size) => {

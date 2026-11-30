@@ -21,6 +21,8 @@
     "accept": "Accepter la nouvelle clé"
   },
   "serverMoved": {
+    "addressNotLeafen": "Cette adresse ne mène pas à Leafen pour le moment : quelque chose d’autre a répondu à sa place. Vérifiez l’adresse ou demandez à un administrateur si l’adresse de Leafen a changé.",
+    "addressNotLeafenQuick": "Cette adresse temporaire ne mène plus à Leafen : elle change à chaque redémarrage de Leafen. Demandez la nouvelle adresse à un administrateur.",
     "text": "Les données de ce serveur ont été déplacées vers un autre serveur. Les modifications effectuées ici ne sont pas conservées.",
     "textNoAddress": "Les données de ce serveur ont été déplacées vers un autre serveur. Les modifications effectuées ici ne sont pas conservées. Ouvrez Leafen à l’adresse du serveur qui a repris les données.",
     "open": "Ouvrir le nouveau serveur",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Ce serveur dispose maintenant d’une adresse permanente, {{address}}. Cette adresse fonctionne toujours ici ; continuez à l’adresse permanente pour l’utiliser depuis n’importe où.",
     "goOn": "Continuer à l’adresse permanente",
+    "temporaryOffer": "Ce serveur dispose maintenant d’une adresse temporaire, {{address}}. Elle change à chaque redémarrage de Leafen, alors que cette adresse continue de fonctionner ici ; rendez-vous-y pour l’utiliser depuis n’importe où pour le moment.",
+    "temporaryGoOn": "Continuer à l’adresse temporaire",
     "dismiss": "Fermer",
     "failed": "Impossible de transférer la connexion. Réessayez ou connectez-vous à cette adresse avec un code."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Ajouter à l’écran d’accueil"
   },
   "localReach": {
-    "loopbackOnly": "Seul cet ordinateur peut ouvrir cette adresse",
+    "unreached": "Les liens sont créés avec {{address}}, qui ne mène plus à ce serveur : tant qu’un administrateur n’a pas changé l’adresse de démarrage du serveur (LEAFEN_PUBLIC_URL), ils ne s’ouvriront pas.",
+    "fixAddress": "Modifier l’adresse",
+    "loopbackOnly": "Seul cet ordinateur peut ouvrir cette adresse.",
     "homeOnly": "Seuls les appareils du même réseau peuvent ouvrir cette adresse.",
-    "turnOn": "Activer l’accès externe"
+    "turnOn": "Activer l’accès externe",
+    "keepAddress": "Définir une adresse permanente"
   },
   "startupRecovery": {
     "slowTitle": "Leafen met plus de temps que d’habitude à démarrer",

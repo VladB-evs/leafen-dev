@@ -97,6 +97,9 @@ func remapPageDuplicationBlockFiles(
 	contents := make([]*graphFileBlockContent, len(blocks))
 	icons := make([]string, len(blocks))
 	fileIDs := map[string]struct{}{}
+	if err := collectDatabaseBlockIconFiles(blocks, fileIDs); err != nil {
+		return err
+	}
 	for index := range blocks {
 		candidate := &graphBlock{Type: blocks[index].Type, Content: []byte(blocks[index].Content)}
 		// A callout's uploaded icon was copied with the page's other files,
@@ -120,6 +123,9 @@ func remapPageDuplicationBlockFiles(
 		app, jobID, "file", referenceIDs(fileIDs),
 	)
 	if err != nil {
+		return err
+	}
+	if err := renameDatabaseBlockIcons(blocks, mappings); err != nil {
 		return err
 	}
 	for index, icon := range icons {
@@ -400,6 +406,10 @@ func rewritePageDuplicationReferences(
 			rewritePageDuplicationReferences(child, richText, pages, blocks, dataSources, views)
 		}
 	case map[string]any:
+		// A linked source the copy doesn't take, as one in the trash where it
+		// stands (database_copy_trash.go), stays its own database's.
+		source, _ := pageDuplicationString(typed["dataSourceId"])
+		_, copied := dataSources[source]
 		pageDuplicationReplaceReference(typed, "dataSourceId", dataSources)
 		if ids, ok := typed["additionalDataSourceIds"].([]any); ok {
 			for index, value := range ids {
@@ -410,7 +420,9 @@ func rewritePageDuplicationReferences(
 				}
 			}
 		}
-		pageDuplicationReplaceReference(typed, "sourceContainerId", blocks)
+		if source == "" || copied {
+			pageDuplicationReplaceReference(typed, "sourceContainerId", blocks)
+		}
 		pageDuplicationReplaceReference(typed, "sourceBlockId", blocks)
 		pageDuplicationReplaceReference(typed, "databaseContainerId", blocks)
 		pageDuplicationReplaceReference(typed, "viewId", views)

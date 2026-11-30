@@ -21,6 +21,8 @@
     "accept": "Karɓi sabon maɓalli"
   },
   "serverMoved": {
+    "addressNotLeafen": "Wannan adireshin ba ya isa Leafen yanzu: wani abu ne ya amsa a madadinsa. Ku duba adireshin, ko ku tambayi mai gudanarwa ko adireshin Leafen ya canza.",
+    "addressNotLeafenQuick": "Wannan adireshin na wucin gadi ba ya ƙara isa Leafen: yana canzawa duk lokacin da Leafen ya sake tashi. Ku nemi sabon adireshin daga mai gudanarwa.",
     "text": "An ƙaura da bayanan wannan sabar zuwa wata sabar. Ba a adana canje-canjen da aka yi a nan.",
     "textNoAddress": "An ƙaura da bayanan wannan sabar zuwa wata sabar. Ba a adana canje-canjen da aka yi a nan. Buɗe Leafen a adireshin sabar da ta karɓi bayanan.",
     "open": "Buɗe sabuwar sabar",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Wannan sabar yanzu tana da adireshin dindindin, {{address}}. Wannan adireshin yana aiki a nan har yanzu; ci gaba a can don amfani da shi daga ko'ina.",
     "goOn": "Ci gaba a adireshin dindindin",
+    "temporaryOffer": "Wannan uwar garken yanzu tana da adireshin wucin gadi, {{address}}. Yana canzawa duk lokacin da Leafen ya sake farawa, yayin da wannan adireshin yake ci gaba da aiki a nan; ci gaba a can don amfani da shi daga ko'ina a yanzu.",
+    "temporaryGoOn": "Ci gaba a adireshin wucin gadi",
     "dismiss": "Rufe",
     "failed": "Ba a iya canja wurin shiga ba. Sake gwadawa, ko shiga can da lamba."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Ƙara zuwa Allon Gida"
   },
   "localReach": {
-    "loopbackOnly": "Wannan kwamfutar kaɗai ce ke iya buɗe wannan adireshin.",
+    "unreached": "Ana yin hanyoyin haɗi da {{address}}, wanda ba ya ƙara isa wannan sabar: har sai mai gudanarwa ya canza adireshin farkon sabar (LEAFEN_PUBLIC_URL), ba za su buɗe ba.",
+    "fixAddress": "Canza adireshin",
+    "loopbackOnly": "Wannan kwamfutar ce kawai za ta iya buɗe wannan adireshin.",
     "homeOnly": "Na'urorin da ke kan hanyar sadarwa ɗaya ne kawai za su iya buɗe wannan adireshin.",
-    "turnOn": "Kunna damar shiga daga waje"
+    "turnOn": "Kunna damar shiga daga waje",
+    "keepAddress": "Saita adireshin da zai tsaya"
   },
   "startupRecovery": {
     "slowTitle": "Leafen na jinkirin farawa fiye da yadda aka saba",

@@ -1,7 +1,10 @@
+import { useEffect } from "react";
 import { withLoadDeadline } from "@/lib/lazyScreen";
+import { fetchAhead } from "@/lib/startSettled";
 /**
- * The signed-in product's code, downloaded only once someone is signed in, so
- * the sign-in screen and public pages never carry it. The session layer and
+ * The signed-in product's code, downloaded only once someone is signed in or
+ * a way in has drawn (SignedInCodeAhead), so the sign-in screen and public
+ * pages never wait for it. The session layer and
  * the product start downloading together rather than one after the other; a
  * download that fails is tried again the next time it is asked for.
  */
@@ -20,4 +23,19 @@ const loadSessionModule = loadOnce(() => withLoadDeadline(import("./Authenticate
 export function loadAuthenticatedSession() {
   void loadAuthenticatedProduct().catch(() => undefined);
   return loadSessionModule();
+}
+
+/**
+ * Drawn beside a way in (the log-in, invitation or setup screen): once that
+ * screen's start has settled, the signed-in product's code comes ahead, while
+ * the person types, so that signing in doesn't wait for it. Its words alone
+ * no longer bring it with them (start-chunks.mjs), and an invitation's name
+ * screen otherwise showed its "Join" in 2.0 s and then waited 2.2 s for the
+ * next screen over an 11 Mbps link (2026-11-29).
+ */
+export function SignedInCodeAhead() {
+  useEffect(() => {
+    fetchAhead(() => void loadAuthenticatedSession().catch(() => undefined));
+  }, []);
+  return null;
 }

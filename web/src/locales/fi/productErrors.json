@@ -14,6 +14,14 @@
         "stateCheckAction": "Päivitä sähköpostilista ja tarkista vahvistusviesti ennen kuin yrität uudelleen."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Tallenna käyttäjätilin kieli",
+        "deniedEffect": "Kieltäsi ei tallennettu.",
+        "uncertainEffect": "Leafen ei voinut vahvistaa, tallennettiinko kielesi.",
+        "stateCheckAction": "Paina “Jatka” uudelleen."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Lataa ilmoitusasetukset",
@@ -677,6 +685,10 @@
     "reference": "Viite"
   },
   "meanings": {
+    "addressNotLeafen": "Tämä osoite ei tavoita Leafeniä nyt: jokin muu vastasi sen sijasta.",
+    "temporaryAddressAskNew": "Se on väliaikainen osoite, joka vaihtuu joka kerta, kun Leafen käynnistyy uudelleen. Kysy ylläpitäjältä uusi osoite.",
+    "askLeafenAddressNow": "Tarkista osoite tai kysy ylläpitäjältä, onko Leafenin osoite muuttunut.",
+    "safeRetryAtLeafenAddress": "Mitään ei saapunut Leafeniin, joten voit tehdä sen uudelleen Leafenin osoitteessa.",
     "samlAccountCreationOff": "Tämä organisaatio ei luo uusia käyttäjätilejä yrityksen kirjautumisen yhteydessä.",
     "samlAccountCreationOffNext": "Pyydä organisaatiosi ylläpitäjää kutsumaan sinut.",
     "samlRetryAfterInvite": "Kirjaudu uudelleen sisään, kun sinut on kutsuttu.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Siirrä datakansio suuremmalle levylle.",
     "railwayVolumeAlmostFull": "Palvelimen Railway-taltio on lähes täynnä.",
     "railwayVolumeTooSmall": "Palvelimen Railway-taltio on liian pieni tallentamaan tämän.",
-    "growRailwayVolume": "Avaa Railway-palvelussa Leafen-palvelun taltio ja valitse Live Resize. Taltioiden kokoa voi kasvattaa Hobby- ja Pro-sopimuksissa; Trial- tai Free-sopimuksen taltio pysyy 0,5 GB:ssa.",
+    "growRailwayVolume": "Avaa Railway-projektissa palveluun liitetty volyymi ja valitse Live Resize. Volyymit kasvavat Hobby- ja Pro-sopimuksissa; Trial- tai Free-sopimuksen volyymi pysyy 0,5 Gt:ssa.",
     "readDoesNotChangeSavedData": "Tämä luku ei muuta tallennettuja tietoja, joten uudelleen yrittäminen on turvallista.",
     "reloadCurrentBackupBeforeChoosingAnother": "Lataa nykyinen varmuuskopio uudelleen ennen kuin valitset toisen toiminnon.",
     "reloadCurrentBackupStateBeforeContinuing": "Lataa nykyinen varmuuskopion tila uudelleen ennen jatkamista.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Kohteita ei voi siirtää tai linkittää työtilojen välillä.",
     "makeItAnewInThatWorkspace": "Luo se kyseiseen työtilaan ja kopioi sen sisältö sinne. Kokonainen sivu siirretään tai kopioidaan sinne Siirrä kohteeseen -toiminnolla valitsemalla työtila.",
     "otherWorkspaceRefusedAgain": "Uusi yritys hylätään samasta syystä.",
+    "destinationReadOnly": "Sivulla, johon se siirtyisi, voi vain katsella tai kommentoida, joten sitä ei voi muokata.",
+    "chooseEditablePlaceOrAskEdit": "Valitse paikka, jota voit muokata, tai pyydä muokkausoikeutta kyseiselle sivulle.",
+    "destinationReadOnlyRefusedAgain": "Uusi yritys hylätään, kunnes voit muokata kyseistä sivua.",
     "signInEndedForThisBrowser": "Tämän selaimen kirjautuminen vanhentui tai päättyi.",
     "signInEndedForThisApp": "Tämän sovelluksen kirjautuminen vanhentui tai päättyi.",
     "signInAgainToContinue": "Kirjaudu uudelleen sisään jatkaaksesi.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "Roskakorissa olevaa sivua ei voi muuttaa, ennen kuin se palautetaan.",
     "restorePageThenTryAgain": "Palauta sivu roskakorista ja yritä uudelleen.",
     "tryAgainOnceRestored": "Uudelleen yrittäminen ei onnistu, ennen kuin sivu on palautettu.",
+    "databaseItemInTrashCantChange": "Roskakorissa olevaa tietokannan kohdetta ei voi muuttaa, ennen kuin se palautetaan.",
+    "restoreDatabaseItemThenTryAgain": "Palauta kohde roskakorista ja yritä uudelleen.",
+    "tryAgainOnceDatabaseItemRestored": "Uudelleen yrittäminen ei onnistu, ennen kuin kohde on palautettu.",
     "optionNameHasComma": "Vaihtoehdon nimessä ei voi olla pilkkua (,).",
     "takeCommaOutOrSplitOption": "Poista pilkku tai tee siitä kaksi vaihtoehtoa.",
     "optionRefusedUntilRenamed": "Yritä uudelleen, kun nimi on vaihdettu.",

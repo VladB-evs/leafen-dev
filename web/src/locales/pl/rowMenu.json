@@ -47,8 +47,6 @@
     "duplicateWithContent": "Duplikuj z zawartością",
     "duplicateWithoutContent": "Duplikuj bez zawartości",
     "duplicateToPrivate": "Duplikuj do prywatnych",
-    "duplicateToWorkspace": "Duplikuj do",
-    "duplicateTo": "Duplikuj do",
     "unlockForMe": "Odblokuj dla mnie",
     "lockForMeAgain": "Zablokuj ponownie dla mnie",
     "suggestEdits": "Zaproponuj zmiany",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Rejestr wyświetleń",
     "send": "Wyślij"
+  },
+  "dimmed": {
+    "copyContents": "Gość bez pełnego dostępu nie może kopiować zawartości tej strony.",
+    "export": "Gość bez pełnego dostępu nie może wyeksportować tej strony.",
+    "move": "Przeniesienie tej strony wymaga pełnego dostępu do niej.",
+    "trash": "Przeniesienie tej strony do kosza wymaga uprawnień do edycji strony nadrzędnej."
   },
   "customize": {
     "pageComments": "Dyskusje na stronie",
@@ -93,6 +97,8 @@
     "subscribedRepliesAndMentions": "Subskrybujesz odpowiedzi i @wzmianki",
     "copiedLink": "Skopiowano link do strony do schowka",
     "couldntChangeIcon": "Nie udało się zmienić ikony",
+    "couldntChangeCover": "Nie udało się zmienić okładki",
+    "couldntChangePageStyle": "Nie udało się zmienić stylu strony",
     "couldntCopyLink": "Nie udało się skopiować linku",
     "couldntUpdateFavorites": "Nie udało się zaktualizować ulubionych",
     "couldntDuplicatePage": "Nie udało się zduplikować strony",
@@ -163,6 +169,7 @@
     "removeTitle": "Usuń {{name}}",
     "removeDetail": "{{name}} zostanie odłączone od tej strony. Kontynuować?",
     "removeConfirm": "Potwierdź",
+    "added": "{{name}} ma teraz dostęp do tej strony i jej podstron.",
     "unlinkInheritedTitle": "Odłączyć {{name}} i przestać dziedziczyć udostępnianie strony nadrzędnej?",
     "unlinkInheritedDetail": "Ta strona przestanie dziedziczyć ustawienia udostępniania strony nadrzędnej i zachowa własne. Administrator może później przywrócić ustawienia strony nadrzędnej.",
     "unlinkInheritedConfirm": "Odłącz i odepnij",

@@ -96,7 +96,7 @@ func mcpDatabasePageFetchProperties(app core.App, authority mcpAuthority, row da
 		}
 		property = mcpCellAsRead(closed, property)
 		if normalizeNotionDatabaseRowPagePropertyType(property.Type) == graphValueTypeRelation && property.Value.Valid {
-			if read, changed := relations(json.RawMessage(property.Value.String)); changed {
+			if read, changed := relations(property.ID, json.RawMessage(property.Value.String)); changed {
 				property.Value.String = string(read)
 			}
 		}

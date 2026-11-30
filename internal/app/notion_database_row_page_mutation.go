@@ -381,9 +381,9 @@ func serveNotionDatabaseRowPageMove(
 				if err != nil || targetCurrent.Container.PageID != current.Authority.ContainerPageID {
 					return contentGraphMutationPreparation{}, err
 				}
-				// The API has no confirmation step; like Notion's (seen
-				// 2026-10-31), a move brings the properties the target lacks
-				// and drops only the values that still can't come.
+				// No confirmation step: like Notion's (seen 2026-10-31), a move brings the properties
+				// the target lacks, by access alone (database_move_lock.go), dropping what can't come.
+				current.Authority.mover = databaseMover{lock: pageLockIgnored}
 				plan, err = planDatabaseRowPageMove(
 					txApp, current.Authority, targetCurrent.Container.DataSource,
 					func(string) bool { return true },
@@ -485,7 +485,7 @@ func serveNotionDatabaseRowPageMoveAcross(
 	rowID := admission.Authority.RowID
 	reference := newDiagnosticReference()
 	_, err := ygo.applyDatabaseRowPageMoveAcross(event.Request.Context(), databaseRowPageMoveAcrossRequest{
-		PrincipalID: identity.PrincipalID, RowID: rowID,
+		PrincipalID: identity.PrincipalID, RowID: rowID, Lock: pageLockIgnored,
 		MutationID: "notion-public-row-move:" + reference,
 		RequestHash: databaseRowPageActionRequestHash("notion-move", rowID, databaseRowPageActionInput{
 			RequestID: reference, TargetDataSourceID: target.Container.DataSource,

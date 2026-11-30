@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { viewDisplayName } from "@/components/database/databaseViewShared";
 import { PageIconGlyph } from "@/components/page/PageIcon";
 import { DotsHorizontal, SidebarChevronRight } from "@/icons/leafen";
 import { copyText } from "@/lib/copyText";
@@ -10,14 +9,17 @@ import { editorName } from "@/lib/peopleDirectory";
 import { PEOPLE_DIRECTORY_HREF } from "@/lib/peopleProfiles";
 import { useOptionalProductToast } from "@/lib/productToast";
 import { pushRoute } from "@/lib/router";
+import { ownWords } from "@/lib/textDirection";
 import { serverUrl } from "@/lib/serverOrigin";
 import type { Page, Session } from "@/types";
 import { setPeopleDatabaseFavorite } from "@/components/people/peopleFavorite";
-import { FavoriteDatabaseMenu } from "./SidebarFavoriteDatabaseRow";
+import { FavoriteDatabaseMenu } from "./SidebarDatabaseMenu";
 import { onTreeRowKeyDown } from "./pageTreeDom";
 import { usePageTreeContext } from "./pageTreeContext";
 import { treeMenuPoint } from "./pageTreeModel";
+import { onRowContextMenu } from "./sidebarRowPress";
 import { styles as treeStyles } from "./sidebarStyles";
+import { SidebarViewRows } from "./SidebarViewRows";
 
 /**
  * People among favorites, as Notion's sidebar lists a starred People (seen
@@ -66,6 +68,7 @@ export function SidebarFavoritePeopleRow({ page, link, session }: { page: Page; 
     <>
       <div className={treeStyles.treeRow} role="treeitem" aria-level={1} aria-expanded={expanded} data-favorite-people={page.id}
         data-hover-leading="chevron" data-has-children={views.length > 0} style={{ paddingInlineStart: 8 }} tabIndex={0}
+        onContextMenu={(event) => onRowContextMenu(event, setMenu)}
         onClick={(event) => (event.altKey && !event.metaKey && !event.ctrlKey ? pushRoute(peoplePeekHref(page.id)) : open(href, event.metaKey || event.ctrlKey))}
         onKeyDown={(event) => onTreeRowKeyDown(event, {
           open: (newTab) => open(href, newTab),
@@ -80,7 +83,7 @@ export function SidebarFavoritePeopleRow({ page, link, session }: { page: Page; 
           </button>
           <span className={treeStyles.treeIcon} data-tree-icon="true"><PageIconGlyph page={page} size={18} /></span>
         </span>
-        <span id={titleId} className={treeStyles.treeTitle} data-tree-title="true">{page.title}</span>
+        <span id={titleId} className={treeStyles.treeTitle} data-tree-title="true" {...ownWords()}>{page.title}</span>
         <span className={treeStyles.treeActions}>
           <button ref={moreRef} type="button" className={treeStyles.iconBtn} aria-label={t("pageTreeItem:openActions", { title: page.title })}
             onClick={(event) => { event.stopPropagation(); setMenu(treeMenuPoint(event)); }}>
@@ -88,17 +91,10 @@ export function SidebarFavoritePeopleRow({ page, link, session }: { page: Page; 
           </button>
         </span>
       </div>
-      {expanded ? views.map((view) => (
-        <div key={view.id} className={treeStyles.treeRow} role="treeitem" aria-level={2} data-favorite-people-view={view.id}
-          style={{ paddingInlineStart: "calc(8px + 22px)" }} tabIndex={0}
-          onClick={(event) => open(`${href}?v=${encodeURIComponent(view.id)}`, event.metaKey || event.ctrlKey)}
-          onKeyDown={(event) => onTreeRowKeyDown(event, { open: (newTab) => open(`${href}?v=${encodeURIComponent(view.id)}`, newTab) })}>
-          <span className={treeStyles.treeLeading} aria-hidden="true">•</span>
-          <span className={treeStyles.treeTitle}>{viewDisplayName(view)}</span>
-        </div>
-      )) : null}
+      {expanded ? <SidebarViewRows views={views} depth={0} marker="data-favorite-people-view"
+        href={(viewId) => `${href}?v=${encodeURIComponent(viewId)}`} /> : null}
       {menu ? (
-        <FavoriteDatabaseMenu anchor={menu} title={page.title} editable={false} archived={false} favorite fullPage
+        <FavoriteDatabaseMenu anchor={menu} title={page.title} editable={false} archived={false} favorite
           edited={{ name: editorName(page.lastEditedBy, session.user.id), editorId: page.lastEditedBy || null, at: database?.updatedAt || page.updatedAt }}
           onClose={() => setMenu(null)} onUnfavorite={() => void unfavorite()}
           onCopyLink={() => {

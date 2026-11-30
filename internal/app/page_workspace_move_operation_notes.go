@@ -22,7 +22,8 @@ func init() {
 		"POST /pages/{pageId}/duplicate": "With destinationWorkspaceId, a copy at new addresses in that workspace; the page stays where it is, " +
 			"as Notion's move to another workspace does. To move the page itself there on this server instead, keeping its IDs and " +
 			"addresses, use POST /pages/{pageId}/workspace-move. The copy takes the databases on the pages it copies; a linked view of a " +
-			"database it doesn't take stays on the copy, its views kept, and waits there for a data source, as Notion's copy leaves it.",
+			"database it doesn't take stays on the copy, its views kept, and waits there for a data source, as Notion's copy leaves it. " +
+			"A guest's copy stays in the workspace that shares the page: destinationWorkspaceId is refused them.",
 	} {
 		nativeOperationNotes[nativeOperationShape(id)] = note
 	}

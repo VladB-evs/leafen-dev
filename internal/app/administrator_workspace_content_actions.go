@@ -220,6 +220,12 @@ func disableAdministratorWorkspacePublic(event *core.RequestEvent) error {
 	if err != nil {
 		return administratorContentError(event, err, "public-item")
 	}
+	// Its public address closes at once, as the screen's confirmation says:
+	// a key's call asks its person once what is public is found
+	// (user_key_acting_ask.go).
+	if asked, askErr := askBeforeActing(event); asked {
+		return askErr
+	}
 	if kind == administratorPublicForm {
 		_, err = event.App.DB().NewQuery(`
 			UPDATE {{leafen_form_links}} SET [[audience]] = {:none}, [[enabled]] = 0, [[updated_at]] = {:now}

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { NotionSelect } from "@/components/database/NotionSelect";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { CalendarIcon, SparkleMagnifyingGlassIcon } from "@/icons/leafen";
-import { activeDateLocale, activeNumberLocale } from "@/lib/i18n";
+import { activeDateLocale, countText } from "@/lib/i18n";
 import {
   keptAnalyticsRanges,
   pageAnalyticsFailureMessage,
@@ -129,7 +129,7 @@ export function PageAnalyticsTab({ pageId, rowId, containerId, workspaceId, serv
   return (
     <div className={styles.content} role="tabpanel" data-empty={empty ? "period" : undefined}>
       <div className={styles.viewsHead}>
-        <h3>{t("views")} <span>{t("viewsTotal", { count: analytics?.totalViews ?? 0, total: (analytics?.totalViews ?? 0).toLocaleString(activeNumberLocale()) })}</span></h3>
+        <h3>{t("views")} <span>{t("viewsTotal", { count: analytics?.totalViews ?? 0, total: countText(analytics?.totalViews ?? 0) })}</span></h3>
         <NotionSelect ariaLabel={t("period")} value={String(range)} className={styles.selectFit} buttonClassName={styles.rangeButton}
           options={ranges.map((days) => ({ value: String(days), label: t(`ranges.${days}`), icon: <CalendarIcon size="small" /> }))}
           onChange={(value) => { setRangeChosen(true); setRange(Number(value)); }} />

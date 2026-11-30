@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -228,7 +229,10 @@ func (r *durableJobRunner) workspaceImportResponse(id, owner, workspaceID string
 		ErrorDetail:         workspaceImportJobErrorDetail(job, payload),
 		DiagnosticReference: optionalWorkspaceImportString(job.DiagnosticReference),
 		Duplicate:           duplicate, Created: job.Created, Updated: job.Updated,
-		Warning: workspaceImportPlaceWarning(payload),
+		Warning: strings.Join(slices.DeleteFunc([]string{workspaceImportPlaceWarning(payload),
+			workspaceImportUnreadWarning(payload.CSVUnread), workspaceImportDayOrderWarning(payload.CSVDayOrders)},
+			func(said string) bool { return said == "" }), " "),
+		UnreadCells: payload.CSVUnread,
 	}, nil
 }
 

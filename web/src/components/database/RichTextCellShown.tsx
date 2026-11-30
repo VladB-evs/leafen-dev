@@ -89,7 +89,7 @@ export function RichTextCellShown(props: {
   className: string;
   /** ⇧Enter puts a line in its editor (a text's). */
   shiftBreaks: boolean;
-  dataAttributes?: Partial<Record<`data-${string}`, string>>;
+  dataAttributes?: Partial<Record<`data-${string}` | "dir", string>>;
   onWake(): void;
 }) {
   const shown = useMemo(() => cellSpansOrText(props.spans, props.value), [props.spans, props.value]);

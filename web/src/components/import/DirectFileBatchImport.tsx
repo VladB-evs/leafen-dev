@@ -320,7 +320,7 @@ export function DirectFileBatchImport({
         const converted = await answered(() => update(index, { status: "waiting", message: undefined }), () => convertFileImportSource(source, archive ? archiveConversionContext({
           documentPath: archive.path, pages: pagesOf.get(archive.key) ?? new Map(), entries: archives.get(archive.key) ?? [],
           uploads: archiveUploads!, uploadAsset, rowProperties: rowNames,
-          onMissing: (path) => refused.current.set(`${item.pageId}\0${path.split("/").pop() ?? path}`, { key: archive.key, path }),
+          onMissing: (path, name) => refused.current.set(`${item.pageId}\0${name}`, { key: archive.key, path }),
         }) : looseContext));
         document = utf8ByteLength(converted.content) > workspaceImportBounds.rawTextBytes
           ? { position, failed: true, message: t("importDialog:batch.tooLarge") }
@@ -415,7 +415,8 @@ export function DirectFileBatchImport({
   }
 
   // Sends the files that didn't come in again from the ZIP still chosen, into
-  // their places; those not read from it here stay missing.
+  // their places; those not read from it here stay missing. None read here,
+  // as an export's without its files, there is nothing to send again.
   function retryMissing(missing: readonly ImportMissingFile[]) {
     return retryMissingFiles(session, missing, async (file) => {
       const at = refused.current.get(`${file.pageId}\0${file.name}`);
@@ -434,7 +435,7 @@ export function DirectFileBatchImport({
           initial={job}
           session={session}
           workspaceId={workspaceId}
-          retryMissing={retryMissing}
+          retryMissing={refused.current.size ? retryMissing : undefined}
           onOpen={onNavigate}
           onLeave={onEnded}
           onFinished={(finished) => {

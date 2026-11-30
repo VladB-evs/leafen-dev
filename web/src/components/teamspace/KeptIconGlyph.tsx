@@ -7,6 +7,7 @@ import type { WorkspaceFileTarget } from "@/lib/storage";
 import { managedFileValueLocator, nativeWorkspaceFileIdFromLocator } from "@/lib/workspaceFileTransport";
 import type { Teamspace } from "@/teamspaceWire.generated";
 import styles from "./KeptIconGlyph.module.css";
+import { nameInitial } from "@/lib/nameInitial";
 
 /**
  * An icon kept as a bare string — a teamspace's or a group's, as a
@@ -60,5 +61,5 @@ export function teamspaceGlyph(teamspace: Pick<Teamspace, "icon" | "name">) {
 }
 
 export function teamspaceLetter(name: string | undefined) {
-  return name?.trim().slice(0, 1).toUpperCase() || "?";
+  return nameInitial(name);
 }

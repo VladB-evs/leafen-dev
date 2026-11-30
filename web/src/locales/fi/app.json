@@ -21,6 +21,8 @@
     "accept": "Hyväksy uusi avain"
   },
   "serverMoved": {
+    "addressNotLeafen": "Tämä osoite ei tavoita Leafeniä nyt: jokin muu vastasi sen sijasta. Tarkista osoite tai kysy ylläpitäjältä, onko Leafenin osoite muuttunut.",
+    "addressNotLeafenQuick": "Tämä väliaikainen osoite ei enää tavoita Leafeniä: se vaihtuu joka kerta, kun Leafen käynnistyy uudelleen. Kysy ylläpitäjältä uusi osoite.",
     "text": "Tämän palvelimen tiedot siirrettiin toiselle palvelimelle. Täällä tehtyjä muutoksia ei säilytetä.",
     "textNoAddress": "Tämän palvelimen tiedot siirrettiin toiselle palvelimelle. Täällä tehtyjä muutoksia ei säilytetä. Avaa Leafen sen palvelimen osoitteessa, joka otti tiedot haltuunsa.",
     "open": "Avaa uusi palvelin",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Tällä palvelimella on nyt pysyvä osoite, {{address}}. Tämä osoite toimii edelleen täällä; jatka siellä, jos haluat käyttää sitä mistä tahansa.",
     "goOn": "Jatka pysyvässä osoitteessa",
+    "temporaryOffer": "Tällä palvelimella on nyt väliaikainen osoite {{address}}. Se vaihtuu aina, kun Leafen käynnistetään uudelleen, ja tämä osoite toimii täällä edelleen. Jatka siellä, jotta voit toistaiseksi käyttää sitä mistä tahansa.",
+    "temporaryGoOn": "Jatka väliaikaisessa osoitteessa",
     "dismiss": "Sulje",
     "failed": "Kirjautumisen siirto epäonnistui. Yritä uudelleen tai kirjaudu siellä koodilla."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Lisää Koti-valikkoon"
   },
   "localReach": {
-    "loopbackOnly": "Vain tämä tietokone voi avata tämän osoitteen",
+    "unreached": "Linkit luodaan osoitteella {{address}}, joka ei enää tavoita tätä palvelinta: ennen kuin ylläpitäjä vaihtaa palvelimen käynnistysosoitteen (LEAFEN_PUBLIC_URL), ne eivät avaudu.",
+    "fixAddress": "Vaihda osoite",
+    "loopbackOnly": "Vain tämä tietokone voi avata tämän osoitteen.",
     "homeOnly": "Vain samassa verkossa olevat laitteet voivat avata tämän osoitteen.",
-    "turnOn": "Salli käyttö ulkopuolelta"
+    "turnOn": "Salli käyttö ulkopuolelta",
+    "keepAddress": "Aseta pysyvä osoite"
   },
   "startupRecovery": {
     "slowTitle": "Leafen käynnistyy tavallista hitaammin",

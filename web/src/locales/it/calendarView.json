@@ -22,7 +22,9 @@
   },
   "gridAriaLabel": "Calendario {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} elementi",
+    "ariaLabel_one": "{{date}}, {{count}} elemento",
+    "ariaLabel_many": "{{date}}, {{count}} elementi",
+    "ariaLabel_other": "{{date}}, {{count}} elementi",
     "newRowAriaLabel": "Nuova riga per {{date}}"
   },
   "card": {

@@ -7,6 +7,7 @@ import { personAvatarValue, personIsBot, personName, personSuspended } from "@/l
 import { serverPath } from "@/lib/serverOrigin";
 import { usePeopleDirectoryRevision } from "@/lib/workspacePeopleDirectory";
 import styles from "./PersonAvatar.module.css";
+import { nameInitial } from "@/lib/nameInitial";
 
 export const AVATAR_ICON_PREFIX = "avatar:";
 
@@ -90,8 +91,7 @@ export function AvatarIconGlyph({ name, size }: { name: AvatarIconName; size?: n
 }
 
 function firstLetter(name: string) {
-  const letter = Array.from(name.trim())[0] ?? "";
-  return letter.toUpperCase() || "?";
+  return nameInitial(name);
 }
 
 /** What an avatar value shows: a line icon, a photo, an emoji kept from before or the first letter. */

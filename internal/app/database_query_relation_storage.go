@@ -120,6 +120,9 @@ func databaseQueryRelationWindow(
 	return items, propertyCursor, itemCursor, true, nil
 }
 
+// loadDatabaseQueryRelationItemWindow reads a relation's related rows from
+// cursor on, leaving out those in trash and those moved to another database
+// (database_relation_moved_targets.go).
 func loadDatabaseQueryRelationItemWindow(
 	app core.App,
 	owner string, pages []string, rowID, propertyID string,
@@ -136,6 +139,7 @@ func loadDatabaseQueryRelationItemWindow(
 			AND [[row_id]] = {:rowId} AND [[property_id]] = {:propertyId}
 			AND [[ordinal]] >= {:cursor}
 			AND ` + databaseRowNotTrashedSQL("[[target_row_id]]") + `
+			AND ` + databaseRelationTargetHereSQL("[[target_row_id]]", "{:propertyId}") + `
 		ORDER BY [[ordinal]], [[target_row_id]] LIMIT {:limit}
 	`).Bind(dbx.Params{
 		"owner": owner, "pages": databaseQueryPagesJSON(pages), "rowId": rowID,

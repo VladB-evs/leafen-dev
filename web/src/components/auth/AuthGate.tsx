@@ -42,6 +42,7 @@ import { passwordAcceptable } from "@/lib/passwordRule";
 import { markFreshAccount } from "@/lib/freshAccount";
 import { claimInput, type ClaimedSession, startFirstAdministrator } from "@/lib/firstAdministratorStart";
 import { authFailureCode, deadResetLink, EMAIL_RE, isMFAChallenge, isSessionCapacity, signInThroughBrowserRound } from "./authGateRounds";
+import { passkeyUnavailableKey } from "@/lib/passkeyUnavailable";
 
 export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs = "", addingAccount = false, inWindow = false, pageWall = false }: {
   onSession: (session: Session) => void;
@@ -443,10 +444,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
   async function submitPasswordReset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!longEnough(password)) return;
-    if (password !== passwordConfirm) {
-      setError(authWords("authGate:passwordMismatch"));
-      return;
-    }
+    if (password !== passwordConfirm) { setError(authWords("authGate:passwordMismatch")); return; }
     await run(
       () => api.confirmPasswordReset(authEntryCredential(), password, passwordConfirm),
       (result) => {
@@ -540,7 +538,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
       leaveServerLabel={onReturn && !passwordReset?.ended ? t("authGate:returnToWorkspace") : wayBack.toStart ? t("authGate:backToStart") : undefined}
       signedIn={!!onReturn && !passwordReset?.ended}
       passwordReset={Boolean(passwordReset)}
-      setDisplayName={(value) => { setDisplayName(value); typedAgain("name"); }} setEmail={(value) => { setEmail(value); typedAgain("email"); }}
+      setDisplayName={(value) => { setDisplayName(value); typedAgain("name"); }} setNameForLanguage={setDisplayName} setEmail={(value) => { setEmail(value); typedAgain("email"); }}
       setPassword={(value) => { setPassword(value); typedAgain("password"); }} setPasswordConfirm={(value) => { setPasswordConfirm(value); typedAgain("confirm"); }}
       setupCode={setupCode} setupCodeNeeded={setupCodeNeeded} setSetupCode={(value) => { setSetupCode(value); setError(""); }}
       deviceCode={deviceCode} setDeviceCode={(value) => { setDeviceCode(value); setError(""); }}
@@ -576,7 +574,7 @@ export function AuthGate({ onSession, sessionEnded = false, onReturn, signedInAs
       passkeyAvailable={Boolean(passkeyCapability?.available && (otherServer || (passkeyCapability.origin === window.location.origin && browserPasskeysAvailable())))}
       startPasskey={() => void passkeys.start()}
       passkeyRunning={passkeys.running}
-      passkeyReason={passkeyCapability && !passkeyCapability.available ? t("workspaceSettingsDialog:passkeyUnavailable") : passkeyCapability && !otherServer && (passkeyCapability.origin !== window.location.origin || !browserPasskeysAvailable()) ? t("workspaceSettingsDialog:passkeyDeviceUnsupported") : ""}
+      passkeyReason={passkeyCapability && !passkeyCapability.available ? t(passkeyUnavailableKey(passkeyCapability)) : passkeyCapability && !otherServer && (passkeyCapability.origin !== window.location.origin || !browserPasskeysAvailable()) ? t("workspaceSettingsDialog:passkeyDeviceUnsupported") : ""}
       cancelPasskey={passkeys.cancel}
     />
     </>

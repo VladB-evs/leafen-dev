@@ -21,6 +21,8 @@
     "accept": "Új kulcs elfogadása"
   },
   "serverMoved": {
+    "addressNotLeafen": "Ez a cím most nem ér el a Leafenhez: a helyén valami más válaszolt. Ellenőrizze a címet, vagy kérdezze meg a rendszergazdát, hogy megváltozott-e a Leafen címe.",
+    "addressNotLeafenQuick": "Ez az ideiglenes cím már nem ér el a Leafenhez: minden alkalommal megváltozik, amikor a Leafen újraindul. Kérje el az új címet a rendszergazdától.",
     "text": "A szerver adatai átkerültek egy másik szerverre. Az itt végzett módosítások nem maradnak meg.",
     "textNoAddress": "A szerver adatai átkerültek egy másik szerverre. Az itt végzett módosítások nem maradnak meg. Nyissa meg a Leafent annak a szervernek a címén, amely átvette az adatokat.",
     "open": "Új szerver megnyitása",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "A szervernek most már állandó címe van: {{address}}. Ez a cím itt továbbra is működik; ha bárhonnan el szeretné érni, folytassa az új címen.",
     "goOn": "Folytatás az állandó címen",
+    "temporaryOffer": "Ennek a szervernek most ideiglenes címe van: {{address}}. Ez minden alkalommal megváltozik, amikor a Leafen újraindul, miközben ez a cím itt továbbra is működik; egyelőre folytassa ott, hogy bárhonnan használhassa.",
+    "temporaryGoOn": "Folytatás az ideiglenes címen",
     "dismiss": "Bezárás",
     "failed": "Nem sikerült átvinni a bejelentkezést. Próbálja újra, vagy jelentkezzen be ott kóddal."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Hozzáadás a kezdőképernyőhöz"
   },
   "localReach": {
-    "loopbackOnly": "Ezt a címet csak ez a számítógép nyithatja meg",
+    "unreached": "A hivatkozások {{address}} címmel készülnek, amely már nem ér el ehhez a szerverhez: amíg a rendszergazda nem módosítja a szerver indítási címét (LEAFEN_PUBLIC_URL), nem fognak megnyílni.",
+    "fixAddress": "Cím módosítása",
+    "loopbackOnly": "Ezt a címet csak ez a számítógép tudja megnyitni.",
     "homeOnly": "Ezt a címet csak az ugyanazon a hálózaton lévő eszközök nyithatják meg.",
-    "turnOn": "Külső hozzáférés bekapcsolása"
+    "turnOn": "Külső hozzáférés bekapcsolása",
+    "keepAddress": "Állandó cím beállítása"
   },
   "startupRecovery": {
     "slowTitle": "A Leafen a szokásosnál lassabban indul",

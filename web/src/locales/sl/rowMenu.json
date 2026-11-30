@@ -47,8 +47,6 @@
     "duplicateWithContent": "Podvoji z vsebino",
     "duplicateWithoutContent": "Podvoji brez vsebine",
     "duplicateToPrivate": "Podvoji v zasebno",
-    "duplicateToWorkspace": "Podvoji v",
-    "duplicateTo": "Podvoji v",
     "unlockForMe": "Odkleni zame",
     "lockForMeAgain": "Znova zakleni zame",
     "suggestEdits": "Predlagaj spremembe",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Dnevnik branja",
     "send": "Pošlji"
+  },
+  "dimmed": {
+    "copyContents": "Gost brez polnega dostopa ne more kopirati vsebine te strani.",
+    "export": "Gost brez polnega dostopa ne more izvoziti te strani.",
+    "move": "Za premikanje te strani potrebujete polni dostop do nje.",
+    "trash": "Za premikanje te strani v smeti potrebujete dostop za urejanje nadrejene strani."
   },
   "customize": {
     "pageComments": "Razprave na strani",
@@ -93,6 +97,8 @@
     "subscribedRepliesAndMentions": "Naročeni ste na odgovore in @omembe",
     "copiedLink": "Povezava do strani je kopirana v odložišče",
     "couldntChangeIcon": "Ikone ni bilo mogoče spremeniti",
+    "couldntChangeCover": "Naslovnice ni bilo mogoče spremeniti",
+    "couldntChangePageStyle": "Sloga strani ni bilo mogoče spremeniti",
     "couldntCopyLink": "Povezave ni bilo mogoče kopirati",
     "couldntUpdateFavorites": "Priljubljenih ni bilo mogoče posodobiti",
     "couldntDuplicatePage": "Strani ni bilo mogoče podvojiti",
@@ -163,6 +169,7 @@
     "removeTitle": "Odstrani {{name}}",
     "removeDetail": "Povezava {{name}} s to stranjo bo prekinjena. Nadaljujem?",
     "removeConfirm": "Potrdi",
+    "added": "{{name}} ima zdaj dostop do te strani in strani pod njo.",
     "unlinkInheritedTitle": "Prekiniti povezavo {{name}} in prenehati slediti skupni rabi nadrejene strani?",
     "unlinkInheritedDetail": "Ta stran bo prenehala slediti nastavitvam skupne rabe nadrejene strani in obdržala svoje. Skrbnik lahko pozneje povrne nastavitve nadrejene strani.",
     "unlinkInheritedConfirm": "Prekini in loči",

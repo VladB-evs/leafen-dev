@@ -3,6 +3,7 @@
   "requestFailed": "Vi kunde inte slutföra den här förfrågan. Försök igen.",
   "serverNotAnswering": "Servern svarar inte",
   "writeUncertain": "Servern svarade inte, så det går inte att veta om det har sparats. Det läses in igen när du är ansluten.",
+  "writeUncertainTryAgain": "Servern svarade inte, så det är inte känt om det gick igenom. Försök igen när den är ansluten.",
   "serverUnreachable": "Det går inte att nå servern. Försök igen när den är ansluten.",
   "readUnanswered": "Det går inte att nå servern. Det läses in igen när du är ansluten.",
   "unreachableOpenPage": "Det gick inte att öppna sidan: det går inte att nå servern.",

@@ -8,7 +8,9 @@ when a copy differs.
 | Module | What it does | Used by |
 | --- | --- | --- |
 | `zip.js` | Reads a ZIP someone chose (stored or deflated, no ZIP64); writes one of stored entries | import-toolbox, webdav |
+| `closing-key.js` | The file window's Escape while an editing app's screen has the focus: it closes the window (asking about unsaved changes) while the screen only reads or nothing in it has been used | document-viewer, hwp-viewer, office-editor |
 | `bundle.js` | Writes a Leafen workspace bundle (docs/bundle.md) — pages, blocks, databases, files — with its SHA-256s and losses | import-toolbox, webdav |
 | `markdown.js` | A Markdown line as Leafen's text runs, with each tool's own syntax added | import-toolbox, webdav |
 | `notes-convert.js` | A folder of Markdown notes as a bundle: folders and notes as pages, [[links]], embeds, callouts, front matter | import-toolbox, webdav |
 | `outside-address.js` | Whether an address an outside program takes is https (or public https), and the note under one that isn't: what the program takes and the next step — the way to Access from outside for the server's administrator, who to ask for anyone else | vault, webdav, web-clip |
+| `screen-words.js` | The app's screen words in the person's language, from Leafen's catalogs (`web/src/locales/<language>/appScreens.json`, translated with the rest of Leafen): Leafen hands its own apps theirs as they connect (`context.words` — the app's under `app`, the shared modules' under `shared`), and an app's screen rebuilds its table from them; a counted word takes its language's form; and the screen's language and title, which its file can't know before Leafen connects it | approvals, briefing, document-viewer, hwp-viewer, import-toolbox, mail, team-quiz, vault, web-clip, webdav |

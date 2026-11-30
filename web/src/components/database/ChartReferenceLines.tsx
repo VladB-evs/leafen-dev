@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, ChevronDown, ChevronRight, Plus, Trash } from "@/icons/leafen";
 import { randomUUID } from "@/lib/browserCrypto";
+import { asciiDigitsText } from "@/lib/typedDigits";
 import { HoverTip } from "../IconTipButton";
 import type { PopoverRect } from "@/lib/popoverPlacement";
 import { ChartChoiceList, ChartPopover } from "./ChartPanelMenus";
@@ -10,8 +11,9 @@ import { CHART_LINE_COLORS, CHART_LINE_DASHES, CHART_LINE_LIMIT, type ChartRefer
 import styles from "./ChartReferenceLines.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 
-function numberOrNone(text: string) {
-  const value = Number(text.trim());
+// Its digits in any script or full-width, as a number cell reads them (asciiDigitsText).
+function numberOrNone(typed: string) {
+  const text = asciiDigitsText(typed), value = Number(text.trim());
   return text.trim() && Number.isFinite(value) ? value : undefined;
 }
 

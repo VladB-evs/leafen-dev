@@ -94,7 +94,8 @@ func writeSetupLink(out io.Writer, facts setupFacts) {
 		coded := strings.Contains(facts.SetupLink, "#code=")
 		if setupLinkOnThisComputer(facts.SetupLink) {
 			fmt.Fprint(out, "From another computer, put this server's name or IP address in place of "+setupLinkHost(facts.SetupLink)+".")
-			if coded {
+			// In a container, a visitor of its network comes as its gateway, which sets it up with no code only at first (setup_same_network.go).
+			if coded && !runningInContainer() {
 				fmt.Fprint(out, " From the same network it opens with no code.")
 			}
 			fmt.Fprintln(out)

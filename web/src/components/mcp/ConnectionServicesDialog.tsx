@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
+import { usePendingChoice } from "@/lib/pendingChoice";
+import { PendingCheckbox } from "@/components/PendingCheckbox";
 import { readConnectionServices, setConnectionServices, type MCPConnectionServices } from "@/mcpServicesApi";
 import type { Session } from "@/types";
 import styles from "@/components/admin/AdministratorApps.module.css";
@@ -26,6 +28,8 @@ export function ConnectionServicesDialog({ session, connectionId, name, onClose 
   const closeRef = useRef<HTMLButtonElement>(null);
   const [choice, setChoice] = useState<MCPConnectionServices | null>(null);
   const [busy, setBusy] = useState(false);
+  // The way chosen shows at the press, locked until the answer (lib/pendingChoice.ts).
+  const mode = usePendingChoice(choice?.mode ?? "all", busy);
   const [error, setError] = useState("");
   // The first read that failed, said where what it reads shows, with a way to read again.
   const [readFailed, setReadFailed] = useState("");
@@ -84,22 +88,22 @@ export function ConnectionServicesDialog({ session, connectionId, name, onClose 
           <>
             <p className={styles.note}>{t("connectionServices.body")}</p>
             <label className={styles.jobRow}>
-              <input type="radio" name="connection-services" checked={choice.mode === "all"} disabled={busy} data-connection-services-all
-                onChange={() => void save("all")} />
+              <input type="radio" name="connection-services" checked={mode.shown === "all"} disabled={busy} data-connection-services-all
+                onChange={() => { mode.pick("all"); void save("all"); }} />
               <span className={styles.secretName}><strong>{t("connectionServices.all")}</strong><span>{t("connectionServices.allBody")}</span></span>
             </label>
             <label className={styles.jobRow}>
-              <input type="radio" name="connection-services" checked={choice.mode === "chosen"} disabled={busy} data-connection-services-chosen
-                onChange={() => void save("chosen")} />
+              <input type="radio" name="connection-services" checked={mode.shown === "chosen"} disabled={busy} data-connection-services-chosen
+                onChange={() => { mode.pick("chosen"); void save("chosen"); }} />
               <span className={styles.secretName}><strong>{t("connectionServices.chosen")}</strong></span>
             </label>
-            {choice.mode === "chosen" ? (
+            {mode.shown === "chosen" ? (
               <>
                 <h3 className={styles.permissionsTitle}>{t("connectionServices.services")}</h3>
                 {choice.services.length ? choice.services.map((service) => (
                   <label key={service.id} className={styles.jobRow} data-connection-service={service.id}>
-                    <input type="checkbox" checked={service.chosen} disabled={busy}
-                      onChange={(event) => void save("chosen", { serviceId: service.id, chosen: event.target.checked })} />
+                    <PendingCheckbox className={styles.jobRowCheck} checked={service.chosen} busy={busy}
+                      onChange={(chosen) => void save("chosen", { serviceId: service.id, chosen })} />
                     <span className={styles.secretName}>
                       <strong>{service.name || service.address}</strong>
                       <span>{[service.address, t("connectionApps.tools", { count: service.tools })].join(" · ")}</span>

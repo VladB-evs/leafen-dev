@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> har lagt till en post",
       "rowEdited": "<name>{{name}}</name> har redigerat en post",
       "rowRemoved": "<name>{{name}}</name> har tagit bort en post",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Via {{connection}}"
     },
     "changesAria": "Ändringar",
     "closeHistory": "Stäng versionshistorik",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Byt namn på den här versionen",
     "restoreDatabasesHint": "En inbäddad databas får tillbaka sina vyer, och även sina egenskaper och sidor om den skapades på den här sidan. En helsidesdatabas flyttas bara till eller från den här sidan; dess egenskaper, vyer och sidor lämnas som de är.",
     "databaseShowsCurrent": "Du ser den här databasen som den är nu; om du återställer den här versionen lämnas den som den är.",
+    "linkedDatabaseNotKept": "Versionshistorik sparar inte innehållet i en länkad databas.",
     "restoreDatabases_one": "Vill du även återställa den {{count}} databasen på den här sidan?",
     "restoreDatabases_other": "Vill du även återställa de {{count}} databaserna på den här sidan?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "Till <time>{{time}}</time>",
     "restoredItems": "Vad som kommer att återställas",
     "restoredPrevious": "Tidigare version återställd.",
+    "restoredKeptDatabases_one": "Tidigare version återställd. En databas som sedan dess har flyttats till en annan databas behåller sitt nuvarande innehåll: {{names}}",
+    "restoredKeptDatabases_other": "Tidigare version återställd. {{count}} databaser som sedan dess har flyttats till andra databaser behåller sitt nuvarande innehåll: {{names}}",
     "restoring": "Återställer…",
     "showChanges": "Se alla ändringar i versionen",
     "startRestore": "Börja återställningen",
@@ -115,6 +119,8 @@
     "removedContent": "Raderade innehåll",
     "removedCollapse": "Fäll ihop det raderade innehållet",
     "removedExpand": "Fäll ut det raderade innehållet",
+    "movedContent": "Innehåll har flyttats härifrån",
+    "movedShow": "Visa den nya platsen",
     "byConnection": "{{name}} via {{connection}}",
     "revertConnection": "Ångra ändringar från {{connection}}",
     "revertConnectionBy": "Ångra {{name}}s ändringar via {{connection}}",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "Ångrade {{count}} ändringar som gjorts via {{connection}}",
     "revertedApp_one": "Ångrade {{count}} ändring som {{app}} gjort",
     "revertedApp_other": "Ångrade {{count}} ändringar som {{app}} gjort",
-    "revertKept": "{{count}} låg kvar eftersom de ändrades efteråt",
-    "revertKeptStructure": "{{count}} låg kvar eftersom de är sidor eller själva databasen",
+    "revertKept_one": "{{count}} stannade kvar eftersom den ändrades efteråt",
+    "revertKept_other": "{{count}} stannade kvar eftersom de ändrades efteråt",
+    "revertKeptStructure_one": "{{count}} stannade kvar eftersom det är en sida eller själva databasen",
+    "revertKeptStructure_other": "{{count}} stannade kvar eftersom de är sidor eller själva databasen",
     "revertNothing": "Inget att ångra",
     "byApp": "{{name}} (app)",
     "restoreDatabaseProperties": "Återställ databasegenskaper",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Tillagda efter den här versionen – om du återställer tas de här databaserna bort från sidan."
   },
   "rows": {
+    "addressCut": "Frånkopplat: enheter och telefoner som loggat in på den gamla adressen, inbjudningar och sidlänkar som skickats med den, och externa agenter. Skicka den nya adressen till folk, och en enhetskod från Server → Användare till dem utan lösenord; agenterna ansluter igen.",
+    "startAddressUnreached": "Länkar, inbjudningar och QR-koder skapas med adressen i serverns startinställningar (LEAFEN_PUBLIC_URL). Ändra den till den adress du öppnar nu där servern startas och distribuera igen.",
+    "startAddressUnreachedRailway": "Länkar, inbjudningar och QR-koder skapas med adressen i serverns startinställningar (LEAFEN_PUBLIC_URL). Ändra den till den adress du öppnar nu i Railway-tjänstens Variables och distribuera ändringen.",
+    "addressFixesCut": "Den gamla adressen når inte längre Leafen, så logga in igen på den nya. Uppdatera till den nya adressen: {{list}}",
     "bySelf": "av dig",
     "emptyLine": "Tom",
     "unreadDot": "Oläst",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Begärde åtkomst för att redigera",
     "externalWarning": "Det här är en extern person – dela bara om du litar på personen",
     "requestApprovedBy": "Godkänd av {{name}} den {{time}}",
+    "requestApprovedBy_self": "Godkänd av dig {{time}}",
     "requestDeclinedBy": "Nekad av {{name}} den {{time}}",
+    "requestDeclinedBy_self": "Avfärdad av dig {{time}}",
     "requestDecidedBySelf": "dig",
     "approve": "Godkänn",
     "viewPages_one": "Visa {{count}}",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Bekräftad",
     "acknowledgeFailed": "Det gick inte att bekräfta. Försök igen.",
     "addressFixes": "Du förblir inloggad. Uppdatera till den nya adressen: {{list}}",
+    "quickAddressCut": "Frånkopplat: enheter och telefoner som loggat in på den gamla adressen, inbjudningar och sidlänkar som skickats med den, och externa agenter. Skicka den nya adressen till folk, och en enhetskod från Server → Användare till dem utan lösenord; agenterna ansluter igen. En fast adress som valts i Server → Åtkomst utifrån behålls vid omstarter.",
     "permissionRoles": {
       "full_access": "Full åtkomst",
       "edit": "Kan redigera",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} dagar"
     },
     "sentences": {
+      "addressCut": "Leafens adress har ändrats till <page>{{title}}</page>, och den gamla når den inte längre",
+      "startAddressUnreached": "Länkar går fortfarande ut på <page>{{title}}</page>, som inte längre når den här servern",
       "comment": "<name>{{name}}</name> kommenterade i <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> föreslog ändringar i <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> har omnämnt dig i <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> har bjudit in dig till <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> begärde åtkomst till <page>{{title}}</page>",
@@ -247,6 +265,7 @@
       "wikiExpired": "Wikiverifieringen har gått ut för <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> skickade ett meddelande",
       "agentReconnect": "Leafens offentliga adress har ändrats till <page>{{title}}</page>: återanslut dina agenter",
+      "quickAddressChanged": "Leafens tillfälliga offentliga adress har ändrats till <page>{{title}}</page>: det som öppnades eller skickades på den gamla når den inte längre",
       "addressMoveSoon": "Leafens gamla offentliga adress slutar snart att vidarebefordra: flytta anslutningarna som fortfarande använder den till <page>{{title}}</page>",
       "addressMoveEnded": "Leafens gamla offentliga adress vidarebefordrar inte längre: flytta anslutningarna som använde den till <page>{{title}}</page>",
       "addressCertificate": "Ett certifikat för <page>{{title}}</page> dök upp som servern inte hade begärt: den offentliga adressen är avstängd tills en administratör har bekräftat att certifikatet tillhör dem",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> lade till dig i <page>{{title}}</page>",
       "addressChanged": "Leafen-adressen ändrades till <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> uppdaterade behörigheten för <page>{{title}}</page>",
+      "permission_self": "Du uppdaterade behörigheten för <page>{{title}}</page>",
       "permissionRestricted": "<name>{{name}}</name> begränsade åtkomsten till <page>{{title}}</page>",
-      "permissionRestored": "<name>{{name}}</name> återställde ärvd åtkomst till <page>{{title}}</page>"
+      "permissionRestricted_self": "Du begränsade tillgången till <page>{{title}}</page>",
+      "permissionRestored": "<name>{{name}}</name> återställde ärvd åtkomst till <page>{{title}}</page>",
+      "permissionRestored_self": "Du återställde ärvd åtkomst till <page>{{title}}</page>"
     },
     "resize": "Ändra storlek med vänster och höger piltangent",
     "edgeTip": {

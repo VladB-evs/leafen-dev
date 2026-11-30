@@ -14,6 +14,14 @@
         "stateCheckAction": "Actualiza la lista de direcciones de correo electrónico y busca el mensaje de verificación antes de volver a intentarlo."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Guardar el idioma de la cuenta",
+        "deniedEffect": "Tu idioma no se guardó.",
+        "uncertainEffect": "Leafen no pudo confirmar si tu idioma se guardó.",
+        "stateCheckAction": "Presiona “Continuar” de nuevo."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Cargar configuración de notificaciones",
@@ -677,6 +685,10 @@
     "reference": "Referencia"
   },
   "meanings": {
+    "addressNotLeafen": "Esta dirección ya no llega a Leafen: algo más respondió en su lugar.",
+    "temporaryAddressAskNew": "Es una dirección temporal que cambia cada vez que Leafen se vuelve a iniciar. Pide a un administrador la nueva.",
+    "askLeafenAddressNow": "Comprueba la dirección o pregunta a un administrador si la dirección de Leafen cambió.",
+    "safeRetryAtLeafenAddress": "No llegó nada a Leafen, así que es seguro volver a hacerlo en la dirección de Leafen.",
     "samlAccountCreationOff": "Esta organización no crea cuentas nuevas al iniciar sesión con la cuenta de empresa.",
     "samlAccountCreationOffNext": "Pídele al administrador de tu organización que te invite.",
     "samlRetryAfterInvite": "Vuelve a iniciar sesión una vez que te hayan invitado.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Mueve la carpeta de datos a un disco más grande.",
     "railwayVolumeAlmostFull": "El volumen de Railway del servidor está casi lleno.",
     "railwayVolumeTooSmall": "El volumen de Railway del servidor es demasiado pequeño para guardar esto.",
-    "growRailwayVolume": "En Railway, abre el volumen del servicio de Leafen y elige Live Resize. Los volúmenes se amplían en los planes Hobby y Pro; el volumen de un plan Trial o Free se queda en 0.5 GB.",
+    "growRailwayVolume": "En el proyecto de Railway, abre el volumen asociado al servicio y elige Live Resize. Los volúmenes se amplían en los planes Hobby y Pro; el volumen de un plan Trial o Free se mantiene en 0.5 GB.",
     "readDoesNotChangeSavedData": "Esta lectura no modifica los datos guardados, así que es seguro reintentar.",
     "reloadCurrentBackupBeforeChoosingAnother": "Vuelve a cargar la copia de seguridad actual antes de elegir otra acción.",
     "reloadCurrentBackupStateBeforeContinuing": "Vuelve a cargar el estado actual de la copia de seguridad antes de continuar.",
@@ -887,6 +899,9 @@
     "otherWorkspaceCantMoveOrLink": "Los elementos no se pueden mover ni vincular entre espacios de trabajo.",
     "makeItAnewInThatWorkspace": "Créalo en ese espacio de trabajo y copia su contenido. Una página completa se mueve o se copia allí desde Mover a, eligiendo el espacio de trabajo.",
     "otherWorkspaceRefusedAgain": "Se rechaza volver a intentarlo por el mismo motivo.",
+    "destinationReadOnly": "La página a la que se movería solo permite ver o comentar, por lo que no se puede editar.",
+    "chooseEditablePlaceOrAskEdit": "Elige un lugar que puedas editar o solicita acceso de edición a esa página.",
+    "destinationReadOnlyRefusedAgain": "No se permite reintentar hasta que puedas editar esa página.",
     "signInEndedForThisBrowser": "El inicio de sesión de este navegador venció o se cerró.",
     "signInEndedForThisApp": "El inicio de sesión de esta aplicación venció o se cerró.",
     "signInAgainToContinue": "Inicia sesión de nuevo para continuar.",
@@ -914,6 +929,9 @@
     "pageInTrashCantChange": "No se puede modificar una página de la Papelera hasta que se restaure.",
     "restorePageThenTryAgain": "Restaura la página de la Papelera y vuelve a intentarlo.",
     "tryAgainOnceRestored": "Volver a intentarlo no funcionará hasta que se restaure la página.",
+    "databaseItemInTrashCantChange": "No se puede cambiar un elemento de base de datos que está en la Papelera hasta que se restaure.",
+    "restoreDatabaseItemThenTryAgain": "Restaura el elemento de la Papelera y vuelve a intentarlo.",
+    "tryAgainOnceDatabaseItemRestored": "Volver a intentarlo no funcionará hasta que se restaure el elemento.",
     "optionNameHasComma": "El nombre de una opción no puede tener una coma (,).",
     "takeCommaOutOrSplitOption": "Quita la coma o conviértelo en dos opciones.",
     "optionRefusedUntilRenamed": "Vuelve a intentarlo cuando se cambie el nombre.",

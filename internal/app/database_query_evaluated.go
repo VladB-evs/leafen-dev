@@ -252,6 +252,7 @@ func evaluateDatabaseQueryWhole(
 			return nil, false, err
 		}
 		queryContext.warmMentions(values)
+		queryContext.primeRelationCells(values)
 		for _, row := range batch {
 			row.Values = values[row.ID]
 			if row.Values == nil {

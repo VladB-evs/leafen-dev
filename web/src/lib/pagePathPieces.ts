@@ -48,13 +48,36 @@ const templatePieces = new Map<string, { dataSourceId: string; database?: PagePa
 const listeners = new Set<() => void>();
 let version = 0;
 
+const INLINE_DATABASE_PIECE = "inline-database:";
+const DATA_SOURCE_PIECE = "data-source:";
+
 /** An inline database's piece: its block, apart from pages' IDs. */
 export function inlineDatabasePieceId(blockId: string) {
-  return `inline-database:${blockId}`;
+  return `${INLINE_DATABASE_PIECE}${blockId}`;
+}
+
+/** A source's piece, under its database of several: its ID, apart from pages' IDs. */
+export function dataSourcePieceId(dataSourceId: string) {
+  return `${DATA_SOURCE_PIECE}${dataSourceId}`;
+}
+
+/** The inline database's block a piece stands for; none for another piece. */
+export function inlineDatabasePieceBlock(id: string) {
+  return id.startsWith(INLINE_DATABASE_PIECE) ? id.slice(INLINE_DATABASE_PIECE.length) : undefined;
+}
+
+/**
+ * Whether a piece is a page, at its own address: an inline database's and a
+ * source's pieces stand in as pages only to be drawn — no page has their IDs,
+ * and each opens the database alone at a view, at the address it was named
+ * with.
+ */
+export function pathPieceIsPage(id: string) {
+  return !id.startsWith(INLINE_DATABASE_PIECE) && !id.startsWith(DATA_SOURCE_PIECE);
 }
 
 function pieceId(wire: PagePathPieceWire) {
-  if (wire.kind === "source") return `data-source:${wire.id}`;
+  if (wire.kind === "source") return dataSourcePieceId(wire.id);
   return wire.kind === "database" && wire.blockId ? inlineDatabasePieceId(wire.blockId) : wire.id;
 }
 
@@ -80,13 +103,26 @@ export function pagePathPlaceTitle(wire: PagePathPlace) {
   return wire.title || (wire.kind === "database" && titles.length > 0 ? untitledDatabaseSourcesName(titles) : "");
 }
 
+/**
+ * A piece's own title, and what it goes by while it has none: a row as the
+ * server names it, an unnamed database by its sources ("A 및 B"), an untitled
+ * source "새 데이터 소스" — kept apart from a title, which alone the "…" cuts
+ * (revealedBreadcrumbLabel).
+ */
+function pieceNames(wire: PagePathPieceWire) {
+  const name = pagePathPlaceTitle(wire);
+  const title = name === wire.title ? wire.title : "";
+  return { title, untitledName: title ? wire.untitledName : wire.untitledName || name || undefined };
+}
+
 function piecePage(wire: PagePathPieceWire, id: string, parentId: string, workspaceId: string): Page {
+  const { title, untitledName } = pieceNames(wire);
   return {
-    id, workspaceId, teamspaceId: wire.teamspaceId ?? "", title: pagePathPlaceTitle(wire), content: "", revision: 0, cursor: 0,
+    id, workspaceId, teamspaceId: wire.teamspaceId ?? "", title, content: "", revision: 0, cursor: 0,
     // Its mentions as a plain title says them (closedMentions.ts).
-    ...(wire.titleSpans?.length ? { titleSpans: wire.titleSpans } : {}),
+    ...(title && wire.titleSpans?.length ? { titleSpans: wire.titleSpans } : {}),
     parentId, position: 0, isLocked: false, inTrash: false, ...(wire.archivedAt ? { archivedAt: wire.archivedAt } : {}),
-    ...(wire.untitledName ? { untitledName: wire.untitledName } : {}),
+    ...(untitledName ? { untitledName } : {}),
     icon: wire.icon, iconType: wire.iconType || "none", cover: "", coverPosition: 0, font: "default", smallText: false, fullWidth: false,
     backlinksDisplay: "default", pageCommentsDisplay: "default", tableOfContentsDisplay: "default", inlineCommentsDisplay: "default",
     kind: wire.kind === "page" ? "page" : "database", createdAt: "", updatedAt: "", createdBy: "", lastEditedBy: "",
@@ -130,19 +166,19 @@ export function rowPiecePage(row: { id: string; title: string; icon?: string | n
  * meanwhile, where Notion's draws "… / 행 / 새 페이지" at once (seen
  * 2026-11-18, two tabs), and the parent key went nowhere. The piece sits
  * under the one the server named above the page, else under `row.parentId`
- * as its drawer places it: its inline database (`database`, named with it
- * unless the server named that), the page it is a sub-item of, the page
- * holding its database. A path the server reads through the page names it
+ * as its drawer places it: its inline database and, of several, its source
+ * (`over`, named with it unless the server named them), the page it is a
+ * sub-item of, the page holding its database. A path the server reads through the page names it
  * again (rememberPagePaths). Paths drawn are drawn again where the piece
  * sits elsewhere than it did; a new piece, and a piece's name and mark, are
  * read by the next drawing — no path drawn runs through a piece not yet
  * named.
  */
-export function rememberDrawnRowPiece(row: Page, database?: { page: Page; href: string }) {
+export function rememberDrawnRowPiece(row: Page, over: readonly { page: Page; href: string }[] = []) {
   const named = above.get(row.id);
   const parentId = named || row.parentId;
   const was = pieces.get(row.id)?.page.parentId;
-  if (!named && database && !pieces.has(database.page.id)) pieces.set(database.page.id, database);
+  for (const piece of named ? [] : over) if (!pieces.has(piece.page.id)) pieces.set(piece.page.id, piece);
   pieces.set(row.id, { page: parentId === row.parentId ? row : { ...row, parentId }, href: pageHref(row.id) });
   if (was === undefined || was === parentId) return;
   version += 1;

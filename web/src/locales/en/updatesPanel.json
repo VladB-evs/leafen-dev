@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> added an entry",
       "rowEdited": "<name>{{name}}</name> edited an entry",
       "rowRemoved": "<name>{{name}}</name> removed an entry",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Through {{connection}}"
     },
     "changesAria": "Changes",
     "closeHistory": "Close version history",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Rename this version",
     "restoreDatabasesHint": "An inline database gets its views back, plus its properties and pages if it was made on this page. A full-page database only comes back to or leaves this page; its properties, views and pages are left as they are.",
     "databaseShowsCurrent": "You’re seeing this database as it is now; restoring this version leaves it as is.",
+    "linkedDatabaseNotKept": "Version history doesn’t keep what a linked database holds.",
     "restoreDatabases_one": "Restore the {{count}} database on this page as well?",
     "restoreDatabases_other": "Restore the {{count}} databases on this page as well?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "To <time>{{time}}</time>",
     "restoredItems": "What will be restored",
     "restoredPrevious": "Earlier version restored.",
+    "restoredKeptDatabases_one": "Earlier version restored. One database that moved to another database since keeps its current content: {{names}}",
+    "restoredKeptDatabases_other": "Earlier version restored. {{count}} databases that moved to other databases since keep their current content: {{names}}",
     "restoring": "Restoring...",
     "showChanges": "See all changes in version",
     "startRestore": "Begin restore",
@@ -115,6 +119,8 @@
     "removedContent": "Deleted content",
     "removedCollapse": "Fold the deleted content",
     "removedExpand": "Unfold the deleted content",
+    "movedContent": "Content moved from here",
+    "movedShow": "Show its new place",
     "byConnection": "{{name}} via {{connection}}",
     "revertConnection": "Undo {{connection}} changes",
     "revertConnectionBy": "Undo {{name}}’s {{connection}} changes",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "Undid {{count}} changes made via {{connection}}",
     "revertedApp_one": "Undid {{count}} change {{app}} made",
     "revertedApp_other": "Undid {{count}} changes {{app}} made",
-    "revertKept": "{{count}} stayed because they changed afterwards",
-    "revertKeptStructure": "{{count}} stayed because they are pages or the database itself",
+    "revertKept_one": "{{count}} stayed because it changed afterwards",
+    "revertKept_other": "{{count}} stayed because they changed afterwards",
+    "revertKeptStructure_one": "{{count}} stayed because it is a page or the database itself",
+    "revertKeptStructure_other": "{{count}} stayed because they are pages or the database itself",
     "revertNothing": "Nothing to undo",
     "byApp": "{{name}} (app)",
     "restoreDatabaseProperties": "Restore database properties",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Added after this version — restoring removes these databases from the page."
   },
   "rows": {
+    "addressCut": "Cut off: devices and phones logged in at the old address, invitations and page links sent with it, and outside agents. Send people the new address, and a device code from Server → Users to those without a password; agents connect again.",
+    "startAddressUnreached": "Links, invitations and QR codes are made with the server’s start settings’ address (LEAFEN_PUBLIC_URL). Change it to the address you open now where the server is started, and deploy it again.",
+    "startAddressUnreachedRailway": "Links, invitations and QR codes are made with the server’s start settings’ address (LEAFEN_PUBLIC_URL). Change it to the address you open now in the Railway service’s Variables and deploy the change.",
+    "addressFixesCut": "The old address no longer reaches Leafen, so log in again at the new one. Update to the new address: {{list}}",
     "bySelf": "by You",
     "emptyLine": "Empty",
     "unreadDot": "Unread",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Requested edit access",
     "externalWarning": "This is an external person — share only if you trust them",
     "requestApprovedBy": "Approved by {{name}} on {{time}}",
+    "requestApprovedBy_self": "Approved by you on {{time}}",
     "requestDeclinedBy": "Denied by {{name}} on {{time}}",
+    "requestDeclinedBy_self": "Denied by you on {{time}}",
     "requestDecidedBySelf": "you",
     "approve": "Approve",
     "viewPages_one": "View {{count}}",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Acknowledged",
     "acknowledgeFailed": "Couldn’t acknowledge. Try again.",
     "addressFixes": "You stay logged in. Update to the new address: {{list}}",
+    "quickAddressCut": "Cut off: devices and phones logged in at the old address, invitations and page links sent with it, and outside agents. Send people the new address, and a device code from Server → Users to those without a password; agents connect again. A fixed address chosen in Server → Access from outside stays the same across restarts.",
     "permissionRoles": {
       "full_access": "Full access",
       "edit": "Can edit",
@@ -237,7 +252,10 @@
       "days_other": "{{count}}d"
     },
     "sentences": {
+      "addressCut": "Leafen’s address changed to <page>{{title}}</page>, and the old one no longer reaches it",
+      "startAddressUnreached": "Links still go out at <page>{{title}}</page>, which no longer reaches this server",
       "comment": "<name>{{name}}</name> commented in <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> suggested edits in <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> mentioned you in <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> invited you to <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> requested access to <page>{{title}}</page>",
@@ -247,6 +265,7 @@
       "wikiExpired": "Wiki verification expired for <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> sent a message",
       "agentReconnect": "Leafen’s public address changed to <page>{{title}}</page>: reconnect your agents",
+      "quickAddressChanged": "Leafen’s temporary public address changed to <page>{{title}}</page>: what was opened or sent at the old one no longer reaches it",
       "addressMoveSoon": "Leafen’s old public address stops forwarding soon: move the connections still using it to <page>{{title}}</page>",
       "addressMoveEnded": "Leafen’s old public address stopped forwarding: move the connections that used it to <page>{{title}}</page>",
       "addressCertificate": "A certificate for <page>{{title}}</page> appeared that this server didn’t request: its public address is off until an administrator confirms it’s theirs",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> added you to <page>{{title}}</page>",
       "addressChanged": "Leafen’s address changed to <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> updated permission for <page>{{title}}</page>",
+      "permission_self": "You updated permission for <page>{{title}}</page>",
       "permissionRestricted": "<name>{{name}}</name> restricted access to <page>{{title}}</page>",
-      "permissionRestored": "<name>{{name}}</name> restored inherited access to <page>{{title}}</page>"
+      "permissionRestricted_self": "You restricted access to <page>{{title}}</page>",
+      "permissionRestored": "<name>{{name}}</name> restored inherited access to <page>{{title}}</page>",
+      "permissionRestored_self": "You restored inherited access to <page>{{title}}</page>"
     },
     "resize": "Resize with left and right arrow keys",
     "edgeTip": {

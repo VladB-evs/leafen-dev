@@ -1,22 +1,19 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Separator } from "react-aria-components";
 import { blockInPlace, type GraphDataSource, type GraphDataSourceWrite, type GraphOperation } from "@/contentGraph";
-import styles from "@/components/RowMenu.module.css";
-import { RowMenuEditedFoot } from "@/components/RowMenuEditedFoot";
 import { PageIconGlyph } from "@/components/page/PageIcon";
-import { PageRenamePopover, renamePopoverAt } from "@/components/page/PageRenamePopover";
+import { PageRenamePopover, renamePopoverAt, renamePopoverAtPoint } from "@/components/page/PageRenamePopover";
 import { graphNameKept } from "@/lib/typedGraphChanges";
 import type { PagePresentationChange } from "@/components/page/pagePresentation";
 import type { GraphDataSourceIconType } from "@/contentGraphWire.generated";
-import { type MovePopoverAnchor, movePopoverAnchorOf } from "@/components/movePopoverPlacement";
+import type { MovePopoverAnchor } from "@/components/movePopoverPlacement";
 import { BlockMoveToDialog } from "@/components/editor/BlockMoveToDialog";
 import { inlineDatabaseViews } from "@/components/editor/InlineDatabaseBlock";
-import { viewDisplayName } from "@/components/database/databaseViewShared";
-import { ArchiveIcon, ComposeIcon, DotsHorizontal, LinkedViewIcon, LinkIcon, MoveIcon, OpenInNew, Plus, SidebarChevronRight, SidePeekIcon, Star, StarFilled, TableIcon } from "@/icons/leafen";
+import { DotsHorizontal, LinkedViewIcon, Plus, SidebarChevronRight, TableIcon } from "@/icons/leafen";
 import { upsertBootstrapPage } from "@/lib/bootstrapPageProjection";
 import { copyText } from "@/lib/copyText";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
+import { ownWords } from "@/lib/textDirection";
 import { addressToCopy } from "@/lib/databasePageLink";
 import { chosenDatabaseView, readDatabaseViewChoice } from "@/lib/databaseViewChoice";
 import { addInlineDatabaseRow } from "@/lib/fullPageDatabase";
@@ -27,13 +24,11 @@ import { notePageChangeStep } from "@/components/editor/pageUndo";
 import { inlineDatabaseFullPageHref, inlineDatabaseName, writtenInlineDatabaseName } from "@/lib/inlineDatabaseFullPage";
 import { titleWithClosedMentions } from "@/lib/closedMentions";
 import { TitleWithCustomEmoji } from "@/components/page/TitleWithCustomEmoji";
-import { NativeActionMenu, NativeActionMenuItem } from "@/lib/nativeActionMenu";
 import { readPageBlockLastEdit } from "@/lib/pageHistoryService";
 import { pageHref } from "@/lib/navigation";
-import { accessHeldStyle, useAccessHold, usePageActionAccess } from "@/lib/pageActionAccessContext";
+import { useAccessHold, usePageActionAccess } from "@/lib/pageActionAccessContext";
 import { inlineDatabasePeekHref, newPagePeekHref } from "@/lib/pagePeek";
 import { markFreshPage } from "@/components/page/freshPages";
-import { placeAtPoint, popoverBackdropStyle, popoverPlacementStyle, usePopoverPlacement } from "@/lib/popoverPlacement";
 import { useOptionalProductToast } from "@/lib/productToast";
 import { pushRoute } from "@/lib/router";
 import { databaseNamingSourceIds, databaseViewBlock } from "@/lib/nativeDataSourceManagement";
@@ -44,16 +39,19 @@ import type { DatabaseFavoriteProjection } from "@/workspaceMembershipWire.gener
 import { useProductPages } from "@/components/product/productPagesContext";
 import { useSidebarLayout } from "@/components/shell/AppShell";
 import { treeMenuPoint } from "./pageTreeModel";
+import { focusRowAfterRename, onRowContextMenu } from "./sidebarRowPress";
 import { onTreeRowKeyDown } from "./pageTreeDom";
 import { useHolderGraph } from "./sidebarHolderGraph";
 import { useOpenPageGraphStore } from "@/lib/pageGraphStore";
 import { renameShowing, showDatabaseHead, useShownDatabaseHead, type DatabaseHead, type ShownChange } from "@/lib/renameShownAtPress";
 import { styles as treeStyles } from "./sidebarStyles";
 import { treeRowIndent } from "./pageTreeIndent";
-import { menuKeyHint } from "@/lib/menuKeyHint";
+import { SidebarViewRows } from "./SidebarViewRows";
 import type { TextSpan } from "@/lib/types";
 import { sameTitle } from "@/lib/titleMerge";
 import { addFailedNotice } from "./addFailedNotice";
+import { FavoriteDatabaseMenu } from "./SidebarDatabaseMenu";
+import { chooseDatabaseBlock, duplicateSidebarDatabase, trashSidebarDatabase } from "./sidebarDatabaseBlock";
 import { archivesPages, useWorkspaceGuest } from "@/lib/pageReaderChrome";
 
 /** A database's name with its spans. */
@@ -80,10 +78,12 @@ function sourceWritten(source: GraphDataSource): GraphDataSourceWrite {
 /**
  * An inline database among favorites, as Notion's (seen 2026-10-11): its
  * table glyph turns into ">" under the pointer, which lists its views, and
- * "⋯" opens its menu headed "데이터베이스" — removing it from favorites;
- * copying its link, renaming, moving and archiving it; opening it in a new
- * tab or the side peek — over who edited it last and when. Its page is read
- * only once it is opened or its menu is. It shows its database's icon, which
+ * "⋯" opens its menu headed "데이터베이스" (FavoriteDatabaseMenu) — under its
+ * page, duplicating it and sending it to the trash too — which chooses its
+ * block on the page open beside. Its page is read,
+ * without its databases' rows, only once it is opened or its menu is (a page
+ * of 5,000 rows took its 51 windows, some 7 seconds on a NAS-class server,
+ * to list two views). It shows its database's icon, which
  * the rename popover's icon button changes, as Notion's (seen 2026-10-21).
  * Its name and icon are the workspace's list's (the server's, read again as
  * they change anywhere), a rename's shown over them from the press until
@@ -101,23 +101,26 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
 }) {
   const productPages = useProductPages();
   const setFavorite = productPages?.setDatabaseFavorite;
-  const { t } = useTranslation(["rowMenu", "blockHandle", "pageArchive", "pageTreeItem", "databaseView"]);
+  const { t } = useTranslation(["rowMenu", "blockHandle", "blockItem", "pageArchive", "pageTreeItem", "databaseView"]);
   const toast = useOptionalProductToast();
   const { phone } = useSidebarLayout(true);
   // Who may edit the page holding it may add a row to it.
   const access = usePageActionAccess(database.pageId);
   const [expanded, setExpanded] = useState(false);
   const titleId = useId();
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; rightPress?: boolean } | null>(null);
   // Where the rename popover opens, at the row's "…", while it is open.
   const [renaming, setRenaming] = useState<{ top: number; left: number } | null>(null);
-  const moreRef = useRef<HTMLButtonElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null), rowRef = useRef<HTMLDivElement>(null);
+  // A rename a right press's menu opened gives the row the focus back as it closes (focusRowAfterRename).
+  const renamePressed = useRef(false);
   // The page is read again after each change made here.
   const [revision, setRevision] = useState(0);
   const store = useOpenPageGraphStore();
   const [moving, setMoving] = useState<{ anchor: MovePopoverAnchor | null } | null>(null);
-  const [edited, setEdited] = useState<{ name: string; at?: string } | null>(null);
-  const holder = useHolderGraph(session, database.pageId, expanded || menu !== null || renaming !== null, revision);
+  const [edited, setEdited] = useState<{ name: string; at?: string; editorId?: string } | null>(null);
+  // Its views, name and menu need no row of its page's databases.
+  const holder = useHolderGraph(session, database.pageId, expanded || menu !== null || renaming !== null, revision, false);
   const graph = holder.status === "ready" ? holder.graph : null;
   const block = graph?.blocks.find((candidate) => candidate.id === database.containerId && candidate.type === "inline_database");
   const views = graph && block ? inlineDatabaseViews(graph, block).views : [];
@@ -158,12 +161,14 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
     ? untitledDatabaseSourcesName(sourceTitles) : untitled)), titleSpans);
   const rowIndent = treeRowIndent(depth);
   const href = inlineDatabaseFullPageHref(database.pageId, database.containerId);
-  // Its foot says who edited the database's block last, as the block's own menu does.
+  // Its foot says who edited the database's block last, as the block's own
+  // menu does: "최종 편집 일시" over their face and name, then when, as
+  // Notion's (seen 2026-11-30 in two tabs).
   useEffect(() => {
     if (!menu || !editable) return undefined;
     const controller = new AbortController();
     readPageBlockLastEdit(session, database.pageId, [database.containerId], controller.signal).then((edit) => setEdited({
-      name: edit.editorName ?? "", at: edit.editedAt ? new Date(edit.editedAt).toISOString() : undefined,
+      name: edit.editorName ?? "", editorId: edit.editorId, at: edit.editedAt ? new Date(edit.editedAt).toISOString() : undefined,
     }), () => setEdited(null));
     return () => controller.abort();
   }, [menu, editable, session, database.pageId, database.containerId]);
@@ -226,13 +231,29 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
     await showAndWrite(operations, headChange(name));
     return true;
   };
+  // Its menu, open, chooses its block on the page open beside, still chosen once it closes (chooseDatabaseBlock).
+  const menuOpen = menu !== null;
+  useEffect(() => { if (menuOpen) chooseDatabaseBlock(database.pageId, database.containerId); }, [menuOpen, database.pageId, database.containerId]);
+  // Under its page, its copy goes right under it, and to the trash it goes asked first (sidebarDatabaseBlock.ts).
+  function duplicate(withoutContent: boolean) {
+    setMenu(null);
+    if (!block) return;
+    void duplicateSidebarDatabase(session, database.pageId, block, withoutContent).then(() => productPages?.refreshPages?.(),
+      () => toast?.notify(t("blockItem:database.duplicateFailed"), "error"));
+  }
+  function trash() {
+    setMenu(null);
+    if (!graph || !block) return;
+    void trashSidebarDatabase(session, database.pageId, graph, block.id).then((gone) => { if (gone) void productPages?.refreshPages?.(); },
+      (error: unknown) => toast?.notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error"));
+  }
   function archive(archived: boolean) {
     if (!block) return;
     const content = { ...block.content };
     if (archived) content.archived = true; else delete content.archived;
     void write([{ kind: "upsertBlock", block: blockInPlace({ ...block, content }) }]).then(() => {
       if (archived) toast?.notify(t("pageArchive:archivedPages"), "default", { label: t("pageArchive:unarchive"), onClick: () => archive(false) });
-    }, () => toast?.notify(t("databaseView:toast.couldntSaveChanges"), "error"));
+    }, (error: unknown) => toast?.notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error"));
   }
   // The icon picked shows at the press, here, in the popover and on the open page.
   function changeIcon(change: PagePresentationChange) {
@@ -241,7 +262,7 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
     const before = { icon: icon.icon, iconType: icon.iconType };
     void showAndWrite([{ kind: "upsertDataSource", dataSource: { ...sourceWritten(source), ...next } }], next, showing.current ?? undefined).then(() => {
       notePageChangeStep(database.pageId, before, next, (shown) => stepSource(shown)());
-    }, () => toast?.notify(t("databaseView:toast.couldntSaveChanges"), "error"));
+    }, (error: unknown) => toast?.notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error"));
   }
   // "+" adds a row at its end and opens it over the page open, as Notion's
   // (seen 2026-11-02); a phone opens it as the page, as a page row's "+" does.
@@ -268,8 +289,8 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
   function rename(value: string, spans?: TextSpan[]) {
     const next: Name = { title: value, titleSpans: spans as GraphDataSource["titleSpans"] };
     if (!source || !named || sameName(next, { title: named.title, titleSpans: named.titleSpans })) return;
-    const saving = showAndWrite(nameOperations(next, block, source), headChange(next), showing.current ?? undefined).then(() => next, () => {
-      toast?.notify(t("databaseView:toast.couldntSaveChanges"), "error");
+    const saving = showAndWrite(nameOperations(next, block, source), headChange(next), showing.current ?? undefined).then(() => next, (error: unknown) => {
+      toast?.notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error");
       return null;
     });
     const open = renamedFrom.current;
@@ -285,6 +306,7 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
     setRenaming(at);
   }
   function endRename() {
+    if (renamePressed.current) focusRowAfterRename(rowRef.current);
     setRenaming(null);
     showing.current?.end();
     showing.current = null;
@@ -301,9 +323,10 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
     ?? readDatabaseViewChoice(session.user.id, database.containerId) ?? undefined;
   return (
     <>
-      <div className={treeStyles.treeRow} role="treeitem" aria-level={depth + 1} aria-expanded={expanded}
+      <div ref={rowRef} className={treeStyles.treeRow} role="treeitem" aria-level={depth + 1} aria-expanded={expanded}
         data-favorite-database={depth === 0 ? database.containerId : undefined} data-tree-database={database.containerId}
         style={{ paddingInlineStart: rowIndent }} tabIndex={0} onMouseEnter={access.approach} onFocus={access.approach}
+        onContextMenu={(event) => onRowContextMenu(event, setMenu)}
         onClick={(event) => { if (renaming === null) { if (event.metaKey || event.ctrlKey) window.open(href, "_blank", "noopener"); else pushRoute(event.altKey ? inlineDatabasePeekHref(database.pageId, database.containerId, "side", openingViewId()) : href); } }}
         onKeyDown={(event) => onTreeRowKeyDown(event, {
           open: (newTab) => (newTab ? window.open(href, "_blank", "noopener") : pushRoute(href)),
@@ -319,7 +342,7 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
           <span className={treeStyles.treeIcon} data-tree-icon="true"
             data-tree-emoji={iconPage.iconType === "emoji" && iconPage.icon ? "true" : undefined}><PageIconGlyph page={iconPage} size={18} fallback={tableIcon} /></span>
         </span>
-        <span id={titleId} className={treeStyles.treeTitle} data-tree-title="true">
+        <span id={titleId} className={treeStyles.treeTitle} data-tree-title="true" {...ownWords()}>
           <TitleWithCustomEmoji text={shown} named={{ title, titleSpans }} workspaceId={database.workspaceId} /></span>
         <span className={treeStyles.treeActions}>
           {access.canEdit ? (
@@ -332,18 +355,8 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
           </button>
         </span>
       </div>
-      {expanded ? views.map((view) => (
-        <div key={view.id} className={treeStyles.treeRow} role="treeitem" aria-level={depth + 2} data-favorite-database-view={view.id}
-          style={{ paddingInlineStart: `calc(${rowIndent} + 22px)` }} tabIndex={0}
-          onClick={() => pushRoute(inlineDatabaseFullPageHref(database.pageId, database.containerId, view.id))}
-          onKeyDown={(event) => onTreeRowKeyDown(event, { open: (newTab) => {
-            const viewHref = inlineDatabaseFullPageHref(database.pageId, database.containerId, view.id);
-            if (newTab) window.open(viewHref, "_blank", "noopener"); else pushRoute(viewHref);
-          } })}>
-          <span className={treeStyles.treeLeading} aria-hidden="true">•</span>
-          <span className={treeStyles.treeTitle}>{viewDisplayName(view)}</span>
-        </div>
-      )) : null}
+      {expanded ? <SidebarViewRows views={views} depth={depth} marker="data-favorite-database-view"
+        href={(viewId) => inlineDatabaseFullPageHref(database.pageId, database.containerId, viewId)} /> : null}
       {renaming ? (
         <PageRenamePopover page={iconPage} iconFallback={tableIcon} title={title} titleSpans={titleSpans} untitled={untitled} at={renaming}
           // Kept on the device at each key as the change saving it writes (lib/typedGraphChanges.ts).
@@ -364,9 +377,15 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
             // It names the view the address names, else the one it opens at for this person (addressToCopy).
             void copyText(addressToCopy(database.containerId, openingViewId() ?? null)).then((ok) => toast?.notify(ok ? t("blockHandle:database.copiedLink") : t("blockHandle:notifications.couldNotCopyLink"), ok ? "success" : "error"));
           }}
-          onRename={() => { setMenu(null); startRename(renamePopoverAt(moreRef.current) ?? { top: 16, left: 12 }); }}
+          onRename={() => {
+            setMenu(null);
+            renamePressed.current = menu.rightPress === true;
+            startRename(menu.rightPress ? renamePopoverAtPoint(menu) : renamePopoverAt(moreRef.current) ?? { top: 16, left: 12 });
+          }}
+          onDuplicate={depth > 0 ? duplicate : undefined}
           onMove={(anchor) => { setMenu(null); setMoving({ anchor }); }}
           onArchive={archives ? () => { setMenu(null); archive(block?.content.archived !== true); } : undefined}
+          onTrash={depth > 0 ? trash : undefined}
           onOpenInNewTab={() => { setMenu(null); window.open(href, "_blank", "noopener,noreferrer"); }}
           onOpenInSidePeek={() => { setMenu(null); pushRoute(inlineDatabasePeekHref(database.pageId, database.containerId, "side", openingViewId())); }} />
       ) : null}
@@ -379,57 +398,5 @@ export function SidebarFavoriteDatabaseRow({ database, session, depth = 0 }: {
           onStatus={productPages.onStatus} />
       ) : null}
     </>
-  );
-}
-
-export function FavoriteDatabaseMenu({ anchor, held = false, title, editable, archived, favorite, fullPage = false, edited, onClose, onUnfavorite, onCopyLink, onRename, onMove, onArchive, onOpenInNewTab, onOpenInSidePeek }: {
-  anchor: { x: number; y: number }; title: string; editable: boolean; archived: boolean;
-  /** Waiting for the read its rows follow, unseen (useAccessHold). */
-  held?: boolean;
-  /** Under its page it may not be a favorite yet: the first line adds it. */
-  favorite: boolean;
-  /** A database that is its own page says "즐겨찾기 해제" as a page's row does (RowMenuSidebarActions). */
-  fullPage?: boolean;
-  /** Who edited it last — with editorId their face and name on a line of their own, as a page's row (RowMenuEditedFoot). */
-  edited: { name: string; at?: string; editorId?: string | null } | null;
-  onClose(): void; onUnfavorite(): void; onCopyLink(): void; onRename(): void; onMove(anchor: MovePopoverAnchor | null): void;
-  onArchive?(): void; onOpenInNewTab(): void; onOpenInSidePeek(): void;
-}) {
-  const { t } = useTranslation(["rowMenu", "blockHandle", "pageArchive"]);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const place = usePopoverPlacement(menuRef, (size, viewport) => placeAtPoint(anchor, size, viewport), [anchor], undefined,
-    { kind: "menu", onEscape: onClose, onOutsidePress: onClose });
-  const item = (key: string, icon: ReactNode, label: string, onClick: () => void, hint?: string) => (
-    <NativeActionMenuItem key={key} textValue={label} className={styles.item} data-menu-item data-favorite-database-action={key} role="menuitem" onClick={onClick}>
-      {icon}<span>{label}</span>{hint ? <span className={styles.itemHint}>{hint}</span> : null}
-    </NativeActionMenuItem>
-  );
-  return createPortal(
-    <>
-      <button type="button" className={styles.backdrop} style={popoverBackdropStyle(place)} tabIndex={-1} aria-label={t("rowMenu:aria.closePageActions")} onClick={onClose} />
-      <div ref={menuRef} className={`${styles.menu} ${styles.contextMenu}`} data-row-menu-variant="sidebar" data-favorite-database-menu
-        style={{ "--menu-x": `${anchor.x}px`, "--menu-y": `${anchor.y}px`, ...(place ? popoverPlacementStyle(place) : {}), ...(held ? accessHeldStyle : {}) } as CSSProperties}
-        onClick={(event) => event.stopPropagation()}>
-        <div className={styles.sectionLabel}>{t("blockHandle:database.title")}</div>
-        <NativeActionMenu aria-label={t("rowMenu:aria.pageActionsFor", { title })} autoFocus>
-          {favorite ? item("favorite", <StarFilled size="regular" aria-hidden="true" />, t(fullPage ? "rowMenu:actions.unfavorite" : "rowMenu:actions.removeFromFavorites"), onUnfavorite)
-            : item("favorite", <Star size="regular" aria-hidden="true" />, t("rowMenu:actions.addToFavorites"), onUnfavorite)}
-          <Separator className={styles.divider} />
-          {item("copy-link", <LinkIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.copyLink"), onCopyLink)}
-          {editable ? item("rename", <ComposeIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.rename"), onRename, menuKeyHint("⌘⇧R")) : null}
-          {/* "옮기기" opens where the menu was, as a page row's does. */}
-          {editable ? item("move", <MoveIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.moveTo"), () => {
-            const rect = movePopoverAnchorOf(menuRef.current);
-            onMove(rect ? { ...rect, top: rect.top - 4, bottom: rect.top - 4 } : null);
-          }, menuKeyHint("⌘⇧P")) : null}
-          {editable && onArchive ? item("archive", <ArchiveIcon size="regular" aria-hidden="true" />, archived ? t("pageArchive:unarchive") : t("rowMenu:actions.archive"), onArchive) : null}
-          <Separator className={styles.divider} />
-          {item("new-tab", <OpenInNew size="regular" aria-hidden="true" />, t("rowMenu:actions.openInNewTab"), onOpenInNewTab, menuKeyHint("⌘⇧↵"))}
-          {item("side-peek", <SidePeekIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.openInSidePeek"), onOpenInSidePeek, menuKeyHint("⌥Click"))}
-        </NativeActionMenu>
-        {edited ? <RowMenuEditedFoot name={edited.name} editorId={edited.editorId} at={edited.at} marker="favorite-database-edited" /> : null}
-      </div>
-    </>,
-    document.body,
   );
 }

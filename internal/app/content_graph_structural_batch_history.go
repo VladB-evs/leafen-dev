@@ -108,7 +108,7 @@ func (history *structuralBatchHistory) capture(
 ) *pageHistoryGraphCapture {
 	capture := &pageHistoryGraphCapture{
 		parents: map[string]struct{}{}, changedIDs: map[string]struct{}{}, deletedIDs: map[string]struct{}{},
-		movedIDs: map[string]struct{}{}, placedIn: map[string]struct{}{},
+		movedIDs: map[string]struct{}{}, placedIn: map[string]struct{}{}, reordered: map[string]struct{}{},
 	}
 	place := func(parentID string) {
 		capture.parents[parentID] = struct{}{}
@@ -136,8 +136,14 @@ func (history *structuralBatchHistory) capture(
 		}
 	}
 	for parentID, order := range orders {
-		if !slices.Equal(history.orders[parentID], order) {
-			place(parentID)
+		previous := history.orders[parentID]
+		if slices.Equal(previous, order) {
+			continue
+		}
+		place(parentID)
+		// Blocks added at the end leave the ones before them in place.
+		if len(order) < len(previous) || !slices.Equal(order[:len(previous)], previous) {
+			capture.reordered[parentID] = struct{}{}
 		}
 	}
 	return capture

@@ -19,6 +19,10 @@
       "caption": "Je telefoon, mensen met wie je samenwerkt en AI-apps zoals Claude openen Leafen op dat adres."
     }
   ],
+  "networkScene": {
+    "title": "Vandaag alleen dit netwerk",
+    "caption": "Op dit moment openen telefoons en computers op hetzelfde netwerk Leafen. Buiten dat netwerk komen ze er niet in."
+  },
   "mock": {
     "pageTitle": "Aan de slag",
     "unreachable": "Deze site is niet bereikbaar",

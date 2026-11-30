@@ -8,6 +8,7 @@ import { useOpenCommentCard } from "@/components/comments/openCommentCard";
 import { openBlockToolMenu, requestEditorBlockCommand } from "./editorCommands";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { focusBlockControlSettled } from "./focus";
+import { keptFullWidth } from "./frameKeptWidth";
 import { mediaColumnRatio, type MediaToolsMode, type MediaToolsRoom, useMediaToolsFold } from "./mediaToolsFold";
 import styles from "./editorStyles.generated.module.css";
 
@@ -32,7 +33,7 @@ export function ImageBlockTools({ adapter, block, align, mode = "image", canAlig
    * 미디어 소스 보기" and the menu).
    */
   mode?: MediaToolsMode;
-  /** A picture as wide as its column has nothing to align, as Notion's. */
+  /** A picture as wide as its column has nothing to align, as Notion's; nor has any block at full width (keptFullWidth). */
   canAlign?: boolean;
   /** Where a picture's room that folds its tools is read: its block's, or its frame's (useMediaToolsFold). */
   foldRoom?: MediaToolsRoom;
@@ -86,7 +87,7 @@ export function ImageBlockTools({ adapter, block, align, mode = "image", canAlig
           {counted ? <span>{discussions}</span> : null}
         </button>
       ) : null}
-      {canAlign ? <span className={styles.imageAlignWrap}>
+      {canAlign && !keptFullWidth(block.content) ? <span className={styles.imageAlignWrap}>
         <button type="button" aria-label={blockItemText("image.tools.align")} data-icon-tip={blockItemText("image.tips.align")} data-tip-side="top"
           aria-expanded={aligning} data-image-tool="align" onClick={() => setAligning((open) => !open)}>
           <ImageAlignIcon align={align} size="small" aria-hidden="true" />

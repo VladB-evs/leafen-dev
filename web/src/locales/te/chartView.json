@@ -31,7 +31,8 @@
     "donut": "డోనట్",
     "number": "సంఖ్య"
   },
-  "dateRangeDays": "{{count}} రోజులు",
+  "dateRangeDays_one": "{{count}} రోజు",
+  "dateRangeDays_other": "{{count}} రోజులు",
   "empty": "ఖాళీ",
   "legend": "చార్ట్ లెజెండ్",
   "missingProperty": "సేవ్ చేసిన ప్రాపర్టీ",

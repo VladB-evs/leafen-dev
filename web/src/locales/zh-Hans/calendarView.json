@@ -22,7 +22,7 @@
   },
   "gridAriaLabel": "{{title}} 日历",
   "cell": {
-    "ariaLabel": "{{date}}，{{count}} 项",
+    "ariaLabel_other": "{{date}}，{{count}} 个项目",
     "newRowAriaLabel": "在 {{date}} 新建行"
   },
   "card": {

@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "امکان جابه‌جایی بلوک به اینجا وجود ندارد",
   "copyViewLink": "کپی پیوند نما",
   "deletedBlock": "۱ بلوک حذف شد",
-  "deletedBlocks": "{{count}} بلوک حذف شد",
+  "deletedBlocks_one": "{{count}} بلوک حذف شد",
+  "deletedBlocks_other": "{{count}} بلوک حذف شد",
   "duplicateView": "تکثیر نما",
   "editIcon": "ویرایش آیکون",
   "editLayout": "ویرایش چیدمان",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "شرح تصویر",
     "closePreview": "بستن پیش‌نمایش تصویر",
+    "closeKey": "Esc",
     "editLink": "ویرایش پیوند",
     "invalidLink": "یک پیوند معتبر تصویر جای‌گذاری کنید.",
     "preview": "پیش‌نمایش تصویر",
@@ -164,7 +166,11 @@
     "cropFailed": "تصویر برش داده نشد. تصویر فعلی حفظ می‌شود.",
     "loadFailed": "بارگذاری تصویر ناموفق بود.",
     "notFound": "فایل تصویر وجود ندارد.",
-    "failedAt": "{{host}} (خطا {{status}})"
+    "failedAt": "{{host}} (خطا {{status}})",
+    "back": "بازگشت",
+    "next": "بعدی",
+    "place_one": "{{position}} از {{count}}",
+    "place_other": "{{position}} از {{count}}"
   },
   "media": {
     "audioCaption": "شرح صدا",
@@ -219,6 +225,7 @@
     "openNamedInApp": "باز کردن {{fileName}} در {{app}}",
     "previewNamed": "پیش‌نمایش {{fileName}}",
     "previewDownload": "دانلود",
+    "previewDownloadDocument": "دانلود فایل",
     "previewFailed": "پیش‌نمایش این سند در اینجا ممکن نیست. برای باز کردن آن، دانلودش کنید.",
     "previewUnavailable": "بارگذاری پیش‌نمایش ممکن نیست",
     "previewUnavailableReason": "این فایل به دلیل خطا بارگذاری نشد.",
@@ -228,6 +235,7 @@
     "previewAdded": "به صفحه افزوده شد",
     "previewAddFailed": "افزودن آن به آن صفحه ممکن نشد",
     "previewAddNoAccess": "افزودن ممکن نشد: اجازهٔ ویرایش آن صفحه را ندارید",
+    "previewAddLocked": "افزودن ممکن نشد: آن صفحه قفل است. ابتدا از «قفلشده» در بالای صفحه، قفل آن را باز کنید.",
     "previewCurrentPage": "صفحه فعلی",
     "previewNoPages": "بدون نتیجه",
     "previewNewPrivatePage": "صفحهٔ خصوصی جدید",

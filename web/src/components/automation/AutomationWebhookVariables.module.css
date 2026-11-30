@@ -213,6 +213,11 @@
   border: 1px solid var(--danger);
   box-shadow: none;
 }
+/* Typed in, the blue ring stands inside and outside that red edge, as a
+   formula's message box (automationMessageField.module.css). */
+.softBox[data-invalid]:focus-within {
+  box-shadow: var(--name-field-ring-focus);
+}
 
 /* A page line's formula: its code where the words go, 14px mono on their line; pressing it opens its editor. */
 .formulaCode {

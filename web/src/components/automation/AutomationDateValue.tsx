@@ -5,12 +5,14 @@ import { ArrowLeft, CalendarIcon, CheckIcon, ChevronDown, ChevronRight } from "@
 import { clockForDay } from "@/lib/dateReminders";
 import { useWeekStartDay } from "@/lib/displayPreferences";
 import { activeDateLocale } from "@/lib/i18n";
+import { dateOnWritersClock } from "@/lib/writerClock";
 import { readCivilDate } from "@/lib/nativeDate";
 import { NativeDateCalendar } from "@/lib/nativeDateCalendar";
 import type { AutomationAction, AutomationValueExpression, EditPropertyAutomationAction } from "@/lib/types";
-import { pickInRange, rangeCalendarMarks, type DateRangeEnd } from "@/components/database/dateRangeCalendar";
-import { dateKey, formatDateDraft, formatTime12, formatTimeDraft, parseDate, parseDateDraftIn, parseTimeDraft, writtenDateRange } from "@/components/database/dateUtils";
+import { pickInRange, rangeCalendarMarks, shownCalendarDays, type DateRangeEnd } from "@/components/database/dateRangeCalendar";
+import { dateKey, formatDateDraft, formatTime12, formatTimeDraft, parseDate, parseDateDraftIn, parseTimeDraft, storedTimeZone, writtenDateRange } from "@/components/database/dateUtils";
 import { DateDraftInput, DateSwitchRow } from "@/components/database/PropertyDateEditorOptions";
+import { refusedText } from "@/components/database/DateDraftTip";
 import { DateEditorSheet } from "@/components/database/DateEditorFrame";
 import { useSidebarLayout } from "@/components/shell/AppShell";
 import cellStyles from "@/components/database/databaseSheet";
@@ -177,7 +179,7 @@ const timeOf = (part: string) => part.length > 10 ? part.slice(11, 16) : "";
  * the sheet's own groups.
  */
 function AutomationDatePicker({ value, sheet, onChange, onClear }: {
-  value: unknown; sheet?: boolean; onChange(value: string): void; onClear(): void;
+  value: unknown; sheet?: boolean; onChange(value: unknown): void; onClear(): void;
 }) {
   const { t } = useTranslation("propertyCell");
   const weekStart = useWeekStartDay();
@@ -197,17 +199,24 @@ function AutomationDatePicker({ value, sheet, onChange, onClear }: {
   const part = (day: string, time: string, timed = withTime, clockDay = day) => timed ? `${day}T${time || clockForDay(clockDay)}` : day;
   const send = (nextStart: string, nextEnd: string, ranged = withEnd) => {
     setDrafts(drafted(nextStart, nextEnd));
-    onChange(ranged && nextEnd && nextEnd !== nextStart ? `${nextStart}/${nextEnd}` : nextStart);
+    // Its time is the moment it names on the setter's clock, or on the zone it keeps (writerClock.ts).
+    const last = ranged && nextEnd && nextEnd !== nextStart ? nextEnd : "", own = storedTimeZone(value);
+    onChange(dateOnWritersClock(own && timeOf(nextStart) ? { start: nextStart, ...(last ? { end: last } : {}), timeZone: own }
+      : last ? `${nextStart}/${last}` : nextStart));
   };
   // A typed day or time replaces its end; one past the other end moves both.
   // An empty value's field shows today; left as it is (not Enter), the value
   // stays empty, as Notion's (seen 2026-11-10: "날짜 선택" then "완료" clears). A touch screen's own
   // picker gives its day or time at once (picked), as Notion's phone (seen 2026-11-15 on a Galaxy A90).
-  const commit = (side: DateRangeEnd, asked: boolean, picked: { day?: string; time?: string } = {}) => {
+  // Typed text that reads as none stays, refused (DateDraftTip).
+  const commit = (side: DateRangeEnd, asked: boolean, typedIn: "day" | "time", picked: { day?: string; time?: string } = {}) => {
     if (!asked && !start && side === "start" && drafts.start === drafted().start) return;
-    const day = parseDateDraftIn(picked.day ?? (side === "start" ? drafts.start : drafts.end));
-    const time = parseTimeDraft(picked.time ?? (side === "start" ? drafts.startTime : drafts.endTime)) ?? timeOf(side === "start" ? start : end);
-    if (!day) return setDrafts(drafted());
+    const dayText = picked.day ?? (side === "start" ? drafts.start : drafts.end);
+    const timeText = picked.time ?? (side === "start" ? drafts.startTime : drafts.endTime);
+    const day = parseDateDraftIn(dayText), readTime = parseTimeDraft(timeText);
+    if (typedIn === "time" && !readTime) return refusedText(timeText, () => setDrafts(drafted()));
+    const time = readTime ?? timeOf(side === "start" ? start : end);
+    if (!day) return refusedText(typedIn === "day" ? dayText : "", () => setDrafts(drafted()));
     const typed = part(dateKey(day), time);
     if (side === "start") return send(typed, withEnd ? (end && end >= typed ? end : typed) : "");
     const from = start || part(today, "");
@@ -230,15 +239,17 @@ function AutomationDatePicker({ value, sheet, onChange, onClear }: {
     const from = at(start || today);
     send(from, end ? at(end) : withEnd ? from : "");
   };
-  const anchor = readCivilDate(dayOf(active === "end" && end ? end : start) || today);
-  const marks = rangeCalendarMarks(dayOf(start) || today, dayOf(end) || null, active);
+  // The calendar marks the reader's days of a time kept on another clock, a press writing that day on its own (shownCalendarDays).
+  const shown = written ? shownCalendarDays(value) : { start: null, end: null };
+  const anchor = readCivilDate((active === "end" && end ? shown.end : shown.start) ?? today);
+  const marks = rangeCalendarMarks(shown.start ?? today, end ? shown.end : null, active);
   const pair = (side: DateRangeEnd, autoFocus: boolean) => {
     const timeKey = side === "start" ? "startTime" as const : "endTime" as const;
     const ringed = withEnd && active === side;
     const day = <DateDraftInput label={t(side === "start" ? "editDateProperty" : "endDate")} value={drafts[side]} data={side}
       iso={dayOf(side === "start" ? start : end || start) || today}
       autoFocus={autoFocus} active={ringed && !withTime} onChange={(next) => setDrafts((current) => ({ ...current, [side]: next }))}
-      onCommit={(asked, picked) => commit(side, asked, { day: picked })} onReset={() => setDrafts(drafted())} />;
+      onCommit={(asked, picked) => commit(side, asked, "day", { day: picked })} onReset={() => setDrafts(drafted())} />;
     // One box with a time or without, so switching it keeps the day's field and its focus.
     return <div key={side} className={withTime ? dateStyles.pair : dateStyles.pairOff} data-date-pair={withTime ? "" : undefined}
       data-active={withTime && ringed ? "true" : undefined}>
@@ -246,7 +257,7 @@ function AutomationDatePicker({ value, sheet, onChange, onClear }: {
       {withTime ? <DateDraftInput label={t(side === "start" ? "time" : "endTime")} value={drafts[timeKey]} data={`${side}-time`}
         iso={timeOf(side === "start" ? start : end || start) || clockForDay(dayOf(start) || today)}
         onChange={(next) => setDrafts((current) => ({ ...current, [timeKey]: next }))}
-        onCommit={(asked, picked) => commit(side, asked, { time: picked })} onReset={() => setDrafts(drafted())} /> : null}
+        onCommit={(asked, picked) => commit(side, asked, "time", { time: picked })} onReset={() => setDrafts(drafted())} /> : null}
     </div>;
   };
   const parts = <>

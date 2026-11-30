@@ -35,13 +35,16 @@ func replaceProductFileBlockReference(
 			return err
 		}
 	}
-	fileID := graphBlockKeptFileID(block)
-	if fileID == "" {
-		return nil
+	fileIDs, err := graphBlockKeptFileIDs(app, workspaceID, block)
+	if err != nil || len(fileIDs) == 0 {
+		return err
+	}
+	files := make(graphFilesValue, len(fileIDs))
+	for index, fileID := range fileIDs {
+		files[index] = graphFileValueItem{FileID: fileID}
 	}
 	return insertProductFileReferences(
-		app, workspaceID, pageID, productFileReferenceOwnerBlock, block.ID, "",
-		graphFilesValue{{FileID: fileID}},
+		app, workspaceID, pageID, productFileReferenceOwnerBlock, block.ID, "", files,
 	)
 }
 
@@ -79,6 +82,7 @@ func deleteProductFileBlockReferences(
 			affected = append(affected, row.FileID)
 		}
 	}
+	noteReleasedFiles(app, pageID, affected...)
 	return reconcileProductFileReferenceLifecycle(app, workspaceID, affected)
 }
 
@@ -111,6 +115,7 @@ func deleteProductFileRowReferences(
 	workspaceID, pageID, rowID, propertyID string,
 ) error {
 	rows := []struct {
+		RowID  string `db:"owner_id"`
 		FileID string `db:"file_id"`
 	}{}
 	err := app.DB().NewQuery(`
@@ -119,7 +124,7 @@ func deleteProductFileRowReferences(
 			AND [[owner_kind]] = {:ownerKind}
 			AND ({:rowId} = '' OR [[owner_id]] = {:rowId})
 			AND ({:propertyId} = '' OR [[property_id]] = {:propertyId})
-		RETURNING [[file_id]]
+		RETURNING [[owner_id]], [[file_id]]
 	`).Bind(dbx.Params{
 		"workspaceId": workspaceID, "pageId": pageID,
 		"ownerKind": productFileReferenceOwnerRow,
@@ -130,6 +135,7 @@ func deleteProductFileRowReferences(
 	}
 	fileIDs := make([]string, 0, len(rows))
 	for _, row := range rows {
+		noteReleasedFiles(app, row.RowID, row.FileID)
 		fileIDs = append(fileIDs, row.FileID)
 	}
 	return reconcileProductFileReferenceLifecycle(app, workspaceID, fileIDs)
@@ -166,6 +172,7 @@ func deleteProductFileSourceReferences(
 	workspaceID, pageID, sourceID string,
 ) error {
 	rows := []struct {
+		RowID  string `db:"owner_id"`
 		FileID string `db:"file_id"`
 	}{}
 	err := app.DB().NewQuery(`
@@ -177,7 +184,7 @@ func deleteProductFileSourceReferences(
 				WHERE [[workspace_id]] = {:workspaceId} AND [[page_id]] = {:pageId}
 					AND [[data_source_id]] = {:sourceId}
 			)
-		RETURNING [[file_id]]
+		RETURNING [[owner_id]], [[file_id]]
 	`).Bind(dbx.Params{
 		"workspaceId": workspaceID, "pageId": pageID,
 		"rowOwnerKind":  productFileReferenceOwnerRow,
@@ -189,6 +196,7 @@ func deleteProductFileSourceReferences(
 	}
 	fileIDs := make([]string, 0, len(rows))
 	for _, row := range rows {
+		noteReleasedFiles(app, row.RowID, row.FileID)
 		fileIDs = append(fileIDs, row.FileID)
 	}
 	return reconcileProductFileReferenceLifecycle(app, workspaceID, fileIDs)

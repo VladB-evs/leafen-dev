@@ -1,5 +1,5 @@
 import type { GraphProperty, GraphRow, GraphRowValue } from "@/contentGraph";
-import { readCSVCheckbox, readCSVDate, readCSVNumber } from "@/lib/csvImportModel";
+import { readCSVCheckbox, readCSVNumber } from "@/lib/csvImportModel";
 import { directoryPeople, personName } from "@/lib/peopleDirectory";
 import type { DbProperty, Page } from "@/lib/types";
 import { absolutePageUrl } from "@/lib/navigation";
@@ -16,7 +16,8 @@ import { rollupShownText } from "./rollupDateDisplay";
 import { rollupShownFunction } from "./rollupPolicy";
 import { rollupFormatProperty, rollupNumberText } from "./rollupNumberDisplay";
 import { valueAsRead } from "./valueAsRead";
-import { copiedDateForProperty, dateKey, formatDateForProperty, instantOnViewerClock, parseDateDraftIn, withDateRange } from "./dateUtils";
+import { copiedDateForProperty, formatDateForProperty, instantOnViewerClock } from "./dateUtils";
+import { pastedDateColumnDayFirst, pastedDateValue } from "./tablePasteDates";
 import { fileAttachmentAddress, normalizeFileAttachments } from "./files";
 
 // Copied cells read as Notion's copy gives them (seen 2026-11-02, 11-04,
@@ -222,8 +223,12 @@ function byName<T extends { name: string }>(list: readonly T[], name: string) {
   return list.find((item) => item.name.trim().toLocaleLowerCase() === wanted);
 }
 
-/** The value pasted text gives a cell of this column, null when its type reads nothing in it. */
-export function tableCellFromText(property: GraphProperty, text: string, pages: TableClipboardPages): GraphRowValue {
+/**
+ * The value pasted text gives a cell of this column, null when its type reads
+ * nothing in it; a date's days of two numbers in the order its pasted column
+ * reads them (`dayFirst`, tablePasteDates.ts), the cell's own when it is alone.
+ */
+export function tableCellFromText(property: GraphProperty, text: string, pages: TableClipboardPages, dayFirst?: boolean): GraphRowValue {
   const typed = text.trim();
   const value = (next: unknown): GraphRowValue => ({ type: property.type, value: next });
   if (!typed) return value(null);
@@ -261,12 +266,7 @@ export function tableCellFromText(property: GraphProperty, text: string, pages: 
     }
     case "date": {
       const dateFormat = (property.config as { dateFormat?: string } | undefined)?.dateFormat;
-      const day = (part: string) => {
-        const parsed = parseDateDraftIn(part, dateFormat);
-        return parsed ? dateKey(parsed) : readCSVDate(part) ?? "";
-      };
-      const [start = "", end = ""] = typed.split(/\s*→\s*/u).map(day);
-      return value(start ? withDateRange(null, start, end) : null);
+      return value(pastedDateValue(typed, dateFormat, dayFirst ?? pastedDateColumnDayFirst([typed], dateFormat)));
     }
     default:
       return value(typed);

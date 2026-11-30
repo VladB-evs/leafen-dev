@@ -156,10 +156,10 @@ export function usePageCollaboration(
      */
     isHeld?: () => Promise<boolean>;
     /**
-     * The position of the page's blocks drawn now: the room's text waits for
-     * it as a connection opens (lib/roomTextOnJoin.ts). Without, it doesn't.
+     * The position of the page's blocks drawn now, or `settled` the page's position however reached: the room's text
+     * waits for it as a connection opens (lib/roomTextOnJoin.ts) and behind a change not drawn. Without, it doesn't.
      */
-    blocksShownAt?: () => number;
+    blocksShownAt?: (settled?: boolean) => number;
   } = {},
 ): PageCollaboration {
   const editable = options.editable;
@@ -337,8 +337,8 @@ export function usePageCollaboration(
       // those kept here (lib/pageTextBehindKeptChanges.ts); the words read with the blocks go in as drawn (lib/pageWordsWithBlocks.ts).
       sendHeldText = openWordsWithBlocks(pageId, ydoc, provider, holdTextBehindBlockChanges(provider, ydoc, pageId, keepOwnText));
       holdRoomTextBehindKeptChanges(provider, pageId, roomWait.signal, () => { if (!disposed) setCatchUps((current) => current + 1); });
-      // What the room brings as it opens waits for the page's blocks to stand where its did.
-      joinGate.current = holdRoomTextOnJoin(provider, ydoc, () => blocksShownAt.current?.() ?? Number.MAX_SAFE_INTEGER);
+      // What the room brings as it opens waits for the page's blocks to stand where its did, as do words of a change not drawn.
+      joinGate.current = holdRoomTextOnJoin(provider, ydoc, (settled) => blocksShownAt.current?.(settled) ?? Number.MAX_SAFE_INTEGER);
       // After the text held goes as the page goes: written down at once, the copy's store having no time (lib/pageTextLeaving.ts).
       window.addEventListener("pagehide", flushForPageHide);
       // What the server tells the room: block changes, comments and rows read (lib/pageRoomAnnouncements.ts).
@@ -373,9 +373,9 @@ export function usePageCollaboration(
           setCollaborationState(collaborationStatusReadFailure(error, fallback));
         });
       };
-      // A change of the page's lines told as it is committed, with its text (lib/roomGraphChange.ts).
+      // A change of the page's lines told as it is committed, with its text, held for its blocks when not drawn (lib/roomGraphChange.ts).
       provider.messageHandlers[ROOM_GRAPH_CHANGE_FRAME] = (_encoder, decoder, room) => {
-        if (!disposed) hearRoomGraphFrame(pageId, decoder, (words) => Y.applyUpdate(ydoc, words, room));
+        if (!disposed) hearRoomGraphFrame(pageId, decoder, (words) => Y.applyUpdate(ydoc, words, room), joinGate.current?.holdWords);
       };
       // The connection is kept by asking it, and started again when it doesn't open (lib/pageRoomLiveness.ts).
       stopAsking = keepRoomConnectionAsked(provider, () => disposed);

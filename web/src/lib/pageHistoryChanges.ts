@@ -1,15 +1,22 @@
 import type {
   PageHistoryBlock, PageHistoryDatabase, PageHistoryDatabaseRow, PageHistorySnapshotResponse,
 } from "@/pageHistoryWire.generated";
+import {
+  pageHistorySpanChanges, pageHistoryTextChanges, type PageHistoryTextMakers, type PageHistoryTextPart,
+} from "@/lib/pageHistoryTextDiff";
+import { pageHistoryMarkKey, type PageHistoryMarkMakers } from "@/lib/pageHistoryMakers";
+import type { TextSpan } from "@/lib/types";
+
+export { pageHistoryTextChanges, type PageHistoryTextPart };
 
 // What a version changed, as Notion's version history marks it (seen
 // 2026-10-01): the block it changed outlined in blue, the words it added on
 // its author's color's tint, and the words it took out struck through in
 // that color where they stood. A database's rows are marked the same way: a
 // new row on the tint, a changed row outlined with its changed values on the
-// tint, and a row taken away kept where it stood, outlined, on red.
-
-export type PageHistoryTextPart = { text: string; change?: "added" | "removed" };
+// tint, and a row taken away kept where it stood, outlined, on red. Where
+// more than one maker changed the entry, each one's words in their own color
+// (pageHistoryMakers.ts).
 
 // A page's maker and last editor, each with when, which a version reads from
 // the versions (page_history_automatic_values.go), not a value it changed:
@@ -36,56 +43,14 @@ function sameStoredValue(left: unknown, right: unknown): boolean {
     && sameStoredValue((left as Record<string, unknown>)[key], (right as Record<string, unknown>)[key]));
 }
 
-// Past this many word pairs the comparison marks the block alone.
-const MAX_TOKEN_PAIRS = 40_000;
-
-function tokens(text: string) {
-  return text.match(/\s+|[^\s]+/gu) ?? [];
-}
-
-function pushPart(parts: PageHistoryTextPart[], text: string, change?: PageHistoryTextPart["change"]) {
-  const last = parts.at(-1);
-  if (last && last.change === change) last.text += text;
-  else parts.push(change ? { text, change } : { text });
-}
-
-/** The words of one text against another's, kept, added and removed, in reading order. */
-export function pageHistoryTextChanges(before: string, after: string): PageHistoryTextPart[] {
-  const from = tokens(before);
-  const to = tokens(after);
-  if (from.length * to.length > MAX_TOKEN_PAIRS) return after ? [{ text: after }] : [];
-  // The longest run of words both share, then the rest as added or removed.
-  const lengths = Array.from({ length: from.length + 1 }, () => new Array<number>(to.length + 1).fill(0));
-  for (let i = from.length - 1; i >= 0; i -= 1) {
-    for (let j = to.length - 1; j >= 0; j -= 1) {
-      lengths[i][j] = from[i] === to[j] ? lengths[i + 1][j + 1] + 1 : Math.max(lengths[i + 1][j], lengths[i][j + 1]);
-    }
-  }
-  const parts: PageHistoryTextPart[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < from.length || j < to.length) {
-    if (i < from.length && j < to.length && from[i] === to[j]) {
-      pushPart(parts, to[j]);
-      i += 1;
-      j += 1;
-    } else if (i < from.length && (j === to.length || lengths[i + 1][j] >= lengths[i][j + 1])) {
-      // A replaced word reads taken out, then put in.
-      pushPart(parts, from[i], "removed");
-      i += 1;
-    } else {
-      pushPart(parts, to[j], "added");
-      j += 1;
-    }
-  }
-  return parts;
-}
-
 /**
  * The blocks a version changed from the one before it, each with its text's
- * parts: a new block's text added whole, a changed one's words compared. A
- * restore brings its new blocks back whole, their words as they read, each
- * among `returned` (the preview tints the block, PageHistoryPreview).
+ * parts: a new block's text added whole, a changed one's words compared
+ * character by character (pageHistorySpanChanges), its mentions and
+ * formatting as each side held them where `spansOf` reads them, and a name
+ * that isn't its words (a file's, a page's) word by word. A restore brings
+ * its new blocks back whole, their words as they read, each among `returned`
+ * (the preview tints the block, PageHistoryPreview).
  */
 export function pageHistoryBlockChanges(
   before: readonly PageHistoryBlock[],
@@ -94,23 +59,49 @@ export function pageHistoryBlockChanges(
   /** Whether `before` holds all its version's blocks; a partial one marks no block as new. */
   beforeComplete = true,
   returned?: Set<string>,
+  /** A block's text as its spans, when they read as textOf's text; else its text plain. */
+  spansOf?: (block: PageHistoryBlock) => readonly TextSpan[] | null,
+  /** Who made a block's words, where more than one maker changed the entry. */
+  makers?: PageHistoryMarkMakers | null,
 ) {
+  // A block's text as its spans, whether it has spans of its own, and
+  // whether they are its words rather than a name.
+  const read = (block: PageHistoryBlock, text: string) => {
+    const spans = spansOf?.(block);
+    return { spans: spans ?? (text ? [{ text }] : []), rich: Boolean(spans), words: Boolean(spans) || text === block.plainText.trim() };
+  };
   const previous = new Map(before.map((block) => [block.id, block]));
   const changes = new Map<string, PageHistoryTextPart[]>();
+  const madeBy = (block: PageHistoryBlock): PageHistoryTextMakers | undefined => {
+    const key = pageHistoryMarkKey({ block: block.id });
+    const latest = makers?.latest.get(key);
+    if (!latest) return undefined;
+    const steps = (makers!.states.get(key) ?? []).map((state) => {
+      const held = { ...block, content: state.content, plainText: state.plainText };
+      return { by: state.by, spans: read(held, textOf(held)).spans };
+    });
+    return { steps, latest };
+  };
   for (const block of after) {
     const old = previous.get(block.id);
     const text = textOf(block);
     if (!old) {
       if (!beforeComplete) continue;
       returned?.add(block.id);
-      changes.set(block.id, text ? [returned ? { text } : { text, change: "added" }] : []);
+      const maker = returned ? undefined : madeBy(block);
+      changes.set(block.id, !text ? [] : returned ? [{ text }]
+        : maker ? pageHistorySpanChanges([], read(block, text).spans, false, maker) : [{ text, change: "added" }]);
       continue;
     }
     if (
       old.type === block.type && old.parentId === block.parentId && old.plainText === block.plainText
       && sameStoredValue(old.content, block.content)
     ) continue;
-    changes.set(block.id, pageHistoryTextChanges(textOf(old), text));
+    const was = read(old, textOf(old)), now = read(block, text);
+    const parts = pageHistorySpanChanges(was.spans, now.spans, !was.words && !now.words, madeBy(block));
+    // Plain on both sides, the parts are their text alone.
+    changes.set(block.id, was.rich || now.rich ? parts
+      : parts.map(({ text, change, by }) => (change ? { text, change, ...(by ? { by } : {}) } : { text })));
   }
   return changes;
 }
@@ -163,15 +154,34 @@ export function pageHistoryDatabaseRowChanges(
   ];
 }
 
+/** The key of a database's further source's table: its block and the source. */
+export function pageHistoryTableKey(blockId: string, dataSourceId: string) {
+  return `${blockId}:${dataSourceId}`;
+}
+
 /**
- * Each database of a version against the entry before it, by its block. A
- * version's databases come whole with its first blocks, so one missing
- * before is new.
+ * Each table a version's databases show, by its key: a database's own (its
+ * first source's) by its block, and each further source's of a database of
+ * several by its block and that source (pageHistoryTableKey). A linked
+ * source's, which the version doesn't keep, marks nothing.
+ */
+function pageHistoryTables(databases: readonly PageHistoryDatabase[]) {
+  return databases.flatMap((database) => [
+    [database.blockId, database] as const,
+    ...(database.sources ?? []).filter((source) => source.dataSourceId !== database.dataSourceId && !source.linked)
+      .map((source) => [pageHistoryTableKey(database.blockId, source.dataSourceId ?? ""), source] as const),
+  ]);
+}
+
+/**
+ * Each table of a version's databases against the entry before it, by its
+ * key. A version's databases come whole with its first blocks, so one
+ * missing before is new.
  */
 export function pageHistoryDatabaseChanges(before: readonly PageHistoryDatabase[], after: readonly PageHistoryDatabase[]) {
-  const previous = new Map(before.map((database) => [database.blockId, database]));
-  return new Map(after.map((database) => [
-    database.blockId, pageHistoryDatabaseRowChanges(previous.get(database.blockId), database),
+  const previous = new Map(pageHistoryTables(before));
+  return new Map(pageHistoryTables(after).map(([key, table]) => [
+    key, pageHistoryDatabaseRowChanges(previous.get(key), table),
   ]));
 }
 
@@ -181,14 +191,14 @@ export function pageHistoryDatabaseChanges(before: readonly PageHistoryDatabase[
  * (seen 2026-10-01).
  */
 export function pageHistoryRenamedProperties(before: readonly PageHistoryDatabase[], after: readonly PageHistoryDatabase[]) {
-  const previous = new Map(before.map((database) => [database.blockId, database]));
+  const previous = new Map(pageHistoryTables(before));
   const renamed = new Map<string, ReadonlySet<string>>();
-  for (const database of after) {
-    const names = new Map((previous.get(database.blockId)?.properties ?? []).map((property) => [property.id, property.name]));
-    const changed = new Set((database.properties ?? [])
+  for (const [key, table] of pageHistoryTables(after)) {
+    const names = new Map((previous.get(key)?.properties ?? []).map((property) => [property.id, property.name]));
+    const changed = new Set((table.properties ?? [])
       .filter((property) => names.has(property.id) && names.get(property.id) !== property.name)
       .map((property) => property.id));
-    if (changed.size) renamed.set(database.blockId, changed);
+    if (changed.size) renamed.set(key, changed);
   }
   return renamed;
 }
@@ -210,14 +220,14 @@ export function pageHistoryChangedDatabases(
   after: readonly PageHistoryDatabase[],
   rowChanges: ReadonlyMap<string, readonly PageHistoryRowMark[]>,
 ) {
-  const previous = new Map(before.map((database) => [database.blockId, database]));
+  const previous = new Map(pageHistoryTables(before));
   const changed = new Set<string>();
-  for (const database of after) {
-    const old = previous.get(database.blockId);
+  for (const [key, table] of pageHistoryTables(after)) {
+    const old = previous.get(key);
     if (!old) continue;
-    if (!sameStoredValue(old.properties ?? [], database.properties ?? []) || !sameStoredValue(old.views ?? [], database.views ?? [])
-      || rowChanges.get(database.blockId)?.some((mark) => mark.change === "added")) {
-      changed.add(database.blockId);
+    if (!sameStoredValue(old.properties ?? [], table.properties ?? []) || !sameStoredValue(old.views ?? [], table.views ?? [])
+      || rowChanges.get(key)?.some((mark) => mark.change === "added")) {
+      changed.add(table.blockId);
     }
   }
   return changed;
@@ -261,6 +271,12 @@ export function pageHistoryComparison(
    * unlock: "1 / 1", the title outlined).
    */
   sources: ReadonlySet<string> = new Set(),
+  /** A block's text as its spans (pageHistoryBlockChanges). */
+  spansOf?: (block: PageHistoryBlock) => readonly TextSpan[] | null,
+  /** Who made each change, where more than one maker changed the entry (pageHistoryMarkMakers). */
+  makers?: PageHistoryMarkMakers | null,
+  /** The blocks the version moved (pageHistoryMovedBlocks). */
+  moved?: ReadonlySet<string>,
 ) {
   if (!preview || !before) return null;
   const restored = sources.has("restore");
@@ -272,9 +288,24 @@ export function pageHistoryComparison(
   const titleAfter = (preview.title ?? "").trim();
   const rowChanges = pageHistoryDatabaseChanges(before.databases, preview.databases ?? []);
   const returnedBlocks = restored ? new Set<string>() : undefined;
+  const titleKey = pageHistoryMarkKey({ title: true });
+  const titleMakers = makers?.latest.get(titleKey) ? {
+    latest: makers.latest.get(titleKey),
+    steps: (makers.states.get(titleKey) ?? []).map((state) => ({ by: state.by, spans: [{ text: state.plainText.trim() }] })),
+  } : undefined;
+  const changes = pageHistoryBlockChanges(before.blocks, preview.blocks, textOf, before.complete, returnedBlocks, spansOf, makers);
+  // A block moved and not rewritten is tinted whole, its words as they read.
+  const tinted = new Set(returnedBlocks);
+  for (const block of moved?.size ? preview.blocks : []) {
+    if (!moved!.has(block.id) || changes.get(block.id)?.some((part) => part.change)) continue;
+    const text = textOf(block);
+    changes.set(block.id, text ? [{ text }] : []);
+    tinted.add(block.id);
+  }
   return {
-    changes: pageHistoryBlockChanges(before.blocks, preview.blocks, textOf, before.complete, returnedBlocks),
-    returnedBlocks: returnedBlocks as ReadonlySet<string> | undefined,
+    changes,
+    returnedBlocks: (restored || tinted.size ? tinted : undefined) as ReadonlySet<string> | undefined,
+    moved: moved?.size ? { ids: moved, before: before.blocks } : undefined,
     rowChanges,
     renamedProperties: pageHistoryRenamedProperties(before.databases, preview.databases ?? []),
     changedDatabases: pageHistoryChangedDatabases(before.databases, preview.databases ?? [], rowChanges),
@@ -282,9 +313,11 @@ export function pageHistoryComparison(
     removedFrom: preview.hasMore ? undefined : before.blocks.filter((block) => !databaseBlocks.has(block.id)),
     // The title's words as a block's are marked: those added on the
     // author's tint, those taken out struck through (Notion's, seen
-    // 2026-11-13 and 2026-11-15, a title written and one added to).
-    titleParts: titleBefore !== titleAfter ? pageHistoryTextChanges(titleBefore, titleAfter)
-      : sources.has("page_lock") ? [{ text: titleAfter }] : undefined,
+    // 2026-11-13 and 2026-11-15, a title written and one added to). A page
+    // made untitled with words outlines its name's placeholder as part of its
+    // making (Notion's, seen 2026-11-30, two synthetic pages).
+    titleParts: titleBefore !== titleAfter ? pageHistoryTextChanges(titleBefore, titleAfter, false, titleMakers)
+      : sources.has("page_lock") || (before.versionId === "" && !titleAfter && preview.blocks.length > 0) ? [{ text: titleAfter }] : undefined,
   };
 }
 

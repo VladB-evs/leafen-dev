@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> qeyd əlavə etdi",
       "rowEdited": "<name>{{name}}</name> qeydi redaktə etdi",
       "rowRemoved": "<name>{{name}}</name> qeydi sildi",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "{{connection}} vasitəsilə"
     },
     "changesAria": "Dəyişikliklər",
     "closeHistory": "Versiya tarixçəsini bağla",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Bu versiyanın adını dəyiş",
     "restoreDatabasesHint": "Səhifədaxili verilənlər bazası öz görünüşlərini bərpa edir, bu səhifədə yaradılıbsa, xüsusiyyətləri və səhifələri də qaytarılır. Tam səhifə verilənlər bazası yalnız bu səhifəyə qayıdır və ya ondan çıxır; onun xüsusiyyətləri, görünüşləri və səhifələri olduğu kimi qalır.",
     "databaseShowsCurrent": "Bu verilənlər bazasını indiki vəziyyətində görürsünüz; bu versiyanı bərpa etmək onu olduğu kimi saxlayır.",
+    "linkedDatabaseNotKept": "Versiya tarixçəsi əlaqələndirilmiş verilənlər bazasının məzmununu saxlamır.",
     "restoreDatabases_one": "Bu səhifədəki {{count}} verilənlər bazası da bərpa olunsun?",
     "restoreDatabases_other": "Bu səhifədəki {{count}} verilənlər bazası da bərpa olunsun?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "<time>{{time}}</time> tarixinə",
     "restoredItems": "Nə bərpa olunacaq",
     "restoredPrevious": "Əvvəlki versiya bərpa edildi.",
+    "restoredKeptDatabases_one": "Əvvəlki versiya bərpa edildi. O vaxtdan bəri başqa verilənlər bazasına köçən bir verilənlər bazası cari məzmununu saxlayır: {{names}}",
+    "restoredKeptDatabases_other": "Əvvəlki versiya bərpa edildi. O vaxtdan bəri başqa verilənlər bazalarına köçən {{count}} verilənlər bazası cari məzmununu saxlayır: {{names}}",
     "restoring": "Bərpa edilir…",
     "showChanges": "Versiyadakı bütün dəyişikliklərə bax",
     "startRestore": "Bərpaya başla",
@@ -115,6 +119,8 @@
     "removedContent": "Silinmiş məzmun",
     "removedCollapse": "Silinmiş məzmunu yığ",
     "removedExpand": "Silinmiş məzmunu aç",
+    "movedContent": "Buradan köçürülmüş məzmun",
+    "movedShow": "Yeni yerini göstər",
     "byConnection": "{{name}} ({{connection}})",
     "revertConnection": "{{connection}} dəyişikliklərini geri qaytar",
     "revertConnectionBy": "{{name}} tərəfindən {{connection}} dəyişikliklərini geri qaytar",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{connection}} vasitəsilə edilən {{count}} dəyişiklik geri qaytarıldı",
     "revertedApp_one": "{{app}} tətbiqinin etdiyi {{count}} dəyişiklik geri qaytarıldı",
     "revertedApp_other": "{{app}} tətbiqinin etdiyi {{count}} dəyişiklik geri qaytarıldı",
-    "revertKept": "{{count}} dəyişiklik sonradan dəyişdirildiyi üçün qaldı",
-    "revertKeptStructure": "{{count}} dəyişiklik səhifə və ya verilənlər bazasının özü olduğu üçün qaldı",
+    "revertKept_one": "{{count}} element sonradan dəyişdiyi üçün olduğu kimi qaldı",
+    "revertKept_other": "{{count}} element sonradan dəyişdiyi üçün olduğu kimi qaldı",
+    "revertKeptStructure_one": "{{count}} element səhifə və ya verilənlər bazasının özü olduğu üçün geri qaytarılmadı",
+    "revertKeptStructure_other": "{{count}} element səhifə və ya verilənlər bazasının özü olduğu üçün geri qaytarılmadı",
     "revertNothing": "Geri qaytarılacaq heç nə yoxdur",
     "byApp": "{{name}} (tətbiq)",
     "restoreDatabaseProperties": "Verilənlər bazası xüsusiyyətlərini bərpa et",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Bu versiyadan sonra əlavə edilib — bərpa zamanı bu verilənlər bazaları səhifədən çıxarılır."
   },
   "rows": {
+    "addressCut": "Kəsilənlər: köhnə ünvanda giriş etmiş cihazlar və telefonlar, onunla göndərilmiş dəvətlər və səhifə linkləri, həmçinin xarici agentlər. İnsanlara yeni ünvanı, parolu olmayanlara isə Server → İstifadəçilər bölməsindən cihaz kodunu göndərin; agentlər yenidən qoşulacaq.",
+    "startAddressUnreached": "Linklər, dəvətlər və QR kodları serverin başlatma ayarlarındakı ünvanla (LEAFEN_PUBLIC_URL) yaradılır. Serverin işə salındığı yerdə onu indi açdığınız ünvana dəyişin və yenidən deploy edin.",
+    "startAddressUnreachedRailway": "Linklər, dəvətlər və QR kodları serverin başlatma ayarlarındakı ünvanla (LEAFEN_PUBLIC_URL) yaradılır. Onu Railway xidmətinin Variables bölməsində indi açdığınız ünvana dəyişin və dəyişikliyi deploy edin.",
+    "addressFixesCut": "Köhnə ünvan artıq Leafen-ə çatmır, ona görə yenisində yenidən daxil olun. Yeni ünvana keçirin: {{list}}",
     "bySelf": "Siz tərəfindən",
     "emptyLine": "Boş",
     "unreadDot": "Oxunmamış",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Redaktə icazəsi istəyib",
     "externalWarning": "Bu xarici şəxsdir — yalnız ona etibar edirsinizsə paylaşın",
     "requestApprovedBy": "{{name}} tərəfindən {{time}} tarixində təsdiqləndi",
+    "requestApprovedBy_self": "Sizin tərəfinizdən {{time}} tarixində təsdiqləndi",
     "requestDeclinedBy": "{{name}} tərəfindən {{time}} tarixində rədd edildi",
+    "requestDeclinedBy_self": "Sizin tərəfinizdən {{time}} tarixində rədd edildi",
     "requestDecidedBySelf": "siz",
     "approve": "Təsdiqlə",
     "viewPages_one": "{{count}} səhifəyə bax",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Qəbul edildi",
     "acknowledgeFailed": "Qəbul edilə bilmədi. Yenidən cəhd edin.",
     "addressFixes": "Siz daxil olmuş qalırsınız. Yeni ünvana keçin: {{list}}",
+    "quickAddressCut": "Kəsilənlər: köhnə ünvanda giriş etmiş cihazlar və telefonlar, onunla göndərilmiş dəvətlər və səhifə linkləri, həmçinin xarici agentlər. İnsanlara yeni ünvanı, parolu olmayanlara isə Server → İstifadəçilər bölməsindən cihaz kodunu göndərin; agentlər yenidən qoşulacaq. Server → Xaricdən giriş bölməsində seçilmiş sabit ünvan yenidən işə salmalar arasında dəyişməz qalır.",
     "permissionRoles": {
       "full_access": "Tam giriş",
       "edit": "Redaktə edə bilər",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} gün"
     },
     "sentences": {
+      "addressCut": "Leafen-in ünvanı <page>{{title}}</page> olaraq dəyişdi və köhnə ünvan artıq ona çatmır",
+      "startAddressUnreached": "Linklər hələ də <page>{{title}}</page> ünvanı ilə göndərilir, lakin bu ünvan artıq bu serverə çatmır",
       "comment": "<name>{{name}}</name> <page>{{title}}</page> səhifəsində şərh yazdı",
+      "suggestion": "<name>{{name}}</name> <page>{{title}}</page> səhifəsində düzəlişlər təklif etdi",
       "mention": "<name>{{name}}</name> <page>{{title}}</page> səhifəsində sizi qeyd etdi",
       "invite": "<name>{{name}}</name> sizi <page>{{title}}</page> səhifəsinə dəvət etdi",
       "accessRequest": "<name>{{name}}</name> <page>{{title}}</page> səhifəsinə giriş icazəsi istədi",
@@ -247,6 +265,7 @@
       "wikiExpired": "<page>{{title}}</page> üçün wiki təsdiqinin müddəti bitdi",
       "automation": "<name>{{title}}</name> mesaj göndərdi",
       "agentReconnect": "Leafenin ictimai ünvanı <page>{{title}}</page> olaraq dəyişdi: agentlərinizi yenidən qoşun",
+      "quickAddressChanged": "Leafen-in müvəqqəti ictimai ünvanı <page>{{title}}</page> olaraq dəyişdi: köhnə ünvanda açılan və ya göndərilənlər artıq ona çatmır",
       "addressMoveSoon": "Leafenin köhnə ictimai ünvanı tezliklə yönləndirməni dayandıracaq: hələ də ondan istifadə edən bağlantıları <page>{{title}}</page> səhifəsinə köçürün",
       "addressMoveEnded": "Leafenin köhnə ictimai ünvanı yönləndirməni dayandırdı: ondan istifadə etmiş bağlantıları <page>{{title}}</page> səhifəsinə köçürün",
       "addressCertificate": "<page>{{title}}</page> üçün bu serverin tələb etmədiyi sertifikat ortaya çıxdı: administrator onun bu serverə aid olduğunu təsdiqləyənə qədər onun ictimai ünvanı bağlıdır",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> sizi <page>{{title}}</page>-ə əlavə etdi",
       "addressChanged": "Leafenin ünvanı <page>{{title}}</page> olaraq dəyişdi",
       "permission": "<name>{{name}}</name> <page>{{title}}</page> üçün icazəni yenilədi",
+      "permission_self": "<page>{{title}}</page> üçün icazələri yenilədiniz",
       "permissionRestricted": "<name>{{name}}</name> <page>{{title}}</page> üçün girişi məhdudlaşdırdı",
-      "permissionRestored": "<name>{{name}}</name> <page>{{title}}</page> üçün miras alınan girişi bərpa etdi"
+      "permissionRestricted_self": "<page>{{title}}</page> üçün girişi məhdudlaşdırdınız",
+      "permissionRestored": "<name>{{name}}</name> <page>{{title}}</page> üçün miras alınan girişi bərpa etdi",
+      "permissionRestored_self": "<page>{{title}}</page> üçün miras alınan girişi bərpa etdiniz"
     },
     "resize": "Sol və sağ ox düymələri ilə ölçünü dəyişin",
     "edgeTip": {

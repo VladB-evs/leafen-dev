@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}}-kalender",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} elementer",
+    "ariaLabel_one": "{{date}}, {{count}} element",
+    "ariaLabel_other": "{{date}}, {{count}} elementer",
     "newRowAriaLabel": "Ny række den {{date}}"
   },
   "card": {

@@ -19,7 +19,10 @@ import { HIDDEN_LANGUAGES, LANGUAGE_OPTIONS } from "./languages";
 import { fetchAhead } from "@/lib/startSettled";
 import { englishAlsoRead } from "./englishAlsoRead";
 import { declareLocaleFontFaces } from "@/lib/localeFontFaces";
-import { firstRunLanguage } from "@/lib/firstRunLanguage";
+import { carriedLanguage, carryLanguage, firstRunLanguage } from "@/lib/firstRunLanguage";
+import { loadPageAgainBeforeDrawn } from "@/lib/appFileAgain";
+import { reloadKeepingPlace } from "@/lib/reloadKeepingPlace";
+import { countFormatter } from "@/lib/i18n";
 
 type LanguageCatalogs = Record<string, Record<string, unknown>>;
 type LanguageCatalogModule = { catalogs: LanguageCatalogs };
@@ -114,6 +117,10 @@ export function resolveSupportedLanguage(
 }
 
 const catalogPromises = new Map<string, Promise<LanguageCatalogs>>();
+// A language whose catalog didn't come is asked for anew when next needed (a
+// browser that keeps the failure fails it again); before the app first draws,
+// the page loads once more for it instead (appFileAgain.ts), waiting for that
+// rather than drawing every word as its key.
 function loadLanguageCatalogs(language: string) {
   const resolved = resolveSupportedLanguage([language]);
   const cacheKey = resolved.toLowerCase();
@@ -121,7 +128,11 @@ function loadLanguageCatalogs(language: string) {
   if (cached) return cached;
   const loader = languageLoadersByLower.get(cacheKey);
   const request: Promise<LanguageCatalogs> = loader
-    ? loader().then((module) => module.catalogs)
+    ? loader().then((module) => module.catalogs, async (error: unknown) => {
+      if (catalogPromises.get(cacheKey) === request) catalogPromises.delete(cacheKey);
+      if (await loadPageAgainBeforeDrawn()) await new Promise<never>(() => {});
+      throw error;
+    })
     : Promise.resolve({} as LanguageCatalogs);
   catalogPromises.set(cacheKey, request);
   return request;
@@ -188,12 +199,24 @@ export function browserLanguage(): string {
 
 /**
  * The language a screen without an account reads in: the one chosen on the
- * first screen before any account here (lib/firstRunLanguage.ts), else this
- * device's.
+ * first screen before any account here (lib/firstRunLanguage.ts), else the
+ * one of the person adding an account in this tab (carryLanguageToAddedAccount),
+ * else this device's.
  */
 export function signedOutLanguage(): string {
-  const chosen = normalizeLanguagePreference(firstRunLanguage());
+  const chosen = normalizeLanguagePreference(firstRunLanguage() || carriedLanguage());
   return chosen && chosen !== "system" ? chosen : browserLanguage();
+}
+
+/**
+ * Someone signed in starts adding an account: its screens before it has a
+ * language — another server's sign-in or invitation, a setup — read in the one
+ * this account chose, not the device's, which it takes without a language step
+ * (lib/firstRunLanguage.ts languageChosenAhead). One following the device carries none.
+ */
+export function carryLanguageToAddedAccount(userId: string): void {
+  const preference = storedLanguagePreference(userId);
+  if (preference && preference !== "system") carryLanguage(preference);
 }
 
 const resourceBackend: BackendModule = {
@@ -271,6 +294,7 @@ async function startI18n(language: string): Promise<unknown> {
   const started = await i18next
     .use(resourceBackend)
     .use(isolateFallback)
+    .use(countFormatter)
     .use(initReactI18next)
     .init({
       lng: language,
@@ -290,7 +314,7 @@ async function startI18n(language: string): Promise<unknown> {
         en: english,
         ...(language === "en" ? {} : { [language]: activeCatalogs }),
       },
-      interpolation: { escapeValue: false },
+      interpolation: { escapeValue: false, alwaysFormat: true },
       postProcess: ["isolateFallback"],
       postProcessPassResolved: true,
       returnNull: false,
@@ -420,6 +444,12 @@ const LANGUAGE_RELOAD_KEY = "leafen:language-reload";
  * (shouldUseAccountLanguagePreference) and storage kept it. Otherwise, or
  * when this tab's last reload for it didn't bring it, the page switches in
  * place: applying a language reloads at most once and never loops.
+ * The reload keeps the place, as any the app makes (reloadKeepingPlace):
+ * the account's language read late, on a slow server, came after an
+ * address's window had opened over the root — "/settings?section=import",
+ * the settings window over "/" — and a plain reload of "/" opened the
+ * start page instead, without the window (2026-11-29, a server 300 ms away
+ * after the language was changed elsewhere).
  * Resolves true once the page reads in the language, and false at once
  * when a reload brings it: the screen that waits on it then draws nothing
  * more in the language the page had (2026-11-19: the first run's next
@@ -435,7 +465,7 @@ export function applyAccountLanguage(userId: string, pref: string): Promise<bool
     return Promise.resolve(true);
   }
   if (persisted && shouldUseAccountLanguagePreference(window.location.pathname, true) && claimLanguageReload(language)) {
-    window.location.reload();
+    reloadKeepingPlace();
     return Promise.resolve(false);
   }
   // Its words not here, the page goes on in the language it has.

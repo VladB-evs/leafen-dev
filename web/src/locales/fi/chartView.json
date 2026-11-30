@@ -31,7 +31,8 @@
     "donut": "Rengas",
     "number": "Numero"
   },
-  "dateRangeDays": "{{count}} päivää",
+  "dateRangeDays_one": "{{count}} päivä",
+  "dateRangeDays_other": "{{count}} päivää",
   "empty": "Tyhjä",
   "legend": "Kaavion selitys",
   "missingProperty": "tallennettu ominaisuus",

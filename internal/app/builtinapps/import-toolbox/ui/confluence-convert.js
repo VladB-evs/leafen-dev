@@ -237,7 +237,7 @@ class PageConverter {
       }
       const macro = element.getAttribute("data-macro-name") ?? /(?:^|\s)([\w-]+)-macro(?:\s|$)/u.exec(classes)?.[1];
       if (macro && !LAYOUT.test(classes)) {
-        this.lose(this.labels.lossMacro.replace("{name}", macro), this.labels.lossMacroWhy);
+        this.lose(this.labels.lossMacro.replace("{{name}}", macro), this.labels.lossMacroWhy);
       }
       return this.nodes(element.childNodes, parentId);
     }
@@ -381,7 +381,7 @@ class PageConverter {
       // A macro inside text — the API's storage format puts some there — keeps its words.
       const macro = node.getAttribute("data-macro-name");
       if (macro) {
-        this.lose(this.labels.lossMacro.replace("{name}", macro), this.labels.lossMacroWhy);
+        this.lose(this.labels.lossMacro.replace("{{name}}", macro), this.labels.lossMacroWhy);
         for (const child of node.childNodes) walk(child, marks);
         return;
       }

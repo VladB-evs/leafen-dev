@@ -14,6 +14,14 @@
         "stateCheckAction": "Muat semula senarai e-mel dan semak mesej pengesahan sebelum mencuba lagi."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Simpan bahasa akaun",
+        "deniedEffect": "Bahasa anda tidak disimpan.",
+        "uncertainEffect": "Leafen tidak dapat mengesahkan sama ada bahasa anda disimpan.",
+        "stateCheckAction": "Tekan “Teruskan” lagi."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Muatkan tetapan pemberitahuan",
@@ -677,6 +685,10 @@
     "reference": "Rujukan"
   },
   "meanings": {
+    "addressNotLeafen": "Alamat ini tidak sampai ke Leafen sekarang: sesuatu yang lain menjawab di tempatnya.",
+    "temporaryAddressAskNew": "Ini alamat sementara yang berubah setiap kali Leafen dimulakan semula. Minta alamat baharu daripada pentadbir.",
+    "askLeafenAddressNow": "Semak alamat, atau tanya pentadbir sama ada alamat Leafen telah berubah.",
+    "safeRetryAtLeafenAddress": "Tiada apa-apa sampai ke Leafen, jadi selamat untuk melakukannya semula di alamat Leafen.",
     "samlAccountCreationOff": "Organisasi ini tidak mencipta akaun baharu semasa log masuk syarikat.",
     "samlAccountCreationOffNext": "Minta pentadbir organisasi anda menjemput anda.",
     "samlRetryAfterInvite": "Log masuk semula selepas anda dijemput.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Pindahkan folder data ke cakera yang lebih besar.",
     "railwayVolumeAlmostFull": "Volum Railway pelayan hampir penuh.",
     "railwayVolumeTooSmall": "Volum Railway pelayan terlalu kecil untuk menyimpan ini.",
-    "growRailwayVolume": "Dalam Railway, buka volum perkhidmatan Leafen dan pilih Live Resize. Volum boleh dibesarkan pada pelan Hobby dan Pro; volum pelan Trial atau Free kekal pada 0.5 GB.",
+    "growRailwayVolume": "Dalam projek Railway, buka volum yang dilampirkan pada perkhidmatan dan pilih Live Resize. Volum boleh dibesarkan pada pelan Hobby dan Pro; volum pelan Trial atau Free kekal pada 0.5 GB.",
     "readDoesNotChangeSavedData": "Bacaan ini tidak mengubah data yang disimpan, jadi selamat untuk mencuba lagi.",
     "reloadCurrentBackupBeforeChoosingAnother": "Muat semula sandaran semasa sebelum memilih tindakan lain.",
     "reloadCurrentBackupStateBeforeContinuing": "Muat semula keadaan sandaran semasa sebelum meneruskan.",
@@ -881,6 +893,9 @@
     "otherWorkspaceCantMoveOrLink": "Item tidak boleh dialihkan atau dipautkan antara ruang kerja.",
     "makeItAnewInThatWorkspace": "Cipta semula dalam ruang kerja itu dan salin kandungannya ke sana. Halaman penuh boleh dialihkan atau disalin ke sana dari Pindahkan ke dengan memilih ruang kerja.",
     "otherWorkspaceRefusedAgain": "Cubaan semula ditolak atas sebab yang sama.",
+    "destinationReadOnly": "Halaman yang dituju hanya membenarkan anda melihat atau memberi komen, jadi ia tidak boleh diedit.",
+    "chooseEditablePlaceOrAskEdit": "Pilih tempat yang boleh anda edit, atau minta akses edit untuk halaman itu.",
+    "destinationReadOnlyRefusedAgain": "Percubaan semula akan ditolak sehingga anda boleh mengedit halaman itu.",
     "signInEndedForThisBrowser": "Log masuk pelayar ini telah tamat tempoh atau ditamatkan.",
     "signInEndedForThisApp": "Log masuk aplikasi ini telah tamat tempoh atau ditamatkan.",
     "signInAgainToContinue": "Log masuk semula untuk meneruskan.",
@@ -908,6 +923,9 @@
     "pageInTrashCantChange": "Halaman dalam Tong Sampah tidak boleh diubah sehingga dipulihkan.",
     "restorePageThenTryAgain": "Pulihkan halaman daripada Tong Sampah, kemudian cuba lagi.",
     "tryAgainOnceRestored": "Mencuba lagi tidak akan berkesan sehingga halaman itu dipulihkan.",
+    "databaseItemInTrashCantChange": "Item pangkalan data dalam Tong Sampah tidak boleh diubah sehingga ia dipulihkan.",
+    "restoreDatabaseItemThenTryAgain": "Pulihkan item dari Tong Sampah, kemudian cuba lagi.",
+    "tryAgainOnceDatabaseItemRestored": "Mencuba lagi tidak akan berkesan sehingga item dipulihkan.",
     "optionNameHasComma": "Nama pilihan tidak boleh mengandungi koma (,).",
     "takeCommaOutOrSplitOption": "Buang koma, atau jadikannya dua pilihan.",
     "optionRefusedUntilRenamed": "Cuba lagi selepas nama diubah.",

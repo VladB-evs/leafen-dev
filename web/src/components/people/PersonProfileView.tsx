@@ -24,6 +24,7 @@ import { holdPageScrollHost } from "@/components/shell/pageScrollHost";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 import { ReadFailed } from "@/components/ReadFailed";
 import { LeafenApiError } from "@/apiTransport";
+import { nameInitial } from "@/lib/nameInitial";
 
 /**
  * A member's profile, as Notion's (seen 2026-10-12): a cover, their picture
@@ -155,7 +156,7 @@ export function PersonProfileView({ session, workspace, userId, embedded = false
                     {profile.teamspaces.map((teamspace) => (
                       <div key={teamspace.id} className={styles.sideItem}>
                         <span className={styles.sideIcon}>
-                          <KeptIconGlyph icon={teamspace.icon} fallback={teamspace.name.trim().slice(0, 1).toUpperCase() || "?"} />
+                          <KeptIconGlyph icon={teamspace.icon} fallback={nameInitial(teamspace.name)} />
                         </span>
                         <span>{teamspace.name}</span>
                       </div>

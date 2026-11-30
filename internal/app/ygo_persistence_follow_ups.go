@@ -45,7 +45,7 @@ func (p *pocketBaseYgoPersistence) runFollowUp(write func(core.App) error) error
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	return p.runOperationTransaction(p.operationStop(startedBeforeShutdown), write)
+	return p.runOperationTransaction(ctx, p.operationStop(startedBeforeShutdown), write)
 }
 
 // runKeptFollowUp runs a follow-up, left to do again as kept when the

@@ -15,13 +15,13 @@ import (
 // Emoji reactions on comments, as Notion's: a person reacts to a comment
 // with an emoji once, and reacting with it again takes it back. A comment
 // shows each emoji with the people who used it, in the order each emoji was
-// first used. Anyone who can comment on the page can react; a reaction
-// doesn't change its comment's revision, so it never refuses an edit.
+// first used there (comment_reaction_places.go). Anyone who can comment on
+// the page can react; a reaction doesn't change its comment's revision, so it
+// never refuses an edit.
 
 type storedCommentReaction struct {
 	CommentID string `db:"comment_id"`
-	UserID    string `db:"user_id"`
-	Emoji     string `db:"emoji"`
+	reactionRow
 }
 
 func registerCommentReactionRoutes(event *core.ServeEvent) {
@@ -138,6 +138,9 @@ func setCommentReactionForTarget(
 func storeCommentReaction(app core.App, commentID, workspaceID, actorID string, input commentReactionInput) (bool, error) {
 	params := dbx.Params{"commentId": commentID, "userId": actorID, "emoji": input.Emoji}
 	if !input.Reacted {
+		if _, err := app.DB().NewQuery(keepCommentReactionPlaceSQL).Bind(params).Execute(); err != nil {
+			return false, err
+		}
 		result, err := app.DB().NewQuery(`
 			DELETE FROM {{leafen_comment_reactions}}
 			WHERE [[comment_id]]={:commentId} AND [[user_id]]={:userId} AND [[emoji]]={:emoji}
@@ -174,7 +177,7 @@ func storeCommentReaction(app core.App, commentID, workspaceID, actorID string, 
 	}
 	_, err := app.DB().Insert(commentReactionsTable, dbx.Params{
 		"comment_id": commentID, "user_id": actorID, "emoji": input.Emoji,
-		"created_at": time.Now().UTC().Format(time.RFC3339Nano),
+		"created_at": time.Now().UTC().Format(reactionTimeLayout),
 	}).Execute()
 	return err == nil, err
 }
@@ -186,7 +189,7 @@ const commentReactionsBatch = 500
 
 // attachCommentReactions sets the reactions of comment records, read
 // commentReactionsBatch comments at a time: each emoji with its people in
-// the order they reacted, the emoji in the order each was first used.
+// the order they reacted, the emoji in their places (reactionsInPlace).
 func attachCommentReactions(app core.App, records []commentRecord) error {
 	rows := []storedCommentReaction{}
 	for start := 0; start < len(records); start += commentReactionsBatch {
@@ -207,25 +210,12 @@ func attachCommentReactions(app core.App, records []commentRecord) error {
 		}
 		rows = append(rows, read...)
 	}
-	byComment := map[string][]commentReaction{}
+	byComment := map[string][]reactionRow{}
 	for _, row := range rows {
-		reactions := byComment[row.CommentID]
-		at := -1
-		for index := range reactions {
-			if reactions[index].Emoji == row.Emoji {
-				at = index
-				break
-			}
-		}
-		if at < 0 {
-			reactions = append(reactions, commentReaction{Emoji: row.Emoji, UserIDs: []string{}})
-			at = len(reactions) - 1
-		}
-		reactions[at].UserIDs = append(reactions[at].UserIDs, row.UserID)
-		byComment[row.CommentID] = reactions
+		byComment[row.CommentID] = append(byComment[row.CommentID], row.reactionRow)
 	}
 	for index := range records {
-		records[index].Reactions = byComment[records[index].ID]
+		records[index].Reactions, records[index].ReactionPlaces = reactionsInPlace(byComment[records[index].ID])
 	}
 	return nil
 }

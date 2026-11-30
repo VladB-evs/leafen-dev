@@ -340,11 +340,28 @@ func notionMarkdownEmptyFileLine(blockType, caption string, apiForm bool) string
 
 // fileAddresses names a stored file for the reader: an MCP reader's by its
 // stable address (notion_page_markdown_file_blocks.go); another's by a
-// download address of theirs, under their origin, with its block's ID and
-// the file's after "#"; a reader who is no one, or a server that can't seal
-// one, names it leafen-file:<ID>.
+// download address of theirs lasting the reader's FileLifetime, under their
+// origin, its path ending with the file's own name as a JSON answer's hosted
+// file does (fileCapabilityNamedPath) and as Notion's Markdown links do (seen
+// 2026-11-29: …/<space>/<file>/<name>?X-Amz-…#notion_record=block.<block>.<space>),
+// for a program that takes a file's name and extension from it, and its
+// block's ID, the file's and the block's name for it after "#"; a reader who
+// is no one, or a server that can't seal one, names it leafen-file:<ID>.
 func (reader notionMarkdownReader) fileAddresses(app core.App, workspaceID string) func(blockID, fileID, name string) string {
 	secret, sealed := "", false
+	stored := map[string]string{}
+	storedName := func(fileID string) string {
+		if name, read := stored[fileID]; read {
+			return name
+		}
+		// dropped read: a link's last path segment only; unread, the link names no file name and still opens
+		if record, err := app.FindRecordById(filesCollection, fileID); err == nil {
+			stored[fileID] = record.GetString("original_name")
+		} else {
+			stored[fileID] = ""
+		}
+		return stored[fileID]
+	}
 	return func(blockID, fileID, name string) string {
 		if reader.PrincipalID == "" {
 			return workspaceImportFileReference + fileID
@@ -352,23 +369,26 @@ func (reader notionMarkdownReader) fileAddresses(app core.App, workspaceID strin
 		if reader.StableFiles && blockID != "" {
 			return notionMarkdownFileBlockAddress(workspaceID, blockID, fileID, name)
 		}
-		if !sealed {
-			secret, _ = fileDownloadCapabilitySecret(app)
-			sealed = true
-		}
-		token, _, err := sealFileDownloadCapabilityToken(secret, reader.PrincipalID, fileID, time.Now().UTC())
-		if secret == "" || err != nil {
-			return workspaceImportFileReference + fileID
-		}
-		fragment := url.Values{"file": {fileID}}
-		if blockID != "" {
-			fragment.Set("block", blockID)
-		}
-		if name != "" {
-			fragment.Set("name", name)
-		}
-		return reader.Origin + apiRoot + strings.Replace(fileTransferDownloadCapabilityPath, "{token}", url.PathEscape(token), 1) +
-			"#" + fragment.Encode()
+		// A reader keeping its files' addresses names each by the one its
+		// first read sealed (notionMarkdownReader.KeptFiles).
+		return reader.KeptFiles.address(blockID, fileID, name, func() string {
+			if !sealed {
+				secret, _ = fileDownloadCapabilitySecret(app)
+				sealed = true
+			}
+			token, _, err := sealFileDownloadCapabilityTokenLasting(secret, reader.PrincipalID, fileID, time.Now().UTC(), reader.FileLifetime)
+			if secret == "" || err != nil {
+				return workspaceImportFileReference + fileID
+			}
+			fragment := url.Values{"file": {fileID}}
+			if blockID != "" {
+				fragment.Set("block", blockID)
+			}
+			if name != "" {
+				fragment.Set("name", name)
+			}
+			return reader.Origin + fileCapabilityNamedPath(token, storedName(fileID)) + "#" + fragment.Encode()
+		})
 	}
 }
 

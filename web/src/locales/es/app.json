@@ -21,6 +21,8 @@
     "accept": "Aceptar la nueva clave"
   },
   "serverMoved": {
+    "addressNotLeafen": "Esta dirección ya no llega a Leafen: algo más respondió en su lugar. Comprueba la dirección o pregunta a un administrador si la dirección de Leafen cambió.",
+    "addressNotLeafenQuick": "Esta dirección temporal ya no llega a Leafen: cambia cada vez que Leafen se vuelve a iniciar. Pide a un administrador la nueva dirección.",
     "text": "Los datos de este servidor se movieron a otro servidor. Los cambios que hagas aquí no se guardan.",
     "textNoAddress": "Los datos de este servidor se movieron a otro servidor. Los cambios que hagas aquí no se guardan. Abre Leafen en la dirección del servidor que se hizo cargo de los datos.",
     "open": "Abrir el nuevo servidor",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Este servidor ahora tiene una dirección permanente, {{address}}. Esta dirección sigue funcionando aquí; continúa allí para usarla desde cualquier lugar.",
     "goOn": "Continuar en la dirección permanente",
+    "temporaryOffer": "Este servidor ahora tiene una dirección temporal, {{address}}. Cambia cada vez que Leafen se vuelve a iniciar, aunque esta dirección seguirá funcionando aquí; por ahora, continúa allí para poder usarla desde cualquier lugar.",
+    "temporaryGoOn": "Continuar en la dirección temporal",
     "dismiss": "Cerrar",
     "failed": "No se pudo transferir el inicio de sesión. Reinténtalo o inicia sesión allí con un código."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Agregar a pantalla de inicio"
   },
   "localReach": {
-    "loopbackOnly": "Solo esta computadora puede abrir esta dirección",
+    "unreached": "Los enlaces se crean con {{address}}, que ya no llega a este servidor: hasta que un administrador cambie la dirección de inicio del servidor (LEAFEN_PUBLIC_URL), no se abrirán.",
+    "fixAddress": "Cambiar la dirección",
+    "loopbackOnly": "Solo esta computadora puede abrir esta dirección.",
     "homeOnly": "Solo los dispositivos en la misma red pueden abrir esta dirección.",
-    "turnOn": "Activar el acceso externo"
+    "turnOn": "Activar el acceso externo",
+    "keepAddress": "Configurar una dirección permanente"
   },
   "startupRecovery": {
     "slowTitle": "Leafen tarda más de lo normal en iniciar",

@@ -4,7 +4,7 @@ import type { WorkspaceSearchDatabaseSource, WorkspaceSearchResult } from "../..
 import { parseStored, personValue, storePersonValue } from "@/lib/browserStorage";
 import { serverScopedName } from "@/lib/serverOrigin";
 import { pagesByIdOf } from "@/lib/pageIndex";
-import { foldSearchText, SEARCH_PAIRED } from "@/lib/textMatch";
+import { foldSearchText, hangulRunRanges, SEARCH_HANGUL, SEARCH_PAIRED } from "@/lib/textMatch";
 import { englishStemEqual } from "@/lib/englishStem";
 
 export const SEARCH_RESULT_LIMIT = 12;
@@ -81,12 +81,25 @@ export function searchTextQuery(value: string) {
 
 /**
  * Keywords as the server reads them (workspace_search_keywords.go): quoted
- * phrases and the other words; titleStart the last word typed when it is a
- * number's, which a title holds as the start of a word too (searchNumberWord);
- * endsInWord whether the last of the words is the last typed, no phrase
- * after it; whole that the words are held whole (searchKeywordWord).
+ * phrases and the other words, a word of letters and digits as its parts
+ * ("13차" is 13 and 차, as Notion's search reads it); typed the other words
+ * as typed, which a line marks (searchMarks.ts marks a word's parts itself);
+ * partBefore whether a word is such a part before its word's last, held
+ * whole; titleStart the
+ * last word typed when it is a number's, which a title holds as the start of
+ * a word too (searchNumberWord); endsInWord whether the last of the words is
+ * the last typed, no phrase after it; whole that the words are held whole
+ * (searchKeywordWord).
  */
-export type SearchKeywords = { phrases: string[][]; words: string[]; titleStart?: string; endsInWord?: boolean; whole?: boolean };
+export type SearchKeywords = {
+  phrases: string[][];
+  words: string[];
+  typed?: string[];
+  partBefore?: boolean[];
+  titleStart?: string;
+  endsInWord?: boolean;
+  whole?: boolean;
+};
 
 export const SEARCH_WORD = /[\p{L}\p{N}\p{M}]+/gu;
 // Scripts written without spaces, a word of which the server finds anywhere in a run of it.
@@ -114,8 +127,15 @@ export function readSearchKeywords(query: string): SearchKeywords {
     keywords.endsInWord = !(index % 2 === 1 && index < parts.length - 1);
     if (!keywords.endsInWord) keywords.phrases.push(words);
     else {
-      keywords.words.push(...words);
-      const last = words[words.length - 1];
+      for (const word of words) {
+        (keywords.typed ??= []).push(word);
+        const parts = searchWordParts(word);
+        (parts.length ? parts : [word]).forEach((piece, at, pieces) => {
+          keywords.words.push(piece);
+          (keywords.partBefore ??= []).push(at < pieces.length - 1);
+        });
+      }
+      const last = keywords.words[keywords.words.length - 1];
       if (searchNumberWord(last)) keywords.titleStart = last;
     }
   });
@@ -138,20 +158,27 @@ export function searchNumberWord(word: string) {
  * other word the start of a word or of a part of one or, an English one, a
  * word of its stem ("runs" holds "running"; englishStemEqual), a word of a
  * script written without spaces anywhere in a word, a number's word or part
- * whole — the title start, in a title, its start (searchNumberWord). What the
+ * whole — the title start, in a title, its start (searchNumberWord); a word
+ * of Hangul anywhere in a run of it joined across its spaces (SEARCH_HANGUL). What the
  * server finds besides comes with its results.
  */
 export function searchKeywordsHeld(keywords: SearchKeywords, text: string, inBody = false) {
   if (!keywords.phrases.length && !keywords.words.length) return false;
-  const words = searchWords(text);
+  const foldedText = foldSearchText(text);
+  const words = foldedText.match(SEARCH_WORD) ?? [];
   const starts = words.flatMap((word) => [word, ...searchWordParts(word)]);
   const holdsPhrase = (phrase: string[]) => words.some((_, start) =>
     phrase.every((word, offset) => words[start + offset] === word));
   const holdsWord = (word: string, index: number) => {
-    if (keywords.whole) return starts.includes(word) || words.some((held) => englishStemEqual(held, word));
+    // A part before its word's last is held whole, as the server's partWhole.
+    if (keywords.whole || keywords.partBefore?.[index] && !SEARCH_PAIRED.test(word)) {
+      return starts.includes(word) || words.some((held) => englishStemEqual(held, word));
+    }
     if (searchNumberWord(word) && (inBody || word !== keywords.titleStart || index !== keywords.words.length - 1)) {
       return starts.includes(word);
     }
+    // A word of Hangul anywhere in a run of it, across the spaces between its letters.
+    if (SEARCH_HANGUL.test(word)) return hangulRunRanges(foldedText, word).length > 0;
     return SEARCH_PAIRED.test(word)
       ? words.some((held) => held.includes(word))
       : starts.some((held) => held.startsWith(word)) || words.some((held) => englishStemEqual(held, word));

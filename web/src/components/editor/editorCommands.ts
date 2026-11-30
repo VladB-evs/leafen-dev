@@ -12,7 +12,7 @@ import { pressedPoint } from "@/lib/pressedPoint";
  * or comments, or duplicates, deletes or copies a link to its block, and the
  * selection toolbar formats, links, colors or comments on selected text.
  */
-export type EditorBlockCommand = "menu" | "turn" | "color" | "colorMenu" | "move" | "comment" | "duplicate" | "delete"
+export type EditorBlockCommand = "menu" | "turn" | "color" | "colorMenu" | "move" | "comment" | "duplicate" | "duplicateWithoutContent" | "delete"
   | "deleteToLineAbove" | "copyLink"
   | "imageFullScreen" | "imageDownload" | "imageCrop" | "mediaOriginal" | "mediaReplace" | "caption" | "rename" | "unsyncAll"
   | "lineBelow" | "present" | "imageLink";
@@ -33,6 +33,18 @@ export type EditorBlockMenuAnchor = { x: number; y: number; pressed?: boolean; h
 type BlockCommandDetail = { blockId: string; command: EditorBlockCommand; anchor?: EditorBlockMenuAnchor;
   owner: Element | null; occurrenceId?: string; handled: boolean };
 type SelectionCommandDetail = { command: EditorSelectionCommand; handled: boolean };
+
+// Each editor's keys over its chosen blocks (useBlockSelectionKeys), which the
+// menu a block's handle pressed hands its blocks' keys (blockMenuKeys.ts).
+const chosenBlockKeys = new WeakMap<object, (event: KeyboardEvent) => void>();
+
+export function holdChosenBlockKeys(editor: object, keys: (event: KeyboardEvent) => void) {
+  chosenBlockKeys.set(editor, keys);
+}
+
+export function runChosenBlockKey(editor: object | undefined, event: KeyboardEvent) {
+  if (editor) chosenBlockKeys.get(editor)?.(event);
+}
 
 /**
  * Where the "⋯" on a block's hover tools (picture, video, embed) opens the

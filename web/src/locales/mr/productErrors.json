@@ -14,6 +14,14 @@
         "stateCheckAction": "पुन्हा प्रयत्न करण्यापूर्वी ईमेल सूची रीफ्रेश करा आणि पडताळणी संदेश तपासा."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "खात्याची भाषा जतन करा",
+        "deniedEffect": "तुमची भाषा जतन झाली नाही.",
+        "uncertainEffect": "तुमची भाषा जतन झाली आहे का, याची पुष्टी Leafen ला करता आली नाही.",
+        "stateCheckAction": "“सुरू ठेवा” पुन्हा दाबा."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "सूचना सेटिंग्ज लोड करा",
@@ -677,6 +685,10 @@
     "reference": "संदर्भ"
   },
   "meanings": {
+    "addressNotLeafen": "हा पत्ता आता Leafenपर्यंत पोहोचत नाही: त्याच्या जागी दुसऱ्या कशाने तरी उत्तर दिले.",
+    "temporaryAddressAskNew": "हा तात्पुरता पत्ता आहे जो Leafen प्रत्येक वेळी पुन्हा सुरू होताना बदलतो. नवीन पत्ता प्रशासकाकडून मागा.",
+    "askLeafenAddressNow": "पत्ता तपासा किंवा Leafenचा पत्ता बदलला आहे का, हे प्रशासकाला विचारा.",
+    "safeRetryAtLeafenAddress": "Leafenपर्यंत काहीही पोहोचले नाही, त्यामुळे Leafenच्या पत्त्यावर पुन्हा प्रयत्न करणे सुरक्षित आहे.",
     "samlAccountCreationOff": "ही संस्था कंपनी लॉग इन करताना नवीन खाती तयार करत नाही.",
     "samlAccountCreationOffNext": "तुमच्या संस्थेच्या प्रशासकाला तुम्हाला आमंत्रित करण्यास सांगा.",
     "samlRetryAfterInvite": "तुम्हाला आमंत्रण मिळाल्यानंतर पुन्हा लॉग इन करा.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "डेटा फोल्डर मोठ्या डिस्कवर हलवा.",
     "railwayVolumeAlmostFull": "सर्व्हरचे Railway व्हॉल्यूम जवळपास भरले आहे.",
     "railwayVolumeTooSmall": "सर्व्हरचे Railway व्हॉल्यूम हे साठवण्यासाठी खूप लहान आहे.",
-    "growRailwayVolume": "Railwayमध्ये Leafen सेवेचे व्हॉल्यूम उघडा आणि Live Resize निवडा. Hobby आणि Pro प्लॅनमध्ये व्हॉल्यूम वाढवता येतात; Trial किंवा Free प्लॅनचे व्हॉल्यूम 0.5 GB वर राहते.",
+    "growRailwayVolume": "Railway प्रकल्पात सेवेला जोडलेला व्हॉल्यूम उघडा आणि Live Resize निवडा. Hobby आणि Pro प्लॅनमध्ये व्हॉल्यूमचा आकार वाढवता येतो; Trial किंवा Free प्लॅनचा व्हॉल्यूम 0.5 GB वरच राहतो.",
     "readDoesNotChangeSavedData": "हे वाचन जतन केलेला डेटा बदलत नाही, त्यामुळे पुन्हा प्रयत्न करणे सुरक्षित आहे.",
     "reloadCurrentBackupBeforeChoosingAnother": "दुसरी कृती निवडण्यापूर्वी सध्याचा बॅकअप पुन्हा लोड करा.",
     "reloadCurrentBackupStateBeforeContinuing": "पुढे जाण्यापूर्वी सध्याची बॅकअप स्थिती पुन्हा लोड करा.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "वेगवेगळ्या वर्कस्पेसांमध्ये गोष्टी हलवता किंवा लिंक करता येत नाहीत.",
     "makeItAnewInThatWorkspace": "ते त्या वर्कस्पेसमध्ये नव्याने तयार करा आणि त्याचा मजकूर तिथे कॉपी करा. ‘हलवा’ मधून वर्कस्पेस निवडून संपूर्ण पृष्ठ तिथे हलवता किंवा कॉपी करता येते.",
     "otherWorkspaceRefusedAgain": "पुन्हा प्रयत्न करणे त्याच कारणाने नाकारले जाते.",
+    "destinationReadOnly": "ज्या पानावर ते जाईल तिथे फक्त पाहण्याची किंवा टिप्पणी करण्याची परवानगी आहे, त्यामुळे ते संपादित करता येत नाही.",
+    "chooseEditablePlaceOrAskEdit": "तुम्ही संपादित करू शकता असे ठिकाण निवडा किंवा त्या पानासाठी संपादनाची परवानगी मागा.",
+    "destinationReadOnlyRefusedAgain": "तुम्हाला ते पान संपादित करता येईपर्यंत पुन्हा प्रयत्न करण्यास नकार दिला जाईल.",
     "signInEndedForThisBrowser": "या ब्राउझरचे लॉग इन कालबाह्य झाले किंवा बंद केले गेले.",
     "signInEndedForThisApp": "या ॲपचे लॉग इन कालबाह्य झाले किंवा बंद केले गेले.",
     "signInAgainToContinue": "पुढे सुरू ठेवण्यासाठी पुन्हा लॉग इन करा.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "ट्रॅशमधील पेज पुनर्संचयित होईपर्यंत बदलता येत नाही.",
     "restorePageThenTryAgain": "पेज ट्रॅशमधून पुनर्संचयित करा, नंतर पुन्हा प्रयत्न करा.",
     "tryAgainOnceRestored": "पेज पुनर्संचयित होईपर्यंत पुन्हा प्रयत्न करून चालणार नाही.",
+    "databaseItemInTrashCantChange": "कचऱ्यातील डेटाबेस आयटम पुनर्संचयित होईपर्यंत बदलता येत नाही.",
+    "restoreDatabaseItemThenTryAgain": "आयटम कचऱ्यातून पुनर्संचयित करा, नंतर पुन्हा प्रयत्न करा.",
+    "tryAgainOnceDatabaseItemRestored": "आयटम पुनर्संचयित होईपर्यंत पुन्हा प्रयत्न करणे चालणार नाही.",
     "optionNameHasComma": "पर्यायाच्या नावात स्वल्पविराम (,) असू शकत नाही.",
     "takeCommaOutOrSplitOption": "स्वल्पविराम काढा, किंवा त्याचे दोन पर्याय करा.",
     "optionRefusedUntilRenamed": "नाव बदलल्यानंतर पुन्हा प्रयत्न करा.",

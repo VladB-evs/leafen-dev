@@ -4,6 +4,7 @@
   "roleDescription": "χάρτης",
   "zoomIn": "Μεγέθυνση",
   "zoomOut": "Σμίκρυνση",
-  "pinLimit": "Εμφάνιση των πρώτων {{shown}} από {{count}} τοποθεσίες",
+  "pinLimit_one": "Εμφάνιση της πρώτης {{shown}} από {{count}} τοποθεσία",
+  "pinLimit_other": "Εμφάνιση των πρώτων {{shown}} από {{count}} τοποθεσίες",
   "naturalEarth": "Natural Earth"
 }

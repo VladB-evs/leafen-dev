@@ -84,7 +84,8 @@ export function InternalConnectionWebhookDialog({ session, workspaceId, connecti
           { eventTypes, apiVersion: version, ...(addressFixed ? {} : { url: url.trim() }) })
         : await make(() => createInternalConnectionWebhook(session, workspaceId, connection.id, { url: url.trim(), apiVersion: version, eventTypes })));
     } catch (failure) {
-      setError(settingsErrorMessage(failure, t("appFailed")));
+      // A new subscription is found in the list read again once the server answers (useMadeWithoutAnswer); a change is not.
+      setError(settingsErrorMessage(failure, t("appFailed"), !webhook));
     } finally {
       setBusy(false);
     }

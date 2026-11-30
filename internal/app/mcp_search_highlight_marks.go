@@ -24,8 +24,11 @@ import (
 // "**kravnox77**ztq 더 김" for "kravnox77zt"; "j**7**" for "kravnox7"; seen
 // 2026-11-22 twice), but not by the start of a longer word — the search
 // still finds such a page (workspace_search_order.go), and shows it unmarked.
-// Its lines are weighed as the app's (workspace_search_weight.go), the whole
-// query one mark and each part a keyword.
+// Such a word typed alone marks its parts standing in their order with only
+// spaces or punctuation between as one, as the search window does
+// (searchMarks.ts): "**13 차**" for "13차", but "**차** **13**" (seen
+// 2026-11-30 twice, in Notion's search).
+// Its lines keep the weights of the app's (mcpSearchHighlightPassage).
 
 // mcpSearchHighlightQuery is a search's keywords as a highlight marks them:
 // its words in order, quotes left out, and the runs of them marked as one
@@ -37,6 +40,9 @@ type mcpSearchHighlightQuery struct {
 	// parts of the words of letters and digits; of is the word each is.
 	units []string
 	of    []int
+	// partRun is the units of a word of letters and digits typed alone,
+	// its parts in order, which mark as one where they stand so.
+	partRun []int
 }
 
 // newMCPSearchHighlightQuery reads a search's keywords for its highlights.
@@ -65,6 +71,11 @@ func newMCPSearchHighlightQuery(query string) mcpSearchHighlightQuery {
 			read.unit(part, index)
 		}
 	}
+	if !phrased && len(read.words) == 1 {
+		for _, part := range searchWordParts(read.words[0]) {
+			read.partRun = append(read.partRun, slices.Index(read.units, part))
+		}
+	}
 	return read
 }
 
@@ -76,30 +87,32 @@ func (query *mcpSearchHighlightQuery) unit(unit string, word int) {
 }
 
 // plain is what a page's lines are looked through for, as a search's plain
-// keywords (workspaceSearchPassageOf).
+// keywords (workspaceSearchPassageOf): its words as typed, which the lines
+// are looked through for by their parts too, and which weigh a part found
+// by how the query typed it (workspace_search_weight_latin.go).
 func (query mcpSearchHighlightQuery) plain() string {
-	return strings.Join(query.units, " ")
+	return strings.Join(query.words, " ")
 }
 
 // keywords are where a line holds the keywords as a highlight marks them, in
-// its order, and the places a word's part holds alone.
-func (query mcpSearchHighlightQuery) keywords(shown []rune) ([]workspaceSearchKeywordAt, map[[2]int]bool) {
+// its order, and the places a word's part holds alone, with the part's unit.
+func (query mcpSearchHighlightQuery) keywords(shown []rune) ([]workspaceSearchKeywordAt, map[[2]int]int) {
 	found := workspaceSearchKeywordsFound(shown, query.units)
-	parts := map[[2]int]bool{}
+	parts := map[[2]int]int{}
 	for index := range found {
 		unit := found[index].word
 		found[index].word = query.of[unit]
 		if unit >= len(query.words) {
-			parts[found[index].place] = true
+			parts[found[index].place] = unit
 		}
 	}
 	// A word holding a keyword whole is marked once, not by its parts too.
 	found = slices.DeleteFunc(found, func(at workspaceSearchKeywordAt) bool {
-		if !parts[at.place] {
+		if _, part := parts[at.place]; !part {
 			return false
 		}
 		for _, other := range found {
-			if other.word == at.word && !parts[other.place] && other.place[0] <= at.place[0] && at.place[1] <= other.place[1] {
+			if _, part := parts[other.place]; other.word == at.word && !part && other.place[0] <= at.place[0] && at.place[1] <= other.place[1] {
 				return true
 			}
 		}
@@ -117,8 +130,7 @@ func mcpSearchHighlightRun(from, count int) []int {
 }
 
 // blockOf is a line as a highlight shows it, if it holds a keyword: the part
-// of it a highlight shows (workspaceSearchHighlightWindow), its marks and its
-// weight.
+// of it a highlight shows (workspaceSearchHighlightWindow) and its marks.
 func (query mcpSearchHighlightQuery) blockOf(line string) (workspaceSearchPassageBlock, bool) {
 	shown := []rune(searchLineShown(line))
 	found, parts := query.keywords(shown)
@@ -126,8 +138,6 @@ func (query mcpSearchHighlightQuery) blockOf(line string) (workspaceSearchPassag
 		return workspaceSearchPassageBlock{}, false
 	}
 	marks := query.marks(shown, found, parts)
-	// Weighed as the app's lines and highlights are (workspace_search_weight.go).
-	weight := workspaceSearchWeigh(shown, found, len(query.words))
 	start, end := workspaceSearchHighlightWindow(shown, marks[0])
 	kept := [][2]int{}
 	for _, mark := range marks {
@@ -142,12 +152,12 @@ func (query mcpSearchHighlightQuery) blockOf(line string) (workspaceSearchPassag
 		}
 		kept = append(kept, mark)
 	}
-	return workspaceSearchPassageBlock{text: string(shown[start:end]), marks: kept, weight: weight}, true
+	return workspaceSearchPassageBlock{text: string(shown[start:end]), marks: kept}, true
 }
 
-// marks are a line's keywords' places in order, each run of a group standing
-// in order as one.
-func (query mcpSearchHighlightQuery) marks(shown []rune, found []workspaceSearchKeywordAt, parts map[[2]int]bool) [][2]int {
+// marks are a line's keywords' places in order, each run of a group, or of
+// the parts of a word typed alone, standing in order as one.
+func (query mcpSearchHighlightQuery) marks(shown []rune, found []workspaceSearchKeywordAt, parts map[[2]int]int) [][2]int {
 	marks := make([][2]int, 0, len(found))
 	for index := 0; index < len(found); {
 		run := 1
@@ -157,6 +167,9 @@ func (query mcpSearchHighlightQuery) marks(shown []rune, found []workspaceSearch
 				break
 			}
 		}
+		if run == 1 && query.partsStandInOrder(shown, found[index:], parts) {
+			run = len(query.partRun)
+		}
 		marks = append(marks, [2]int{found[index].place[0], found[index+run-1].place[1]})
 		index += run
 	}
@@ -165,25 +178,49 @@ func (query mcpSearchHighlightQuery) marks(shown []rune, found []workspaceSearch
 
 // standsInOrder is whether a group's words stand at the start of found, each
 // whole after the one before, with only spaces or punctuation between them.
-func (query mcpSearchHighlightQuery) standsInOrder(shown []rune, found []workspaceSearchKeywordAt, group []int, parts map[[2]int]bool) bool {
+func (query mcpSearchHighlightQuery) standsInOrder(shown []rune, found []workspaceSearchKeywordAt, group []int, parts map[[2]int]int) bool {
 	if len(found) < len(group) {
 		return false
 	}
 	for index, word := range group {
-		if found[index].word != word || found[index].loose || parts[found[index].place] {
+		if _, part := parts[found[index].place]; found[index].word != word || found[index].loose || part {
 			return false
 		}
-		if index == 0 {
-			continue
-		}
-		from, to := found[index-1].place[1], found[index].place[0]
-		if from >= to {
+		if index > 0 && !mcpSearchHighlightApart(shown, found[index-1].place[1], found[index].place[0], false) {
 			return false
 		}
-		for _, r := range shown[from:to] {
-			if workspaceSearchWordRune(r) {
-				return false
-			}
+	}
+	return true
+}
+
+// partsStandInOrder is whether the parts of a word typed alone (partRun)
+// stand at the start of found in their order, each right after the one
+// before or with only spaces or punctuation between them.
+func (query mcpSearchHighlightQuery) partsStandInOrder(shown []rune, found []workspaceSearchKeywordAt, parts map[[2]int]int) bool {
+	if len(query.partRun) == 0 || len(found) < len(query.partRun) {
+		return false
+	}
+	for index, unit := range query.partRun {
+		if at, part := parts[found[index].place]; !part || at != unit {
+			return false
+		}
+		if index > 0 && !mcpSearchHighlightApart(shown, found[index-1].place[1], found[index].place[0], true) {
+			return false
+		}
+	}
+	return true
+}
+
+// mcpSearchHighlightApart is whether what stands from one keyword's end to
+// the next one's start is only spaces or punctuation, or nothing where
+// touching is allowed.
+func mcpSearchHighlightApart(shown []rune, from, to int, touching bool) bool {
+	if from > to || from == to && !touching {
+		return false
+	}
+	for _, r := range shown[from:to] {
+		if workspaceSearchWordRune(r) {
+			return false
 		}
 	}
 	return true

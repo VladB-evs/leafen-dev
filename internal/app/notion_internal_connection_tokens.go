@@ -60,6 +60,12 @@ func renewInternalConnectionToken(event *core.RequestEvent) error {
 	if input.RevokeOld != "" && input.RevokeOld != "now" && input.RevokeOld != "later" {
 		return internalConnectionError(event, refuse(errInternalConnectionInvalid, "revokeOld is now or later, not %q", input.RevokeOld), "token-bind")
 	}
+	// The token it had stops, now or after a while, as the screen's
+	// confirmation says: a key's call asks its person once the request reads
+	// (user_key_acting_ask.go).
+	if asked, askErr := askBeforeActing(event); asked {
+		return askErr
+	}
 	secret, err := newInternalConnectionSecret()
 	if err != nil {
 		return internalConnectionError(event, err, "token-secret")

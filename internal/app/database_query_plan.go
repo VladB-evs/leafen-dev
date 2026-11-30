@@ -15,6 +15,9 @@ type databaseQueryPlan struct {
 	Sorts         []databaseQuerySort
 	Location      *time.Location
 	ReferenceTime time.Time
+	// FloatingClock reads a date's time kept on no clock of its own: the
+	// reader's, else Location (database_query_reader_clock.go).
+	FloatingClock *time.Location
 }
 
 func canonicalDatabaseQueryRequest(
@@ -156,6 +159,7 @@ func compileDatabaseQueryPlan(
 		return plan, errors.New(errorCodeDatabaseQueryInvalid)
 	}
 	plan.Location = location
+	plan.FloatingClock = context.Mentions.floatingClock(location)
 	plan.ReferenceTime = time.Now().UTC()
 	if input.ReferenceTime != nil {
 		plan.ReferenceTime, err = time.Parse(time.RFC3339Nano, *input.ReferenceTime)

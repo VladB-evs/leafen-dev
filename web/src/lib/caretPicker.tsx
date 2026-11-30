@@ -1,7 +1,7 @@
 import {
   type HTMLAttributes, type MouseEvent, type PointerEvent, type ReactNode, type RefObject, memo, useLayoutEffect, useMemo, useRef, useState,
 } from "react";
-import { ListKeyboardDelegate, mergeProps, useListBox } from "react-aria";
+import { ListKeyboardDelegate, mergeProps, useListBox, useLocale } from "react-aria";
 import { Item, type ListState, useListState } from "react-stately";
 import { isMenuMoveKey, nativeMenuKeyboardDelegate } from "./menuKeyboard";
 import { ariaScrollsNothing, useKeyWalkScroll } from "./menuKeyScroll";
@@ -9,6 +9,7 @@ import { keyboardPropsEvent } from "./overlayLayer";
 import { PickerRow, type PickerRowParts, drawPickerRows, pickerRowId } from "./pickerRow";
 import { keysMovedHighlight, movedPointerHover } from "./pointerHover";
 import { fieldEnter, imeComposing } from "./fieldKeyBoundary";
+import { inlineEndKey } from "./readingDirection";
 
 /** Native commands retain their caret/lease and commit policy. Aria owns the
  * transient collection, virtual focus, navigation, option interaction and
@@ -19,7 +20,7 @@ import { fieldEnter, imeComposing } from "./fieldKeyBoundary";
  * to the editor (the slash menu, whose Tab then indents), or is left alone. */
 export function useCaretPicker<T>({ items, query, id, label, listRef, keyOf, textOf, onPick, onClose,
   ownerBlockId, ownerRef, onOwnerMismatch, closeEmptyEnter = false, open = true,
-  layout = "stack", tab = "pick", keep, pointerTakesAtOnce = false, wrap = "round", lightFirst = true, opening }: {
+  layout = "stack", tab = "pick", keep, pointerTakesAtOnce = false, wrap = "round", lightFirst = true, opening, beside }: {
   items: T[]; query: string; id: string; label: string; listRef: RefObject<HTMLElement | null>;
   keyOf(item: T): string; textOf(item: T): string; onPick(item: T): void; onClose(): void;
   ownerBlockId?: string; onOwnerMismatch?: () => void; closeEmptyEnter?: boolean;
@@ -56,15 +57,23 @@ export function useCaretPicker<T>({ items, query, id, label, listRef, keyOf, tex
    * menu opens past its dates (mentionOpenChoice.ts).
    */
   opening?: { key(items: readonly T[]): string | undefined; show?(row: HTMLElement): void };
+  /**
+   * Whether a row opens a window beside the list (the "/" menu's "페이지 위치:"):
+   * the arrow toward the reading direction's end on it, lit, picks it as Enter
+   * does, as a submenu's row opens its list (useTurnPageInRow).
+   */
+  beside?(item: T): boolean;
 }) {
   const state = useListState<T>({ items, selectionMode: "none",
     children: item => <Item key={keyOf(item)} textValue={textOf(item)}>{textOf(item)}</Item> });
+  // A grid's ← and → go as the screen shows its cells (the app's language, AppLocale).
+  const { direction } = useLocale();
   const delegate = useMemo(() => layout === "grid"
     ? new ListKeyboardDelegate({ collection: state.collection, disabledKeys: state.disabledKeys,
-      ref: listRef, layout, orientation: "vertical", direction: "ltr",
+      ref: listRef, layout, orientation: "vertical", direction,
       collator: new Intl.Collator(undefined, { usage: "search", sensitivity: "base" }) })
     : nativeMenuKeyboardDelegate(state.collection, state.disabledKeys, listRef),
-    [layout, state.collection, state.disabledKeys, listRef]);
+    [layout, direction, state.collection, state.disabledKeys, listRef]);
   // A list's rows scroll as Notion's menus scroll theirs (`useKeyWalkScroll`); a grid's, Aria's way.
   // A list that opens on another row than its first lights it itself (below).
   const { listBoxProps } = useListBox({ ...(layout === "grid" ? {} : ariaScrollsNothing), id, "aria-label": label,
@@ -185,6 +194,9 @@ export function useCaretPicker<T>({ items, query, id, label, listRef, keyOf, tex
       event.preventDefault(); event.stopPropagation();
       const item = focusedKey === null ? null : state.collection.getItem(focusedKey)?.value;
       if (item) onPick(item); else onClose();
+    } else if (!empty && beside && layout !== "grid" && event.key === inlineEndKey(listRef.current) && !event.shiftKey) {
+      const item = focusedKey === null ? null : state.collection.getItem(focusedKey)?.value;
+      if (item && beside(item)) { event.preventDefault(); event.stopPropagation(); onPick(item); }
     } else if (!empty && (isMenuMoveKey(event.key)
       || layout === "grid" && ["ArrowLeft", "ArrowRight", "PageUp", "PageDown"].includes(event.key))) {
       const root = listRef.current;

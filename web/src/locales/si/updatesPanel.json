@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> සටහනක් එකතු කළේය",
       "rowEdited": "<name>{{name}}</name> සටහනක් සංස්කරණය කළේය",
       "rowRemoved": "<name>{{name}}</name> සටහනක් ඉවත් කළේය",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "{{connection}} හරහා"
     },
     "changesAria": "වෙනස්කම්",
     "closeHistory": "අනුවාද ඉතිහාසය වසන්න",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "මෙම අනුවාදය නැවත නම් කරන්න",
     "restoreDatabasesHint": "ඉන්ලයින් දත්ත සමුදායකට එහි දර්ශන නැවත ලැබේ; එය මෙම පිටුවේ නිර්මාණය කළේ නම් එහි ගුණාංග සහ පිටු ද නැවත ලැබේ. පූර්ණ පිටුවක දත්ත සමුදායක් මෙම පිටුවට එකතු වීම හෝ මෙම පිටුවෙන් ඉවත් වීම පමණක් සිදු කරයි; එහි ගුණාංග, දර්ශන සහ පිටු එලෙසම තබනු ලැබේ.",
     "databaseShowsCurrent": "ඔබට මෙම දත්ත සමුදාය දැන් ඇති ආකාරයෙන් පෙනේ; මෙම අනුවාදය ප්‍රතිසාධනය කළත් එය එලෙසම තිබේ.",
+    "linkedDatabaseNotKept": "සම්බන්ධිත දත්ත සමුදායක අඩංගු දේ අනුවාද ඉතිහාසයේ රඳවා නොගනී.",
     "restoreDatabases_one": "මෙම පිටුවේ ඇති දත්ත සමුදාය {{count}}ක්ද ප්‍රතිසාධනය කරන්නද?",
     "restoreDatabases_other": "මෙම පිටුවේ ඇති දත්ත සමුදායන් {{count}}ක්ද ප්‍රතිසාධනය කරන්නද?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "<time>{{time}}</time> වෙත",
     "restoredItems": "ප්‍රතිසාධනය වන දේ",
     "restoredPrevious": "පෙර අනුවාදය ප්රතිසාධනය විය.",
+    "restoredKeptDatabases_one": "පෙර අනුවාදය ප්‍රතිසාධනය කර ඇත. එතැන් සිට වෙනත් දත්ත සමුදායකට මාරු වූ එක් දත්ත සමුදායක් එහි වර්තමාන අන්තර්ගතය රඳවා ගනී: {{names}}",
+    "restoredKeptDatabases_other": "පෙර අනුවාදය ප්‍රතිසාධනය කර ඇත. එතැන් සිට වෙනත් දත්ත සමුදායන්ට මාරු වූ දත්ත සමුදාය {{count}}ක් ඒවායේ වර්තමාන අන්තර්ගතය රඳවා ගනී: {{names}}",
     "restoring": "ප්‍රතිසාධනය කරමින්…",
     "showChanges": "අනුවාදයේ සියලු වෙනස්කම් බලන්න",
     "startRestore": "ප්‍රතිසාධනය ආරම්භ කරන්න",
@@ -115,6 +119,8 @@
     "removedContent": "මකා දැමූ අන්තර්ගතය",
     "removedCollapse": "මකා දැමූ අන්තර්ගතය අකුළන්න",
     "removedExpand": "මකා දැමූ අන්තර්ගතය දිගහරින්න",
+    "movedContent": "මෙතැනින් ගෙන ගිය අන්තර්ගතය",
+    "movedShow": "එහි නව ස්ථානය පෙන්වන්න",
     "byConnection": "{{connection}} හරහා {{name}}",
     "revertConnection": "{{connection}} වෙනස්කම් පසුගමනය කරන්න",
     "revertConnectionBy": "{{name}} ගේ {{connection}} වෙනස්කම් පසුගමනය කරන්න",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{connection}} හරහා සිදු කළ වෙනස්කම් {{count}}ක් පසුගමනය කළා",
     "revertedApp_one": "{{app}} සිදු කළ වෙනස්කම් {{count}}ක් පසුගමනය කළා",
     "revertedApp_other": "{{app}} සිදු කළ වෙනස්කම් {{count}}ක් පසුගමනය කළා",
-    "revertKept": "{{count}}ක් පසුව නැවත වෙනස් වූ බැවින් එලෙසම තබන ලදී",
-    "revertKeptStructure": "{{count}}ක් පිටු හෝ දත්ත සමුදායම වන බැවින් පසුගමනය නොකළා",
+    "revertKept_one": "{{count}}ක් පසුව වෙනස් වූ බැවින් එලෙසම තිබුණි",
+    "revertKept_other": "{{count}}ක් පසුව වෙනස් වූ බැවින් එලෙසම තිබුණි",
+    "revertKeptStructure_one": "{{count}}ක් පිටුවක් හෝ දත්ත සමුදායම වන බැවින් එලෙසම තිබුණි",
+    "revertKeptStructure_other": "{{count}}ක් පිටු හෝ දත්ත සමුදායම වන බැවින් එලෙසම තිබුණි",
     "revertNothing": "පසුගමනය කිරීමට කිසිවක් නැත",
     "byApp": "{{name}} (යෙදුම)",
     "restoreDatabaseProperties": "දත්ත සමුදාය ගුණාංග ප්‍රතිසාධනය කරන්න",
@@ -135,6 +143,10 @@
     "removedItemsHint": "මෙම අනුවාදයෙන් පසුව එකතු කළ දේ — ප්රතිසාධනය කිරීමේදී මෙම දත්ත සමුදාය පිටුවෙන් ඉවත් වේ."
   },
   "rows": {
+    "addressCut": "විසන්ධ වූ දේ: පැරණි ලිපිනයෙන් පිවිසී ඇති උපාංග සහ දුරකථන, එය සමඟ යවන ලද ආරාධනා සහ පිටු සබැඳි, සහ බාහිර ඒජන්ත. පුද්ගලයින්ට නව ලිපිනය යවන්න, මුරපදයක් නැති අයට සේවාදායකය → පරිශීලකයින් වෙතින් උපාංග කේතයක් යවන්න; ඒජන්ත නැවත සම්බන්ධ වේ.",
+    "startAddressUnreached": "සබැඳි, ආරාධනා සහ QR කේත සාදන්නේ සේවාදායකයේ ආරම්භක සැකසුම්වල ලිපිනයෙන් (LEAFEN_PUBLIC_URL) ය. සේවාදායකය ආරම්භ කරන තැන ඔබ දැන් විවෘත කරන ලිපිනයට එය වෙනස් කර නැවත deploy කරන්න.",
+    "startAddressUnreachedRailway": "සබැඳි, ආරාධනා සහ QR කේත සාදන්නේ සේවාදායකයේ ආරම්භක සැකසුම්වල ලිපිනයෙන් (LEAFEN_PUBLIC_URL) ය. Railway සේවාවේ Variables තුළ ඔබ දැන් විවෘත කරන ලිපිනයට එය වෙනස් කර වෙනස deploy කරන්න.",
+    "addressFixesCut": "පැරණි ලිපිනය තවදුරටත් Leafen වෙත ළඟා නොවන බැවින්, නව ලිපිනයෙන් නැවත පිවිසෙන්න. නව ලිපිනයට යාවත්කාලීන කළ යුතු දේ: {{list}}",
     "bySelf": "ඔබ විසින්",
     "emptyLine": "හිස්",
     "unreadDot": "නොකියවූ",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "සංස්කරණ ප්‍රවේශය ඉල්ලා ඇත",
     "externalWarning": "මෙය බාහිර පුද්ගලයෙකි — විශ්වාස කරන්නේ නම් පමණක් බෙදාගන්න",
     "requestApprovedBy": "{{name}} විසින් {{time}} දින අනුමත කරන ලදි",
+    "requestApprovedBy_self": "ඔබ විසින් {{time}} දින අනුමත කරන ලදී",
     "requestDeclinedBy": "{{name}} විසින් {{time}} දින ප්‍රතික්ෂේප කරන ලදි",
+    "requestDeclinedBy_self": "ඔබ විසින් {{time}} දින ප්‍රතික්ෂේප කරන ලදී",
     "requestDecidedBySelf": "ඔබ",
     "approve": "අනුමත කරන්න",
     "viewPages_one": "{{count}} බලන්න",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "තහවුරු කර ඇත",
     "acknowledgeFailed": "තහවුරු කළ නොහැකි විය. නැවත උත්සාහ කරන්න.",
     "addressFixes": "ඔබ පිවිසී සිටී. නව ලිපිනයට යාවත්කාලීන කරන්න: {{list}}",
+    "quickAddressCut": "විසන්ධ වූ දේ: පැරණි ලිපිනයෙන් පිවිසී ඇති උපාංග සහ දුරකථන, එය සමඟ යවන ලද ආරාධනා සහ පිටු සබැඳි, සහ බාහිර ඒජන්ත. පුද්ගලයින්ට නව ලිපිනය යවන්න, මුරපදයක් නැති අයට සේවාදායකය → පරිශීලකයින් වෙතින් උපාංග කේතයක් යවන්න; ඒජන්ත නැවත සම්බන්ධ වේ. සේවාදායකය → බාහිර ප්‍රවේශය තුළ තෝරාගත් ස්ථිර ලිපිනය නැවත ආරම්භ කිරීම් අතරතුර වෙනස් නොවේ.",
     "permissionRoles": {
       "full_access": "සම්පූර්ණ ප්‍රවේශය",
       "edit": "සංස්කරණය කළ හැක",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} දින"
     },
     "sentences": {
+      "addressCut": "Leafen හි ලිපිනය <page>{{title}}</page> වෙත වෙනස් වූ අතර, පැරණි ලිපිනය තවදුරටත් එයට ළඟා නොවේ",
+      "startAddressUnreached": "සබැඳි තවමත් <page>{{title}}</page> මගින් යවනු ලැබේ; එය තවදුරටත් මෙම සේවාදායකයට ළඟා නොවේ",
       "comment": "<name>{{name}}</name> විසින් <page>{{title}}</page> තුළ අදහස් දක්වා ඇත",
+      "suggestion": "<name>{{name}}</name> <page>{{title}}</page> හි සංස්කරණ යෝජනා කර ඇත",
       "mention": "<name>{{name}}</name> විසින් <page>{{title}}</page> තුළ ඔබව සඳහන් කර ඇත",
       "invite": "<name>{{name}}</name> විසින් ඔබව <page>{{title}}</page> වෙත ආරාධනා කර ඇත",
       "accessRequest": "<name>{{name}}</name> විසින් <page>{{title}}</page> සඳහා ප්‍රවේශය ඉල්ලා ඇත",
@@ -247,6 +265,7 @@
       "wikiExpired": "<page>{{title}}</page> සඳහා විකි සත්‍යාපනය කල් ඉකුත් වී ඇත",
       "automation": "<name>{{title}}</name> විසින් පණිවිඩයක් යවා ඇත",
       "agentReconnect": "Leafen හි පොදු ලිපිනය <page>{{title}}</page> වෙත වෙනස් වී ඇත: ඔබේ ඒජන්තයන් නැවත සම්බන්ධ කරන්න",
+      "quickAddressChanged": "Leafen හි තාවකාලික පොදු ලිපිනය <page>{{title}}</page> වෙත වෙනස් විය: පැරණි ලිපිනයෙන් විවෘත කළ හෝ යැවූ දේ තවදුරටත් එයට ළඟා නොවේ",
       "addressMoveSoon": "Leafen හි පැරණි පොදු ලිපිනය ළඟදීම යොමු කිරීම නවත්වයි: තවම එය භාවිතා කරන සම්බන්ධතා <page>{{title}}</page> වෙත ගෙනයන්න.",
       "addressMoveEnded": "Leafen හි පැරණි පොදු ලිපිනය යොමු කිරීම නතර කළේය: එය භාවිතා කළ සම්බන්ධතා <page>{{title}}</page> වෙත ගෙනයන්න.",
       "addressCertificate": "මෙම සේවාදායකය ඉල්ලා නොමැති <page>{{title}}</page> සඳහා සහතිකයක් දිස්වී ඇත: පරිපාලකයෙකු එය තමන්ට අයත් බව තහවුරු කරන තෙක් එහි පොදු ලිපිනය ක්‍රියා විරහිතයි",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> ඔබව <page>{{title}}</page> වෙත එක් කර ඇත",
       "addressChanged": "Leafen හි ලිපිනය <page>{{title}}</page> වෙත වෙනස් විය",
       "permission": "<name>{{name}}</name> <page>{{title}}</page> සඳහා අවසරය යාවත්කාලීන කර ඇත",
+      "permission_self": "ඔබ <page>{{title}}</page> සඳහා අවසර යාවත්කාලීන කළා",
       "permissionRestricted": "<name>{{name}}</name> <page>{{title}}</page> වෙත ප්‍රවේශය සීමා කර ඇත",
-      "permissionRestored": "<name>{{name}}</name> <page>{{title}}</page> වෙත උරුම වූ ප්‍රවේශය නැවත ප්‍රතිසාධනය කර ඇත"
+      "permissionRestricted_self": "ඔබ <page>{{title}}</page> වෙත ප්‍රවේශය සීමා කළා",
+      "permissionRestored": "<name>{{name}}</name> <page>{{title}}</page> වෙත උරුම වූ ප්‍රවේශය නැවත ප්‍රතිසාධනය කර ඇත",
+      "permissionRestored_self": "ඔබ <page>{{title}}</page> වෙත උරුම වූ ප්‍රවේශය නැවත පිහිටුවා ලූවා"
     },
     "resize": "වම් සහ දකුණු ඊතල යතුරුවලින් ප්‍රමාණය වෙනස් කරන්න",
     "edgeTip": {

@@ -35,6 +35,8 @@
     "serviceToken": "Token ng pag-access",
     "servicePassword": "Password",
     "serviceKeyValue": "API key",
-    "temporaryPassword": "Pansamantalang password"
+    "temporaryPassword": "Pansamantalang password",
+    "firstLink": "Link para pumili ng password",
+    "firstLinkCode": "Code ng link"
   }
 }

@@ -75,7 +75,8 @@
 }
 
 /* A version's inline database table, under its name, on to the column's
-   edge past the text's 8px, as Notion's. */
+   edge past the text's 8px, as Notion's; one on the page's own line takes
+   the row Notion's preview gives it (PageHistoryDatabaseRow.module.css). */
 .historyPreviewDatabase {
   margin-inline-end: -8px;
   margin-inline-start: var(--history-indent, 0px);
@@ -421,19 +422,26 @@
   white-space: pre-wrap;
 }
 
+/* An equation block's formula, drawn as on its page, scrolling sideways
+   where it is wider than the preview. */
+.historyPreviewEquation {
+  overflow-x: auto;
+  white-space: normal;
+}
+
 /* What the version changed, as Notion's (seen 2026-10-01): the block
-   outlined in blue (PageHistoryChangeMarks.module.css), words added on its
-   author's tint, words taken out struck through in that color where they
-   stood. */
-/* Added words in the author's color on its tint, as Notion's (seen 2026-11-07). */
+   outlined in blue (PageHistoryChangeMarks.module.css), words added in the
+   author's color on its tint (2026-11-07), words taken out in that color
+   struck through where they stood, a mention's words in it too (2026-11-29). */
 .historyPreviewBlockText [data-history-change="added"] {
   background: color-mix(in srgb, var(--history-change-color, rgb(35, 131, 226)) 14%, transparent);
   color: var(--history-change-color, rgb(35, 131, 226));
 }
 .historyPreviewBlockText [data-history-change="removed"] {
-  text-decoration: line-through;
-  text-decoration-color: var(--history-change-color, rgb(35, 131, 226));
+  color: var(--history-change-color, rgb(35, 131, 226));
+  text-decoration: line-through var(--history-change-color, rgb(35, 131, 226));
 }
+.historyPreviewBlockText [data-history-change] [data-mention] { color: inherit; }
 
 .historyPreviewBlockText:only-child { width: 100%; }
 
@@ -466,14 +474,6 @@
   padding-block: 0;
   padding-inline: 12px 6px;
   color: var(--icon-secondary);
-}
-
-/* Under 480px only its settings stay, as Notion's preview (seen 2026-11-07
-   in an 800px window and its restore). */
-@container (width < 480px) {
-  .historyPreviewDatabaseTools > :not(:last-child) {
-    display: none;
-  }
 }
 
 .historyPreviewBlock[data-type="full_page_database"] {

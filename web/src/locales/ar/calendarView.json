@@ -22,7 +22,12 @@
   },
   "gridAriaLabel": "تقويم {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}، {{count}} من العناصر",
+    "ariaLabel_zero": "{{date}}، {{count}} من العناصر",
+    "ariaLabel_one": "{{date}}، {{count}} عنصر",
+    "ariaLabel_two": "{{date}}، {{count}} من العناصر",
+    "ariaLabel_few": "{{date}}، {{count}} من العناصر",
+    "ariaLabel_many": "{{date}}، {{count}} من العناصر",
+    "ariaLabel_other": "{{date}}، {{count}} من العناصر",
     "newRowAriaLabel": "صف جديد بتاريخ {{date}}"
   },
   "card": {

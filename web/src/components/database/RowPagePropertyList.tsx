@@ -33,6 +33,7 @@ import { useDragReorder } from "@/lib/useDragReorder";
 import { DragHandleIcon } from "../icons";
 import sheet from "./databaseSheet";
 import rowPageStyles from "./DatabaseRowPage.module.css";
+import nameStyles from "./RowPagePropertyName.module.css";
 import layoutStyles from "./RowPageLayout.module.css";
 import { inlineStartX } from "@/lib/readingDirection";
 import { listenForRowPropertiesRedone } from "./rowPropertyRedo";
@@ -166,8 +167,8 @@ export function RowPagePropertyList({
               data-row-properties-toggle-icon="down" size="tiny" aria-hidden="true" />
           )}
           {showAllProperties
-            ? t("fewerProperties", { n: hiddenPropertyCount })
-            : t("moreProperties", { n: hiddenPropertyCount })}
+            ? t("fewerProperties", { count: hiddenPropertyCount, n: hiddenPropertyCount })
+            : t("moreProperties", { count: hiddenPropertyCount, n: hiddenPropertyCount })}
         </button>
       </dd>
     </div>
@@ -293,7 +294,7 @@ export function RowPagePropertyList({
       })}
       {onAddProperty && !only && (showAllProperties || hiddenPropertyCount === 0) ? (
         <div className={rowPageStyles.rowProperty}>
-          <dd className={rowPageStyles.rowPropertyValue} data-row-add-property-row>
+          <dd className={`${rowPageStyles.rowPropertyValue} ${nameStyles.addRow}`} data-row-add-property-row>
             <RowPageAddProperty onAdd={(type, name, icon) => { const id = onAddProperty(type, name, icon); if (id) made.current = id; return Boolean(id); }}
               onRelationMade={(id) => { made.current = id; setRedoneAt((at) => at + 1); }} relation={propertyEditing?.relationCreation
               ? { databaseId: propertyEditing.dataSource.id, creation: propertyEditing.relationCreation,
@@ -437,8 +438,8 @@ function RowPagePropertyName({ property, open, handle, grip, onOpenMenu }: {
   const name = (
     <>
       <span className={rowPageStyles.rowPropertyGlyph} aria-hidden="true"><PropertyIcon property={property} size="regular" /></span>
-      <span data-row-property-label>{property.name}</span>
-      {property.access?.restricted ? <PropertyAccessLock /> : null}
+      <span className={nameStyles.label} data-row-property-label>{property.name}</span>
+      <span className={nameStyles.marks}>{property.access?.restricted ? <PropertyAccessLock /> : null}</span>
     </>
   );
   return (

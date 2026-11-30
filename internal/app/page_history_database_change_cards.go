@@ -3,7 +3,6 @@ package app
 import (
 	"database/sql"
 	"errors"
-	"reflect"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -32,7 +31,7 @@ func pageHistoryDatabaseChangeCards(
 		return []pageHistoryChangeWire{{Kind: pageHistoryChangeDatabaseEdited}}
 	}
 	cards := []pageHistoryChangeWire{}
-	other := !reflect.DeepEqual(pageHistoryComparableSource(before.Source), pageHistoryComparableSource(after.Source))
+	other := !pageHistorySameSource(before.Source, after.Source)
 	properties := make(map[string]pageHistoryDatabaseProperty, len(before.Properties))
 	for _, property := range before.Properties {
 		properties[property.ID] = property
@@ -68,8 +67,7 @@ func pageHistoryDatabaseChangeCards(
 			})
 			continue
 		}
-		if previous.Name != view.Name || previous.Type != view.Type || previous.Position != view.Position ||
-			previous.ContainerID != view.ContainerID || !pageHistorySameJSON(string(previous.Config), string(view.Config)) {
+		if !pageHistorySameView(previous, view) {
 			other = true
 		}
 	}

@@ -18,7 +18,8 @@
     "Apps": "ऐप्स"
   },
   "itemStatus": "{{label}}, {{total}} में से {{position}}। सम्मिलित करने के लिए Enter दबाएँ।",
-  "listStatus": "{{total}} ब्लॉक कमांड उपलब्ध हैं",
+  "listStatus_one": "{{count}} ब्लॉक कमांड उपलब्ध है",
+  "listStatus_other": "{{count}} ब्लॉक कमांड उपलब्ध हैं",
   "noBlocks": "कोई ब्लॉक नहीं मिला",
   "noBlocksFor": "“{{query}}” के लिए कोई ब्लॉक नहीं मिला",
   "inlineEmoji": "इमोजी",

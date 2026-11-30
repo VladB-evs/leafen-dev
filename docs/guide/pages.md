@@ -78,7 +78,8 @@ parent's sharing until its own is changed
   workspaces. A notice says where it went, with **Visit** and **Undo**.
   Dragging the page's row in the sidebar moves it too.
 - **Duplicate** — copies the page, with its sub-pages, next to it, named
-  with "(1)" after the title, and opens the copy.
+  with "(1)" after the title, and opens the copy. A database page's copy
+  goes into its database beside it, and the page you are on stays open.
 - **Lock page** — stops accidental edits: the top bar shows **Locked**, and
   choosing it offers **Unlock for me** (for you, until **Re-lock**) or
   **Unlock for everyone**.

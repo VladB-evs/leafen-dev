@@ -19,7 +19,7 @@ export function SidebarPhoneNavigation(places: SidebarFootPlaces & { onOpenMembe
 
 /**
  * A phone drawer's bottom bar:
- * home, the inbox with its unread count, search and "+", which opens "새로",
+ * home, the inbox with its unread count, search and "+" ("새 페이지"), which opens "새로",
  * as Notion's phone app keeps home, search, the inbox and a new page under
  * the thumb. With the drawer shut (`pageFoot`), a page has the app's foot
  * of search and a new page over it (PhonePageFoot), the inbox's own.
@@ -52,7 +52,7 @@ export function SidebarPhoneTabBar({ inboxUnread, inboxActive, newChoices, onOpe
         <Search size="regular" aria-hidden="true" /><span>{t("searchField")}</span>
       </button>
       {newMenu.shown ? <button ref={newButton} type="button" className={styles.phoneTabNew} data-sidebar-phone-tab="new"
-        aria-label={t("newMenu")} aria-haspopup={newMenu.popup} aria-expanded={newMenu.asks ? undefined : newMenu.open} onClick={newMenu.toggle}>
+        aria-label={newMenu.name} aria-haspopup={newMenu.popup} aria-expanded={newMenu.asks ? undefined : newMenu.open} onClick={newMenu.toggle}>
         <Plus size="regular" aria-hidden="true" />
       </button> : null}
       {newMenu.menu}
@@ -75,7 +75,7 @@ export function SidebarPhoneFoot({ newChoices, onOpenSearch }: { newChoices?: Si
     <button type="button" data-phone-foot-search aria-label={t("searchField")} title={t("searchField")} onClick={onOpenSearch}>
       <Search size="regular" aria-hidden="true" />
     </button>
-    {newMenu.shown ? <button ref={newButton} type="button" data-phone-foot-new aria-label={t("newMenu")} title={t("newMenu")}
+    {newMenu.shown ? <button ref={newButton} type="button" data-phone-foot-new aria-label={newMenu.name} title={newMenu.name}
       aria-haspopup={newMenu.popup} aria-expanded={newMenu.asks ? undefined : newMenu.open} onClick={newMenu.toggle}>
       <ComposeIcon size="regular" aria-hidden="true" />
     </button> : null}

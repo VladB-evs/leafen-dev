@@ -63,6 +63,15 @@ type workspacePageListWaiter struct {
 	// workspaces: a workspace the person is in was renamed or given another
 	// icon (noteWorkspaceLookChangedAfterCommit), ending the wait at the next look.
 	workspaces bool
+	// server: the server's settings changed, for an administrator
+	// (server_settings_follow.go), ending the wait at the next look.
+	server bool
+	// account: the person's own preferences changed elsewhere
+	// (account_preferences_follow.go), ending the wait at the next look.
+	account bool
+	// sharing: a page's sharing in the workspace changed (page_sharing_follow.go),
+	// ending the wait at the next look.
+	sharing bool
 	// watched: the pages whose content the socket's screen draws in its
 	// sidebar (workspace_change_graphs.go); graphs, those of them whose
 	// graph changed since it was last told, ending the wait at the next look.
@@ -131,6 +140,9 @@ type workspacePageListWaitEnd struct {
 	people     bool
 	favorites  bool
 	workspaces bool
+	server     bool
+	account    bool
+	sharing    bool
 	// graphs: the pages drawn in the sidebar whose graphs changed (workspace_change_graphs.go).
 	graphs []string
 }
@@ -150,7 +162,7 @@ func (watch *workspacePageListWatch) await(
 	watch.mu.Lock()
 	// What came for a held waiter between its waits ends this one at once.
 	if waiter.held && (waiter.notified || waiter.joined || waiter.layout != 0 || waiter.people || waiter.favorites || waiter.workspaces ||
-		len(waiter.graphs) > 0 || waiter.ended) {
+		waiter.server || waiter.account || waiter.sharing || len(waiter.graphs) > 0 || waiter.ended) {
 		end := waiter.take()
 		watch.mu.Unlock()
 		return end
@@ -194,9 +206,10 @@ func (watch *workspacePageListWatch) await(
 // take is why the waiter's wait ended, which a held one then forgets for its next.
 func (waiter *workspacePageListWaiter) take() workspacePageListWaitEnd {
 	end := workspacePageListWaitEnd{notified: waiter.notified, joined: waiter.joined, layout: waiter.layout, people: waiter.people,
-		favorites: waiter.favorites, workspaces: waiter.workspaces, graphs: waiter.changedGraphs()}
-	waiter.notified, waiter.joined, waiter.layout, waiter.people, waiter.favorites, waiter.workspaces, waiter.ended =
-		false, false, 0, false, false, false, false
+		favorites: waiter.favorites, workspaces: waiter.workspaces, server: waiter.server, account: waiter.account, sharing: waiter.sharing,
+		graphs: waiter.changedGraphs()}
+	waiter.notified, waiter.joined, waiter.layout, waiter.people, waiter.favorites, waiter.workspaces, waiter.server, waiter.account,
+		waiter.sharing, waiter.ended = false, false, 0, false, false, false, false, false, false, false
 	return end
 }
 
@@ -425,7 +438,7 @@ func (watch *workspacePageListWatch) look(ctx context.Context, app core.App) {
 		for waiter := range watch.waiters {
 			revision, found := revisions[waiter.workspaceID]
 			if waiter.armed && (waiter.notified || waiter.joined || waiter.layout != 0 || waiter.people || waiter.favorites || waiter.workspaces ||
-				len(waiter.graphs) > 0 ||
+				waiter.server || waiter.account || waiter.sharing || len(waiter.graphs) > 0 ||
 				(err == nil && waiter.follows && found && revision != waiter.since) ||
 				(guests && accessErr == nil && waiter.followsAccess && access != waiter.access)) {
 				watch.wake(waiter)

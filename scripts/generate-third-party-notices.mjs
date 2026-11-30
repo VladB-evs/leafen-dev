@@ -336,6 +336,18 @@ function filePreviewLibraries(embedded) {
   return vendoredLibraries(embedded, [{ owner: 'the file preview', vendor: join(product, 'internal/app/documentpreview/vendor') }])
 }
 
+// The data the screens carry beside software: the emoji picker's names and
+// search words (generate-emoji-catalog.mjs, generate-emoji-names.mjs).
+function emojiData() {
+  const text = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n').trim()
+  const emojibase = join(web, 'node_modules/emojibase-data')
+  const version = JSON.parse(readFileSync(join(emojibase, 'package.json'), 'utf8')).version
+  return [
+    { name: 'Unicode CLDR annotations 49.0.0 (cldr-json: emoji names and search words)', text: text(join(web, 'vendor-licenses/cldr-json-49.0.0.LICENSE')) },
+    { name: `emojibase-data ${version} (emoji names and search words)`, text: text(join(emojibase, 'LICENSE')) },
+  ]
+}
+
 // Packages under the same license text are listed together.
 function section(title, entries) {
   const groups = new Map()
@@ -367,6 +379,7 @@ const programModules = (tags, extra = []) => {
 }
 const embedded = { full: embeddedFiles(''), noapps: embeddedFiles('leafen_noapps') }
 const screens = section('Leafen\'s screens (JavaScript packages bundled into the web client)', npmPackages(web))
+const screenData = section('Leafen\'s screens (data bundled into the web client)', emojiData())
 const android = section('Leafen\'s Android app (Android libraries)', androidLibraries())
 const appendix = section('Appendix: the Apache License, Version 2.0, which the entries above that name it refer to',
   [{ name: 'Apache License, Version 2.0', text: readFileSync(join(product, 'sdk/app/LICENSE'), 'utf8').trim() }])
@@ -390,6 +403,8 @@ const notices = {
     '',
     screens,
     '',
+    screenData,
+    '',
     section('The Leafen program — its desktop and phone apps and its Docker image (Go modules)',
       programModules('')),
     '',
@@ -411,6 +426,8 @@ const notices = {
     ...about,
     '',
     screens,
+    '',
+    screenData,
     '',
     section('The Leafen program without the app platform — its phone apps, its Mac App Store edition and any build tagged leafen_noapps (Go modules)',
       programModules('leafen_noapps', [['darwin', 'arm64', 'appstore,leafen_noapps'], ['darwin', 'amd64', 'appstore,leafen_noapps']])),

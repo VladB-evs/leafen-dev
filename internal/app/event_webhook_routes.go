@@ -313,6 +313,12 @@ func deleteEventWebhook(event *core.RequestEvent) error {
 	if err != nil {
 		return eventWebhookError(event, err)
 	}
+	// Its address hears nothing more, and adding it again makes a new
+	// secret, as the screen's confirmation says: a key's call asks its person
+	// once the webhook is found (user_key_acting_ask.go).
+	if asked, askErr := askBeforeActing(event); asked {
+		return askErr
+	}
 	err = event.App.RunInTransaction(func(txApp core.App) error {
 		if _, err := txApp.DB().NewQuery(`DELETE FROM {{leafen_webhook_deliveries}} WHERE [[subscription_id]] = {:id}`).
 			Bind(dbx.Params{"id": subscription.ID}).Execute(); err != nil {

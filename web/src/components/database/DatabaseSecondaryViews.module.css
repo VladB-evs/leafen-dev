@@ -252,8 +252,6 @@
 .listCompletion[data-readonly="true"] {
   cursor: default;
 }
-/* Icon and title keep 120px, the values cut at the row's end (Notion's "내 작업" by a side peek, seen 2026-11-15). */
-.listIcon + .listTitle { min-width: 93px; }
 .listTitle {
   font-size: 14px;
   font-weight: 500;
@@ -305,7 +303,7 @@
   align-items: center;
   margin-inline-end: -5px;
 }
-/* Each value in a cell of its own, 8px in on each side and never cut short:
+/* Each value in a cell of its own, 8px in on each side, a short one whole:
    its words 14px, its pills 13px on an 18px line (--chip-height) (Notion's list
    and "내 작업", seen 2026-11-08 at 1303px: a date "02/19/2025" whole). */
 .listField {

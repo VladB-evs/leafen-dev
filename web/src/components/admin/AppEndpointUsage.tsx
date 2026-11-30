@@ -3,6 +3,8 @@ import { useAttemptNotice } from "@/lib/useNoticeFor";
 import { useTranslation } from "react-i18next";
 import type { AppEndpointUsage as Usage } from "@/appPlatformWire.generated";
 import { formatFileSize } from "@/components/database/files";
+import { countText } from "@/lib/i18n";
+import { PendingCheckbox } from "@/components/PendingCheckbox";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
 import { appText, setAppEndpointLimits, setAppEndpointPublic } from "./administratorAppsApi";
@@ -72,9 +74,8 @@ export function AppEndpointUsage({ session, installId, usage: first }: { session
             <code>{endpoint.address}</code>
             {endpoint.public ? (
               <label className={usageStyles.endpointOpen}>
-                <input type="checkbox" checked={endpoint.open} disabled={busy} data-app-endpoint-open
-                  onChange={(event) => void open(endpoint.key, event.target.checked)} />
-                <span>
+                <PendingCheckbox checked={endpoint.open} busy={busy} data-app-endpoint-open onChange={(value) => void open(endpoint.key, value)} />
+                <span className={usageStyles.endpointOpenText}>
                   <strong>{t("apps.usage.endpointPublic")}</strong>
                   <span>{t("apps.usage.endpointPublicNote")}</span>
                 </span>
@@ -85,7 +86,7 @@ export function AppEndpointUsage({ session, installId, usage: first }: { session
       </ul>
       <dl className={usageStyles.facts} data-app-usage-endpoints>
         <dt>{t("apps.usage.endpointRequests")}</dt>
-        <dd>{t("apps.usage.endpointRequestsValue", { requests: usage.requests.toLocaleString(), refused: usage.refused.toLocaleString() })}</dd>
+        <dd>{t("apps.usage.endpointRequestsValue", { requests: countText(usage.requests), refused: countText(usage.refused) })}</dd>
         <dt>{t("apps.usage.relayBytes")}</dt>
         <dd>{t("apps.usage.bytesValue", { sent: formatFileSize(usage.sentBytes), received: formatFileSize(usage.receivedBytes) })}</dd>
         <dt>{t("apps.usage.endpointStored")}</dt><dd>{formatFileSize(usage.storedBytes)}</dd>
@@ -95,7 +96,7 @@ export function AppEndpointUsage({ session, installId, usage: first }: { session
         {field("concurrent", t("apps.usage.endpointConcurrent"), 64)}
         {field("personStorageMb", t("apps.usage.endpointPersonStorage"), 10 << 20)}
         <p className={styles.note}>{t("apps.usage.endpointLimitsNote", {
-          perMinute: usage.defaults.perMinute, concurrent: usage.defaults.concurrent,
+          perMinute: countText(usage.defaults.perMinute), concurrent: countText(usage.defaults.concurrent),
         })}</p>
         <div className={usageStyles.limitActions}>
           {saved ? <span className={styles.note} role="status">{t("apps.usage.endpointLimitsSaved")}</span> : null}

@@ -68,8 +68,8 @@ type workspaceSearchPassage []workspaceSearchPassageBlock
 // workspaceSearchPassageOf is the passage of a page's search text, or of the
 // part of it a search read, for a search's folded keywords.
 func workspaceSearchPassageOf(text, plainQuery string) workspaceSearchPassage {
-	terms := workspaceSearchHighlightWords(plainQuery)
-	if len(terms) == 0 {
+	terms := workspaceSearchTermsOf(plainQuery)
+	if len(terms.words) == 0 {
 		return nil
 	}
 	passage := workspaceSearchPassage{}
@@ -116,12 +116,12 @@ func (passage workspaceSearchPassage) highlight() string {
 
 // workspaceSearchPassageBlockOf is a line of a page's search text as a
 // passage shows it, if it holds a keyword.
-func workspaceSearchPassageBlockOf(line string, terms []string) (workspaceSearchPassageBlock, bool) {
+func workspaceSearchPassageBlockOf(line string, terms workspaceSearchTerms) (workspaceSearchPassageBlock, bool) {
 	shown := []rune(searchLineShown(line))
-	found := workspaceSearchKeywordsFound(shown, terms)
+	found := workspaceSearchKeywordsFound(shown, terms.words)
 	highlighted := len(found) > 0
 	if !highlighted {
-		found = workspaceSearchPassageKeywords(shown, terms)
+		found = workspaceSearchPassageKeywords(shown, terms.words)
 	}
 	if len(found) == 0 {
 		return workspaceSearchPassageBlock{}, false
@@ -144,9 +144,11 @@ func workspaceSearchPassageBlockOf(line string, terms []string) (workspaceSearch
 		}
 		kept = append(kept, mark)
 	}
-	weight := workspaceSearchWeigh(shown, found, len(terms))
+	weight := workspaceSearchWeigh(shown, found, terms)
+	// Below every line a highlight marks, one holding only parts of words of
+	// Latin letters and digits (workspace_search_weight_latin.go) too.
 	if !highlighted {
-		weight.marks = 0
+		weight.marks = -1
 	}
 	return workspaceSearchPassageBlock{text: string(shown[start:end]), marks: kept, weight: weight}, true
 }

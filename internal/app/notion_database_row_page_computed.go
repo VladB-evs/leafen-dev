@@ -289,7 +289,7 @@ func notionDatabaseRowPageComputedDate(value map[string]any) (notionDateObject, 
 	start, _ := value["start"].(string)
 	end, _ := value["end"].(string)
 	zone, _ := value["timeZone"].(string)
-	return notionDatePropertyObject(start, end, zone), true
+	return notionDatePropertyObject(start, end, zone, nil), true
 }
 
 func notionDatabaseRowPageUnsupportedComputed() map[string]any {

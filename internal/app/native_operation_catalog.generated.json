@@ -32,6 +32,10 @@
    "contract": "app-platform",
    "name": "deleteCredential"
   },
+  "DELETE /apps/{installId}/my-guest-links/{linkId}": {
+   "contract": "app-platform",
+   "name": "revokeMyGuestLink"
+  },
   "DELETE /apps/{installId}/oauth/{provider}": {
    "contract": "app-platform",
    "name": "oauthDisconnect"
@@ -219,6 +223,14 @@
   "GET /apps/{installId}/credentials": {
    "contract": "app-platform",
    "name": "listCredentials"
+  },
+  "GET /apps/{installId}/my-guest-links": {
+   "contract": "app-platform",
+   "name": "listMyGuestLinks"
+  },
+  "GET /apps/{installId}/my-guests": {
+   "contract": "app-platform",
+   "name": "listMyGuests"
   },
   "GET /apps/{installId}/oauth": {
    "contract": "app-platform",
@@ -826,6 +838,14 @@
   "POST /apps/{installId}/kv": {
    "contract": "app-platform",
    "name": "kv"
+  },
+  "POST /apps/{installId}/my-guest-links": {
+   "contract": "app-platform",
+   "name": "makeMyGuestLink"
+  },
+  "POST /apps/{installId}/my-guests/{guestId}/report": {
+   "contract": "app-platform",
+   "name": "reportMyGuest"
   },
   "POST /apps/{installId}/oauth/{provider}/start": {
    "contract": "app-platform",
@@ -2221,6 +2241,10 @@
      {
       "name": "iconUrl",
       "type": "string"
+     },
+     {
+      "name": "next",
+      "type": "string"
      }
     ],
     "AppRemovalWorkspace": [
@@ -2526,7 +2550,7 @@
     "AppAvailability": [
      {
       "name": "state",
-      "type": "\"usable\" | \"notInstalled\" | \"stopped\" | \"revoked\" | \"notGranted\" | \"otherOrganization\" | \"trashed\""
+      "type": "\"usable\" | \"notInstalled\" | \"stopped\" | \"revoked\" | \"notGranted\" | \"otherOrganization\" | \"trashed\" | \"guest\""
      },
      {
       "name": "name",
@@ -3022,6 +3046,14 @@
      },
      {
       "name": "fileBlockId",
+      "type": "string"
+     },
+     {
+      "name": "fileProperty",
+      "type": "string"
+     },
+     {
+      "name": "fileId",
       "type": "string"
      },
      {
@@ -3679,6 +3711,10 @@
      {
       "name": "externalEffect",
       "type": "boolean"
+     },
+     {
+      "name": "pressApproves",
+      "type": "boolean"
      }
     ],
     "AppApprovalField": [
@@ -3869,6 +3905,10 @@
      {
       "name": "items",
       "type": "AppDataRead[]"
+     },
+     {
+      "name": "nextCursor",
+      "type": "string"
      }
     ],
     "AppUsageHour": [
@@ -4399,6 +4439,34 @@
       "type": "string"
      }
     ],
+    "AppPresentGuest": [
+     {
+      "name": "guest",
+      "type": "string"
+     },
+     {
+      "name": "room",
+      "type": "string"
+     },
+     {
+      "name": "linkId",
+      "type": "string"
+     },
+     {
+      "name": "expiresAt",
+      "type": "number"
+     }
+    ],
+    "AppPresentGuestsWindow": [
+     {
+      "name": "guests",
+      "type": "AppPresentGuest[]"
+     },
+     {
+      "name": "nextCursor",
+      "type": "string"
+     }
+    ],
     "AppGuestReportsWindow": [
      {
       "name": "reports",
@@ -4468,6 +4536,10 @@
      }
     ],
     "AppGuestLinkMade": [
+     {
+      "name": "id",
+      "type": "string"
+     },
      {
       "name": "url",
       "type": "string"
@@ -4823,6 +4895,10 @@
      {
       "name": "stopped",
       "type": "\"stopped\" | \"emergency\" | \"revoked\""
+     },
+     {
+      "name": "unavailable",
+      "type": "\"guest\" | \"notGranted\""
      }
     ],
     "AppPersonCatalog": [
@@ -4909,6 +4985,10 @@
      {
       "name": "installedId",
       "type": "string"
+     },
+     {
+      "name": "listed",
+      "type": "boolean"
      }
     ],
     "AppRequestList": [
@@ -5288,6 +5368,10 @@
       "type": "CommentReaction[]"
      },
      {
+      "name": "reactionPlaces",
+      "type": "string[]"
+     },
+     {
       "name": "repliesMuted",
       "type": "boolean"
      },
@@ -5497,7 +5581,7 @@
      },
      {
       "name": "kind",
-      "type": "\"insert\" | \"delete\" | \"replace\" | \"format\" | \"block\" | \"split\" | \"turn\" | \"remove\""
+      "type": "\"insert\" | \"delete\" | \"replace\" | \"format\" | \"withdraw\" | \"block\" | \"split\" | \"turn\" | \"remove\""
      },
      {
       "name": "offset",
@@ -5572,6 +5656,10 @@
      {
       "name": "reactions",
       "type": "CommentReaction[]"
+     },
+     {
+      "name": "reactionPlaces",
+      "type": "string[]"
      },
      {
       "name": "duplicate",
@@ -5676,6 +5764,10 @@
      {
       "name": "pageReactions",
       "type": "CommentReaction[]"
+     },
+     {
+      "name": "pageReactionPlaces",
+      "type": "string[]"
      }
     ],
     "NotificationInboxRecord": [
@@ -5742,6 +5834,10 @@
      {
       "name": "resolved",
       "type": "boolean"
+     },
+     {
+      "name": "suggestion",
+      "type": "unknown"
      },
      {
       "name": "itemId",
@@ -6174,6 +6270,10 @@
       "type": "number"
      },
      {
+      "name": "fullWidth",
+      "type": "boolean"
+     },
+     {
       "name": "height",
       "type": "number"
      },
@@ -6216,6 +6316,10 @@
      {
       "name": "columnWide",
       "type": "boolean"
+     },
+     {
+      "name": "blockWidth",
+      "type": "number"
      }
     ],
     "GraphMutationInput": [
@@ -6726,6 +6830,24 @@
       "type": "GraphView"
      }
     ],
+    "GraphPropertyBase": [
+     {
+      "name": "type",
+      "type": "GraphValueType"
+     },
+     {
+      "name": "name",
+      "type": "string"
+     },
+     {
+      "name": "position",
+      "type": "string"
+     },
+     {
+      "name": "config",
+      "type": "Record<string, unknown>"
+     }
+    ],
     "GraphProperty": [
      {
       "name": "id",
@@ -6762,6 +6884,10 @@
      {
       "name": "publicOrder",
       "type": "number"
+     },
+     {
+      "name": "base",
+      "type": "GraphPropertyBase"
      }
     ],
     "GraphRowValue": [
@@ -6844,11 +6970,19 @@
       "type": "boolean"
      },
      {
+      "name": "bodyRevision",
+      "type": "number"
+     },
+     {
       "name": "fullWidth",
       "type": "boolean"
      },
      {
       "name": "smallText",
+      "type": "boolean"
+     },
+     {
+      "name": "keepsPlace",
       "type": "boolean"
      },
      {
@@ -9525,6 +9659,10 @@
       "type": "string"
      },
      {
+      "name": "due",
+      "type": "DatabaseMyTaskDue"
+     },
+     {
       "name": "titlePropertyId",
       "type": "string"
      },
@@ -9539,6 +9677,28 @@
      {
       "name": "created",
       "type": "number"
+     }
+    ],
+    "DatabaseMyTaskDue": [
+     {
+      "name": "start",
+      "type": "string"
+     },
+     {
+      "name": "end",
+      "type": "string"
+     },
+     {
+      "name": "timeZone",
+      "type": "string"
+     },
+     {
+      "name": "reminder",
+      "type": "string"
+     },
+     {
+      "name": "deadline",
+      "type": "string"
      }
     ],
     "DatabaseMyTasks": [
@@ -11771,6 +11931,10 @@
      {
       "name": "maxDays",
       "type": "number"
+     },
+     {
+      "name": "guestAgents",
+      "type": "boolean"
      }
     ]
    }
@@ -11951,6 +12115,10 @@
      {
       "name": "integration",
       "type": "boolean"
+     },
+     {
+      "name": "agentRefusal",
+      "type": "\"guest\" | \"noWorkspace\""
      }
     ],
     "MCPAuthorizationApprovalInput": [
@@ -13910,9 +14078,21 @@
      {
       "name": "views",
       "type": "PageHistoryDatabaseView[]"
+     },
+     {
+      "name": "dataSourceId",
+      "type": "string"
+     },
+     {
+      "name": "sources",
+      "type": "PageHistoryDatabase[]"
      }
     ],
     "PageHistoryDatabaseView": [
+     {
+      "name": "id",
+      "type": "string"
+     },
      {
       "name": "name",
       "type": "string"
@@ -13924,6 +14104,14 @@
      {
       "name": "propertyWidths",
       "type": "Record<string, number>"
+     },
+     {
+      "name": "dataSourceId",
+      "type": "string"
+     },
+     {
+      "name": "display",
+      "type": "Record<string, unknown>"
      }
     ],
     "PageHistorySnapshotResponse": [
@@ -13996,6 +14184,16 @@
       "type": "boolean"
      }
     ],
+    "PageHistoryChangeWords": [
+     {
+      "name": "content",
+      "type": "Record<string, unknown>"
+     },
+     {
+      "name": "plainText",
+      "type": "string"
+     }
+    ],
     "PageHistoryChange": [
      {
       "name": "versionId",
@@ -14004,6 +14202,14 @@
      {
       "name": "actorId",
       "type": "string"
+     },
+     {
+      "name": "connectionName",
+      "type": "string"
+     },
+     {
+      "name": "connectionKind",
+      "type": "\"integration\" | \"agent\""
      },
      {
       "name": "createdAt",
@@ -14052,6 +14258,14 @@
      {
       "name": "rowValues",
       "type": "PageHistoryRowValueChange[]"
+     },
+     {
+      "name": "words",
+      "type": "PageHistoryChangeWords"
+     },
+     {
+      "name": "itself",
+      "type": "\"made\" | \"list\""
      }
     ],
     "PageHistoryRowValueChange": [
@@ -14175,6 +14389,10 @@
      {
       "name": "receipt",
       "type": "PageHistoryRestoreReceipt"
+     },
+     {
+      "name": "keptDatabases",
+      "type": "string[]"
      }
     ],
     "PageHistoryRevertRequest": [
@@ -16728,6 +16946,10 @@
       "type": "string"
      },
      {
+      "name": "addressHidden",
+      "type": "boolean"
+     },
+     {
       "name": "userAgent",
       "type": "string"
      }
@@ -17431,6 +17653,10 @@
      {
       "name": "keepFirstRow",
       "type": "boolean"
+     },
+     {
+      "name": "dayFirst",
+      "type": "boolean"
      }
     ],
     "WorkspaceCSVMergeNewProperty": [
@@ -17462,6 +17688,10 @@
      },
      {
       "name": "type",
+      "type": "string"
+     },
+     {
+      "name": "dateFormat",
       "type": "string"
      }
     ],
@@ -17567,6 +17797,14 @@
       "type": "boolean"
      },
      {
+      "name": "csvViewName",
+      "type": "string"
+     },
+     {
+      "name": "csvDayFirst",
+      "type": "boolean"
+     },
+     {
       "name": "fillEmptyPage",
       "type": "boolean"
      }
@@ -17651,6 +17889,24 @@
      {
       "name": "warning",
       "type": "string"
+     },
+     {
+      "name": "unreadCells",
+      "type": "WorkspaceImportUnreadColumn[]"
+     }
+    ],
+    "WorkspaceImportUnreadColumn": [
+     {
+      "name": "column",
+      "type": "string"
+     },
+     {
+      "name": "cells",
+      "type": "number"
+     },
+     {
+      "name": "lines",
+      "type": "number[]"
      }
     ],
     "WorkspaceImportBatchInput": [
@@ -18162,6 +18418,10 @@
      {
       "name": "sourceTitles",
       "type": "Array<string | { title: string; linked: true }>"
+     },
+     {
+      "name": "copyNaming",
+      "type": "\"kept\" | \"sources\""
      }
     ],
     "PageActionAccess": [
@@ -18280,6 +18540,10 @@
      {
       "name": "anchorBlockId",
       "type": "string"
+     },
+     {
+      "name": "atEnd",
+      "type": "boolean"
      }
     ],
     "PageCreateResponse": [
@@ -18408,6 +18672,60 @@
       "type": "string"
      }
     ],
+    "SidebarPageLinkProjection": [
+     {
+      "name": "pageId",
+      "type": "string"
+     },
+     {
+      "name": "workspaceId",
+      "type": "string"
+     },
+     {
+      "name": "blockId",
+      "type": "string"
+     },
+     {
+      "name": "targetPageId",
+      "type": "string"
+     },
+     {
+      "name": "afterPageId",
+      "type": "string"
+     },
+     {
+      "name": "afterContainerId",
+      "type": "string"
+     },
+     {
+      "name": "row",
+      "type": "boolean"
+     },
+     {
+      "name": "databaseId",
+      "type": "string"
+     },
+     {
+      "name": "title",
+      "type": "string"
+     },
+     {
+      "name": "sourceTitles",
+      "type": "Array<string | { title: string; linked: true }>"
+     },
+     {
+      "name": "icon",
+      "type": "string"
+     },
+     {
+      "name": "iconType",
+      "type": "string"
+     },
+     {
+      "name": "hasContent",
+      "type": "boolean"
+     }
+    ],
     "DatabaseFavoriteMutationResponse": [
      {
       "name": "containerId",
@@ -18480,6 +18798,10 @@
      {
       "name": "inlineDatabases",
       "type": "InlineDatabaseProjection[]"
+     },
+     {
+      "name": "pageLinks",
+      "type": "SidebarPageLinkProjection[]"
      },
      {
       "name": "sharedPageIds",
@@ -19464,6 +19786,10 @@
      {
       "name": "person",
       "type": "string"
+     },
+     {
+      "name": "databaseClosed",
+      "type": "boolean"
      }
     ],
     "LibraryPages": [
@@ -19523,6 +19849,10 @@
      },
      {
       "name": "canEdit",
+      "type": "boolean"
+     },
+     {
+      "name": "locked",
       "type": "boolean"
      },
      {

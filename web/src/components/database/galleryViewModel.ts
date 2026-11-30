@@ -108,6 +108,7 @@ export function galleryPresentationPage({
     iconType: presentation?.iconType ?? row.iconType ?? "none",
     // Without an icon, a row shows an empty or a lined document by whether its page has content.
     hasContent: row.hasContent,
+    bodyRevision: row.bodyRevision,
     notionIcon: presentation?.notionIcon,
     cover: presentation?.cover ?? row.cover,
     coverPosition: row.coverPosition,

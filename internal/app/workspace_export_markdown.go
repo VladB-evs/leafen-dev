@@ -113,9 +113,10 @@ func writeWorkspaceExportPageMarkdown(app core.App, output io.Writer, job stored
 	if err != nil {
 		return err
 	}
-	document.Payload.Options.IncludeFiles = false
+	files := newWorkspaceExportFilePlacer()
+	files.namesOnly = true
 	writer := &workspaceExportDocumentWriter{app: app, job: job, document: document, mode: workspaceExportModeMarkdown,
-		files: newWorkspaceExportFilePlacer(), articles: map[string]string{}}
+		files: files, articles: map[string]string{}}
 	if err := writer.walkText(func(string) error { return nil }, nil); err != nil {
 		return err
 	}

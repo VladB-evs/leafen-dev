@@ -13,12 +13,12 @@
   "hoursAgo_other": "{{count}} ชั่วโมงที่แล้ว",
   "daysAgo_other": "{{count}} วันที่แล้ว",
   "now": "เมื่อสักครู่",
-  "minutesShort": "{{count}} นาที",
-  "hoursShort": "{{count}} ชม.",
-  "daysShort": "{{count}} วัน",
+  "minutesShort_other": "{{count}} นาที",
+  "hoursShort_other": "{{count}} ชม.",
+  "daysShort_other": "{{count}} วัน",
   "createdAt": "สร้าง {{date}} แล้ว",
-  "libraryMinutesAgo": "{{count}} นาทีที่แล้ว",
-  "libraryHoursAgo": "{{count}} ชม. ที่แล้ว",
-  "libraryDaysAgo": "{{count}} วันที่แล้ว",
-  "libraryWeeksAgo": "{{count}} สัปดาห์ที่แล้ว"
+  "libraryMinutesAgo_other": "{{count}} นาทีที่แล้ว",
+  "libraryHoursAgo_other": "{{count}} ชม. ที่แล้ว",
+  "libraryDaysAgo_other": "{{count}} วันที่แล้ว",
+  "libraryWeeksAgo_other": "{{count}} สัปดาห์ที่แล้ว"
 }

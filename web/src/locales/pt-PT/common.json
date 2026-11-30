@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Este é um endereço temporário: muda sempre que o Leafen arranca de novo (após uma atualização ou um reinício deste computador ou do Docker) e quando o túnel é desligado e ligado, e depois agentes, telefones e ligações que o usam deixam de funcionar. Para um endereço que se mantém, use o seu próprio domínio, o seu próprio túnel Cloudflare ou o Tailscale em Definições → Servidor → Acesso a partir do exterior.",
   "serverBusy": "O servidor estava demasiado ocupado para fazer isto. Tente novamente dentro de momentos.",
   "retry": "Tentar novamente",
   "actions": {
@@ -134,6 +135,7 @@
       "notGrantedAdd": "Ainda não adicionou esta app. Pode adicioná-la na lista de apps.",
       "notGrantedManager": "Ainda não está entre as pessoas que podem usar esta app. Escolha quem pode usá-la em Servidor → Apps.",
       "otherOrganization": "Esta app é usada noutra das suas organizações, não na deste espaço de trabalho.",
+      "guest": "É um convidado aqui, por isso não pode usar aplicações: estas destinam-se aos membros do espaço de trabalho. Um administrador pode primeiro adicioná-lo a um espaço de trabalho como membro.",
       "openServerApps": "Abrir Servidor → Apps",
       "browseApps": "Explorar aplicações"
     },
@@ -294,7 +296,9 @@
       "createFailed": "Não foi possível criar a palavra-passe da aplicação",
       "revokeFailed": "Não foi possível revogar a palavra-passe da aplicação.",
       "limit": "Uma aplicação pode ter até 20 palavras-passe. Revogue uma que não utilize.",
-      "near": "Pode criar mais {{left}} palavras-passe para esta aplicação (até {{limit}} por aplicação). Revogue as que não utilizar.",
+      "near_one": "Pode criar mais {{count}} palavra-passe para esta aplicação (até {{limit}} por aplicação). Revogue as que não utiliza.",
+      "near_many": "Pode criar mais {{count}} palavras-passe para esta aplicação (até {{limit}} por aplicação). Revogue as que não utiliza.",
+      "near_other": "Pode criar mais {{count}} palavras-passe para esta aplicação (até {{limit}} por aplicação). Revogue as que não utiliza.",
       "full": "Esta aplicação atingiu o limite de palavras-passe (até {{limit}} por aplicação). Revogue uma que não utilize antes de criar outra.",
       "stored": "Ficheiros que mantém através desta aplicação: {{used}}",
       "storedOf": "Ficheiros que mantém através desta aplicação: {{used}} de {{limit}}"
@@ -306,7 +310,9 @@
       "myZone": "o seu fuso horário",
       "failed": "Não foi possível alterar o agendamento.",
       "cron": {
-        "minutes": "a cada {{count}} min",
+        "minutes_one": "a cada {{count}} minuto",
+        "minutes_many": "a cada {{count}} minutos",
+        "minutes_other": "a cada {{count}} minutos",
         "hourly": "a cada hora às :{{minute}}",
         "daily": "todos os dias às {{time}}",
         "weekdays": "dias úteis às {{time}}",
@@ -325,6 +331,7 @@
     "busy": "O servidor está ocupado, por isso a aplicação não abriu. Tente novamente dentro de momentos.",
     "mark": "Aplicação",
     "actionDone": "Execução de “{{name}}” concluída ({{app}})",
+    "actionGoesOn": "Continuar “{{name}}” em {{app}}",
     "actionRunning": "A executar “{{name}}”…",
     "actionRunningDismiss": "Ignorar",
     "stopped": "Esta aplicação está parada neste momento. Só um administrador a pode reativar.",
@@ -342,6 +349,8 @@
     "closeUnsavedDetail": "As alterações feitas aqui desde a última vez que guardou serão perdidas.",
     "closeWithoutSaving": "Fechar sem guardar",
     "editingEnded": "Já não é possível editar esta página, por isso as alterações feitas aqui não serão guardadas.",
+    "pageLocked": "Esta página está bloqueada, pelo que as alterações aqui feitas não serão guardadas. Para editar, desbloqueie-a em «Bloqueada», no topo da página.",
+    "pageLockedKept": "Esta página estava bloqueada, pelo que as suas alterações não foram guardadas. Desbloqueie-a em «Bloqueada», no topo da página, e guarde novamente, ou transfira o que tentou guardar.",
     "appGone": "Esta aplicação foi removida do servidor, por isso as alterações feitas aqui não podem ser guardadas. Guarde na aplicação para as transferir como ficheiro.",
     "appGoneKept": "Esta aplicação foi removida do servidor, por isso as alterações feitas aqui não podem ser guardadas. Pode transferir como ficheiro o que tentou guardar.",
     "downloadEdits": "Transferir como ficheiro",
@@ -403,12 +412,16 @@
     "url": "Introduza um URL completo a começar por http:// ou https://.",
     "atLeast": "Introduza {{min}} ou mais.",
     "atMost": "Introduza {{max}} ou menos.",
-    "tooShort": "Introduza pelo menos {{count}} caracteres.",
+    "tooShort_one": "Introduza pelo menos {{count}} caratere.",
+    "tooShort_many": "Introduza pelo menos {{count}} carateres.",
+    "tooShort_other": "Introduza pelo menos {{count}} carateres.",
     "check": "Verifique o que introduziu."
   },
   "dontAskAgain": "Não voltar a perguntar",
   "listNames": {
     "two": "{{first}} e {{second}}",
-    "more": "{{first}} e {{others}} outros"
+    "more_one": "{{first}} e mais {{count}}",
+    "more_many": "{{first}} e mais {{count}}",
+    "more_other": "{{first}} e mais {{count}}"
   }
 }

@@ -103,7 +103,7 @@ func (runner *databaseRelationPairRunner) notify() {
 func (runner *databaseRelationPairRunner) run(ctx context.Context, done chan struct{}) {
 	defer close(done)
 	for {
-		wait, err := runner.runTurn(ctx)
+		wait, err := runner.turn(ctx)
 		if err != nil {
 			if ctx.Err() != nil {
 				return

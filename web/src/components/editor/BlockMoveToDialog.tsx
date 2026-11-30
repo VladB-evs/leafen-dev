@@ -38,6 +38,7 @@ import { rememberMoveTarget, useMoveSuggestions } from "../moveSuggestions";
 import { useProductPages } from "../product/productPagesContext";
 import { ownPresses } from "@/lib/ownPresses";
 import { usePageEditRefused } from "@/lib/pageActionAccessContext";
+import { blockMoveRefusal } from "./turnedLinesBack";
 
 type BlockMoveTitleSearchState = {
   complete: boolean;
@@ -77,6 +78,7 @@ export function BlockMoveToDialog({
   hiddenPageIds,
   databases = false,
   databaseMoving = false,
+  intoItems = false,
   movingPageIds,
   madeHere = false,
   anchor: givenAnchor,
@@ -116,6 +118,8 @@ export function BlockMoveToDialog({
   databases?: boolean;
   /** Whether what moves is or holds a database, which no database takes: databases are dimmed, or left out unsearched (databaseRefused). */
   databaseMoving?: boolean;
+  /** Whether a database chosen takes them as its rows (BlockMoveInput.intoItems). */
+  intoItems?: boolean;
   /** The pages moving with the blocks, which can't take them (BlockMoveInput.movingPageIds). */
   movingPageIds?: readonly string[];
   /**
@@ -160,8 +164,9 @@ export function BlockMoveToDialog({
   const movingPageKey = movingPageIds?.join(" ") ?? "";
   // A page the person can't edit takes nothing (the server refuses it): its
   // access is read for the pages shown, and a page read so is left out of a
-  // place picker, as the current page among them, and dimmed with why in a
-  // move's list, where the pages under it stay in reach.
+  // place picker, as the current page among them, and dimmed in a move's list
+  // with its place and no word of why, as Notion's (seen 2026-11-29, a guest
+  // given read on one page), where the pages under it stay in reach.
   const [shownPageIds, setShownPageIds] = useState("");
   const editRefused = usePageEditRefused(useMemo(() => shownPageIds.split(" ").filter(Boolean), [shownPageIds]));
   const searchablePagesById = useMemo(() => {
@@ -221,7 +226,7 @@ export function BlockMoveToDialog({
   const { rows, more } = useMemo(() => {
     const input = {
       pagesById: searchablePagesById, workspaceId, sourcePageId, sourcePage, sharedPageIds: new Set(sharedPageIds ?? []), inlineDatabases,
-      unavailable: (page: Page) => unavailable?.(page) ?? (editRefused(page.id) ? t("blockMoveToDialog:results.cannotEdit") : undefined), databaseMoving,
+      unavailable: (page: Page) => unavailable?.(page) ?? (editRefused(page.id) || undefined), databaseMoving, intoItems,
       movingPageIds: movingPageKey ? movingPageKey.split(" ") : [],
       location: (page: Page) => databasePages[page.id]
         ? databasePagePlace(databasePages[page.id].containerPageId, searchablePagesById, databasePages[page.id], page.id)
@@ -234,7 +239,7 @@ export function BlockMoveToDialog({
       childrenOf: (destination) => blockMoveTreeChildren(destination, input) }) };
     // The paths read so far place them again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [databaseMoving, databasePages, editRefused, expanded, inlineDatabases, movedToPageIds, movingPageKey, place, places, query, recentPageIds, searchablePagesById, searching, shown, sharedPageIds, sourcePage, sourcePageId, t, unavailable, workspaceId, pathsRead]);
+  }, [databaseMoving, intoItems, databasePages, editRefused, expanded, inlineDatabases, movedToPageIds, movingPageKey, place, places, query, recentPageIds, searchablePagesById, searching, shown, sharedPageIds, sourcePage, sourcePageId, t, unavailable, workspaceId, pathsRead]);
   const destinations = useMemo(() => rows.flatMap((row) => (
     row.kind === "option" && row.destination.type === "page" ? [{ key: row.key, destination: row.destination }] : []
   )), [rows]);
@@ -274,7 +279,7 @@ export function BlockMoveToDialog({
         .then(() => {
           onMoved?.();
           if (doneMessage) onStatus?.(doneMessage, "success");
-        }, () => onStatus?.(failedMessage ?? i18next.t("blockMoveToDialog:toast.moveFailed"), "error"));
+        }, (error: unknown) => onStatus?.(blockMoveRefusal(error, failedMessage), "error"));
       if (operationRef.current !== operation || operation.signal.aborted) return false;
       operationRef.current = null;
       close();
@@ -304,9 +309,9 @@ export function BlockMoveToDialog({
     operationRef.current = operation;
     try {
       await moveTo(destination.page, operation);
-    } catch {
+    } catch (error) {
       if (operationRef.current === operation && !operation.signal.aborted) {
-        onStatus?.(failedMessage ?? t("blockMoveToDialog:toast.moveFailed"), "error");
+        onStatus?.(blockMoveRefusal(error, failedMessage), "error");
         operationRef.current = null;
       }
     }
@@ -340,9 +345,9 @@ export function BlockMoveToDialog({
       if (operationRef.current !== operation || operation.signal.aborted) return;
       onPageChange(page);
       await moveTo(page, operation);
-    } catch {
+    } catch (error) {
       if (operationRef.current === operation && !operation.signal.aborted) {
-        onStatus?.(failedMessage ?? t("blockMoveToDialog:toast.moveFailed"), "error");
+        onStatus?.(blockMoveRefusal(error, failedMessage), "error");
         operationRef.current = null;
       }
     }
@@ -381,10 +386,11 @@ export function BlockMoveToDialog({
     popoverRef: dialogRef, label: placeholder ? placeholder.replace(/(\.\.\.|…)$/, "") : t("blockMoveToDialog:search.label"),
     open: Boolean(workspaceId), commitTab: false,
     // The suggestions wait for an arrow key, the pointer grounding the page
-    // under it apart; a search's first page is chosen, as Notion's (seen
-    // 2026-11-06, 2026-11-10, 2026-11-14).
-    // A dimmed one too in the move list (MOVE_LIST_KEYS); a place picker's keys are its own.
-    highlightFirst: searching && (!place || destinations.length > 0), ...(place ? {} : MOVE_LIST_KEYS),
+    // under it apart; a search's first page is chosen, and the first
+    // suggestion once the search is cleared, as Notion's (seen 2026-11-06,
+    // 2026-11-10, 2026-11-14; cleared, 2026-11-29). A dimmed one too in the
+    // move list (MOVE_LIST_KEYS); a place picker's keys are its own.
+    highlightFirst: place ? searching && destinations.length > 0 : "searched", ...(place ? {} : MOVE_LIST_KEYS),
     disabledKeys: choices.filter(choice => choice.destination?.disabled).map(choice => choice.id),
     keyOf: choice => choice.id, textOf: choice => choice.label,
     onPick: choice => {

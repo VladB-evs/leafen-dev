@@ -18,6 +18,8 @@ func databaseQueryDateFilter(actual, expected any, filter databaseQueryFilter, p
 	if filter.DatePart == "end" {
 		actual = databaseQueryDateEnd(actual)
 	}
+	// A time kept on no clock is its moment on the reader's (database_query_reader_clock.go).
+	actual = databaseQueryFloatingMoment(actual, plan.FloatingClock, plan.Location)
 	left := databaseQueryDateKey(actual, plan.Location)
 	operator := filter.Operator
 	if operator == "is_empty" {
@@ -168,7 +170,13 @@ func databaseQueryDateKey(value any, location *time.Location) string {
 	if raw == "" {
 		return ""
 	}
-	if parsed, err := time.Parse(time.RFC3339Nano, raw); err == nil {
+	parsed, err := time.Parse(time.RFC3339Nano, raw)
+	if err != nil {
+		// A time kept on a zone of its own falls on the day of its moment
+		// on the query's clock, as one written with an offset does.
+		parsed, err = databaseQueryZonedMoment(value, raw)
+	}
+	if err == nil {
 		if location == nil {
 			location = time.UTC
 		}

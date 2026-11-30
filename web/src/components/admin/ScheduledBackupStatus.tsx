@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
 import type { AdministratorScheduledBackup as Schedule } from "../../administratorWire.generated";
-import { activeNumberLocale } from "../../lib/i18n";
+import { countText } from "../../lib/i18n";
 import { displayDateTime } from "@/lib/displayDate";
 import { backupFailureDetails, scheduledBackupFailureText } from "./scheduledBackupFailure";
 import { BackupProgressLine, backupRunText } from "./BackupProgress";
 import { SettingRow } from "./AdministratorSettingRows";
 import styles from "./AdministratorSettingsPage.module.css";
+import { joinSentences } from "@/lib/sentenceGap";
 
 /**
  * 백업 상태: the last backup with what it went through and sent, a backup
@@ -73,9 +74,16 @@ export function ScheduledBackupStatus({ schedule, running, canRun, busy, ranHere
           </SettingRow>
         ) : null}
         {progress ? <div data-scheduled-backup-progress={progress.step}><BackupProgressLine progress={progress} /></div> : null}
+        {/* What the folder holds now: one a redeploy takes away says so, and backups that went (folderSnapshotsPresent). */}
+        {schedule.folderNotKept || schedule.snapshotsMissing > 0 ? (
+          <p className={styles.errorText} role="alert" data-scheduled-backup-folder-not-kept>
+            {joinSentences([schedule.folderNotKept ? t("schedule.folderNotKept", { folder: schedule.folder }) : "",
+              schedule.snapshotsMissing > 0 ? t("schedule.snapshotsMissing", { count: schedule.snapshotsMissing }) : ""])}
+          </p>
+        ) : null}
         {schedule.snapshots > 0 ? (
           <SettingRow title={t("schedule.kept")}>
-            <span className={styles.settingValue}>{schedule.snapshots.toLocaleString(activeNumberLocale())}</span>
+            <span className={styles.settingValue}>{countText(schedule.snapshots)}</span>
           </SettingRow>
         ) : null}
         {placeSet && onOpenRestore ? (

@@ -2,6 +2,7 @@ import { useEffect, type RefObject } from "react";
 import { readsRightToLeft } from "@/lib/readingDirection";
 import { notePointerBeside } from "@/lib/typingFade";
 import { placeCommentAdd } from "./BlockCommentAdd";
+import { framedPast } from "./framedBlockReach";
 
 /**
  * How far beside a block the pointer is still on it, as Notion's (seen
@@ -128,7 +129,10 @@ export function useBlockHoverReach(ref: RefObject<HTMLElement | null>) {
       const group = row?.parentElement;
       if (!row || !group) return clear();
       const block = group.getBoundingClientRect();
-      const before = rtl ? x > block.right && x <= block.right + REACH : x < block.left && x >= block.left - REACH;
+      // A block widened past the page's column is reached from its own widened box.
+      const out = framedPast(group);
+      const start = rtl ? block.right + out.right : block.left - out.left;
+      const before = rtl ? x > start && x <= start + REACH : x < start && x >= start - REACH;
       const past = !whole && (rtl ? x <= columnEnd && x > columnEnd - REACH : x >= columnEnd && x < columnEnd + REACH);
       if (before) mark(row, false);
       else if (past) mark(row, true);

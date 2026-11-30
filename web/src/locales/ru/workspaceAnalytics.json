@@ -14,7 +14,10 @@
     "content": "Содержимое",
     "search": "Поиск"
   },
-  "activeMembersChart": "Активные участники по дням; сегодня — {{count}}",
+  "activeMembersChart_one": "Активные участники по дням; сегодня — {{count}}",
+  "activeMembersChart_few": "Активные участники по дням; сегодня — {{count}}",
+  "activeMembersChart_many": "Активные участники по дням; сегодня — {{count}}",
+  "activeMembersChart_other": "Активные участники по дням; сегодня — {{count}}",
   "activeMembersOverTime": "Динамика активных участников",
   "engagement": "Вовлечённость пользователей",
   "activeMembersCount_one": "{{count}} активный участник",

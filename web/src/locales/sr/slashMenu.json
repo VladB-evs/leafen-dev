@@ -18,7 +18,9 @@
     "Apps": "Апликације"
   },
   "itemStatus": "{{label}}, {{position}} од {{total}}. Притисните Enter да уметнете.",
-  "listStatus": "Доступно команди блокова: {{total}}",
+  "listStatus_one": "Доступна је {{count}} команда блока",
+  "listStatus_few": "Доступне су {{count}} команде блока",
+  "listStatus_other": "Доступно је {{count}} команди блока",
   "noBlocks": "Нема пронађених блокова",
   "noBlocksFor": "Нема пронађених блокова за „{{query}}“",
   "inlineEmoji": "Емоџи",

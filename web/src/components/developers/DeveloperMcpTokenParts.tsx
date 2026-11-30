@@ -8,7 +8,7 @@ import { listedPageNameKind, untitledPageDisplayTitle } from "@/lib/pageTitle";
 import { pagesByIdOf } from "@/lib/pageIndex";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
-import { SwitchInput } from "@/components/Switch";
+import { PendingCheckbox } from "@/components/PendingCheckbox";
 import { InternalConnectionPagesPicker } from "./InternalConnectionPagesPicker";
 import styles from "./DeveloperTools.module.css";
 import own from "./InternalConnection.module.css";
@@ -107,11 +107,13 @@ export function McpTokenAccess({ session, settings, onSettings, onError }: {
   const pagesById = pagesByIdOf(useProductPages()?.pages ?? []);
   const [editing, setEditing] = useState(false);
   const chosen = settings.allPages ? [] : settings.pages.map((page) => page.id);
+  // "모든 페이지" shows where it goes at the press, locked until the answer.
+  const [reaching, setReaching] = useState(false);
   async function reach(next: Parameters<typeof chooseMcpTokenPages>[2]) {
     try {
       onSettings(await chooseMcpTokenPages(session, settings.id, next));
     } catch (failure) {
-      onError(settingsErrorMessage(failure, t("appFailed")));
+      onError(settingsErrorMessage(failure, t("developerTools.mcpToken.pagesFailed")));
       throw failure;
     }
   }
@@ -134,8 +136,8 @@ export function McpTokenAccess({ session, settings, onSettings, onError }: {
             <strong>{t("developerTools.mcpToken.allPages")}</strong>
             <small>{t("developerTools.mcpToken.allPagesNote")}</small>
           </span>
-          <SwitchInput checked={settings.allPages}
-            onChange={(event) => void reach(event.currentTarget.checked ? { allPages: true } : { allPages: false, pageIds: [] }).catch(() => undefined)} />
+          <PendingCheckbox look="switch" checked={settings.allPages} busy={reaching}
+            onChange={(all) => { setReaching(true); void reach(all ? { allPages: true } : { allPages: false, pageIds: [] }).catch(() => undefined).finally(() => setReaching(false)); }} />
         </label>
         {settings.allPages ? null : settings.pages.length ? <>
           <p className={own.note}>{t("developerTools.mcpToken.pagesNote")}</p>
@@ -160,6 +162,7 @@ export function McpTokenAccess({ session, settings, onSettings, onError }: {
         </span>
       </div>
       {editing ? <InternalConnectionPagesPicker session={session} toggle={toggle} chosen={new Set(chosen)}
+        workspaceId={settings.workspaces[0]?.id} failedText={t("developerTools.mcpToken.pagesFailed")}
         onChanged={() => undefined} onClose={() => setEditing(false)} /> : null}
     </section>
   );

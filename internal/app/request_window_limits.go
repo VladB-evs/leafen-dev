@@ -86,10 +86,15 @@ func (limiter *requestWindowLimiter) admitN(key string, n int, now time.Time) (b
 
 // refund gives back a request counted for key that was refused elsewhere.
 func (limiter *requestWindowLimiter) refund(key string) {
+	limiter.refundN(key, 1)
+}
+
+// refundN gives back a request of weight n counted for key.
+func (limiter *requestWindowLimiter) refundN(key string, n int) {
 	limiter.mu.Lock()
 	defer limiter.mu.Unlock()
 	if window := limiter.windows[key]; window != nil && window.count > 0 {
-		window.count--
+		window.count = max(window.count-n, 0)
 	}
 }
 
@@ -131,7 +136,9 @@ func requestWindowRetryAfter(wait time.Duration) int {
 // (request_limits_inner.go).
 func admitNotionConnectionRequest(event *core.RequestEvent) (bool, error) {
 	windows := requestWindowsFor(event.App)
-	if windows == nil || !requestLimitsCount(event.Request) {
+	// A request an older version's request takes beside its first is that
+	// one request (notionVersionFollowUp).
+	if windows == nil || !requestLimitsCount(event.Request) || notionVersionFollowUp(event.Request) {
 		return false, nil
 	}
 	identity, ok, err := notionPublicAPIBearerFromRequest(event)

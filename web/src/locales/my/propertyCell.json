@@ -26,6 +26,7 @@
   "editFiles": "{{name}} ဖိုင်များကို တည်းဖြတ်ရန်",
   "editFilesProperty": "ဖိုင် ဂုဏ်သတ္တိကို တည်းဖြတ်ရန်",
   "filesSheetTitle": "ဖိုင် ဂုဏ်သတ္တိ",
+  "notANumber": "ဒါက နံပါတ်မဟုတ်ပါ။",
   "editMultiSelect": "{{name}} အများရွေးချယ်မှုကို တည်းဖြတ်ရန်",
   "editMultiSelectProperty": "အများရွေးချယ်မှု ဂုဏ်သတ္တိကို တည်းဖြတ်ရန်",
   "editPeople": "{{name}} လူများကို တည်းဖြတ်ရန်",
@@ -101,6 +102,8 @@
   },
   "clearDate": "ရှင်းလင်းရန်",
   "endTime": "အဆုံးချိန်",
+  "invalidDate": "မမှန်ကန်သော ရက်စွဲ",
+  "invalidTime": "မမှန်ကန်သော အချိန်",
   "now": "ယခု",
   "dateFormat": {
     "label": "ရက်စွဲ ပုံစံ",
@@ -197,7 +200,7 @@
     "archived": "မော်ကွန်းတင်ထားသော စာမျက်နှာများသာ"
   },
   "pagesPick": "စာမျက်နှာ ရွေးပါ",
-  "pagesChosen": "{{count}} ခု ရွေးထားသည်",
+  "pagesChosen_other": "{{count}} ခု ရွေးထားသည်",
   "pagesMore": "ထပ်ရွေးပါ",
   "pagesChosenOne": "ရွေးထားသည်",
   "pagesChange": "ရွေးချယ်မှု ပြောင်းပါ",

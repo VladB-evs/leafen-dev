@@ -7,7 +7,14 @@ export function nativeTiptapGraphProps(block: NativeProjectedBlock): Record<stri
   if (block.node.type.name === "nativeTableCells") props.cells = Array.from({ length: block.node.childCount },
     (_, index) => fragmentToNativeRichText(block.node.child(index).content));
   block.container.forEach(node => {
-    if (node.type.name === "nativeCaption") props.caption = fragmentToNativeRichText(node.content);
+    if (node.type.name !== "nativeCaption") return;
+    props.caption = fragmentToNativeRichText(node.content);
+    // A caption the page holds stays open with its words all taken out, its
+    // "캡션 작성" showing, until the caret leaves it or Backspace closes it,
+    // as Notion's image, file, code and bookmark captions do (measured
+    // 2026-11-29 in Chrome); one shown only for its words would otherwise go
+    // with the last of them (blockCaptionShown).
+    if (node.content.size === 0) props.captionVisible = true;
   });
   return props;
 }

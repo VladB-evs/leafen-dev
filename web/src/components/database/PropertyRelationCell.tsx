@@ -20,6 +20,8 @@ import { relationPagesFound, relationPagesInOrder, useRelationPageVisits } from 
 import { useCellReadOnly } from "./cellReadOnly";
 import type { RelationNewPage } from "./relationSection";
 import { afterNextPaint } from "@/lib/afterPress";
+import { usePeopleDirectoryRevision } from "@/lib/workspacePeopleDirectory";
+import { namesReadNow } from "@/lib/closedMentions";
 
 // The picker's last row, which makes a page under the name searched for.
 const CREATE_CHOICE = "__create";
@@ -97,6 +99,8 @@ export function PropertyRelationCell({ row, prop, onOpenPage, presentation, snap
   const unnamedCandidate = useMemo(() => candidates.some((page) => !page.title), [candidates]);
   const targetRowName = useRelationTargetRowName(targetDbId, prop.databaseId, selectedPages.some((page) => !page.title) || (open && unnamedCandidate));
   const titleOf = useCallback((page: Page) => !page.title && targetRowName ? targetRowName : pageNames.title(page), [targetRowName, pageNames]);
+  // A related page's title naming someone reads them by their name now, drawn again as it changes.
+  usePeopleDirectoryRevision(open || selectedPages.some((page) => namesReadNow(page.titleSpans)));
   // Found word by word (relationPagesFound), once for each search, not
   // again as the highlight moves; "〈database〉에 새 '〈words〉' 페이지 생성"
   // is offered even where a row bears that name already.

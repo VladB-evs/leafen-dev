@@ -35,8 +35,15 @@ type pageCreationAdmissionInput struct {
 	AnchorBlockID string
 	// Imported is a page coming with its text: what it mentions notifies nobody.
 	Imported bool
+	// AwaitsRow is an import's page held at the top of private pages until it
+	// is a database's row (workspace_import_row_place.go), which one kept
+	// from making private pages has made too.
+	AwaitsRow bool
 	// Kind is pageKindDatabase for a full-page database; empty is a page.
 	Kind string
+	// Place is where a top-level page goes other than the top
+	// (newPageSiblingPosition); it doesn't tell requests apart.
+	Place newPagePlace
 }
 
 // pagePositionReferenceGone refuses a new page placed after a block its
@@ -67,6 +74,7 @@ func createPageIn(event *core.RequestEvent, ygo *pocketBaseYgoPersistence) error
 		// A page made on a device first comes with the ID it has there, which
 		// the changes kept for it on that device name.
 		PreparedPageID: input.PageID, AnchorBlockID: input.AnchorBlockID,
+		Place: newPagePlace{AtEnd: input.AtEnd},
 	})
 	if !validPageCreationAdmissionInput(admissionInput) {
 		return apiError(event, http.StatusBadRequest, errorCodeInvalidInput,

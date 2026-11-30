@@ -1,5 +1,5 @@
 import type { WorkspaceDeletionPhase, WorkspaceDeletionResponse } from "@/workspaceMembershipWire.generated";
-import { serverOrigin } from "@/lib/serverOrigin";
+import { linkOrigin } from "@/lib/serverOrigin";
 
 export function normalizeWorkspaceSlug(value: string) {
   return value
@@ -11,9 +11,15 @@ export function normalizeWorkspaceSlug(value: string) {
     .replace(/^-|-$/gu, "");
 }
 
+/**
+ * The workspace's address as others open it: at the server's public address
+ * when it has one, as a copied link is (linkOrigin), not the address this
+ * window happens to be on — this computer's own (127.0.0.1) opens nowhere
+ * else.
+ */
 export function workspaceUrlPrefix() {
   if (typeof window === "undefined") return "/workspace/";
-  return `${serverOrigin().replace(/^https?:\/\//u, "")}/workspace/`;
+  return `${linkOrigin().replace(/^https?:\/\//u, "")}/workspace/`;
 }
 
 export function workspaceDeletionPhaseKey(

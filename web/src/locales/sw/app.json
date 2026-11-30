@@ -21,6 +21,8 @@
     "accept": "Chukua ufunguo mpya"
   },
   "serverMoved": {
+    "addressNotLeafen": "Anwani hii haifikii Leafen sasa: kitu kingine kimejibu badala yake. Angalia anwani, au mwulize msimamizi ikiwa anwani ya Leafen imebadilika.",
+    "addressNotLeafenQuick": "Anwani hii ya muda haifikii tena Leafen: hubadilika kila Leafen inapoanza upya. Mwulize msimamizi upate anwani mpya.",
     "text": "Data ya seva hii imehamia seva nyingine. Mabadiliko yaliyofanywa hapa hayahifadhiwi.",
     "textNoAddress": "Data ya seva hii imehamia seva nyingine. Mabadiliko yaliyofanywa hapa hayahifadhiwi. Fungua Leafen kwenye anwani ya seva iliyochukua data hizo.",
     "open": "Fungua seva mpya",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Seva hii sasa ina anwani ya kudumu, {{address}}. Anwani hii bado inafanya kazi hapa; endelea huko ili kuitumia kutoka popote.",
     "goOn": "Endelea kwenye anwani ya kudumu",
+    "temporaryOffer": "Seva hii sasa ina anwani ya muda, {{address}}. Hubadilika kila Leafen inapoanza tena, wakati anwani hii inaendelea kufanya kazi hapa; endelea huko ili kuitumia kutoka mahali popote kwa sasa.",
+    "temporaryGoOn": "Endelea kwenye anwani ya muda",
     "dismiss": "Funga",
     "failed": "Haikuwezekana kuhamisha kuingia. Jaribu tena, au ingia huko kwa msimbo."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Ongeza kwenye Skrini ya Mwanzo"
   },
   "localReach": {
-    "loopbackOnly": "Kompyuta hii pekee ndiyo inayoweza kufungua anwani hii",
+    "unreached": "Viungo hutengenezwa kwa {{address}}, ambayo haifikii tena seva hii: hadi msimamizi abadilishe anwani ya kuanzia ya seva (LEAFEN_PUBLIC_URL), havitafunguka.",
+    "fixAddress": "Badilisha anwani",
+    "loopbackOnly": "Kompyuta hii pekee inaweza kufungua anwani hii.",
     "homeOnly": "Ni vifaa vilivyo kwenye mtandao mmoja tu vinaweza kufungua anwani hii.",
-    "turnOn": "Washa ufikiaji wa nje"
+    "turnOn": "Washa ufikiaji wa nje",
+    "keepAddress": "Weka anwani ya kudumu"
   },
   "startupRecovery": {
     "slowTitle": "Leafen inachelewa kuanza kuliko kawaida",

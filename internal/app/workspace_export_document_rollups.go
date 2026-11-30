@@ -135,11 +135,7 @@ func (document *workspaceExportDocument) rollupItemTexts(target *workspaceExport
 			add(workspaceExportDateText(value))
 			break
 		}
-		words := make([]string, len(ends))
-		for index, end := range ends {
-			words[index] = document.dateEndWords(end, "", "", false)
-		}
-		add(strings.Join(words, " → "))
+		add(document.dateRangeWords(ends, "", "", false))
 	case graphValueTypeCreatedTime, graphValueTypeLastEditedTime:
 		text, _ := value.(string)
 		if at, err := time.Parse(time.RFC3339Nano, text); err == nil {

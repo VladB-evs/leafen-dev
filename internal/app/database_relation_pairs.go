@@ -284,7 +284,9 @@ func databaseRelationPairDiff(previous, next []string) ([]string, []string) {
 }
 
 // admitDatabaseRelationPairWork records work in the transaction that caused
-// it and wakes the runner once that transaction commits.
+// it and wakes the runner once that transaction commits; the mutation the
+// transaction is of answers once the runner has applied it
+// (database_relation_pair_settle.go).
 func admitDatabaseRelationPairWork(
 	app core.App, ownerID, workspaceID, actorID, origin string, work []databaseRelationPairWork,
 ) error {
@@ -292,12 +294,14 @@ func admitDatabaseRelationPairWork(
 		return nil
 	}
 	now := time.Now().UTC().UnixMilli()
+	ids := make([]string, 0, len(work))
 	for index, item := range work {
 		payload, err := json.Marshal(item.Payload)
 		if err != nil {
 			return err
 		}
 		digest := sha256.Sum256([]byte(origin + "\x00" + strconv.Itoa(index) + "\x00" + item.Kind + "\x00" + string(payload)))
+		ids = append(ids, hex.EncodeToString(digest[:16]))
 		if _, err := app.DB().NewQuery(`
 			INSERT INTO {{leafen_database_relation_pair_work}}
 				([[id]], [[owner]], [[workspace_id]], [[actor_id]], [[kind]], [[payload_json]], [[status]],
@@ -305,13 +309,14 @@ func admitDatabaseRelationPairWork(
 			VALUES ({:id}, {:owner}, {:workspaceId}, {:actorId}, {:kind}, {:payload}, 'pending', 0, {:now}, {:now}, {:now}, '')
 			ON CONFLICT ([[id]]) DO NOTHING
 		`).Bind(dbx.Params{
-			"id": hex.EncodeToString(digest[:16]), "owner": ownerID, "workspaceId": workspaceID, "actorId": actorID,
+			"id": ids[index], "owner": ownerID, "workspaceId": workspaceID, "actorId": actorID,
 			"kind": item.Kind, "payload": string(payload), "now": now + int64(index),
 		}).Execute(); err != nil {
 			return err
 		}
 	}
 	notifyDatabaseRelationPairAfterCommit(app)
+	noteDatabaseRelationPairWorkMade(app, ids)
 	return nil
 }
 

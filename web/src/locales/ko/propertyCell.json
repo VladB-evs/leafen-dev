@@ -26,6 +26,7 @@
   "editFiles": "{{name}} 파일 편집",
   "editFilesProperty": "파일 속성 편집",
   "filesSheetTitle": "파일 속성",
+  "notANumber": "숫자가 아닙니다",
   "editMultiSelect": "{{name}} 다중 선택 편집",
   "editMultiSelectProperty": "다중 선택 속성 편집",
   "editPeople": "{{name}} 사람 편집",
@@ -101,6 +102,8 @@
   },
   "clearDate": "삭제",
   "endTime": "종료 시간",
+  "invalidDate": "유효하지 않은 날짜",
+  "invalidTime": "유효하지 않은 시간",
   "now": "지금",
   "dateFormat": {
     "label": "날짜 형식",
@@ -197,7 +200,7 @@
     "archived": "보관된 페이지만"
   },
   "pagesPick": "페이지 선택",
-  "pagesChosen": "{{count}}개 선택함",
+  "pagesChosen_other": "{{count}}개 선택함",
   "pagesMore": "추가 선택",
   "pagesChosenOne": "선택함",
   "pagesChange": "선택 변경",

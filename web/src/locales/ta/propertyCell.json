@@ -26,6 +26,7 @@
   "editFiles": "{{name}} கோப்புகளைத் திருத்து",
   "editFilesProperty": "கோப்புகள் பண்பைத் திருத்து",
   "filesSheetTitle": "கோப்புகள் பண்பு",
+  "notANumber": "இது ஒரு எண் அல்ல",
   "editMultiSelect": "{{name}} பல தேர்வைத் திருத்து",
   "editMultiSelectProperty": "பல தேர்வு பண்பைத் திருத்து",
   "editPeople": "{{name}} நபர்களைத் திருத்து",
@@ -101,6 +102,8 @@
   },
   "clearDate": "அழி",
   "endTime": "முடிவு நேரம்",
+  "invalidDate": "தவறான தேதி",
+  "invalidTime": "தவறான நேரம்",
   "now": "இப்போது",
   "dateFormat": {
     "label": "தேதி வடிவம்",
@@ -205,7 +208,8 @@
     "archived": "காப்பகப்படுத்தப்பட்ட பக்கங்கள் மட்டும்"
   },
   "pagesPick": "ஒரு பக்கத்தைத் தேர்ந்தெடு",
-  "pagesChosen": "{{count}} தேர்ந்தெடுக்கப்பட்டது",
+  "pagesChosen_one": "{{count}} தேர்ந்தெடுக்கப்பட்டது",
+  "pagesChosen_other": "{{count}} தேர்ந்தெடுக்கப்பட்டவை",
   "pagesMore": "மேலும் தேர்ந்தெடு",
   "pagesChosenOne": "தேர்ந்தெடுக்கப்பட்டது",
   "pagesChange": "தேர்வை மாற்று",

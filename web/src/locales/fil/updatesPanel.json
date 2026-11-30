@@ -38,7 +38,8 @@
       "rowAdded": "Nagdagdag si <name>{{name}}</name> ng entry",
       "rowEdited": "Nag-edit si <name>{{name}}</name> ng entry",
       "rowRemoved": "Nag-alis si <name>{{name}}</name> ng entry",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Gamit ang {{connection}}"
     },
     "changesAria": "Mga pagbabago",
     "closeHistory": "Isara ang history ng mga bersyon",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "I-rename ang bersyong ito",
     "restoreDatabasesHint": "Bumabalik ang mga view ng inline na database, kasama ang mga property at page nito kung ginawa ito sa page na ito. Ang full-page na database ay bumabalik lamang sa page na ito o umaalis dito; hindi ginagalaw ang mga property, view at page nito.",
     "databaseShowsCurrent": "Nakikita mo ang database na ito sa kasalukuyan nitong anyo; kung i-restore ang bersyong ito, mananatili itong ganito.",
+    "linkedDatabaseNotKept": "Hindi itinatago ng history ng bersyon ang laman ng naka-link na database.",
     "restoreDatabases_one": "I-restore din ang {{count}} database sa page na ito?",
     "restoreDatabases_other": "I-restore din ang {{count}} database sa page na ito?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "Ibalik sa <time>{{time}}</time>",
     "restoredItems": "Ano ang ibabalik",
     "restoredPrevious": "Na-restore ang dating bersyon.",
+    "restoredKeptDatabases_one": "Naibalik ang dating bersyon. Ang isang database na lumipat sa ibang database mula noon ay pinanatili ang kasalukuyang nilalaman: {{names}}",
+    "restoredKeptDatabases_other": "Naibalik ang dating bersyon. Ang {{count}} na mga database na lumipat sa ibang database mula noon ay pinanatili ang kasalukuyang nilalaman: {{names}}",
     "restoring": "Nagre-restore...",
     "showChanges": "Tingnan ang lahat ng pagbabago sa bersyon",
     "startRestore": "Simulan ang pag-restore",
@@ -115,6 +119,8 @@
     "removedContent": "Tinanggal na nilalaman",
     "removedCollapse": "Itiklop ang tinanggal na nilalaman",
     "removedExpand": "Iladlad ang tinanggal na nilalaman",
+    "movedContent": "Nilalaman na inilipat mula rito",
+    "movedShow": "Ipakita ang bagong lokasyon",
     "byConnection": "{{name}} gamit ang {{connection}}",
     "revertConnection": "I-undo ang mga pagbabago sa {{connection}}",
     "revertConnectionBy": "I-undo ang mga pagbabago ni {{name}} sa {{connection}}",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "Na-undo ang {{count}} pagbabago na ginawa sa pamamagitan ng {{connection}}",
     "revertedApp_one": "Na-undo ang {{count}} pagbabago ng {{app}}",
     "revertedApp_other": "Na-undo ang {{count}} pagbabago ng {{app}}",
-    "revertKept": "May {{count}} na nanatili dahil nagbago ang mga ito pagkatapos",
-    "revertKeptStructure": "May {{count}} na nanatili dahil mga page ang mga ito o ang database mismo",
+    "revertKept_one": "{{count}} ang nanatili dahil nagbago ito pagkatapos",
+    "revertKept_other": "{{count}} ang nanatili dahil nagbago ang mga ito pagkatapos",
+    "revertKeptStructure_one": "{{count}} ang nanatili dahil ito ay isang page o ang database mismo",
+    "revertKeptStructure_other": "{{count}} ang nanatili dahil ang mga ito ay mga page o ang database mismo",
     "revertNothing": "Walang ma-undo",
     "byApp": "{{name}} (app)",
     "restoreDatabaseProperties": "Ibalik ang mga property ng database",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Idinagdag pagkatapos ng bersyong ito — kapag nag-restore, aalisin ang mga database na ito sa page."
   },
   "rows": {
+    "addressCut": "Naputol: mga device at phone na naka-log in sa lumang address, mga imbitasyon at page link na ipinadala gamit ito, at mga agent sa labas. Ipadala sa mga tao ang bagong address, at device code mula sa Server → Mga User sa mga walang password; kokonekta muli ang mga agent.",
+    "startAddressUnreached": "Ginagawa ang mga link, imbitasyon at QR code gamit ang address sa mga setting sa pag-start ng server (LEAFEN_PUBLIC_URL). Palitan ito ng address na binubuksan mo ngayon kung saan ini-start ang server, at i-deploy muli.",
+    "startAddressUnreachedRailway": "Ginagawa ang mga link, imbitasyon at QR code gamit ang address sa mga setting sa pag-start ng server (LEAFEN_PUBLIC_URL). Palitan ito ng address na binubuksan mo ngayon sa Variables ng Railway service at i-deploy ang pagbabago.",
+    "addressFixesCut": "Hindi na naaabot ng lumang address ang Leafen, kaya mag-log in muli sa bago. I-update ang mga ito sa bagong address: {{list}}",
     "bySelf": "Ikaw",
     "emptyLine": "Walang laman",
     "unreadDot": "Hindi pa nabasa",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Humiling ng access sa pag-edit",
     "externalWarning": "Panlabas na tao ito — magbahagi lang kung mapagkakatiwalaan mo siya.",
     "requestApprovedBy": "{{name}} ang nag-apruba noong {{time}}",
+    "requestApprovedBy_self": "Inaprubahan mo noong {{time}}",
     "requestDeclinedBy": "{{name}} ang tumanggi noong {{time}}",
+    "requestDeclinedBy_self": "Tinanggihan mo noong {{time}}",
     "requestDecidedBySelf": "ikaw",
     "approve": "Aprubahan",
     "viewPages_one": "Tingnan ang {{count}}",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Nakumpirma",
     "acknowledgeFailed": "Hindi makumpirma. Subukan muli.",
     "addressFixes": "Mananatili kang naka-log in. I-update sa bagong address: {{list}}",
+    "quickAddressCut": "Naputol: mga device at phone na naka-log in sa lumang address, mga imbitasyon at page link na ipinadala gamit ito, at mga agent sa labas. Ipadala sa mga tao ang bagong address, at device code mula sa Server → Mga User sa mga walang password; kokonekta muli ang mga agent. Ang fixed address na pinili sa Server → Access mula sa labas ay nananatiling pareho sa mga restart.",
     "permissionRoles": {
       "full_access": "Buong access",
       "edit": "Maaaring mag-edit",
@@ -237,7 +252,10 @@
       "days_other": "{{count}}d"
     },
     "sentences": {
+      "addressCut": "Nagbago ang address ng Leafen sa <page>{{title}}</page>, at hindi na ito naaabot ng lumang address",
+      "startAddressUnreached": "Sa <page>{{title}}</page> pa rin lumalabas ang mga link, na hindi na naaabot ang server na ito",
       "comment": "Nagkomento si <name>{{name}}</name> sa <page>{{title}}</page>",
+      "suggestion": "Nagmungkahi ng mga edit si <name>{{name}}</name> sa <page>{{title}}</page>",
       "mention": "Binanggit ka ni <name>{{name}}</name> sa <page>{{title}}</page>",
       "invite": "Inimbitahan ka ni <name>{{name}}</name> sa <page>{{title}}</page>",
       "accessRequest": "Humiling ng access si <name>{{name}}</name> sa <page>{{title}}</page>",
@@ -247,6 +265,7 @@
       "wikiExpired": "Nag-expire ang verification ng Wiki para sa <page>{{title}}</page>",
       "automation": "Nagpadala ng mensahe ang <name>{{title}}</name>",
       "agentReconnect": "Nagbago ang pampublikong address ng Leafen sa <page>{{title}}</page>: i-reconnect ang iyong mga agent",
+      "quickAddressChanged": "Nagbago ang pansamantalang pampublikong address ng Leafen sa <page>{{title}}</page>: hindi na nakakaabot sa Leafen ang binuksan o ipinadala sa lumang address",
       "addressMoveSoon": "Malapit nang tumigil sa pag-forward ang lumang pampublikong address ng Leafen: ilipat ang mga koneksyong gumagamit pa nito sa <page>{{title}}</page>",
       "addressMoveEnded": "Tumigil na sa pag-forward ang lumang pampublikong address ng Leafen: ilipat ang mga koneksyong gumamit nito sa <page>{{title}}</page>",
       "addressCertificate": "May lumitaw na certificate para sa <page>{{title}}</page> na hindi hiniling ng server na ito: naka-off ang pampublikong address nito hanggang kumpirmahin ng isang administrator na pag-aari nila ito",
@@ -266,8 +285,11 @@
       "workspaceAdded": "Idinagdag ka ni <name>{{name}}</name> sa <page>{{title}}</page>",
       "addressChanged": "Nagbago ang address ng Leafen sa <page>{{title}}</page>",
       "permission": "Binago ni <name>{{name}}</name> ang pahintulot para sa <page>{{title}}</page>",
+      "permission_self": "Binago mo ang pahintulot para sa <page>{{title}}</page>",
       "permissionRestricted": "Nilimitahan ni <name>{{name}}</name> ang access sa <page>{{title}}</page>",
-      "permissionRestored": "Ibinalik ni <name>{{name}}</name> ang minanang access sa <page>{{title}}</page>"
+      "permissionRestricted_self": "Hinigpitan mo ang pag-access sa <page>{{title}}</page>",
+      "permissionRestored": "Ibinalik ni <name>{{name}}</name> ang minanang access sa <page>{{title}}</page>",
+      "permissionRestored_self": "Ibinalik mo ang minanang pag-access sa <page>{{title}}</page>"
     },
     "resize": "Baguhin ang laki gamit ang kaliwa at kanang arrow key",
     "edgeTip": {

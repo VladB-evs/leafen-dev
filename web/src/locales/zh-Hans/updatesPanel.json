@@ -36,7 +36,8 @@
       "rowAdded": "<name>{{name}}</name>添加了一个条目",
       "rowEdited": "<name>{{name}}</name>编辑了一个条目",
       "rowRemoved": "<name>{{name}}</name>移除了一个条目",
-      "rowValue": "{{property}}：{{from}} → {{to}}"
+      "rowValue": "{{property}}：{{from}} → {{to}}",
+      "through": "通过 {{connection}}"
     },
     "changesAria": "更改",
     "closeHistory": "关闭版本历史",
@@ -67,6 +68,7 @@
     "renameVersionTitle": "重命名此版本",
     "restoreDatabasesHint": "内联数据库会恢复其视图；如果它是在此页面上创建的，还会恢复其属性和页面。整页数据库只会恢复或移除它在此页面上的归属，其属性、视图和页面保持不变。",
     "databaseShowsCurrent": "你看到的是此数据库当前的样子；恢复此版本不会改变它。",
+    "linkedDatabaseNotKept": "版本历史不保留链接数据库所包含的内容。",
     "restoreDatabases_other": "是否同时恢复此页面上的 {{count}} 个数据库？",
     "restoreItems": {
       "comments": "评论和回应",
@@ -95,6 +97,7 @@
     "restoreTo": "恢复到 <time>{{time}}</time>",
     "restoredItems": "将恢复的内容",
     "restoredPrevious": "已恢复先前版本。",
+    "restoredKeptDatabases_other": "已恢复早期版本。此后移至其他数据库的 {{count}} 个数据库保留其当前内容：{{names}}",
     "restoring": "正在恢复…",
     "showChanges": "查看版本中的所有更改",
     "startRestore": "开始恢复",
@@ -112,14 +115,16 @@
     "removedContent": "已删除的内容",
     "removedCollapse": "折叠已删除的内容",
     "removedExpand": "展开已删除的内容",
+    "movedContent": "从此处移动的内容",
+    "movedShow": "查看其新位置",
     "byConnection": "{{name}}（通过{{connection}}）",
     "revertConnection": "撤消 {{connection}} 的更改",
     "revertConnectionBy": "撤消 {{name}} 通过{{connection}}所做的更改",
     "revertConnectionHint": "从此之后通过{{connection}}所做的更改将被撤消。其他人之后所做的更改会保留。",
     "revertedConnection_other": "已撤消通过{{connection}}所做的 {{count}} 项更改",
     "revertedApp_other": "已撤消 {{app}} 所做的 {{count}} 项更改",
-    "revertKept": "{{count}} 项因之后又有更改而保留",
-    "revertKeptStructure": "{{count}} 项因是页面或数据库本身而保留",
+    "revertKept_other": "{{count}} 项因之后有更改而保持原样",
+    "revertKeptStructure_other": "{{count}} 项因是页面或数据库本身而保持原样",
     "revertNothing": "没有可撤消的内容",
     "byApp": "{{name}}（应用）",
     "restoreDatabaseProperties": "恢复数据库属性",
@@ -130,6 +135,10 @@
     "removedItemsHint": "这些数据库是在此版本之后添加的，恢复后将从页面中移除。"
   },
   "rows": {
+    "addressCut": "已断开：在旧地址登录的设备和手机、用该地址发送的邀请和页面链接，以及外部代理。请把新地址发给相关的人；没有密码的人可从“服务器”→“用户”获取设备代码；代理会重新连接。",
+    "startAddressUnreached": "链接、邀请和二维码都是按服务器启动设置中的地址（LEAFEN_PUBLIC_URL）生成的。请在启动服务器的地方把它改成你现在打开所用的地址，然后重新部署。",
+    "startAddressUnreachedRailway": "链接、邀请和二维码都是按服务器启动设置中的地址（LEAFEN_PUBLIC_URL）生成的。请在 Railway 服务的 Variables 中把它改成你现在打开所用的地址，并部署更改。",
+    "addressFixesCut": "旧地址已无法访问 Leafen，请改用新地址重新登录。需要更新为新地址的项目：{{list}}",
     "bySelf": "你",
     "emptyLine": "空白",
     "unreadDot": "仅限未读",
@@ -138,7 +147,9 @@
     "requestedEditAccess": "已请求编辑权限",
     "externalWarning": "这是外部人员，请仅在信任对方时分享",
     "requestApprovedBy": "由 {{name}} 于 {{time}} 批准",
+    "requestApprovedBy_self": "你已于 {{time}} 批准",
     "requestDeclinedBy": "由 {{name}} 于 {{time}} 拒绝",
+    "requestDeclinedBy_self": "你已于 {{time}} 拒绝",
     "requestDecidedBySelf": "你本人",
     "approve": "批准",
     "viewPages_other": "查看 {{count}}",
@@ -149,6 +160,7 @@
     "deadlineAcknowledged": "已确认",
     "acknowledgeFailed": "无法确认。请再试一次。",
     "addressFixes": "你仍保持登录状态。更新为新地址：{{list}}",
+    "quickAddressCut": "已断开：在旧地址登录的设备和手机、用该地址发送的邀请和页面链接，以及外部代理。请把新地址发给相关的人；没有密码的人可从“服务器”→“用户”获取设备代码；代理会重新连接。在“服务器”→“外部访问”中选择的固定地址在重启后保持不变。",
     "permissionRoles": {
       "full_access": "全部权限",
       "edit": "可以编辑",
@@ -227,7 +239,10 @@
       "days_other": "{{count}} 天"
     },
     "sentences": {
+      "addressCut": "Leafen 的地址已更改为 <page>{{title}}</page>，旧地址已无法访问",
+      "startAddressUnreached": "链接仍以 <page>{{title}}</page> 发出，但该地址已无法访问此服务器",
       "comment": "<name>{{name}}</name> 评论于 <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> 在 <page>{{title}}</page> 中提出了编辑建议",
       "mention": "<name>{{name}}</name> 在 <page>{{title}}</page> 中提及了你",
       "invite": "<name>{{name}}</name> 邀请你加入 <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> 已请求访问 <page>{{title}}</page>",
@@ -237,6 +252,7 @@
       "wikiExpired": "<page>{{title}}</page> 的 Wiki 验证已过期",
       "automation": "<name>{{title}}</name> 向你发送了一条消息",
       "agentReconnect": "Leafen 的公开地址已更改为 <page>{{title}}</page>：请重新连接你的代理",
+      "quickAddressChanged": "Leafen 的临时公开地址已更改为 <page>{{title}}</page>：在旧地址打开或发送的内容已无法访问",
       "addressMoveSoon": "Leafen 的旧公开地址即将停止转发：请将仍在使用它的连接移至 <page>{{title}}</page>",
       "addressMoveEnded": "Leafen 的旧公开地址已停止转发：请将曾使用它的连接移至 <page>{{title}}</page>",
       "addressCertificate": "出现了一张此服务器并未申请的 <page>{{title}}</page> 证书：在管理员确认该地址归其所有之前，其公开地址将保持关闭",
@@ -256,8 +272,11 @@
       "workspaceAdded": "<name>{{name}}</name> 已将你添加到 <page>{{title}}</page>",
       "addressChanged": "Leafen 的地址已更改为 <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> 更新了 <page>{{title}}</page> 的权限",
+      "permission_self": "你更新了 <page>{{title}}</page> 的权限",
       "permissionRestricted": "<name>{{name}}</name> 限制了对 <page>{{title}}</page> 的访问权限",
-      "permissionRestored": "<name>{{name}}</name> 恢复了对 <page>{{title}}</page> 的继承访问权限"
+      "permissionRestricted_self": "你限制了对 <page>{{title}}</page> 的访问",
+      "permissionRestored": "<name>{{name}}</name> 恢复了对 <page>{{title}}</page> 的继承访问权限",
+      "permissionRestored_self": "你恢复了对 <page>{{title}}</page> 的继承访问权限"
     },
     "resize": "使用左右方向键调整大小",
     "edgeTip": {

@@ -26,6 +26,7 @@
   "editFiles": "Επεξεργασία αρχείων {{name}}",
   "editFilesProperty": "Επεξεργασία ιδιότητας αρχείων",
   "filesSheetTitle": "Ιδιότητα αρχείων",
+  "notANumber": "Αυτό δεν είναι αριθμός",
   "editMultiSelect": "Επεξεργασία πολλαπλής επιλογής {{name}}",
   "editMultiSelectProperty": "Επεξεργασία ιδιότητας πολλαπλής επιλογής",
   "editPeople": "Επεξεργασία ατόμων {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Εκκαθάριση",
   "endTime": "Ώρα λήξης",
+  "invalidDate": "Μη έγκυρη ημερομηνία",
+  "invalidTime": "Μη έγκυρη ώρα",
   "now": "Τώρα",
   "dateFormat": {
     "label": "Μορφή ημερομηνίας",
@@ -205,7 +208,8 @@
     "archived": "Μόνο αρχειοθετημένες σελίδες"
   },
   "pagesPick": "Επιλογή σελίδας",
-  "pagesChosen": "{{count}} επιλεγμένες",
+  "pagesChosen_one": "{{count}} επιλεγμένο",
+  "pagesChosen_other": "{{count}} επιλεγμένα",
   "pagesMore": "Επιλογή περισσότερων",
   "pagesChosenOne": "Επιλεγμένη",
   "pagesChange": "Αλλαγή επιλογής",

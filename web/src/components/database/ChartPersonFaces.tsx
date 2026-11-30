@@ -6,6 +6,7 @@ import { personAvatarValue, personIsBot, personName } from "@/lib/peopleDirector
 import { serverPath } from "@/lib/serverOrigin";
 import { usePeopleDirectoryRevision } from "@/lib/workspacePeopleDirectory";
 import chartStyles from "./chartView.module.css";
+import { nameInitial } from "@/lib/nameInitial";
 
 /** How much more room under the plot a row of faces takes than a row of names (Notion's, seen 2026-11-12: 670 for 675). */
 export const CHART_FACES_TALLER = 5;
@@ -16,10 +17,7 @@ export const CHART_FACES_TALLER = 5;
  * 2026-11-12: "h" for "hermes agent", "테", "C").
  */
 function faceLetter(id: string) {
-  const name = personName(id).trim();
-  const first = Array.from(name)[0] ?? "";
-  if (!first) return "?";
-  return personIsBot(id) ? first : first.toUpperCase();
+  return nameInitial(personName(id), { asWritten: personIsBot(id) });
 }
 
 /**

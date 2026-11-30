@@ -2,6 +2,7 @@ import type { ProductStatusSink } from "@/lib/productStatus";
 import type { Dispatch, SetStateAction } from "react";
 import type { ContentGraph, GraphOperation } from "@/contentGraph";
 import { upsertBootstrapPage } from "@/lib/bootstrapPageProjection";
+import { withPagesShownAhead } from "@/lib/pagesShownAhead";
 import type { Bootstrap, Page, Session } from "@/types";
 import { withMadeDatabase } from "./databaseSimpleTable";
 import { applyEditorBlockChanges } from "./editorGraphModel";
@@ -49,6 +50,7 @@ export function createAuthenticatedEditorBridge({
       session,
       onPageChange: (page) => setData((current) => upsertBootstrapPage(current, page)),
       onPagesChanged: refreshPages,
+      showPagesAhead: () => setData((current) => withPagesShownAhead(current)),
       onStatus: setMessage,
     },
     onGraphMutation(nextGraph, operations, change) {

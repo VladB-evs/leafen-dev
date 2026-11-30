@@ -99,7 +99,17 @@ func deleteAppPasswordRoute(event *core.RequestEvent) error {
 	if !ok {
 		return nil
 	}
-	if err := deleteAppPassword(event.App, user.Id, event.Request.PathValue("passwordId")); err != nil {
+	passwordID := event.Request.PathValue("passwordId")
+	// An app signed in with it stops, as the screen's confirmation says: a
+	// key's call asks its person once the password is found (user_key_acting_ask.go).
+	remove := func(txApp core.App) error { return deleteAppPassword(txApp, user.Id, passwordID) }
+	if err := rehearseBeforeAsking(event, remove); err != nil {
+		return appPasswordFailure(event, err)
+	}
+	if asked, err := askBeforeActing(event); asked {
+		return err
+	}
+	if err := remove(event.App); err != nil {
 		return appPasswordFailure(event, err)
 	}
 	response, err := appPasswordList(event, user.Id)

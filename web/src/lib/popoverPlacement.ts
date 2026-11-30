@@ -84,8 +84,7 @@ export function placeBesideRow(row: HTMLElement | null, size: PopoverSize, viewp
   return holder ? placeBeside({ ...holder, top: at.top, bottom: at.bottom }, size, viewport, { gap: 0 })
     : placeAround(at, size, viewport, { gap: 0, align: "end", alignFallback: true });
 }
-export function placeRowTip(row: PopoverRect, measured: PopoverSize, viewport: PopoverViewport): PopoverRequest {
-  const gap = 4;
+export function placeRowTip(row: PopoverRect, measured: PopoverSize, viewport: PopoverViewport, gap = 4): PopoverRequest {
   // Beside the actual option when either side fits; otherwise below its
   // centre, as the narrow Notion menu. Floating UI can flip upward at the foot.
   if (Math.max(row.left - POPOVER_MARGIN, viewport.width - POPOVER_MARGIN - row.right) < measured.width + gap) {
@@ -237,8 +236,8 @@ async function resolvePlacement(request: PopoverRequest, positionElement: HTMLEl
   // there with 700px free above). Once this pass cuts it, it is the cut
   // size: still its natural one, it was slid up by the height cut off and
   // left a gap under it (2026-11-08: a column menu cut to 370 at 236..606
-  // in a 723 window). An icon picker's positioned portal layer is
-  // zero-sized; its inner dialog's size is the one measured.
+  // in a 723 window). An icon picker's positioned portal layer takes its
+  // picker's size; its inner dialog's size is the one measured.
   const sized = (size: () => PopoverSize) => ({ ...platform, isRTL: () => rtl,
     getDimensions: (target: Element) => target === positionElement ? size() : platform.getDimensions(target) });
   // A scroll bar the cut brings, where the system always shows them, widens

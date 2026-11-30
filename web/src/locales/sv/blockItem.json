@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Det går inte att flytta blocket hit",
   "copyViewLink": "Kopiera länk för visning",
   "deletedBlock": "1 block raderat",
-  "deletedBlocks": "{{count}} block raderade",
+  "deletedBlocks_one": "{{count}} block raderat",
+  "deletedBlocks_other": "{{count}} block raderade",
   "duplicateView": "Duplicerad vy",
   "editIcon": "Redigera ikonen",
   "editLayout": "Redigera layout",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Bildtext",
     "closePreview": "Stäng förhandsvisning av bild",
+    "closeKey": "esc",
     "editLink": "Redigera länk",
     "invalidLink": "Klistra in en giltig bildlänk.",
     "preview": "Bildförhandsvisning",
@@ -164,7 +166,11 @@
     "cropFailed": "Det gick inte att beskära bilden. Den aktuella bilden behålls.",
     "loadFailed": "Det gick inte att läsa in bilden.",
     "notFound": "Bildfilen saknas.",
-    "failedAt": "{{host}} (fel {{status}})"
+    "failedAt": "{{host}} (fel {{status}})",
+    "back": "Tillbaka",
+    "next": "Nästa",
+    "place_one": "{{position}} av {{count}}",
+    "place_other": "{{position}} av {{count}}"
   },
   "media": {
     "audioCaption": "Bildtext för ljud",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Öppna {{fileName}} i {{app}}",
     "previewNamed": "Förhandsvisa {{fileName}}",
     "previewDownload": "Ladda ner",
+    "previewDownloadDocument": "Ladda ner fil",
     "previewFailed": "Det går inte att förhandsgranska det här dokumentet här. Ladda ner det för att öppna det.",
     "previewUnavailable": "Kan inte läsa in förhandsgranskning",
     "previewUnavailableReason": "Det gick inte att läsa in filen på grund av ett fel.",
@@ -228,6 +235,7 @@
     "previewAdded": "Tillagd på sidan",
     "previewAddFailed": "Det gick inte att lägga till filen på den sidan",
     "previewAddNoAccess": "Det gick inte att lägga till: du kan inte redigera den sidan",
+    "previewAddLocked": "Det gick inte att lägga till den: sidan är låst. Lås upp den via ”Låst” högst upp på sidan först.",
     "previewCurrentPage": "Aktuell sida",
     "previewNoPages": "Inga resultat",
     "previewNewPrivatePage": "Ny privat sida",

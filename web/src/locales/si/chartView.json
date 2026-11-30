@@ -31,7 +31,8 @@
     "donut": "දෝනට්",
     "number": "අංකය"
   },
-  "dateRangeDays": "දින {{count}}",
+  "dateRangeDays_one": "{{count}} දිනය",
+  "dateRangeDays_other": "{{count}} දින",
   "empty": "හිස්",
   "legend": "ප්‍රස්තාර පුරාවෘත්තය",
   "missingProperty": "සුරකින ලද ගුණාංගය",

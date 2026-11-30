@@ -12,6 +12,7 @@ import { confirmActions } from "./ConfirmActionDialog";
 import { useMoveCopy } from "./useMoveCopy";
 import { untitledPageDisplayTitle } from "../lib/pageTitle";
 import { plainTitleOf } from "@/lib/closedMentions";
+import { moveRefusalWords } from "@/lib/moveRefusalWords";
 
 /**
  * A page "옮기기" sends to another workspace on this server moves there,
@@ -56,7 +57,7 @@ export function useMoveToWorkspace(
         return;
       }
       const blocked = caught instanceof LeafenApiError && caught.code === organizationErrorCodes.sharingSecurityBlocked;
-      toast?.notify(t(blocked ? "moveToDialog:toast.copyBlockedByOrganization" : "moveToDialog:toast.moveFailed"), "error");
+      toast?.notify(blocked ? t("moveToDialog:toast.copyBlockedByOrganization") : moveRefusalWords(caught, t("moveToDialog:toast.moveFailed")), "error");
       return;
     }
     toast?.dismissMessage(preparing);
@@ -78,9 +79,9 @@ export function useMoveToWorkspace(
       toast?.dismissMessage(progress);
       toast?.notify(t("moveToDialog:toast.movedTo", {
         title: plainTitleOf(movingPage) || untitledPageDisplayTitle(movingPage), place: to.name }), "default");
-    } catch {
+    } catch (caught) {
       toast?.dismissMessage(progress);
-      toast?.notify(t("moveToDialog:toast.moveFailed"), "error");
+      toast?.notify(moveRefusalWords(caught, t("moveToDialog:toast.moveFailed")), "error");
     }
   }, [copy, movingPage, onStarted, productPages, row, session, t, to, toast]);
 }
@@ -89,7 +90,8 @@ export function useMoveToWorkspace(
 function moveNotes(t: (key: string, options?: Record<string, unknown>) => string, plan: PageWorkspaceMovePlan): string[] {
   const { cut, across } = plan;
   const notes = [
-    cut.relationProperties ? t("moveToDialog:move.cutRelations", { count: cut.relationProperties, values: cut.relationValues }) : "",
+    cut.relationProperties ? t("moveToDialog:move.cutRelations", { count: cut.relationProperties, values: cut.relationValues,
+      valuesText: t("move.cutRelationValues", { count: cut.relationValues }) }) : "",
     cut.peopleLosingAccess
       ? t(cut.peopleLosingAccessAtLeast ? "moveToDialog:move.cutPeopleAtLeast" : "moveToDialog:move.cutPeople", { count: cut.peopleLosingAccess }) : "",
     cut.shares ? t("moveToDialog:move.cutShares", { count: cut.shares }) : "",

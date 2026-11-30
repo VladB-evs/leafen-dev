@@ -86,7 +86,7 @@ func trashMCPRowPage(
 	if workspaceID = strings.TrimSpace(workspaceID); !mcpInWorkspace(app, workspaceID, row.WorkspaceID) {
 		return nil, mcpPageMutationOutput{}, mcpDenied("that page isn't in workspace %s", workspaceID)
 	}
-	if workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: row.WorkspaceID},
+	if workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true, WorkspaceID: row.WorkspaceID},
 		permissionWorkspaceWrite); err != nil || workspace.WorkspaceID != row.WorkspaceID {
 		return nil, mcpPageMutationOutput{}, mcpDenied("that page is outside the workspaces this connection was given")
 	}

@@ -13,8 +13,10 @@ import { displayDate } from "@/lib/displayDate";
 
 /**
  * What this app read of the person's data in the last 30 days
- * (docs/app-platform.md 15): each thing it read, how often and when last,
- * named where the person can still read it.
+ * (docs/app-platform.md 15): every read in the total, and each thing it read,
+ * how often and when last, named where the person can still read it. The
+ * things come a window at a time and go on with "더 보기". The counts are
+ * grouped as the language writes a count ("모두 1,025번 읽음", countText).
  */
 export function AppDataReadsDialog({ session, installId, name, onClose }: {
   session: Session;
@@ -28,20 +30,46 @@ export function AppDataReadsDialog({ session, installId, name, onClose }: {
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [reads, setReads] = useState<AppDataReads | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { zIndex } = useOverlayLayer(true, {
     kind: "dialog", ref: dialogRef, modalOwned: () => [overlayRef.current], onEscape: onClose, initialFocus: closeRef,
   });
 
+  // The things read from the cursor on.
+  const readsPath = (cursor: string) => `${appPlatformOperations.dataReads.path.replace("{installId}", encodeURIComponent(installId))}${
+    cursor ? `?${new URLSearchParams({ cursor })}` : ""}`;
   useEffect(() => {
     let live = true;
-    request<AppDataReads>(appPlatformOperations.dataReads.path.replace("{installId}", encodeURIComponent(installId)),
-      { method: appPlatformOperations.dataReads.method }, session).then(
+    request<AppDataReads>(readsPath(""), { method: appPlatformOperations.dataReads.method }, session).then(
       (read) => { if (live) setReads(read); },
       (failure) => { if (live) setError(settingsErrorMessage(failure, t("appHost.reads.failed"))); },
     );
     return () => { live = false; };
+    // The path follows the install listed here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [installId, session, t]);
+
+  // The next window, after the things already listed. The total is the
+  // newest answer's, counting reads made since the list opened; a thing
+  // read again meanwhile keeps its place rather than showing twice.
+  async function more() {
+    if (!reads?.nextCursor) return;
+    setBusy(true);
+    setError("");
+    try {
+      const next = await request<AppDataReads>(readsPath(reads.nextCursor), { method: appPlatformOperations.dataReads.method }, session);
+      setReads((current) => {
+        if (!current) return next;
+        const listed = new Set(current.items.map((item) => `${item.kind}/${item.targetId}`));
+        return { ...next, items: [...current.items, ...next.items.filter((item) => !listed.has(`${item.kind}/${item.targetId}`))] };
+      });
+    } catch (failure) {
+      setError(settingsErrorMessage(failure, t("appHost.reads.failed")));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   // The last read's day in the reader's own time zone; a row kept before
   // reads kept their moment knows only its UTC day, said as that day.
@@ -69,6 +97,10 @@ export function AppDataReadsDialog({ session, installId, name, onClose }: {
                   </li>
                 ))}
               </ul>
+              {reads.nextCursor ? (
+                <button type="button" className={`${dialogStyles.secondary} ${dialogStyles.listMore}`} disabled={busy} data-app-data-reads-more
+                  onClick={() => void more()}>{t("appHost.more")}</button>
+              ) : null}
             </>
           ) : <p className={dialogStyles.note} data-app-data-reads-none>{t("appHost.reads.none")}</p>
         ) : null}

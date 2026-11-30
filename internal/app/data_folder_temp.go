@@ -85,7 +85,7 @@ func holdTempLease(dataDir string, exclusive bool) (func(), error) {
 }
 
 // dropAbandonedLeafenTemp clears what a stopped process left in Leafen's own
-// folder.
+// folder (and a container's temporary files there).
 func dropAbandonedLeafenTemp(dataDir string) {
 	root := leafenTempDir(dataDir)
 	entries, err := os.ReadDir(root)

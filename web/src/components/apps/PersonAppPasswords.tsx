@@ -196,7 +196,7 @@ export function PersonAppPasswords({ session, ready = true }: { session: Session
               data-person-app-password-capacity={app.passwords.length >= limit ? "full" : "near"}>
               {app.passwords.length >= limit
                 ? t("appPeople.passwords.full", { limit })
-                : t("appPeople.passwords.near", { left: limit - app.passwords.length, limit })}
+                : t("appPeople.passwords.near", { count: limit - app.passwords.length, left: limit - app.passwords.length, limit })}
             </p>
           ) : null}
           <form className={own.add} onSubmit={(event) => { event.preventDefault(); void create(app); }}>

@@ -12,6 +12,16 @@ func (preparation *notionMentionPreparation) personMention(span *graphTextSpan) 
 		span.Date != "" || span.DateEnd != "" || span.DateTimeZone != "" {
 		return invalidNotionRichTextMention()
 	}
+	// One held by the public ID of someone who is the workspace's now — an
+	// agent's mention kept as "@Anonymous" before they were — is written by
+	// their own ID, as a mention of them made now is (personMentionUserID).
+	if internal := personMentionUserID(span.UserID); internal != span.UserID {
+		if _, here, err := loadNotionMentionUser(preparation.app, preparation.current.Workspace.WorkspaceID, internal); err != nil {
+			return err
+		} else if here {
+			span.UserID = internal
+		}
+	}
 	name, found := preparation.userNames[span.UserID]
 	if !found {
 		user, accessible, err := loadNotionMentionUser(

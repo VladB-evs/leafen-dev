@@ -4,11 +4,14 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { LeafenApiError, request } from "@/apiTransport";
 import { ConfirmCard } from "@/components/ConfirmActionDialog";
+import { joinSentences } from "@/lib/sentenceGap";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
 import { styles } from "./workspaceSettingsOverviewStyles";
 
-type Waiting = { code: string; name: string; question: string; effect: string };
+// The request as the server finds it: which agent, as which account, from
+// where and when; the confirm is worded here, in the screen's language.
+type Waiting = { code: string; name: string; account: string; from: string; fromCountry?: string; fromHidden?: boolean; askedAt: number };
 
 // Why the server refused a code or an answer, by the cause it named beside
 // its code (mcp_device_connection_refusal.go), in the reader's words — never
@@ -17,6 +20,7 @@ const REFUSED: Record<string, string> = {
   codeUnknown: "agents.allowCodeWrong",
   tooManyWrongCodes: "agents.allowCodeRefused.tooManyWrongCodes",
   noWorkspace: "agents.allowCodeRefused.noWorkspace",
+  guest: "authGate:mcpConsent.agentRefusedGuest",
   decidedMeanwhile: "agents.allowCodeRefused.decidedMeanwhile",
   organizationKeysOff: "agents.allowCodeRefused.organizationKeysOff",
   organizationKeyDays: "agents.allowCodeRefused.organizationKeyDays",
@@ -26,10 +30,37 @@ const REFUSED: Record<string, string> = {
   workspaceUnreachable: "agents.allowCodeRefused.workspaceUnreachable",
 };
 
-function refusalText(failure: unknown, t: TFunction) {
+const MINUTE = 60_000;
+
+/**
+ * The confirm for a request, in the reader's words: which agent and account
+ * as its title, then where and when it asked, what allowing it gives and
+ * until when, and to allow only a connection they started themselves — the
+ * server's own sentences are Korean or English only (2026-11-29: a
+ * Vietnamese screen's confirm read in English below its own buttons).
+ */
+function askWords(asked: Waiting, t: TFunction, now = Date.now()) {
+  const address = asked.from;
+  const place = !address ? t("agents.allowCodeAsk.placeUnknown")
+    : asked.fromHidden ? t("agents.allowCodeAsk.placeHidden", { address })
+      : asked.fromCountry ? t("agents.allowCodeAsk.placeCountry", { address, country: asked.fromCountry }) : address;
+  const minutes = Math.floor(Math.max(0, now - asked.askedAt) / MINUTE);
+  const screen = [t("sidebar:settings"), t("navFeaturesGroup"), t("navAiConnections"), t("agents.connectedTitle")].join(" → ");
+  return {
+    title: t("agents.allowCodeAsk.title", { name: asked.name, account: asked.account }),
+    body: joinSentences([
+      minutes < 1 ? t("agents.allowCodeAsk.fromJustNow", { place }) : t("agents.allowCodeAsk.fromMinutes", { place, count: minutes }),
+      t("agents.allowCodeAsk.effect", { screen }),
+      t("agents.allowCodeAsk.own"),
+    ]),
+  };
+}
+
+/** A refusal in the reader's words by its cause, else the fallback (a connection code being made says the same). */
+export function agentRefusalText(failure: unknown, t: TFunction, fallback = "agents.allowCodeFailed") {
   const cause = failure instanceof LeafenApiError ? failure.causeKey : undefined;
   const key = cause ? REFUSED[cause] : undefined;
-  return key ? t(key) : settingsErrorMessage(failure, t("agents.allowCodeFailed"));
+  return key ? t(key) : settingsErrorMessage(failure, t(fallback));
 }
 
 /**
@@ -60,7 +91,7 @@ export function AgentAllowByCode({ session }: { session: Session }) {
         { method: "POST", body: JSON.stringify({ code: typed }) }, session);
       setWaiting({ ...found, code: typed });
     } catch (failure) {
-      setError(refusalText(failure, t));
+      setError(agentRefusalText(failure, t));
     } finally {
       setBusy(false);
     }
@@ -76,12 +107,13 @@ export function AgentAllowByCode({ session }: { session: Session }) {
       setSaid(t(!allow ? "agents.allowCodeDeclined" : "agents.allowCodeAllowed",
         { name: asked.name }));
     } catch (failure) {
-      setError(refusalText(failure, t));
+      setError(agentRefusalText(failure, t));
     } finally {
       setBusy(false);
     }
   }
 
+  const ask = waiting ? askWords(waiting, t) : null;
   return (
     <div className={styles.securityRow} data-agent-allow-code>
       <div className={styles.securityInstruction}>
@@ -97,9 +129,9 @@ export function AgentAllowByCode({ session }: { session: Session }) {
         {said ? <span role="status" data-agent-allow-code-said>{said}</span> : null}
         {error ? <div className={styles.errorText} role="alert">{error}</div> : null}
       </div>
-      {waiting ? createPortal((
+      {waiting && ask ? createPortal((
         // Only an answer closes it: "거절" declines, so the waiting agent hears so.
-        <ConfirmCard required message={waiting.question} detail={waiting.effect}
+        <ConfirmCard required message={ask.title} detail={ask.body}
           confirmLabel={t("agents.allowCodeAllow")} cancelLabel={t("agents.allowCodeDecline")}
           markers={{ dialog: { "data-agent-allow-code-ask": "" }, confirm: { "data-agent-allow-code-allow": "" } }}
           onAnswer={(choice) => void answer(waiting, choice !== null)} />

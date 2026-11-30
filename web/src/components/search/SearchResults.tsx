@@ -12,6 +12,7 @@ import { usePagePathsAbove } from "@/lib/usePagePathsAbove";
 import type { Page as RetainedPage } from "@/lib/types";
 import { type HTMLAttributes, type ReactNode, type RefObject, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { activeDateLocale } from "@/lib/i18n";
 import type { Page } from "../../types";
 import type { SessionUser } from "@/authWire.generated";
 import type { WorkspaceSearchActor } from "@/workspaceSearchWire.generated";
@@ -161,7 +162,7 @@ export function SearchResults({
   before,
   phone = false,
 }: Props) {
-  const { t, i18n } = useTranslation(["searchDialog", "common"]);
+  const { t } = useTranslation(["searchDialog", "common"]);
   const now = Date.now();
   const trimmedQuery = query.trim();
   const pagesById = useMemo(() => withHitPages(workspacePagesById, hits), [hits, workspacePagesById]);
@@ -240,7 +241,7 @@ export function SearchResults({
               // As Notion's rows: the place, who last edited the page and
               // when, then the line of its body holding the keywords.
               const editor = searchEditorName(hit.page, actors, reader);
-              const edited = searchEditedTime(hit.page.updatedAt, now, (key, options) => String(t(key, options)), i18n.language);
+              const edited = searchEditedTime(hit.page.updatedAt, now, (key, options) => String(t(key, options)), activeDateLocale());
               // A page leading the results shows no line, its title marking the words it answered by (searchLead.ts);
               // another's marks the letters the last of several words typed starts a word with (searchTitleTypedStart).
               const titleMarks: SearchMarkStarts = hit.lead ? { lead: true } : { typedStart: searchTitleTypedStart(query) };

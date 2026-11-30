@@ -4,6 +4,7 @@ import { ImportIcon, ZoomInIcon } from "@/icons/leafen";
 import { triggerBrowserFileDownload } from "@/lib/browserFileDownload";
 import { HtmlDiv } from "@/lib/innerHtml";
 import { useOverlayLayer } from "@/lib/overlayLayer";
+import { ownPresses } from "@/lib/ownPresses";
 import { phoneScreen } from "@/lib/screenKind";
 import { blockItemText } from "./blockItemLabels";
 import toolStyles from "./MermaidBlockTools.module.css";
@@ -115,13 +116,16 @@ function phoneDiagramBox(diagram: SVGSVGElement | null | undefined) {
  * (phoneWindowSheet.ts names it a viewer).
  */
 // Measured 2026-11-15 after the press only (no script in the page before it), Notion in Chrome 1440: its 🔍 pressed, "z" typed went nowhere,
-// Notion's focus on <body>, Leafen's on the panel; Escape closes both (next key the same, seen once).
+// Notion's focus on <body>, Leafen's on the panel; Escape closes both (next key the same, seen once). Closed, it gives
+// the focus back to nothing, as Notion's (seen 2026-11-29 in iPhone Safari 402 after a tap on the diagram and one on the
+// shade: no caret, keyboard or tool strip, and in Chrome 1440 a letter after its Escape went nowhere): given back to the
+// code a phone's tap on the diagram had left the caret in, it raised the keyboard and the caret's tool strip.
 export function MermaidLightbox({ previewRef, onClose }: { previewRef: RefObject<HTMLElement | null>; onClose(): void }) {
   const panel = useRef<HTMLDivElement>(null);
   const [html] = useState(() => previewRef.current?.querySelector("svg")?.outerHTML ?? "");
   const [phone] = useState(() => phoneScreen());
   const [box, setBox] = useState(() => phone ? phoneDiagramBox(previewRef.current?.querySelector("svg")) : null);
-  const { zIndex } = useOverlayLayer(true, { kind: "dialog", ref: panel, modalOwned: () => [panel.current], restoreFocus: true, onEscape: onClose, onOutsidePress: onClose });
+  const { zIndex } = useOverlayLayer(true, { kind: "dialog", ref: panel, modalOwned: () => [panel.current], restoreFocus: false, onEscape: onClose, onOutsidePress: onClose });
   useEffect(() => { panel.current?.focus({ preventScroll: true }); }, []);
   useEffect(() => {
     if (!phone) return undefined;
@@ -129,7 +133,8 @@ export function MermaidLightbox({ previewRef, onClose }: { previewRef: RefObject
     window.addEventListener("resize", follow);
     return () => window.removeEventListener("resize", follow);
   }, [phone]);
-  return createPortal(<div className={toolStyles.lightbox} style={{ zIndex }} data-phone-view={phone ? "true" : undefined}>
+  // Drawn into the body from inside its code block, its presses go no further, as the embed's full screen's (ownPresses).
+  return createPortal(<div className={toolStyles.lightbox} style={{ zIndex }} data-phone-view={phone ? "true" : undefined} {...ownPresses}>
     <div ref={panel} className={toolStyles.lightboxPanel} role="dialog" aria-modal="true" aria-label={blockItemText("code.expandDiagram")} tabIndex={-1} data-mermaid-lightbox
       style={box ?? undefined}>
       <HtmlDiv className={toolStyles.lightboxDiagram} html={html} />

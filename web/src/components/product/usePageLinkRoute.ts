@@ -8,6 +8,7 @@ import { replaceRoute, routeInfoFromPath } from "@/lib/router";
 import type { Page, Session } from "@/types";
 import { useHeldSignIn } from "@/lib/heldSignIn";
 import { rowPageHandedOver } from "@/lib/rowPageHandoff";
+import { rowNotYetMade } from "@/lib/rowMadeHere";
 
 // A page URL from the Notion-compatible API names a page or a database row
 // page by its public ID, and a row opened as a full page names the row. When
@@ -56,7 +57,11 @@ export function usePageLinkRoute(session: Session, pathname: string, pages: read
     // A row its peek just handed over opens as the row it is, drawn at once
     // from what the peek drew (rowPageHandoff.ts): asked first, the page
     // stood empty till the answer (some 300 ms on a NAS, 2026-11-17).
-    if (rowPageHandedOver(route.pageId)) {
+    // A row made here that the server doesn't have yet is a row too, drawn at
+    // once as made here (rowMadeHere.ts): asked first, the question waited
+    // for the server to make it, and with the server out of reach its page
+    // stood empty, no title, and the letters typed into it went nowhere.
+    if (rowPageHandedOver(route.pageId) || rowNotYetMade(route.pageId)) {
       answered.current = route.pageId;
       return;
     }

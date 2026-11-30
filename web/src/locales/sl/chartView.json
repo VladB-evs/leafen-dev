@@ -31,7 +31,10 @@
     "donut": "Kolobar",
     "number": "Število"
   },
-  "dateRangeDays": "{{count}} dni",
+  "dateRangeDays_one": "{{count}} dan",
+  "dateRangeDays_two": "{{count}} dneva",
+  "dateRangeDays_few": "{{count}} dni",
+  "dateRangeDays_other": "{{count}} dni",
   "empty": "Prazno",
   "legend": "Legenda grafikona",
   "missingProperty": "shranjena lastnost",

@@ -175,7 +175,7 @@ func createMCPView(
 	if !ok || persistence == nil {
 		return nil, notionMCPViewOutput{}, errMCPToolFailed
 	}
-	seed := mcpCallSeed()
+	seed, _ := mcpKeyedCallSeed(ctx, "notion-create-view") // sent again with its key, its change's receipt answers
 	mutationID := mcpViewMutationID(authority.ConnectionID, seed, "create-mutation")
 	viewID := mcpViewEntityID(authority.ConnectionID, seed, "view")
 	requestHash, err := mcpViewRequestHash(
@@ -221,7 +221,7 @@ func createMCPView(
 					containerPage.Workspace.OwnerID != location.OwnerID {
 					return pageAuthorization{}, mcpRefusedUnlessStorage(errMCPCantChange, err)
 				}
-				currentWorkspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{
+				currentWorkspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{PageChecked: true,
 					WorkspaceID: location.WorkspaceID,
 				}, permissionWorkspaceWrite)
 				if err != nil || currentWorkspace.WorkspaceID != workspace.WorkspaceID {
@@ -342,7 +342,7 @@ func updateMCPView(
 					authorized.Workspace.OwnerID != source.OwnerID {
 					return pageAuthorization{}, mcpRefusedUnlessStorage(errMCPCantChange, err)
 				}
-				currentWorkspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{
+				currentWorkspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{PageChecked: true,
 					WorkspaceID: source.WorkspaceID,
 				}, permissionWorkspaceWrite)
 				if err != nil || currentWorkspace.WorkspaceID != workspace.WorkspaceID {
@@ -417,7 +417,7 @@ func authorizeMCPViewSourceWrite(
 		page.Workspace.OwnerID != location.OwnerID {
 		return workspaceAuthorization{}, mcpRefusedUnlessStorage(errMCPCantChange, err)
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: location.WorkspaceID,
 	}, permissionWorkspaceWrite)
 	if err != nil || workspace.WorkspaceID != location.WorkspaceID {
@@ -584,7 +584,7 @@ func fetchMCPView(
 		if !mcpAuthorityReachesPage(txApp, authority, page.Page) {
 			return errMCPOutsideTokenPages
 		}
-		workspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{
+		workspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{PageChecked: true,
 			WorkspaceID: location.WorkspaceID,
 		}, permissionWorkspaceRead)
 		if err != nil || workspace.WorkspaceID != location.WorkspaceID {

@@ -338,7 +338,8 @@ func clearNotionManagedFileContent(content map[string]any) {
 
 // normalizeNotionEmbedMutation takes an embed url or a completed file_upload,
 // never both. An uploaded embed keeps its file until a url replaces it; a
-// changed url "" leaves it as it is, as Notion's.
+// changed url "" leaves it as it is, as Notion's. A changed file keeps how
+// the embed is drawn (notionKeptBlockSize; Notion's, seen 2026-11-30).
 func normalizeNotionEmbedMutation(
 	incoming map[string]any,
 	current map[string]any,
@@ -366,7 +367,11 @@ func normalizeNotionEmbedMutation(
 		if err != nil {
 			return "", nil, nil, err
 		}
-		return graphBlockTypeEmbed, map[string]any{"fileUploadId": fileUploadID, "caption": caption}, nil, nil
+		request := map[string]any{"fileUploadId": fileUploadID, "caption": caption}
+		if update {
+			notionKeptBlockSize(graphBlockTypeEmbed, current).into(request)
+		}
+		return graphBlockTypeEmbed, request, nil, nil
 	}
 	if !urlSpecified && stringNotionBlockValue(current["fileId"]) != "" {
 		current["caption"] = caption
@@ -375,9 +380,11 @@ func normalizeNotionEmbedMutation(
 	if rawURL, _ := incoming["url"].(string); notionHostedFileURL(rawURL) {
 		// An uploaded embed reads as its hosted file URL; sending it back
 		// keeps that file.
-		return graphBlockTypeEmbed, map[string]any{
-			"hostedFile": notionHostedFileRequest{URL: strings.TrimSpace(rawURL)}, "caption": caption,
-		}, nil, nil
+		request := map[string]any{"hostedFile": notionHostedFileRequest{URL: strings.TrimSpace(rawURL)}, "caption": caption}
+		if update {
+			notionKeptBlockSize(graphBlockTypeEmbed, current).into(request)
+		}
+		return graphBlockTypeEmbed, request, nil, nil
 	}
 	if urlSpecified {
 		clearNotionManagedFileContent(current)
@@ -388,23 +395,21 @@ func normalizeNotionEmbedMutation(
 }
 
 // notionAPIEmbedBlockWidth is how wide Notion draws an embed its block API
-// made, which gives it no size (seen 2026-11-11): a 400px box, its frame 384
-// and centred, no wider than its column, a full-width page's too. One made
-// from page Markdown or in the editor spans the column.
+// made, which gives it no size (seen 2026-11-11 for a link, 2026-11-30 for
+// uploads: a picture, video, sound, PDF, text, CSV and Word file): a 400px
+// box, its frame 384 and centred, no wider than its column, a full-width
+// page's too. An uploaded HTML file's spans the column as an HTML block, and
+// one made from page Markdown or in the editor does too.
 const notionAPIEmbedBlockWidth = 400
 
-// sizeNewNotionAPIEmbed gives a link embed new through the block API Notion's
-// width for it ("blockWidth", px, the editor's EmbedBlock). The import reads
+// sizeNewNotionAPIEmbed gives an embed new through the block API, a link's or
+// a file's, Notion's width for it ("blockWidth", px, the editor's EmbedFrame;
+// a file that keeps none drops it, graphFileBlockSizes). The import reads
 // embeds through Notion's API too but cannot tell how one was made there, so
 // its embeds keep spanning the column.
 func sizeNewNotionAPIEmbed(blockType string, content map[string]any) {
 	if blockType != graphBlockTypeEmbed || content == nil {
 		return
-	}
-	for _, uploaded := range []string{"fileUploadId", "fileId", "hostedFile"} {
-		if _, ok := content[uploaded]; ok {
-			return
-		}
 	}
 	content["blockWidth"] = notionAPIEmbedBlockWidth
 }

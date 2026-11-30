@@ -47,8 +47,6 @@
     "duplicateWithContent": "Sao chép kèm nội dung",
     "duplicateWithoutContent": "Sao chép không bao gồm nội dung",
     "duplicateToPrivate": "Sao chép vào mục Riêng tư",
-    "duplicateToWorkspace": "Sao chép vào",
-    "duplicateTo": "Sao chép vào",
     "unlockForMe": "Mở khóa cho tôi",
     "lockForMeAgain": "Khóa lại cho tôi",
     "suggestEdits": "Đề xuất chỉnh sửa",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Lịch sử đọc",
     "send": "Gửi"
+  },
+  "dimmed": {
+    "copyContents": "Khách không có quyền truy cập đầy đủ không thể sao chép nội dung của trang này.",
+    "export": "Khách không có quyền truy cập đầy đủ không thể xuất trang này.",
+    "move": "Di chuyển trang này cần có quyền truy cập đầy đủ vào trang.",
+    "trash": "Để chuyển trang này vào Thùng rác, bạn cần quyền chỉnh sửa trang ở trên."
   },
   "customize": {
     "pageComments": "Lượt thảo luận trên trang",
@@ -90,6 +94,8 @@
     "subscribedRepliesAndMentions": "Đã đăng ký lượt trả lời và @đề cập",
     "copiedLink": "Đã sao chép liên kết trang vào khay nhớ tạm",
     "couldntChangeIcon": "Không thể đổi biểu tượng",
+    "couldntChangeCover": "Không thể thay đổi ảnh bìa",
+    "couldntChangePageStyle": "Không thể thay đổi kiểu trang",
     "couldntCopyLink": "Không thể sao chép liên kết",
     "couldntUpdateFavorites": "Không thể cập nhật Yêu thích",
     "couldntDuplicatePage": "Không thể nhân bản trang",
@@ -160,6 +166,7 @@
     "removeTitle": "Xóa {{name}}",
     "removeDetail": "{{name}} sẽ bị ngắt kết nối khỏi trang này. Tiếp tục?",
     "removeConfirm": "Xác nhận",
+    "added": "{{name}} giờ đây có thể truy cập trang này và các trang bên dưới.",
     "unlinkInheritedTitle": "Bạn muốn ngắt kết nối {{name}} và ngừng theo dõi chia sẻ của trang gốc?",
     "unlinkInheritedDetail": "Trang này sẽ ngừng theo dõi cài đặt chia sẻ của trang gốc và giữ cài đặt riêng của mình. Quản trị viên vẫn có thể khôi phục cài đặt của trang gốc sau này.",
     "unlinkInheritedConfirm": "Ngắt kết nối và hủy liên kết",

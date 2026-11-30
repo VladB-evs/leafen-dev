@@ -47,8 +47,6 @@
     "duplicateWithContent": "İçerikle çoğalt",
     "duplicateWithoutContent": "İçerik olmadan çoğalt",
     "duplicateToPrivate": "Özel'e çoğalt",
-    "duplicateToWorkspace": "Şuraya çoğalt",
-    "duplicateTo": "Şuraya çoğalt",
     "unlockForMe": "Benim için kilidi aç",
     "lockForMeAgain": "Benim için yeniden kilitle",
     "suggestEdits": "Düzenleme öner",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Okuma günlüğü",
     "send": "Gönder"
+  },
+  "dimmed": {
+    "copyContents": "Tam erişimi olmayan bir konuk bu sayfanın içeriğini kopyalayamaz.",
+    "export": "Tam erişimi olmayan bir konuk bu sayfayı dışa aktaramaz.",
+    "move": "Bu sayfayı taşımak için tam erişim gerekir.",
+    "trash": "Bu sayfayı çöp kutusuna taşımak için üstündeki sayfada düzenleme erişiminiz olması gerekir."
   },
   "customize": {
     "pageComments": "Sayfa tartışmaları",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Yanıtlara ve @bahsetmelere abone olundu",
     "copiedLink": "Sayfa bağlantısı panoya kopyalandı",
     "couldntChangeIcon": "Simge değiştirilemedi",
+    "couldntChangeCover": "Kapak değiştirilemedi",
+    "couldntChangePageStyle": "Sayfanın stili değiştirilemedi",
     "couldntCopyLink": "Bağlantı kopyalanamadı",
     "couldntUpdateFavorites": "Favoriler güncellenemedi",
     "couldntDuplicatePage": "Sayfa çoğaltılamadı",
@@ -161,6 +167,7 @@
     "removeTitle": "{{name}} öğesini kaldır",
     "removeDetail": "{{name}} bağlantısı bu sayfadan kesilecek. Devam edilsin mi?",
     "removeConfirm": "Onayla",
+    "added": "{{name}} artık bu sayfaya ve alt sayfalarına erişiyor.",
     "unlinkInheritedTitle": "{{name}} bağlantısı kesilip üst sayfanın paylaşımını izlemeyi bıraksın mı?",
     "unlinkInheritedDetail": "Bu sayfa artık üst sayfasının paylaşım ayarlarını izlemeyecek ve kendi ayarlarını kullanacak. Bir yönetici daha sonra üst sayfanın ayarlarını geri getirebilir.",
     "unlinkInheritedConfirm": "Bağlantıyı kes ve ayır",

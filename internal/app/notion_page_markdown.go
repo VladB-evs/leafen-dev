@@ -58,8 +58,8 @@ type notionPageMarkdownProjection struct {
 	// Expressions are the equations' expressions, which a line that reads
 	// back as another one writes over (notionMarkdownRereadEquations).
 	Expressions map[string]string
-	// RowCells are the table rows' cells, which a line that reads back as
-	// other cells makes a new row of (notionMarkdownRereadRows).
+	// RowCells are the table rows' cells, which a row whose line reads back
+	// as other cells takes, keeping its ID (notionMarkdownRereadRows).
 	RowCells map[string]string
 	// KeepLineEnds reads its Markdown, and Markdown written over it, as the
 	// public API's "v1" does: the whitespace ending a paragraph's, a list

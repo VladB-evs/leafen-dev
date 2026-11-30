@@ -15,8 +15,10 @@ type AppFileOpening = {
 };
 
 let opening: AppFileOpening | null = null;
-// Whether the person can edit each page shown, as its view last said.
-const editAccess = new Map<string, boolean>();
+/** Whether the person can edit a page now, and whether only its lock keeps them from it. */
+type EditAccess = { canEdit: boolean; locked: boolean };
+// Each page's, as its view last said, or the library as it opened one of its files.
+const editAccess = new Map<string, EditAccess>();
 let version = 0;
 const listeners = new Set<() => void>();
 const publish = () => {
@@ -45,6 +47,8 @@ export function useAppFileSaved(onSaved: (pageId: string) => void) {
 
 export function openAppFile(next: AppFileOpening) {
   opening = next;
+  // A file opened away from its page says what its page's lock keeps, as the page's view would (useAppFileEditAccess).
+  if (next.file.locked !== undefined) editAccess.set(next.file.pageId, { canEdit: !next.file.locked, locked: next.file.locked });
   publish();
 }
 
@@ -55,13 +59,21 @@ function closeAppFile() {
   closed?.onClosed?.();
 }
 
-/** A page's view saying whether the person can edit it now, for a window open on one of its files. */
-export function useAppFileEditAccess(pageId: string, canEdit: boolean) {
+/**
+ * A page's view saying whether the person can edit it now, and whether only
+ * its lock keeps them from it, for a window open on one of its files: the one
+ * rule a file's window edits by, wherever the file was opened: a page
+ * opened whole (PageView), a database item's page and a page's peek
+ * (RowPageBodyEditor). No page (""), it says nothing.
+ */
+export function useAppFileEditAccess(pageId: string, canEdit: boolean, locked = false) {
   useEffect(() => {
-    if (editAccess.get(pageId) === canEdit) return;
-    editAccess.set(pageId, canEdit);
+    if (!pageId) return;
+    const now = editAccess.get(pageId);
+    if (now?.canEdit === canEdit && now.locked === locked) return;
+    editAccess.set(pageId, { canEdit, locked });
     if (opening?.file.pageId === pageId) publish();
-  }, [pageId, canEdit]);
+  }, [pageId, canEdit, locked]);
 }
 
 /** The window of the file opened, which can still edit while its page can. */
@@ -70,6 +82,8 @@ export function AppFileOpeningHost() {
   // Signing out, the window goes with the product.
   useEffect(() => closeAppFile, []);
   if (!opening) return null;
-  return <AppFileOpener key={`${opening.file.blockId}:${opening.opener.key}`} session={opening.session} app={opening.app}
-    opener={opening.opener} file={opening.file} canEditNow={editAccess.get(opening.file.pageId) ?? true} onClose={closeAppFile} />;
+  const place = opening.file.propertyId ? `${opening.file.propertyId}:${opening.file.fileId}` : opening.file.blockId;
+  const access = editAccess.get(opening.file.pageId);
+  return <AppFileOpener key={`${place}:${opening.opener.key}`} session={opening.session} app={opening.app}
+    opener={opening.opener} file={opening.file} canEditNow={access?.canEdit ?? true} lockedNow={access?.locked ?? false} onClose={closeAppFile} />;
 }

@@ -12,6 +12,7 @@ import { ImportPlaceButton } from "./ImportPlaceButton";
 import { useImportTeamspaces } from "./useImportTeamspaces";
 import styles from "./ImportKindWindow.module.css";
 import { untitledPageDisplayTitle } from "../../lib/pageTitle";
+import { sentenceGap } from "@/lib/sentenceGap";
 
 /** The most files the window takes at once, as Notion's says. */
 const IMPORT_KIND_WINDOW_MAX_FILES = 10;
@@ -51,8 +52,10 @@ export function ImportKindWindow({ kind, initialFiles, session, workspaceId, ini
   // The words searched there, kept while the list is closed (CsvLocationPicker);
   // a teamspace made there is the place chosen.
   const [placeQuery, setPlaceQuery] = useState("");
-  const [place, setPlace] = useState<CsvImportPlace>(initialPlace ? { kind: "page", pageId: initialPlace.pageId } : { kind: "private" });
+  const [chosenPlace, setPlace] = useState<CsvImportPlace>(initialPlace ? { kind: "page", pageId: initialPlace.pageId } : { kind: "private" });
   const teamspaces = useImportTeamspaces(session, workspaceId, (made) => { setPlace(made); setPlaceQuery(""); });
+  const place = teamspaces.placed(chosenPlace);
+  const needsPlace = teamspaces.needsPlace(place);
   const { zIndex } = useOverlayLayer(true, { kind: "dialog", ref: dialogRef, modalOwned: () => [dialogRef.current?.parentElement],
     onEscape: onClose, restoreFocus: true });
   const name = t(`importDialog:kindWindow.names.${kind.key}`);
@@ -74,7 +77,7 @@ export function ImportKindWindow({ kind, initialFiles, session, workspaceId, ini
   // A page the list doesn't hold is a row's, a page; the list names the rest by its kind.
   const placeLabel = placePage ? pageNames.title(placePage) : place.kind === "page" && initialPlace
     ? initialPlace.title || untitledPageDisplayTitle("page")
-    : place.kind === "teamspace" || place.kind === "database" ? place.label : t("importDialog:csvWindow.privatePage");
+    : place.kind === "teamspace" || place.kind === "database" ? place.label : t(needsPlace ? "importDialog:csvWindow.choosePlace" : "importDialog:csvWindow.privatePage");
   return (
     <div className={styles.overlay} style={{ zIndex }}>
       <button type="button" className={styles.backdrop} tabIndex={-1} aria-label={t("importDialog:close")} onClick={onClose} />
@@ -106,7 +109,7 @@ export function ImportKindWindow({ kind, initialFiles, session, workspaceId, ini
           <div ref={dropRef} className={styles.drop} data-over={over ? "true" : undefined} data-import-kind-drop>
             <CloudUploadIcon size="large" aria-hidden="true" />
             <strong>{kind.key === "text" ? t("importDialog:kindWindow.dropTitleText") : t("importDialog:kindWindow.title", { name })}</strong>
-            <span>{t("importDialog:kindWindow.drop", { name })}{" "}
+            <span>{t("importDialog:kindWindow.drop", { name })}{sentenceGap(t("importDialog:kindWindow.drop", { name }))}
               <button type="button" className={styles.choose} onClick={() => input.current?.click()}>{t(single ? "importDialog:kindWindow.chooseOne" : "importDialog:kindWindow.choose")}</button></span>
             <div className={styles.limits}>
               <small>{t("importDialog:kindWindow.maxSize", { size: mebibytes })}</small>
@@ -118,13 +121,13 @@ export function ImportKindWindow({ kind, initialFiles, session, workspaceId, ini
         )}
         {error ? <p className={styles.error} role="alert">{error}</p> : null}
         <div className={styles.label}>{t("importDialog:csvWindow.location")}</div>
-        <ImportPlaceButton data-import-kind-place label={placeLabel} isPrivate={place.kind === "private"} isDatabase={place.kind === "database"}
+        <ImportPlaceButton data-import-kind-place label={placeLabel} isPrivate={place.kind === "private" && !needsPlace} isDatabase={place.kind === "database"}
           emoji={placePage?.iconType === "emoji" ? placePage.icon : null} teamspace={place.kind === "teamspace" ? place : undefined}
           onClick={(event) => setPicking(event.currentTarget)} />
-        <button type="button" className={styles.continue} disabled={files.length === 0} data-import-kind-continue
+        <button type="button" className={styles.continue} disabled={files.length === 0 || needsPlace} data-import-kind-continue
           onClick={() => onContinue(files, place)}>{t("importDialog:kindWindow.continue")}</button>
         {picking ? (
-          <CsvLocationPicker pages={pages} reader={{ session, workspaceId }} teamspaces={teamspaces.teamspaces} databases={{ session, workspaceId }} current={place} field={picking}
+          <CsvLocationPicker pages={pages} reader={{ session, workspaceId }} privatePlace={teamspaces.privatePlace} teamspaces={teamspaces.teamspaces} databases={{ session, workspaceId }} current={place} field={picking}
             query={placeQuery} onQuery={setPlaceQuery} onClose={() => setPicking(null)}
             onChoose={(next) => { setPlace(next); setPicking(null); }}
             onNewTeamspace={teamspaces.onNewTeamspace ? () => { setPicking(null); teamspaces.onNewTeamspace?.(); } : undefined} />

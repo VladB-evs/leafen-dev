@@ -1,6 +1,7 @@
 import { type MutableRefObject, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { passkeyUnavailableKey } from "@/lib/passkeyUnavailable";
 import type { Session } from "@/types";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { isPackagedClient } from "@/lib/packagedClient";
@@ -45,7 +46,7 @@ export function AccountPasskeysSection({ session, onKeys, addRef }: {
       : keys.state?.canAdd && canPrompt ? () => void keys.add() : null;
     return () => { addRef.current = null; };
   });
-  const disabledReason = !capability?.available ? t("passkeyUnavailable") : keys.state?.ssoRequired ? t("passkeySSO")
+  const disabledReason = !capability?.available ? t(passkeyUnavailableKey(capability)) : keys.state?.ssoRequired ? t("passkeySSO")
     : (keys.state?.entries.length ?? 0) >= (keys.state?.limit ?? 5) ? t("passkeyLimit") : !canPrompt ? t("passkeyDeviceUnsupported") : "";
 
   function close() { setOpen(false); window.requestAnimationFrame(() => managerRef.current?.focus()); }
@@ -78,7 +79,7 @@ export function AccountPasskeysSection({ session, onKeys, addRef }: {
     {keys.state && !disabledReason && !external && keys.state.limit - keys.state.entries.length === 1 ? (
       <p className={styles.organizationMeta} data-passkeys-capacity="near">{t("passkeyNear", { limit: keys.state.limit })}</p>
     ) : null}
-    {keys.state && !capability?.available && external ? <p className={styles.organizationMeta}>{t("passkeyUnavailable")}</p> : null}
+    {keys.state && !capability?.available && external ? <p className={styles.organizationMeta}>{t(passkeyUnavailableKey(capability))}</p> : null}
     {keys.error || browserError ? <ListNotice role="alert" onRetry={() => void keys.refresh()} data-passkeys-read-failed={!keys.state || undefined}>{keys.error || browserError}</ListNotice> : null}
     {browserBusy ? <button className={styles.secondaryButton} onClick={() => { externalAbort.current?.abort(); setBrowserBusy(false); }}>{t("managedUsersCancel")}</button> : null}
     {open ? <PasskeyManager keys={keys} canPrompt={canPrompt} onClose={close} /> : null}

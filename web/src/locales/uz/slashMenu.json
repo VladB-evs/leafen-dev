@@ -18,7 +18,8 @@
     "Apps": "Ilovalar"
   },
   "itemStatus": "{{label}}, {{total}} tadan {{position}}-o'rin. Kiritish uchun Enter tugmasini bosing.",
-  "listStatus": "{{total}} ta blok buyrug'i mavjud",
+  "listStatus_one": "{{count}} ta blok buyrug'i mavjud",
+  "listStatus_other": "{{count}} ta blok buyrug'i mavjud",
   "noBlocks": "Bloklar topilmadi",
   "noBlocksFor": "\"{{query}}\" uchun bloklar topilmadi",
   "inlineEmoji": "Emoji",

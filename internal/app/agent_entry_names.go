@@ -26,8 +26,10 @@ import (
 // the person connecting named by the first word of their name in plain
 // letters (else of their email, else their account). Nothing is numbered and
 // nothing random goes in it. Each name keeps Claude's tool names,
-// mcp__<entry>__<tool>, within 64 characters for Leafen's longest tool,
-// cutting the server's name alone. An entry there already is never renamed.
+// mcp__<entry>__<tool>, within 64 characters for every tool its entry lists,
+// cutting the server's name alone: no tool's name there is longer than
+// agentLongestToolName (agent_tool_name_room.go). An entry there already is
+// never renamed.
 // In Leafen, the connections list tells them apart by program and computer
 // (and folder): the name a connection is listed under carries them
 // (agentConnectionListName). The web takes the same names
@@ -35,7 +37,9 @@ import (
 
 const (
 	// agentToolNameLimit is what a tool's name may be in Claude, and
-	// agentLongestToolName Leafen's longest tool's name, notion-query-multiple-data-sources.
+	// agentLongestToolName the longest a tool's name on Leafen's entry is:
+	// Leafen's own longest, notion-query-multiple-data-sources, and no app's
+	// listed by its own name is longer (agent_tool_name_room.go).
 	agentToolNameLimit   = 64
 	agentLongestToolName = 34
 	// agentEntryNameRoom is what that leaves an entry's name: mcp__ + name + __ + tool.

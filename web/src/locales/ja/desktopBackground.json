@@ -29,7 +29,7 @@
   "finishSkippedSteps": "スキップ済み：{{steps}}",
   "finishSkippedStep": {
     "address": "外部からのアクセス",
-    "agents": "AIエージェントの連携"
+    "agents": "AIエージェントの接続"
   },
   "finishSkippedButton": "完了"
 }

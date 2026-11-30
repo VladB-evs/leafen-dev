@@ -1,11 +1,12 @@
 import { useEffect, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronUp } from "@/icons/leafen";
-import { ownDigits } from "@/lib/i18n";
+import { countText, ownDigits } from "@/lib/i18n";
 import styles from "./PageHistoryChangeNav.module.css";
 
 // A box of deleted content is one change, as Notion counts it (seen 2026-11-07).
-const CHANGE_SELECTOR = '[data-history-changed="true"], tr[data-history-row-change], [data-history-removed]';
+// A moved block's line where it stood is one too (PageHistoryMovedFrom).
+const CHANGE_SELECTOR = '[data-history-changed="true"], [data-history-row-change], [data-history-removed], [data-history-moved-from]';
 
 /**
  * The pill at the foot of a version's preview that steps through what the
@@ -30,7 +31,7 @@ export function PageHistoryChangeNav({ canvasRef, versionKey }: {
     // version shown again from its bookmark keeps its rows, unmarked.
     const observer = new MutationObserver(read);
     observer.observe(canvas, {
-      childList: true, subtree: true, attributes: true, attributeFilter: ["data-history-changed", "data-history-row-change", "data-history-removed"],
+      childList: true, subtree: true, attributes: true, attributeFilter: ["data-history-changed", "data-history-row-change", "data-history-removed", "data-history-moved-from"],
     });
     return () => observer.disconnect();
   }, [canvasRef, versionKey]);
@@ -52,7 +53,7 @@ export function PageHistoryChangeNav({ canvasRef, versionKey }: {
   const step = (by: number) => setIndex((current) => (current + by + count) % count);
   // The count in the language's own digits and the change it is on in Western
   // ones, as Notion's pill writes them (Arabic "1 / ١ من التغييرات", seen 2026-11-19).
-  const label = ownDigits(t("versions.changeCount", { current: "\uE000", count })).replace("\uE000", String(index + 1));
+  const label = ownDigits(t("versions.changeCount", { current: "\uE000", count })).replace("\uE000", countText(index + 1));
   return (
     <div className={styles.nav} data-history-change-nav>
       <span className={styles.label}>{label}</span>
@@ -62,7 +63,7 @@ export function PageHistoryChangeNav({ canvasRef, versionKey }: {
       <button type="button" className={styles.step} aria-label={t("versions.nextChange")} onClick={() => step(1)}>
         <ChevronDown size="tiny" aria-hidden="true" />
       </button>
-      <span className={styles.announce} aria-live="polite">{t("versions.changeOf", { current: index + 1, count })}</span>
+      <span className={styles.announce} aria-live="polite">{t("versions.changeOf", { current: countText(index + 1), count })}</span>
     </div>
   );
 }

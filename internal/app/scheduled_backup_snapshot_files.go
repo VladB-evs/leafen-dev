@@ -186,6 +186,12 @@ func copyScheduledBackupBlob(store scheduledBackupStore, root, path string, key 
 		return "", 0, err
 	}
 	defer source.Close()
+	return copyScheduledBackupBlobFrom(store, root, through(source), key)
+}
+
+// copyScheduledBackupBlobFrom copies what source reads into the contents,
+// named by its SHA-256 once whole, as copyScheduledBackupBlob does a file.
+func copyScheduledBackupBlobFrom(store scheduledBackupStore, root string, source io.Reader, key *scheduledBackupKey) (string, int64, error) {
 	incoming := scheduledBackupStoreJoin(root, scheduledBackupBlobsName, "sha256")
 	if err := store.MakeDir(incoming); err != nil {
 		return "", 0, err
@@ -201,7 +207,7 @@ func copyScheduledBackupBlob(store scheduledBackupStore, root, path string, key 
 		return "", 0, errors.Join(err, output.Close())
 	}
 	hash := sha256.New()
-	bytes, copyErr := io.Copy(io.MultiWriter(sealed, hash), through(source))
+	bytes, copyErr := io.Copy(io.MultiWriter(sealed, hash), source)
 	if err := errors.Join(copyErr, sealed.Close(), output.Close()); err != nil {
 		return "", 0, err
 	}

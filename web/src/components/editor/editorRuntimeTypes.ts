@@ -15,6 +15,7 @@ import type { DatabaseContainerSource, DatabaseContainerPickerResponse } from "@
 import type { NativeFormService } from "@/lib/nativeFormService";
 import type { EditorDatabaseChoice } from "./editorGraphModel";
 import type { NativePageMetadataChange } from "@/lib/nativePageMetadata";
+import type { PageDuplicationOptions } from "@/lib/pageDuplicationService";
 import type { NativeBoardProductAdapter } from "@/lib/nativeBoardProductAdapter";
 import type { NativeDatabaseViewProductAdapter } from "@/lib/nativeDatabaseViewProductAdapter";
 import type { NativeTableProductAdapter } from "@/lib/nativeTableProductAdapter";
@@ -43,6 +44,8 @@ export type EditorMoveContext = {
   onPageChange: (page: Page) => void;
   /** Reads the page list again once the body's page blocks changed pages. */
   onPagesChanged?: () => Promise<unknown>;
+  /** Shows the page list with the pages shown ahead of a change in steps as they show now (pagesShownAhead.ts). */
+  showPagesAhead?: () => void;
   onStatus?: (message: string, tone?: "default" | "success" | "error") => void;
   /** What a page block's own menu does to its page, as the page's menu does in the sidebar. */
   pageMenu?: EditorPageMenu;
@@ -62,8 +65,8 @@ export type EditorPageMenu = {
     change: NativePageMetadataChange,
     signal: AbortSignal,
   ) => Promise<boolean | Page | void>;
-  /** A page's copy, as its menu makes it; `withoutContent` leaves a database's pages out. */
-  onDuplicatePage: (page: Page, signal: AbortSignal, options?: { withoutContent?: boolean }) => Promise<Page>;
+  /** A page's copy, as its menu makes it; `withoutContent` leaves a database's pages out, `parentId` says where it goes. */
+  onDuplicatePage: (page: Page, signal: AbortSignal, options?: PageDuplicationOptions) => Promise<Page>;
 };
 
 export type EditorDatabaseAdapters = {
@@ -151,7 +154,7 @@ export type NativeEditorGraphAdapter = {
   changeType(
     blockIds: readonly string[],
     type: GraphBlockType,
-    options?: { openPage?: boolean; database?: { view?: GraphViewType } },
+    options?: { openPage?: boolean; database?: { view?: GraphViewType }; omit?: string },
   ): readonly string[];
   insertAfter(afterId: string | null, type?: GraphBlockType, content?: Record<string, unknown>): GraphBlock | null;
   /** A new block last in a container (null: the page's own lines), or right after `after` there (null: first). */

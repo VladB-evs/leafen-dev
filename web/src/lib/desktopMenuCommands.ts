@@ -38,6 +38,11 @@ export function packagedWindows(): boolean {
   return packagedComputer() && /Windows/u.test(navigator.userAgent);
 }
 
+/** Whether this window saves a PDF export straight to a file, with no print window: the Mac and Windows apps' (desktopPdfFile.ts). */
+export function savesPdfFile(): boolean {
+  return hasDesktopMenuBar() || packagedWindows();
+}
+
 /** Whether this window's pages are tabs of the app's windows: the Mac and Windows apps' are (desktop/window_tabs.go). */
 export function hasDesktopTabs(): boolean {
   return hasDesktopMenuBar() || packagedWindows();

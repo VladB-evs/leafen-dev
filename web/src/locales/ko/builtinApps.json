@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "웹 클립",
+    "description": "클리퍼(MarkSnip이나 웹훅으로 보내는 도구)가 보낸 웹 페이지를 내 \"웹 클립\" DB의 페이지로 둡니다.",
+    "endpoints": {
+      "clip": {
+        "name": "클립 받는 주소"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "웹 클립 찾기",
+        "description": "제목·주소·요약의 낱말로 찾은 내 웹 클립, 최근 것부터.",
+        "inputLabels": {
+          "query": "찾을 말",
+          "limit": "개수"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF 문서",
+    "description": "페이지에 붙은 PDF 파일을 열어 읽고, 양식을 채우고 글·그림·형광펜을 더해 PDF로 다시 저장합니다.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF 문서"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "한글 문서",
+    "description": "페이지에 붙은 한글(HWP·HWPX) 문서를 한컴오피스 없이 열어 읽고 편집하며, 원래 형식으로 저장합니다.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "한글 문서",
+          "newFiles": {
+            "0": {
+              "name": "한글 문서"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "가져오기 도구함",
+    "description": "다른 도구의 공간과 노트를 이사 계획·보고서와 함께 리펜으로 옮깁니다. Confluence·Evernote·Logseq·SiYuan·Markdown 내보내기.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "계정이나 HTML 내보내기에서 공간 옮기기"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "노트북의 ENEX 내보내기 옮기기"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "그래프 폴더(ZIP) 옮기기"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "data 폴더나 노트북의 .sy.zip 내보내기 옮기기"
+        },
+        "markdown": {
+          "name": "Markdown 도구",
+          "description": "Bear·Joplin·Craft·Roam의 Markdown 내보내기 옮기기"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence 계정",
+        "help": "Atlassian 계정의 메일 주소와 id.atlassian.com › 보안 › API 토큰에서 만든 API 토큰입니다(Confluence를 읽을 수 있는 범위 토큰도 됩니다). 비밀번호가 아닙니다.",
+        "fields": {
+          "email": {
+            "name": "메일 주소"
+          },
+          "token": {
+            "name": "API 토큰"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "결재",
+    "description": "결재를 올리고, 내게 온 결재를 처리하고, 요청이 어디까지 왔는지 봅니다.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "결재 현황"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "평일 아침 결재 대기 알림"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "결재 올리기",
+        "description": "결재자에게 결재 요청을 보냅니다.",
+        "inputLabels": {
+          "requestId": "결재 요청",
+          "title": "제목",
+          "approver": "결재자",
+          "amount": "금액",
+          "reason": "사유",
+          "pageId": "페이지"
+        }
+      },
+      "draft": {
+        "name": "여기서 결재 초안 만들기"
+      },
+      "discard": {
+        "name": "초안 삭제",
+        "description": "보내지 않은 내 초안을 삭제합니다.",
+        "inputLabels": {
+          "requestId": "결재 요청"
+        }
+      },
+      "approve": {
+        "name": "승인",
+        "inputLabels": {
+          "requestId": "결재 요청",
+          "note": "의견"
+        }
+      },
+      "reject": {
+        "name": "반려",
+        "inputLabels": {
+          "requestId": "결재 요청",
+          "note": "의견"
+        }
+      },
+      "pending": {
+        "name": "내 결재 대기",
+        "description": "내가 결정할 결재 요청입니다."
+      },
+      "overview": {
+        "name": "현황"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "결재 현황"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "결재 올리기"
+      }
+    }
+  },
+  "briefing": {
+    "name": "하루 브리핑",
+    "description": "기한 지난 일·오늘 할 일·이번 주 할 일과 읽지 않은 멘션을 모아 보고, 선택한 시각에 아침 알림을 받습니다.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "오늘 할 일"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "정한 시각의 하루 브리핑"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "오늘 브리핑",
+        "description": "기한별로 나눈 내 할 일과 읽지 않은 멘션입니다."
+      }
+    }
+  },
+  "mail": {
+    "name": "메일",
+    "description": "조직 메일 서버나 Gmail의 내 메일함: 받은편지함과 메일 읽기, 확인한 뒤 보내기, 새 메일이 오면 알림까지.",
+    "settings": {
+      "imap": {
+        "name": "받는 메일 서버(IMAP)",
+        "help": "TLS로 바로 연결하는 주소입니다. 보통 포트 993."
+      },
+      "smtp": {
+        "name": "보내는 메일 서버(SMTP)",
+        "help": "TLS로 바로 연결하는 주소입니다. 보통 포트 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "메일 계정",
+        "help": "조직 메일 서버의 내 계정입니다. 사용자 이름은 보통 메일 주소와 같습니다.",
+        "fields": {
+          "address": {
+            "name": "메일 주소"
+          },
+          "user": {
+            "name": "사용자 이름"
+          },
+          "password": {
+            "name": "비밀번호"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail 앱 비밀번호",
+        "help": "Gmail 주소와 Google 계정에서 만든 앱 비밀번호입니다(보안 → 2단계 인증 → 앱 비밀번호, myaccount.google.com/apppasswords). Google 비밀번호가 아닙니다.",
+        "fields": {
+          "address": {
+            "name": "Gmail 주소"
+          },
+          "password": {
+            "name": "앱 비밀번호"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "새 메일 알림"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "받은편지함",
+        "description": "내 받은편지함의 최근 메일입니다."
+      },
+      "read": {
+        "name": "메일 읽기",
+        "description": "메일 한 통의 본문을 읽고 읽음으로 표시합니다."
+      },
+      "send": {
+        "name": "메일 보내기",
+        "description": "내 메일 계정으로 메일을 보냅니다.",
+        "inputLabels": {
+          "to": "받는 사람",
+          "cc": "참조",
+          "subject": "제목",
+          "body": "본문",
+          "inReplyTo": "답장 대상"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "오피스 편집기",
+    "description": "페이지에 붙은 워드·엑셀·파워포인트(docx·xlsx·pptx) 파일을 브라우저에서 WordCraft·GridCraft·DeckCraft로 열어 편집하고, 원래 형식으로 저장합니다.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "오피스 편집기",
+          "newFiles": {
+            "0": {
+              "name": "Word 문서"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "오피스 편집기",
+          "newFiles": {
+            "0": {
+              "name": "Excel 스프레드시트"
+            }
+          }
+        },
+        "pptx": {
+          "name": "오피스 편집기",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint 프레젠테이션"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "팀 퀴즈",
+    "description": "팀이 넣은 문제로 팀원과 게스트가 한 테이블에서 겨루는 퀴즈입니다.",
+    "guests": {
+      "names": {
+        "table-1": "테이블 1",
+        "table-2": "테이블 2",
+        "table-3": "테이블 3",
+        "table-4": "테이블 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "금고",
+    "description": "Bitwarden 앱이 서버로 쓰는 비밀번호 금고입니다. 내 기기에서 암호화되어 리펜도 읽지 못합니다. 공유 금고(베타)는 조직의 그룹을 따라갑니다.",
+    "endpoints": {
+      "bw": {
+        "name": "Bitwarden 앱의 서버"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "닫히거나 쓰지 않는 금고 밤마다 정리"
+      },
+      "follow": {
+        "name": "공유 금고가 그룹 따라가기"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "내 금고"
+      },
+      "prepare": {
+        "name": "금고 준비",
+        "inputLabels": {
+          "email": "Bitwarden에서 쓸 이메일"
+        }
+      },
+      "signout": {
+        "name": "모든 기기 로그아웃"
+      },
+      "reset": {
+        "name": "금고 지우고 새로 시작"
+      },
+      "shared": {
+        "name": "내 공유 금고"
+      },
+      "orgVaults": {
+        "name": "조직의 공유 금고"
+      },
+      "link": {
+        "name": "공유 금고에 그룹 연결",
+        "inputLabels": {
+          "vault": "공유 금고",
+          "group": "그룹"
+        }
+      },
+      "unlink": {
+        "name": "공유 금고에서 그룹 연결 끊기",
+        "inputLabels": {
+          "vault": "공유 금고",
+          "link": "그룹"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "드라이브",
+    "description": "Finder·Windows 탐색기·Office에서 리펜의 페이지와 파일을 WebDAV 폴더로 엽니다. 내 파일과 공유 파일 자리도 있습니다.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "드라이브에 동기화한 보관함이나 보관함 ZIP 옮기기"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV 드라이브"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "옵시디언 보관함",
+        "description": "드라이브 폴더에 동기화된 내 옵시디언 보관함."
+      },
+      "notes": {
+        "name": "노트 찾기",
+        "description": "보관함의 노트를 이름이나 본문의 낱말로 찾습니다.",
+        "inputLabels": {
+          "vault": "보관함",
+          "query": "이름의 낱말",
+          "text": "본문의 낱말",
+          "limit": "개수"
+        }
+      },
+      "note": {
+        "name": "노트 읽기",
+        "description": "노트를 쓴 그대로, 머리말·링크·태그와 함께.",
+        "inputLabels": {
+          "path": "경로"
+        }
+      }
+    }
+  }
+}

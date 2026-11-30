@@ -12,7 +12,8 @@
     "content": "Nilalaman",
     "search": "Paghahanap"
   },
-  "activeMembersChart": "Mga aktibong miyembro bawat araw; {{count}} ngayon",
+  "activeMembersChart_one": "Mga aktibong miyembro bawat araw; {{count}} ngayon",
+  "activeMembersChart_other": "Mga aktibong miyembro bawat araw; {{count}} ngayon",
   "activeMembersOverTime": "Mga aktibong miyembro sa paglipas ng panahon",
   "engagement": "Pakikipag-ugnayan ng user",
   "activeMembersCount_one": "{{count}} aktibong miyembro",

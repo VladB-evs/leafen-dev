@@ -6,10 +6,18 @@
 
 <p align="center"><b>Notion, rebuilt as open source.</b></p>
 
-<p align="center"><img src="assets/readme/leafen-en.png" alt="A Leafen page with a to-do list and a table database" width="800" /></p>
+<p align="center">
+  <a href="https://leafen.org"><b>Download</b></a> ·
+  <a href="https://leafen.org/docs/">Docs</a> ·
+  <a href="docs/install.md">Install guide</a> ·
+  <a href="https://leafen.org/ambassadors">Ambassadors</a>
+</p>
 
-Leafen is an early release (0.2). From 0.2 on, your data carries over when you
-update Leafen, data made with 0.1.0 included. My company has run its daily work on it for several weeks,
+<p align="center"><img src="assets/readme/leafen-demo.gif" alt="Leafen in use: slash menu, a team home page, table, board, calendar and gallery views, search, comments, a chart, a form, dark mode, version history and twelve languages" width="800" /></p>
+
+Leafen is an early release (0.7). From 0.7 on, your data carries over when
+you update Leafen; on 0.1 or 0.2, update to 0.7.0 first, which carries their
+data over. My company has run its daily work on it for several weeks,
 and a few friends use it too. If something breaks or gets in your
 way, tell the agent you connected to Leafen: "report this as an issue." It writes the report with
 made-up data and shows it to you; once you say yes, it files the issue, or gives you
@@ -47,8 +55,8 @@ kept where I hold it.
 - It has to work for companies, so it has enterprise features too: SSO, SCIM,
   audit logs, legal hold and data loss prevention.
 - It has to work for one person, so it runs as a single desktop app. It opens
-  from your phone outside the house for free, with no server and no port
-  forwarding, and nobody in between can read your data.
+  from your phone outside the house through Tailscale, for free, with no
+  server and no port forwarding, and nobody in between can read your data.
 - I took care to keep it light enough to run comfortably on an old NAS at home.
   With a real Notion workspace moved in, about 1,800 pages and rows and 25,000
   blocks, it uses about 500 MB of memory within a 2 GB limit.
@@ -74,14 +82,23 @@ Have Notion's features, and add what Notion can't do.
 - **Notion's features.** Pages and blocks, databases and every view,
   relations, rollups and formulas, forms, buttons and automations, templates,
   wikis, comments and mentions, version history, public sites.
+- **Notion's API, as is.** Programs and agents written for Notion's API connect
+  by changing one address: the official SDKs, notion-to-md, the LlamaIndex and
+  LangChain Notion readers and Notion's own MCP server all work this way. The
+  Notion-compatible API takes `Notion-Version` 2022-06-28 (the version before
+  data sources, which the JavaScript SDK 4.x and older, the Python SDK
+  (`notion_client`) 2.4 and older and the LlamaIndex and LangChain readers
+  send), 2025-09-03 and 2026-03-11; at 2022-06-28 a database of more than one
+  data source is refused with the reason, as Notion refuses it.
 - **Bring it in, take it out.** A Notion workspace comes over with its pages,
   databases, relations and files as they were. Confluence, Evernote, Obsidian,
   Logseq, SiYuan, Markdown and CSV come in too. Export to Markdown and CSV,
   HTML, PDF or a Leafen archive, and move the whole server elsewhere.
 - **No separate server needed.** The desktop app is the server. Phones and
   other devices join by QR code, and the built-in Tailscale gives the address
-  to use from outside. When you need a server that is always on, move to a
-  single Docker container.
+  to use from outside, free for personal use; a company uses its own domain
+  (port forwarding or a reverse proxy) or a paid Tailscale plan. When you need
+  a server that is always on, move to a single Docker container.
 - **Nothing lost.** Continuous replication and failover to a standby server,
   scheduled backups to a folder, WebDAV or S3, offline use when the connection
   drops, and a record of who changed what and when.
@@ -89,9 +106,9 @@ Have Notion's features, and add what Notion can't do.
   loss prevention are all in. Sign-up is closed by default, and logging in is
   by device registration (QR code or a code).
 - **Apps.** Apps that run inside Leafen add features: document viewing and
-  Hangul (HWP) editing, a password vault (Bitwarden compatible), WebDAV, web
-  clipping, imports from other tools. Office document editing comes from the
-  app list.
+  Hangul (HWP) editing, web clips a clipper such as MarkSnip sends, imports
+  from other tools. Office document editing, a drive over WebDAV, mail,
+  approvals and a daily briefing come from the app list.
 - **58 languages.** The interface speaks 58 languages, and search finds Korean
   compounds and words inside Chinese, Japanese and Thai sentences.
 - **What people do, agents can do.** Anything a person does on screen, the
@@ -108,7 +125,7 @@ Have Notion's features, and add what Notion can't do.
 
 ## Where it is now
 
-This is the 0.2.1 release. My company already runs on it: its Notion
+This is the 0.7.0 release. My company already runs on it: its Notion
 workspace came in through Leafen's Notion import, its staff use it, and
 agents work in it over MCP.
 
@@ -144,17 +161,19 @@ and checked:
 1. Finish area by area, in the order above.
 2. Check everything again from the start.
 3. **1.0** — every area finished. Your data already carries over
-   when you update, from 0.2 on, and signed desktop builds and the Docker
-   image are already out.
+   when you update, from 0.7 on, and the Docker image and the Mac app,
+   signed and notarized by Apple, are already out; the Windows build is not
+   signed yet.
 4. After that — app store releases, the phone apps among them. Until then a
    phone uses Leafen in its browser.
 
 ## Install
 
-From 0.2 on, your data carries over when you update Leafen, data made with 0.1.0
-included: before every release we open data folders that each published
-version made, in its Docker image and its Mac app, with the new one and check
-that everything reads as it did. My company's own server, with its data in
+From 0.7 on, your data carries over when you update Leafen; on 0.1 or 0.2,
+update to 0.7.0 first, which carries their data over. Before every release we
+open data folders that the versions it updates from made, in their Docker
+image and Mac app, with the new one and check that everything reads as it
+did. My company's own server, with its data in
 it, is also updated on every new build. Before an update changes how data is
 stored, Leafen first saves a copy of the whole data folder.
 
@@ -166,8 +185,8 @@ Paste this to the agent you use.
 Read https://github.com/leafen-org/leafen/blob/main/docs/install.md, install Leafen on this computer and take me through its setup.
 ```
 
-Your agent installs Leafen, then asks you what its first screens ask — start
-new or log in, your name, the language, whether it opens from anywhere — does
+Your agent installs Leafen, then asks you what its first screens ask — the
+language, start new or log in, your name, whether it opens from anywhere — does
 each step and connects itself, then offers to move your Notion in. You press only where
 Leafen asks you to, such as confirming your name and allowing the agent in.
 The [install guide](docs/install.md) is the same document a person can follow
@@ -181,8 +200,10 @@ tells you what to click.
 Download the macOS or Windows build from the
 [latest release](../../releases/latest), open it and enter your name. For
 others to use it all the time, run it on a computer that is always on and
-connect through its built-in Tailscale address. Linux has no desktop app: run
-Leafen in Docker (below) and open it in a browser.
+connect through its built-in Tailscale address (a company: its own domain or
+a paid Tailscale plan, [Outside address](docs/guide/outside-address.md)).
+Linux has no desktop app: run Leafen in Docker (below) and open it in a
+browser.
 
 ### Docker
 
@@ -245,9 +266,9 @@ outside the running folder, and before changing an important installation,
 try restoring into a new folder first.
 
 You can take it anywhere. Leafen is AGPL software you can run on any
-computer or server, and everything a server holds is in that one folder, in
-SQLite files standard SQLite tools open (`data.db`, and its logs in
-`auxiliary.db`). Copy the stopped
+computer or server, and everything a server holds is in that one folder: its
+database in SQLite files standard SQLite tools open (`data.db`, and its logs
+in `auxiliary.db`), with the attached files beside them. Copy the stopped
 folder, or back it up and restore it as below, to move from a desktop to a
 NAS or a cloud server. Pages export as Markdown or HTML and databases as CSV;
 a Leafen archive keeps everything in an open format
@@ -315,9 +336,10 @@ contributor is named in [the people backing Leafen](docs/sponsors.md). Inside
 Leafen, a sponsor list (up to a hundred, largest amount first, company logos)
 and a row of the top ten companies at the bottom of Home come in an early
 update after the first release; names link to the sponsors' GitHub profiles.
-We're also looking for official partners who help organizations in each
-country adopt Leafen, from installation to support and operations.
-[Partners](https://leafen.org/partners)
+We're also looking for ambassadors, in any country, who introduce Leafen to
+organizations and bring them to a contract with Leafen: the organization pays
+10% less, and the ambassador receives 20% of the list price for every year it
+pays. [Ambassadors](https://leafen.org/ambassadors)
 
 <p align="center"><img src="assets/readme/claudia-leafen.png" alt="Leafen's mascot winking, with an orange streak and a star clip" width="200" /></p>
 
@@ -331,16 +353,17 @@ people, is free and asks nothing of you. The AGPL's duties start only when you
 change Leafen and let others use it (over a network too), or pass Leafen on to
 others.
 
-Leafen — its server, web client, desktop and phone apps and built-in apps — is
-[AGPL-3.0-only](LICENSE). What others use to build on Leafen is Apache-2.0,
+Leafen — its server, web client, desktop and phone apps and its own apps, built
+in or from its app catalog — is [AGPL-3.0-only](LICENSE). What others use to
+build on Leafen is Apache-2.0,
 each with that license's text beside it: the app SDK (`sdk/`), the connection
 contracts (`contracts/`), the examples (`examples/`), the benchmark tools
 (`bench/`), the [MCP reference](MCP.md), the guides to
 [building on Leafen](docs/developers.md) and [Leafen apps](docs/apps.md), and
 the [bundle file format](docs/bundle.md). A company that wants other terms than
-the AGPL can get Leafen's commercial license in a contract through an official
-[partner](https://leafen.org/partners). [NOTICE](NOTICE) lists what Leafen
-leaves out and why.
+the AGPL can get Leafen's commercial license in a contract directly with
+Leafen, for 10% less through an [ambassador](https://leafen.org/ambassadors).
+[NOTICE](NOTICE) lists what Leafen leaves out and why.
 
 ---
 

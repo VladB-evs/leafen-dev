@@ -5,6 +5,7 @@ import type { BlockType } from "@/lib/types";
 import { blockDefDescription } from "./blockDefinitionLabels";
 import { getDef } from "./blockDefinitionOrder";
 import type { BlockTurnChoice } from "./blockTurnInto";
+import { mediaTurn } from "./blockFileMenuModel";
 import { SlashTipPreview } from "./SlashTipPreview";
 import styles from "./editorStyles.generated.module.css";
 
@@ -17,13 +18,14 @@ import styles from "./editorStyles.generated.module.css";
  * toolbar's on 2026-11-26 in Chrome 1440: Tab ringed "텍스트" with its tip in
  * two tabs, ↓ "제목1" with its, the pointer moving on into "코드" took both).
  * `shown` says it for a list that keeps its own count of that. A sheet has no
- * tip, as Notion's phone and iPad "전환" (seen 2026-11-13).
+ * tip, as Notion's phone and iPad "전환" (seen 2026-11-13), nor does a media
+ * or file block's own turn (mediaTurn).
  */
 export function TurnRowTip({ menuRef, choice, place, shown }: {
   menuRef: RefObject<HTMLElement | null>; choice: BlockTurnChoice | undefined; place: PopoverPlacement | null; shown?: boolean;
 }) {
   const { phone } = useSidebarLayout(true);
-  const type = !phone && choice && choice.type !== "column_list" && !choice.placeIn ? choice.type as BlockType : undefined;
+  const type = !phone && choice && choice.type !== "column_list" && !choice.placeIn && !mediaTurn(choice) ? choice.type as BlockType : undefined;
   const [pointerMoved, setPointerMoved] = useState(false);
   useEffect(() => {
     const menu = menuRef.current;

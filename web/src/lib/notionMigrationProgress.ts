@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { activeDateLocale } from "@/lib/i18n";
+import { activeDateLocale, countText } from "@/lib/i18n";
 import {
   nativeNotionImportPhases, nativeNotionImportStatuses, type NativeNotionImportJob, type NativeNotionMigrationRunTally,
 } from "../notionImportWire.generated";
@@ -66,7 +66,7 @@ function notionMigrationRunStage(t: TFunction, job: NativeNotionImportJob, sourc
   const withTally = (count: string) => [count, tally].filter(Boolean).join(" · ");
   if (!made) {
     return { stage: "making", phase: t("importDialog:migration.phaseMaking"),
-      count: withTally(t("importDialog:ofTotal", { done: job.processedItems, total: job.totalItems })), left,
+      count: withTally(t("importDialog:ofTotal", { done: countText(job.processedItems), total: countText(job.totalItems) })), left,
       bar: shared ?? { phase: job.status === nativeNotionImportStatuses.queued ? "preparing" : "uploading",
         percent: (job.processedItems / Math.max(job.totalItems, 1)) * 100 } };
   }
@@ -79,8 +79,8 @@ function notionMigrationRunStage(t: TFunction, job: NativeNotionImportJob, sourc
   const blocks = job.commentBlocksTotal;
   if (job.stage === "comments" || (!job.stage && blocks > 0 && asked < blocks)) {
     const pages = job.commentPagesTotal ?? 0;
-    const count = blocks > 0 ? t("importDialog:migration.commentsBlocks", { done: asked, total: blocks })
-      : pages > 0 ? t("importDialog:migration.commentsPages", { done: job.commentPagesDone ?? 0, total: pages }) : "";
+    const count = blocks > 0 ? t("importDialog:migration.commentsBlocks", { count: blocks, done: countText(asked), total: countText(blocks) })
+      : pages > 0 ? t("importDialog:migration.commentsPages", { count: pages, done: countText(job.commentPagesDone ?? 0), total: countText(pages) }) : "";
     return { stage: "comments", phase: t("importDialog:migration.phaseComments"),
       count: withTally(count) || null, left,
       bar: shared ?? (blocks > 0 ? { phase: "uploading", percent: (asked / blocks) * 100 } : { phase: "preparing", percent: 100 }) };
@@ -128,7 +128,7 @@ function notionMigrationRunBar(job: NativeNotionImportJob): NotionMigrationRunPr
 /** What a run again made new, changed and left as it was, as its window
  *  and its report count them; a first run makes all of it new. */
 export function notionMigrationTallyText(t: TFunction, tally: NativeNotionMigrationRunTally): string {
-  const total = (counts: NativeNotionMigrationRunTally["made"]) => counts.pages + counts.databases + counts.rows + counts.blocks;
+  const total = (counts: NativeNotionMigrationRunTally["made"]) => countText(counts.pages + counts.databases + counts.rows + counts.blocks);
   return t("importDialog:migration.tally", { made: total(tally.made), changed: total(tally.changed), kept: total(tally.kept) });
 }
 
@@ -181,21 +181,24 @@ function notionMigrationReadingText(
 ): string {
   const progress = job.progress;
   const parts = progress
-    ? [t("importDialog:migration.phaseRead", { pages: progress.readPages, rows: progress.readRows, blocks: progress.readBlocks })]
+    ? [t("importDialog:migration.phaseRead", { pages: countText(progress.readPages), rows: countText(progress.readRows), blocks: countText(progress.readBlocks),
+      pagesRead: t("importDialog:migration.readPages", { count: progress.readPages }),
+      rowsRead: t("importDialog:migration.readRows", { count: progress.readRows }),
+      blocksRead: t("importDialog:migration.readBlocks", { count: progress.readBlocks }) })]
     : [t("importDialog:migration.phaseFound", { count: job.totalItems })];
   if (progress?.readTrashedRows) parts.push(t("importDialog:migration.phaseTrashedRows", { count: progress.readTrashedRows }));
   // A database's templates are no rows: Notion counts them apart.
   if (progress?.readTemplates) parts.push(t("importDialog:migration.phaseTemplates", { count: progress.readTemplates }));
   // The bodies read of all there are: it only goes up (2026-11-16: "bodies
   // left" went 226, 343, 546, 700 as reading found more).
-  if (progress?.bodiesTotal) parts.push(t("importDialog:migration.phaseBodies", { read: progress.bodiesRead ?? 0, total: progress.bodiesTotal }));
+  if (progress?.bodiesTotal) parts.push(t("importDialog:migration.phaseBodies", { count: progress.bodiesTotal, read: countText(progress.bodiesRead ?? 0), total: countText(progress.bodiesTotal) }));
   // Then the blocks inside them that hold more, read a level at a time, by
   // the reckoning its time left goes by (notion_migration_reading_work.go):
   // once some are read, or every body is (2026-11-20: "41 of 41 bodies
   // read" stood still while four reads in five went on).
   const inner = progress?.innerTotal ?? 0;
   if (inner > 0 && ((progress?.innerRead ?? 0) > 0 || (progress?.bodiesRead ?? 0) >= (progress?.bodiesTotal ?? 0))) {
-    parts.push(t("importDialog:migration.phaseInner", { read: progress?.innerRead ?? 0, total: inner }));
+    parts.push(t("importDialog:migration.phaseInner", { count: inner, read: countText(progress?.innerRead ?? 0), total: countText(inner) }));
   }
   if (progress?.waitingDatabases) parts.push(t("importDialog:migration.phaseWaitingDatabases", { count: progress.waitingDatabases }));
   if (job.filesPending > 0) {

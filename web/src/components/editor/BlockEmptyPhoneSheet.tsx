@@ -16,18 +16,20 @@ export const BlockEmptyPhoneContext = createContext(false);
  * (fieldFocusOnOpen). An HTML file's is a half sheet ("HTML"). Closed, the
  * block keeps its empty row.
  */
-export function BlockEmptyPhoneSheet({ name, title, half = false, tabs, onClose, children }: {
+export function BlockEmptyPhoneSheet({ name, title, half = false, tabs, data, onClose, children }: {
   name: string;
   title: string;
   half?: boolean;
   tabs?: ReactNode;
+  /** More data attributes on the sheet, beside data-block-empty-sheet. */
+  data?: Record<`data-${string}`, string>;
   onClose(): void;
   children: ReactNode;
 }) {
   const { t } = useTranslation("common");
   return (
     <PhoneSheet size={half ? "half" : "screen"} title={title} label={title} onClose={onClose} action={{ label: t("actions.close"), onPress: onClose }}
-      data={{ "data-block-empty-sheet": name }}>
+      data={{ "data-block-empty-sheet": name, ...data }}>
       {tabs}
       <BlockEmptyPhoneContext.Provider value>{children}</BlockEmptyPhoneContext.Provider>
     </PhoneSheet>

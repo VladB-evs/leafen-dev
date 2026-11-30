@@ -119,7 +119,7 @@ export function PageLayoutSidebar({ layout, properties, selected, editing, onLay
         {pinned.length >= PAGE_LAYOUT_MAX_PINNED - 3 ? (
           <p className={styles.sideNote} role="status" data-layout-pinned-limit={pinned.length >= PAGE_LAYOUT_MAX_PINNED ? "full" : "near"}>
             {pinned.length >= PAGE_LAYOUT_MAX_PINNED
-              ? t("pinnedFull", { max: PAGE_LAYOUT_MAX_PINNED })
+              ? t("pinnedFull", { count: PAGE_LAYOUT_MAX_PINNED, max: PAGE_LAYOUT_MAX_PINNED })
               : t("pinnedNear", { count: pinned.length, max: PAGE_LAYOUT_MAX_PINNED })}
           </p>
         ) : null}
@@ -135,7 +135,7 @@ export function PageLayoutSidebar({ layout, properties, selected, editing, onLay
         <div className={labelClass}>{t("unpinnedProperties")}</div>
         {group("unpinned", unpinned.filter(matches).map((property) => propertyRow(property, (
           <button type="button" aria-label={t("pin", { name: property.name })} aria-pressed="false" disabled={pinned.length >= PAGE_LAYOUT_MAX_PINNED}
-            title={pinned.length >= PAGE_LAYOUT_MAX_PINNED ? t("pinnedFull", { max: PAGE_LAYOUT_MAX_PINNED }) : undefined}
+            title={pinned.length >= PAGE_LAYOUT_MAX_PINNED ? t("pinnedFull", { count: PAGE_LAYOUT_MAX_PINNED, max: PAGE_LAYOUT_MAX_PINNED }) : undefined}
             onClick={() => onLayout(pinProperty(layout, property.id))}><PinIcon size="small" aria-hidden="true" /></button>
         ))))}
         <div className={labelClass}>{t("options")}</div>

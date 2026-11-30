@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { keyCameLast, lastPressedControl } from "@/lib/lastPress";
 import { caretMenuOpen, watchCaretMenus } from "@/lib/pageHoverShield";
 import { raisesKeyboard, touchScreen } from "@/lib/screenKind";
+import { framedPast } from "./framedBlockReach";
 
 /**
  * Which block rows draw their handles — the "+ ⋮⋮" beside the block and its
@@ -270,8 +271,20 @@ function draw(next: Set<HTMLElement>) {
 function rowsAt(root: Element, x: number, y: number, out: Set<HTMLElement>) {
   if (!root.isConnected) return;
   const box = root.getBoundingClientRect();
-  if (x < box.left - ROOM || x > box.right + ROOM || y < box.top - BAND || y > box.bottom + BAND) return;
-  for (const list of listsIn(root)) groupsAt(list, y, out);
+  if (y < box.top - BAND || y > box.bottom + BAND) return;
+  const beside = x < box.left - ROOM || x > box.right + ROOM;
+  const found = beside ? new Set<HTMLElement>() : out;
+  for (const list of listsIn(root)) groupsAt(list, y, found);
+  // Past that room, only a block standing that far out keeps its handles there, as a widened picture's.
+  if (beside) for (const row of found) if (standsOutTo(row, x)) out.add(row);
+}
+
+function standsOutTo(row: HTMLElement, x: number) {
+  const group = row.parentElement;
+  const past = group ? framedPast(group) : null;
+  if (!group || !past || !past.left && !past.right) return false;
+  const box = group.getBoundingClientRect();
+  return x >= box.left - past.left - ROOM && x <= box.right + past.right + ROOM;
 }
 
 /**

@@ -18,7 +18,7 @@ import type { AutomationTriggerDraft } from "./databaseAutomationPanelModel";
 import { useDockedPanelTop } from "./useDockedPanelTop";
 import { useAutomationListPopover } from "./automationListPopover";
 import { useDatabaseOwnPage } from "./databaseFullPageLink";
-import { useTipPress } from "@/lib/tipTiming";
+import { mouseBringsTips, useTipPress } from "@/lib/tipTiming";
 import dockColumn from "./dockedPanelColumn.module.css";
 import styles from "./DatabaseAutomationList.module.css";
 
@@ -111,6 +111,7 @@ function AutomationListPanel({ automations, loading, readOnly, busy, error, name
   // A press takes a card's tip and its wait, as Notion's every tip goes as the mouse goes down (lib/tipTiming.ts).
   useTipPress(true, hideTip);
   const showTip = (automation: DatabaseAutomationDefinition, card: HTMLElement) => {
+    if (!mouseBringsTips()) return;
     window.clearTimeout(tipTimer.current);
     tipTimer.current = window.setTimeout(() => setTip({ automation, rect: card.getBoundingClientRect() }), TIP_DELAY_MS);
   };

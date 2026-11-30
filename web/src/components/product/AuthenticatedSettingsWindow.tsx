@@ -26,8 +26,9 @@ export function AuthenticatedSettingsWindow({
   settingsWindow,
   workspace,
   workspaces,
+  workspacesRead,
 }: {
-  administrator: { settings: AdministratorSettings | null; setSettings: (settings: AdministratorSettings) => void };
+  administrator: { settings: AdministratorSettings | null; setSettings: (settings: AdministratorSettings) => void; known: boolean };
   localLockSettings: BrowserLocalLockSettings;
   onSession: (session: Session | null) => void;
   onWorkspaceChange: (workspace: Workspace) => void;
@@ -37,6 +38,8 @@ export function AuthenticatedSettingsWindow({
   settingsWindow: ReturnType<typeof useSettingsWindow>;
   workspace: Workspace | null;
   workspaces: Workspace[];
+  /** Whether the person's workspaces have been read: an address may open the window before. */
+  workspacesRead: boolean;
 }) {
   const state = useProductWindow(settingsWindowStore);
   if (!state) return null;
@@ -52,11 +55,13 @@ export function AuthenticatedSettingsWindow({
         localLockSettings={localLockSettings}
         workspace={workspace}
         workspaces={workspaces}
+        workspacesRead={workspacesRead}
         onImported={() => void refresh()}
         onWorkspaceChange={onWorkspaceChange}
         onWorkspaceDeleted={onWorkspaceDeleted}
         onWorkspaceRefresh={async () => { await refresh(); }}
         administratorSettings={administrator.settings}
+        administratorKnown={administrator.known}
         onAdministratorSettingsChange={administrator.setSettings}
       />
     </Suspense>

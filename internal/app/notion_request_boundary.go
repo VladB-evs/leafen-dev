@@ -19,16 +19,16 @@ const (
 	notionInvalidJSONMessage      = "Error parsing JSON body."
 	notionVersionHeaderName       = "Notion-Version header"
 	notionBodyTakesOtherKeys      = "notionBodyTakesOtherKeys"
-	notionUnsupportedOldVersion   = "Unsupported Notion-Version: this endpoint takes " + notionPreviousAPIVersion + " or " + notionCurrentAPIVersion + "."
+	notionUnsupportedOldVersion   = "Unsupported Notion-Version: this endpoint takes " + notionDatabaseAPIVersion + ", " + notionPreviousAPIVersion + " or " + notionCurrentAPIVersion + "."
 	notionInsufficientPermissions = "The integration isn't allowed to use this endpoint."
 )
 
 // The versions Notion's API takes (seen 2026-11-10). Leafen takes the last
-// two; an older one of these is refused with why, any other as Notion
+// three; an older one of these is refused with why, any other as Notion
 // refuses a version it doesn't know.
 var notionKnownAPIVersions = []string{
-	"2021-05-11", "2021-05-13", "2021-08-16", "2022-02-22", "2022-06-28",
-	notionPreviousAPIVersion, notionCurrentAPIVersion,
+	"2021-05-11", "2021-05-13", "2021-08-16", "2022-02-22",
+	notionDatabaseAPIVersion, notionPreviousAPIVersion, notionCurrentAPIVersion,
 }
 
 // refuseNotionRequest is the one place a public API request is refused
@@ -182,7 +182,7 @@ const notionStartCursorInvalid = "start_cursor isn't valid: "
 
 // notionStartCursorText is a start_cursor of a UUID's form, as notionStartCursor takes it.
 func notionStartCursorText(text string) bool {
-	return notionCursorUUID.MatchString(text) || leafenOwnID.MatchString(text)
+	return notionCursorUUID.MatchString(text) || leafenOwnObjectID(text)
 }
 
 var notionCursorUUID = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
@@ -322,8 +322,8 @@ func validateNotionUserDirectoryVersion(event *core.RequestEvent) (bool, error) 
 				path: []string{notionVersionHeaderName}, expect: []string{"defined"}, shown: "undefined",
 			}}))
 	}
-	// A request at notionPreviousAPIVersion arrives here at the current one
-	// (serveNotionAtPreviousVersion).
+	// A request at notionDatabaseAPIVersion or notionPreviousAPIVersion
+	// arrives here at the current one (serveNotionAtPreviousVersion).
 	version := strings.TrimSpace(values[0])
 	if version == notionCurrentAPIVersion {
 		return true, nil
@@ -334,7 +334,7 @@ func validateNotionUserDirectoryVersion(event *core.RequestEvent) (bool, error) 
 	return false, notionCompatibilityError(event, http.StatusBadRequest, notionErrorMissingVersion,
 		notionFaultsMessage(notionVersionHeaderName, []notionFault{{
 			path:   []string{notionVersionHeaderName},
-			expect: []string{notionQuoted(notionPreviousAPIVersion), notionQuoted(notionCurrentAPIVersion)},
+			expect: []string{notionQuoted(notionDatabaseAPIVersion), notionQuoted(notionPreviousAPIVersion), notionQuoted(notionCurrentAPIVersion)},
 			shown:  notionShownValue(&notionValue{kind: 's', text: version}),
 		}}))
 }

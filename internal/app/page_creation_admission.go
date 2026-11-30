@@ -127,7 +127,7 @@ func admitPageCreationTransactionWithLock(
 		}, pageCreationApplied, nil
 	}
 	teamspaceID := input.TeamspaceID
-	if input.ParentID == "" && teamspaceID == "" {
+	if input.ParentID == "" && teamspaceID == "" && !input.AwaitsRow {
 		// A private page, which a restricted member makes only while the
 		// organization lets them (organization_request_controls.go).
 		if refused, err := restrictedPrivatePagesRefused(app, authorization); err != nil || refused {
@@ -211,7 +211,7 @@ func admitPageCreationTransactionWithLock(
 	if err != nil {
 		return pageCreateResponse{}, pageCreationApplied, err
 	}
-	position, err := nextPageSiblingPosition(app, input.WorkspaceID, input.ParentID)
+	position, err := newPageSiblingPosition(app, input.WorkspaceID, input.ParentID, input.Place)
 	if err != nil {
 		return pageCreateResponse{}, pageCreationApplied, err
 	}

@@ -45,7 +45,7 @@ func psCodexHeldLine(reach agentEntryReach) string {
 		`$I = $false; $A = ''; $K = ''; foreach ($L in $Q) { if ($L.StartsWith('[')) { $I = ($L -eq "[mcp_servers.$M]") -or ` +
 		`$L.StartsWith("[mcp_servers.$M.") } elseif ($I) { if ($L -match '^\s*url\s*=\s*"(.*)"\s*$') { $A = $Matches[1] }; ` +
 		`if ($L -match 'Authorization"?\s*=\s*"([^"]*)"') { $K = $Matches[1] } } }; ` +
-		"if ($K -and $P -contains $A) { " + psAgentEntryCheck(reach, "") + "} }"
+		psAgentEntryOurs(reach) + "if ($K -and $O) { " + psAgentEntryCheck(reach, "") + "} }"
 }
 
 // codexConnectScript is Codex's script for a POSIX shell.
@@ -54,7 +54,7 @@ func codexConnectScript(facts agentConnectScriptFacts) string {
 	return agentScriptASCII(codexConnectHead(facts) + "{\n" +
 		"same_conversation() {\n" + scriptSays(shSay, codexSameConversation(facts, false)...) + "}\n" +
 		`F="${CODEX_HOME:-$HOME/.codex}/config.toml"; W=""; R=""; LINES_FILE="${CODEX_HOME:-$HOME/.codex}/AGENTS.md"; HERE_FILE="$PWD/AGENTS.md"` + "\n" +
-		codexHeldLine(facts.Reach) + "\n" +
+		codexHeldLine(facts.Reach) + "\n" + codexMoveLine(facts.Reach) + "\n" +
 		`if [ -n "$W" ]; then` + "\n" +
 		shKeptCodeCall(facts.Code) + "\n" +
 		`printf '%s\n' "Codex is connected to this Leafen already as $W, which works: nothing was traded, and the code stays unused"` + "\n" +
@@ -65,8 +65,8 @@ func codexConnectScript(facts agentConnectScriptFacts) string {
 		`if [ -z "$N" ]; then` + "\n" +
 		shSay("Codex has "+names+" already: nothing was traded. "+agentEntryTidyAsk) + "\nexit 1\nfi\n" +
 		agentListNameComputer + `D=""` + "\n" +
-		`E="$(curl -sSf ` + shellQuoted(facts.Origin+apiRoot+mcpConnectionCodeExchangePath) + ` -H 'Content-Type: application/json' ` +
-		`-d '{"code": "` + facts.Code + `", "name": "Codex'"` + agentListNameWordsEscaped + `"'", "answer": "codex"}')" || {` + "\n" +
+		`E="$(` + shLeafenAnswer(shellQuoted(facts.Origin+apiRoot+mcpConnectionCodeExchangePath)+` -H 'Content-Type: application/json' `+
+		`-d '{"code": "`+facts.Code+`", "name": "Codex'"`+agentListNameWordsEscaped+`"'", "answer": "codex"}'`) + `)" || {` + "\n" +
 		shSay(agentConnectTradeRefused) + "\nexit 1\n}\n" +
 		`mkdir -p "${F%/*}" && printf '\n[mcp_servers.%s]\n%s\n' "$N" "$E" >> "$F" || {` + "\n" + shSay(codexAddFailed) + "\nexit 1\n}\n" +
 		`printf '%s\n' "Added Leafen to Codex as $N"; [ -z "$R" ] || printf '%s\n' "Leafen refuses the key of:$R"` + "\n" +
@@ -95,7 +95,7 @@ func codexConnectScriptPowerShell(facts agentConnectScriptFacts) string {
 		"$W = ''; $R = ''; $Q = @(); $Z = ''; try { if (Test-Path -LiteralPath $F) { $Q = @(Get-Content -LiteralPath $F -ErrorAction Stop) } } " +
 		"catch { $Z = " + psReason + " }\n" +
 		`if ($Z) { "Codex's config.toml doesn't read ($Z): nothing was traded, and the code stays unused" } else {` + "\n" +
-		psCodexHeldLine(facts.Reach) + "\n" +
+		psCodexHeldLine(facts.Reach) + "\n" + psCodexMoveLine(facts.Reach) + "\n" +
 		"if ($W) {\n" +
 		psKeptCodeCall(facts.Code) + "\n" +
 		`"Codex is connected to this Leafen already as $($W), which works: nothing was traded, and the code stays unused"` + "\n" +

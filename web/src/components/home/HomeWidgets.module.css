@@ -8,7 +8,13 @@
    start 16px under them, a 28px blue button, its words 8px in, tinted under
    the pointer. So the mark, the words and the button's words share one line
    8px in, and the card of "내 작업" is 238px tall (Notion 238). On the right
-   a sample, 24px in. */
+   a sample, 24px in. A card under 600px wide — a phone's, a narrow window's
+   — draws only what it is for, its words and button in the middle, and no
+   sample, as Notion's client does for a widget under 600 (its home widget
+   preview read 2026-11-29; the screen not compared). */
+.frame {
+  container-type: inline-size;
+}
 .card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -85,6 +91,15 @@
   color: var(--text-tertiary);
   font-size: 14px;
   line-height: 20px;
+}
+
+/* In the light theme a sample is drawn in the faintest grey, the disabled
+   text's, and in the dark one in the tertiary, as Notion's preview half
+   (its client read 2026-11-29: light the disabled text, else the tertiary),
+   so sample tasks don't read as the workspace's own. */
+:global([data-theme="light"]) .databaseSample,
+:global([data-theme="light"]) .taskSample {
+  color: var(--text-disabled);
 }
 
 /* The database view's sample: its head row 26px with names at 12px, then
@@ -267,6 +282,31 @@
 /* A dark theme's card is fainter than a light one's, as Notion's. */
 :global([data-theme="dark"]) .card {
   background: rgba(255, 255, 255, 0.02);
+}
+
+/* A narrow card: one half, centred, no sample (see .card). */
+@container (width < 600px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .text {
+    align-items: center;
+    border-inline-end: 0;
+    text-align: center;
+  }
+  .databaseSample,
+  .taskSample {
+    display: none;
+  }
+  /* The list under the button, on its middle: beside it, it ran off the screen. */
+  .databasePicker {
+    top: calc(100% + 4px);
+    inset-inline-start: 50%;
+    width: min(290px, 100vw - 32px);
+    margin-inline-start: calc(min(290px, 100vw - 32px) / -2);
+    transform: none;
+    text-align: start;
+  }
 }
 
 /* "내 작업" with sources: the page's first view in a card at most 222px

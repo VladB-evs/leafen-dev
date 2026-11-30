@@ -14,6 +14,14 @@
         "stateCheckAction": "Opdater e-maillisten, og se efter bekræftelsesmeddelelsen, før du prøver igen."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Gem kontoens sprog",
+        "deniedEffect": "Dit sprog blev ikke gemt.",
+        "uncertainEffect": "Leafen kunne ikke bekræfte, om dit sprog blev gemt.",
+        "stateCheckAction": "Tryk på “Fortsæt” igen."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Indlæs notifikationsindstillinger",
@@ -677,6 +685,10 @@
     "reference": "Reference"
   },
   "meanings": {
+    "addressNotLeafen": "Denne adresse når ikke Leafen nu: noget andet svarede i dens sted.",
+    "temporaryAddressAskNew": "Det er en midlertidig adresse, der ændres, hver gang Leafen starter igen. Spørg en administrator om den nye adresse.",
+    "askLeafenAddressNow": "Tjek adressen, eller spørg en administrator, om Leafens adresse er ændret.",
+    "safeRetryAtLeafenAddress": "Intet nåede Leafen, så det er sikkert at gøre det igen på Leafens adresse.",
     "samlAccountCreationOff": "Denne organisation opretter ikke nye konti ved virksomhedslogin.",
     "samlAccountCreationOffNext": "Bed din organisations administrator om at invitere dig.",
     "samlRetryAfterInvite": "Log ind igen, når du er blevet inviteret.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Flyt datamappen til en større disk.",
     "railwayVolumeAlmostFull": "Serverens Railway-volumen er næsten fuld.",
     "railwayVolumeTooSmall": "Serverens Railway-volumen er for lille til at rumme dette.",
-    "growRailwayVolume": "Åbn Leafen-tjenestens volumen i Railway, og vælg Live Resize. Volumener kan vokse på Hobby- og Pro-planerne; på Trial- og Free-planerne bliver volumenet på 0,5 GB.",
+    "growRailwayVolume": "I Railway-projektet åbner du det volumen, der er knyttet til tjenesten, og vælger Live Resize. Volumener kan vokse på Hobby- og Pro-planerne; på Trial- eller Free-planen forbliver volumenet på 0,5 GB.",
     "readDoesNotChangeSavedData": "Denne læsning ændrer ikke gemte data, så det er sikkert at prøve igen.",
     "reloadCurrentBackupBeforeChoosingAnother": "Genindlæs den aktuelle sikkerhedskopi, før du vælger en anden handling.",
     "reloadCurrentBackupStateBeforeContinuing": "Genindlæs sikkerhedskopiens aktuelle tilstand, før du fortsætter.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Elementer kan ikke flyttes eller linkes mellem arbejdsområder.",
     "makeItAnewInThatWorkspace": "Opret det i det arbejdsområde, og kopiér indholdet derover. En hel side flyttes eller kopieres derhen via Flyt til ved at vælge arbejdsområdet.",
     "otherWorkspaceRefusedAgain": "Et nyt forsøg afvises af samme årsag.",
+    "destinationReadOnly": "Den side, det ville blive flyttet til, giver dig kun mulighed for at se eller kommentere, så den kan ikke redigeres.",
+    "chooseEditablePlaceOrAskEdit": "Vælg et sted, du kan redigere, eller anmod om redigeringsadgang til den side.",
+    "destinationReadOnlyRefusedAgain": "Et nyt forsøg afvises, indtil du kan redigere den side.",
     "signInEndedForThisBrowser": "Denne browsers login er udløbet eller blevet afsluttet.",
     "signInEndedForThisApp": "Denne apps login er udløbet eller blevet afsluttet.",
     "signInAgainToContinue": "Log ind igen for at fortsætte.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "En side i papirkurven kan ikke ændres, før den er gendannet.",
     "restorePageThenTryAgain": "Gendan siden fra papirkurven, og prøv derefter igen.",
     "tryAgainOnceRestored": "Det virker ikke at prøve igen, før siden er gendannet.",
+    "databaseItemInTrashCantChange": "Et databaseelement i papirkurven kan ikke ændres, før det er gendannet.",
+    "restoreDatabaseItemThenTryAgain": "Gendan elementet fra papirkurven, og prøv igen.",
+    "tryAgainOnceDatabaseItemRestored": "Du kan ikke prøve igen, før elementet er gendannet.",
     "optionNameHasComma": "En valgmuligheds navn kan ikke indeholde et komma (,).",
     "takeCommaOutOrSplitOption": "Fjern kommaet, eller lav det om til to valgmuligheder.",
     "optionRefusedUntilRenamed": "Prøv igen, når navnet er ændret.",

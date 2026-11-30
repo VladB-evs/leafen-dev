@@ -10,7 +10,7 @@ export type TableClipboardPayload = {
   values: string[][];
   /** The formatting of title and text values, cell by cell, for a paste in Leafen. */
   spans?: (TextSpan[] | null)[][];
-  /** The columns' properties and the cells' kept values, for a paste in Leafen into the same column. */
+  /** The columns' properties and the cells' kept values, for a paste in Leafen into the same column (a date's into any date column). */
   propertyIds?: string[];
   kept?: (GraphRowValue | null)[][];
 };
@@ -38,11 +38,29 @@ export function tableClipboardEntry(payload: TableClipboardPayload) {
  * (withoutThreadMarks).
  */
 export function tableClipboardCellKept(entry: string, row: number, column: number, propertyId: string): GraphRowValue | undefined {
+  return copiedCell(entry, row, column, (copy) => Array.isArray(copy.propertyIds) && copy.propertyIds[column] === propertyId
+    && otherClipboardServer(copy.server) === null);
+}
+
+/**
+ * The date a cell copied in Leafen holds, for a paste into another date
+ * column: a day and time mean the same in any date property and on any
+ * server, as Notion keeps a copied date pasted into another date column (a
+ * day/month/year column's 12/01/2026 became January 12 in a full-date one,
+ * the copy's text being 12/01/2026 alone; seen 2026-11-29).
+ */
+export function tableClipboardCopiedDate(entry: string, row: number, column: number): GraphRowValue | undefined {
+  const cell = copiedCell(entry, row, column, () => true);
+  return cell?.type === "date" ? cell : undefined;
+}
+
+type CopiedEntry = { version?: number; propertyIds?: unknown; kept?: unknown; server?: unknown };
+
+function copiedCell(entry: string, row: number, column: number, keeps: (copy: CopiedEntry) => boolean): GraphRowValue | undefined {
   if (!entry) return undefined;
   try {
-    const parsed = JSON.parse(entry) as { version?: number; propertyIds?: unknown; kept?: unknown; server?: unknown };
-    if (parsed.version !== 2 || !Array.isArray(parsed.propertyIds) || parsed.propertyIds[column] !== propertyId || !Array.isArray(parsed.kept)
-      || otherClipboardServer(parsed.server) !== null) return undefined;
+    const parsed = JSON.parse(entry) as CopiedEntry;
+    if (parsed.version !== 2 || !Array.isArray(parsed.kept) || !keeps(parsed)) return undefined;
     const cell = (parsed.kept[row] as unknown[] | undefined)?.[column];
     if (!cell || typeof cell !== "object" || typeof (cell as GraphRowValue).type !== "string") return undefined;
     const { spans } = cell as GraphRowValue;

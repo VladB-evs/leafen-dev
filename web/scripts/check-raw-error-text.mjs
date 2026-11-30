@@ -23,7 +23,7 @@ const READS_MESSAGE = new Map([
   ['src/components/apps/AppCredentialDialog.tsx', 'telling a refused credential apart'],
   ['src/components/apps/appFrameBridge.ts', 'the answer to an app\'s own call, not shown'],
   ['src/components/editor/fileDrop.ts', 'logged only'],
-  ['src/components/editor/HtmlEmbedBlock.tsx', 'telling HTML turned off apart'],
+  ['src/components/editor/useHtmlFrame.ts', 'telling HTML turned off apart'],
   ['src/components/editor/richtextEquation.ts', 'the author\'s equation\'s mistake'],
   ['src/components/editor/MermaidPreview.tsx', 'the author\'s diagram\'s mistake'],
   ['src/lib/fileUrls.ts', 'telling a network failure apart'],

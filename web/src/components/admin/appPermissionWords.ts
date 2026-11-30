@@ -151,6 +151,9 @@ export function permissionText(permission: AppPermission, t: Translate, language
       return t(`apps.permission.${permission.kind}`, { detail: types.length ? fileTypesText(types, language) : permission.detail });
     case "storage":
       return t("apps.permission.storage", { detail: formatFileSize(Number(permission.detail)) });
+    case "realtime":
+      // How many people a room holds: the number the line counts.
+      return t("apps.permission.realtime", { count: Number(permission.detail), detail: name || permission.detail });
     case "guests":
       // Rooms the app gave no names are counted, not listed by their keys.
       return name ? named("guests") : t("apps.permission.guestsCount", { count: permission.detail.split(", ").length });
@@ -163,13 +166,14 @@ export function permissionText(permission: AppPermission, t: Translate, language
   }
 }
 
-export type AppPermissionGroup = "data" | "accounts" | "outside" | "agents" | "background" | "places";
+export type AppPermissionGroup = "data" | "accounts" | "outside" | "agents" | "confirmations" | "background" | "places";
 
 const PERMISSION_GROUPS: Record<AppPermissionGroup, readonly string[]> = {
   data: ["personAccess", "lockedData", "groups"],
   accounts: ["personCredential", "credentialUse", "outsideSignIn", "outsideSignInUse", "secret"],
   outside: ["directAddress", "relayAddress", "privateNetwork", "socket", "settingSocket", "webhook", "endpoint", "publicEndpoint", "endpointPages"],
   agents: ["toolWithoutApproval", "agentInstructions"],
+  confirmations: ["pressApproves"],
   background: ["schedule", "dataEvent", "longRunningWorker", "residentWorker", "roomLoop"],
   places: [],
 };

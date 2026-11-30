@@ -3,21 +3,33 @@ import { spotControls } from "@/lib/focusThroughWaits";
 import { isTextField } from "@/lib/menuKeyboard";
 import { layerOpenOver, onLayersChanged } from "@/lib/overlayLayer";
 import { useOptionalProductToast } from "@/lib/productToast";
+import { afterOwnWrites } from "@/lib/ownWritesInFlight";
 import { onServerAnswersAgain } from "@/lib/serverAnswers";
+import { onServerSettingsChanged, ownServerSettingsChangeJustMade } from "@/lib/serverSettingsEvents";
 import { onSettingsNoAnswer, type SettingsNoAnswer } from "@/lib/settingsErrors";
 import { onUncertainWritesSettled } from "@/lib/uncertainWrites";
 import { settingsChangesUnsaved } from "./settingsUnsaved";
 import type { WorkspaceSettingsAccess } from "./WorkspaceSettingsPage";
 
+// The server's sections that read what they show themselves, drawn again
+// when the server's settings changed elsewhere (lib/serverSettingsEvents.ts)
+// while nothing is being written in them: a field in use or holding text (a
+// search, a new account's form) keeps the section as it is. Remote access
+// follows in place, and the sections the window's server settings draw take
+// them as they are read again (useAdministratorAccess.ts).
+const SERVER_SECTIONS_READ_AGAIN = new Set(["server-data", "server-standby", "server-restore", "server-users", "server-workspaces", "server-apps", "server-audit"]);
+
 /**
  * The settings window's section read again once the server answers after a
- * request it didn't answer, and what the window says meanwhile; returns the
- * count the section is drawn anew on.
+ * request it didn't answer, or once the server's settings an administrator
+ * has open changed elsewhere, and what the window says meanwhile; returns
+ * the count the section is drawn anew on.
  */
 export function useSettingsReadAgain(
   panelRef: RefObject<HTMLDivElement | null>,
   workspaceAccess: WorkspaceSettingsAccess | null,
   workspaceRefresh: () => Promise<void>,
+  section: string,
 ) {
   // A change sent without the server's answer may have been taken after all:
   // once the server answers again, the section reads what it holds. Only the
@@ -34,6 +46,8 @@ export function useSettingsReadAgain(
   const toast = useOptionalProductToast();
   const toastRef = useRef(toast);
   toastRef.current = toast;
+  const sectionRef = useRef(section);
+  sectionRef.current = section;
   // Changes the person hasn't saved are not read over: a form with its own
   // save keeps them, and a field being typed in is read again once left. A
   // window, menu or picker opened from the section stays too, and the section
@@ -41,6 +55,10 @@ export function useSettingsReadAgain(
   // section as the server came back, its export left to finish unseen).
   useEffect(() => {
     let waiting: (() => void) | undefined;
+    // Whether what the window reads for its sections is read again first:
+    // after a request the server didn't answer, not for a server setting
+    // changed elsewhere, which the section reads itself.
+    let withWindow = false;
     const waitForLayers = () => {
       waiting?.();
       let frame = 0;
@@ -66,15 +84,7 @@ export function useSettingsReadAgain(
         waiting = () => active.removeEventListener("focusout", left);
         return;
       }
-      // What the window reads for its sections (an organization's policies)
-      // is read again with them: the sections start from it (2026-11-06: a
-      // switch's change landed as the network came back, and the section
-      // drawn again showed the value read before).
-      accessRef.current?.enterprise.refresh();
-      accessRef.current?.organizationSettings.refresh();
-      // The workspace the sections start from (its name, its icon) comes in
-      // first; a section drawn before it would show the name read before.
-      void workspaceRefreshRef.current().catch(() => undefined).finally(() => {
+      const draw = () => {
         // Not over typing begun meanwhile.
         const now = panelRef.current;
         const typing = document.activeElement instanceof HTMLElement && now?.contains(document.activeElement)
@@ -83,7 +93,18 @@ export function useSettingsReadAgain(
         if (layerOpenOver(now)) { waitForLayers(); return; }
         heldPlace.current = placeIn(now);
         setReadAgain((count) => count + 1);
-      });
+      };
+      if (!withWindow) { draw(); return; }
+      withWindow = false;
+      // What the window reads for its sections (an organization's policies)
+      // is read again with them: the sections start from it (2026-11-06: a
+      // switch's change landed as the network came back, and the section
+      // drawn again showed the value read before).
+      accessRef.current?.enterprise.refresh();
+      accessRef.current?.organizationSettings.refresh();
+      // The workspace the sections start from (its name, its icon) comes in
+      // first; a section drawn before it would show the name read before.
+      void workspaceRefreshRef.current().catch(() => undefined).finally(draw);
     };
     // A change the server didn't answer is said once, here, in a notice that
     // pushes no row and stays until the server answers and the section is
@@ -99,13 +120,25 @@ export function useSettingsReadAgain(
       said = next;
       if (next.write) toastRef.current?.notify(next.text, "default", undefined, undefined, undefined, undefined, true);
     });
-    const stopSettled = onUncertainWritesSettled(() => { unsay(); read(); });
+    const stopSettled = onUncertainWritesSettled(() => { unsay(); withWindow = true; read(); });
     const stopAnswers = onServerAnswersAgain(() => {
       if (!said || said.write) return;
       said = null;
+      withWindow = true;
       read();
     });
-    return () => { stopSaying(); stopSettled(); stopAnswers(); unsay(); waiting?.(); };
+    // A change this tab made itself, which its section shows already, isn't
+    // drawn over: its own request lands first (lib/serverSettingsEvents.ts).
+    const stopServer = onServerSettingsChanged((missed) => {
+      if (missed || !SERVER_SECTIONS_READ_AGAIN.has(sectionRef.current)) return;
+      void afterOwnWrites().then(() => {
+        const panel = panelRef.current;
+        const written = panel && [...panel.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")]
+          .some((field) => isTextField(field) && field.type !== "hidden" && (field === document.activeElement || field.value !== ""));
+        if (!written && !ownServerSettingsChangeJustMade()) read();
+      });
+    });
+    return () => { stopSaying(); stopSettled(); stopAnswers(); stopServer(); unsay(); waiting?.(); };
   }, []);
   useLayoutEffect(() => {
     const place = heldPlace.current;

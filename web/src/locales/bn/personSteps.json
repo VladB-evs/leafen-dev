@@ -35,6 +35,8 @@
     "serviceToken": "অ্যাক্সেস টোকেন",
     "servicePassword": "পাসওয়ার্ড",
     "serviceKeyValue": "API কী",
-    "temporaryPassword": "সাময়িক পাসওয়ার্ড"
+    "temporaryPassword": "সাময়িক পাসওয়ার্ড",
+    "firstLink": "পাসওয়ার্ড বেছে নেওয়ার লিঙ্ক",
+    "firstLinkCode": "লিঙ্কের কোড"
   }
 }

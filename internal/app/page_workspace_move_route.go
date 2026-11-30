@@ -296,7 +296,7 @@ func pageWorkspaceMoveDestinationWritable(app core.App, move storedPageWorkspace
 	switch {
 	case move.DestinationParentID != "":
 		parent, err := authorizePageBody(app, move.ActorID, move.DestinationParentID, permissionWorkspaceWrite)
-		return destinationParentRefused(parent, err, target.WorkspaceID, errorCodePageWorkspaceMoveInvalid, true)
+		return destinationParentRefused(app, move.ActorID, move.DestinationParentID, parent, err, target.WorkspaceID, errorCodePageWorkspaceMoveInvalid, true)
 	case move.DestinationTeamspaceID != "":
 		return destinationTeamspaceRefused(app, move.ActorID, target.WorkspaceID, move.DestinationTeamspaceID, errorCodePageWorkspaceMoveInvalid)
 	default:

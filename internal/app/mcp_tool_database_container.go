@@ -316,7 +316,7 @@ func readMCPDatabaseContainer(
 	if !mcpAuthorityReachesPage(txApp, authority, page.Page) {
 		return mcpReadDatabase{}, errMCPOutsideTokenPages
 	}
-	workspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: location.WorkspaceID,
 	}, permissionWorkspaceRead)
 	if err != nil || workspace.WorkspaceID != location.WorkspaceID {

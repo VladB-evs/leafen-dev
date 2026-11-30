@@ -22,13 +22,15 @@ type storedAdministratorDirectoryAccount struct {
 	Verified      bool   `db:"verified"`
 	Administrator bool   `db:"administrator"`
 	// An organization suspended the account, which can't sign in meanwhile.
-	OrganizationSuspended bool   `db:"organization_suspended"`
-	WorkspaceCount        int64  `db:"workspace_count"`
-	OrganizationCount     int64  `db:"organization_count"`
-	Revision              int    `db:"revision"`
-	CleanupJobID          string `db:"cleanup_job_id"`
-	CreatedAt             string `db:"created_at"`
-	UpdatedAt             string `db:"updated_at"`
+	OrganizationSuspended bool `db:"organization_suspended"`
+	// It has a confirmed authenticator, which an administrator may turn off.
+	TwoStep           bool   `db:"two_step"`
+	WorkspaceCount    int64  `db:"workspace_count"`
+	OrganizationCount int64  `db:"organization_count"`
+	Revision          int    `db:"revision"`
+	CleanupJobID      string `db:"cleanup_job_id"`
+	CreatedAt         string `db:"created_at"`
+	UpdatedAt         string `db:"updated_at"`
 }
 
 type administratorAccountDirectoryCursor struct {
@@ -143,6 +145,7 @@ func queryAdministratorAccounts(
 		SELECT [[user]].[[id]],[[user]].[[email]],[[user]].[[name]],[[user]].[[profile_avatar]] AS [[avatar]],[[state]].[[status]],
 			(` + provenAccountEmailSQL("[[user]].") + `) AS [[verified]],EXISTS(SELECT 1 FROM {{leafen_administrators}} [[admin]] WHERE [[admin]].[[user_id]]=[[user]].[[id]]) AS [[administrator]],
 			` + organizationSuspendedSQL("[[user]].[[id]]") + ` AS [[organization_suspended]],
+			EXISTS(SELECT 1 FROM {{leafen_auth_mfa_factors}} [[factor]] WHERE [[factor]].[[owner_id]]=[[user]].[[id]] AND [[factor]].[[verified_at]]>0) AS [[two_step]],
 			(SELECT COUNT(*) FROM {{leafen_workspaces}} [[workspace]] WHERE [[workspace]].[[workspace_owner]]=[[user]].[[id]]) AS [[workspace_count]],
 			(SELECT COUNT(*) FROM {{leafen_organizations}} [[organization]] WHERE [[organization]].[[owner]]=[[user]].[[id]]) AS [[organization_count]],
 			[[state]].[[revision]],[[state]].[[cleanup_job_id]],
@@ -165,7 +168,7 @@ func currentAdministratorAccountDirectoryRevision(app core.App) (int64, error) {
 func projectAdministratorDirectoryAccount(app core.App, row storedAdministratorDirectoryAccount) administratorManagedAccount {
 	account := administratorManagedAccount{
 		ID: row.ID, Email: row.Email, Name: row.Name, Avatar: row.Avatar, Status: row.Status,
-		Verified: row.Verified, Administrator: row.Administrator, OrganizationSuspended: row.OrganizationSuspended,
+		Verified: row.Verified, Administrator: row.Administrator, OrganizationSuspended: row.OrganizationSuspended, TwoStep: row.TwoStep,
 		// The old names count what it owns, as the new ones say.
 		WorkspaceCount: row.WorkspaceCount, OrganizationCount: row.OrganizationCount,
 		OwnedWorkspaceCount: row.WorkspaceCount, OwnedOrganizationCount: row.OrganizationCount,

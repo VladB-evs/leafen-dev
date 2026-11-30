@@ -27,7 +27,10 @@ answer the same questions by commands instead
 ([The first run by commands](../install.md#the-first-run-by-commands)); a
 Leafen window that is open follows each step it finishes.
 
-1. **Welcome to Leafen.** In the desktop app, choose **Start new on this
+1. **Language.** Choose the language Leafen uses and choose **Continue**;
+   it starts as the one your device uses. You can change it later in
+   Settings › Preferences ([Language and time](language-and-time.md)).
+2. **Welcome to Leafen.** In the desktop app, choose **Start new on this
    computer** first (**Log in** is for a Leafen you already use). On a
    server, open it from its own network (the same computer, a home or
    office network, Tailscale) — no code is asked there — or open the setup
@@ -46,13 +49,12 @@ Leafen window that is open follows each step it finishes.
    backup**", is for bringing back a Leafen you used on another computer,
    yourself or left to your agent
    ([Backups](backups.md#start-a-new-server-from-a-lost-servers-backups)).
-2. **Language.** Choose the language Leafen uses and choose **Continue**. You
-   can change it later in Settings › Preferences
-   ([Language and time](language-and-time.md)).
 3. **Open Leafen from anywhere?** For phones, the people you work with and AI
    apps on the internet to reach Leafen, it needs an internet address of its
-   own. **Make an address with Tailscale** is the recommended way; **Other
-   ways** holds **Use my own domain** and **Try it for a while, no account**.
+   own. **Make an address with Tailscale** is the recommended way, free for
+   personal use; **Other ways** holds **Use my own domain** and **Try it for
+   a while, no account**. A company's server is offered **Use a company
+   address** first.
    **Later** leaves it as it is. A server started with an address of its own
    (`LEAFEN_PUBLIC_URL`) shows that address here instead, with **Done**. The
    ways are explained in [Outside address](outside-address.md).
@@ -96,7 +98,7 @@ described in [The interface](interface.md).
    a bullet or `[]` for a to-do.
 
 The **+** beside **Private** (**Add a page**) also makes a page at once.
-While the Private section lists two pages or fewer, it ends with **Add new**,
+While the Private section lists two pages or fewer, and always on a phone, it ends with **Add new**,
 which opens the add window instead: **Empty page**, **Empty database**, the
 workspace's **Existing data sources** and database **Templates**, with **Add
 to** at its top to choose where it goes. **New** › **Database** opens the same

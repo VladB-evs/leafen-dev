@@ -1,3 +1,7 @@
+import { dateKey, ownClockOf, shownDateParts } from "@/components/database/dateUtils";
+import { formulaTimeZone, parseFormulaDate, validZone } from "@/components/database/formulaDates";
+import { FormulaDate } from "@/components/database/formulaSyntax";
+
 /**
  * A reminder on a date mention is the number of minutes before the date it
  * fires; a date alone is reminded from 9:00 that day. The server keeps the
@@ -45,34 +49,35 @@ export function safeDateReminderValue(value: string | undefined, date: string | 
   return reminderChoices(date).includes(Number(trimmed)) ? trimmed : undefined;
 }
 
-/** The wall-clock parts of a date mention value, ignoring any offset. */
-function dateValueParts(value: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(value.trim());
-  if (!match) return null;
-  return {
-    year: Number(match[1]),
-    month: Number(match[2]),
-    day: Number(match[3]),
-    hour: match[4] === undefined ? null : Number(match[4]),
-    minute: match[5] === undefined ? null : Number(match[5]),
-  };
+/**
+ * The moment a date's reminder counts from, as the server fires it (reminder_values.go): a timed date's own moment,
+ * read on the clock it keeps — its time zone, the offset it was written with, else the device's; and 9:00 on a date
+ * alone's day in its time zone (else the device's), and on a timed date's day on its own clock for a reminder a day
+ * or more ahead. Null for a date it can't read.
+ */
+function remindedFrom(value: string, timeZone: string | undefined, atNine: boolean): number | null {
+  const zone = timeZone && validZone(timeZone) ? timeZone : "";
+  const text = value.trim().replace(" ", "T");
+  const viewer = formulaTimeZone(undefined);
+  if (dateValueHasTime(text) && !atNine) return parseFormulaDate(new FormulaDate(text, zone), viewer)?.instant ?? null;
+  const own = dateValueHasTime(text) ? shownDateParts(text, zone, true) : null;
+  const day = own ? dateKey(own.date) : text.slice(0, 10);
+  const clock = own ? ownClockOf(text, zone) : null;
+  // A time kept on an offset of its own rings at 9:00 on that offset; one in a zone or on none, at 9:00 there.
+  if (clock && !zone) return Date.parse(`${day}T09:00:00Z`) - clock.offset;
+  return parseFormulaDate(new FormulaDate(`${day}T${String(ALL_DAY_REMINDER_HOUR).padStart(2, "0")}:00`, zone), viewer)?.instant ?? null;
 }
 
 /**
- * Whether an inline reminder reads as due: the moment it reminds at has come,
- * on the viewer's clock. Notion's turns at that moment rather than with the
- * day (seen 2026-11-05: today's date blue until 9:00 and red after, 9:40 with
- * "1시간 전" red from 8:40, 11:00 PM blue, yesterday red).
+ * Whether an inline reminder reads as due: the moment it reminds at has come (remindedFrom, `timeZone` the date's).
+ * Notion's turns at that moment rather than with the day (seen 2026-11-05: today's date blue until 9:00 and red
+ * after, 9:40 with "1시간 전" red from 8:40, 11:00 PM blue, yesterday red).
  */
-export function reminderDateDue(value: string, reminder: string | undefined, now = new Date()) {
-  const parts = dateValueParts(value);
-  if (!parts) return false;
-  const atNine = parts.hour === null || reminderRingsAtNine(true, Number(reminder ?? 0));
-  const anchor = new Date(
-    parts.year, parts.month - 1, parts.day,
-    atNine ? ALL_DAY_REMINDER_HOUR : parts.hour ?? ALL_DAY_REMINDER_HOUR, atNine ? 0 : parts.minute ?? 0,
-  );
-  return anchor.getTime() - Number(reminder ?? 0) * 60_000 <= now.getTime();
+export function reminderDateDue(value: string, reminder: string | undefined, now = new Date(), timeZone?: string) {
+  if (!/^\d{4}-\d{2}-\d{2}/u.test(value.trim())) return false;
+  const atNine = !dateValueHasTime(value) || reminderRingsAtNine(true, Number(reminder ?? 0));
+  const from = remindedFrom(value, timeZone, atNine);
+  return from !== null && from - Number(reminder ?? 0) * 60_000 <= now.getTime();
 }
 
 /** The device's time zone. */
@@ -135,8 +140,8 @@ export function localDateTimeValue(date: Date, withTime: boolean) {
 }
 
 /** Data attributes marking a date mention's reminder; the value is digits only. */
-export function dateReminderHtmlAttributes(reminder: string | undefined, date: string, now = new Date()) {
+export function dateReminderHtmlAttributes(reminder: string | undefined, date: string, now = new Date(), timeZone?: string) {
   const value = safeDateReminderValue(reminder, date);
   if (!value) return "";
-  return ` data-date-reminder="${value}"${reminderDateDue(date, value, now) ? ' data-reminder-due="true"' : ""}`;
+  return ` data-date-reminder="${value}"${reminderDateDue(date, value, now, timeZone) ? ' data-reminder-due="true"' : ""}`;
 }

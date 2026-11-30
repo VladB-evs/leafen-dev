@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { GuideCaret, GuideClick, GuideCursor, GuideWindowBar } from "./guide/GuideParts";
 import { leafenScopeScreen, leafenTokenScreen, type LeafenImportWords } from "./notionTokenGuideLeafen";
 import { styles } from "./notionTokenGuideStyles";
+import { nameInitial } from "@/lib/nameInitial";
 
 /** The words drawn in the Notion token guide's screens (notionTokenGuide:screen). */
 export type NotionTokenGuideWords = Record<string, string> & {
@@ -64,7 +65,7 @@ function NotionShell({ M, connection = false, children }: { M: NotionTokenGuideW
         <span className={styles.sideRow} style={{ width: "54%" }} />
         <span className={styles.sideRow} style={{ width: "70%" }} />
         <span className={styles.sideWorkspace}>
-          <i>{M.workspaceName.slice(0, 1)}</i>
+          <i>{nameInitial(M.workspaceName, { asWritten: true })}</i>
           <span className={styles.cellText}>{M.workspaceName}</span>
         </span>
       </div>
@@ -286,7 +287,7 @@ function Configuration({ M }: { M: NotionTokenGuideWords }) {
             <span className={styles.tokenField}>
               <span className={styles.fieldLabel}>{M.wsLabel}</span>
               <span className={styles.notionInput}>
-                <i className={styles.wsMiniChip} aria-hidden="true">{M.workspaceName.slice(0, 1)}</i>
+                <i className={styles.wsMiniChip} aria-hidden="true">{nameInitial(M.workspaceName, { asWritten: true })}</i>
                 <span className={styles.cellText}>{M.workspaceName}</span>
               </span>
             </span>

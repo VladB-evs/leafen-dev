@@ -115,10 +115,10 @@
   "viewOptions": "{{name}} 보기 옵션",
   "moveView": "{{name}} 보기 옮기기",
   "selection": {
-    "count": "{{count}}개 선택됨",
-    "clear": "선택한 {{count}}개 선택 해제",
+    "count_other": "{{count}}개 선택됨",
+    "clear_other": "선택한 {{count}}개 선택 해제",
     "more": "선택한 항목 작업 더 보기",
-    "actions": "선택한 {{count}}개 작업",
+    "actions_other": "선택한 {{count}}개 작업",
     "removeRecent": "최근 항목에서 제거",
     "copyLinks": "모든 링크 복사",
     "couldntRemoveRecent": "최근 항목에서 제거하지 못했습니다",
@@ -166,6 +166,7 @@
     "choosePage": "페이지 검색…",
     "createFailed": "문서를 만들지 못했습니다.",
     "pageConflict": "그 페이지에는 문서를 만들 수 없습니다.",
+    "pageLocked": "그 페이지는 잠겨 있어 문서를 만들 수 없습니다. 먼저 페이지 위쪽의 “잠금”을 눌러 잠금을 해제하세요.",
     "untitled": {
       "docx": "제목 없는 문서",
       "xlsx": "제목 없는 스프레드시트",

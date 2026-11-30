@@ -1,6 +1,6 @@
 module leafen.org/leafen/builtin-apps/web-clip/worker
 
-go 1.24
+go 1.27.4
 
 require leafen.org/leafen/sdk/app/go v0.0.0
 

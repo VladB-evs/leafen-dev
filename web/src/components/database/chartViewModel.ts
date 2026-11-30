@@ -2,6 +2,7 @@ import { differenceInCalendarDays } from "@/lib/calendarDay";
 import type { DbProperty, DbView, NotionChartAggregate, Page } from "@/lib/types";
 import { isChartGroupableProperty } from "./chartViewBuckets";
 import { shownDate, shownEndDate } from "./dateUtils";
+import { rollupValueAsNumber } from "./rollup";
 import {
   effectiveSummaryValue,
   summaryValuePieces,
@@ -136,9 +137,11 @@ function aggregateRawValue(
   prop: DbProperty,
   props: DbProperty[],
   pagesById: Record<string, Page>,
-  bounds: SummaryValueBounds
+  bounds: SummaryValueBounds,
+  propsByDb?: Record<string, DbProperty[]>,
 ) {
-  return effectiveSummaryValue(row, prop, props, pagesById, bounds);
+  const value = effectiveSummaryValue(row, prop, props, pagesById, bounds, propsByDb);
+  return prop.type === "rollup" ? rollupValueAsNumber(prop.config, value) : value;
 }
 
 function numericAggregateValue(value: unknown): number | null {
@@ -172,12 +175,15 @@ export function aggregateChartValue(
   prop: DbProperty | undefined,
   pagesById: Record<string, Page>,
   props: DbProperty[],
-  bounds: SummaryValueBounds
+  bounds: SummaryValueBounds,
+  // A rollup, or a formula reading one, works its value out from the related database's properties, as its cell
+  // does: without them a chart's or a table footer's sum of one was 0 (2026-11-29).
+  propsByDb?: Record<string, DbProperty[]>,
 ): number | null {
   if (aggregate === "count") return rows.length;
   if (!prop || !notionChartAggregateSupportsProperty(aggregate, prop.type)) return null;
 
-  const values = rows.map((row) => aggregateRawValue(row, prop, props, pagesById, bounds));
+  const values = rows.map((row) => aggregateRawValue(row, prop, props, pagesById, bounds, propsByDb));
   const present = values.filter((value) => summaryValuePresent(value, prop, pagesById, bounds));
   if (aggregate === "count_values") return present.length;
   if (aggregate === "unique") {

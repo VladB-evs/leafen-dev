@@ -115,7 +115,8 @@ export function PageHistoryBookmarkNameDialog({
     try {
       await onSubmit(name.trim());
     } catch (caught) {
-      setFailure(userErrorText(caught, i18next.t("updatesPanel:versions.changeFailed")));
+      // The bookmarks are read again once the server answers (usePageHistoryBookmarks).
+      setFailure(userErrorText(caught, i18next.t("updatesPanel:versions.changeFailed"), true));
     } finally {
       setBusy(false);
     }

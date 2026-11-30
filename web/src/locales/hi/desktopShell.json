@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Leafen के बारे में",
+      "preferences": "प्राथमिकताएँ…",
+      "restartToUpdate": "अपडेट लागू करने के लिए पुनः आरंभ करें",
+      "checkForUpdates": "अपडेट जाँचें…",
+      "downloadingUpdate": "अपडेट डाउनलोड हो रहा है ({{percent}}%)",
+      "services": "सेवाएँ",
+      "hide": "Leafen छिपाएँ",
+      "hideOthers": "अन्य छिपाएँ",
+      "showAll": "सभी दिखाएँ",
+      "quitWithoutSavingTabs": "टैब सहेजे बिना छोड़ें",
+      "quit": "छोड़ें",
+      "exitWithoutSavingTabs": "टैब सहेजे बिना बाहर निकलें",
+      "exit": "बाहर निकलें"
+    },
+    "file": {
+      "title": "फ़ाइल",
+      "newTab": "नया टैब",
+      "newWindow": "नई विंडो",
+      "reopenClosedTab": "पिछला बंद टैब फिर से खोलें",
+      "closeTab": "टैब बंद करें",
+      "print": "प्रिंट करें…"
+    },
+    "edit": {
+      "title": "संपादित करें",
+      "undo": "पूर्ववत करें",
+      "redo": "फिर से करें",
+      "cut": "काटें",
+      "copy": "कॉपी करें",
+      "copyPageLink": "वर्तमान पेज का लिंक कॉपी करें",
+      "copyPageName": "वर्तमान पेज का नाम कॉपी करें",
+      "paste": "पेस्ट करें",
+      "pasteAndMatchStyle": "पेस्ट करें और शैली मिलाएँ",
+      "selectAll": "सभी चुनें",
+      "speech": "वाक्",
+      "startSpeaking": "बोलना शुरू करें",
+      "stopSpeaking": "बोलना रोकें"
+    },
+    "view": {
+      "title": "दृश्य",
+      "reload": "पुनः लोड करें",
+      "forceReload": "बलपूर्वक पुनः लोड करें",
+      "developerTools": "डेवलपर टूल टॉगल करें",
+      "sidebar": "साइडबार दिखाएँ/छिपाएँ",
+      "zoomIn": "ज़ूम इन करें",
+      "zoomOut": "ज़ूम आउट करें",
+      "actualSize": "वास्तविक आकार",
+      "fullScreen": "पूर्ण स्क्रीन टॉगल करें"
+    },
+    "history": {
+      "title": "इतिहास",
+      "back": "पीछे",
+      "forward": "आगे"
+    },
+    "window": {
+      "title": "विंडो",
+      "minimize": "मिनिमाइज़ करें",
+      "zoom": "ज़ूम",
+      "maximize": "मैक्सिमाइज़ करें",
+      "previousTab": "पिछला टैब दिखाएँ",
+      "nextTab": "अगला टैब दिखाएँ",
+      "bringAllToFront": "सभी को सामने लाएँ"
+    },
+    "help": {
+      "title": "सहायता",
+      "troubleshooting": "समस्या निवारण",
+      "showLogsInFinder": "Finder में लॉग दिखाएँ",
+      "showLogsInExplorer": "एक्सप्लोरर में लॉग दिखाएँ",
+      "openConsole": "कंसोल खोलें",
+      "documentation": "सहायता और दस्तावेज़ खोलें",
+      "whatsNewMac": "macOS के लिए Leafen में नया क्या है खोलें",
+      "whatsNewWindows": "Windows के लिए Leafen में नया क्या है खोलें"
+    }
+  },
+  "update": {
+    "noConnection": "अपडेट सर्वर से संपर्क नहीं हो सका। इंटरनेट कनेक्शन जाँचें, फिर थोड़ी देर बाद फिर से प्रयास करें।",
+    "latest": "Leafen की यह कॉपी सबसे नया वर्ज़न है।",
+    "downloading": "Leafen का नया वर्ज़न बैकग्राउंड में डाउनलोड हो रहा है। तैयार होने पर ऐप मेन्यू में नए वर्ज़न में पुनः आरंभ करने का विकल्प मिलेगा।",
+    "available": "Leafen का नया वर्ज़न उपलब्ध है। इसे Microsoft Store से अपडेट करें या नया zip डाउनलोड करें।",
+    "openDownloadPage": "डाउनलोड पेज खोलें?"
+  },
+  "tray": {
+    "serving": "यह वर्कस्पेस सर्व कर रहा है",
+    "toggleCommandSearch": "कमांड खोज टॉगल करें",
+    "changeCommandSearchKey": "कमांड खोज शॉर्टकट बदलें",
+    "menuBarIcon": "मेनू बार में Leafen दिखाएँ",
+    "quit": "Leafen बंद करें",
+    "launch": "प्राथमिकताएँ खोलें",
+    "openAtLogin": "लॉगिन पर Leafen खोलें",
+    "quickSearch": "क्विक सर्च सक्षम करें",
+    "keepInBackground": "बैकग्राउंड में रखें",
+    "showImmediately": "तुरंत दिखाएँ"
+  },
+  "tabs": {
+    "newTab": "नया टैब",
+    "back": "पीछे",
+    "forward": "आगे",
+    "openSidebar": "साइडबार खोलें",
+    "closeSidebar": "साइडबार बंद करें",
+    "closeTab": "{{title}} टैब बंद करें",
+    "untitled": "टैब",
+    "appMenu": "ऐप मेन्यू",
+    "inbox": "इनबॉक्स",
+    "compose": "नया",
+    "untitledGroup": "बिना नाम का समूह",
+    "groupHead_one": "{{name}}, {{count}} टैब",
+    "groupHead_other": "{{name}}, {{count}} टैब",
+    "expandGroup": "{{name}} फैलाएँ",
+    "collapseGroup": "{{name}} को संक्षिप्त करें"
+  },
+  "caption": {
+    "minimize": "मिनिमाइज़ करें",
+    "maximize": "मैक्सिमाइज़ करें",
+    "restore": "पुनर्स्थापित करें",
+    "close": "बंद करें"
+  },
+  "text": {
+    "addToDictionary": "शब्दकोश में जोड़ें",
+    "disableSpellCheck": "वर्तनी जाँच अक्षम करें",
+    "enableSpellCheck": "वर्तनी जाँच सक्षम करें",
+    "openLinkInNewTab": "लिंक को नए टैब में खोलें",
+    "openLinkInNewWindow": "लिंक को नई विंडो में खोलें",
+    "openLinkInBrowser": "लिंक को ब्राउज़र में खोलें",
+    "copyEmail": "ईमेल पता कॉपी करें",
+    "copyLink": "लिंक कॉपी करें",
+    "copyImage": "छवि कॉपी करें",
+    "copyImageAddress": "छवि का पता कॉपी करें",
+    "lookUp": "“{{text}}” देखें",
+    "searchWithGoogle": "Google के साथ खोजें"
+  },
+  "panel": {
+    "imageFiles": "छवि फ़ाइलें",
+    "audioFiles": "ऑडियो फ़ाइलें",
+    "videoFiles": "वीडियो फ़ाइलें",
+    "customFiles": "कस्टम फ़ाइलें",
+    "extensionFile": "{{kind}} फ़ाइल (.{{extension}})",
+    "format": "फ़ॉर्मेट:",
+    "allFiles": "सभी फ़ाइलें"
+  },
+  "fatal": {
+    "windowFailed": "Leafen अपनी विंडो नहीं खोल सका: {{error}}",
+    "webviewMissing": "Leafen को अपनी विंडो खोलने के लिए Microsoft Edge WebView2 रनटाइम चाहिए। वह पेज खोलने के लिए ठीक चुनें जहाँ से इसे पाया जा सकता है, इसे इंस्टॉल करें और Leafen को फिर से खोलें।"
+  }
+}

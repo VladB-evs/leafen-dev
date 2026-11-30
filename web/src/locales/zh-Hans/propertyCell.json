@@ -26,6 +26,7 @@
   "editFiles": "编辑 {{name}} 文件",
   "editFilesProperty": "编辑文件属性",
   "filesSheetTitle": "文件属性",
+  "notANumber": "这不是数字",
   "editMultiSelect": "编辑 {{name}} 多选",
   "editMultiSelectProperty": "编辑多选属性",
   "editPeople": "编辑 {{name}} 人员",
@@ -101,6 +102,8 @@
   },
   "clearDate": "清除",
   "endTime": "结束时间",
+  "invalidDate": "无效日期",
+  "invalidTime": "无效时间",
   "now": "现在",
   "dateFormat": {
     "label": "日期格式",
@@ -197,7 +200,7 @@
     "archived": "仅限已归档页面"
   },
   "pagesPick": "选择页面",
-  "pagesChosen": "已选择 {{count}} 个",
+  "pagesChosen_other": "已选择 {{count}} 个",
   "pagesMore": "选择更多",
   "pagesChosenOne": "已选择",
   "pagesChange": "更改选择",

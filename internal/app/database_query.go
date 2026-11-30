@@ -201,11 +201,8 @@ func advanceDatabaseQuery(
 		if err != nil {
 			return databaseQueryResponse{}, 0, err
 		}
-		// A member of the workspace reads people's emails in formulas; a
-		// guest reads none.
-		if _, err := authorizeWorkspace(app, job.PrincipalID, job.WorkspaceID, permissionWorkspaceRead); err == nil {
-			context.People.showEmails()
-		} else if !isPermissionDenied(err) {
+		// Formulas read people's emails as the person querying is shown them.
+		if err := context.People.showEmailsTo(app, job.PrincipalID, job.WorkspaceID); err != nil {
 			return databaseQueryResponse{}, 0, err
 		}
 		plan, err := compileDatabaseQueryPlan(databaseQueryJobPlanInput(job, input), context)

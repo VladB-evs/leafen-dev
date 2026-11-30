@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "ስለ Leafen",
+      "preferences": "ምርጫዎች…",
+      "restartToUpdate": "ማሻሻያውን ለመተግበር እንደገና አስጀምር",
+      "checkForUpdates": "ማሻሻያዎችን ፈትሽ…",
+      "downloadingUpdate": "ማሻሻያ በማውረድ ላይ ({{percent}}%)",
+      "services": "አገልግሎቶች",
+      "hide": "Leafen ደብቅ",
+      "hideOthers": "ሌሎችን ደብቅ",
+      "showAll": "ሁሉንም አሳይ",
+      "quitWithoutSavingTabs": "ትሮችን ሳይቀመጡ ውጣ",
+      "quit": "ውጣ",
+      "exitWithoutSavingTabs": "ትሮችን ሳይቀመጡ ውጣ",
+      "exit": "ውጣ"
+    },
+    "file": {
+      "title": "ፋይል",
+      "newTab": "አዲስ ትር",
+      "newWindow": "አዲስ መስኮት",
+      "reopenClosedTab": "የመጨረሻውን የተዘጋ ትር እንደገና ክፈት",
+      "closeTab": "ትር ዝጋ",
+      "print": "አትም…"
+    },
+    "edit": {
+      "title": "አርትዕ",
+      "undo": "ቀልብስ",
+      "redo": "እንደገና አድርግ",
+      "cut": "ቁረጥ",
+      "copy": "ቅዳ",
+      "copyPageLink": "የአሁኑ ገጽ አገናኝን ቅዳ",
+      "copyPageName": "የአሁኑ ገጽ ስምን ቅዳ",
+      "paste": "ለጥፍ",
+      "pasteAndMatchStyle": "ለጥፍ እና ቅጥን አዛምድ",
+      "selectAll": "ሁሉንም ምረጥ",
+      "speech": "ንግግር",
+      "startSpeaking": "መናገር ጀምር",
+      "stopSpeaking": "መናገር አቁም"
+    },
+    "view": {
+      "title": "እይታ",
+      "reload": "እንደገና ጫን",
+      "forceReload": "በኃይል እንደገና ጫን",
+      "developerTools": "የገንቢ መሣሪያዎችን ቀያይር",
+      "sidebar": "የጎን አሞሌ አሳይ/ደብቅ",
+      "zoomIn": "አጉላ",
+      "zoomOut": "አሳንስ",
+      "actualSize": "ትክክለኛ መጠን",
+      "fullScreen": "ወደ ሙሉ ማያ ገጽ ቀያይር"
+    },
+    "history": {
+      "title": "ታሪክ",
+      "back": "ተመለስ",
+      "forward": "ወደፊት"
+    },
+    "window": {
+      "title": "መስኮት",
+      "minimize": "አሳንስ",
+      "zoom": "አጉላ/አሳንስ",
+      "maximize": "አስፋ",
+      "previousTab": "ቀዳሚ ትር አሳይ",
+      "nextTab": "ቀጣይ ትር አሳይ",
+      "bringAllToFront": "ሁሉንም ወደ ፊት አምጣ"
+    },
+    "help": {
+      "title": "እገዛ",
+      "troubleshooting": "ችግር መፍታት",
+      "showLogsInFinder": "በFinder ውስጥ ምዝገባዎችን አሳይ",
+      "showLogsInExplorer": "በExplorer ውስጥ ምዝገባዎችን አሳይ",
+      "openConsole": "ኮንሶል ክፈት",
+      "documentation": "እገዛ እና ሰነዶችን ክፈት",
+      "whatsNewMac": "በLeafen ውስጥ ለmacOS አዲስ የተጨመረውን ክፈት",
+      "whatsNewWindows": "በWindows ላይ የሊፈን አዲስ የተጨመሩ ነገሮችን ክፈት"
+    }
+  },
+  "update": {
+    "noConnection": "የዝማኔ አገልጋይ ላይ መድረስ አልተቻለም። የኢንተርኔት ግንኙነቱን ያረጋግጡ፣ ከዚያ ትንሽ ቆይተው እንደገና ይሞክሩ።",
+    "latest": "ይህ የLeafen ቅጂ አዲሱ ስሪት ነው።",
+    "downloading": "አዲስ የLeafen ስሪት ከበስተጀርባ እየወረደ ነው። ሲዘጋጅ የመተግበሪያው ምናሌ ወደ እሱ እንደገና ለመጀመር ያቀርባል።",
+    "available": "አዲስ የሊፈን ስሪት አለ። ከMicrosoft Store ያዘምኑት፣ ወይም አዲሱን zip ያውርዱ።",
+    "openDownloadPage": "የማውረጃ ገጹን ይክፈቱ?"
+  },
+  "tray": {
+    "serving": "ይህ የስራ ቦታ በአገልጋይነት እየሰራ ነው",
+    "toggleCommandSearch": "የትዕዛዝ ፍለጋን ቀያይር",
+    "changeCommandSearchKey": "የትዕዛዝ ፍለጋ አቋራጭን ቀይር",
+    "menuBarIcon": "Leafen በምናሌ አሞሌ ላይ አሳይ",
+    "quit": "ከሊፈን ውጣ",
+    "launch": "ምርጫዎችን ክፈት",
+    "openAtLogin": "በመግቢያ ጊዜ Leafen ክፈት",
+    "quickSearch": "ፈጣን ፍለጋን አንቃ",
+    "keepInBackground": "በበስተጀርባ አቆይ",
+    "showImmediately": "ወዲያውኑ አሳይ"
+  },
+  "tabs": {
+    "newTab": "አዲስ ትር",
+    "back": "ተመለስ",
+    "forward": "ወደፊት",
+    "openSidebar": "የጎን አሞሌን ክፈት",
+    "closeSidebar": "የጎን አሞሌን ዝጋ",
+    "closeTab": "{{title}} ትርን ዝጋ",
+    "untitled": "ትር",
+    "appMenu": "የመተግበሪያ ምናሌ",
+    "inbox": "መልዕክት ሳጥን",
+    "compose": "አዲስ",
+    "untitledGroup": "ርዕስ የሌለው ቡድን",
+    "groupHead_one": "{{name}}፣ {{count}} ትር",
+    "groupHead_other": "{{name}}፣ {{count}} ትር",
+    "expandGroup": "{{name}}ን ዘርጋ",
+    "collapseGroup": "{{name}} አሳንስ"
+  },
+  "caption": {
+    "minimize": "አሳንስ",
+    "maximize": "አስፋ",
+    "restore": "መመለስ",
+    "close": "ዝጋ"
+  },
+  "text": {
+    "addToDictionary": "ወደ መዝገበ ቃላት አክል",
+    "disableSpellCheck": "የአጻጻፍ ማረምን አሰናክል",
+    "enableSpellCheck": "የአጻጻፍ ማረምን አንቃ",
+    "openLinkInNewTab": "አገናኙን በአዲስ ትር ክፈት",
+    "openLinkInNewWindow": "አገናኙን በአዲስ መስኮት ክፈት",
+    "openLinkInBrowser": "አገናኙን በአሳሽ ክፈት",
+    "copyEmail": "የኢሜይል አድራሻ ቅዳ",
+    "copyLink": "አገናኝ ቅዳ",
+    "copyImage": "ምስል ቅዳ",
+    "copyImageAddress": "የምስል አድራሻ ቅዳ",
+    "lookUp": "“{{text}}” ፈልግ",
+    "searchWithGoogle": "በGoogle ፈልግ"
+  },
+  "panel": {
+    "imageFiles": "የምስል ፋይሎች",
+    "audioFiles": "የድምጽ ፋይሎች",
+    "videoFiles": "የቪዲዮ ፋይሎች",
+    "customFiles": "ብጁ ፋይሎች",
+    "extensionFile": "{{kind}} ፋይል (.{{extension}})",
+    "format": "ቅርጸት፦",
+    "allFiles": "ሁሉም ፋይሎች"
+  },
+  "fatal": {
+    "windowFailed": "Leafen መስኮቱን ሊከፍት አልቻለም፦ {{error}}",
+    "webviewMissing": "Leafen መስኮቱን ለመክፈት Microsoft Edge WebView2 Runtime ያስፈልገዋል። የሚያቀርበውን ገጽ ለመክፈት እሺ ይምረጡ፣ ይጫኑት እና Leafenን እንደገና ይክፈቱ።"
+  }
+}

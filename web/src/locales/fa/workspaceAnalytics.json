@@ -12,7 +12,8 @@
     "content": "محتوا",
     "search": "جستجو"
   },
-  "activeMembersChart": "اعضای فعال در هر روز؛ امروز {{count}} نفر",
+  "activeMembersChart_one": "اعضای فعال روزانه؛ امروز {{count}} نفر",
+  "activeMembersChart_other": "اعضای فعال روزانه؛ امروز {{count}} نفر",
   "activeMembersOverTime": "اعضای فعال در طول زمان",
   "engagement": "تعامل کاربران",
   "activeMembersCount_one": "{{count}} عضو فعال",

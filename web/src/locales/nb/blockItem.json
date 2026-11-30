@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Kan ikke flytte blokk her",
   "copyViewLink": "Kopier lenke til visning",
   "deletedBlock": "1 blokk slettet",
-  "deletedBlocks": "{{count}} blokker slettet",
+  "deletedBlocks_one": "{{count}} blokk slettet",
+  "deletedBlocks_other": "{{count}} blokker slettet",
   "duplicateView": "Dupliser visning",
   "editIcon": "Rediger ikon",
   "editLayout": "Rediger oppsett",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Bildetekst",
     "closePreview": "Lukk forhåndsvisning av bilde",
+    "closeKey": "esc",
     "editLink": "Rediger lenke",
     "invalidLink": "Lim inn en gyldig bildelenke.",
     "preview": "Bildeforhåndsvisning",
@@ -164,7 +166,11 @@
     "cropFailed": "Kunne ikke beskjære bildet. Det nåværende bildet beholdes.",
     "loadFailed": "Kunne ikke laste inn bildet.",
     "notFound": "Bildefilen mangler.",
-    "failedAt": "{{host}} (Feil {{status}})"
+    "failedAt": "{{host}} (Feil {{status}})",
+    "back": "Tilbake",
+    "next": "Neste",
+    "place_one": "{{position}} av {{count}}",
+    "place_other": "{{position}} av {{count}}"
   },
   "media": {
     "audioCaption": "Lydbildetekst",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Åpne {{fileName}} i {{app}}",
     "previewNamed": "Forhåndsvis {{fileName}}",
     "previewDownload": "Last ned",
+    "previewDownloadDocument": "Last ned fil",
     "previewFailed": "Dette dokumentet kan ikke forhåndsvises her. Last det ned for å åpne det.",
     "previewUnavailable": "Kan ikke laste inn forhåndsvisning",
     "previewUnavailableReason": "Denne filen ble ikke lastet inn på grunn av en feil.",
@@ -228,6 +235,7 @@
     "previewAdded": "Lagt til på siden",
     "previewAddFailed": "Kunne ikke legge det til på den siden",
     "previewAddNoAccess": "Kunne ikke legge det til: du kan ikke redigere den siden",
+    "previewAddLocked": "Kunne ikke legge det til: siden er låst. Lås den opp fra «Låst» øverst på siden først.",
     "previewCurrentPage": "Gjeldende side",
     "previewNoPages": "Ingen resultater",
     "previewNewPrivatePage": "Ny privat side",

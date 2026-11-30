@@ -18,6 +18,7 @@ import styles from "@/components/settings/SettingsItemRows.module.css";
 import { styles as settingsStyles } from "@/components/settings/workspaceSettingsOverviewStyles";
 import { activeDateLocale } from "@/lib/i18n";
 import { ManagedUserEmails } from "./ManagedUserEmails";
+import { joinSentences } from "@/lib/sentenceGap";
 
 const ERROR_KEYS: Record<string, string> = {
   LEAFEN_MANAGED_USER_PROTECTED: "managedUserProtected",
@@ -219,8 +220,8 @@ export function ManagedUserProfile({ session, organizationId, user, onChange, on
               detail: t("managedUserExternalDescription", { count: external.length }), confirmLabel: t("managedUserExternalConfirm") }, async () => {
               const result = await removeManagedUserFromExternalWorkspaces(session, organizationId, user.id);
               onChange(result.user);
-              return [t("managedUserExternalRemoved", { count: result.removed }),
-                result.owned > 0 ? t("managedUserExternalOwned", { count: result.owned }) : ""].filter(Boolean).join(" ");
+              return joinSentences([t("managedUserExternalRemoved", { count: result.removed }),
+                result.owned > 0 ? t("managedUserExternalOwned", { count: result.owned }) : ""]);
             })}>
             {t("managedUserExternalButton")}
           </button>

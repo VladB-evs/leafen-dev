@@ -47,8 +47,6 @@
     "duplicateWithContent": "Duplikovať s obsahom",
     "duplicateWithoutContent": "Duplikovať bez obsahu",
     "duplicateToPrivate": "Duplikovať do Súkromného",
-    "duplicateToWorkspace": "Duplikovať do",
-    "duplicateTo": "Duplikovať do",
     "unlockForMe": "Odomknúť pre mňa",
     "lockForMeAgain": "Znova uzamknúť pre mňa",
     "suggestEdits": "Navrhnúť úpravy",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Záznam zobrazení",
     "send": "Odoslať"
+  },
+  "dimmed": {
+    "copyContents": "Hosť bez plného prístupu nemôže kopírovať obsah tejto stránky.",
+    "export": "Hosť bez plného prístupu nemôže exportovať túto stránku.",
+    "move": "Presunutie tejto stránky vyžaduje plný prístup k nej.",
+    "trash": "Presunutie tejto stránky do koša vyžaduje právo upravovať nadradenú stránku."
   },
   "customize": {
     "pageComments": "Diskusie na stránke",
@@ -93,6 +97,8 @@
     "subscribedRepliesAndMentions": "Odoberáte odpovede a @zmienky",
     "copiedLink": "Odkaz na stránku bol skopírovaný do schránky",
     "couldntChangeIcon": "Nepodarilo sa zmeniť ikonu",
+    "couldntChangeCover": "Nepodarilo sa zmeniť obal",
+    "couldntChangePageStyle": "Nepodarilo sa zmeniť štýl stránky",
     "couldntCopyLink": "Nepodarilo sa skopírovať odkaz",
     "couldntUpdateFavorites": "Nepodarilo sa aktualizovať obľúbené",
     "couldntDuplicatePage": "Nepodarilo sa duplikovať stránku",
@@ -163,6 +169,7 @@
     "removeTitle": "Odstrániť {{name}}",
     "removeDetail": "{{name}} bude odpojené od tejto stránky. Pokračovať?",
     "removeConfirm": "Potvrdiť",
+    "added": "{{name}} má teraz prístup k tejto stránke a k jej podstránkam.",
     "unlinkInheritedTitle": "Odpojiť {{name}} a prestať preberať zdieľanie nadradenej stránky?",
     "unlinkInheritedDetail": "Táto stránka prestane preberať nastavenia zdieľania nadradenej stránky a ponechá si vlastné. Správca môže neskôr nastavenia nadradenej stránky obnoviť.",
     "unlinkInheritedConfirm": "Odpojiť a zrušiť prepojenie",

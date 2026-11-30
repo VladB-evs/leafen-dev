@@ -1,22 +1,80 @@
-/* A comment's files, as Notion's (seen 2026-09-30): pictures shown after the
-   text, other files as chips with their name and size — 8px under the
-   words in a frame 6px wide all round (seen 2026-11-06). */
+/* A comment's files, as Notion's (seen 2026-09-30; laid out as seen
+   2026-11-29): 8px under the words, its pictures and then its files' line
+   4 apart (CommentAttachmentList). */
 .list {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
   margin-top: 8px;
-  padding: 6px;
+}
+/* Up to three pictures, under each other, each whole within 240 square; a
+   line's own 5 under each, as Notion's (the picture sits on a line there). */
+.pictures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.pictures > * {
+  margin-block-end: 5px;
+}
+/* Four or more: 48 squares on one line, 4 apart, each on its line's 5. */
+.pictureRow {
+  display: flex;
+  gap: 4px;
+}
+.pictureRow > * {
+  flex: none;
+  margin-block-end: 5px;
+}
+/* A picture opens the picture view when pressed (CommentPictureView). */
+.picture {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+.picture:focus-visible {
+  outline: none;
+  box-shadow: var(--keyboard-focus-ring);
+}
+/* The fourth of five or more under "+N", as Notion's: white 14px bold on a
+   40% black veil over the whole square, its corners. */
+.morePictures {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  color: rgb(255, 255, 255);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21px;
+  cursor: pointer;
 }
 .image {
   display: block;
-  max-width: min(100%, 320px);
+  max-width: min(100%, 240px);
   max-height: 240px;
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-secondary);
   border-radius: 8px;
   object-fit: contain;
   cursor: zoom-in;
+}
+/* From four: 48 squares cut to fill. */
+.image[data-small] {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
 }
 /* A picture that couldn't be loaded: the failure state, square at the
    picture's largest height. */
@@ -31,6 +89,18 @@
   border: 1px solid var(--border-default);
   border-radius: 8px;
   background: var(--bg-hover);
+}
+.imageFailed[data-small],
+.imagePlaceholder[data-small] {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+/* A sent file's chip stands in a frame 6 wide on the sliding line. */
+.chipFrame {
+  display: flex;
+  flex: none;
+  padding: 6px;
 }
 .chip {
   position: relative;
@@ -85,6 +155,10 @@
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 15px;
+}
+/* A file that couldn't go up says so in red where its size was. */
+.chipFailed {
+  color: var(--danger);
 }
 .more {
   display: inline-flex;
@@ -155,17 +229,63 @@
   color: var(--text-tertiary);
   font-size: 12px;
 }
-/* A comment being written or edited: the files it will hold, as Notion's
-   cards (seen 2026-11-06) on the field's ground, 4px apart. */
+/* A comment being written or edited: what it will hold, 4 under its words,
+   its pictures over its files' sliding line, 4 apart (Notion's, seen
+   2026-11-29). */
 .pending {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 4px;
-  padding: 6px 0 0;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 4px;
 }
+/* Up to three pictures side by side, each whole within 120 square. */
+.pendingPictures {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.pendingPicture {
+  position: relative;
+  display: block;
+  flex: none;
+}
+/* Pressed, it opens in the picture view (CommentDraftPictureView). */
+.pendingPictureOpen {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+.pendingPictureOpen:focus-visible {
+  outline: none;
+  box-shadow: var(--keyboard-focus-ring);
+}
+.pendingPictureOpen > img {
+  display: block;
+  max-width: 120px;
+  max-height: 120px;
+  border: 1px solid var(--border-secondary);
+  border-radius: 8px;
+  object-fit: contain;
+}
+/* From four: 48 squares cut to fill, on their own sliding line. */
+.pendingPicture[data-small] .pendingPictureOpen > img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+}
+.pendingPicture[data-uploading="true"] .pendingPictureOpen > img {
+  opacity: 0.5;
+}
+/* A card on the field's ground, as Notion's (seen 2026-11-06, 2026-11-29). */
 .pendingCard {
   position: relative;
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
   width: 214px;
@@ -175,17 +295,18 @@
   padding-inline: 8px 10px;
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  background: var(--bg-element);
+  background: var(--bg-app);
   color: var(--text-default);
 }
 .pendingCard[data-uploading="true"] .chipText {
   opacity: 0.5;
 }
-/* Its round "×" sits over the card's corner while the pointer is on it. */
+/* Its round 18 "×" sits over a card's or a picture's corner, 4 over and 3
+   past it, while the pointer is on it (Notion's, seen 2026-11-29). */
 .pendingRemove {
   position: absolute;
-  top: -5px;
-  inset-inline-end: -4px;
+  top: -4px;
+  inset-inline-end: -3px;
   display: none;
   align-items: center;
   justify-content: center;
@@ -195,10 +316,67 @@
   border: 0;
   border-radius: 50%;
   background: var(--bg-app);
+  box-shadow: var(--media-tools-shadow);
   color: var(--icon-primary);
   cursor: pointer;
 }
 .pendingCard:hover .pendingRemove,
+.pendingPicture:hover .pendingRemove,
 .pendingRemove:focus-visible {
   display: inline-flex;
+}
+/* A line of a comment's files that slides sideways (CommentAttachmentSlider):
+   6 of room over it for a "×" and 4 at its end, its scroll bar under it. */
+.slider {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.sliderTrack {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 4px;
+  min-width: 0;
+  margin-top: -6px;
+  padding-block-start: 6px;
+  padding-inline-end: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+/* Where more go on, the end's last 30 fade into the menus' ground under the
+   arrow, as Notion's. */
+.sliderEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30px;
+}
+.sliderEdge[data-side="before"] {
+  inset-inline-start: 0;
+  background: linear-gradient(calc(90deg * var(--inline-sign, 1)), var(--bg-elevated) 0, transparent 30px);
+}
+.sliderEdge[data-side="after"] {
+  inset-inline-end: 0;
+  background: linear-gradient(calc(270deg * var(--inline-sign, 1)), var(--bg-elevated) 0, transparent 30px);
+}
+.sliderArrow {
+  position: absolute;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--border-subtle);
+  color: var(--icon-secondary);
+  cursor: pointer;
+}
+.sliderEdge[data-side="before"] .sliderArrow {
+  inset-inline-start: 0;
+}
+.sliderEdge[data-side="after"] .sliderArrow {
+  inset-inline-end: 4px;
 }

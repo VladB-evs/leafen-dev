@@ -11,7 +11,7 @@
     "content": "ខ្លឹមសារ",
     "search": "ស្វែងរក"
   },
-  "activeMembersChart": "សមាជិកសកម្មប្រចាំថ្ងៃ; ថ្ងៃនេះ {{count}} នាក់",
+  "activeMembersChart_other": "សមាជិកសកម្មប្រចាំថ្ងៃ; ថ្ងៃនេះ {{count}} នាក់",
   "activeMembersOverTime": "សមាជិកសកម្មតាមពេលវេលា",
   "engagement": "ការចូលរួមរបស់អ្នកប្រើប្រាស់",
   "activeMembersCount_other": "សមាជិកសកម្ម {{count}} នាក់",

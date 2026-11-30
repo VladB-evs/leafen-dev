@@ -28,8 +28,10 @@ type workspaceExportCellPart struct {
 	LinkClass string
 	// Runs keep a text value's formatting, links and mentions.
 	Runs []workspaceExportTextRun
-	// DateTime is a date's start, which HTML writes in <time datetime>.
-	DateTime string
+	// DateTime is a date's start, which HTML writes in <time datetime>, and
+	// DateRelative marks a date shown relative to today (timeHTML).
+	DateTime     string
+	DateRelative bool
 	// HTMLText is what HTML writes in place of Text, when it differs: a
 	// date on its own clock (workspace_export_document_dates.go).
 	HTMLText string
@@ -145,7 +147,7 @@ func (document *workspaceExportDocument) cell(property *workspaceExportDocProper
 		// date is the same in every format, and its mentions with their
 		// names now (namedRuns), in the CSV as in its row page.
 		text, _ := value.(string)
-		runs := document.namedRuns(workspaceExportRunsFromSpans(wrapper["spans"], document.Language), document.untitled())
+		runs := document.namedRuns(workspaceExportRunsFromSpans(wrapper["spans"], document.Language, document.exportLocation()), document.untitled())
 		if len(runs) > 0 {
 			text = workspaceExportPlainText(runs)
 		}
@@ -223,7 +225,7 @@ func (document *workspaceExportDocument) cell(property *workspaceExportDocProper
 		add(linkedValuePart(text))
 	case graphValueTypeNumber:
 		if number, ok := value.(float64); ok {
-			add(workspaceExportCellPart{Text: strconv.FormatFloat(number, 'f', -1, 64)})
+			add(workspaceExportCellPart{Text: document.numberText(property, number)})
 		}
 	case graphValueTypeUniqueID:
 		if number, ok := value.(float64); ok {
@@ -421,9 +423,7 @@ func (renderer *workspaceExportRenderer) cellPartHTML(part workspaceExportCellPa
 	if part.Class != "" {
 		text = `<span class="` + workspaceExportEscape(strings.TrimSuffix(part.Class, "-")) + `">` + text + "</span>"
 	}
-	if part.DateTime != "" {
-		text = `<time datetime="` + workspaceExportEscape(part.DateTime) + `">` + text + "</time>"
-	}
+	text = part.timeHTML(text)
 	if href != "" {
 		linkClass := ""
 		if part.LinkClass != "" {

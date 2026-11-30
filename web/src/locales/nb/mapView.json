@@ -4,6 +4,7 @@
   "roleDescription": "Kart",
   "zoomIn": "Zoom inn",
   "zoomOut": "Zoom ut",
-  "pinLimit": "Viser de første {{shown}} av {{count}} steder",
+  "pinLimit_one": "Viser {{shown}} av {{count}} sted",
+  "pinLimit_other": "Viser de første {{shown}} av {{count}} steder",
   "naturalEarth": "Natural Earth"
 }

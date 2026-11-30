@@ -72,11 +72,34 @@ export function archivesPages(guest: boolean): boolean {
  * "더 보기 › 위키로 전환" and its undoing are a guest's with full access alone,
  * a page's (a row's page has none), as Notion's (seen 2026-11-28 in Chrome, two
  * tabs at different times: it made the wiki, and undid it) and the server's
- * (wiki_guest.go).
+ * (wiki_guest.go). No guest's menu copies the page into another workspace, a
+ * workspace of their own included — no "페이지 복제 ›" in a page's "⋯", a
+ * row's page's, the phone's sheet or a sidebar row's, and no other workspace
+ * at the foot of their "옮기기" — as Notion's guest menus no longer offer it
+ * (seen 2026-11-29 in Chrome, two tabs at different times each: a page's "⋯"
+ * given edit or full access, a sidebar row's on the page topping what is shared
+ * with them and on a page under one they edit); the page stays with the
+ * workspace that shares it, as its contents and export do, and the server
+ * refuses such a copy (page_duplication_guest.go).
  */
 export function pageMenuGuestRows(guest: boolean, fullAccess: boolean) {
-  return { archive: archivesPages(guest), undo: !guest, readLog: !guest || fullAccess, move: fullAccess,
-    contents: copiesPageContents(guest, fullAccess), wiki: !guest || fullAccess };
+  return { archive: archivesPages(guest), undo: !guest, readLog: !guest || fullAccess, move: movesFromPage(fullAccess),
+    contents: copiesPageContents(guest, fullAccess), wiki: !guest || fullAccess, copyElsewhere: !guest };
+}
+
+/**
+ * Whether one may move a page, or blocks out of it to another page — the
+ * page's "⋯" and a block's or a database row's ⋮⋮ "옮기기" alike: only with
+ * the page's full access, a guest's or a member's, which the server's page,
+ * row and block moves ask (page_move_access.go). Notion's tip is the same for
+ * each, "옮기기" dimmed for a guest given edit (seen 2026-11-29 in Chrome at
+ * 1440, dpr 1, two tabs at different times: a page's "⋯", and the ⋮⋮ of a
+ * line, a toggle, a synced block, a simple table, a sub-page, an inline
+ * database and a database row). Within its own page a block still moves by
+ * dragging, and copying and pasting is untouched.
+ */
+export function movesFromPage(fullAccess: boolean): boolean {
+  return fullAccess;
 }
 
 /** Whether the page's "⋯" ends with when and by whom it was last edited: only for one who may edit it. */

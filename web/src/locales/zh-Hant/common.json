@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "這是臨時地址：每次 Leafen 重新啟動時（更新後，或重新啟動這台電腦或 Docker 後）以及關閉再開啟通道時都會變更，之後使用此地址的代理程式、手機和連結都會停止運作。如要固定不變的地址，請在設定 → 伺服器 → 從外部存取中使用自己的網域、自己的 Cloudflare 通道或 Tailscale。",
   "serverBusy": "伺服器忙碌，無法執行此操作。請稍後重新嘗試。",
   "retry": "重新嘗試",
   "actions": {
@@ -130,6 +131,7 @@
       "notGrantedAdd": "你尚未新增此應用程式。你可以在應用程式清單中自行新增。",
       "notGrantedManager": "你還不在可以使用此應用程式的人員名單中。請在「伺服器」→「應用程式」中選擇可以使用的人員。",
       "otherOrganization": "此應用程式用於你的另一個組織，而非此工作空間所屬的組織。",
+      "guest": "你是這裡的訪客，因此無法使用應用程式：應用程式供工作空間成員使用。管理員可以先將你新增至工作空間成為成員。",
       "openServerApps": "打開「伺服器」→「應用程式」",
       "browseApps": "瀏覽應用程式"
     },
@@ -288,7 +290,7 @@
       "createFailed": "無法建立應用程式密碼",
       "revokeFailed": "無法撤銷應用程式密碼",
       "limit": "每個應用程式最多可有 20 組密碼。請撤銷不再使用的密碼。",
-      "near": "你還可以為此應用程式再建立 {{left}} 組密碼（每個應用程式最多 {{limit}} 組）。請撤銷不再使用的密碼。",
+      "near_other": "你可以為此應用程式再建立 {{count}} 組密碼（每個應用程式最多 {{limit}} 組）。不再使用的密碼請撤銷。",
       "full": "此應用程式已達到密碼上限（每個應用程式最多 {{limit}} 組）。請先撤銷不再使用的密碼，再建立新的密碼。",
       "stored": "你透過此應用程式保留的檔案：{{used}}",
       "storedOf": "你透過此應用程式保留的檔案：{{used}}／{{limit}}"
@@ -300,7 +302,7 @@
       "myZone": "你的時區",
       "failed": "無法變更排程",
       "cron": {
-        "minutes": "每 {{count}} 分鐘",
+        "minutes_other": "每 {{count}} 分鐘",
         "hourly": "每小時 :{{minute}}",
         "daily": "每天 {{time}}",
         "weekdays": "平日 {{time}}",
@@ -319,6 +321,7 @@
     "busy": "伺服器忙碌，因此應用程式未能開啟。請稍後重新嘗試。",
     "mark": "應用程式",
     "actionDone": "已執行「{{name}}」（{{app}}）",
+    "actionGoesOn": "在 {{app}} 中繼續「{{name}}」",
     "actionRunning": "正在執行「{{name}}」…",
     "actionRunningDismiss": "關閉",
     "stopped": "此應用程式目前處於停止狀態。只有管理員可以重新啟用。",
@@ -336,6 +339,8 @@
     "closeUnsavedDetail": "自上次儲存後在此所做的變更將會遺失。",
     "closeWithoutSaving": "不儲存直接關閉",
     "editingEnded": "你已無法編輯此頁面，因此在此所做的變更不會儲存。",
+    "pageLocked": "此頁面已鎖定，因此在此做的變更不會儲存。如要編輯，請從頁面上方的「已鎖定」解除鎖定。",
+    "pageLockedKept": "此頁面已鎖定，因此你的變更沒有儲存。請從頁面上方的「已鎖定」解除鎖定後再次儲存，或下載你原本想儲存的內容。",
     "appGone": "此應用程式已從伺服器移除，因此無法儲存這裡的變更。在應用程式中儲存即可下載為檔案。",
     "appGoneKept": "此應用程式已從伺服器移除，因此無法儲存這裡的變更。你可以將原本要儲存的內容下載為檔案。",
     "downloadEdits": "下載為檔案",
@@ -395,12 +400,12 @@
     "url": "請輸入開頭為 http:// 或 https:// 的完整網址。",
     "atLeast": "請輸入 {{min}} 以上。",
     "atMost": "請輸入 {{max}} 以下。",
-    "tooShort": "請輸入至少 {{count}} 個字元。",
+    "tooShort_other": "請輸入至少 {{count}} 個字元。",
     "check": "請檢查你輸入的內容。"
   },
   "dontAskAgain": "不再詢問",
   "listNames": {
     "two": "{{first}} 和 {{second}}",
-    "more": "{{first}} 及其他 {{others}} 位使用者"
+    "more_other": "{{first}} 及其他 {{count}} 位使用者"
   }
 }

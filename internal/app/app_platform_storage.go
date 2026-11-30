@@ -43,13 +43,13 @@ func appStorageRoute(event *core.RequestEvent) error {
 		// The person's own key — their agent — reaches their store for an
 		// app they may use, as its screen does. A person in several organizations
 		// names one with ?tenancy=.
-		usable, ok, failure := appStorageUsableForPerson(event, authority)
+		usable, ok, failure := appUsableForPersonKey(event, authority, errorCodeAppStorageRefused)
 		if !ok {
 			return failure
 		}
 		installID, personID, tenancy = usable.Install.ID, authority.OwnerID, usable.TenancyKey
 	} else {
-		install, _, owner, ok, failure := appTokenInstall(event)
+		install, _, owner, ok, failure := appCallerInstall(event)
 		if !ok {
 			return failure
 		}
@@ -89,10 +89,10 @@ func appStorageRoute(event *core.RequestEvent) error {
 	return appPlatformFailure(event, err)
 }
 
-// appStorageUsableForPerson is the app of the path as the key's person may
-// use it, in the organization ?tenancy= names or the only one they may use
-// it in.
-func appStorageUsableForPerson(event *core.RequestEvent, authority userKeyAuthority) (usableApp, bool, error) {
+// appUsableForPersonKey is the app of the path as the key's person may use
+// it, in the organization ?tenancy= names or the only one they may use it in,
+// or the answer refusing it, under code.
+func appUsableForPersonKey(event *core.RequestEvent, authority userKeyAuthority, code string) (usableApp, bool, error) {
 	apps, err := appAgentReachableApps(event.App, authority.OwnerID, authority.WorkspaceIDs)
 	if err != nil {
 		return usableApp{}, false, appPlatformFailure(event, err)
@@ -108,7 +108,10 @@ func appStorageUsableForPerson(event *core.RequestEvent, authority userKeyAuthor
 	case len(found) == 0:
 		return usableApp{}, false, apiError(event, http.StatusNotFound, errorCodeAppInstallNotFound, "App not found.")
 	case len(found) > 1:
-		return usableApp{}, false, apiError(event, http.StatusBadRequest, errorCodeAppStorageRefused, "You use this app in more than one organization; name one with ?tenancy=.")
+		return usableApp{}, false, apiError(event, http.StatusBadRequest, code, "You use this app in more than one organization; name one with ?tenancy=.")
+	}
+	if handled, failure := refuseUnchosenApp(event, authority.ConnectionID, installID); handled {
+		return usableApp{}, false, failure
 	}
 	return found[0], true, nil
 }

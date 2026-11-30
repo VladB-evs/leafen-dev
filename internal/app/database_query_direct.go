@@ -328,9 +328,7 @@ func answerDatabaseQueryDirectly(
 	if err != nil {
 		return databaseQueryTurn{}, false, err
 	}
-	if _, err := authorizeWorkspace(app, principalID, job.WorkspaceID, permissionWorkspaceRead); err == nil {
-		queryContext.People.showEmails()
-	} else if !isPermissionDenied(err) {
+	if err := queryContext.People.showEmailsTo(app, principalID, job.WorkspaceID); err != nil {
 		return databaseQueryTurn{}, false, err
 	}
 	plan, err := compileDatabaseQueryPlan(input, queryContext)

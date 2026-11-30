@@ -14,6 +14,14 @@
         "stateCheckAction": "Reîmprospătați lista de e-mailuri și verificați mesajul de verificare înainte de a încerca din nou."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Salvarea limbii contului",
+        "deniedEffect": "Limba dumneavoastră nu a fost salvată.",
+        "uncertainEffect": "Leafen nu a putut confirma dacă limba dumneavoastră a fost salvată.",
+        "stateCheckAction": "Apăsați din nou „Continuă”."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Încărcarea setărilor de notificare",
@@ -677,6 +685,10 @@
     "reference": "Referință"
   },
   "meanings": {
+    "addressNotLeafen": "Această adresă nu ajunge acum la Leafen: altceva a răspuns în locul ei.",
+    "temporaryAddressAskNew": "Este o adresă temporară care se schimbă de fiecare dată când Leafen pornește din nou. Cereți unui administrator adresa nouă.",
+    "askLeafenAddressNow": "Verificați adresa sau întrebați un administrator dacă adresa Leafen s-a schimbat.",
+    "safeRetryAtLeafenAddress": "Nimic nu a ajuns la Leafen, așa că puteți repeta operațiunea în siguranță la adresa Leafen.",
     "samlAccountCreationOff": "Această organizație nu creează conturi noi la conectarea cu contul companiei.",
     "samlAccountCreationOffNext": "Roagă administratorul organizației să te invite.",
     "samlRetryAfterInvite": "Conectează-te din nou după ce ai fost invitat.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Mută folderul de date pe un disc mai mare.",
     "railwayVolumeAlmostFull": "Volumul Railway al serverului este aproape plin.",
     "railwayVolumeTooSmall": "Volumul Railway al serverului este prea mic pentru a stoca acest lucru.",
-    "growRailwayVolume": "În Railway, deschide volumul serviciului Leafen și alege Live Resize. Volumele pot crește în planurile Hobby și Pro; volumul unui plan Trial sau Free rămâne la 0,5 GB.",
+    "growRailwayVolume": "În proiectul Railway, deschideți volumul atașat serviciului și alegeți Live Resize. Volumele pot fi mărite pe planurile Hobby și Pro; volumul unui plan Trial sau Free rămâne la 0,5 GB.",
     "readDoesNotChangeSavedData": "Această citire nu modifică datele salvate, așa că este sigur să reîncerci.",
     "reloadCurrentBackupBeforeChoosingAnother": "Reîncarcă backupul curent înainte de a alege o altă acțiune.",
     "reloadCurrentBackupStateBeforeContinuing": "Reîncarcă starea backupului actual înainte de a continua.",
@@ -887,6 +899,9 @@
     "otherWorkspaceCantMoveOrLink": "Elementele nu pot fi mutate sau conectate între spații de lucru.",
     "makeItAnewInThatWorkspace": "Creează-l în acel spațiu de lucru și copiază-i conținutul. O pagină întreagă se mută sau se copiază acolo din opțiunea Mută în, alegând spațiul de lucru.",
     "otherWorkspaceRefusedAgain": "O nouă încercare este refuzată din același motiv.",
+    "destinationReadOnly": "Pagina în care ar ajunge permite doar vizualizarea sau comentariile, așa că nu poate fi editată.",
+    "chooseEditablePlaceOrAskEdit": "Alege o destinație în care poți edita sau solicită acces de editare la acea pagină.",
+    "destinationReadOnlyRefusedAgain": "Repetarea este refuzată până la obținerea dreptului de editare la acea pagină.",
     "signInEndedForThisBrowser": "Sesiunea de conectare a acestui browser a expirat sau a fost încheiată.",
     "signInEndedForThisApp": "Sesiunea de conectare a acestei aplicații a expirat sau a fost încheiată.",
     "signInAgainToContinue": "Conectează-te din nou pentru a continua.",
@@ -914,6 +929,9 @@
     "pageInTrashCantChange": "O pagină din Coșul de gunoi nu poate fi modificată până când nu este restaurată.",
     "restorePageThenTryAgain": "Restaurează pagina din Coșul de gunoi, apoi încearcă din nou.",
     "tryAgainOnceRestored": "Dacă încerci din nou, nu va funcționa până când pagina este restaurată.",
+    "databaseItemInTrashCantChange": "Un element de bază de date din Coșul de gunoi nu poate fi modificat până când nu este restaurat.",
+    "restoreDatabaseItemThenTryAgain": "Restaurați elementul din Coșul de gunoi, apoi încercați din nou.",
+    "tryAgainOnceDatabaseItemRestored": "Reîncercarea nu va funcționa până când elementul nu este restaurat.",
     "optionNameHasComma": "Numele unei opțiuni nu poate conține virgulă (,).",
     "takeCommaOutOrSplitOption": "Elimină virgula sau împarte opțiunea în două.",
     "optionRefusedUntilRenamed": "Încearcă din nou după ce numele este schimbat.",

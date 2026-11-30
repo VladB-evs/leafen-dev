@@ -264,6 +264,11 @@ func (local *localServer) Client() http.Handler {
 	if strip := tabStripFiles(); strip != nil {
 		mux.Handle("/desktop-tabs/", strip)
 	}
+	// The Windows app prints a PDF export from a window of its own
+	// (print_file_windows.go).
+	if prints := pdfPrintPages(); prints != nil {
+		mux.Handle(pdfPrintPath, prints)
+	}
 	mux.Handle("/", singlePageFiles(web.Dist()))
 	return mux
 }

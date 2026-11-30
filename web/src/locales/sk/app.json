@@ -21,6 +21,8 @@
     "accept": "Prijať nový kľúč"
   },
   "serverMoved": {
+    "addressNotLeafen": "Táto adresa teraz nevedie na Leafen: namiesto neho odpovedalo niečo iné. Skontrolujte adresu alebo sa opýtajte správcu, či sa adresa Leafenu nezmenila.",
+    "addressNotLeafenQuick": "Táto dočasná adresa už nevedie na Leafen: mení sa pri každom ďalšom spustení Leafenu. Požiadajte správcu o novú adresu.",
     "text": "Údaje tohto servera sa presunuli na iný server. Zmeny vykonané tu sa neukladajú.",
     "textNoAddress": "Údaje tohto servera sa presunuli na iný server. Zmeny vykonané tu sa neukladajú. Otvorte Leafen na adrese servera, ktorý údaje prevzal.",
     "open": "Otvoriť nový server",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Tento server má teraz trvalú adresu {{address}}. Táto adresa tu stále funguje; ak ju chcete používať odvšadiaľ, pokračujte tam.",
     "goOn": "Pokračovať na trvalej adrese",
+    "temporaryOffer": "Tento server má teraz dočasnú adresu {{address}}. Mení sa pri každom ďalšom spustení Leafenu, zatiaľ čo táto adresa tu funguje ďalej; pokračujte tam, aby ste ju zatiaľ mohli používať odkiaľkoľvek.",
+    "temporaryGoOn": "Pokračovať na dočasnej adrese",
     "dismiss": "Zavrieť",
     "failed": "Nepodarilo sa preniesť prihlásenie. Skúste to znova alebo sa tam prihláste pomocou kódu."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Pridať na plochu"
   },
   "localReach": {
-    "loopbackOnly": "Túto adresu môže otvoriť len tento počítač",
+    "unreached": "Odkazy sa vytvárajú pomocou {{address}}, ktorá už nevedie na tento server: kým správca nezmení adresu spustenia servera (LEAFEN_PUBLIC_URL), nebudú sa otvárať.",
+    "fixAddress": "Zmeniť adresu",
+    "loopbackOnly": "Túto adresu môže otvoriť len tento počítač.",
     "homeOnly": "Túto adresu môžu otvoriť len zariadenia v tej istej sieti.",
-    "turnOn": "Zapnúť prístup zvonku"
+    "turnOn": "Zapnúť prístup zvonku",
+    "keepAddress": "Nastaviť stálu adresu"
   },
   "startupRecovery": {
     "slowTitle": "Leafen sa spúšťa dlhšie ako obvykle",

@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} təqvimi",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} element",
+    "ariaLabel_one": "{{date}}, {{count}} element",
+    "ariaLabel_other": "{{date}}, {{count}} element",
     "newRowAriaLabel": "{{date}} tarixində yeni sətir"
   },
   "card": {

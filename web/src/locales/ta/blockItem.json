@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "இங்கே தொகுதியை நகர்த்த முடியாது",
   "copyViewLink": "காட்சிக்கான இணைப்பை நகலெடு",
   "deletedBlock": "1 தொகுதி நீக்கப்பட்டது",
-  "deletedBlocks": "{{count}} தொகுதிகள் நீக்கப்பட்டன",
+  "deletedBlocks_one": "{{count}} பிளாக் நீக்கப்பட்டது",
+  "deletedBlocks_other": "{{count}} பிளாக்குகள் நீக்கப்பட்டன",
   "duplicateView": "பார்வையை நகலெடு",
   "editIcon": "ஐகானைத் திருத்து",
   "editLayout": "தளவமைப்பைத் திருத்து",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "பட விளக்கக்குறிப்பு",
     "closePreview": "பட முன்னோட்டத்தை மூடு",
+    "closeKey": "Esc",
     "editLink": "இணைப்பைத் திருத்து",
     "invalidLink": "சரியான பட இணைப்பை ஒட்டவும்.",
     "preview": "பட முன்னோட்டம்",
@@ -164,7 +166,11 @@
     "cropFailed": "படத்தை வெட்ட முடியவில்லை. தற்போதைய படம் அப்படியே வைக்கப்படும்.",
     "loadFailed": "படத்தை ஏற்ற முடியவில்லை.",
     "notFound": "படக் கோப்பு இல்லை.",
-    "failedAt": "{{host}} (பிழை {{status}})"
+    "failedAt": "{{host}} (பிழை {{status}})",
+    "back": "பின்செல்",
+    "next": "அடுத்து",
+    "place_one": "{{count}} இல் {{position}}",
+    "place_other": "{{count}} இல் {{position}}"
   },
   "media": {
     "audioCaption": "ஒலி விளக்கக்குறிப்பு",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{app}} இல் {{fileName}} திற",
     "previewNamed": "{{fileName}} முன்னோட்டம்",
     "previewDownload": "பதிவிறக்கு",
+    "previewDownloadDocument": "கோப்பைப் பதிவிறக்கு",
     "previewFailed": "இந்த ஆவணத்தை இங்கே முன்னோட்டமாகப் பார்க்க முடியாது. திறக்க இதைப் பதிவிறக்கவும்.",
     "previewUnavailable": "முன்னோட்டத்தை ஏற்ற முடியவில்லை",
     "previewUnavailableReason": "பிழை காரணமாக இந்தக் கோப்பு ஏற்றப்படவில்லை.",
@@ -228,6 +235,7 @@
     "previewAdded": "பக்கத்தில் சேர்க்கப்பட்டது",
     "previewAddFailed": "அந்தப் பக்கத்தில் சேர்க்க முடியவில்லை",
     "previewAddNoAccess": "சேர்க்க முடியவில்லை: அந்தப் பக்கத்தை உங்களால் திருத்த முடியாது",
+    "previewAddLocked": "சேர்க்க முடியவில்லை: அந்தப் பக்கம் பூட்டப்பட்டுள்ளது. முதலில் பக்கத்தின் மேல்பகுதியில் உள்ள “பூட்டப்பட்டது” என்பதிலிருந்து பூட்டைத் திறக்கவும்.",
     "previewCurrentPage": "தற்போதைய பக்கம்",
     "previewNoPages": "முடிவுகள் இல்லை",
     "previewNewPrivatePage": "புதிய தனிப்பட்ட பக்கம்",

@@ -279,7 +279,10 @@ func notionMCPToolUnsupported(name string) bool {
 }
 
 // mcpUnsupportedToolsLast lists the tools Leafen doesn't have after the ones
-// it does, in their order, so an agent reads the tools it can use first.
+// it does, in their order, so an agent reads the tools it can use first;
+// one whose name is past the room Leafen's entry name leaves of Claude's 64
+// characters isn't listed, and answers as the others do when called
+// (agent_tool_name_room.go).
 func mcpUnsupportedToolsLast() mcp.Middleware {
 	return func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(ctx context.Context, method string, request mcp.Request) (mcp.Result, error) {
@@ -292,7 +295,7 @@ func mcpUnsupportedToolsLast() mcp.Middleware {
 			ordered.Tools = make([]*mcp.Tool, 0, len(listed.Tools))
 			for _, last := range []bool{false, true} {
 				for _, tool := range listed.Tools {
-					if notionMCPToolUnsupported(tool.Name) == last {
+					if notionMCPToolUnsupported(tool.Name) == last && (!last || agentToolNameFits(tool.Name)) {
 						ordered.Tools = append(ordered.Tools, tool)
 					}
 				}

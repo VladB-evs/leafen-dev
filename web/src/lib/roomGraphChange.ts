@@ -22,7 +22,7 @@ export type RoomGraphChange = {
   showWords(): void;
 };
 
-/** The tag of the frame the server tells a room a change of its lines with (ygo_room_publication.go). */
+/** The tag of the frame the server tells a room a change of its lines, or the text of a change, with (ygo_room_publication.go). */
 export const ROOM_GRAPH_CHANGE_FRAME = 100;
 
 type Listener = (change: RoomGraphChange) => void;
@@ -42,24 +42,37 @@ export function hearRoomGraphChanges(pageId: string, listener: Listener) {
 /**
  * Reads a change frame the page's room sent — y-websocket's decoder, past
  * the frame's tag, holds its payload as a VarString — and tells the page of
- * it; `showWords` puts the change's text into the page's own.
+ * it; `showWords` puts the change's text into the page's own. The text of a
+ * change the page didn't draw goes to `notShown`, which holds it for the
+ * page's blocks (lib/roomWordsBehindBlocks.ts): the room brings that text a
+ * moment later all the same, and drawn over the blocks before it, a line
+ * deleted elsewhere stood emptied until the page read the change. So does
+ * the text of a change told by its position alone (kind "words", the
+ * server's ygo_room_text_behind_graph.go), which holds no blocks to draw.
  */
-export function hearRoomGraphFrame(pageId: string, decoder: { arr: Uint8Array; pos: number }, showWords: (words: Uint8Array) => void) {
-  let change: Omit<RoomGraphChange, "showWords"> & { words?: string };
+export function hearRoomGraphFrame(pageId: string, decoder: { arr: Uint8Array; pos: number }, showWords: (words: Uint8Array) => void,
+  notShown?: (cursor: number, words: Uint8Array) => void) {
+  let change: Omit<RoomGraphChange, "showWords"> & { kind?: string; words?: string };
   try {
     change = JSON.parse(readVarString(decoder));
   } catch {
     return;
   }
+  const words = typeof change?.words === "string" && change.words
+    ? Uint8Array.from(atob(change.words), (character) => character.charCodeAt(0)) : null;
+  if (change?.kind === "words") {
+    if (words && Number.isSafeInteger(change.cursor) && change.cursor > 0) notShown?.(change.cursor, words);
+    return;
+  }
   if (!Number.isSafeInteger(change?.from) || change.cursor !== change.from + 1 || !Array.isArray(change.blocks)
     || !Array.isArray(change.orders) || !Array.isArray(change.removed ?? [])) return;
-  const words = typeof change.words === "string" && change.words
-    ? Uint8Array.from(atob(change.words), (character) => character.charCodeAt(0)) : null;
+  let shown = false;
   const told: RoomGraphChange = {
     from: change.from, cursor: change.cursor, blocks: change.blocks, orders: change.orders, removed: change.removed ?? [],
-    showWords: () => { if (words) showWords(words); },
+    showWords: () => { shown = true; if (words) showWords(words); },
   };
   for (const listener of [...listeners.get(pageId) ?? []]) listener(told);
+  if (!shown && words) notShown?.(change.cursor, words);
 }
 
 function readVarString(decoder: { arr: Uint8Array; pos: number }) {

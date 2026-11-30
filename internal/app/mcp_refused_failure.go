@@ -15,7 +15,21 @@ import (
 // call again and again, and found the cause only by taking things out one at
 // a time (2026-11-26: a column with one odd option refused every write of
 // it so). A failure for what may pass — busy, stopped, a page held — is said
-// as before; any other failure keeps its words.
+// as before; any other failure keeps its words. A refusal for a state the
+// change waits on — a wiki's database that stays with its wiki, a row
+// restored first — is such a refusal too, not a page changed since it was
+// read, though both answer 409: told to read the page again, an agent sent
+// the same change again to the same refusal (2026-11-29: replace_content on
+// a wiki's page, one line at a time).
+
+// mcpWikiBodyKept is why new Markdown for a wiki's page is refused: it would
+// take out the wiki's database, which stays with the wiki until it is undone
+// (wiki_database_guards.go), as Notion's API refuses any Markdown for a
+// wiki, which it reads as a database (seen 2026-11-29: PATCH
+// /v1/pages/{wiki}/markdown answered 400 "is a database, not a page").
+const mcpWikiBodyKept = "this page is a wiki, which notion-fetch reads as a database: its database and the pages in it " +
+	"stay with the wiki, so new Markdown can't take them out. Change the wiki's other lines with update_content or " +
+	"insert_content, or undo the wiki first"
 
 // mcpRefusedFailure is a call's failure (failure, its tool's error) as the
 // refusal its cause holds, when its words are a failure's (mcpStopFailures);
@@ -46,7 +60,8 @@ func mcpRefusalOf(failure error) error {
 		return mcpInvalid("%s", answered.message)
 	case errors.As(failure, &refusal) && strings.TrimSpace(refusal.reason) != "" && !mcpRefusalMayPass(refusal.kind):
 		return mcpInvalid("%s", refusal.reason)
-	case errors.As(failure, &graph) && graph.status == http.StatusBadRequest && strings.TrimSpace(graph.message) != "":
+	case errors.As(failure, &graph) && (graph.status == http.StatusBadRequest || graph.precondition) &&
+		strings.TrimSpace(graph.message) != "":
 		return mcpGraphReason(errMCPToolInvalid, graph)
 	case errors.As(failure, &notion) && strings.TrimSpace(notion.message) != "":
 		return mcpInvalid("%s", notion.message)

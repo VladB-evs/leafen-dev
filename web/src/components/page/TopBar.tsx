@@ -1,6 +1,6 @@
 import type { ProductStatusSink } from "@/lib/productStatus";
-import { pageLookup } from "@/lib/pageArchive";
-import { pageTrashRoot } from "@/lib/pageTrash"; import { barOffersShare, shareAsksEdit } from "@/lib/pageReaderChrome";
+import { pageLookup } from "@/lib/pageArchive"; import { parentLockHolds } from "@/components/moveRefusedDestinations"; import { lockedForMeHere } from "@/lib/pageUnlockSession";
+import { pageTrashRoot } from "@/lib/pageTrash"; import { barOffersShare, shareAsksEdit } from "@/lib/pageReaderChrome"; import { pageChangeLanded, sayPageChangeFailure } from "@/lib/pageChangeFailureWords";
 import { Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"; import { takeHandedRing } from "@/lib/overlayKinds"; import { focusAsByKeys } from "@/lib/lastPress";
 import { lazyScreen } from "@/lib/lazyScreen";
 import { useTranslation } from "react-i18next";
@@ -200,9 +200,9 @@ export function TopBar({
   const docked = barDockedPanel(onClosePanel, commentsPanelOpen), sidePanelOpen = docked !== null, commentsLook = barCommentsLook(docked, discussionsOpen);
   // Cmd/Ctrl+Shift+P with no block selected moves the page; with a row's
   // peek open, or its own page shown, its row (RowPeekAddTo). Not in the trash (as the page view reads it), nor locked
-  // for the reader — the page, or the database opened alone — whose menu has no 옮기기, as Notion's (seen 2026-11-14).
+  // for the reader — the page, or the database opened alone — whose menu has no 옮기기, as Notion's (seen 2026-11-14), nor under a page locked for them (parentLockHolds).
   const inTrash = useMemo(() => Boolean(page && pageTrashRoot(page, pageLookup(pages ?? [page]))), [page, pages]);
-  const canMove = Boolean(page && session && onPageChange && !inTrash && canEdit) && !(databaseAlone ? aloneLock?.lock.locked && !aloneLock.lock.unlockedForMe : page?.isLocked && !lockForMe?.unlockedForMe);
+  const canMove = Boolean(page && session && onPageChange && !inTrash && canEdit) && !(databaseAlone ? aloneLock?.lock.locked && !aloneLock.lock.unlockedForMe : (page?.isLocked && !lockForMe?.unlockedForMe) || (page && parentLockHolds(page, pageLookup(pages ?? [page]))));
   useEffect(() => {
     if (!canMove) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -283,10 +283,9 @@ export function TopBar({
   async function unlockForEveryone() {
     if (!page || !onPageMetadataChange) return;
     try {
-      const result = await onPageMetadataChange(page, { isLocked: false }, new AbortController().signal);
-      if (result === false) throw new Error("Page lock mutation failed.");
-    } catch {
-      notify(t("rowMenu:toast.couldntChangePageLock"), "error");
+      pageChangeLanded(await onPageMetadataChange(page, { isLocked: false }, new AbortController().signal));
+    } catch (error) {
+      sayPageChangeFailure(notify, error, t("rowMenu:toast.couldntChangePageLock"));
     }
   }
 
@@ -337,7 +336,7 @@ export function TopBar({
   return (
     <header className={styles.topbar} data-phone={phone ? "true" : undefined} data-topbar-bar>
       <TopBarSidebarToggle />
-      <div className={styles.left}>
+      <div className={styles.left} data-topbar-path>
         {pathPage && session && !phone ? (
           <TopBarTeamspaceCrumb page={pathPage} pages={pages ?? [pathPage]} session={session} onOpen={() => {
             setMenuOpen(false);
@@ -347,7 +346,7 @@ export function TopBar({
         {page ? (
           <TopBarBreadcrumbs
             currentOnly={phone}
-            onRenameCurrent={canEdit && !inTrash && !page.isLocked ? (at) => requestPageRename({ pageId: page.id, at }) : undefined}
+            onRenameCurrent={canEdit && !inTrash && !lockedForMeHere(page) ? (at) => requestPageRename({ pageId: page.id, at }) : undefined}
             page={pathPage ?? page}
             pages={pages ?? [page]}
             trailing={trailingCrumb}

@@ -1,4 +1,5 @@
 import type { CalendarDate } from "@internationalized/date";
+import { dateKey, shownDate, shownEndDate } from "./dateUtils";
 
 export type DateRangeEnd = "start" | "end";
 
@@ -36,4 +37,19 @@ export function rangeCalendarMarks(start: string | null, end: string | null, act
       return side ? { "data-range": side, "data-range-active": side === active ? "true" : undefined } : {};
     },
   };
+}
+
+/**
+ * The days a date marks on its editor's calendar, as Notion's date editor
+ * (seen 2026-11-29 in two tabs at two times — a database's date, both ends
+ * of its range and a date mention): the days it shows on for the reader
+ * (shownDate), so a time kept at 10:00 on November 16 in New York marks the
+ * 17th in Seoul. A day pressed there is that day on the date's own clock,
+ * whatever the calendar marked: pressing the 20th writes the 20th at 10:00
+ * in New York, which then marks the 21st, and pressing the marked 17th writes
+ * the 17th. A day, or a time on no clock of its own, marks the day written.
+ */
+export function shownCalendarDays(value: unknown): { start: string | null; end: string | null } {
+  const start = shownDate(value), end = shownEndDate(value);
+  return { start: start ? dateKey(start.date) : null, end: end ? dateKey(end.date) : null };
 }

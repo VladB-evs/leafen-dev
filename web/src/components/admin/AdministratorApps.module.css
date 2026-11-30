@@ -469,7 +469,7 @@
   border-top: 1px solid var(--border-default);
 }
 
-.jobRow > input {
+.jobRow > input, .jobRowCheck {
   margin-top: 3px;
 }
 

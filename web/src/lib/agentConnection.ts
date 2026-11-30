@@ -7,6 +7,7 @@
 import { i18next } from "@/i18n";
 import { hostReach, outsideAddress } from "./addressReach";
 import { claudeConnectorBlockingPort } from "./claudeConnector";
+import { unitsLeft } from "@/lib/serverClock";
 
 export { agentEntryNames } from "./agentEntryNames";
 
@@ -127,7 +128,7 @@ export function agentConnectionPrompt(input: {
   /** Whether the agent asks how to start (the code's offerStart); false says it is connected and offers nothing. */
   offerStart?: boolean;
 }): string {
-  const minutes = Math.max(1, Math.round((input.expiresAt - Date.now()) / 60_000));
+  const minutes = Math.max(1, unitsLeft(input.expiresAt, 60_000));
   const local = input.localOrigin && input.localOrigin !== input.publicOrigin ? input.localOrigin : "";
   // The person's language, which the agent then speaks with them (2026-10-16:
   // a Korean screen's text was English, and so were the agent's answers);
@@ -160,7 +161,7 @@ export function agentConnectionPrompt(input: {
     ...addresses,
     ...(which ? [which] : []),
     "",
-    t("byCode", { minutes }),
+    t("byCode", { count: minutes, minutes }),
     ...(local && input.publicOrigin ? [t("commandsFirst")] : []),
     `- ${t("claudeCode")}`,
     `  ${line("claude-code.sh")}`,

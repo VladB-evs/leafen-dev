@@ -191,9 +191,11 @@ func loadWikiConversionWindow(app core.App, jobID string) ([]wikiConversionItem,
 }
 
 // wikiConversionRows writes the rows a window of pages becomes: each page's
-// title, its owner (ownerOf), and the page above it in the wiki, in the
-// order the pages have beside one another. A page that changed since the
-// job found it stops the conversion.
+// title with its mentions and formatting (page_title_spans.go), as Notion's
+// wiki keeps a converted page's title (seen 2026-11-29: a bold word and a
+// page mention stayed, in its API and its table), its owner (ownerOf), and
+// the page above it in the wiki, in the order the pages have beside one
+// another. A page that changed since the job found it stops the conversion.
 func wikiConversionRows(
 	app core.App, ownerOf func(page *core.Record) string, workspaceID, contentOwnerID string, wikiPage *core.Record, ids wikiDatabaseIDs,
 	window []wikiConversionItem,
@@ -228,7 +230,7 @@ func wikiConversionRows(
 			return nil, err
 		}
 		values := map[string]graphRowValue{
-			ids.Title: {Type: graphValueTypeTitle, Value: title},
+			ids.Title: {Type: graphValueTypeTitle, Value: title, Spans: ordinaryPageTitleSpans(page)},
 			ids.Owner: {Type: graphValueTypePerson, Value: owner},
 		}
 		row := &graphDatabaseRow{ID: item.PageID, DataSourceID: ids.Source, Position: wikiRowPosition(page), Values: values}
@@ -297,10 +299,12 @@ func wikiRowPosition(page *core.Record) string {
 // turnPageIntoWikiRow makes a page of a wiki its wiki database's page, with
 // the public identity, comments and notification settings of one. It keeps
 // its place in the body of the page it sits under in the wiki and its place
-// among the pages there.
+// among the pages there; its title's spans are its row's title value's now
+// (wikiConversionRows), as a page turned into a database page's are.
 func turnPageIntoWikiRow(app core.App, workspaceID, pageID, sourceID, wikiPageID string) error {
 	result, err := app.DB().NewQuery(`
-		UPDATE {{leafen_pages}} SET [[data_source_id]] = {:sourceId}, [[parent_id]] = {:sourceId}, [[updated]] = {:now}
+		UPDATE {{leafen_pages}} SET [[data_source_id]] = {:sourceId}, [[parent_id]] = {:sourceId}, [[updated]] = {:now},
+			[[title_spans]] = ''
 		WHERE [[id]] = {:id} AND [[data_source_id]] = ''
 	`).Bind(dbx.Params{
 		"id": pageID, "sourceId": sourceID, "now": pageUpdatedNow(),

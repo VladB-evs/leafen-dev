@@ -26,6 +26,7 @@
   "editFiles": "{{name}}のファイルを編集",
   "editFilesProperty": "ファイルプロパティの編集",
   "filesSheetTitle": "ファイルプロパティ",
+  "notANumber": "数値ではありません",
   "editMultiSelect": "{{name}}のマルチセレクトを編集",
   "editMultiSelectProperty": "マルチセレクトプロパティの編集",
   "editPeople": "{{name}}のユーザーを編集",
@@ -101,6 +102,8 @@
   },
   "clearDate": "クリア",
   "endTime": "終了時間",
+  "invalidDate": "日付が無効です",
+  "invalidTime": "時間が無効です",
   "now": "今",
   "dateFormat": {
     "label": "日付の形式",
@@ -197,7 +200,7 @@
     "archived": "アーカイブされたページのみ"
   },
   "pagesPick": "ページを選択",
-  "pagesChosen": "{{count}}件選択済み",
+  "pagesChosen_other": "{{count}}件選択済み",
   "pagesMore": "さらに選択",
   "pagesChosenOne": "選択済み",
   "pagesChange": "選択を変更",

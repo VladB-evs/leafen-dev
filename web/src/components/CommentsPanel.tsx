@@ -39,6 +39,7 @@ import { giveNewCommentCaret } from "./editor/openedFieldCaret";
 import { focusedOpener } from "@/lib/lastPress";
 import { giveFocusBack } from "@/lib/focusGiveBack";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
+import { phoneScreen } from "@/lib/screenKind";
 
 export type CommentsPanelProps = Pick<CommentsPanelControllerInput, "tableRowIds"> & {
   activeCommentId?: string;
@@ -112,8 +113,11 @@ export function CommentsPanel(props: CommentsPanelProps) {
 }
 
 function DiscussionsPanel({
-  inline = false, inlineHostId: givenInlineHostId, autoFocus = true, onClose, canEditPage = false, canComment = true, ...input
+  inline = false, inlineHostId: givenInlineHostId, autoFocus: openedToWrite = true, onClose, canEditPage = false, canComment = true, ...input
 }: CommentsPanelProps) {
+  // On a phone "댓글 추가" over a title shows the field under it without the caret, no tools and no keyboard,
+  // as Notion's (seen 2026-11-29 in iPhone Safari and on a Galaxy A90, a letter typed after it going nowhere).
+  const autoFocus = openedToWrite && !(inline && phoneScreen());
   const all = input.all === true && !inline;
   const docked = all && input.docked === true;
   // On a phone a new comment, the page's or a line's, is written in a sheet

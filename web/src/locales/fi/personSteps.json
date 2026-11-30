@@ -35,6 +35,8 @@
     "serviceToken": "Käyttöoikeusvaltuus",
     "servicePassword": "Salasana",
     "serviceKeyValue": "API-avain",
-    "temporaryPassword": "Väliaikainen salasana"
+    "temporaryPassword": "Väliaikainen salasana",
+    "firstLink": "Linkki salasanan valintaan",
+    "firstLinkCode": "Linkin koodi"
   }
 }

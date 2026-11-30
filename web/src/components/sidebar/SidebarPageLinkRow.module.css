@@ -1,0 +1,33 @@
+/* A link's row shows the linked page's icon with the link's arrow at its foot,
+   as Notion's sidebar and page link do (seen 2026-11-29), and under the
+   pointer or the keys the chevron, keeping the arrow still as it turns
+   (seen 2026-11-30). */
+.icon {
+  position: relative;
+}
+.icon::after,
+.arrow::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 9px;
+  width: 14px;
+  height: 14px;
+  background: var(--mention-arrow) center / contain no-repeat;
+  pointer-events: none;
+}
+.arrow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+.row:not([data-hover-stale]):hover .arrow,
+.row:focus-visible .arrow,
+.row[data-keys-within] .arrow {
+  opacity: 1;
+}

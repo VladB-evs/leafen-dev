@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Page } from "@/types";
 import { safeStoredFileUrl } from "./urls";
 import { nativeWorkspaceFileIdFromLocator } from "./workspaceFileTransport";
-import { namesOtherPages, titleWithClosedMentions } from "./closedMentions";
+import { namesReadNow, titleWithClosedMentions } from "./closedMentions";
 import { subscribePeopleDirectory } from "./peopleDirectory";
 import type { TextSpan } from "./types";
 import { reportDesktopTabChrome, reportDesktopTabUnread } from "./desktopTabs";
@@ -177,11 +177,11 @@ export function useDocumentUnread() {
   return useSyncExternalStore(onDocumentUnread, () => unreadCount, () => 0);
 }
 
-// A title mentioning a page or database names it as it is now: renamed, the
-// window and its tab follow, as Notion's (closedMentions.ts).
+// A title mentioning a page, a database or a person names it as it is now:
+// renamed, the window and its tab follow, as Notion's (closedMentions.ts).
 if (typeof document !== "undefined") {
   subscribePeopleDirectory(() => {
-    if (cover || keptThroughReload || shown.opening || !namesOtherPages(shown.titleSpans)) return;
+    if (cover || keptThroughReload || shown.opening || !namesReadNow(shown.titleSpans)) return;
     const title = windowTitle();
     if (document.title === title) return;
     document.title = title;

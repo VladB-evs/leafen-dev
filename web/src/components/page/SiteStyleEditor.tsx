@@ -311,7 +311,7 @@ export function SiteStyleEditor(props: {
     {heading(t("siteBuilder:googleAnalyticsTitle"), true)}
     <p className={css.help}>{t("siteBuilder:googleAnalyticsHelp")}</p>
     <label className={css.field} data-site-analytics>{t("siteBuilder:googleAnalyticsField")}
-      <input value={preview.googleAnalyticsId} disabled={props.disabled} aria-invalid={!analyticsValid || Boolean(errors.googleAnalyticsId) || undefined}
+      <input value={preview.googleAnalyticsId} disabled={props.disabled} data-own-refusal aria-invalid={!analyticsValid || Boolean(errors.googleAnalyticsId) || undefined}
         onChange={(event) => props.onSitePreviewChange({ ...preview, googleAnalyticsId: event.target.value.trim().toUpperCase() })} />
     </label>
     <ShareErrorLine text={analyticsValid ? errors.googleAnalyticsId ?? "" : t("siteBuilder:googleAnalyticsInvalid")}
@@ -322,7 +322,7 @@ export function SiteStyleEditor(props: {
     {heading(t("siteBuilder:previewShare"), true)}
     <label className={css.field}>{t("siteBuilder:address")}
       <span className={css.slug} data-invalid={errors.slug ? "true" : undefined}><span>/site/</span>
-        <input value={props.siteSlug} disabled={props.disabled} aria-invalid={errors.slug ? true : undefined}
+        <input value={props.siteSlug} disabled={props.disabled} data-own-refusal aria-invalid={errors.slug ? true : undefined}
           onChange={(event) => props.onSlugChange(event.target.value)} data-site-slug /></span>
     </label>
     <ShareErrorLine text={errors.slug ?? ""} className={css.invalid} data-site-address-taken />

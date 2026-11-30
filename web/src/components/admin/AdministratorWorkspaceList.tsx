@@ -11,6 +11,7 @@ import own from "./AdministratorWorkspaceContent.module.css";
 import { administratorUserStyles as userStyles } from "./administratorUserManagementStyles";
 import { SettingsSectionTitle } from "@/components/settings/SettingsSectionTitle";
 import { EmptyLineReadFailed } from "@/components/settings/SettingsRowNotice";
+import { nameInitial } from "@/lib/nameInitial";
 
 /**
  * Every workspace on the server by name, with its owner, members, pages and
@@ -100,7 +101,7 @@ export function AdministratorWorkspaceList({ session }: { session: Session }) {
         {workspaces.map((workspace) => (
           <button key={workspace.id} type="button" className={`${userStyles.memberRow} ${own.openRow}`}
             data-admin-workspace-row={workspace.id} onClick={() => setOpened(workspace)}>
-            <span className={userStyles.memberAvatar} aria-hidden="true">{(workspace.name || "W").slice(0, 1).toUpperCase()}</span>
+            <span className={userStyles.memberAvatar} aria-hidden="true">{nameInitial(workspace.name)}</span>
             <span className={userStyles.memberText}>
               <strong>{workspace.name}</strong>
               <span className={userStyles.memberMetaWrap}>

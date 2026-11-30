@@ -8,7 +8,7 @@ import { newId } from "@/lib/ids";
 import { absolutePageUrl } from "@/lib/navigation";
 import { clipboardServer, otherClipboardServer, withoutThreadMarks } from "@/lib/clipboardServer";
 import { bigFontSize } from "@/lib/clipboardHtml";
-import { dateMentionCopyText, dateMentionDisplayText } from "./dateMentions";
+import { dateMentionCopyText, dateMentionShownCopyText } from "./dateMentions";
 import { DOMSerializer, Fragment, type DOMOutputSpec, type Schema } from "@tiptap/pm/model";
 import { nativeProjectionMeta } from "./nativeTiptapBinding";
 import { NativeTiptapLineKeys } from "./nativeTiptapLineKeys";
@@ -18,6 +18,7 @@ import { FieldTypedSpaces } from "./fieldTypedSpaces";
 import { NativeTiptapCaptionBound } from "./nativeTiptapCaptionBound";
 import { textLinkHref } from "./richtextUrlPolicy";
 import { readNativeInlineMetadata } from "./nativeTiptapInline";
+import { withCurrentMentionName } from "@/lib/peopleDirectory";
 import { otherServerContent, otherServerLine, pastedContent, type OtherServerCopy } from "./otherServerBlocks";
 import { suggestionSplitsPlugin } from "./nativeTiptapSuggestionSplits";
 import { underlineByItsKey } from "./underlineKey";
@@ -193,13 +194,15 @@ export function nativeAtomCopyText(attrs: { text?: unknown; payload?: unknown })
   const value = atomPayload(attrs.payload);
   const text = (key: string) => typeof value[key] === "string" ? value[key] as string : undefined;
   const date = value.mention === "date" ? text("date") : undefined;
-  return date ? dateMentionCopyText(date, text("dateEnd") ?? "", text("dateFormat"), text("dateTimeFormat")) : String(attrs.text ?? "");
+  return date ? dateMentionCopyText(date, text("dateEnd") ?? "", text("dateFormat"), text("dateTimeFormat"), text("dateTimeZone"))
+    : String(attrs.text ?? "");
 }
 
 /**
  * What an atom gives other apps when words are copied from within one line,
  * as Notion's (seen 2026-11-13): what its chip shows — a date mention's
- * words as they read today ("@내일", "@2026년 12월 24일"), a person's
+ * words as they read today ("@내일", "@2026년 12월 24일"), on its own clock
+ * and naming it when that is not the reader's (dateMentionShownCopyText), a person's
  * "@이름", a page's or database's title after "@" in text and linked
  * without it in markup; an inline equation its TeX between "$"s in text and
  * the TeX alone in markup (seen 2026-11-14 and 2026-11-15: "줄 $x_1^2$ 끝",
@@ -209,10 +212,14 @@ export function nativeAtomCopyText(attrs: { text?: unknown; payload?: unknown })
 export function nativeAtomShownText(attrs: { text?: unknown; payload?: unknown }, markup = false, now = new Date()) {
   const value = atomPayload(attrs.payload);
   const text = (key: string) => typeof value[key] === "string" ? value[key] as string : undefined;
-  const words = String(attrs.text ?? "");
+  // A person's, page's or database's mention by what its chip reads now — a renamed person's name, a page's title —
+  // not the words it was written with (withCurrentMentionName, as NativeTiptapAtomView draws it).
+  const written = String(attrs.text ?? "");
+  const words = value.mention === "person" || value.mention === "page" || value.mention === "database"
+    ? withCurrentMentionName({ ...readNativeInlineMetadata(attrs.payload), text: written }).text ?? written : written;
   const at = (shown: string) => shown.startsWith("@") ? shown : `@${shown}`;
   const date = value.mention === "date" ? text("date") : undefined;
-  if (date) return at(dateMentionDisplayText(date, "", now, text("dateEnd") ?? "", text("dateFormat"), text("dateTimeFormat")));
+  if (date) return at(dateMentionShownCopyText(date, text("dateEnd") ?? "", text("dateFormat"), text("dateTimeFormat"), text("dateTimeZone"), now));
   if (value.mention === "person") return at(words);
   if (value.mention === "page" || value.mention === "database") return markup ? words : at(words);
   const equation = text("equation");

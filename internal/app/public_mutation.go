@@ -414,7 +414,7 @@ func removePublicMutationPermission(
 	return reconcileDatabasePageRuleGrantsOfPage(app, state.PageID)
 }
 
-func storePublicMutationState(app core.App, previousRevision int, state storedPublicMutationState) error {
+func storePublicMutationStateRow(app core.App, previousRevision int, state storedPublicMutationState) error {
 	if previousRevision == 0 {
 		_, err := app.DB().NewQuery(`
 			INSERT INTO {{leafen_public_mutation_states}}

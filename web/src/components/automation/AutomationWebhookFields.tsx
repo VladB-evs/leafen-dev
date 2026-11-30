@@ -45,7 +45,7 @@ export function AutomationWebhookFields({ action, number, surface, properties, p
     <div className={styles.webhook}>
       <p className={`${editStyles.fieldName} ${styles.urlName}`}>{t("webhookUrlLabel")}</p>
       <span className={styles.box} data-invalid={invalid || undefined}>
-        <input className={styles.input} aria-label={t("urlForAction", { number })} aria-invalid={invalid || undefined} value={action.url}
+        <input className={styles.input} aria-label={t("urlForAction", { number })} data-own-refusal aria-invalid={invalid || undefined} value={action.url}
           onChange={(event) => onChange({ ...action, url: event.target.value })} onBlur={() => setLeft(true)} />
       </span>
       {invalid ? <p className={styles.error} data-webhook-url-invalid>{t("webhookUrlInvalid")}</p> : null}

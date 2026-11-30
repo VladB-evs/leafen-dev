@@ -1,4 +1,5 @@
-import { detectKeyboardShortcutPlatform, isolatedShortcut, type KeyboardShortcutPlatform } from "./keyboardShortcuts";
+import { detectKeyboardShortcutPlatform, isolatedShortcut, shortcutCompactLabel, shortcutDisplayKeys, type KeyboardShortcutId,
+  type KeyboardShortcutPlatform } from "./keyboardShortcuts";
 
 /**
  * A menu row's shortcut written as a Mac shows it ("⌘⇧P"), in the form of
@@ -26,4 +27,10 @@ export function menuKeyHint(mac: string, platform: KeyboardShortcutPlatform = de
 export function guideKeyCap(mac: string, platform: KeyboardShortcutPlatform = detectKeyboardShortcutPlatform()) {
   if (platform === "mac") return Array.from(mac).map((character) => (character === "↵" ? "return ⏎" : character)).join(" ");
   return menuKeyHint(mac, platform).replace(/Enter$/u, "Enter ⏎");
+}
+
+/** A shortcut of the table as a menu row shows it, a Mac's in Notion's order, ⇧ before ⌥ ("⌘⇧⌥X", seen 2026-10-04). */
+export function shortcutMenuHint(id: KeyboardShortcutId) {
+  const platform = detectKeyboardShortcutPlatform();
+  return platform === "mac" ? shortcutCompactLabel(id, platform) : shortcutDisplayKeys(id, platform)[0]?.join("+");
 }

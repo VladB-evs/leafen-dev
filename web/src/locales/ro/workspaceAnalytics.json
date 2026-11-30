@@ -13,7 +13,9 @@
     "content": "Conținut",
     "search": "Căutare"
   },
-  "activeMembersChart": "Membri activi pe zi; {{count}} astăzi",
+  "activeMembersChart_one": "Membri activi în fiecare zi; {{count}} astăzi",
+  "activeMembersChart_few": "Membri activi în fiecare zi; {{count}} astăzi",
+  "activeMembersChart_other": "Membri activi în fiecare zi; {{count}} astăzi",
   "activeMembersOverTime": "Membri activi în timp",
   "engagement": "Implicarea utilizatorilor",
   "activeMembersCount_one": "{{count}} membru activ",

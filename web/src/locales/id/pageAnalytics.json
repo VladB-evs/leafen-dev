@@ -17,11 +17,11 @@
     "editedByOne": "<who>{{name}}</who> mengedit <page>{{page}}</page>",
     "editedByIntegration": "<who>{{name}}</who> mengedit <page>{{page}}</page>",
     "editedByTwo": "<first>{{first}}</first> dan <who>{{second}}</who> mengedit <page>{{page}}</page>",
-    "editedByMany": "<first>{{first}}</first> dan {{others}} lainnya mengedit <page>{{page}}</page>",
+    "editedByMany_other": "<first>{{first}}</first> dan {{count}} orang lainnya mengedit <page>{{page}}</page>",
     "editedThroughBySelf": "Anda mengedit <page>{{page}}</page> melalui {{connection}}",
     "editedThroughByOne": "<who>{{name}}</who> mengedit <page>{{page}}</page> melalui {{connection}}",
     "editedThroughByTwo": "<first>{{first}}</first> dan <who>{{second}}</who> mengedit <page>{{page}}</page> melalui {{connection}}",
-    "editedThroughByMany": "<first>{{first}}</first> dan {{others}} lainnya mengedit <page>{{page}}</page> melalui {{connection}}",
+    "editedThroughByMany_other": "<first>{{first}}</first> dan {{count}} orang lainnya mengedit <page>{{page}}</page> melalui {{connection}}",
     "lockedBySelf": "Anda mengunci <page>{{page}}</page>",
     "lockedByOne": "<who>{{name}}</who> mengunci <page>{{page}}</page>",
     "lockedByIntegration": "<who>{{name}}</who> mengunci <page>{{page}}</page>",
@@ -86,7 +86,7 @@
   "views": "Tayangan",
   "viewsTotal": "({{total}} total)",
   "chart": {
-    "label": "Tayangan per hari, total {{count}}",
+    "label_other": "Tampilan per hari, total {{count}}",
     "on": "Pada {{date}}",
     "total": "Total tayangan {{count}}",
     "unique": "Tayangan unik {{count}}"

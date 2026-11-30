@@ -21,6 +21,8 @@
     "accept": "Přijmout nový klíč"
   },
   "serverMoved": {
+    "addressNotLeafen": "Na této adrese teď Leafen neodpovídá: místo něj odpovědělo něco jiného. Zkontrolujte adresu, nebo se správce zeptejte, jestli se adresa Leafenu nezměnila.",
+    "addressNotLeafenQuick": "Tato dočasná adresa už k Leafenu nevede: mění se při každém dalším spuštění Leafenu. Požádejte správce o novou adresu.",
     "text": "Data tohoto serveru byla přesunuta na jiný server. Změny provedené zde se neukládají.",
     "textNoAddress": "Data tohoto serveru byla přesunuta na jiný server. Změny provedené zde se neukládají. Otevřete Leafen na adrese serveru, který data převzal.",
     "open": "Otevřít nový server",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Tento server má nyní trvalou adresu {{address}}. Tato adresa zde stále funguje; chcete-li ji používat odkudkoli, pokračujte tam.",
     "goOn": "Pokračovat na trvalé adrese",
+    "temporaryOffer": "Tento server má nyní dočasnou adresu {{address}}. Mění se při každém opětovném spuštění Leafenu, zatímco tato adresa zde funguje dál; prozatím tam pokračujte, abyste ji mohli používat odkudkoli.",
+    "temporaryGoOn": "Pokračovat na dočasné adrese",
     "dismiss": "Zavřít",
     "failed": "Přihlášení se nepodařilo přenést. Zkuste to znovu, nebo se tam přihlaste pomocí kódu."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Přidat na domovskou obrazovku"
   },
   "localReach": {
-    "loopbackOnly": "Tuto adresu otevře jen tento počítač",
+    "unreached": "Odkazy se vytvářejí s adresou {{address}}, která už na tento server nevede: dokud správce nezmění počáteční adresu serveru (LEAFEN_PUBLIC_URL), neotevřou se.",
+    "fixAddress": "Změnit adresu",
+    "loopbackOnly": "Tuto adresu může otevřít jen tento počítač.",
     "homeOnly": "Tuto adresu otevřou jen zařízení ve stejné síti.",
-    "turnOn": "Zapnout přístup zvenčí"
+    "turnOn": "Zapnout přístup zvenčí",
+    "keepAddress": "Nastavit trvalou adresu"
   },
   "startupRecovery": {
     "slowTitle": "Spuštění Leafenu trvá déle než obvykle",

@@ -289,10 +289,10 @@ func notionDataSourceMembershipBlock(
 
 // trashNotionDataSource sends a source to the trash where it stands in its
 // database, as Notion's (database_source_trash_in_place.go). One another
-// database links stays out of the trash while its database holds another
-// source of its own: its 30 days end by leaving that database, which would
-// leave the link pointing at nothing. withViews takes its views along, as
-// the database's 데이터 소스 관리 does.
+// database links goes too, as Notion's (seen 2026-11-30, through the API and
+// 데이터 소스 관리): the linked database shows it to read only meanwhile, and
+// an empty link once its 30 days end (database_gone_links_live.go).
+// withViews takes its views along, as the database's 데이터 소스 관리 does.
 func trashNotionDataSource(
 	event *core.RequestEvent,
 	ygo *pocketBaseYgoPersistence,
@@ -310,11 +310,6 @@ func trashNotionDataSource(
 		}
 		if !slices.Contains(content.dataSourceIDs(), container.DataSource) || content.trashedInPlace(container.DataSource) {
 			return contentGraphMutationPreparation{}, errDatabaseRowPageConflict
-		}
-		if len(content.ownDataSourceIDs()) > 1 {
-			if err := rejectLinkedDataSourceDetach(txApp, container.ContainerID, container.DataSource); err != nil {
-				return contentGraphMutationPreparation{}, err
-			}
 		}
 		return trashNotionDataSourceInPlace(txApp, entry, content, container, withViews)
 	}

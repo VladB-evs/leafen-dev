@@ -1,6 +1,11 @@
 package app
 
-import "slices"
+import (
+	"encoding/json"
+	"slices"
+
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+)
 
 // A relation limited to one page ("1개 페이지", its config's limit 1) holds
 // one page on each of its sides, as Notion's does: a side the change gives a
@@ -33,4 +38,46 @@ func keepDatabaseRelationLimit(current, next []string, limit int) ([]string, []s
 	}
 	keep := added[len(added)-1]
 	return []string{keep}, slices.DeleteFunc(slices.Clone(next), func(id string) bool { return id == keep })
+}
+
+// keepGraphRowRelationLimits keeps each relation a change writes to its
+// limit on the row it writes, as on its other side: the page given last in
+// place of those it held. Every write comes through here — the screen's, an
+// agent's, the API's, an import's —: kept only on the other side and in the
+// screen's cell, an agent's two pages in a relation limited to one both
+// went in, and its rollup added both (2026-11-29).
+func keepGraphRowRelationLimits(
+	app core.App, ownerID string, operations []graphOperation, properties map[string]databaseRelationPairProperty,
+) error {
+	for _, operation := range operations {
+		if operation.Kind != graphOperationKindUpsertRow || operation.Row == nil {
+			continue
+		}
+		row := operation.Row
+		for _, propertyID := range workspaceExportSortedKeys(row.Values) {
+			value := row.Values[propertyID]
+			property, known := properties[propertyID]
+			next := []string{}
+			if !known || value.Type != graphValueTypeRelation || databaseRelationLimit(property.Config) != 1 ||
+				graphRowValueIsCleared(value.Value) || json.Unmarshal(value.Value, &next) != nil || len(next) <= 1 {
+				continue
+			}
+			current, err := loadDatabaseRelationPairTargets(app, ownerID, row.ID, propertyID)
+			if err != nil {
+				return err
+			}
+			// Pages it held already stay as they are, as with a limit set after them.
+			kept, _ := keepDatabaseRelationLimit(current, next, 1)
+			if len(kept) == len(next) {
+				continue
+			}
+			encoded, err := json.Marshal(kept)
+			if err != nil {
+				return err
+			}
+			value.Value = encoded
+			row.Values[propertyID] = value
+		}
+	}
+	return nil
 }

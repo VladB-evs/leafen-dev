@@ -15,9 +15,10 @@ import type { NativePageMetadataChange } from "@/lib/nativePageMetadata";
 import type { PageDuplicationOptions } from "@/lib/pageDuplicationService";
 import type { PageActionAccessReader } from "@/lib/pageActionAccess";
 import { usePageActionAccessReader } from "@/lib/pageActionAccessContext";
-import type { Page, Session } from "@/types";
+import type { Page, Session, Workspace } from "@/types";
+import { privateTopClosedTo } from "@/lib/privatePlaces";
 import { useProductPages } from "@/components/product/productPagesContext";
-import type { DatabaseFavoriteProjection, InlineDatabaseProjection } from "@/workspaceMembershipWire.generated";
+import type { DatabaseFavoriteProjection, InlineDatabaseProjection, SidebarPageLinkProjection } from "@/workspaceMembershipWire.generated";
 import { pageTreeMap } from "./pageTreeModel";
 import { createPageTreeStore, type PageTreeState, type PageTreeStore } from "./pageTreeRowStore";
 
@@ -32,6 +33,8 @@ export type PageTreeContextValue = {
   session: Session;
   pageAccess: PageActionAccessReader;
   canCreateRoot: boolean;
+  /** Whether the private pages' top won't take a page from where it is (privateTopClosedTo). */
+  privateRootClosed(page: Pick<Page, "id" | "parentId" | "teamspaceId">, copy: boolean): boolean;
   /**
    * Makes a page under the parent, or a row in a full-page database, which
    * opens on its own: then null. A parent the page list doesn't hold (a
@@ -66,13 +69,14 @@ const PageTreeContext = createContext<PageTreeContextValue | null>(null);
  * so a row draws again only for its own part (pageTreeRowStore.ts).
  */
 export type PageTreeRowContextValue = Pick<PageTreeContextValue,
-  | "session" | "pageAccess" | "canCreateRoot" | "onCreateSubpage" | "onDuplicatePage" | "onFavoriteChange" | "onOpenPage"
+  | "session" | "pageAccess" | "canCreateRoot" | "privateRootClosed" | "onCreateSubpage" | "onDuplicatePage" | "onFavoriteChange" | "onOpenPage"
   | "onPageChange" | "onPageMetadataChange" | "onStatus" | "onTransferBlock" | "setPageExpanded"> & { store: PageTreeStore };
 
 const PageTreeRowContext = createContext<PageTreeRowContextValue | null>(null);
 
 const NO_INLINE_DATABASES: readonly InlineDatabaseProjection[] = [];
 const NO_DATABASE_FAVORITES: readonly DatabaseFavoriteProjection[] = [];
+const NO_PAGE_LINKS: readonly SidebarPageLinkProjection[] = [];
 
 function sameMembers(left: ReadonlySet<string>, right: ReadonlySet<string>) {
   if (left.size !== right.size) return false;
@@ -102,8 +106,10 @@ export function PageTreeProvider({
   value,
 }: {
   children: ReactNode;
-  value: Omit<PageTreeContextValue, "expandedPageIds" | "favoritePageIds" | "pagesById" | "setPageExpanded" | "pageAccess"> & {
+  value: Omit<PageTreeContextValue, "expandedPageIds" | "favoritePageIds" | "pagesById" | "setPageExpanded" | "pageAccess" | "privateRootClosed"> & {
     favoritePageIds: readonly string[];
+    /** Whose private pages these are, and the pages shared with them, which aren't theirs. */
+    privatePlaces: { workspace?: Workspace | null; sharedPageIds: readonly string[] };
     /** Pages in the trash with the page above them: a favorite among them still draws its row. */
     trashedPages?: readonly Page[];
   };
@@ -113,6 +119,8 @@ export function PageTreeProvider({
   );
   const pagesById = useMemo(() => pageTreeMap([...(value.trashedPages ?? []), ...value.pages]), [value.pages, value.trashedPages]);
   const favoritePageIds = useMemo(() => new Set(value.favoritePageIds), [value.favoritePageIds]);
+  const { workspace, sharedPageIds } = value.privatePlaces;
+  const privateRootClosed = useMemo(() => privateTopClosedTo(workspace, new Set(sharedPageIds)), [workspace, sharedPageIds]);
   const pageAccess = usePageActionAccessReader();
   const scope = expandedPlace(value.session, value.pages);
   const scopeKey = `${scope.userId}:${scope.part}`;
@@ -182,6 +190,7 @@ export function PageTreeProvider({
     session: value.session,
     pageAccess,
     canCreateRoot: value.canCreateRoot,
+    privateRootClosed,
     onCreateSubpage,
     onDuplicatePage,
     onFavoriteChange,
@@ -206,6 +215,7 @@ export function PageTreeProvider({
     pageAccess,
     setPageExpanded,
     value.canCreateRoot,
+    privateRootClosed,
     value.pages,
     value.selectedPageId,
     value.session,
@@ -214,6 +224,7 @@ export function PageTreeProvider({
   const productPages = useProductPages();
   const inlineDatabases = productPages?.inlineDatabases ?? NO_INLINE_DATABASES;
   const databaseFavorites = productPages?.databaseFavorites ?? NO_DATABASE_FAVORITES;
+  const pageLinks = productPages?.pageLinks ?? NO_PAGE_LINKS;
   const treeState = useMemo<PageTreeState>(() => ({
     pages: value.pages,
     pagesById,
@@ -221,8 +232,9 @@ export function PageTreeProvider({
     expandedPageIds,
     favoritePageIds,
     inlineDatabases,
+    pageLinks,
     databaseFavorites,
-  }), [databaseFavorites, expandedPageIds, favoritePageIds, inlineDatabases, pagesById, value.pages, value.selectedPageId]);
+  }), [databaseFavorites, expandedPageIds, favoritePageIds, inlineDatabases, pageLinks, pagesById, value.pages, value.selectedPageId]);
   const [store] = useState(() => createPageTreeStore(treeState));
   useLayoutEffect(() => store.publish(treeState), [store, treeState]);
   const rowContext = useMemo<PageTreeRowContextValue>(() => ({
@@ -230,6 +242,7 @@ export function PageTreeProvider({
     session: value.session,
     pageAccess,
     canCreateRoot: value.canCreateRoot,
+    privateRootClosed,
     onCreateSubpage,
     onDuplicatePage,
     onFavoriteChange,
@@ -240,7 +253,7 @@ export function PageTreeProvider({
     onTransferBlock,
     setPageExpanded,
   }), [onCreateSubpage, onDuplicatePage, onFavoriteChange, onOpenPage, onPageChange, onPageMetadataChange, onStatus, onTransferBlock,
-    pageAccess, setPageExpanded, store, value.canCreateRoot, value.session]);
+    pageAccess, setPageExpanded, store, value.canCreateRoot, privateRootClosed, value.session]);
 
   return (
     <PageTreeContext.Provider value={context}>

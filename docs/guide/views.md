@@ -327,7 +327,6 @@ See the [MCP reference](../../MCP.md#notion-compatible-tool-surface), and
 - A database page's address always names the view on screen.
 - A timeline reopens where you left it without writing that into the view,
   so opening it shows nobody an edit.
-- A gallery card's preview is always 16:9 of its width.
 - A new chart picks its first property in the order the properties are
   listed.
 - A number chart's heading reads as words, such as "Hours sum".

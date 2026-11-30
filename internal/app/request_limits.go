@@ -1,6 +1,8 @@
 package app
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"net/http"
 	"net/netip"
@@ -35,6 +37,10 @@ const (
 	requestLimitWeightHeavy   = 2
 	requestLimitWeightOutside = 5
 	requestLimitWeightJob     = 30
+
+	// The browsers behind one hidden address (requestLimitHolders) share this
+	// many times each limit: an office's ten each at their own.
+	requestLimitHiddenShare = 10
 )
 
 // A server moving here sends a snapshot of many files, and only with the
@@ -76,7 +82,8 @@ var productionRequestLimits = []requestLimitDefinition{
 // is counted as themself wherever they connect from, so staff behind one
 // company address don't share one count and a person changing addresses
 // doesn't gain more; everything else, sign-in included, is counted by
-// address, an IPv6 address by its /64 (2026-10-18).
+// address, an IPv6 address by its /64 — behind an address a container's
+// port mapping hides, by browser (requestLimitHolders).
 func registerRequestLimits(event *core.ServeEvent) {
 	development := requestLimitProfileIsDevelopment(os.Getenv(requestLimitProfileEnvironment))
 	limits := make([]requestLimit, 0, len(productionRequestLimits))
@@ -88,6 +95,7 @@ func registerRequestLimits(event *core.ServeEvent) {
 		limits = append(limits, requestLimit{
 			definition: definition,
 			windows:    newRequestWindowLimiter(maximum, requestLimitWindowSeconds*time.Second),
+			shared:     newRequestWindowLimiter(maximum*requestLimitHiddenShare, requestLimitWindowSeconds*time.Second),
 		})
 	}
 
@@ -108,6 +116,8 @@ func registerRequestLimits(event *core.ServeEvent) {
 type requestLimit struct {
 	definition requestLimitDefinition
 	windows    *requestWindowLimiter
+	// shared counts all the browsers behind one hidden address together.
+	shared *requestWindowLimiter
 }
 
 // admitRequestLimits counts a request, by its weight, against the first
@@ -127,12 +137,18 @@ func admitRequestLimits(event *core.RequestEvent, limits []requestLimit) error {
 		if !requestLimitMatches(limit.definition.label, event.Request) {
 			continue
 		}
-		key := limit.definition.label + "\x00" + requestLimitHolder(event)
+		holder, shared := requestLimitHolders(event)
+		key, now := limit.definition.label+"\x00"+holder, time.Now()
 		weight := 1
 		if limit.definition.weighted {
 			weight = requestLimitWeight(event.Request)
 		}
-		allowed, wait := limit.windows.admitN(key, weight, time.Now())
+		allowed, wait := limit.windows.admitN(key, weight, now)
+		if allowed && shared != "" {
+			if allowed, wait = limit.shared.admitN(limit.definition.label+"\x00"+shared, weight, now); !allowed {
+				limit.windows.refundN(key, weight)
+			}
+		}
 		if !allowed {
 			event.Response.Header().Set("Retry-After", strconv.Itoa(requestWindowRetryAfter(wait)))
 			return router.NewTooManyRequestsError("", nil)
@@ -154,10 +170,39 @@ func requestLimitMatches(label string, request *http.Request) bool {
 // or else the address, an IPv6 address by its /64, which one line can
 // change at will.
 func requestLimitHolder(event *core.RequestEvent) string {
+	holder, _ := requestLimitHolders(event)
+	return holder
+}
+
+// requestLimitHolders is whom a request counts against, and, for one whose
+// person's address a container's port mapping hides
+// (container_gateway_address.go), the hidden address all its browsers
+// share: such a request counts by its browser behind that address, so one
+// person's wrong sign-ins don't stop the rest of an office, and all of them
+// together against requestLimitHiddenShare times the limit, so a visitor
+// who writes a new browser for each try isn't left uncounted.
+func requestLimitHolders(event *core.RequestEvent) (holder, shared string) {
 	if user, ok := authenticatedUser(event); ok {
-		return "person:" + user.Id
+		return "person:" + user.Id, ""
 	}
-	return "address:" + requestLimitAddress(event.RealIP())
+	address := "address:" + requestLimitAddress(event.RealIP())
+	if requestAddressHidden(event.Request) {
+		return requestLimitClient(event), address
+	}
+	return address, ""
+}
+
+// requestLimitClient is the address a request's tries count by: its own,
+// or behind an address a container hides, its browser there — the browser's
+// name and languages, which tell the office's apart well enough to share no
+// count while each has its own wrong tries.
+func requestLimitClient(event *core.RequestEvent) string {
+	address := "address:" + requestLimitAddress(event.RealIP())
+	if !requestAddressHidden(event.Request) {
+		return address
+	}
+	browser := sha256.Sum256([]byte(event.Request.UserAgent() + "\x00" + event.Request.Header.Get("Accept-Language")))
+	return address + "~" + hex.EncodeToString(browser[:8])
 }
 
 func requestLimitAddress(raw string) string {
@@ -186,7 +231,8 @@ func requestLimitAddress(raw string) string {
 func requestLimitWeight(request *http.Request) int {
 	path := request.URL.Path
 	switch {
-	case strings.HasPrefix(path, apiRoot+urlMetadataPath), strings.HasPrefix(path, apiRoot+coverImageSearchPath):
+	case strings.HasPrefix(path, apiRoot+urlMetadataPath), strings.HasPrefix(path, apiRoot+coverImageSearchPath),
+		strings.HasPrefix(path, apiRoot+"/public-content/") && strings.HasSuffix(path, "/linked-pdf"):
 		return requestLimitWeightOutside
 	case request.Method == http.MethodPost && (strings.HasSuffix(path, "/exports") || strings.HasSuffix(path, "/imports") ||
 		strings.HasSuffix(path, "/product-exports") || strings.HasSuffix(path, "/audit-exports") ||
@@ -250,7 +296,10 @@ func mapRequestLimitResponse(event *core.RequestEvent) error {
 
 // notionRateLimitError answers a Public API or MCP request over its limit as
 // Notion does: rate_limited, with the limit's reason and the wait in whole
-// seconds, as Retry-After gives it, in additional_data.
+// seconds, as Retry-After gives it, in additional_data. The wait there is a
+// string ("37"), not a number: Notion's request-limits page calls it "a
+// string of whole seconds" and its JavaScript SDK types every additional_data
+// value as a string (read 2026-11-29).
 func notionRateLimitError(event *core.RequestEvent, reason, retryAfter string, cause error) error {
 	return notionCompatibilityErrorWithData(
 		event, http.StatusTooManyRequests, "rate_limited", "Too many requests for now; try again in a little while.",

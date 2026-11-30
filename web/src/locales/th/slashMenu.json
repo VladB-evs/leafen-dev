@@ -18,7 +18,7 @@
     "Apps": "แอพ"
   },
   "itemStatus": "{{label}} ลำดับที่ {{position}} จาก {{total}} กด Enter เพื่อแทรก",
-  "listStatus": "มีคำสั่งบล็อค {{total}} รายการ",
+  "listStatus_other": "{{count}} คำสั่งบล็อกที่ใช้ได้",
   "noBlocks": "ไม่พบบล็อค",
   "noBlocksFor": "ไม่พบบล็อคสำหรับ “{{query}}”",
   "inlineEmoji": "อีโมจิ",

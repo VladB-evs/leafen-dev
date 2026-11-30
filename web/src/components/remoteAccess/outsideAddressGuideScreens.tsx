@@ -12,6 +12,8 @@ export type OutsideGuideWords = {
    * own (wails.localhost).
    */
   here: string;
+  /** Leafen opens at an address of its network: a phone on it opens the page there too. */
+  network: boolean;
   pageTitle: string;
   unreachable: string;
   doneTitle: string;
@@ -61,9 +63,20 @@ function Pair({ left, phone }: { left: ReactNode; phone: ReactNode }) {
   );
 }
 
+/** A phone's screen with Leafen's page open. */
+function PhonePage({ title }: { title: string }) {
+  return (
+    <span className={css.phonePage}>
+      <b>{title}</b>
+      <i /><i /><i /><i />
+    </span>
+  );
+}
+
 // The four scenes, in order: today only this computer opens Leafen and a
-// phone can't; a free Tailscale account signs in; Leafen has an address of
-// its own; a phone and a chat app on the internet open it there.
+// phone can't — or, at an address of its network, a phone there opens it at
+// the same address; a free Tailscale account signs in; Leafen has an address
+// of its own; a phone and a chat app on the internet open it there.
 export function outsideAddressGuideScreens(look: TailscaleGuideLook, W: OutsideGuideWords): ReactNode[] {
   const address = TS.address.replace(/^https:\/\//u, "");
   return [
@@ -71,10 +84,12 @@ export function outsideAddressGuideScreens(look: TailscaleGuideLook, W: OutsideG
       left={<Workspace host={W.here} title={W.pageTitle} />}
       phone={(
         <Phone host={W.here}>
-          <span className={css.unreachable}>
-            <i aria-hidden="true" />
-            {W.unreachable}
-          </span>
+          {W.network ? <PhonePage title={W.pageTitle} /> : (
+            <span className={css.unreachable}>
+              <i aria-hidden="true" />
+              {W.unreachable}
+            </span>
+          )}
         </Phone>
       )}
     />,
@@ -91,10 +106,7 @@ export function outsideAddressGuideScreens(look: TailscaleGuideLook, W: OutsideG
       left={<ChatApp W={W} />}
       phone={(
         <Phone host={address}>
-          <span className={css.phonePage}>
-            <b>{W.pageTitle}</b>
-            <i /><i /><i /><i />
-          </span>
+          <PhonePage title={W.pageTitle} />
         </Phone>
       )}
     />,

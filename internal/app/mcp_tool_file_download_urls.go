@@ -149,8 +149,8 @@ func resolveMCPFileDownload(app core.App, authority mcpAuthority, secret, refere
 	if err != nil {
 		return notionMCPFileDownloadURL{}, "", failedBecause(errMCPToolFailed, err)
 	}
-	address, err := mcpServerURL(authority.Resource,
-		apiRoot+strings.Replace(fileTransferDownloadCapabilityPath, "{token}", url.PathEscape(token), 1))
+	// Its path ends with the file's name, as Notion's signed URLs do (fileCapabilityNamedPath).
+	address, err := mcpServerURL(authority.Resource, fileCapabilityNamedPath(token, read.Record.GetString("original_name")))
 	if err != nil {
 		return notionMCPFileDownloadURL{}, "", failedBecause(errMCPToolFailed, err)
 	}
@@ -177,7 +177,7 @@ func mcpBlockFileReadable(app core.App, authority mcpAuthority, blockID, fileID 
 	if err != nil || !found || graphCalloutIconFileID(block.Type, json.RawMessage(block.Content)) != fileID {
 		return false
 	}
-	if _, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: block.WorkspaceID}, permissionWorkspaceRead); err != nil {
+	if _, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true, WorkspaceID: block.WorkspaceID}, permissionWorkspaceRead); err != nil {
 		return false
 	}
 	page, err := authorizePageBody(app, authority.PrincipalID, block.PageID, permissionWorkspaceRead)

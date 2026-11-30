@@ -12,7 +12,8 @@
     "content": "ഉള്ളടക്കം",
     "search": "തിരയൽ"
   },
-  "activeMembersChart": "ദിവസേനയുള്ള സജീവ അംഗങ്ങൾ; ഇന്ന് {{count}} പേർ",
+  "activeMembersChart_one": "ഓരോ ദിവസവുമുള്ള സജീവ അംഗങ്ങൾ; ഇന്ന് {{count}} പേര്",
+  "activeMembersChart_other": "ഓരോ ദിവസവുമുള്ള സജീവ അംഗങ്ങൾ; ഇന്ന് {{count}} പേര്",
   "activeMembersOverTime": "കാലക്രമേണയുള്ള സജീവ അംഗങ്ങൾ",
   "engagement": "ഉപയോക്തൃ ഇടപെടൽ",
   "activeMembersCount_one": "{{count}} സജീവ അംഗം",

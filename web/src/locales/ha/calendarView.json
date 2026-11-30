@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "Kalandar {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, abubuwa {{count}}",
+    "ariaLabel_one": "{{date}}, abu {{count}}",
+    "ariaLabel_other": "{{date}}, abubuwa {{count}}",
     "newRowAriaLabel": "Sabon layi a {{date}}"
   },
   "card": {

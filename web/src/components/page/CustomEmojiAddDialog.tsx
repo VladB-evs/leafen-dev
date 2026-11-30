@@ -154,7 +154,7 @@ export function CustomEmojiAddDialog({ anchor, uploadTarget, editing, onAdded, o
       // A new emoji's make that went unanswered is sent again once the
       // server answers, and the window ends as answered; meanwhile it says so.
       const waiting = !editing && sendAgain(error, () => save());
-      setError(waiting ? userErrorText(error, t("custom.uploadFailed")) : uploadRefusalReason(error) ?? t("custom.uploadFailed"));
+      setError(waiting ? userErrorText(error, t("custom.uploadFailed"), true) : uploadRefusalReason(error) ?? t("custom.uploadFailed"));
       setSaving(false);
     }
   }

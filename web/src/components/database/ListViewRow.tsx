@@ -1,4 +1,4 @@
-import { memo, useRef, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { memo, useRef, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { DbProperty, Page } from "@/lib/types";
 import { PageIconGlyph } from "../page/PageIcon";
@@ -115,19 +115,22 @@ export const ListViewRow = memo(function ListViewRow({ row, index, depth, hasChi
   const { t } = useTranslation(["listView", "tableView"]);
   const rowTitle = useRowDisplayTitle();
   const { readOnly, completion } = frame;
+  const listCell = (property: DbProperty, key?: string) => (
+    <CardValueTip key={key} name={property.name}><CardValuePress className={styles.listField} property={property} page={row}
+      environment={readOnly || locked ? undefined : frame.environment}>
+      {frame.ownValue?.(row.id, property.id) ?? <PropValue context={context} row={row} prop={property} interactive={false}
+        onOpenPage={(pageId) => ways.openRow(pageId)} />}
+    </CardValuePress></CardValueTip>
+  );
   const listValue = (property: DbProperty) => added && property.type === "date" && !row.properties?.[property.id] ? (
     <span key={property.id} className={styles.listAddDate} onPointerDown={() => ways.datePressed()}
       onClick={(event) => event.stopPropagation()} onKeyDown={keepLayerKeys}>
       <PropertyDateCell prop={property} value={null} rowId={row.id} inline emptyLabel={t("listView:addDate", { name: property.name })}
         onCommit={(value) => ways.commitDate(row.id, property.id, value)} />
     </span>
-  ) : (
-    <CardValueTip key={property.id} name={property.name}><CardValuePress className={styles.listField} property={property} page={row}
-      environment={readOnly || locked ? undefined : frame.environment}>
-      {frame.ownValue?.(row.id, property.id) ?? <PropValue context={context} row={row} prop={property} interactive={false}
-        onOpenPage={(pageId) => ways.openRow(pageId)} />}
-    </CardValuePress></CardValueTip>
-  );
+  ) : property.type === "files"
+    // A files value stands in a slot as wide as its files, its share of the row reckoned on that (DatabaseListRowRoom).
+    ? <span key={property.id} className={styles.listFilesSlot}>{listCell(property)}</span> : listCell(property, property.id);
   const isStructuralPlaceholder = row.__structuralPlaceholder === true;
   const title = isStructuralPlaceholder ? t("tableView:restrictedParent") : rowTitle(row);
   const statusValue = completion ? valueAsRead(row, completion.property) : null;
@@ -195,7 +198,7 @@ export const ListViewRow = memo(function ListViewRow({ row, index, depth, hasChi
       ) : (
         // What its values' pickers, drawn over the page, send here through React isn't the row's (CardValuePress).
         <div className={styles.listRow} role="button" tabIndex={0} data-row-card data-card-choice={line ?? row.id} data-card-title={title}
-          aria-label={t("listView:openRow", { title })}
+          aria-label={t("listView:openRow", { title })} style={valueShare(frame.leading.length + frame.others.length)}
           onClick={(e) => {
             if (!fromWithinCard(e)) return;
             // "페이지 이름 직접 편집": a plain press on the row, not on its values, types its title (titleCaretAt) on the line pressed.
@@ -334,4 +337,15 @@ function sameListRow(previous: ListViewRowProps, next: ListViewRowProps) {
     const properties = after.propsByDatabaseId[property.databaseId];
     return before.propsByDatabaseId[property.databaseId] === properties && !readsOtherRows(property, properties);
   });
+}
+
+/**
+ * A value's share of its row, past which it ends in "…" (DatabaseListRowRoom):
+ * the row over the properties shown, its title among them, rounded down, as
+ * Notion's list (seen 2026-11-29: 8% for 12, 5% for 17); a files value takes
+ * that share of its own slot (seen 2026-11-30).
+ */
+function valueShare(values: number): CSSProperties {
+  const share = Math.floor(100 / (values + 1));
+  return { "--list-value-share": `${share}cqi`, "--list-value-part": `${share}%` } as CSSProperties;
 }

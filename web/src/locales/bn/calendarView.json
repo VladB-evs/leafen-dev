@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} ক্যালেন্ডার",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}}টি আইটেম",
+    "ariaLabel_one": "{{date}}, {{count}}টি আইটেম",
+    "ariaLabel_other": "{{date}}, {{count}}টি আইটেম",
     "newRowAriaLabel": "{{date}}-এ নতুন সারি"
   },
   "card": {

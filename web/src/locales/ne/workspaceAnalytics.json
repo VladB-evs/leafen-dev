@@ -12,7 +12,8 @@
     "content": "सामग्री",
     "search": "खोज"
   },
-  "activeMembersChart": "दैनिक सक्रिय सदस्य; आज {{count}} जना",
+  "activeMembersChart_one": "हरेक दिन सक्रिय सदस्य; आज {{count}} जना",
+  "activeMembersChart_other": "हरेक दिन सक्रिय सदस्य; आज {{count}} जना",
   "activeMembersOverTime": "समयअनुसार सक्रिय सदस्य",
   "engagement": "प्रयोगकर्ता संलग्नता",
   "activeMembersCount_one": "{{count}} सक्रिय सदस्य",

@@ -7,6 +7,8 @@
 .frame > figure { width: 100% !important; max-width: 100%; height: 100%; margin: 0; }
 .frame [data-embed-frame] { width: 100%; height: 100% !important; margin: 0; border-radius: 1px; }
 .frame iframe { width: 100%; height: 100% !important; border: 0; }
+/* An uploaded embed's content fills the frame, not the height it keeps on the page. */
+.frame [data-embed-shape] { height: 100% !important; }
 /* A document in full screen is used at once, with no "상호 작용" first (EmbedInteractOverlay). */
 .frame [data-embed-interact] { display: none; }
 .frame [data-embed-frame] iframe { pointer-events: auto; filter: none; }

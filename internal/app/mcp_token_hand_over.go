@@ -37,10 +37,10 @@ type mcpHandsAllOverView struct {
 
 var (
 	mcpHandsAllOverAskEffect = mcpWords{
-		"켜면 이 토큰의 에이전트가 영구 삭제, 공유·공개·권한 바꾸기, 멤버·게스트 바꾸기, 계정·백업·조직 관리를 묻지 않고 바로 합니다. " +
+		"켜면 이 토큰의 에이전트가 " + mcpAskedActionsKo + "를 묻지 않고 바로 합니다. " +
 			"앱 감독 같은 관리자 안전장치는 그래도 묻습니다. 리펜의 토큰 화면이나 대화에서 언제든 다시 끌 수 있고, 끌 때는 묻지 않습니다.",
-		"Turned on, this token’s agent deletes for good, changes sharing, publishing, permissions, members or guests, and manages accounts, " +
-			"backups or the organization without asking. An administrator’s safeguards, such as approving every app action, still ask. " +
+		"Turned on, this token’s agent goes ahead without asking with " + mcpAskedActionsEn + ". " +
+			"An administrator’s safeguards, such as approving every app action, still ask. " +
 			"It can be turned off again anytime, on the token’s page in Leafen or in the conversation, without asking."}
 )
 

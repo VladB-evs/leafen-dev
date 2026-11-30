@@ -13,6 +13,6 @@
   "recentViewers": "最近の閲覧者",
   "edited": "（編集済み）",
   "replyCount_other": "{{count}}件の返信",
-  "replyCountMore": "{{count}}件以上の返信",
+  "replyCountMore_other": "{{count}}件以上の返信",
   "discussion": "ディスカッション"
 }

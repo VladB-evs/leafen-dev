@@ -78,6 +78,12 @@
     "added": "{{name}} je dodan u vaš radni prostor",
     "addToLibrary": "Dodaj u biblioteku emojija radnog prostora",
     "back": "Natrag",
+    "link": {
+      "or": "ili",
+      "placeholder": "Zalijepite poveznicu do slike…",
+      "next": "Dalje",
+      "noImage": "Na ovoj poveznici nije pronađena slika."
+    },
     "pasteHint": "ili {{mod}}+V da zalijepite sliku ili poveznicu",
     "pasteLinkHint": "Zalijepite poveznicu slike pomoću {{mod}}+V",
     "add": {

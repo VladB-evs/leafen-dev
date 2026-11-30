@@ -1,4 +1,5 @@
 import { peekModeOf } from "@/lib/pagePeek";
+import { textWidth } from "@/lib/textWidth";
 export type DatabaseViewTab = { id: string; name: string; type: string };
 
 export type DatabaseViewRowMode = "side" | "center" | "full";
@@ -16,12 +17,33 @@ function estimatedWidth(view: DatabaseViewTab, shows: DatabaseViewTabShows = "bo
   return (shows === "text" ? 24 : 48) + Math.min(140, Math.ceil(text));
 }
 
-// Notion keeps 80px past its tabs, where "N개 더 보기" goes, even while every
-// tab fits and its "+" shows there instead, and counts each tab with the 1px
-// after it (seen 2026-11-02 at 1300px: six tabs of 460 showed from a line of
-// 541 to its tools, not 540; five of 397 and "1개 더 보기" from 478, not 477).
-const OVERFLOW_ROOM = 80;
 const TAB_GAP = 1;
+
+/**
+ * The room Notion's views' row keeps past its tabs, whatever "N개 더 보기"
+ * itself takes (seen 2026-11-30 in Chrome at 1440, dpr 1, a database's width
+ * stepped a quarter pixel at a time over four sets of tabs, both ways): 80
+ * while every tab shows, 90 before they all show again once some are
+ * folded, and 85 for "N개 더 보기" — which is wider, so the line's end cuts
+ * it, a two-digit one more ("5개 더 보" seen 68 of its 84.5 wide).
+ */
+export type ViewTabRoom = { all: number; again: number; folded: number };
+export const VIEW_TAB_ROOM: ViewTabRoom = { all: 80, again: 90, folded: 85 };
+
+/**
+ * A tab as Notion reckons it when it folds its tabs: its name at 14px/500 in
+ * the browser's own sans-serif, not in the type it draws the name in, and 51
+ * more, the 1px to the next with them (seen 2026-11-30 over seven fold
+ * widths of four sets of tabs: "Default view", drawn 131.5 wide, reckoned
+ * 123.8, "qzx mmmmmmmmn" 184 as 171.6); 45 as an icon alone; 220 at most.
+ * A database's tabs and a version's tabs of it fold by it alike
+ * (visibleDatabaseViewTabs).
+ */
+export function reckonedViewTabWidth(name: string, shows: DatabaseViewTabShows) {
+  if (shows === "icon") return 45;
+  const text = textWidth(name, "500 14px", "sans-serif");
+  return text === null ? undefined : Math.min(220, (shows === "text" ? 25 : 51) + text);
+}
 
 /**
  * An inline database with one view keeps that view's tools in its title row,
@@ -35,31 +57,35 @@ export function viewToolsInTitleRow({ placement, viewCount, titleShown }: {
 }
 
 /**
- * Which tabs a tab line shows, as Notion's (seen 2026-10-06): every tab
- * when they fit with the room kept past them; else the first that fit with
- * the current one, and "N more" in that room; and where not two of them fit,
- * none — the current view alone shows as a picker of them all (seen
- * 2026-11-04: two tabs and "11개 더 보기" down to a 548px database, the
- * picker by 536, never one tab and "N more").
+ * Which tabs a tab line shows, as Notion's (seen 2026-10-06, and its room
+ * again 2026-11-30): every tab when they fit with the room kept past them
+ * (`room.all` while they all show, `room.again` once some are folded); else
+ * the first that fit with the current one before `room.folded`, and "N more"
+ * there; and where not two of them fit, none — the current view alone shows
+ * as a picker of them all (seen 2026-11-04 and 2026-11-30, never one tab and
+ * "N more").
  */
 export function visibleDatabaseViewTabs<View extends DatabaseViewTab>(
   views: readonly View[],
   activeId: string,
   availableWidth: number,
-  reservedWidth = 0,
+  /** The rooms kept past the tabs; a number, 80 kept every way and that much more for "N more" (a layout builder's tabs). */
+  reserve: ViewTabRoom | number = 0,
   shows: DatabaseViewTabShows = "both",
-  /** A tab's width as drawn, where it can be measured. */
+  /** A tab's width as reckoned, where it can be. */
   widthOf?: (view: View) => number | undefined,
+  /** Whether the line showed every tab when last drawn. */
+  allShown = true,
 ) {
   if (views.length === 0) return { visible: [], overflow: [], collapsed: false };
   // One view is its tab however narrow, never a picker of one: Notion's "내 작업"
   // beside a side peek shows "☑ 내 작업" with no "⌄" (seen 2026-11-15, a 242px row).
   if (views.length === 1) return { visible: [views[0].id], overflow: [], collapsed: false };
-  // The room past 80 is the "N more" label's own, so all tabs fit without it.
-  const bounded = Math.max(0, availableWidth - reservedWidth - OVERFLOW_ROOM);
+  const room = typeof reserve === "number" ? { all: 80, again: 80, folded: 80 + reserve } : reserve;
+  const bounded = Math.max(0, availableWidth - room.folded);
   const estimatedTabWidth = (view: View) => (widthOf?.(view) ?? estimatedWidth(view, shows)) + TAB_GAP;
   const total = views.reduce((sum, view) => sum + estimatedTabWidth(view), 0);
-  if (total <= availableWidth - OVERFLOW_ROOM) return { visible: views.map(({ id }) => id), overflow: [], collapsed: false };
+  if (total <= availableWidth - (allShown ? room.all : room.again)) return { visible: views.map(({ id }) => id), overflow: [], collapsed: false };
 
   const active = views.find(({ id }) => id === activeId) ?? views[0];
   const collapsed = { visible: [], overflow: views.map(({ id }) => id), collapsed: true };
@@ -68,8 +94,11 @@ export function visibleDatabaseViewTabs<View extends DatabaseViewTab>(
   let consumed = estimatedTabWidth(active);
   // The others in their order up to the first that doesn't fit, a shorter one
   // after it folded too: a widened chosen tab keeps "Default view" beside it,
-  // not a later "줄" (Notion's, seen 2026-11-07).
+  // not a later "줄" (Notion's, seen 2026-11-07); and one at least under "N
+  // more" — all fitting by `room.folded` but not by `room.again`, Notion's
+  // keeps its last under it (seen 2026-11-30).
   for (const view of views) {
+    if (admitted.length === views.length - 1) break;
     if (view.id === active.id) continue;
     const next = estimatedTabWidth(view);
     if (consumed + next > bounded) break;

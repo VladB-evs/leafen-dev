@@ -16,9 +16,10 @@ type pageParentRefusal struct {
 	reason string
 	busy   bool
 	denied bool
-	// crossing is the refusal of a new parent in another workspace, which a
-	// route answers as itself (other_workspace_refusal.go).
-	crossing error
+	// answer is a refusal a route answers as itself: a new parent in another
+	// workspace (other_workspace_refusal.go), or one the mover only views
+	// (destination_read_only_refusal.go).
+	answer error
 }
 
 // pageMetadataPlaceRefusal is where a page change puts the page, or why its
@@ -84,6 +85,11 @@ func pageMetadataPlaceRefusal(
 	// the same parent's pages is an edit.
 	if placeChanges || parentRequested && input.ParentID != page.GetString("parent_id") {
 		allowed, err := authorizePagePlaceMove(app, actorID, authorization, input.ParentID, destination)
+		if err == nil && !allowed && input.ParentID != "" {
+			if refusal := pageParentViewOnly(app, actorID, page.Id, input.ParentID); refusal != nil {
+				return pagePlace{}, refusal, nil
+			}
+		}
 		if err != nil || !allowed {
 			return pagePlace{}, refusedPlace(err == nil,
 				"moving a page there takes full access to it and leave to add pages to its new place", false, true), err
@@ -91,7 +97,7 @@ func pageMetadataPlaceRefusal(
 	}
 	movementRequested := input.Position != nil || input.ParentID != page.GetString("parent_id") || placeChanges
 	if movementRequested && lock == pageLockEnforced {
-		locked, err := pageMoveLockConflict(app, authorization, destinationPage)
+		locked, err := pageMoveLockConflict(app, actorID, authorization, destinationPage)
 		if err != nil || locked {
 			return pagePlace{}, refusedPlace(locked, "the page it leaves or the page it goes into is locked: unlock it first", false, false), err
 		}
@@ -131,15 +137,32 @@ func pageParentConflictReason(app core.App, actorID, pageID string, input pageMe
 // pageParentCrossing is the refusal of a new parent in another workspace.
 func pageParentCrossing(app core.App, pageID, from, parentID, to string) *pageParentRefusal {
 	crossing := workspaceCrossing{subject: "this page", from: from, place: "its new parent " + parentID, to: to, whole: pageID}
-	return &pageParentRefusal{reason: crossing.words(app), crossing: otherWorkspaceRefused(app, "parentId", crossing)}
+	return &pageParentRefusal{reason: crossing.words(app), answer: otherWorkspaceRefused(app, "parentId", crossing)}
+}
+
+// pageParentViewOnly is the refusal of a new parent the mover views, or
+// comments on, without edit access, when the page is theirs to move (its full
+// access): nil for any other, whose refusal stays the move's.
+func pageParentViewOnly(app core.App, actorID, pageID, parentID string) *pageParentRefusal {
+	// dropped read: chooses the refusal's words only; unread, the move's own refusal is told
+	if moves, err := mayMoveFromPage(app, actorID, pageID); err != nil || !moves {
+		return nil
+	}
+	// dropped read: chooses the refusal's words only; unread, the move's own refusal is told
+	if viewOnly, err := pageViewOnlyFor(app, actorID, parentID); err != nil || !viewOnly {
+		return nil
+	}
+	return &pageParentRefusal{reason: destinationReadOnlyWords("the new parent"), denied: true,
+		answer: destinationReadOnlyRefused("parentId", "the new parent")}
 }
 
 // answerPageParentRefused answers a page change its place refused: 409 with
-// the place's reason, a new parent in another workspace as such.
+// the place's reason, a new parent in another workspace, or one the mover
+// only views, as such.
 func answerPageParentRefused(event *core.RequestEvent, actorID, pageID string, input pageMetadataInput) error {
 	refusal := pageParentConflictReason(event.App, actorID, pageID, input, pageLockEnforced)
-	if refusal != nil && refusal.crossing != nil {
-		return apiErrorFrom(event, http.StatusConflict, errorCodePageMetadataConflict, "The page location can't be changed.", refusal.crossing)
+	if refusal != nil && refusal.answer != nil {
+		return apiErrorFrom(event, http.StatusConflict, errorCodePageMetadataConflict, "The page location can't be changed.", refusal.answer)
 	}
 	return apiError(event, http.StatusConflict, errorCodePageMetadataConflict,
 		pageParentRefusalMessage("The page location can't be changed.", refusal))

@@ -296,7 +296,7 @@ func (shape *notionShape) check(value *notionValue, path []string) []notionFault
 	}
 	switch shape.kind {
 	case notionUUID:
-		if !notionBodyUUID.MatchString(value.text) && !leafenOwnID.MatchString(value.text) {
+		if !notionBodyUUID.MatchString(value.text) && !leafenOwnObjectID(value.text) {
 			return []notionFault{{path: path, expect: shape.with("a valid uuid"), shown: notionShownValue(value)}}
 		}
 	case notionEmoji:

@@ -1,0 +1,24 @@
+/* A page a picker of a place to put something in can't take — its lock
+   keeps it as it is for the reader (SidebarPagePicker `takesIn`) — greys its
+   name alone, its mark and where it is as they were, a lock at its end, as a
+   move's or "페이지에 추가"'s place does (MoveToDialog.module.css .result),
+   rather than fading whole as a menu's disabled option (styles.css). */
+[data-sidebar-page-choice][data-disabled="true"].held {
+  opacity: 1;
+  cursor: default;
+}
+
+[data-sidebar-page-choice][data-disabled="true"].held span.heldName {
+  color: var(--text-secondary);
+}
+
+[data-sidebar-page-choice].held:hover,
+[data-sidebar-page-choice].held[data-active="true"] {
+  background: transparent;
+}
+
+.lock {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  color: var(--text-tertiary);
+}

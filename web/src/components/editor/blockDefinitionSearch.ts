@@ -84,8 +84,9 @@ export function matchBlocks(query: string, bounds: BlockSearchBounds, extra: rea
  * The line of an item's words the "/" search scores (blockMenuLine): its
  * words, its group's and its words again, as Notion's. Its words are the
  * row's search words (blockSearchWords), Korean then English on a Korean
- * screen, English on an English one and the shown name then English on
- * another, with the shown name at the line's end where it doesn't hold it
+ * screen, English on an English one and on another the shown name, that
+ * language's own words where it has some ("/みだし" finds 見出し1, "/表"
+ * テーブル) and English, with the shown name at the line's end where it doesn't hold it
  * ("/할 일" finds 할 일 목록, "/토글" 토글 제목4 · 전환); an item
  * without its own words — an app's — is found by its names and the words its
  * "/" item declares (docs/apps.md "Menu lines": "/parrot" finds the item that

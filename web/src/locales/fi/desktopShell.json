@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Tietoja Leafenista",
+      "preferences": "Asetukset…",
+      "restartToUpdate": "Käynnistä uudelleen ja ota päivitys käyttöön",
+      "checkForUpdates": "Tarkista päivitykset…",
+      "downloadingUpdate": "Ladataan päivitystä ({{percent}} %)",
+      "services": "Palvelut",
+      "hide": "Kätke Leafen",
+      "hideOthers": "Kätke muut",
+      "showAll": "Näytä kaikki",
+      "quitWithoutSavingTabs": "Lopeta tallentamatta välilehtiä",
+      "quit": "Lopeta",
+      "exitWithoutSavingTabs": "Poistu tallentamatta välilehtiä",
+      "exit": "Poistu"
+    },
+    "file": {
+      "title": "Tiedosto",
+      "newTab": "Uusi välilehti",
+      "newWindow": "Uusi ikkuna",
+      "reopenClosedTab": "Avaa uudelleen viimeksi suljettu välilehti",
+      "closeTab": "Sulje välilehti",
+      "print": "Tulosta…"
+    },
+    "edit": {
+      "title": "Muokkaa",
+      "undo": "Kumoa",
+      "redo": "Toista",
+      "cut": "Leikkaa",
+      "copy": "Kopioi",
+      "copyPageLink": "Kopioi nykyisen sivun linkki",
+      "copyPageName": "Kopioi nykyisen sivun nimi",
+      "paste": "Liitä",
+      "pasteAndMatchStyle": "Liitä ja sovita tyyli",
+      "selectAll": "Valitse kaikki",
+      "speech": "Puhe",
+      "startSpeaking": "Aloita puhuminen",
+      "stopSpeaking": "Lopeta puhuminen"
+    },
+    "view": {
+      "title": "Näytä",
+      "reload": "Lataa uudelleen",
+      "forceReload": "Pakota uudelleenlataus",
+      "developerTools": "Näytä/piilota kehittäjätyökalut",
+      "sidebar": "Näytä/piilota sivuvalikko",
+      "zoomIn": "Zoomaa sisään",
+      "zoomOut": "Zoomaa ulos",
+      "actualSize": "Todellinen koko",
+      "fullScreen": "Koko näyttö päälle/pois"
+    },
+    "history": {
+      "title": "Historia",
+      "back": "Takaisin",
+      "forward": "Eteenpäin"
+    },
+    "window": {
+      "title": "Ikkuna",
+      "minimize": "Pienennä",
+      "zoom": "Zoomaa",
+      "maximize": "Suurenna",
+      "previousTab": "Näytä edellinen välilehti",
+      "nextTab": "Näytä seuraava välilehti",
+      "bringAllToFront": "Tuo kaikki eteen"
+    },
+    "help": {
+      "title": "Ohje",
+      "troubleshooting": "Vianmääritys",
+      "showLogsInFinder": "Näytä lokit Finderissa",
+      "showLogsInExplorer": "Näytä lokit Resurssienhallinnassa",
+      "openConsole": "Avaa konsoli",
+      "documentation": "Avaa ohje ja dokumentaatio",
+      "whatsNewMac": "Avaa Leafenin uudet ominaisuudet macOS:lle",
+      "whatsNewWindows": "Avaa Leafenin uudet ominaisuudet Windowsille"
+    }
+  },
+  "update": {
+    "noConnection": "Päivityspalvelimeen ei saatu yhteyttä. Tarkista internetyhteys ja yritä sitten hetken kuluttua uudelleen.",
+    "latest": "Tämä Leafenin asennus on uusin versio.",
+    "downloading": "Uudempaa Leafen-versiota ladataan taustalla. Kun se on valmis, sovellusvalikosta voi käynnistää sovelluksen uudelleen uuteen versioon.",
+    "available": "Uusi Leafen-versio on saatavilla. Päivitä se Microsoft Storesta tai lataa uusi zip-tiedosto.",
+    "openDownloadPage": "Avataanko lataussivu?"
+  },
+  "tray": {
+    "serving": "Palvellaan tätä työtilaa",
+    "toggleCommandSearch": "Vaihda komentohaun tila",
+    "changeCommandSearchKey": "Vaihda komentohaun pikanäppäin",
+    "menuBarIcon": "Näytä Leafen valikkopalkissa",
+    "quit": "Lopeta Leafen",
+    "launch": "Avaa asetukset",
+    "openAtLogin": "Avaa Leafen kirjautuessasi",
+    "quickSearch": "Ota pikahaku käyttöön",
+    "keepInBackground": "Pidä taustalla",
+    "showImmediately": "Näytä heti"
+  },
+  "tabs": {
+    "newTab": "Uusi välilehti",
+    "back": "Takaisin",
+    "forward": "Eteenpäin",
+    "openSidebar": "Avaa sivuvalikko",
+    "closeSidebar": "Sulje sivuvalikko",
+    "closeTab": "Sulje välilehti, {{title}}",
+    "untitled": "Välilehti",
+    "appMenu": "Sovellusvalikko",
+    "inbox": "Postilaatikko",
+    "compose": "Uusi",
+    "untitledGroup": "Nimetön ryhmä",
+    "groupHead_one": "{{name}}, {{count}} välilehti",
+    "groupHead_other": "{{name}}, {{count}} välilehteä",
+    "expandGroup": "Laajenna {{name}}",
+    "collapseGroup": "Tiivistä {{name}}"
+  },
+  "caption": {
+    "minimize": "Pienennä",
+    "maximize": "Suurenna",
+    "restore": "Palauta",
+    "close": "Sulje"
+  },
+  "text": {
+    "addToDictionary": "Lisää sanakirjaan",
+    "disableSpellCheck": "Poista oikeinkirjoituksen tarkistus käytöstä",
+    "enableSpellCheck": "Ota oikeinkirjoituksen tarkistus käyttöön",
+    "openLinkInNewTab": "Avaa linkki uudessa välilehdessä",
+    "openLinkInNewWindow": "Avaa linkki uudessa ikkunassa",
+    "openLinkInBrowser": "Avaa linkki selaimessa",
+    "copyEmail": "Kopioi sähköpostiosoite",
+    "copyLink": "Kopioi linkki",
+    "copyImage": "Kopioi kuva",
+    "copyImageAddress": "Kopioi kuvan osoite",
+    "lookUp": "Hae ”{{text}}”",
+    "searchWithGoogle": "Hae Googlen avulla"
+  },
+  "panel": {
+    "imageFiles": "Kuvatiedostot",
+    "audioFiles": "Äänitiedostot",
+    "videoFiles": "Videotiedostot",
+    "customFiles": "Mukautetut tiedostot",
+    "extensionFile": "{{kind}}-tiedosto (.{{extension}})",
+    "format": "Muoto:",
+    "allFiles": "Kaikki tiedostot"
+  },
+  "fatal": {
+    "windowFailed": "Leafen-ikkunan avaaminen epäonnistui: {{error}}",
+    "webviewMissing": "Leafen tarvitsee Microsoft Edge WebView2 -ajonaikaisen ympäristön ikkunansa avaamiseen. Valitse OK, niin avaat sivun, jolla se on tarjolla. Asenna se ja avaa Leafen uudelleen."
+  }
+}

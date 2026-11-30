@@ -4,7 +4,7 @@
   "cantMoveBlockHere": "Tidak dapat memindahkan blok ke sini",
   "copyViewLink": "Salin tautan ke tampilan",
   "deletedBlock": "1 blok dihapus",
-  "deletedBlocks": "{{count}} blok dihapus",
+  "deletedBlocks_other": "{{count}} blok dihapus",
   "duplicateView": "Duplikatkan tampilan",
   "editIcon": "Edit ikon",
   "editLayout": "Edit tata letak",
@@ -128,6 +128,7 @@
   "image": {
     "caption": "Keterangan gambar",
     "closePreview": "Tutup pratinjau gambar",
+    "closeKey": "esc",
     "editLink": "Edit tautan",
     "invalidLink": "Tempel tautan gambar yang valid.",
     "preview": "Pratinjau gambar",
@@ -160,7 +161,10 @@
     "cropFailed": "Tidak dapat memotong gambar. Gambar saat ini dipertahankan.",
     "loadFailed": "Tidak dapat memuat gambar.",
     "notFound": "File gambar tidak ditemukan.",
-    "failedAt": "{{host}} (Kesalahan {{status}})"
+    "failedAt": "{{host}} (Kesalahan {{status}})",
+    "back": "Kembali",
+    "next": "Berikutnya",
+    "place_other": "{{position}} dari {{count}}"
   },
   "media": {
     "audioCaption": "Keterangan audio",
@@ -215,6 +219,7 @@
     "openNamedInApp": "Buka {{fileName}} di {{app}}",
     "previewNamed": "Pratinjau {{fileName}}",
     "previewDownload": "Unduh",
+    "previewDownloadDocument": "Unduh file",
     "previewFailed": "Dokumen ini tidak dapat dipratinjau di sini. Unduh untuk membukanya.",
     "previewUnavailable": "Tidak dapat memuat pratinjau",
     "previewUnavailableReason": "File ini tidak dapat dimuat karena terjadi kesalahan.",
@@ -224,6 +229,7 @@
     "previewAdded": "Ditambahkan ke halaman",
     "previewAddFailed": "Tidak dapat menambahkannya ke halaman itu",
     "previewAddNoAccess": "Tidak dapat menambahkannya: Anda tidak dapat mengedit halaman itu",
+    "previewAddLocked": "Tidak dapat menambahkannya: halaman itu terkunci. Buka kuncinya dari “Terkunci” di bagian atas halaman terlebih dahulu.",
     "previewCurrentPage": "Halaman saat ini",
     "previewNoPages": "Tidak ada hasil",
     "previewNewPrivatePage": "Halaman privat baru",

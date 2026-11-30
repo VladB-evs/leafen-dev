@@ -34,7 +34,7 @@ import { nativeOffsetAt, nativeRichTextToFragment, pmOffsetAt } from "./nativeTi
 import { nativeTiptapSelectionContext } from "./nativeTiptapSelectionContext";
 import { NativeTiptapReactContext, useNativeTiptapAdapter } from "./nativeTiptapReactContext";
 import { placeSlashBlock } from "./slashBlockPlacement"; import { applyBlockColor } from "./blockHandleModel";
-import { turnBlocksIntoPageIn } from "./blockMoveHistory";
+import { blockMoveRefusal, turnBlocksIntoPageIn } from "./blockMoveHistory";
 import { turnBlocksInto } from "./blockTurnInto";
 import { requestNativeTiptapEquation } from "./nativeTiptapInlineUiEvents";
 import { registerMentionQuery, showMentionQuery, withoutMentionQuery } from "./mentionQuery";
@@ -286,7 +286,7 @@ export function NativeTiptapMenus() {
       const next: Menu = { blockId: target.block.nativeId, occurrenceId: target.block.id,
         from,
         to: editor.state.selection.head,
-        value: { kind, query: trigger.query, trigger, anchor, only: previous?.value.only, newPageFirst: kind === "page-link" && triggerFor(target.text[trigger.start]) === "+", lineEmpty: target.text.length === trigger.end - trigger.start } };
+        value: { kind, query: trigger.query, trigger, anchor, only: previous?.value.only, newPageFirst: kind === "page-link" && triggerFor(target.text[trigger.start]) === "+", lineEmpty: target.text.length === trigger.end - trigger.start, composing: imeComposing(editor.view) } };
       menuRef.current = next; setMenu(next);
     }
     // An input method's commit ("＠" or "／" from a Japanese keyboard, a phone keyboard's "@there" ended by a space)
@@ -507,15 +507,14 @@ export function NativeTiptapMenus() {
     const current = latest.current.adapter, move = current.moveContext;
     const block = current.graph.blocks.find(candidate => candidate.id === range.blockId);
     if (!block || !move) return;
-    let cleared = false;
-    controller.run(() => { cleared = replace(range, []); });
-    if (!cleared) return;
+    // The typed "/…" stays in the line, out of the page's title: ⌘Z brings it back with the line, no caret (Notion's, 2026-11-29).
     try {
-      const caretAtTitle = await turnBlocksIntoPageIn(current, [block.id], false, destinationPageId, pageGraph);
+      const caretAtTitle = await turnBlocksIntoPageIn(current, [block.id], false, destinationPageId, pageGraph,
+        editor.state.doc.textBetween(range.from, range.to));
       void current.graphSync?.reread();
       caretAtTitle?.();
-    } catch {
-      move.onStatus?.(i18next.t("blockHandle:turnPageIn.failed"), "error");
+    } catch (error) {
+      move.onStatus?.(blockMoveRefusal(error, i18next.t("blockHandle:turnPageIn.failed")), "error");
     }
   }
   const pageIn: SlashPageIn | undefined = adapter.moveContext && !adapter.readOnly && !suggesting.active ? {

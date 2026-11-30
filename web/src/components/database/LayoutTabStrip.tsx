@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, ChevronDown, DotsHorizontal, DragHandleIcon, Plus } from "@/icons/leafen";
@@ -8,7 +8,7 @@ import { textWidth, useTextWidthsVersion } from "@/lib/textWidth";
 import { useDragReorder } from "@/lib/useDragReorder";
 import { DatabaseViewActionChoices, DatabaseViewActionsBeside, type DatabaseViewAction } from "./DatabaseTabMenus";
 import { databaseViewLabels } from "./databaseViewLabels";
-import { visibleDatabaseViewTabs } from "./databaseViewModel";
+import { reckonedViewTabWidth, VIEW_TAB_ROOM, visibleDatabaseViewTabs } from "./databaseViewModel";
 import sheet from "./databaseSheet";
 import listStyles from "./DatabaseViewList.module.css";
 
@@ -23,24 +23,28 @@ const ADD = "__add-tab";
  * builder twice): one line, the tabs that fit in the room before the tools
  * — or the whole line where none stand beside them — with the shown tab
  * among them, the rest under "N개 더 보기", which lists every tab, the shown
- * one ticked, under a search; the room is reckoned as a views' row's
- * (visibleDatabaseViewTabs: 80 kept past the tabs, each tab its name at
- * 14px/500 and 50 more, 1 apart). The builder's tabs stand 5 apart and its
- * "+" goes into the list as "새 보기" while some are folded. Notion's builder
- * reckons its tabs against its whole row and cuts its "N개 더 보기" under its
- * filter (seen twice); here the tools' room is never the tabs'. The
- * builder's list is its views' list (DatabaseViewList): each row with its
+ * one ticked, under a search. A row page's line folds as a views' row does
+ * (visibleDatabaseViewTabs with VIEW_TAB_ROOM: each tab its name in the
+ * browser's sans-serif and 51 more, 1 apart; 80 kept past them while all
+ * show, 90 before they show again, 85 for "N개 더 보기"), its end cutting
+ * the label where the tabs as drawn run past (Notion's row page and builder,
+ * seen 2026-11-30 in Chrome at 1440, dpr 1, its width stepped a quarter
+ * pixel at a time both ways). The builder's tabs stand 5 apart and its "+"
+ * goes into the list as "새 보기" while some are folded; they fold as drawn,
+ * "N개 더 보기" keeping its whole width before the tools (wholeMore), where
+ * Notion's builder cuts it at its filter: a label cut by a button can't be
+ * read or pressed whole. The builder's list is its views' list (DatabaseViewList): each row with its
  * handle, which moves the tab — the content tab too — and its "⋯" (seen
  * 2026-11-24 in two tabs at 640 and 1440); a page's has neither.
  */
-export function LayoutTabStrip({ tabs, activeId, renderTab, gap = 1, maxTab, after, onPick, onAdd, onMove, rowActions, listOpen, onListOpen, className, attributes }: {
+export function LayoutTabStrip({ tabs, activeId, renderTab, gap = 1, wholeMore = false, after, onPick, onAdd, onMove, rowActions, listOpen, onListOpen, className, attributes }: {
   tabs: LayoutStripTab[];
   activeId: string;
   renderTab(tab: LayoutStripTab): ReactNode;
   /** The room between two tabs. */
   gap?: number;
-  /** The widest a tab is drawn. */
-  maxTab?: number;
+  /** The builder's: its tabs fold as drawn, "N개 더 보기" keeping its whole width before the tools. */
+  wholeMore?: boolean;
   /** What follows the tabs while every one shows: the builder's "+". */
   after?: ReactNode;
   /** A tab chosen from the list. */
@@ -67,6 +71,8 @@ export function LayoutTabStrip({ tabs, activeId, renderTab, gap = 1, maxTab, aft
   const [room, setRoom] = useState(Number.POSITIVE_INFINITY);
   const [moreWidth, setMoreWidth] = useState(0);
   const [family, setFamily] = useState<string | null>(null);
+  // How far past its box the line's end is, at the tools' first button ("»" while it shows), which cuts what runs past it.
+  const [past, setPast] = useState(0);
   const [ownOpen, setOwnOpen] = useState(false);
   const open = listOpen ?? ownOpen, setOpen = (next: boolean) => { setOwnOpen(next); onListOpen?.(next); };
   const [query, setQuery] = useState("");
@@ -90,6 +96,8 @@ export function LayoutTabStrip({ tabs, activeId, renderTab, gap = 1, maxTab, aft
     const end = first ? edge(first.getBoundingClientRect(), "start") + sign * fold : edge(own, "end") - sign * (parseFloat(style.paddingInlineEnd) || 0);
     const next = Math.max(0, (end - start) * sign);
     setRoom((current) => Math.abs(current - next) > 0.5 ? next : current);
+    const reach = first ? Math.max(0, (edge(first.getBoundingClientRect(), "start") - edge(own, "end")) * sign) : 0;
+    setPast((current) => Math.abs(current - reach) > 0.5 ? reach : current);
     setFamily(style.fontFamily);
     const more = trigger.current?.getBoundingClientRect().width ?? 0;
     if (more > 0) setMoreWidth((current) => Math.abs(current - more) > 0.5 ? more : current);
@@ -112,14 +120,20 @@ export function LayoutTabStrip({ tabs, activeId, renderTab, gap = 1, maxTab, aft
     const more = trigger.current?.getBoundingClientRect().width ?? 0;
     if (more > 0 && Math.abs(more - moreWidth) > 0.5) setMoreWidth(more);
   });
+  // A tab as reckoned (reckonedViewTabWidth), or the builder's as drawn, the room past 80 its "N개 더 보기"'s own.
   const widthOf = (tab: LayoutStripTab) => {
+    if (!wholeMore) return reckonedViewTabWidth(tab.name, "both");
     const text = family ? textWidth(tab.name, "500 14px", family) : null;
-    return text === null ? undefined : Math.min(maxTab ?? Number.POSITIVE_INFINITY, 50 + text) + gap - 1;
+    return text === null ? undefined : 50 + text + gap - 1;
   };
+  // Whether every tab showed when last drawn: once some fold, they all show again only with more room (VIEW_TAB_ROOM).
+  const allShown = useRef(true);
   const views = tabs.map((tab) => ({ id: tab.id, name: tab.name, type: "table" }));
   const projected = Number.isFinite(room)
-    ? visibleDatabaseViewTabs(views, activeId, room, Math.max(0, moreWidth + 1 - 80), "both", (view) => widthOf(tabs.find((tab) => tab.id === view.id)!))
+    ? visibleDatabaseViewTabs(views, activeId, room, wholeMore ? Math.max(0, moreWidth + 1 - 80) : VIEW_TAB_ROOM, "both",
+      (view) => widthOf(tabs.find((tab) => tab.id === view.id)!), allShown.current)
     : { visible: tabs.map(({ id }) => id), overflow: [], collapsed: false };
+  useLayoutEffect(() => { allShown.current = !projected.collapsed && projected.overflow.length === 0; });
   const shown = tabs.filter((tab) => projected.visible.includes(tab.id));
   // Kept open while no tab is folded any more, it closes.
   const folds = projected.overflow.length > 0 || projected.collapsed;
@@ -173,7 +187,8 @@ export function LayoutTabStrip({ tabs, activeId, renderTab, gap = 1, maxTab, aft
       onClick={() => { setQuery(""); setBeside(null); setOpen(!open); }}>{body}</button>
   );
   return (
-    <div ref={ref} className={className} {...attributes} data-layout-tab-strip>
+    <div ref={ref} className={`${className} ${sheet.layoutTabStrip}`} {...attributes}
+      style={{ ...attributes?.style, "--layout-strip-past": `${past}px` } as CSSProperties} data-layout-tab-strip>
       {projected.collapsed && active ? opener(<>{active.icon}<span>{active.name}</span><ChevronDown size="small" aria-hidden="true" /></>, true) : (
         <>
           {shown.map((tab) => renderTab(tab))}

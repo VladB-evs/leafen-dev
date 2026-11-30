@@ -14,6 +14,14 @@
         "stateCheckAction": "እንደገና ከመሞከርዎ በፊት የኢሜይል ዝርዝሩን ያድሱ እና የማረጋገጫ መልእክቱን ይመልከቱ።"
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "የመለያ ቋንቋ ማስቀመጥ",
+        "deniedEffect": "ቋንቋዎ አልተቀመጠም።",
+        "uncertainEffect": "Leafen ቋንቋዎ መቀመጡን ማረጋገጥ አልቻለም።",
+        "stateCheckAction": "“ቀጥል”ን እንደገና ይጫኑ።"
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "የማሳወቂያ ቅንብሮችን ማምጣት",
@@ -677,6 +685,10 @@
     "reference": "ማጣቀሻ"
   },
   "meanings": {
+    "addressNotLeafen": "ይህ አድራሻ አሁን ወደ Leafen አይደርስም፦ በሱ ምትክ ሌላ ነገር ምላሽ ሰጠ።",
+    "temporaryAddressAskNew": "Leafen በየጊዜው ሲነሳ የሚቀየር ጊዜያዊ አድራሻ ነው። አዲሱን ከአስተዳዳሪ ይጠይቁ።",
+    "askLeafenAddressNow": "አድራሻውን ያረጋግጡ፣ ወይም የLeafen አድራሻ መቀየሩን አስተዳዳሪውን ይጠይቁ።",
+    "safeRetryAtLeafenAddress": "ወደ Leafen ምንም አልደረሰም፤ ስለዚህ በLeafen አድራሻ እንደገና ማድረግ ደህንነቱ የተጠበቀ ነው።",
     "samlAccountCreationOff": "ይህ ድርጅት በኩባንያ መግቢያ ጊዜ አዲስ መለያዎችን አይፈጥርም።",
     "samlAccountCreationOffNext": "የድርጅትዎን አስተዳዳሪ እንዲጋብዝዎት ይጠይቁ።",
     "samlRetryAfterInvite": "ጥሪ ከተደረገልዎ በኋላ እንደገና ይግቡ።",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "የውሂብ አቃፊውን ወደ ትልቅ ዲስክ ያንቀሳቅሱ።",
     "railwayVolumeAlmostFull": "የአገልጋዩ Railway ቮልዩም ሊሞላ ተቃርቧል።",
     "railwayVolumeTooSmall": "የአገልጋዩ Railway ቮልዩም ይህን ለመያዝ በጣም ትንሽ ነው።",
-    "growRailwayVolume": "በRailway ውስጥ የLeafen አገልግሎቱን ቮልዩም ይክፈቱና Live Resize ይምረጡ። ቮልዩሞች በHobby እና Pro እቅዶች ላይ ያድጋሉ፤ የTrial ወይም የFree እቅድ ቮልዩም ግን በ0.5 GB ላይ ይቆያል።",
+    "growRailwayVolume": "በRailway ፕሮጀክት ውስጥ ከአገልግሎቱ ጋር የተያያዘውን ጥራዝ ይክፈቱና Live Resize ይምረጡ። ጥራዞች በHobby እና Pro ዕቅዶች ላይ ያድጋሉ፤ የTrial ወይም Free ዕቅድ ጥራዝ ግን በ0.5 GB ላይ ይቀመጣል።",
     "readDoesNotChangeSavedData": "ይህ ንባብ የተቀመጠውን ውሂብ አይለውጥም፣ ስለዚህ እንደገና መሞከር ደህንነቱ የተጠበቀ ነው።",
     "reloadCurrentBackupBeforeChoosingAnother": "ሌላ እርምጃ ከመምረጥዎ በፊት የአሁኑን ምትኬ እንደገና ይጫኑ።",
     "reloadCurrentBackupStateBeforeContinuing": "ከመቀጠልዎ በፊት የአሁኑን የምትኬ ሁኔታ እንደገና ይጫኑ።",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "ነገሮችን በሥራ ቦታዎች መካከል ማዛወር ወይም ማገናኘት አይቻልም።",
     "makeItAnewInThatWorkspace": "በዚያ የሥራ ቦታ አዲስ ይፍጠሩና ይዘቱን ወደዚያ ይቅዱ። ሙሉ ገጽ ከ'Move to' ውስጥ የሥራ ቦታውን በመምረጥ ወደዚያ ይዛወራል ወይም ይቀዳል።",
     "otherWorkspaceRefusedAgain": "እንደገና መሞከር በዚያው ምክንያት ውድቅ ይደረጋል።",
+    "destinationReadOnly": "ወደሚሄድበት ገጽ ማየት ወይም አስተያየት መስጠት ብቻ ስለሚፈቀድ፣ ማርትዕ አይቻልም።",
+    "chooseEditablePlaceOrAskEdit": "ማርትዕ የሚቻልበትን ቦታ ይምረጡ፣ ወይም ለዚያ ገጽ የማርትዕ ፈቃድ ይጠይቁ።",
+    "destinationReadOnlyRefusedAgain": "ያንን ገጽ ማርትዕ እስኪችሉ ድረስ እንደገና መሞከር አይፈቀድም።",
     "signInEndedForThisBrowser": "የዚህ አሳሽ መግቢያ ጊዜው አልፏል ወይም ተቋርጧል።",
     "signInEndedForThisApp": "የዚህ መተግበሪያ መግቢያ ጊዜው አልፏል ወይም ተቋርጧል።",
     "signInAgainToContinue": "ለመቀጠል እንደገና ይግቡ።",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "በቆሻሻ መጣያ ውስጥ ያለ ገጽ ወደነበረበት እስኪመለስ ድረስ ሊቀየር አይችልም።",
     "restorePageThenTryAgain": "ገጹን ከቆሻሻ መጣያ ወደነበረበት ይመልሱ፣ ከዚያ እንደገና ይሞክሩ።",
     "tryAgainOnceRestored": "ገጹ ወደነበረበት እስኪመለስ ድረስ እንደገና ቢሞክሩም አይሰራም።",
+    "databaseItemInTrashCantChange": "በመጣያ ውስጥ ያለ የውሂብ ጎታ ንጥል እስኪመለስ ድረስ ሊለወጥ አይችልም።",
+    "restoreDatabaseItemThenTryAgain": "ንጥሉን ከመጣያ መልሰው ከዚያ እንደገና ይሞክሩ።",
+    "tryAgainOnceDatabaseItemRestored": "ንጥሉ እስኪመለስ ድረስ እንደገና መሞከር አይሳካም።",
     "optionNameHasComma": "የአማራጭ ስም ኮማ (,) ሊኖረው አይችልም።",
     "takeCommaOutOrSplitOption": "ኮማውን ያስወግዱ ወይም ሁለት አማራጮች ያድርጉት።",
     "optionRefusedUntilRenamed": "ስሙ ከተቀየረ በኋላ እንደገና ይሞክሩ።",

@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { arrowAlongRow } from "@/lib/readingDirection";
 import styles from "./DocumentSheetTabs.module.css";
 
 /**
@@ -32,7 +33,9 @@ export function DocumentSheetTabs({ names, at, onPick, label }: {
     {names.map((name, index) => <button key={`${index}:${name}`} type="button" role="tab" className={styles.tab}
       aria-selected={index === at} tabIndex={index === at ? 0 : -1} onClick={() => onPick(index)}
       onKeyDown={(event) => {
-        const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        // ← and → as the screen shows the tabs, from the right in a language read so.
+        const key = arrowAlongRow(event.key, event.currentTarget);
+        const step = key === "ArrowRight" ? 1 : key === "ArrowLeft" ? -1 : 0;
         if (!step) return;
         event.preventDefault();
         const next = (index + step + names.length) % names.length;

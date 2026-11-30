@@ -22,7 +22,8 @@ import { focusOpenedField } from "@/components/editor/openedFieldCaret";
 /**
  * A question of the form as Notion's builder shows it (seen 2026-10-04,
  * 2026-10-06): a card with the question and a "응답자의 답변" field; pointing
- * at it shows "질문 편집" (…) with the question's options — required, a
+ * at it shows "질문 편집" (…), and it or a press on the card (pressOpensOptions)
+ * opens the question's options — required, a
  * description, a long answer, its type and property, keeping the property's
  * name, moving, duplicating and removing.
  */
@@ -32,6 +33,24 @@ function MarkOf({ d }: { d: string }) {
 }
 const REQUIRED_MARK = "M10 3.5v13M4.4 6.75l11.2 6.5M15.6 6.75 4.4 13.25";
 const CONDITION_MARK = "M6 4.5v6.5a3 3 0 0 0 3 3h3.5M6 4.5a1.25 1.25 0 1 0 0-.01M15 14a1.25 1.25 0 1 0-.01 0";
+
+/**
+ * Whether a press on a question's card opens its options, as Notion's builder
+ * does (seen 2026-11-29 in Chrome, two tabs: a press on its answer field or on
+ * its head beside the name opened "질문 옵션"; one on the name or an option's
+ * name put the caret there, and "옵션 추가" added an option, without them). A
+ * press while they are open only closes them, the layer taking it; one in the
+ * options themselves is not on the card.
+ */
+function pressOpensOptions(target: EventTarget | null, card: HTMLElement | null) {
+  if (!(target instanceof Element) || !card?.contains(target)) return false;
+  // Up to the card only: the builder sits in the page's editable body.
+  const typedIn = `input, textarea, button, select, a, [contenteditable="true"], .${styles.questionTitleField}`;
+  for (let node: Element | null = target; node && node !== card; node = node.parentElement) {
+    if (node.matches(typedIn)) return false;
+  }
+  return true;
+}
 
 /** Where "질문 옮기기" sends a question: a step either way, or the group's first or last place. */
 export type FormQuestionMove = -1 | 1 | "first" | "last";
@@ -134,7 +153,8 @@ export function FormQuestionCard({
     </button>
   );
   return (
-    <section ref={card} className={styles.questionCard} data-form-question-editor={property.id} data-menu-open={menuOpen ? "true" : undefined}>
+    <section ref={card} className={styles.questionCard} data-form-question-editor={property.id} data-menu-open={menuOpen ? "true" : undefined}
+      onClick={(event) => { if (!menuOpen && pressOpensOptions(event.target, card.current)) setMenuOpen(true); }}>
       <div className={styles.questionTitleRow}>
         {/* A press beside the name, in its 10px either side or on its "*", puts the caret at that end of it, as Notion's
             (seen 2026-11-12); further off it does not. */}

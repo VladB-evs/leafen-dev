@@ -26,6 +26,7 @@
   "editFiles": "Bestanden {{name}} bewerken",
   "editFilesProperty": "Bestandseigenschap bewerken",
   "filesSheetTitle": "Bestandseigenschap",
+  "notANumber": "Dat is geen getal",
   "editMultiSelect": "Meerdere selecties {{name}} bewerken",
   "editMultiSelectProperty": "Eigenschap met meerdere selecties bewerken",
   "editPeople": "Personen {{name}} bewerken",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Wissen",
   "endTime": "Eindtijd",
+  "invalidDate": "Ongeldige datum",
+  "invalidTime": "Ongeldige tijd",
   "now": "Nu",
   "dateFormat": {
     "label": "Datumnotatie",
@@ -205,7 +208,8 @@
     "archived": "Alleen gearchiveerde pagina's"
   },
   "pagesPick": "Selecteer een pagina",
-  "pagesChosen": "{{count}} geselecteerd",
+  "pagesChosen_one": "{{count}} geselecteerd",
+  "pagesChosen_other": "{{count}} geselecteerd",
   "pagesMore": "Meer selecteren",
   "pagesChosenOne": "Geselecteerd",
   "pagesChange": "Selectie wijzigen",

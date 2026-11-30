@@ -105,8 +105,9 @@ function GuestLinks({ session, workspaceId, pageId, disabled, guestsAllowed }: {
       const held = heldElsewhere(failure);
       setError(code === "LEAFEN_ORGANIZATION_SHARING_SECURITY_BLOCKED" ? t("guestLinkBlocked")
         : code === accessRequestErrorCodes.guestInviteRequiresApproval ? t("guestLinkOwnersOnly")
-          // A chosen page the person can't give a link to is named not found (page_guest_link_refusals.go).
-          : code === "LEAFEN_PAGE_NOT_FOUND" ? t("guestLinkNoAccess")
+          // A chosen page the person can't give a link to: not found, or one they can open without full access
+          // (page_guest_link_page_refusal.go).
+          : code === "LEAFEN_PAGE_NOT_FOUND" || code === "LEAFEN_PERMISSION_DENIED" ? t("guestLinkNoAccess")
             // A chosen page an operation holds a while is named, when it isn't this one (page_held_refusal.go).
             : held ? t("guestLinkPageHeld", { title: title(held), held: userErrorText(failure, "") })
               : userErrorText(failure, t("guestLinkFailed")));

@@ -3,6 +3,7 @@
   "requestFailed": "Nu am putut finaliza acea cerere. Încearcă din nou.",
   "serverNotAnswering": "Serverul nu răspunde",
   "writeUncertain": "Serverul nu a răspuns, așa că nu se știe dacă s-a salvat. Se recitește după ce te conectezi.",
+  "writeUncertainTryAgain": "Serverul nu a răspuns, așa că nu se știe dacă operațiunea a fost efectuată. Încercați din nou după ce se conectează.",
   "serverUnreachable": "Serverul nu poate fi contactat. Încearcă din nou după reconectare.",
   "readUnanswered": "Serverul nu poate fi contactat. Se recitește după ce te conectezi.",
   "unreachableOpenPage": "Pagina nu a putut fi deschisă: serverul nu poate fi contactat.",

@@ -78,6 +78,12 @@
     "added": "Dodano emoji {{name}} do Twojej przestrzeni roboczej",
     "addToLibrary": "Dodaj do biblioteki emoji w przestrzeni roboczej",
     "back": "Wstecz",
+    "link": {
+      "or": "lub",
+      "placeholder": "Wklej link do obrazu…",
+      "next": "Dalej",
+      "noImage": "Nie znaleziono obrazu pod tym linkiem."
+    },
     "pasteHint": "lub {{mod}}+V, aby wkleić obraz lub link",
     "pasteLinkHint": "Wklej link do obrazu skrótem {{mod}}+V",
     "add": {

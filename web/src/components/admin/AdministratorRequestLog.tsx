@@ -7,7 +7,7 @@ import {
   type AdministratorRequestLog as RequestLog,
   type AdministratorRequestLogSuccessful as Successful,
 } from "../../administratorWire.generated";
-import { activeNumberLocale } from "../../lib/i18n";
+import { countText } from "../../lib/i18n";
 import { productErrorMessage } from "../../lib/productErrorPresentation";
 import { useNoticeFor } from "@/lib/useNoticeFor";
 import type { Session } from "../../types";
@@ -71,7 +71,6 @@ export function AdministratorRequestLog({ session }: { session: Session }) {
   }
 
   const days = RETENTION_DAYS.includes(retentionDays) ? RETENTION_DAYS : [...RETENTION_DAYS, retentionDays].sort((a, b) => a - b);
-  const count = (value: number) => value.toLocaleString(activeNumberLocale());
   return (
     <section className={styles.section} aria-labelledby="administrator-request-log-title" data-request-log>
       <div id="administrator-request-log-title" className={styles.sectionTitle}>{t("requestLog.title")}</div>
@@ -93,7 +92,7 @@ export function AdministratorRequestLog({ session }: { session: Session }) {
             </AppSelect>
           </SettingRow>
           <p className={styles.settingNote} data-request-log-entries>
-            {t("requestLog.entries", { count: saved.entries, entries: count(saved.entries), most: count(saved.maxEntries) })}
+            {t("requestLog.entries", { count: saved.entries, entries: countText(saved.entries), most: countText(saved.maxEntries) })}
           </p>
         </div>
       ) : null}

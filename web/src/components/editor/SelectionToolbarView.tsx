@@ -32,6 +32,7 @@ import styles from "./editorStyles.generated.module.css";
 import { readsRightToLeft } from "@/lib/readingDirection";
 import { placeCommentRow } from "./selectionToolbarRow";
 import { useOpenerAtOpen } from "./selectionToolbarPlace";
+import { useTurnPageInRow } from "./turnPageInRow";
 
 /** The page's suggesting mode the toolbar turns on or off. */
 export type SelectionToolbarSuggesting = { active: boolean; onChange(active: boolean): void };
@@ -266,15 +267,8 @@ export function SelectionToolbarView(props: SelectionToolbarViewProps) {
   // The picker holds the focus no more once left: then the text takes it.
   const focusTextRef = useRef(focusText); focusTextRef.current = focusText;
   useLayoutEffect(() => { if (linkLeft) focusTextRef.current?.(); }, [linkLeft]);
-  // "페이지 위치:" opens its pages beside the list, as the block menu's does.
-  const pageInRef = useRef<HTMLButtonElement>(null);
-  const openPageIn = () => {
-    const row = pageInRef.current, menu = turnMenuRef.current;
-    if (!onPageIn || !row || !menu) return false;
-    onPageIn({ row: row.getBoundingClientRect(), menu: menu.getBoundingClientRect(), returnFocusRef: pageInRef,
-      onLeaveList: () => closeTurn(false) });
-    return true;
-  };
+  // "페이지 위치:" opens its pages beside the list, as the block menu's does, → on it too (useTurnPageInRow).
+  const pageIn = useTurnPageInRow(onPageIn, turnMenuRef, () => closeTurn(false)), openPageIn = pageIn.open;
   const turnChecked = (choice: BlockTurnChoice) => activeType === choice.type && choice.type !== "column_list" && !choice.placeIn;
   // Opened by the pointer resting on its row, the list leaves the focus with
   // the chosen words, so nothing gives it back as it closes.
@@ -296,6 +290,7 @@ export function SelectionToolbarView(props: SelectionToolbarViewProps) {
     label: t("selectionToolbar:turnInto.label"), keyOf: item => item.key, textOf: item => blockTurnChoiceLabel(item),
     onAction: item => { if (!item.placeIn || !openPageIn()) turnInto(item); },
     firstKey: turnChoices.find(turnChecked)?.key, focusOnOpen: Boolean(turnMenu) && !turnByPointer, tabRings: true });
+  const litTurn = turnChoices.find(choice => choice.key === turnCollection.state.selectionManager.focusedKey);
   // "최근 사용" is read as the menu opens: the colors used lately, newest first.
   const recent = useMemo(() => {
     if (!colorsOpen) return [];
@@ -459,18 +454,19 @@ export function SelectionToolbarView(props: SelectionToolbarViewProps) {
         </button>}
       </div>}
       </div>
-      {turnOpen && <><div {...turnCollection.menuProps} ref={turnMenuRef} className={styles.tbTurnMenu}
+      {turnOpen && <><div {...turnCollection.menuProps} ref={turnMenuRef} className={styles.tbTurnMenu} onKeyDown={event => {
+        if (!pageIn.openByKey(event, Boolean(litTurn?.placeIn))) turnCollection.menuProps.onKeyDown?.(event); }}
         onPointerEnter={turnHover(true)} onPointerLeave={turnHover(false)}
         style={{ ...popoverPlacementStyle(turnMenu), width: TURN_MENU_WIDTH }}>
         {turnChoices.map(choice => <NativeMenuItem key={choice.key} state={turnCollection.state} itemKey={choice.key}
           className={styles.tbTurnItem} data-turn-menu-item={choice.key} role="menuitemradio" aria-checked={turnChecked(choice)}
-          buttonRef={choice.placeIn ? pageInRef : undefined}>
+          buttonRef={choice.placeIn ? pageIn.rowRef : undefined}>
           {({ labelProps }) => <><span className={styles.tbTurnGlyph} aria-hidden="true"><BlockIcon type={choice.placeIn ? "link_to_page" : choice.type} size="regular" /></span>
             <span {...labelProps}>{blockTurnChoiceLabel(choice)}</span>
             {turnChecked(choice) && <CheckIcon className={styles.colorCheck} size="small" aria-hidden="true" />}
             {choice.placeIn && <ChevronRight className={styles.tbTurnChevron} size="small" aria-hidden="true" />}</>}
         </NativeMenuItem>)}
-      </div><TurnRowTip menuRef={turnMenuRef} choice={turnChoices.find(choice => choice.key === turnCollection.state.selectionManager.focusedKey)} place={turnMenu} /></>}
+      </div><TurnRowTip menuRef={turnMenuRef} choice={litTurn} place={turnMenu} /></>}
       {colorsOpen && <div {...colorCollection.menuProps} ref={colorMenuRef} className={styles.tbColorMenu}
         style={{ ...popoverPlacementStyle(colorMenu), width: COLOR_MENU_WIDTH }}>
         {recent.length ? colorGroup(t("selectionToolbar:colors.recent"), colorItems.slice(0, recent.length)) : null}

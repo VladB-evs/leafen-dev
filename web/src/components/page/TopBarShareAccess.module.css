@@ -3,12 +3,16 @@
    with "고급" and "링크 복사". Typing in the field turns the tab into the
    invite step. Sizes as Notion's (seen 2026-10-28): the field 16px in. */
 
+/* Its room around the field and "공유하기" is margin, not padding, so the box
+   is theirs alone: the tip on a greyed row stands 6px off the field and
+   centred on it, as Notion's (TopBarShareInviteField lockedReason). The
+   window's column is flex, so the margins add no gap of their own. */
 .inviteRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 8px;
-  padding: 0 8px 9px;
+  margin: 0 8px 9px;
 }
 
 .inviteBox {

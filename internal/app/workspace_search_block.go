@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
@@ -15,8 +16,9 @@ import (
 // that sub-page's block. A page found by its title opens at its top, whatever
 // its line, as Notion's does. A result's line is one block's passage
 // (workspace_search_passage.go): the block is the first, in the page's order,
-// whose passage is that line — a text block, or a sub-page or database the
-// page holds by its name. It is found when the result is opened, for that
+// whose passage is that line — a text block, a sub-page or database the
+// page holds by its name, or a simple table's row by its cells, which opens
+// at its table. It is found when the result is opened, for that
 // result alone: finding it reads the page's document, which a search's every
 // result reading would make a search cost as much more as it has results.
 
@@ -73,8 +75,8 @@ func readWorkspaceSearchBlock(event *core.RequestEvent) error {
 // result's line, or nothing when none is (a line of the page's own words
 // before blocks, or of its files').
 func workspaceSearchLineBlock(app core.App, workspaceID, pageID, plainQuery, line string) (string, error) {
-	terms := workspaceSearchPlainWords(plainQuery)
-	if line == "" || len(terms) == 0 {
+	terms := workspaceSearchTermsOf(plainQuery)
+	if line == "" || len(terms.words) == 0 {
 		return "", nil
 	}
 	doc, found, done, err := borrowYgoStreamDocument(app, ygoCollaborationStream, pageID)
@@ -107,8 +109,22 @@ func workspaceSearchLineBlock(app core.App, workspaceID, pageID, plainQuery, lin
 			text = searchBlockText(read(doc.GetText(ygoBlockTextRootPrefix + id)))
 		}
 		if block, held := workspaceSearchPassageBlockOf(text, terms); held && block.text == line {
-			return id, nil
+			return searchLineShownAt(app, id)
 		}
 	}
 	return "", nil
+}
+
+// searchLineShownAt is the block a page shows a line's block in: a simple
+// table's row in its table, which Notion's search result chooses when it
+// opens at a row (seen 2026-11-29: the address at the row's block, the
+// table's block chosen), any other block itself.
+func searchLineShownAt(app core.App, blockID string) (string, error) {
+	tableID := ""
+	err := app.DB().NewQuery(`SELECT [[parent_id]] FROM {{leafen_blocks}} WHERE [[id]] = {:id} AND [[type]] = {:type}`).
+		Bind(dbx.Params{"id": blockID, "type": graphBlockTypeTableRow}).Row(&tableID)
+	if errors.Is(err, sql.ErrNoRows) || err == nil && tableID == "" {
+		return blockID, nil
+	}
+	return tableID, err
 }

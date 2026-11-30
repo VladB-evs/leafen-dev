@@ -36,7 +36,8 @@
       "rowAdded": "<name>{{name}}</name> menambahkan entri",
       "rowEdited": "<name>{{name}}</name> mengedit entri",
       "rowRemoved": "<name>{{name}}</name> menghapus entri",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Melalui {{connection}}"
     },
     "changesAria": "Perubahan",
     "closeHistory": "Tutup riwayat versi",
@@ -67,6 +68,7 @@
     "renameVersionTitle": "Ganti nama versi ini",
     "restoreDatabasesHint": "Database inline akan mendapatkan kembali tampilannya, juga properti dan halamannya jika dibuat di halaman ini. Database satu halaman penuh hanya kembali ke atau keluar dari halaman ini; properti, tampilan, dan halamannya dibiarkan apa adanya.",
     "databaseShowsCurrent": "Anda melihat database ini dalam kondisi saat ini; memulihkan versi ini tidak mengubahnya.",
+    "linkedDatabaseNotKept": "Riwayat versi tidak menyimpan konten database tertaut.",
     "restoreDatabases_other": "Pulihkan juga {{count}} database di halaman ini?",
     "restoreItems": {
       "comments": "Komentar dan reaksi",
@@ -95,6 +97,7 @@
     "restoreTo": "Ke <time>{{time}}</time>",
     "restoredItems": "Apa yang akan dipulihkan",
     "restoredPrevious": "Versi sebelumnya dipulihkan.",
+    "restoredKeptDatabases_other": "Versi sebelumnya dipulihkan. {{count}} database yang sejak itu dipindahkan ke database lain tetap mempertahankan kontennya saat ini: {{names}}",
     "restoring": "Memulihkan…",
     "showChanges": "Lihat semua perubahan dalam versi",
     "startRestore": "Mulai pemulihan",
@@ -112,14 +115,16 @@
     "removedContent": "Konten yang dihapus",
     "removedCollapse": "Ciutkan konten yang dihapus",
     "removedExpand": "Bentangkan konten yang dihapus",
+    "movedContent": "Konten dipindahkan dari sini",
+    "movedShow": "Tampilkan lokasi barunya",
     "byConnection": "{{name}} via {{connection}}",
     "revertConnection": "Urungkan perubahan {{connection}}",
     "revertConnectionBy": "Urungkan perubahan {{connection}} oleh {{name}}",
     "revertConnectionHint": "Urungkan yang diubah via {{connection}} mulai dari titik ini. Perubahan yang dibuat orang lain setelahnya tetap ada.",
     "revertedConnection_other": "Mengurungkan {{count}} perubahan yang dibuat via {{connection}}",
     "revertedApp_other": "{{count}} perubahan dari {{app}} diurungkan",
-    "revertKept": "{{count}} tetap karena diubah setelahnya",
-    "revertKeptStructure": "{{count}} tetap karena merupakan halaman atau database itu sendiri",
+    "revertKept_other": "{{count}} tetap karena berubah setelahnya",
+    "revertKeptStructure_other": "{{count}} tetap karena merupakan halaman atau database itu sendiri",
     "revertNothing": "Tidak ada yang bisa diurungkan",
     "byApp": "{{name}} (aplikasi)",
     "restoreDatabaseProperties": "Pulihkan properti database",
@@ -130,6 +135,10 @@
     "removedItemsHint": "Ditambahkan setelah versi ini — memulihkan akan mengeluarkan database ini dari halaman."
   },
   "rows": {
+    "addressCut": "Terputus: perangkat dan ponsel yang masuk dengan alamat lama, undangan dan tautan halaman yang dikirim dengan alamat itu, serta agen eksternal. Kirimkan alamat baru kepada orang-orang, dan kode perangkat dari Server → Pengguna kepada mereka yang tidak memiliki kata sandi; agen akan terhubung lagi.",
+    "startAddressUnreached": "Tautan, undangan, dan kode QR dibuat dengan alamat pada setelan awal server (LEAFEN_PUBLIC_URL). Ubah ke alamat yang Anda buka sekarang di tempat server dijalankan, lalu deploy lagi.",
+    "startAddressUnreachedRailway": "Tautan, undangan, dan kode QR dibuat dengan alamat pada setelan awal server (LEAFEN_PUBLIC_URL). Ubah menjadi alamat yang Anda buka sekarang di Variables layanan Railway, lalu deploy perubahannya.",
+    "addressFixesCut": "Alamat lama tidak lagi menjangkau Leafen, jadi masuk lagi dengan alamat baru. Perbarui ke alamat baru: {{list}}",
     "bySelf": "oleh Anda",
     "emptyLine": "Kosong",
     "unreadDot": "Belum dibaca",
@@ -138,7 +147,9 @@
     "requestedEditAccess": "Meminta akses edit",
     "externalWarning": "Orang ini berasal dari luar — bagikan hanya jika Anda memercayainya",
     "requestApprovedBy": "Disetujui oleh {{name}} pada {{time}}",
+    "requestApprovedBy_self": "Disetujui oleh Anda pada {{time}}",
     "requestDeclinedBy": "Ditolak oleh {{name}} pada {{time}}",
+    "requestDeclinedBy_self": "Ditolak oleh Anda pada {{time}}",
     "requestDecidedBySelf": "Anda",
     "approve": "Setujui",
     "viewPages_other": "Lihat {{count}}",
@@ -149,6 +160,7 @@
     "deadlineAcknowledged": "Dikonfirmasi",
     "acknowledgeFailed": "Tidak dapat mengonfirmasi. Coba lagi.",
     "addressFixes": "Anda tetap login. Perbarui ke alamat baru: {{list}}",
+    "quickAddressCut": "Terputus: perangkat dan ponsel yang login di alamat lama, undangan dan tautan halaman yang dikirim dengan alamat itu, serta agen eksternal. Kirimkan alamat baru kepada orang-orang, dan kode perangkat dari Server → Pengguna kepada mereka yang tidak memiliki kata sandi; agen akan terhubung lagi. Alamat tetap yang dipilih di Server → Akses dari luar tidak berubah saat server dimulai ulang.",
     "permissionRoles": {
       "full_access": "Akses penuh",
       "edit": "Dapat mengedit",
@@ -227,7 +239,10 @@
       "days_other": "{{count}}h"
     },
     "sentences": {
+      "addressCut": "Alamat Leafen berubah menjadi <page>{{title}}</page>, dan alamat lama tidak lagi menjangkaunya",
+      "startAddressUnreached": "Tautan masih dikirim dengan <page>{{title}}</page>, yang tidak lagi menjangkau server ini",
       "comment": "<name>{{name}}</name> memberi komentar di <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> menyarankan editan di <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> menyebut Anda di <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> mengundang Anda ke <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> meminta akses ke <page>{{title}}</page>",
@@ -237,6 +252,7 @@
       "wikiExpired": "Verifikasi wiki kedaluwarsa untuk <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> mengirim pesan",
       "agentReconnect": "Alamat publik Leafen berubah menjadi <page>{{title}}</page>: hubungkan kembali agen Anda",
+      "quickAddressChanged": "Alamat publik sementara Leafen berubah menjadi <page>{{title}}</page>: apa pun yang dibuka atau dikirim dengan alamat lama tidak lagi menjangkaunya",
       "addressMoveSoon": "Alamat publik lama Leafen akan segera berhenti meneruskan: pindahkan koneksi yang masih memakainya ke <page>{{title}}</page>",
       "addressMoveEnded": "Alamat publik lama Leafen sudah berhenti meneruskan: pindahkan koneksi yang memakainya ke <page>{{title}}</page>",
       "addressCertificate": "Sertifikat untuk <page>{{title}}</page> muncul padahal tidak diminta oleh server ini: alamat publiknya dimatikan hingga administrator mengonfirmasi bahwa sertifikat itu miliknya",
@@ -256,8 +272,11 @@
       "workspaceAdded": "<name>{{name}}</name> menambahkan Anda ke <page>{{title}}</page>",
       "addressChanged": "Alamat Leafen berubah menjadi <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> memperbarui izin untuk <page>{{title}}</page>",
+      "permission_self": "Anda memperbarui izin untuk <page>{{title}}</page>",
       "permissionRestricted": "<name>{{name}}</name> membatasi akses ke <page>{{title}}</page>",
-      "permissionRestored": "<name>{{name}}</name> memulihkan akses turunan ke <page>{{title}}</page>"
+      "permissionRestricted_self": "Anda membatasi akses ke <page>{{title}}</page>",
+      "permissionRestored": "<name>{{name}}</name> memulihkan akses turunan ke <page>{{title}}</page>",
+      "permissionRestored_self": "Anda memulihkan akses turunan untuk <page>{{title}}</page>"
     },
     "resize": "Ubah ukuran dengan tombol panah kiri dan kanan",
     "edgeTip": {

@@ -74,16 +74,14 @@ const particlePair = rules.find(([, advice]) => advice.startsWith('write the par
 // writes some "{name} 님" and some "{name}님"): the trashed
 // page's band, the share list's role tips, the personal task list's name, a
 // person's pages heading and its empty box's line, and the access and
-// membership request lines. The inbox's rows and the version history's
-// changes space it too, as Notion's do (2026-11-16: its comment and viewed
-// page rows have pairs that space it, and its inbox lines space a name from
-// "님" 46 times to 3, its version history lines 37 to 11; the history's
-// "속성을 변경함" stays joined, as its pair is). The question before a
+// membership request lines. The version history's changes space it too, as
+// Notion's do (2026-11-16: its version history lines space a name from "님"
+// 37 times to 11; "속성을 변경함" stays joined, as its pair is). The inbox's
+// and the updates' lines join it, the name's ending chosen by who it is
+// (koreanActorSubject). The question before a
 // teamspace member is removed spaces it too (2026-11-18, two tabs: "june lee
 // 님을 … 삭제하시겠습니까?").
 const SPACED_AS_NOTION = new Set([
-  'updatesPanel.inbox.sentences.comment', 'updatesPanel.inbox.sentences.pageAccess', 'updatesPanel.inbox.sentences.link',
-  'updatesPanel.inbox.sentences.pageEdit', 'updatesPanel.inbox.sentences.teamspaceJoinRequest', 'updatesPanel.inbox.sentences.teamspaceJoinApproved',
   'updatesPanel.versions.changes.typeChanged', 'updatesPanel.versions.changes.renamed', 'updatesPanel.versions.changes.rowAdded',
   'updatesPanel.versions.changes.rowRemoved', 'updatesPanel.versions.changes.edited', 'updatesPanel.versions.changes.editedBlock',
   'updatesPanel.versions.changes.pageEdited',
@@ -115,7 +113,10 @@ function visit(value, path) {
   }
 }
 
-for (const file of readdirSync(directory).filter((name) => name.endsWith('.json') && !name.startsWith('_')).sort()) {
+// Leafen's own apps' words are their manifests' (scripts/generate-builtin-app-words.mjs
+// writes them here); an app's words change with its next version.
+const APP_WORDS = 'builtinApps.json'
+for (const file of readdirSync(directory).filter((name) => name.endsWith('.json') && !name.startsWith('_') && name !== APP_WORDS).sort()) {
   visit(JSON.parse(readFileSync(join(directory, file), 'utf8')), file.replace(/\.json$/u, ''))
 }
 

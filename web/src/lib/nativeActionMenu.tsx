@@ -57,13 +57,28 @@ const ListKeysLead = createContext(false);
  * menu (or its search field) keeps DOM focus and only the highlight moves:
  * Aria virtual focus, named by `aria-activedescendant` from the focusin Aria
  * announces on the highlighted item, as Aria's Autocomplete tracks it. */
-export function NativeActionMenu({ menuRef, onKeyDownCapture, ...props }: Omit<MenuProps<unknown>, "render"> & {
-  menuRef?: RefObject<HTMLDivElement | null>; onKeyDownCapture?: KeyboardEventHandler<HTMLDivElement> }) {
+export function NativeActionMenu({ menuRef, onKeyDownCapture, nothingFound, ...props }: Omit<MenuProps<unknown>, "render" | "renderEmptyState"> & {
+  menuRef?: RefObject<HTMLDivElement | null>; onKeyDownCapture?: KeyboardEventHandler<HTMLDivElement>;
+  /** What the menu says when its search finds nothing (see `nothingSaid`). */
+  nothingFound?: ReactNode }) {
   const local = useRef<HTMLDivElement>(null), state = useRef<TreeState<unknown> | null>(null), menu = menuRef ?? local;
   const opening = useContext(OpeningContext), keysLead = useContext(KeysLeadContext);
   const access = useMemo<Access>(() => ({ state }), []);
   const search = () => menu.current?.querySelector<HTMLElement>("[data-native-menu-search]") ?? null;
   const owner = () => search() ?? menu.current;
+  // The line saying nothing was found, as Notion's menus say it under their
+  // search: only while the search holds words and the menu lists nothing, and
+  // as a status, not one of the menu's items. React Aria's own empty state is
+  // a "menuitem" drawn whenever its list is empty — so also in a menu drawn
+  // ahead and hidden (TopBarPageMenu, RowContextMenuSurface), whose list is
+  // empty until it shows: a stray "no results" item beside every menu opened
+  // (seen 2026-11-29). Notion's line is plain words beside its list (its
+  // page "…" menu searched for nonsense, seen 2026-11-29 in Chrome).
+  const nothingSaid = (empty: boolean) => {
+    const field = search();
+    return empty && nothingFound && field instanceof HTMLInputElement && field.value.trim()
+      ? <div role="status" style={{ display: "contents" }} data-native-menu-nothing="">{nothingFound}</div> : null;
+  };
   // A layout effect: DOM focus reaches the owner before Aria's passive item
   // effect announces a highlight, so the opener never receives a virtual blur.
   // Drawn in a popover layer, once the layer's focus scope has joined, later
@@ -118,7 +133,7 @@ export function NativeActionMenu({ menuRef, onKeyDownCapture, ...props }: Omit<M
     <AccessContext.Provider value={access}><CollectionRendererContext.Provider value={renderer}>
     <SelectableCollectionContext.Provider value={virtualFocus}>
     <Menu {...ariaScrollsNothing} {...props} autoFocus={props.autoFocus ?? opening} ref={menu} shouldFocusWrap shouldCloseOnSelect={false} escapeKeyBehavior="none"
-      render={domProps => <div {...domProps} tabIndex={-1} data-native-menu="true" onFocus={event => {
+      render={(domProps, { isEmpty }) => <div {...domProps} tabIndex={-1} data-native-menu="true" onFocus={event => {
         const target = event.target;
         if (target !== event.currentTarget && target.hasAttribute("data-native-menu-item")) {
           const key = target.dataset.key, engine = state.current;
@@ -179,7 +194,7 @@ export function NativeActionMenu({ menuRef, onKeyDownCapture, ...props }: Omit<M
         event.preventDefault(); event.stopPropagation();
         if (fromRow) search()?.focus({ preventScroll: true });
         engine.selectionManager.setFocused(true); engine.selectionManager.setFocusedKey(key);
-      }} />} />
+      }}>{domProps.children}{nothingSaid(isEmpty)}</div>} />
     </SelectableCollectionContext.Provider>
   </CollectionRendererContext.Provider></AccessContext.Provider></ListKeysLead.Provider></KeysLeadContext.Provider></OpeningContext.Provider>;
 }

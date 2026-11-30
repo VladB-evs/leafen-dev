@@ -1,5 +1,5 @@
-import { useMemo, useRef } from "react";
 import type { ContentGraph } from "@/contentGraph";
+import type { EditorMoveContext } from "@/components/editor/editorRuntimeTypes";
 import { StructuredEditor } from "@/StructuredEditor";
 import { SuggestingModeContext } from "@/components/editor/suggestingMode";
 import type { PageGraphStore } from "@/lib/pageGraphStore";
@@ -9,31 +9,11 @@ import type { Page, Session } from "@/types";
 import type { useDatabasePageLocks } from "./databasePageLocks";
 import { pageLockHoldsBody } from "./pageLockHoldsBody";
 import type { usePageBodyEditing } from "./usePageBodyEditing";
-import type { usePageFavorites } from "./usePageFavorites";
-import type { usePageMenuActions } from "./usePageMenuActions";
 import type { usePageSuggesting } from "./usePageSuggesting";
 import { WithPageGraph } from "./WithPageGraph";
 import { trashedAloneBlock } from "@/lib/trashedDatabaseAlone";
 
 type PageBodyEditing = ReturnType<typeof usePageBodyEditing>;
-type MoveContext = PageBodyEditing["editorBridge"] extends infer Bridge ? Bridge extends { moveContext: infer Context } ? Context : never : never;
-
-/**
- * What the body's editor is drawn with besides its graph, the same as the
- * app redraws: its moves made anew told a long page's views each edit.
- */
-export function usePageEditorMoveContext(
-  editorBridge: PageBodyEditing["editorBridge"],
-  favoritePageIds: readonly string[],
-  pageMenuActions: ReturnType<typeof usePageMenuActions>,
-  pageFavoriteService: ReturnType<typeof usePageFavorites>["pageFavoriteService"],
-) {
-  const menuNow = useRef({ pageMenuActions, pageFavoriteService }); menuNow.current = { pageMenuActions, pageFavoriteService };
-  return useMemo(() => editorBridge && { ...editorBridge.moveContext, pageMenu: { favoritePageIds,
-    onPageMetadataChange: (...change: Parameters<typeof pageMenuActions.changePageMetadata>) => menuNow.current.pageMenuActions.changePageMetadata(...change),
-    onDuplicatePage: (...copy: Parameters<typeof pageMenuActions.duplicatePage>) => menuNow.current.pageMenuActions.duplicatePage(...copy),
-    onFavoriteChange: (pageId: string, favorite: boolean) => menuNow.current.pageFavoriteService.setFavorite(pageId, favorite).then(() => undefined) } }, [editorBridge, favoritePageIds]);
-}
 
 /**
  * The open page's body in the page area: the editor drawn with the graph the
@@ -55,7 +35,8 @@ export function AuthenticatedPageEditor({
   databasePageLock: ReturnType<typeof useDatabasePageLocks>;
   /** The page's inline database opened alone, if one is. */
   inlineDatabaseBlockId?: string;
-  moveContext: MoveContext | undefined;
+  /** Its moves and its page blocks' page menu (usePageEditorMoveContext). */
+  moveContext: EditorMoveContext | undefined;
 }) {
   const {
     addGraphProperty, applyConfiguredFormView, boardAdapter, collaboration, databaseViewAdapter, editorActions, editorBridge, formService,

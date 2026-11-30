@@ -32,7 +32,7 @@ import {
   type QueryBounds,
   type ViewFilterSeedValues,
 } from "./query";
-import { addDays, addMonths, startOfMonth, dateKey, formatDateForProperty, formatTimeDraft, shiftDateValueToDay, shownDate, shownDateKey, shownEndDate } from "./dateUtils";
+import { addDays, dateKey, formatDateForProperty, formatTimeDraft, shiftDateValueToDay, shownDate, shownDateKey, shownEndDate } from "./dateUtils";
 import {
   galleryPresentationProperty,
   type GalleryPagePresentation,
@@ -41,7 +41,7 @@ import { pagesOver, presentedPagesById, rowPagesInOrder, type PagePresenting } f
 import { conditionalColorResolver } from "./conditionalColorModel";
 import { createListOperationCoordinator } from "./listViewModel";
 import { useWeekStartDay, weekOrder } from "@/lib/displayPreferences";
-import { calendarAnchorForLayout, calendarTitle, layoutCalendarWeek, projectCalendarRows } from "./calendarViewModel";
+import { calendarAnchorForLayout, calendarAnchorMoved, calendarShownMonth, calendarTitle, calendarTodayAnchor, layoutCalendarWeek, projectCalendarRows } from "./calendarViewModel";
 import { ChevronLeft, ChevronRight } from "../icons";
 import styles from "./databaseSheet";
 import { viewShowsPageIcons } from "./CardTitleIcon";
@@ -128,8 +128,8 @@ export function CalendarView({
   const structureLocked = useDatabaseStructureLocked();
   // A view showing its archived rows makes no page.
   const creates = !readOnly && useViewOffersNewRows();
-  // It opens on the day it last showed in this browser, else on today: its month, or the week it falls in (Notion's, seen 2026-11-11).
-  const [anchor, setAnchor] = useKeptCalendarAnchor(snapshot.currentUserId, snapshot.view.id);
+  // It opens on the day it last showed in this browser, else on today: the month today's week ends in, or that week (calendarShownMonth).
+  const [anchor, setAnchor] = useKeptCalendarAnchor(snapshot.currentUserId, snapshot.view.id, (snapshot.view.config as ViewConfig | undefined)?.calendarLayout ?? "month");
   const [draggingRowId, setDraggingRowId] = useState<string | null>(null);
   const [dragOverDay, setDragOverDay] = useState<string | null>(null);
   const anchorIdentityRef = useRef("");
@@ -410,9 +410,7 @@ export function CalendarView({
     if (ownPage && calendarLayout === "month") gridRef.current?.closest("[data-page-scroll]")?.scrollTo({ top: 0 });
   }
   function moveAnchor(delta: number) {
-    showMonth((current) => calendarLayout === "week"
-      ? addDays(current, delta * 7)
-      : startOfMonth(addMonths(current, delta)));
+    showMonth((current) => calendarAnchorMoved(current, calendarLayout, weekStart, delta));
   }
 
   if (!dateProp) {
@@ -423,7 +421,7 @@ export function CalendarView({
   }
 
   const title = calendarTitle(anchor, calendarLayout, weekStart, weeks[0]?.days ?? [], activeDateLocale());
-  const shownMonth = calendarLayout === "month" ? `${anchor.getFullYear()}-${anchor.getMonth()}` : null;
+  const month = calendarShownMonth(anchor, weekStart), shownMonth = calendarLayout === "month" ? `${month.getFullYear()}-${month.getMonth()}` : null;
   const todayKey = dateKey(new Date());
   const weekdayKeys = weekOrder(WEEKDAYS, weekStart).filter((day) => showWeekends || (day !== "sun" && day !== "sat"));
 
@@ -454,12 +452,12 @@ export function CalendarView({
     return (
       <div className={styles.calendar} data-layout={calendarLayout}>
         <PhoneCalendarMonth title={title} weekdays={weekdayKeys.map((day) => t(`calendarView:weekdays.${day}`))} weeks={weeks}
-          month={calendarLayout === "month" ? anchor.getMonth() : null}
+          month={calendarLayout === "month" ? month.getMonth() : null}
           previousLabel={t(calendarLayout === "week" ? "calendarView:toolbar.previousWeek" : "calendarView:toolbar.previousMonth")}
           nextLabel={t(calendarLayout === "week" ? "calendarView:toolbar.nextWeek" : "calendarView:toolbar.nextMonth")}
           rowsOn={rowsOn} rowTitle={displayTitle} dayLabel={shortDateLabel} fullDayLabel={fullDateLabel}
           rowDate={rowDate}
-          onMove={moveAnchor} onToday={() => setAnchor(new Date())} onOpenRow={(rowId) => openRow(rowId)}
+          onMove={moveAnchor} onToday={() => setAnchor(calendarTodayAnchor(calendarLayout))} onOpenRow={(rowId) => openRow(rowId)}
           onAdd={creates && !datesFixed ? addOn : undefined} />
         {operations.rowContextMenu}
       </div>
@@ -478,7 +476,7 @@ export function CalendarView({
           <button type="button" className={styles.calendarNavButton} aria-label={t(calendarLayout === "week" ? "calendarView:toolbar.previousWeek" : "calendarView:toolbar.previousMonth")} onClick={() => moveAnchor(-1)}>
             <ChevronLeft size="regular" />
           </button>
-          <button type="button" className={styles.calendarTodayButton} onClick={() => showMonth(() => new Date())}>
+          <button type="button" className={styles.calendarTodayButton} onClick={() => showMonth(() => calendarTodayAnchor(calendarLayout))}>
             {t("calendarView:toolbar.today")}
           </button>
           <button type="button" className={styles.calendarNavButton} aria-label={t(calendarLayout === "week" ? "calendarView:toolbar.nextWeek" : "calendarView:toolbar.nextMonth")} onClick={() => moveAnchor(1)}>

@@ -18,7 +18,8 @@
     "Apps": "ಆ್ಯಪ್ಗಳು"
   },
   "itemStatus": "{{label}}, {{total}} ರಲ್ಲಿ {{position}}ನೇ. ಸೇರಿಸಲು Enter ಒತ್ತಿ.",
-  "listStatus": "{{total}} ಬ್ಲಾಕ್ ಆಜ್ಞೆಗಳು ಲಭ್ಯವಿವೆ",
+  "listStatus_one": "{{count}} ಬ್ಲಾಕ್ ಆಜ್ಞೆ ಲಭ್ಯವಿದೆ",
+  "listStatus_other": "{{count}} ಬ್ಲಾಕ್ ಆಜ್ಞೆಗಳು ಲಭ್ಯವಿವೆ",
   "noBlocks": "ಬ್ಲಾಕ್ಗಳು ಸಿಗಲಿಲ್ಲ",
   "noBlocksFor": "“{{query}}” ಗಾಗಿ ಬ್ಲಾಕ್ಗಳು ಸಿಗಲಿಲ್ಲ",
   "inlineEmoji": "ಎಮೋಜಿ",

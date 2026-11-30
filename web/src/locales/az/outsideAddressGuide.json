@@ -19,6 +19,10 @@
       "caption": "Telefonunuz, birlikdə işlədiyiniz insanlar və Claude kimi AI tətbiqləri Leafen-i həmin ünvanda açır."
     }
   ],
+  "networkScene": {
+    "title": "Hazırda yalnız bu şəbəkə",
+    "caption": "Hazırda eyni şəbəkədəki telefonlar və kompüterlər Leafen-i aça bilir. Şəbəkədən kənarda isə daxil ola bilməzlər."
+  },
   "mock": {
     "pageTitle": "İlk addımlar",
     "unreachable": "Bu sayta çatmaq mümkün deyil",

@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> bir girdi ekledi",
       "rowEdited": "<name>{{name}}</name> bir girdiyi düzenledi",
       "rowRemoved": "<name>{{name}}</name> bir girdiyi kaldırdı",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "{{connection}} üzerinden"
     },
     "changesAria": "Değişiklikler",
     "closeHistory": "Sürüm geçmişini kapat",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Bu sürümü yeniden adlandır",
     "restoreDatabasesHint": "Satır içi bir veritabanı görünümlerini geri alır; bu sayfada oluşturulduysa özelliklerini ve sayfalarını da geri alır. Tam sayfa veritabanı yalnızca bu sayfaya geri gelir veya bu sayfadan ayrılır; özellikleri, görünümleri ve sayfaları olduğu gibi kalır.",
     "databaseShowsCurrent": "Bu veritabanını şu anki haliyle görüyorsunuz; bu sürümü geri yüklemek veritabanını olduğu gibi bırakır.",
+    "linkedDatabaseNotKept": "Sürüm geçmişi, bağlantılı bir veritabanının içeriğini saklamaz.",
     "restoreDatabases_one": "Bu sayfadaki {{count}} veritabanı da geri yüklensin mi?",
     "restoreDatabases_other": "Bu sayfadaki {{count}} veritabanı da geri yüklensin mi?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "<time>{{time}}</time> anına geri dön",
     "restoredItems": "Neler geri yüklenecek",
     "restoredPrevious": "Önceki sürüm geri yüklendi.",
+    "restoredKeptDatabases_one": "Önceki sürüm geri yüklendi. O zamandan beri başka bir veritabanına taşınan bir veritabanı mevcut içeriğini koruyor: {{names}}",
+    "restoredKeptDatabases_other": "Önceki sürüm geri yüklendi. O zamandan beri başka veritabanlarına taşınan {{count}} veritabanı mevcut içeriğini koruyor: {{names}}",
     "restoring": "Geri yükleniyor...",
     "showChanges": "Sürümdeki tüm değişiklikleri görüntüle",
     "startRestore": "Geri yüklemeyi başlat",
@@ -115,6 +119,8 @@
     "removedContent": "Silinen içerik",
     "removedCollapse": "Silinen içeriği daralt",
     "removedExpand": "Silinen içeriği genişlet",
+    "movedContent": "Buradan taşınan içerik",
+    "movedShow": "Yeni konumunu göster",
     "byConnection": "{{connection}} üzerinden {{name}}",
     "revertConnection": "{{connection}} değişikliklerini geri al",
     "revertConnectionBy": "{{name}} kişisinin {{connection}} değişikliklerini geri al",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{connection}} üzerinden yapılan {{count}} değişiklik geri alındı",
     "revertedApp_one": "{{app}} uygulamasının yaptığı {{count}} değişiklik geri alındı",
     "revertedApp_other": "{{app}} uygulamasının yaptığı {{count}} değişiklik geri alındı",
-    "revertKept": "{{count}} tanesi sonradan değiştiği için olduğu gibi bırakıldı",
-    "revertKeptStructure": "{{count}} tanesi sayfa veya veritabanının kendisi olduğu için geri alınmadı",
+    "revertKept_one": "{{count}} tanesi sonradan değiştiği için korundu",
+    "revertKept_other": "{{count}} tanesi sonradan değiştiği için korundu",
+    "revertKeptStructure_one": "{{count}} tanesi sayfa veya veritabanının kendisi olduğu için korundu",
+    "revertKeptStructure_other": "{{count}} tanesi sayfa veya veritabanının kendisi olduğu için korundu",
     "revertNothing": "Geri alınacak bir şey yok",
     "byApp": "{{name}} (uygulama)",
     "restoreDatabaseProperties": "Veritabanı özelliklerini geri yükle",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Bu sürümden sonra eklenen veritabanları — geri yüklediğinizde bu veritabanları sayfadan kaldırılır."
   },
   "rows": {
+    "addressCut": "Kesilenler: eski adreste oturum açmış cihazlar ve telefonlar, o adresle gönderilen davetler ve sayfa bağlantıları ve dış ajanlar. Kişilere yeni adresi gönderin; parolası olmayanlara Sunucu → Kullanıcılar bölümünden bir cihaz kodu verin. Ajanlar yeniden bağlanır.",
+    "startAddressUnreached": "Bağlantılar, davetler ve QR kodları sunucunun başlangıç ayarlarındaki adresle (LEAFEN_PUBLIC_URL) oluşturulur. Sunucunun başlatıldığı yerde bu adresi şu anda açtığınız adresle değiştirin ve yeniden dağıtın.",
+    "startAddressUnreachedRailway": "Bağlantılar, davetler ve QR kodları sunucunun başlangıç ayarlarındaki adresle (LEAFEN_PUBLIC_URL) oluşturulur. Railway hizmetinin Variables bölümünde bu adresi şu anda açtığınız adresle değiştirin ve değişikliği dağıtın.",
+    "addressFixesCut": "Eski adres artık Leafen'e ulaşmıyor, bu yüzden yeni adreste yeniden oturum açın. Yeni adrese güncellenecekler: {{list}}",
     "bySelf": "Siz",
     "emptyLine": "Boş",
     "unreadDot": "Okunmamış",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Düzenleme erişimi talep edildi",
     "externalWarning": "Bu kişi çalışma alanınızın dışında — yalnızca güveniyorsanız paylaşın",
     "requestApprovedBy": "{{name}} tarafından {{time}} onaylandı",
+    "requestApprovedBy_self": "{{time}} tarihinde onayladınız",
     "requestDeclinedBy": "{{name}} tarafından {{time}} reddedildi",
+    "requestDeclinedBy_self": "{{time}} tarihinde reddettiniz",
     "requestDecidedBySelf": "Siz",
     "approve": "Onayla",
     "viewPages_one": "{{count}} görüntüle",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Kabul edildi",
     "acknowledgeFailed": "Onaylanamadı. Tekrar deneyin.",
     "addressFixes": "Oturumunuz açık kalır. Yeni adrese güncelleyin: {{list}}",
+    "quickAddressCut": "Kesilenler: eski adreste oturum açmış cihazlar ve telefonlar, o adresle gönderilen davetler ve sayfa bağlantıları ve dış ajanlar. Kişilere yeni adresi gönderin; parolası olmayanlara Sunucu → Kullanıcılar bölümünden bir cihaz kodu verin. Ajanlar yeniden bağlanır. Sunucu → Dışarıdan erişim bölümünde seçilen sabit adres, yeniden başlatmalarda aynı kalır.",
     "permissionRoles": {
       "full_access": "Tam erişim",
       "edit": "Düzenleyebilir",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} g"
     },
     "sentences": {
+      "addressCut": "Leafen'in adresi <page>{{title}}</page> oldu ve eski adres artık ona ulaşmıyor",
+      "startAddressUnreached": "Bağlantılar hâlâ <page>{{title}}</page> adresini kullanıyor, ancak bu adres artık bu sunucuya ulaşmıyor",
       "comment": "<name>{{name}}</name>, <page>{{title}}</page> sayfasına yorum yaptı",
+      "suggestion": "<name>{{name}}</name>, <page>{{title}}</page> sayfasında düzenleme önerdi",
       "mention": "<name>{{name}}</name>, <page>{{title}}</page> sayfasında sizden bahsetti",
       "invite": "<name>{{name}}</name> sizi <page>{{title}}</page> sayfasına davet etti",
       "accessRequest": "<name>{{name}}</name>, <page>{{title}}</page> için erişim talep etti",
@@ -247,6 +265,7 @@
       "wikiExpired": "<page>{{title}}</page> için wiki doğrulamasının süresi doldu",
       "automation": "<name>{{title}}</name> bir mesaj gönderdi",
       "agentReconnect": "Leafen'in genel adresi <page>{{title}}</page> olarak değişti: ajanlarınızı yeniden bağlayın",
+      "quickAddressChanged": "Leafen'in geçici genel adresi <page>{{title}}</page> olarak değişti: eski adreste açılan veya gönderilen şeyler artık ona ulaşmıyor",
       "addressMoveSoon": "Leafen’in eski genel adresi yakında yönlendirmeyi durduracak: hâlâ bu adresi kullanan bağlantıları <page>{{title}}</page> adresine taşıyın",
       "addressMoveEnded": "Leafen’in eski genel adresi yönlendirmeyi durdurdu: bu adresi kullanan bağlantıları <page>{{title}}</page> adresine taşıyın",
       "addressCertificate": "<page>{{title}}</page> için bu sunucunun talep etmediği bir sertifika göründü: bir yönetici sertifikanın kendisine ait olduğunu onaylayana kadar genel adres kapalı",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> sizi <page>{{title}}</page> sayfasına ekledi",
       "addressChanged": "Leafen'in adresi <page>{{title}}</page> olarak değişti",
       "permission": "<name>{{name}}</name> <page>{{title}}</page> için izinleri güncelledi",
+      "permission_self": "<page>{{title}}</page> için izinleri güncellediniz",
       "permissionRestricted": "<name>{{name}}</name>, <page>{{title}}</page> için erişimi kısıtladı",
-      "permissionRestored": "<name>{{name}}</name>, <page>{{title}}</page> için devralınan erişimi geri yükledi"
+      "permissionRestricted_self": "<page>{{title}}</page> erişimini kısıtladınız",
+      "permissionRestored": "<name>{{name}}</name>, <page>{{title}}</page> için devralınan erişimi geri yükledi",
+      "permissionRestored_self": "<page>{{title}}</page> için devralınan erişimi geri yüklediniz"
     },
     "resize": "Sol ve sağ ok tuşlarıyla boyutlandırın",
     "edgeTip": {

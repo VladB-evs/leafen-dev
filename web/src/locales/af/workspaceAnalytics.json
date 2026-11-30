@@ -12,7 +12,8 @@
     "content": "Inhoud",
     "search": "Soek"
   },
-  "activeMembersChart": "Aktiewe lede elke dag; {{count}} vandag",
+  "activeMembersChart_one": "Aktiewe lede elke dag; {{count}} vandag",
+  "activeMembersChart_other": "Aktiewe lede elke dag; {{count}} vandag",
   "activeMembersOverTime": "Aktiewe lede oor tyd",
   "engagement": "Gebruikersbetrokkenheid",
   "activeMembersCount_one": "{{count}} aktiewe lid",

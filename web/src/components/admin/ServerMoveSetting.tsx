@@ -11,7 +11,7 @@ import {
 } from "../../administratorWire.generated";
 import { LeafenApiError } from "../../apiTransport";
 import { followAcrossTabs, tellTabs } from "../../lib/followAcrossTabs";
-import { activeNumberLocale } from "../../lib/i18n";
+import { countText } from "../../lib/i18n";
 import { displayDateTime } from "@/lib/displayDate";
 import { productErrorMessage } from "../../lib/productErrorPresentation";
 import { openMovedServer } from "../../lib/profileSwitch";
@@ -268,7 +268,7 @@ function CountTable({ expected, actual, t }: { expected: Counts; actual?: Counts
           <strong>
             {actual ? (actual[key] === expected[key]
               ? t("serverMove.countSame", { count: actual[key] })
-              : t("serverMove.countDiffers", { actual: actual[key], expected: expected[key] })) : expected[key].toLocaleString(activeNumberLocale())}
+              : t("serverMove.countDiffers", { actual: countText(actual[key]), expected: countText(expected[key]) })) : countText(expected[key])}
           </strong>
         </div>
       ))}

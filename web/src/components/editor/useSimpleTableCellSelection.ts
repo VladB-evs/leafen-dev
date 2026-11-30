@@ -9,6 +9,7 @@ import { mergeSpanAt, spanWithMerges, type SimpleTableMergeSpan } from "./simple
 import { shortcutTextMark } from "./editorInputModel";
 import { tableCaretQuiet } from "./simpleTableQuietCaret";
 import { imeContinuing } from "@/lib/fieldKeyBoundary";
+import { arrowAlongRow } from "@/lib/readingDirection";
 
 export type TableCell = { row: number; column: number };
 /**
@@ -369,9 +370,11 @@ export function useSimpleTableCellSelection({ adapter, block, rows, spans, canva
   // Shift and an arrow grow or shrink chosen cells from their first cell, and
   // ↑ or ↓ move a chosen row to the next (Shift: grow the rows), ← or → a
   // chosen column, as Notion's (seen 2026-11-08); an arrow alone chooses one
-  // cell (plainArrowCell). Other arrows let the choice go.
+  // cell (plainArrowCell). Other arrows let the choice go. ← and → go the way
+  // the screen shows the columns: from the right, ← goes to the next column.
   function moveRange(event: KeyboardEvent, range: TableCellRange) {
-    const step = ARROW_STEPS[event.key];
+    const key = arrowAlongRow(event.key, canvasRef.current);
+    const step = ARROW_STEPS[key];
     if (!step || event.metaKey || event.ctrlKey || event.altKey) return false;
     const { line } = range;
     if (line === "row" ? step.column !== 0 : line === "column" ? step.row !== 0 : false) return false;
@@ -382,7 +385,7 @@ export function useSimpleTableCellSelection({ adapter, block, rows, spans, canva
     const lastColumn = Math.max(0, (cellsOf(lines[range.to.row]) ?? []).length - 1);
     const clamp = (value: number, last: number) => Math.min(last, Math.max(0, value));
     if (!line && !event.shiftKey) {
-      const to = plainArrowCell(range, event.key, lastRow, lastColumn, current.current.spans);
+      const to = plainArrowCell(range, key, lastRow, lastColumn, current.current.spans);
       setRange({ from: to, to });
       return true;
     }

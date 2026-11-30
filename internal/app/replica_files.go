@@ -39,12 +39,12 @@ const (
 )
 
 // What belongs to this machine rather than to the data — a downloaded
-// program, the desktop app's updates and window, diagnostics, scratch
-// bodies, the replica's own working state — is left out of new snapshots,
-// the replica and one-off backups; an older snapshot that holds some of it
-// still restores.
+// program, the desktop app's updates and window, diagnostics, scratch bodies,
+// apps' files kept gzipped, the replica's own working state — is left out of
+// new snapshots, the replica and one-off backups; an older snapshot that
+// holds some of it still restores.
 var scheduledBackupMachineOnly = map[string]bool{
-	"bin": true, "updates": true, ".diagnostics": true, ".app-endpoint-bodies": true,
+	"bin": true, "updates": true, ".diagnostics": true, ".app-endpoint-bodies": true, frameGzipDirName: true,
 	"desktop.json": true, "window-background": true, leafenTempDirName: true,
 	".data.db-litestream": true, ".auxiliary.db-litestream": true,
 	replicaHolderName: true, replicaFencedName: true, serverMovedInName: true, dataDiskLowName: true,

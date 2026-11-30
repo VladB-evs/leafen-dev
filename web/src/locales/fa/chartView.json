@@ -31,7 +31,8 @@
     "donut": "دونات",
     "number": "عدد"
   },
-  "dateRangeDays": "{{count}} روز",
+  "dateRangeDays_one": "{{count}} روز",
+  "dateRangeDays_other": "{{count}} روز",
   "empty": "خالی",
   "legend": "راهنمای نمودار",
   "missingProperty": "ویژگی ذخیره‌شده",

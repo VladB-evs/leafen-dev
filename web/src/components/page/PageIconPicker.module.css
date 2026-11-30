@@ -39,9 +39,12 @@
   top: 34px;
   inset-inline-start: 0;
 }
+/* Held in a box placed for it (AnchoredIconPicker's layer, an inline
+   database's, the desktop strip's), it fills that box, whose own width it
+   gives: the box's place is the picker's in either reading direction. */
 .picker[data-placement="anchored"] {
+  position: relative;
   top: 0;
-  inset-inline-start: 0;
 }
 /* The tab row, as Notion's (seen 2026-10-07): text tabs on the left, the
    chosen one darker over a 2px line, "제거" at the right, a hairline at

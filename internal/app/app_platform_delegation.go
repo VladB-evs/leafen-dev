@@ -27,10 +27,9 @@ import (
 // served under a signed ticket that names the installed version.
 
 const (
-	appDelegationPrefix    = "lap_"
-	appDelegationLifetime  = 10 * time.Minute
-	appFrameTicketLifetime = 12 * time.Hour
-	appConnectionClientID  = "leafen-app:"
+	appDelegationPrefix   = "lap_"
+	appDelegationLifetime = 10 * time.Minute
+	appConnectionClientID = "leafen-app:"
 )
 
 var errAppNotUsable = errors.New(errorCodeAppInstallNotFound)
@@ -128,6 +127,13 @@ func usableApps(app core.App, userID string) ([]usableApp, error) {
 	return grantedApps(app, userID, "[[status]] = 'active'")
 }
 
+// appUsedBy is whether the person may use the app installed; unread, they don't.
+func appUsedBy(app core.App, personID, installID string) bool {
+	apps, err := usableApps(app, personID)
+	// dropped read: it only names the app in an approval's words; unread, the app goes unnamed
+	return err == nil && slices.ContainsFunc(apps, func(usable usableApp) bool { return usable.Install.ID == installID })
+}
+
 // appStoppedFor says whether an app the person was granted is stopped: they
 // hear so, as an open app and an agent do, and anyone else that there is no
 // such app.
@@ -138,12 +144,14 @@ func appStoppedFor(app core.App, userID, installID string) bool {
 }
 
 // grantedApps lists the installs that where names which the person was
-// granted, once for each organization they have workspaces in.
+// granted, once for each organization they have workspaces in, in the order
+// of sortChosenAppsFirst.
 func grantedApps(app core.App, userID, where string) ([]usableApp, error) {
 	installs, err := loadAppInstalls(app, where, dbx.Params{})
 	if err != nil || len(installs) == 0 {
 		return nil, err
 	}
+	sortChosenAppsFirst(installs)
 	tenancies, err := appTenancies(app)
 	if err != nil {
 		return nil, err
@@ -242,7 +250,8 @@ type appSession struct {
 // mintAppSession opens the app for the person in a tenancy: a ticket for its
 // files and, when it may reach their data, a token for the host to use. An
 // opened-file app gets a token only on the file it opened, held to it.
-func mintAppSession(app core.App, userID, installID, tenancyKey string, opened appOpenedFile) (appSession, error) {
+// openedBy is the connection whose key opened it, "" for the person's screen.
+func mintAppSession(app core.App, userID, installID, tenancyKey string, opened appOpenedFile, openedBy string) (appSession, error) {
 	apps, err := usableApps(app, userID)
 	if err != nil {
 		return appSession{}, err
@@ -259,8 +268,7 @@ func mintAppSession(app core.App, userID, installID, tenancyKey string, opened a
 		return appSession{}, errAppNotUsable
 	}
 	now := time.Now()
-	if session.Ticket, err = appFrameTicketFor(app, installID, session.App.Install.PackageHash, now.Add(appFrameTicketLifetime).Unix(),
-		appStrictFor(app, session.App.TenancyKey)); err != nil {
+	if session.Ticket, err = appFrameAddressFor(app, installID, session.App.Install.PackageHash, session.App.TenancyKey); err != nil {
 		return appSession{}, err
 	}
 	if session.Workspace, err = prepareAppForPerson(app, session.App, userID); err != nil {
@@ -271,14 +279,18 @@ func mintAppSession(app core.App, userID, installID, tenancyKey string, opened a
 	}
 	filePageID, fileBlocks := "", "[]"
 	if session.App.Manifest.PersonAccess == appOpenedFileAccess {
-		blockID, ok, err := appOpenedFileBlock(app, userID, opened)
+		held, ok, err := appOpenedFileHeld(app, userID, opened)
 		if err != nil {
 			return appSession{}, err
 		}
 		if opened.PageID == "" || !ok {
 			return session, nil
 		}
-		filePageID, fileBlocks = opened.PageID, `["`+blockID+`"]`
+		encoded, err := json.Marshal([]string{held})
+		if err != nil {
+			return appSession{}, err
+		}
+		filePageID, fileBlocks = opened.PageID, string(encoded)
 	}
 	workspaces, err := appPersonWorkspaces(app, userID, session.App.TenancyKey)
 	if err != nil {
@@ -302,7 +314,7 @@ func mintAppSession(app core.App, userID, installID, tenancyKey string, opened a
 	_, err = app.DB().Insert(appDelegationsTable, dbx.Params{
 		"token_hash": mcpTokenHash(session.Token), "connection_id": connectionID, "install_id": installID,
 		"tenancy_key": session.App.TenancyKey, "user_id": userID, "expires_at": session.ExpiresAt, "created": now.UnixMilli(),
-		"file_page_id": filePageID, "file_block_ids": fileBlocks,
+		"file_page_id": filePageID, "file_block_ids": fileBlocks, "opened_by_connection": openedBy,
 	}).Execute()
 	return session, err
 }
@@ -347,10 +359,12 @@ func appDelegationAuthority(app core.App, token string) (userKeyAuthority, bool,
 		RemovedAt    int64  `db:"removed_at"`
 		FilePageID   string `db:"file_page_id"`
 		FileBlocks   string `db:"file_block_ids"`
+		OpenedBy     string `db:"opened_by_connection"`
 	}{}
 	err := app.DB().NewQuery(`SELECT [[delegation]].[[connection_id]], [[delegation]].[[install_id]], [[delegation]].[[tenancy_key]],
 			[[delegation]].[[user_id]], [[delegation]].[[expires_at]], [[connection]].[[created]], [[connection]].[[client_name]],
-			[[connection]].[[access_scope]], [[install]].[[status]], [[install]].[[removed_at]], [[delegation]].[[file_page_id]], [[delegation]].[[file_block_ids]]
+			[[connection]].[[access_scope]], [[install]].[[status]], [[install]].[[removed_at]], [[delegation]].[[file_page_id]], [[delegation]].[[file_block_ids]],
+			[[delegation]].[[opened_by_connection]]
 		FROM {{leafen_app_delegations}} [[delegation]]
 		JOIN {{leafen_mcp_connections}} [[connection]] ON [[connection]].[[id]] = [[delegation]].[[connection_id]] AND [[connection]].[[revoked_at]] = 0
 		JOIN {{leafen_app_installs}} [[install]] ON [[install]].[[id]] = [[delegation]].[[install_id]]
@@ -379,6 +393,14 @@ func appDelegationAuthority(app core.App, token string) (userKeyAuthority, bool,
 	if active, err := accountMayAct(app, stored.UserID); err != nil || !active {
 		return userKeyAuthority{}, false, err
 	}
+	// A session a key opened ends with that connection, within its scope.
+	if stored.OpenedBy != "" {
+		opener, held, err := findUserKeyByID(app, stored.OpenedBy)
+		if err != nil || !held {
+			return userKeyAuthority{}, false, err
+		}
+		scope = min(scope, opener.Scope)
+	}
 	workspaces, err := appPersonWorkspaces(app, stored.UserID, stored.TenancyKey)
 	if err != nil || len(workspaces) == 0 {
 		return userKeyAuthority{}, false, err
@@ -386,6 +408,7 @@ func appDelegationAuthority(app core.App, token string) (userKeyAuthority, bool,
 	authority := userKeyAuthority{
 		ConnectionID: stored.ConnectionID, Name: stored.Name, OwnerID: stored.UserID, Scope: scope, WorkspaceIDs: workspaces,
 		Created: stored.Created, ExpiresAt: stored.ExpiresAt, AppInstallID: stored.InstallID, TenancyKey: stored.TenancyKey,
+		AppOpenedBy: stored.OpenedBy,
 	}
 	if stored.FilePageID != "" {
 		authority.OpenedPageID, authority.OpenedBlockIDs, authority.DelegationHash = stored.FilePageID, openedBlocks, mcpTokenHash(token)
@@ -415,8 +438,9 @@ func appFrameTicketFor(app core.App, installID, packageHash string, expires int6
 	return base64.RawURLEncoding.EncodeToString([]byte(payload)) + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil)[:18]), nil
 }
 
-// readAppFrameTicket returns the install a valid, unexpired ticket names,
-// while that install still runs the version it names.
+// readAppFrameTicket returns the install a valid ticket names — a person's
+// version address, or a guest's ticket until it ends — while that install
+// still runs the version it names.
 func readAppFrameTicket(app core.App, ticket string) (storedAppInstall, error) {
 	install, _, err := readAppFrameTicketStrict(app, ticket)
 	return install, err
@@ -428,6 +452,9 @@ func readAppFrameTicketStrict(app core.App, ticket string) (storedAppInstall, bo
 	payload, payloadErr := base64.RawURLEncoding.DecodeString(encodedPayload)
 	if !ok || payloadErr != nil {
 		return storedAppInstall{}, false, errAppNotUsable
+	}
+	if strings.HasPrefix(string(payload), appFrameAddressMark+".") {
+		return readAppFrameAddress(app, string(payload), ticket)
 	}
 	parts := strings.Split(string(payload), ".")
 	strict := len(parts) == 4 && parts[3] == "s"

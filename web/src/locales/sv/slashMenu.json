@@ -18,7 +18,8 @@
     "Apps": "Appar"
   },
   "itemStatus": "{{label}}, {{position}} av {{total}}. Tryck på Enter för att infoga.",
-  "listStatus": "{{total}} blockkommandon tillgängliga",
+  "listStatus_one": "{{count}} blockkommando tillgängligt",
+  "listStatus_other": "{{count}} blockkommandon tillgängliga",
   "noBlocks": "Inga block hittades",
   "noBlocksFor": "Inga block hittades för ”{{query}}”",
   "inlineEmoji": "Emoji",

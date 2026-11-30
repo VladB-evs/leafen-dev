@@ -14,7 +14,10 @@
     "content": "Obsah",
     "search": "Hledání"
   },
-  "activeMembersChart": "Aktivní členové každý den, dnes {{count}}",
+  "activeMembersChart_one": "Aktivní členové každý den; dnes {{count}} člen",
+  "activeMembersChart_few": "Aktivní členové každý den; dnes {{count}} členové",
+  "activeMembersChart_many": "Aktivní členové každý den; dnes {{count}} člena",
+  "activeMembersChart_other": "Aktivní členové každý den; dnes {{count}} členů",
   "activeMembersOverTime": "Vývoj aktivních členů",
   "engagement": "Zapojení uživatelů",
   "activeMembersCount_one": "{{count}} aktivní člen",

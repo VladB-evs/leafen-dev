@@ -7,11 +7,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"net/url"
 	"strings"
 	"unicode/utf8"
 
-	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"github.com/google/uuid"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -29,7 +27,11 @@ type notionMCPGetCommentsInput struct {
 }
 
 type notionMCPCreateCommentInput struct {
-	PageID                string           `json:"page_id" jsonschema:"Page ID"`
+	// PageID names where a new discussion goes; a reply finds its discussion
+	// by discussion_id or reply_to_comment_id wherever it is, as the tool's
+	// description says, so it needs none (an agent replying by a discussion
+	// alone was asked for page_id, 2026-11-29).
+	PageID                string           `json:"page_id,omitempty" jsonschema:"Page ID, for a comment that isn't a reply; a reply by discussion_id or reply_to_comment_id needs none"`
 	SelectionWithEllipsis string           `json:"selection_with_ellipsis,omitempty" jsonschema:"Unique page content selection, optionally using an ellipsis"`
 	DiscussionID          string           `json:"discussion_id,omitempty" jsonschema:"Existing discussion ID or discussion:// URL to reply to"`
 	ReplyToCommentID      string           `json:"reply_to_comment_id,omitempty" jsonschema:"The ID of a comment to reply to, as notion-get-comments gives it"`
@@ -42,7 +44,7 @@ type notionMCPCreateCommentInput struct {
 type notionMCPComment struct {
 	ID          string
 	CreatedTime string
-	// URL opens its discussion; UserURL names its author as user://ID, with
+	// URL opens its discussion at it; UserURL names its author as user://ID, with
 	// their email where the reader's directory gives it.
 	URL, UserURL, Email string
 	ByYou               bool
@@ -64,10 +66,11 @@ type notionMCPDiscussion struct {
 	Resolved     bool
 	Context      string
 	TextContext  string
-	// Kind is suggested_edit for a pending suggested edit's thread, whose
-	// address notion-get-suggested-edit reads.
-	Kind     string
-	Comments []notionMCPComment
+	// Kind is suggested_edit for a suggested edit's thread, whose address
+	// notion-get-suggested-edit reads, and State how a settled one was
+	// (mcp_suggestion_discussions.go).
+	Kind, State string
+	Comments    []notionMCPComment
 }
 
 // notionMCPGetCommentsOutput is get-comments' answer, as Notion's (seen
@@ -80,6 +83,9 @@ type notionMCPGetCommentsOutput struct {
 	// NextCursor, Leafen's own, names where the discussions go on when not
 	// all of them fit in one answer (mcp_tool_comments_window.go).
 	NextCursor string `json:"next_cursor,omitempty" jsonschema:"More discussions follow those written: call again with this as start_cursor"`
+	// LeftOut, Leafen's own too, says which of the page's discussions the
+	// list leaves out and how to read them (mcp_tool_comments_left_out.go).
+	LeftOut string `json:"left_out,omitempty" jsonschema:"The page's discussions this list leaves out, and how to read them"`
 }
 
 // notionMCPCreateCommentOutput is create-comment's answer, as Notion's (seen
@@ -111,7 +117,7 @@ func registerMCPCommentTools(
 ) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-get-comments", Title: "Get Leafen comments",
-		Description: "List a page's discussions — on the page, on its blocks and on words in them — as Notion's get-comments writes them: <discussions> in the page's order, each comment with its address, its author (user://), its time, whether you wrote it (by-you), its reactions (reactions, and reacted-by-you for yours) and its text as inline Markdown. include_resolved adds resolved ones; discussion_id names one. An answer holds as many discussions as fit, shown-count of total-count; next_cursor, when more follow, goes on as start_cursor.",
+		Description: "List a page's discussions — on the page, on its blocks and on words in them — as Notion's get-comments writes them: <discussions> in the page's order, each comment with its address, its author (user://), its time, whether you wrote it (by-you), its reactions (reactions, and reacted-by-you for yours) and its text as inline Markdown. include_resolved adds resolved ones; discussion_id names one. An answer holds as many discussions as fit, shown-count of total-count; next_cursor, when more follow, goes on as start_cursor; left_out says which of the page's discussions it leaves out — resolved ones, ones on words since taken out — and how to read them.",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input notionMCPGetCommentsInput) (*mcp.CallToolResult, notionMCPGetCommentsOutput, error) {
 		result, output, err := getMCPComments(ctx, app, input)
@@ -119,7 +125,7 @@ func registerMCPCommentTools(
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-create-comment", Title: "Create Leafen comment",
-		Description: "Add a comment, as Notion's create-comment does: given the page alone, to the page's open discussion (a new one when it has none); with selection_with_ellipsis — looked for in the page as notion-fetch writes it, else among its words —, on the words it names within one block, or on the block where the match starts when it runs past that block; with discussion_id or reply_to_comment_id (a comment's id from notion-get-comments), as a reply in that discussion, wherever it is. markdown is inline Notion-flavored Markdown, read as a page's text is: marks, links, $math$, <mention url=\"…\" /> and <date start=\"…\" />; a file made by notion-create-file-upload or notion-create-attachment is attached by its suggested_markdown on a line of its own, at most three. rich_text takes text, equations and mentions of users, pages, databases, dates and custom emoji.",
+		Description: "Add a comment, as Notion's create-comment does: given the page alone, to the page's open discussion (a new one when it has none); with selection_with_ellipsis — looked for in the page as notion-fetch writes it, else among its words —, on the words it names within one block, or on the block where the match starts when it runs past that block; with discussion_id or reply_to_comment_id (a comment's id from notion-get-comments), as a reply in that discussion, wherever it is, with no page_id needed. markdown is inline Notion-flavored Markdown, read as a page's text is: marks, links, $math$, <mention url=\"…\" /> and <date start=\"…\" />; a file made by notion-create-file-upload or notion-create-attachment is attached by its suggested_markdown on a line of its own, at most three. rich_text takes text, equations and mentions of users, pages, databases, dates and custom emoji.",
 	}, func(ctx context.Context, request *mcp.CallToolRequest, input notionMCPCreateCommentInput) (*mcp.CallToolResult, notionMCPCreateCommentOutput, error) {
 		result, output, err := createMCPComment(ctx, request, app, input)
 		return result, output, mcpNamedRefusal(ctx, app, err, mcpPage(input.PageID))
@@ -136,7 +142,7 @@ func authorizeMCPCommentPage(
 		}
 		return commentAuthorization{}, mcpCommentError(err)
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: authorization.Page.Workspace.WorkspaceID,
 	}, permissionWorkspaceRead)
 	if err != nil || workspace.WorkspaceID != authorization.Page.Workspace.WorkspaceID {
@@ -184,7 +190,7 @@ func authorizeMCPCommentTargetCurrent(
 	if authorization.Target != target {
 		return commentAuthorization{}, mcpDenied("that discussion isn't on this page")
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: authorization.Page.Workspace.WorkspaceID,
 	}, permissionWorkspaceRead)
 	if err != nil || workspace.WorkspaceID != authorization.Page.Workspace.WorkspaceID {
@@ -206,8 +212,12 @@ func authorizeMCPCommentTarget(
 	requirement permissionRequirement,
 ) (mcpCommentTargetAuthorization, error) {
 	// The public API's IDs and a page's address name it as the tools' do (mcpLocalID).
+	written := pageID
 	pageID = mcpLocalID(app, strings.TrimSpace(pageID))
 	if !validCommentIdentifier(pageID) {
+		if mcpCommentNamesDatabase(app, authority, written) {
+			return mcpCommentTargetAuthorization{}, mcpInvalid("%s", mcpCommentDatabaseRefusal)
+		}
 		return mcpCommentTargetAuthorization{}, mcpInvalid("page_id is a page ID as Leafen's tools give it")
 	}
 	// A database page takes comments as its database's row, as in the app.
@@ -232,7 +242,7 @@ func authorizeMCPCommentTarget(
 		)
 		if err != nil {
 			if isPermissionDenied(err) || errors.Is(err, errDatabaseRowPageNotFound) {
-				return mcpCommentTargetAuthorization{}, mcpDenied("this account can't comment on that item, or it is gone")
+				return mcpCommentTargetAuthorization{}, mcpCommentRefusal(app, authority, written)
 			}
 			return mcpCommentTargetAuthorization{}, failedBecause(errMCPToolFailed, err)
 		}
@@ -273,12 +283,12 @@ func getMCPComments(
 	if strings.TrimSpace(input.DiscussionID) != "" {
 		window.after = ""
 	}
-	discussions, err := notionMCPDiscussions(app, authority, target, records, input, window)
+	discussions, leftOut, err := notionMCPDiscussions(app, authority, target, records, input, window)
 	if err != nil {
 		return nil, notionMCPGetCommentsOutput{}, err
 	}
 	return nil, notionMCPGetCommentsOutput{
-		SuggestedEditsStatus: "available", Text: window.text(discussions), NextCursor: window.nextCursor(),
+		SuggestedEditsStatus: "available", Text: window.text(discussions), NextCursor: window.nextCursor(), LeftOut: leftOut,
 	}, nil
 }
 
@@ -305,6 +315,8 @@ func createMCPComment(
 		return nil, notionMCPCreateCommentOutput{}, mcpInvalid("%s", notionFaultOnlyOne("discussion_id", "selection_with_ellipsis"))
 	case utf8.RuneCountInString(selection) > 4096:
 		return nil, notionMCPCreateCommentOutput{}, mcpInvalid("selection_with_ellipsis has at most 4096 characters")
+	case replyInput == "" && discussionInput == "" && strings.TrimSpace(input.PageID) == "":
+		return nil, notionMCPCreateCommentOutput{}, mcpInvalid("page_id names the page to comment on; a reply names its discussion_id or reply_to_comment_id instead")
 	}
 	var target mcpCommentTargetAuthorization
 	replyTo, replyKind := replyInput, "comment"
@@ -364,19 +376,24 @@ func createMCPComment(
 	if err != nil {
 		return nil, notionMCPCreateCommentOutput{}, mcpReasoned(err)
 	}
-	commentID, requestID := mcpCommentMutationIDs(authority)
-	response, err := createConnectedComment(
-		ctx, app, authority.PrincipalID, target.Authorization.Target,
-		commentCreateInput{
-			ID: commentID, RequestID: requestID, BlockID: blockID,
-			ParentID: parentID, Body: body,
-		},
-		func(txApp core.App) (commentAuthorization, error) {
-			return authorizeMCPCommentTargetCurrent(
-				txApp, authority, target.Authorization.Target, permissionWorkspaceWrite,
-			)
-		},
-	)
+	// Sent again with its key, the call answers with the comment it made (mcp_tool_idempotency.go).
+	seed, keyed := mcpKeyedCallSeed(ctx, "notion-create-comment")
+	commentID, requestID := mcpCommentMutationIDsOf(authority, seed)
+	response, made, err := mcpCommentMadeBefore(app, authority.PrincipalID, requestID, keyed)
+	if err == nil && !made {
+		response, err = createConnectedComment(
+			ctx, app, authority.PrincipalID, target.Authorization.Target,
+			commentCreateInput{
+				ID: commentID, RequestID: requestID, BlockID: blockID,
+				ParentID: parentID, Body: body,
+			},
+			func(txApp core.App) (commentAuthorization, error) {
+				return authorizeMCPCommentTargetCurrent(
+					txApp, authority, target.Authorization.Target, permissionWorkspaceWrite,
+				)
+			},
+		)
+	}
 	if err != nil {
 		return nil, notionMCPCreateCommentOutput{}, mcpCommentError(err)
 	}
@@ -384,13 +401,16 @@ func createMCPComment(
 	if persistence, ok := app.Store().Get(ygoPersistenceStoreKey).(*pocketBaseYgoPersistence); ok && quoteRange != nil && !response.Duplicate {
 		if err := persistence.anchorCommentText(ctx, authority.PrincipalID, response.Comment, func(txApp core.App) (commentAuthorization, error) {
 			return authorizeMCPCommentTargetCurrent(txApp, authority, target.Authorization.Target, permissionWorkspaceWrite)
-		}); err != nil {
-			return nil, notionMCPCreateCommentOutput{}, mcpCommentError(err)
+		}); err != nil { // made, it says where (mcp_made_unfinished.go)
+			return nil, notionMCPCreateCommentOutput{}, mcpCommentMadeUnfinished(app, response.Comment, err)
 		}
 	}
 	// The discussion is named by its own ID, apart from its first
 	// comment's, as Notion's create-comment gives it (seen 2026-11-13).
 	rootID := response.Comment.ID
+	if made {
+		parentID = response.Comment.ParentID
+	}
 	if parentID != "" {
 		rootID = parentID
 	}
@@ -401,7 +421,13 @@ func createMCPComment(
 }
 
 func mcpCommentMutationIDs(authority mcpAuthority) (string, string) {
-	digest := sha256.Sum256([]byte("leafen:mcp-comment:v1\x00" + authority.ConnectionID + "\x00" + mcpCallSeed()))
+	return mcpCommentMutationIDsOf(authority, mcpCallSeed())
+}
+
+// mcpCommentMutationIDsOf are a new comment's ID and its request's, named by
+// the call's seed.
+func mcpCommentMutationIDsOf(authority mcpAuthority, seed string) (string, string) {
+	digest := sha256.Sum256([]byte("leafen:mcp-comment:v1\x00" + authority.ConnectionID + "\x00" + seed))
 	hexDigest := hex.EncodeToString(digest[:])
 	// A new comment's ID is a UUID, as the screen's (newId) and Notion's are.
 	return uuid.NewSHA1(uuid.NameSpaceOID, []byte(hexDigest)).String(), "mcp-comment-request-" + hexDigest
@@ -421,61 +447,4 @@ func mcpCommentError(err error) error {
 	default:
 		return mcpReasoned(err)
 	}
-}
-
-// mcpDiscussionRootID is the first comment of the discussion an ID names
-// in the connection's workspaces: a discussion's own ID read back, or a
-// comment's ID as it is (addresses given before named a discussion by its
-// first comment, and a reply may name any of its comments).
-func mcpDiscussionRootID(app core.App, authority mcpAuthority, id string) string {
-	if len(authority.WorkspaceIDs) == 0 {
-		return id
-	}
-	workspaces := make([]any, 0, len(authority.WorkspaceIDs))
-	for _, workspaceID := range authority.WorkspaceIDs {
-		workspaces = append(workspaces, workspaceID)
-	}
-	rootID := ""
-	// dropped read: unread, the id is told as no discussion here and the agent may ask again; nothing is changed
-	if err := app.DB().Select("id").From("leafen_comments").
-		Where(dbx.And(dbx.In("workspace_id", workspaces...), dbx.HashExp{"notion_discussion_id": id, "parent_id": ""})).
-		OrderBy("created_at", "id").Limit(1).Row(&rootID); err != nil || rootID == "" {
-		return id
-	}
-	return rootID
-}
-
-// parseMCPDiscussionID reads a discussion's address, or its bare ID, as its
-// page, its block and its first comment (mcpDiscussionRootID).
-func parseMCPDiscussionID(app core.App, authority mcpAuthority, raw string) (string, string, string, error) {
-	pageID, blockID, id, err := parseMCPDiscussionAddress(raw)
-	if err != nil {
-		return "", "", "", err
-	}
-	return pageID, blockID, mcpDiscussionRootID(app, authority, id), nil
-}
-
-func parseMCPDiscussionAddress(raw string) (string, string, string, error) {
-	raw = strings.TrimSpace(raw)
-	if raw == "" {
-		return "", "", "", mcpInvalid("discussion_id is a discussion://… address or ID, as notion-get-comments gives it")
-	}
-	if !strings.HasPrefix(raw, "discussion://") {
-		if !validCommentIdentifier(raw) {
-			return "", "", "", mcpInvalid("discussion_id is a discussion://… address or ID, as notion-get-comments gives it")
-		}
-		return "", "", raw, nil
-	}
-	parsed, err := url.Parse(raw)
-	parts := strings.Split(strings.Trim(parsed.Path, "/"), "/")
-	if err != nil || parsed.Host == "" || len(parts) != 2 ||
-		!validCommentIdentifier(parts[1]) {
-		return "", "", "", mcpInvalid("discussion_id is a discussion://… address or ID, as notion-get-comments gives it")
-	}
-	// "page" named the page's own in addresses given before.
-	blockID := parts[0]
-	if blockID == "page" || blockID == parsed.Host {
-		blockID = ""
-	}
-	return parsed.Host, blockID, parts[1], nil
 }

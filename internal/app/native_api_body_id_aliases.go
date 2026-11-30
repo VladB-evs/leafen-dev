@@ -20,9 +20,12 @@ import (
 // sourcePageId as a /pages/{id}, a row's or block's ID with its dashes, and
 // a database's, data source's or view's identity made for the API as its own
 // ID — a data source's by every ID the tools give for it, and a view's
-// written view://<ID> too (native_api_data_source_id_aliases.go). Those
-// fields deeper in the body, and bodies that aren't JSON, are left
-// as they are; a person's fields are read at any depth
+// written view://<ID> too (native_api_data_source_id_aliases.go). A
+// top-level list of pages (pageIds, navigationPageIds) takes each of its
+// IDs as pageId does: a guest invite link given a full-page database by the
+// ID in its address was told the page wasn't there, while the same ID shared
+// it through /pages/{id} (2026-11-29). Those fields deeper in the body, and
+// bodies that aren't JSON, are left as they are; a person's fields are read at any depth
 // (native_api_person_id_aliases.go); a body of any size is read so
 // (native_api_body_id_alias_stream.go). A write's mutationId left out, its
 // whole body with it, is made there too (native_api_body_mutation_id.go).
@@ -97,6 +100,10 @@ var nativeBodyIDAliasFields = map[string]string{
 	"databaseId": notionObjectIdentityDatabase, "containerId": notionObjectIdentityDatabase,
 	"dataSourceId": notionObjectIdentityDataSource, "viewId": notionObjectIdentityView,
 }
+
+// nativeBodyIDListFields are the top-level lists whose IDs are resolved, each
+// with the field it is resolved as.
+var nativeBodyIDListFields = map[string]string{"pageIds": "pageId", "navigationPageIds": "pageId"}
 
 // resolveNativeBodyIDAliases resolves the IDs a request's JSON body names at
 // its top level, and the people it names at any depth, putting the body back

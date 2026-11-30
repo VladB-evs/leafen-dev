@@ -12,7 +12,8 @@
     "content": "Maudhui",
     "search": "Utafutaji"
   },
-  "activeMembersChart": "Wanachama hai kila siku; leo wapo {{count}}",
+  "activeMembersChart_one": "Wanachama hai kila siku; leo {{count}}",
+  "activeMembersChart_other": "Wanachama hai kila siku; leo {{count}}",
   "activeMembersOverTime": "Wanachama hai kwa muda",
   "engagement": "Ushiriki wa watumiaji",
   "activeMembersCount_one": "Mwanachama hai {{count}}",

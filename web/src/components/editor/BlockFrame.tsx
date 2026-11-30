@@ -24,7 +24,6 @@ import { keysFocusHolder, pressedByFinger } from "@/lib/lastPress";
 import { phoneScreen } from "@/lib/screenKind";
 import { softKeyboardShown } from "@/lib/softKeyboard";
 import { BlockCommentAdd, leaveBlockEnd, offersCommentAdd, placeBlockMarks, trackBlockEnd } from "./BlockCommentAdd";
-import { blockTakesComments } from "./blockMenuShape";
 import { usePageBlockHalo } from "@/lib/pageBlockHalo";
 import { useBlockFlash } from "@/lib/blockFlash";
 import { useBlockLongPress } from "./useBlockLongPress";
@@ -84,7 +83,7 @@ export function BlockFrame({
   // on the page, as Notion's (seen 2026-11-12); one with a mark or a card
   // there offers none.
   const offersComment = !mirrored && !fixed && Boolean(adapter.session) && (adapter.database.canComment ?? !adapter.readOnly)
-    && offersCommentAdd(block.type) && blockTakesComments(block) && markCount === 0 && reactionThreads.length === 0;
+    && offersCommentAdd(block.type) && markCount === 0 && reactionThreads.length === 0;
   // Whether the press began in an inline database: a tab chosen as it is
   // pressed may draw the database anew (a view waiting for its source among
   // linked ones) before the press's mousedown, which then reaches the block.
@@ -285,12 +284,13 @@ export function BlockFrame({
       {selected ? <span className={styles.selectionHalo} aria-hidden="true" />
         : flashTurn ? <span key={flashTurn} className={`${styles.selectionHalo} ${styles.flashHalo}`} data-block-flash aria-hidden="true" />
         : !mirrored && block.type === "child_page" && typeof block.content.childPageId === "string"
-          ? <PageMenuHalo pageId={block.content.childPageId} /> : null}
+          ? <PageMenuHalo pageId={block.content.childPageId} />
+          : !mirrored && block.type === "link_to_page" ? <PageMenuHalo pageId={block.id} /> : null}
     </div>
   );
 }
 
-/** A page block's wash while a menu elsewhere — a sidebar row's — works on its page (pageBlockHalo). */
+/** A page block's wash while a menu elsewhere — a sidebar row's — works on its page, and a link's while its sidebar row's works on it (pageBlockHalo). */
 function PageMenuHalo({ pageId }: { pageId: string }) {
   return usePageBlockHalo(pageId) ? <span className={styles.selectionHalo} data-page-menu-halo aria-hidden="true" /> : null;
 }

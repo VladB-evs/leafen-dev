@@ -29,6 +29,8 @@ type PageCreationTransport = (
 ) => Promise<PageCreateResponse>;
 
 export type PageCreationRequest = {
+  /** Last among the private pages or the teamspace's rather than at their top (newPagePositionHere). */
+  atEnd?: boolean;
   parentId?: string;
   signal?: AbortSignal;
   teamspaceId?: string;
@@ -164,6 +166,7 @@ export function createPageCreationService(
         teamspaceId: request.teamspaceId || undefined,
         title: request.title,
         workspaceId: request.workspaceId,
+        ...(input.atEnd && !request.parentId ? { atEnd: true } : {}),
       }, request.signal);
       if (
         response.requestId === requestId
@@ -201,15 +204,33 @@ export function createNativePage(
 }
 
 /**
+ * Where the server puts a new page among its siblings (newPageSiblingPosition
+ * on the server), as this device shows it until the server has it: last under
+ * a parent page, as its block goes at the end of the parent's body; at the top
+ * of the private pages or a teamspace's, as Notion's section "+" and "새로 ›
+ * 페이지" put one (seen 2026-11-30 in Chrome, two tabs at two times), unless
+ * asked to go last, as its sidebar's "새 페이지" shortcut puts one.
+ */
+function newPagePositionHere(siblings: readonly Page[], workspaceId: string, parentId: string, atEnd: boolean) {
+  let first: number | undefined, last: number | undefined;
+  for (const page of siblings) {
+    if (page.workspaceId !== workspaceId || (page.parentId || "") !== parentId) continue;
+    first = first === undefined ? page.position : Math.min(first, page.position);
+    last = last === undefined ? page.position : Math.max(last, page.position);
+  }
+  return parentId || atEnd ? (last ?? 0) + 1 : (first ?? 1) - 1;
+}
+
+/**
  * A page made on this device first, as Notion opens a new page at once
- * without the server: at the top of the private pages or a teamspace's, or
- * under a parent page, in its teamspace — the page as it shows until the
- * server has it, last among its siblings as the server puts it, and what the
- * server is asked to make, under the same ID.
+ * without the server: in the private pages or a teamspace's, or under a
+ * parent page, in its teamspace — the page as it shows until the server has
+ * it, where the server puts it (newPagePositionHere), and what the server is
+ * asked to make, under the same ID.
  */
 export function pageCreationHere(
   session: Session,
-  request: { siblings: readonly Page[]; parentId?: string; teamspaceId?: string; title: string; workspaceId: string },
+  request: { siblings: readonly Page[]; parentId?: string; teamspaceId?: string; title: string; workspaceId: string; atEnd?: boolean },
 ): NativePageCreation {
   const pageId = newId();
   const mutationId = newId();
@@ -217,13 +238,13 @@ export function pageCreationHere(
   const parentId = request.parentId?.trim() ?? "";
   const teamspaceId = request.teamspaceId?.trim() ?? "";
   const title = request.title;
-  const position = request.siblings.reduce((last, page) => (
-    page.workspaceId === workspaceId && (page.parentId || "") === parentId ? Math.max(last, page.position) : last
-  ), 0) + 1;
+  const atEnd = Boolean(request.atEnd) && !parentId;
+  const position = newPagePositionHere(request.siblings, workspaceId, parentId, atEnd);
   const now = new Date().toISOString();
   return {
     // A sub-page takes its parent's teamspace on the server.
-    input: { pageId, parentId, requestId: mutationId, title, workspaceId, ...(teamspaceId && !parentId ? { teamspaceId } : {}) },
+    input: { pageId, parentId, requestId: mutationId, title, workspaceId, ...(teamspaceId && !parentId ? { teamspaceId } : {}),
+      ...(atEnd ? { atEnd } : {}) },
     mutationId,
     page: {
       id: pageId, workspaceId, teamspaceId, title, content: "", revision: 0, cursor: 0, parentId, position,

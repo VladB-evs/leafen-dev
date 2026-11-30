@@ -50,9 +50,20 @@ export function startChunks(src) {
     return reach.database.has(id) ? "database" : null;
   };
   const group = (name, priority) => ({ name: (id, ctx) => (groupOf(id, ctx) === name ? name : null), priority });
+  // The words of a catalog that code also reads itself (the database
+  // starters' English names) come in a chunk of their own, ahead of the
+  // view: taken into the view with the code that reads them, they made the
+  // English catalog every screen loads ask for the view, and a signed-out
+  // first screen (an invitation, the log-in page) fetched 1.5 MB of reading
+  // view and editor it never draws (2026-11-29, over an 11 Mbps link).
+  const locales = at("locales") + "/";
+  const catalogWords = (id, ctx) => (id.startsWith(locales)
+    && (ctx.getModuleInfo(id)?.importers ?? []).some((importer) => !importer.startsWith(locales)) ? "catalogs" : null);
   return {
     groups: [
       { name: "boot", tags: ["$initial"], priority: 4 },
+      // After the boot at the same priority, so the boot keeps the words it reads.
+      { name: catalogWords, priority: 4 },
       group("view", 3),
       group("product", 2),
       group("database", 1),

@@ -41,7 +41,7 @@ func serveNotionPageMoveIntoDataSource(
 		PrincipalID: authorization.Identity.PrincipalID, PageID: pageID,
 		DataSourceID: target.Container.DataSource, ContainerPageID: target.Container.PageID,
 		MutationID:  "notion-public-page-to-row:" + newDiagnosticReference(),
-		RequestHash: notionPageRowConversionHash("page-to-row", pageID, target.Container.DataSource),
+		RequestHash: notionPageRowConversionHash("page-to-row", pageID, target.Container.DataSource), Lock: pageLockIgnored,
 	}); err != nil {
 		return notionPageRowConversionError(event, err)
 	}
@@ -76,7 +76,7 @@ func serveNotionDatabaseRowPageMoveOut(
 		PrincipalID: admission.Identity.PrincipalID, RowID: rowID,
 		ContainerPageID: admission.Authority.ContainerPageID, ParentID: parentID,
 		MutationID:  "notion-public-row-to-page:" + newDiagnosticReference(),
-		RequestHash: notionPageRowConversionHash("row-to-page", rowID, parentID),
+		RequestHash: notionPageRowConversionHash("row-to-page", rowID, parentID), Lock: pageLockIgnored,
 	}); err != nil {
 		return notionPageRowConversionError(event, err)
 	}

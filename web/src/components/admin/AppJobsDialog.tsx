@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { AppEvent, AppJobs } from "@/appPlatformWire.generated";
+import { countText } from "@/lib/i18n";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
@@ -44,7 +45,7 @@ function runFailure(error: string, t: TFunction) {
     case "past_limit": return limit(detail);
     case "busy": return t("apps.jobs.failure.busy");
     case "server_restarted": return t("apps.jobs.failure.serverRestarted");
-    case "output_too_large": return t("apps.jobs.failure.outputTooLarge", { bytes: detail });
+    case "output_too_large": return t("apps.jobs.failure.outputTooLarge", { count: Number(detail), bytes: detail });
     case "worker_stopped": return t("apps.jobs.failure.workerStopped");
   }
   const past = /^the call ran past (.+)$/u.exec(error);
@@ -52,7 +53,7 @@ function runFailure(error: string, t: TFunction) {
   if (error === "the app's workers are busy") return t("apps.jobs.failure.busy");
   if (error === "the server restarted") return t("apps.jobs.failure.serverRestarted");
   const output = /^the output is larger than (\d+) bytes$/u.exec(error);
-  if (output) return t("apps.jobs.failure.outputTooLarge", { bytes: output[1] });
+  if (output) return t("apps.jobs.failure.outputTooLarge", { count: Number(output[1]), bytes: output[1] });
   if (error.startsWith("the worker stopped")) return t("apps.jobs.failure.workerStopped");
   return t("apps.jobs.failure.other");
 }
@@ -138,7 +139,7 @@ export function AppJobsDialog({ session, installId, name, onClose }: {
         <h2 id={titleId} className={styles.dialogTitle}>{t("apps.jobs.title", { name })}</h2>
         {jobs ? (
           <>
-            {jobs.waiting || jobs.failed ? <p className={styles.note} data-app-jobs-queue>{t("apps.jobs.queue", { waiting: jobs.waiting, failed: jobs.failed })}</p> : null}
+            {jobs.waiting || jobs.failed ? <p className={styles.note} data-app-jobs-queue>{t("apps.jobs.queue", { waiting: countText(jobs.waiting), failed: countText(jobs.failed) })}</p> : null}
             {jobs.schedules.length ? <h3 className={styles.permissionsTitle}>{t("apps.jobs.schedules")}</h3> : null}
             {jobs.schedules.map((schedule) => (
               <AppScheduleRow key={schedule.key} schedule={schedule} serverZone={jobs.serverTimeZone} busy={busy} when={when}

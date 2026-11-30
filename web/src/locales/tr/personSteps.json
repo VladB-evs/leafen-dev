@@ -35,6 +35,8 @@
     "serviceToken": "Erişim belirteci",
     "servicePassword": "Şifre",
     "serviceKeyValue": "API anahtarı",
-    "temporaryPassword": "Geçici şifre"
+    "temporaryPassword": "Geçici şifre",
+    "firstLink": "Şifre belirlemek için bağlantı",
+    "firstLinkCode": "Bağlantının kodu"
   }
 }

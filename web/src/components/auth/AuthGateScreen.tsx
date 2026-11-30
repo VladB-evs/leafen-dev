@@ -22,12 +22,12 @@ import { AgentSignInStep } from "./AgentSignInStep";
 import { NoDeviceHelp } from "./NoDeviceHelp";
 import { SignInWays } from "./SignInWays";
 import { FirstRunLanguageStep } from "./LanguageStep";
-import { firstRunLanguage } from "@/lib/firstRunLanguage";
+import { languageChosenAhead } from "@/lib/firstRunLanguage";
 import { suggestedNameIn } from "@/lib/suggestedNames";
 import { invitationLead, type InvitationDetails } from "./invitationLead";
 import { SignInLanguage } from "./SignInLanguage";
 import { LegalNotice } from "../LegalNotice";
-import { AuthBrand } from "./AuthBrand";
+import { AuthBrand } from "./AuthBrand"; import { joinSentences, sentenceGap } from "@/lib/sentenceGap";
 
 export type { InvitationDetails } from "./invitationLead";
 
@@ -88,6 +88,8 @@ export type AuthGateScreenProps = {
   /** The password was just reset: the result signs in with it by email. */
   passwordReset?: boolean;
   setDisplayName(value: string): void;
+  /** The name a language chosen here suggests (suggestedNameIn): no typing, so the red line and the notice stay, said in it. */
+  setNameForLanguage(value: string): void;
   setEmail(value: string): void;
   setPassword(value: string): void;
   setPasswordConfirm(value: string): void;
@@ -143,14 +145,12 @@ const ERROR_ID = "auth-gate-error";
 export function AuthGateScreen(props: AuthGateScreenProps) {
   const { t } = useTranslation(["authGate", "common", "workspaceSettingsDialog"]);
   const waitingIn = usePageLoginWall(props.pageWall === true);
-  const {
-    step, busy, error, notice, displayName, email, password, passwordConfirm,
-    mfaCode, mfaMode, sessionCapacityOffered, emailRecoveryAvailable,
-  } = props;
+  const { step, busy, error, notice, displayName, email, password, passwordConfirm,
+    mfaCode, mfaMode, sessionCapacityOffered, emailRecoveryAvailable } = props;
   // A step opens with its field focused, but on a touch screen, where the
   // field waits for a tap and the keyboard stays down until then (screenKind.ts).
   const focusField = fieldFocusOnOpen();
-  // The first admin's and an invited person's name opens chosen: typing replaces it.
+  // The first admin's and an invited person's name opens chosen, and stays chosen through the first press: typing replaces it.
   const suggestedName = useChosenSuggestion(displayName);
   // A rejection's field is marked invalid, read with the red line and refocused (lib/focusThroughWaits.ts).
   const rejectedField = !error ? "" : step === "setup" ? (props.setupCodeNeeded && displayName.trim() ? "setup-code" : "setup-display-name")
@@ -168,8 +168,8 @@ export function AuthGateScreen(props: AuthGateScreenProps) {
   // From outside, without the setup link, where to open it instead of a code field (2026-11-19) — but on a server given a code at its start (2026-11-27), or once "설정 코드 넣기" was pressed there, the code field.
   const [codeChosen, setCodeChosen] = useState(false), codeTyped = (useSetupStart().codeGiven || codeChosen) && props.setupCodeNeeded;
   const outsideGuide = props.setupCodeNeeded && !props.setupCode && !codeTyped;
-  // A server's first setup asks its language first, unless the app's first screen did (lib/firstRunLanguage.ts).
-  const [languageChosen, setLanguageChosen] = useState(() => firstRunLanguage() !== "");
+  // A server's first setup asks its language first, unless one was chosen ahead: on the app's first screen, or carried to an account being added (lib/firstRunLanguage.ts).
+  const [languageChosen, setLanguageChosen] = useState(() => languageChosenAhead() !== "");
   // An agent's conversation or another of the person's tabs may set the server up while this shows: the screen then goes on as
   // the administrator it made, or to sign-in — once this tab's own setup (busy: its claim, till kept) is refused, if it ran.
   useAgentStartSignIn(step === "setup" && !restoring, busy, props.setupCode, props.joinAgentStart, () => props.switchStep("signin"),
@@ -200,7 +200,7 @@ export function AuthGateScreen(props: AuthGateScreenProps) {
   // A step with its own title (setup, a reset, a result) needs no line under the brand or a page's wall (PageLoginWall.tsx); an invitation's title is the wall's second line, one heading as the wall's.
   const lined = step === "signin" || step === "email" || step === "mfa" || step === "signup";
   // A suggested name not yet changed follows the language chosen.
-  if (step === "setup" && !languageChosen) return <FirstRunLanguageStep onChosen={(before, after) => { props.setDisplayName(suggestedNameIn(displayName, before, after)); setLanguageChosen(true); }} />;
+  if (step === "setup" && !languageChosen) return <FirstRunLanguageStep onChosen={(before, after) => { props.setNameForLanguage(suggestedNameIn(displayName, before, after)); setLanguageChosen(true); }} />;
   return (
     <Screen className={props.inWindow ? styles.screenInWindow : waitingIn ? wall.screen : styles.screen}>
       {waitingIn && !props.inWindow ? <PageWallBackdrop /> : null}
@@ -228,13 +228,12 @@ export function AuthGateScreen(props: AuthGateScreenProps) {
             <label className={styles.label} htmlFor="setup-display-name">{t("authGate:name")}</label>
             <input
               id="setup-display-name"
-              ref={suggestedName.ref}
+              {...suggestedName.field}
               className={styles.input}
               type="text"
               autoComplete="name"
               value={displayName}
               onChange={(event) => { suggestedName.typed(); props.setDisplayName(event.target.value); }}
-              onFocus={suggestedName.onFocus}
               placeholder={t("authGate:namePlaceholder")}
               disabled={busy}
               autoFocus={focusField}
@@ -250,7 +249,7 @@ export function AuthGateScreen(props: AuthGateScreenProps) {
             </button>
             {/* A lost server comes back here from its backups, without a name made first only to go (2026-11-06):
                 one dim line under the button, not a choice of the same size. */}
-            <p className={restoreStyles.restoreLink}>{t("authGate:setupRestoreAsk")}{" "}
+            <p className={restoreStyles.restoreLink}>{t("authGate:setupRestoreAsk")}{sentenceGap(t("authGate:setupRestoreAsk"))}
               <button type="button" disabled={busy} onClick={() => setRestoring(true)} data-setup-restore-open>
                 {t("authGate:setupRestoreOpen")}
               </button>
@@ -261,20 +260,19 @@ export function AuthGateScreen(props: AuthGateScreenProps) {
             <div className={styles.notice}>
               {waitingIn && !props.inWindow ? null : <strong>{t("authGate:invitationTitle")}</strong>}
               {props.invitationDetails.message ? <blockquote className={styles.invitationNote} data-invitation-note>{props.invitationDetails.message}</blockquote> : null}
-              <p>{[invitationLead(props.invitationDetails, t),
+              <p>{joinSentences([invitationLead(props.invitationDetails, t),
                 props.invitationDetails.asksToJoin ? t("authGate:invitationBodyAsks")
-                  : props.invitationEmail ? t("authGate:invitationBodyEmail", { email: props.invitationEmail }) : t("authGate:invitationBody")].filter(Boolean).join(" ")}</p>
+                  : props.invitationEmail ? t("authGate:invitationBodyEmail", { email: props.invitationEmail }) : t("authGate:invitationBody")])}</p>
             </div>
             <label className={styles.label} htmlFor="invitation-display-name">{t("authGate:name")}</label>
             <input
               id="invitation-display-name"
-              ref={suggestedName.ref}
+              {...suggestedName.field}
               className={styles.input}
               type="text"
               autoComplete="name"
               value={displayName}
               onChange={(event) => { suggestedName.typed(); props.setDisplayName(event.target.value); }}
-              onFocus={suggestedName.onFocus}
               placeholder={t("authGate:namePlaceholder")}
               disabled={busy}
               autoFocus={focusField}
@@ -498,11 +496,12 @@ export function AuthGateScreen(props: AuthGateScreenProps) {
                   <label className={styles.label} htmlFor="auth-display-name">{t("authGate:name")}</label>
                   <input
                     id="auth-display-name"
+                    {...suggestedName.field}
                     className={styles.input}
                     type="text"
                     autoComplete="name"
                     value={displayName}
-                    onChange={(event) => props.setDisplayName(event.target.value)}
+                    onChange={(event) => { suggestedName.typed(); props.setDisplayName(event.target.value); }}
                     placeholder={t("authGate:namePlaceholder")}
                     disabled={busy}
                     // Sign-up opens on its first empty field, the name.
@@ -575,7 +574,7 @@ export function AuthGateScreen(props: AuthGateScreenProps) {
 
         {errorInForm ? null : errorLine}{props.inWindow ? null : <LegalNotice place="panel" />}
       </section>
-      <SignInLanguage step={step} inWindow={props.inWindow} signedIn={props.signedIn} wall={Boolean(waitingIn)} />
+      <SignInLanguage step={step} inWindow={props.inWindow} signedIn={props.signedIn} wall={Boolean(waitingIn)} onChosen={(before, after) => props.setNameForLanguage(suggestedNameIn(displayName, before, after))} />
     </Screen>
   );
 }

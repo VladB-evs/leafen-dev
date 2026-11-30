@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DocumentPreviewFrame } from "@/components/apps/DocumentPreview";
 import { DocumentSheetTabs, useDocumentSheets } from "@/components/apps/DocumentSheetTabs";
 import { embedDocumentKind } from "@/lib/documentKinds";
@@ -9,35 +9,35 @@ import { usePublicFileUrl } from "../../lib/publicFileUrls";
 import { blockItemText, blockTypeLabel } from "./blockItemLabels";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import styles from "./editorStyles.generated.module.css";
-import { BlockCornerHandles, frameShareStyle, PictureHandlePlace, type BlockBoxSize } from "./BlockCornerHandles";
-import { keptWidthPatch, useKeptFrameShare } from "./frameKeptWidth";
+import { EmbedFrame, useEmbedSize } from "./EmbedFrame";
 import { ImageBlockTools } from "./ImageBlockTools";
-import { fileBlockAlignment } from "./blockFileMenuModel";
+import { BlockCornerHandles, PictureHandlePlace } from "./BlockCornerHandles";
 import { ManagedFileBlock } from "./ManagedFileBlock";
-import { openBlockToolMenu, requestEditorBlockCommand } from "./editorCommands";
 import { useEmbedInteract } from "./EmbedInteractOverlay";
 import { useBlockFileActions } from "./useBlockFileActions";
-import { CommentAddIcon, DotsHorizontal, ExpandDiagonalIcon, PresentIcon } from "@/icons/leafen";
+import { PhoneEmbedCard, usePhoneEmbedForm } from "./PhoneEmbedCard";
+import { openUploadedEmbedPreview } from "./uploadedEmbedPreview";
 import { openDocumentPresentation } from "@/components/apps/DocumentPresentation";
-import headStyles from "./DocumentEmbedHead.module.css";
+import { DocumentEmbedHead } from "./DocumentEmbedHead";
 
 // An uploaded embed renders inline from an object URL of its file, so no
 // expiring capability URL reaches the page. An embed file is a document, a
 // media file, a text file (drawn as text, whatever it holds) or another file.
+// Its handles are Notion's for its kind (seen 2026-11-30 at 1440 in two tabs):
+// a picture's or video's every one of a link embed's, hugging what it draws,
+// its height following its width; a sound none, nor tools; a Word or
+// PowerPoint file's its foot alone; a sheet's (Excel, CSV) its corners alone.
+// A phone shows a document's embed as a card or its file row (phoneEmbedForm).
 
 const MANAGED_EMBED_MAX_BYTES = 50 * 1024 * 1024;
-// A document's frame, as Notion's (seen 2026-11-07): 320px as an embed is
-// made, or the height the block keeps (480 when added from a file's preview).
-const DOCUMENT_EMBED_HEIGHT = 320;
-
-type ManagedEmbedKind = "pdf" | "image" | "video" | "audio" | "docx" | "xlsx" | "pptx" | "csv" | "sheet" | "text" | "file";
+// A PDF's pages are PdfEmbed's.
+type ManagedEmbedKind = "image" | "video" | "audio" | "docx" | "xlsx" | "pptx" | "csv" | "sheet" | "text" | "file";
 
 type ManagedEmbedPreview = { kind: ManagedEmbedKind; url: string; text?: string };
 // Status messages are kept as catalog keys and translated when shown.
 type ManagedEmbedStatus = "" | "embed.publicUnavailable" | "embed.fileNotFound" | "embed.loading" | "embed.loadFailed";
 
 function managedEmbedKind(contentType: string): ManagedEmbedKind | null {
-  if (contentType === "application/pdf") return "pdf";
   if (contentType.startsWith("image/")) return "image";
   if (contentType.startsWith("video/")) return "video";
   if (contentType.startsWith("audio/")) return "audio";
@@ -62,12 +62,17 @@ export function ManagedEmbedBlock({ adapter, block, nested = false }: { adapter:
   // A Word, Excel or PowerPoint file shows in the page through Leafen's
   // document preview, as Notion's embed of one does (2026-11-06), a CSV file
   // as a sheet (seen 2026-11-12); one stored without its type goes by its name.
-  const kind = managedEmbedKind(contentType) ?? embedDocumentKind(name, contentType) ?? (fileId ? otherEmbedKind(contentType) : null);
+  const form = usePhoneEmbedForm(name, contentType);
+  const kind = form === "row" ? "file" : managedEmbedKind(contentType) ?? embedDocumentKind(name, contentType) ?? (fileId ? otherEmbedKind(contentType) : null);
   const [preview, setPreview] = useState<ManagedEmbedPreview | null>(null);
   const [status, setStatus] = useState<ManagedEmbedStatus>("");
   const publicFileUrl = usePublicFileUrl();
   // A drawn document takes presses only once its "상호 작용" is pressed, as Notion's.
   const interact = useEmbedInteract(Boolean(preview && documentKind(preview.kind)));
+  // A document's frame is 320px as an embed is made, or the height the block
+  // keeps (480 when added from a file's preview).
+  const size = useEmbedSize(adapter, block, nested);
+  const shapeRef = useRef<HTMLDivElement>(null);
   // A sheet drawn as a plain table has its sheets' tabs beside its name, as Notion's (2026-11-15).
   const sheets = useDocumentSheets();
   // A document that can't be drawn may offer its file instead (DocumentPreviewFrame).
@@ -83,8 +88,8 @@ export function ManagedEmbedBlock({ adapter, block, nested = false }: { adapter:
       setStatus("embed.fileNotFound");
       return;
     }
-    // A file of no kind the page draws is its row, which reads nothing yet.
-    if (kind === "file") {
+    // A file of no kind the page draws is its row, which reads nothing yet, as a phone's card.
+    if (kind === "file" || form === "card") {
       setStatus("");
       return;
     }
@@ -120,21 +125,24 @@ export function ManagedEmbedBlock({ adapter, block, nested = false }: { adapter:
       resolver?.clear();
       if (objectURL) URL.revokeObjectURL(objectURL);
     };
-  }, [adapter.session, contentType, fileId, kind, publicFileUrl]);
+  }, [adapter.session, contentType, fileId, form, kind, publicFileUrl]);
 
+  if (form === "card") return <PhoneEmbedCard adapter={adapter} block={block} marks={{ "data-managed-embed": kind ?? "unsupported" }} />;
   if (kind === "text" || kind === "file") {
-    return <FramedManagedEmbed adapter={adapter} block={block} kind={kind} nested={nested}>
+    return <EmbedFrame adapter={adapter} block={block} nested={nested} marks={{ "data-managed-embed": kind }}>
       {kind === "file" ? <div className={styles.fileEmbedRow}>
-        <ManagedFileBlock block={block} session={adapter.session} readOnly={adapter.readOnly} pageId={adapter.pageId} workspaceId={adapter.workspaceId} />
+        {/* A phone's sheet row opens the sheet, as its card would. */}
+        <ManagedFileBlock block={block} session={adapter.session} readOnly={adapter.readOnly} pageId={adapter.pageId} workspaceId={adapter.workspaceId}
+          onPreview={form === "row" ? () => {
+            if (!openUploadedEmbedPreview(block, { session: adapter.session, actions: fileActions, pageId: adapter.pageId, workspaceId: adapter.workspaceId })) fileActions.open();
+          } : undefined} />
       </div> : preview?.kind === "text" ? <pre className={styles.textEmbed} data-text-embed="true">{preview.text}</pre>
         : <div className={styles.mediaEmpty} role="status">{status ? blockItemText(status) : ""}</div>}
-    </FramedManagedEmbed>;
+    </EmbedFrame>;
   }
 
   let content = <div className={styles.mediaEmpty} role="status">{status ? blockItemText(status) : ""}</div>;
-  if (preview?.kind === "pdf") {
-    content = <iframe src={preview.url} title={name} loading="lazy" data-embed-iframe="true" />;
-  } else if (preview?.kind === "image") {
+  if (preview?.kind === "image") {
     content = <img src={preview.url} alt={name} />;
   } else if (preview?.kind === "video") {
     content = <video src={preview.url} controls playsInline />;
@@ -142,92 +150,45 @@ export function ManagedEmbedBlock({ adapter, block, nested = false }: { adapter:
     content = <audio src={preview.url} controls />;
   } else if (preview && documentKind(preview.kind)) {
     const url = preview.url;
-    const height = typeof block.content.height === "number" && block.content.height > 0 ? block.content.height : DOCUMENT_EMBED_HEIGHT;
     // A CSV file is drawn as a sheet, by the preview's sheet reader.
     content = <DocumentPreviewFrame kind={preview.kind} title={name} embedded failedClassName={styles.documentEmbedFailed}
-      className={`${styles.documentEmbedFrame} ${interact.contentClassName}`} style={{ height }}
+      className={styles.documentEmbedFrame} style={{ height: size.height }}
       read={async () => (await fetch(url)).arrayBuffer()} sheet={sheets.at} onFrameMessage={sheets.heard}
       onDownload={fileActions.available ? fileActions.download : undefined} />;
   }
-  return (
-    <figure className={styles.embedBlock} contentEditable={false} data-managed-embed={kind ?? "unsupported"}
-      data-align={fileBlockAlignment(block.content.align, nested)}
-      style={typeof block.content.width === "number" ? { width: `${Math.max(20, Math.min(100, block.content.width))}%` } : undefined}>
-      {documentKind(kind) ? <DocumentEmbedHead adapter={adapter} block={block} name={name} kind={kind}
-        tabs={<DocumentSheetTabs names={sheets.names} at={sheets.at} onPick={sheets.pick} label={blockItemText("file.previewSheets")} />}
-        onPresent={() => {
-          if (preview?.kind === "pptx") openDocumentPresentation({ name, read: async () => (await fetch(preview.url)).arrayBuffer() });
-        }} /> : null}
-      <div className={`${styles.embedFrame} ${documentKind(kind) ? styles.documentEmbedBox : ""} ${interact.frameClassName}`} data-embed-frame="true">{content}
-        {interact.overlay}
-        {preview && !adapter.readOnly && !documentKind(kind) ? <ImageBlockTools adapter={adapter} block={block} mode="embed"
-          align={fileBlockAlignment(block.content.align, nested)} /> : null}
-      </div>
-    </figure>
-  );
-}
-
-/**
- * A document's head as Notion's (seen 2026-11-12, a CSV, an Excel, a Word and
- * a PowerPoint file): its name — a plain-table sheet's tabs after it (seen
- * 2026-11-15) —, and at its end, while the pointer is on the
- * block, "댓글 추가" (a sheet's), "전체화면으로 열기" (a sheet's or a Word
- * file's) or "프레젠테이션 모드" (a PowerPoint file's), then "더 보기" always;
- * no tools over the document.
- */
-function DocumentEmbedHead({ adapter, block, name, kind, tabs, onPresent }: {
-  adapter: NativeEditorGraphAdapter; block: GraphBlock; name: string; kind: DocumentKind; tabs: ReactNode; onPresent: () => void;
-}) {
-  const sheet = kind === "csv" || kind === "xlsx" || kind === "sheet";
-  return <div className={styles.documentEmbedHead} data-document-embed-head>
-    <span className={headStyles.name}>{name}</span>
-    {tabs}
-    {!adapter.readOnly ? <span className={headStyles.tools} data-document-embed-tools>
-      {sheet && adapter.session ? <button type="button" className={headStyles.hoverTool} aria-label={blockItemText("embed.documentTools.comment")}
-        data-document-tool="comment" onClick={(event) => requestEditorBlockCommand(block.id, "comment", undefined, event.currentTarget)}>
-        <CommentAddIcon size="small" aria-hidden="true" /></button> : null}
-      {kind === "pptx" ? <button type="button" className={headStyles.hoverTool} aria-label={blockItemText("embed.documentTools.present")}
-        data-document-tool="present" onClick={onPresent}>
-        <PresentIcon size="small" aria-hidden="true" /></button>
-        : <button type="button" className={headStyles.hoverTool} aria-label={blockItemText("embed.documentTools.fullScreen")}
-          data-document-tool="full-screen" onClick={(event) => requestEditorBlockCommand(block.id, "imageFullScreen", undefined, event.currentTarget)}>
-          <ExpandDiagonalIcon size="small" aria-hidden="true" /></button>}
-      <button type="button" aria-label={blockItemText("embed.documentTools.more")} data-document-tool="menu"
-        onClick={(event) => openBlockToolMenu(block.id, event)}>
-        <DotsHorizontal size="small" aria-hidden="true" /></button>
-    </span> : null}
-  </div>;
-}
-
-/**
- * A text file's or another file's embed in Notion's frame for one (seen
- * 2026-11-12): the column wide, 8px in, 320px high until its sides or foot
- * are dragged, as a link's embed (LinkEmbedBlock), its tools on hover.
- */
-function FramedManagedEmbed({ adapter, block, kind, nested, children }: {
-  adapter: NativeEditorGraphAdapter; block: GraphBlock; kind: ManagedEmbedKind; nested: boolean; children: ReactNode;
-}) {
-  const figureRef = useRef<HTMLElement>(null), boxRef = useRef<HTMLDivElement>(null);
-  const [dragged, setDragged] = useState<BlockBoxSize | null>(null);
-  const storedWidth = useKeptFrameShare(figureRef, block.content, "embed");
-  const storedHeight = typeof block.content.height === "number" && block.content.height > 0 ? block.content.height : undefined;
-  const width = dragged?.width ?? storedWidth, height = dragged?.height ?? storedHeight ?? DOCUMENT_EMBED_HEIGHT;
-  const align = fileBlockAlignment(block.content.align, nested);
-  return (
-    <figure ref={figureRef} className={styles.embedBlock} contentEditable={false} data-managed-embed={kind} data-align={align}
-      data-sized={width && width < 100 ? "true" : undefined} data-resizing={dragged ? "true" : undefined}
-      style={width && width !== 100 ? frameShareStyle(width, "embed") : undefined}>
-      <div ref={boxRef} className={`${styles.embedFrame} ${styles.webEmbedFrame}`} data-embed-frame="true" style={{ height }}>
-        <PictureHandlePlace align={align} />
-        {children}
-        {!adapter.readOnly ? <>
-          <ImageBlockTools adapter={adapter} block={block} mode="embed" align={align} />
-          <BlockCornerHandles kind="embed" figureRef={figureRef} boxRef={boxRef} grips="edges" onSize={setDragged} onEnd={(size) => {
-            setDragged(null);
-            const patch = keptWidthPatch(size, block.content);
-            if (size && (patch || size.height !== storedHeight)) adapter.updateBlock(block, { ...patch, height: size.height });
+  const marks = { "data-managed-embed": kind ?? "unsupported" };
+  if (documentKind(kind)) {
+    return (
+      <figure ref={size.figureRef} className={styles.embedBlock} contentEditable={false} {...marks} {...size.figureProps}>
+        <DocumentEmbedHead adapter={adapter} block={block} name={name} kind={kind}
+          tabs={<DocumentSheetTabs names={sheets.names} at={sheets.at} onPick={sheets.pick} label={blockItemText("file.previewSheets")} />}
+          onPresent={() => {
+            if (preview?.kind === "pptx") openDocumentPresentation({ name, read: async () => (await fetch(preview.url)).arrayBuffer() });
           }} />
-        </> : null}
+        <div className={`${styles.embedFrame} ${styles.documentEmbedBox} ${interact.frameClassName}`} data-embed-frame="true">
+          <PictureHandlePlace align={size.align} />
+          <div ref={shapeRef} className={interact.contentClassName} style={{ height: size.height }} data-embed-shape>{content}</div>
+          {interact.overlay}
+          {!adapter.readOnly ? <BlockCornerHandles kind="embed" figureRef={size.figureRef} boxRef={shapeRef}
+            grips={kind === "docx" || kind === "pptx" ? "foot" : "corners"} onSize={size.onSize} onEnd={(end) => size.onEnd(end, true)} /> : null}
+        </div>
+      </figure>
+    );
+  }
+  return (
+    <figure ref={size.figureRef} className={styles.embedBlock} contentEditable={false} {...marks} {...size.figureProps}>
+      <div className={`${styles.embedFrame} ${styles.mediaEmbedFrame}`} data-embed-frame="true">
+        {/* Its chosen wash goes round its box, a smaller picture's too. */}
+        <PictureHandlePlace align={size.align} />
+        {/* A picture at its own size no wider than the frame, at its start; a video and a sound across it. */}
+        <div ref={shapeRef} className={styles.mediaEmbedShape} data-fill={kind === "image" ? undefined : "true"} data-embed-shape>
+          {content}
+          {preview && !adapter.readOnly && kind !== "audio" ? <>
+            <ImageBlockTools adapter={adapter} block={block} mode="embed" align={size.align} />
+            <BlockCornerHandles kind="embed" figureRef={size.figureRef} boxRef={shapeRef} grips="edges" onSize={size.onSize}
+              onEnd={(end) => size.onEnd(end, false)} />
+          </> : null}
+        </div>
       </div>
     </figure>
   );

@@ -78,6 +78,12 @@
     "added": "已将 {{name}} 添加到你的工作空间",
     "addToLibrary": "添加到工作空间表情符号库",
     "back": "返回",
+    "link": {
+      "or": "或",
+      "placeholder": "粘贴图片链接…",
+      "next": "下一步",
+      "noImage": "在此链接中找不到图片。"
+    },
     "pasteHint": "或 {{mod}}+V 粘贴图片或链接",
     "pasteLinkHint": "使用 {{mod}}+V 粘贴图片链接",
     "add": {

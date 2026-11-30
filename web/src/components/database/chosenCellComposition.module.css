@@ -1,0 +1,36 @@
+/* What an input method composes on a chosen cell, drawn on its value's place (data-cell-editor) until it goes into the
+   cell's editor (chosenCellComposition.ts): a title's or a text's in its editor's box, drawn open (data-field-held), the
+   letters still being composed underlined as a field draws them, and the caret after them. */
+.composed > * {
+  display: none;
+}
+.composed::before {
+  content: attr(data-cell-composed);
+  min-width: 0;
+  line-height: 21px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.composed::after {
+  content: attr(data-cell-composing);
+  flex: none;
+  line-height: 21px;
+  white-space: pre;
+  text-decoration: underline;
+  border-inline-end: 1px solid currentColor;
+  animation: composedCaret 1.1s steps(1) infinite;
+}
+/* A value edited in a picker or a box of its own (a choice's, a number's) shows what is typed where its value's words stand. */
+.composedValue::before,
+.composedValue::after {
+  padding-block: 6px;
+}
+.composedValue::before {
+  padding-inline-start: 8px;
+}
+@keyframes composedCaret {
+  50% { border-inline-end-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .composed::after { animation: none; }
+}

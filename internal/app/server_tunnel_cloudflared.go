@@ -207,6 +207,14 @@ func (tunnel *serverTunnel) runOnce(ctx context.Context, settings serverTunnelSe
 		return failedTunnel(tunnelFailureProgram, "cloudflared didn't start: "+err.Error())
 	}
 	last := ""
+	// The address it answers at once a connection is up: a tunnel of the
+	// administrator's own its address, a quick tunnel the one it names, open
+	// at once (server_tunnel_cloudflared_connections.go).
+	address := ""
+	if settings.Mode == serverTunnelToken {
+		address = settings.Address
+	}
+	connections := cloudflaredConnections{}
 	scanner := bufio.NewScanner(output)
 	scanner.Buffer(make([]byte, 64<<10), 64<<10)
 	for scanner.Scan() {
@@ -215,16 +223,24 @@ func (tunnel *serverTunnel) runOnce(ctx context.Context, settings serverTunnelSe
 		if reason := cloudflaredStopReason(line, token); reason != "" {
 			last = reason
 		}
-		switch settings.Mode {
-		case serverTunnelQuick:
-			if found := quickTunnelAddress.FindString(line); found != "" && runningTunnelOrigin() == "" {
+		if settings.Mode == serverTunnelQuick && address == "" {
+			if found := quickTunnelAddress.FindString(line); found != "" {
+				address = found
 				tunnel.set(serverTunnelStateOn, found, noTunnelFailure)
 				serverBackgroundOf(tunnel.app).behind("quick tunnel address", func() { noteQuickTunnelAddress(tunnel.app, found) })
 			}
-		case serverTunnelToken:
-			if strings.Contains(line, "Registered tunnel connection") && runningTunnelOrigin() == "" {
-				tunnel.set(serverTunnelStateOn, settings.Address, noTunnelFailure)
+		}
+		switch {
+		case !connections.read(line) || address == "":
+		case connections.open():
+			tunnel.set(serverTunnelStateOn, address, noTunnelFailure)
+		default:
+			// Every connection dropped; cloudflared gets one back by itself.
+			reason := last
+			if reason == "" {
+				reason = "cloudflared lost its connections to Cloudflare."
 			}
+			tunnel.setDropped(offlineFailure(failedTunnel(tunnelFailureDropped, reason), lookTunnelNetwork()))
 		}
 	}
 	err = command.Wait()

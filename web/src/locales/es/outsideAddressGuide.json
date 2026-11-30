@@ -19,6 +19,10 @@
       "caption": "Tu teléfono, las personas con las que trabajas y apps de IA como Claude abren Leafen en esa dirección."
     }
   ],
+  "networkScene": {
+    "title": "Por ahora, solo esta red",
+    "caption": "Ahora mismo, los teléfonos y las computadoras que están en la misma red pueden abrir Leafen. Fuera de ella, no pueden entrar."
+  },
   "mock": {
     "pageTitle": "Primeros pasos",
     "unreachable": "No se puede acceder a este sitio",

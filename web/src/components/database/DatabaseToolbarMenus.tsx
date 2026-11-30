@@ -332,7 +332,7 @@ export function DatabaseToolbarMenus({
     const grouping = boardGroupingProperty(type, properties);
     if (grouping && onCreateProperty) {
       const made = await onCreateProperty(grouping.type, grouping.name, grouping.config);
-      switched({ ...activeView, type, name, config: made ? regroupedViewConfig(config, undefined, made.id, [...properties, made], "board", true) : config });
+      switched({ ...activeView, type, name, config: made ? regroupedViewConfig(config, made.id, [...properties, made], "board", true) : config });
       return;
     }
     switched({ ...activeView, type, name, config });

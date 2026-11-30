@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "تقویم {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}، {{count}} مورد",
+    "ariaLabel_one": "{{date}}، {{count}} مورد",
+    "ariaLabel_other": "{{date}}، {{count}} مورد",
     "newRowAriaLabel": "ردیف جدید در {{date}}"
   },
   "card": {

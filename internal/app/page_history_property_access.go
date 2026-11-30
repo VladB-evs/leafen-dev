@@ -103,11 +103,15 @@ func (access *pageHistoryPropertyAccess) redactValues(rowID string, values map[s
 }
 
 // redactPageHistorySnapshot applies the rules to a version as it stood, and
-// leaves out of its databases the unlinked items the reader has no role in
-// now (database_row_unlinked_access.go).
+// leaves out of its databases the linked sources the reader may not read
+// now (page_history_linked_source_access.go) and the unlinked items the
+// reader has no role in now (database_row_unlinked_access.go).
 func redactPageHistorySnapshot(app core.App, readerID, pageID string, response *pageHistorySnapshotResponse) error {
+	if err := hidePageHistoryUnreadableLinkedSources(app, readerID, pageID, response); err != nil {
+		return err
+	}
 	rowIDs := []string{}
-	for _, database := range response.Databases {
+	for _, database := range response.databaseTables() {
 		for _, row := range database.Rows {
 			rowIDs = append(rowIDs, row.ID)
 		}
@@ -117,24 +121,37 @@ func redactPageHistorySnapshot(app core.App, readerID, pageID string, response *
 		return err
 	}
 	if items != nil {
-		for index := range response.Databases {
-			rows := response.Databases[index].Rows[:0]
-			for _, row := range response.Databases[index].Rows {
+		for _, database := range response.databaseTables() {
+			rows := database.Rows[:0]
+			for _, row := range database.Rows {
 				if !items.hides(row.ID) {
 					rows = append(rows, row)
 				}
 			}
-			response.Databases[index].Rows = rows
+			database.Rows = rows
 		}
 	}
 	if response.RelationRowTitles, err = pageHistoryRelationRowTitles(app, readerID, response); err != nil {
 		return err
 	}
+	if err := redactPageHistoryPropertyValues(app, readerID, pageID, response); err != nil {
+		return err
+	}
+	// Its formulas and rollups worked out from what the reader may see, then left out where they may not see them.
+	if err := fillPageHistoryComputedValues(app, readerID, pageID, response); err != nil {
+		return err
+	}
+	return redactPageHistoryPropertyValues(app, readerID, pageID, response)
+}
+
+// redactPageHistoryPropertyValues leaves out of a version the values of the
+// properties the reader may not see, and of its databases the properties gone.
+func redactPageHistoryPropertyValues(app core.App, readerID, pageID string, response *pageHistorySnapshotResponse) error {
 	propertyIDs := []string{}
 	for propertyID := range response.Values {
 		propertyIDs = append(propertyIDs, propertyID)
 	}
-	for _, database := range response.Databases {
+	for _, database := range response.databaseTables() {
 		for _, property := range database.Properties {
 			propertyIDs = append(propertyIDs, property.ID)
 		}
@@ -146,8 +163,7 @@ func redactPageHistorySnapshot(app core.App, readerID, pageID string, response *
 	if err := access.redactValues(pageID, response.Values); err != nil {
 		return err
 	}
-	for index := range response.Databases {
-		database := &response.Databases[index]
+	for _, database := range response.databaseTables() {
 		for _, row := range database.Rows {
 			if err := access.redactValues(row.ID, row.Values); err != nil {
 				return err
@@ -207,7 +223,7 @@ func pageHistoryRelationRowTitles(
 	if err := name(response.Values); err != nil {
 		return nil, err
 	}
-	for _, database := range response.Databases {
+	for _, database := range response.databaseTables() {
 		for _, row := range database.Rows {
 			if err := name(row.Values); err != nil {
 				return nil, err

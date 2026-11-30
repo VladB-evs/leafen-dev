@@ -53,6 +53,19 @@ var productMigrationsFrom0832 = []productMigration{
 	{version: 871, name: "native_auth_session_token_generation", checksum: nativeAuthSessionTokenGenerationChecksum, impact: schemaMigrationImpact("BPR-004", "instance-product-export"), up: ensureNativeAuthSessionTokenGenerationSchema, validate: validateNativeAuthSessionTokenGenerationSchema},
 	{version: 872, name: "native_outward_connections", checksum: nativeOutwardConnectionsChecksum, impact: schemaMigrationImpact("BPR-038", "instance-product-export"), up: ensureNativeOutwardConnectionsSchema, validate: validateNativeOutwardConnectionsSchema},
 	{version: 873, name: "native_formula_grammar_kept", checksum: nativeFormulaGrammarKeptChecksum, impact: schemaMigrationImpact("BPR-008,BPR-021", "instance-product-export"), content: keepDatabaseFormulaGrammar, validate: validateStoredDatabaseFormulas},
+	{version: 874, name: "native_search_hangul_joined_runs", checksum: nativeSearchHangulJoinedRunsChecksum, impact: schemaMigrationImpact("BPR-022", "instance-product-export"), content: requeueSearchHangulRuns, validate: validateSearchHangulRunsRequeued},
+	{version: 875, name: "native_search_arabic_letter_forms", checksum: nativeSearchArabicLetterFormsChecksum, impact: schemaMigrationImpact("BPR-022", "instance-product-export"), content: requeueSearchArabicLetterForms, validate: validateSearchArabicLetterFormsRequeued},
+	{version: 876, name: "native_organization_guest_agents", checksum: nativeOrganizationGuestAgentsChecksum, impact: schemaMigrationImpact("BPR-020,BPR-021", "instance-product-export"), up: ensureNativeOrganizationGuestAgentsSchema, validate: validateNativeOrganizationGuestAgentsSchema},
+	{version: 877, name: "native_search_table_row_lines", checksum: nativeSearchTableRowLinesChecksum, impact: schemaMigrationImpact("BPR-022", "instance-product-export"), content: requeueSearchTableRowLines, validate: validateSearchTableRowLinesRequeued},
+	{version: 878, name: "native_kept_person_mentions_named", checksum: nativeKeptPersonMentionsNamedChecksum, impact: schemaMigrationImpact("BPR-008,BPR-010,BPR-021", "instance-product-export"), up: ensureNativePersonMentionRepairsSchema, content: nameKeptPersonMentions, validate: validateNativePersonMentionRepairsSchema},
+	{version: 879, name: "native_app_session_opener", checksum: nativeAppSessionOpenerChecksum, impact: schemaMigrationImpact("BPR-020,BPR-043", "instance-product-export"), up: ensureNativeAppSessionOpenerSchema, validate: validateNativeAppSessionOpenerSchema},
+	{version: 880, name: "native_sidebar_page_link_changes", checksum: nativeSidebarPageLinkChangesChecksum, impact: schemaMigrationImpact("BPR-008,BPR-027", "instance-product-export"), up: ensureNativeSidebarPageLinkChangesSchema, validate: validateNativeSidebarPageLinkChangesSchema},
+	{version: 881, name: "native_app_request_names", checksum: nativeAppRequestNamesChecksum, impact: schemaMigrationImpact("BPR-043", "instance-product-export"), up: ensureNativeAppRequestNamesSchema, validate: validateNativeAppRequestNamesSchema},
+	{version: 882, name: "native_database_icon_file_references", checksum: nativeDatabaseIconFileReferencesChecksum, impact: schemaMigrationImpact("BPR-008,BPR-014", "instance-product-export"), up: ensureDatabaseIconHistoryReferences, content: keepDatabaseIconFiles, validate: validateDatabaseIconHistoryReferences},
+	{version: 883, name: "native_database_template_file_references", checksum: nativeDatabaseTemplateFileReferencesChecksum, impact: schemaMigrationImpact("BPR-011,BPR-014", "instance-product-export"), up: ensureDatabaseTemplateFileReferences, validate: validateDatabaseTemplateFileReferences},
+	{version: 884, name: "native_database_template_icon_references", checksum: nativeDatabaseTemplateIconReferencesChecksum, impact: schemaMigrationImpact("BPR-011,BPR-014", "instance-product-export"), up: ensureDatabaseTemplateIconReferences, validate: validateDatabaseTemplateIconReferences},
+	{version: 885, name: "native_database_row_kept_files", checksum: nativeDatabaseRowKeptFilesChecksum, impact: schemaMigrationImpact("BPR-008,BPR-014", "instance-product-export"), up: ensureDatabaseRowKeptFilesIndex, validate: validateDatabaseRowKeptFilesIndex},
+	{version: 886, name: "native_deleted_database_orphan_sources", checksum: nativeDeletedDatabaseOrphanSourcesChecksum, impact: schemaMigrationImpact("BPR-011,BPR-012", "instance-product-export"), up: keepOrphanDataSourcesInTrash, validate: validateOrphanDataSourcesInTrash},
 }
 
 const (
@@ -96,4 +109,17 @@ const (
 	nativeAuthSessionTokenGenerationChecksum      = "21be33088814dfc9f95a544c825e27f3facb69014cad532e5bd369dc29b9070e"
 	nativeOutwardConnectionsChecksum              = "310f0fa47a6308a1e0fd352e7a0672d604c1753677227d70200f9d7e13e4d31a"
 	nativeFormulaGrammarKeptChecksum              = "1ec117d1dda2ba0af3ed51b264d8959b21d997c6600cda5c3232fd321731f2ac"
+	nativeSearchHangulJoinedRunsChecksum          = "131fbc3c56d9e22d78edc9c39dde2df469ead9a9545e11cde5716796861eb23f"
+	nativeSearchArabicLetterFormsChecksum         = "b2ba60e676b24ce56a2a475162b2c920b625576fee6203d9c197154988d710bb"
+	nativeOrganizationGuestAgentsChecksum         = "cea54cffc6b6f31264402f644fae6b0863cf58338c9f4c4adbbd85a0caddf202"
+	nativeSearchTableRowLinesChecksum             = "a79265d663e122105c0c8f1a170695e8091fff2086e989810557448a3a5db785"
+	nativeKeptPersonMentionsNamedChecksum         = "d222293f34f2c38aba015bc90a56f94f53cabb47cdd36d1f222c3c42f5a9aa17"
+	nativeAppSessionOpenerChecksum                = "6e42d377c181951cbb88b1bca1b5def76551d96ceccebe03e14e06050e42ebd5"
+	nativeSidebarPageLinkChangesChecksum          = "f9a930d31bd0e511461e100b144a7725fc13f66bff46fa41775cce82c92e5c98"
+	nativeAppRequestNamesChecksum                 = "e5159d11bdf9d1648f469fc6f63411e268563f3641e78f84fb2573a9f1551127"
+	nativeDatabaseIconFileReferencesChecksum      = "fa299fc5275f5671806b54381cb2ace07992158752b8dc1093ef13f73847fa0b"
+	nativeDatabaseTemplateFileReferencesChecksum  = "277aeeea2fb5c8ffa644dde00a4fd68c7a9336980125f3238bdf34be60401b11"
+	nativeDatabaseTemplateIconReferencesChecksum  = "fc54d8f5bf592d0914b9e97ca9f691c085aaf80ee854c511450f1a5d1ce23945"
+	nativeDatabaseRowKeptFilesChecksum            = "437152e3f6ccf2449068f6743812c7ec0ef7f30fa06548906065752fd365545a"
+	nativeDeletedDatabaseOrphanSourcesChecksum    = "0f4de8f29f5afa55356bd89236efdc0b2cd8ad45e73ca43a2e61330840713039"
 )

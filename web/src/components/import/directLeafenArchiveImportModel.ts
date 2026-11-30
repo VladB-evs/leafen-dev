@@ -1,4 +1,5 @@
 import { i18next } from "@/i18n";
+import { countText } from "@/lib/i18n";
 import { productErrorReceiptPresentation } from "@/lib/productErrorPresentation";
 import {
   workspaceImportFormats,
@@ -37,7 +38,7 @@ export function workspaceImportIsCancellable(job: WorkspaceImportJob) {
 export function workspaceImportJobItems(job: WorkspaceImportJob) {
   if (job.pageCount) return i18next.t("importDialog:job.pages", { count: job.pageCount });
   if (job.totalItems <= 0) return workspaceImportIsTerminal(job.status) ? "" : i18next.t("importDialog:preparingImport");
-  return i18next.t("importDialog:job.items", { processed: job.processedItems, total: job.totalItems });
+  return i18next.t("importDialog:job.items", { count: job.totalItems, processed: countText(job.processedItems), total: countText(job.totalItems) });
 }
 
 export function workspaceImportJobHeading(job: WorkspaceImportJob) {

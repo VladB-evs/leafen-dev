@@ -78,6 +78,12 @@
     "added": "{{name}} is toegevoegd aan je workspace",
     "addToLibrary": "Toevoegen aan emojibibliotheek van de workspace",
     "back": "Terug",
+    "link": {
+      "or": "of",
+      "placeholder": "Link naar een afbeelding plakken…",
+      "next": "Volgende",
+      "noImage": "Geen afbeelding gevonden op deze link."
+    },
     "pasteHint": "of gebruik {{mod}}+V om een afbeelding of link te plakken",
     "pasteLinkHint": "Plak een link naar een afbeelding met {{mod}}+V",
     "add": {

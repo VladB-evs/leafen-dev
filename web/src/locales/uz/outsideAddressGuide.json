@@ -19,6 +19,10 @@
       "caption": "Telefoningiz, hamkasblaringiz va Claude kabi AI ilovalari Leafen’ni shu manzilda ochadi."
     }
   ],
+  "networkScene": {
+    "title": "Hozircha faqat shu tarmoq",
+    "caption": "Hozir Leafen’ni bir xil tarmoqdagi telefonlar va kompyuterlar ocha oladi. Tarmoqdan tashqarida esa ular kira olmaydi."
+  },
   "mock": {
     "pageTitle": "Boshlash",
     "unreachable": "Bu saytga ulanib bo‘lmaydi",

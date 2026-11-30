@@ -77,6 +77,8 @@ type suggestionThreadFacts struct {
 	// lists by block (page_suggestion_removals.go).
 	Removed []string `json:"removed,omitempty"`
 	State   string   `json:"state,omitempty"`
+	// Settled are its blocks' words as it settled (suggestionSettledWordsOf).
+	Settled []suggestionSettledBlock `json:"settled,omitempty"`
 }
 
 // pageSuggestionThread reads a comment as a suggestion's thread root.
@@ -242,6 +244,9 @@ func (p *pocketBaseYgoPersistence) createSuggestion(
 	if input.Kind == textSuggestionRemove {
 		return p.createRemovalSuggestion(actorID, surface, input, hash)
 	}
+	if input.Kind == textSuggestionWithdraw && input.NewBlockID != "" {
+		return p.withdrawBlockSuggestion(actorID, surface, input, hash)
+	}
 	response := commentMutationResponse{}
 	err = p.runSuggestionWrite(surface, func(ctx context.Context, txApp core.App) error {
 		authorization, err := authorizeSuggestionBody(txApp, actorID, surface)
@@ -302,6 +307,8 @@ func (p *pocketBaseYgoPersistence) createSuggestion(
 				edit = suggestDelete(transaction, text, runs, start, end, input.ID, own)
 			case textSuggestionReplace:
 				edit = suggestReplace(transaction, text, runs, start, end, input.Text, marks, input.ID, blockSuggestion, own)
+			case textSuggestionWithdraw:
+				edit = withdrawSuggested(transaction, text, runs, start, end, own)
 			default:
 				edit = suggestFormat(transaction, text, runs, start, end, marks, input.ID, own)
 			}
@@ -443,6 +450,7 @@ func checkSuggestionSettle(
 	if row.Revision != expectedRevision {
 		return storedComment{}, suggestionThreadBody{}, errCommentRevisionConflict
 	}
+	body.Suggestion.Settled = suggestionSettledWordsOf(app, row)
 	return row, body, nil
 }
 

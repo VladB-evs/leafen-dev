@@ -23,6 +23,8 @@ var mcpActionNames = map[string]mcpWords{
 	"POST /admin/accounts/{accountId}/sessions/revoke":                       {"계정의 모든 세션 끝내기", "End all of an account’s sessions"},
 	"POST /admin/accounts/{accountId}/sessions/{sessionId}/revoke":           {"계정의 세션 끝내기", "End an account’s session"},
 	"PATCH /admin/accounts/{accountId}/state":                                {"계정 상태 바꾸기", "Change an account’s state"},
+	"PUT /admin/accounts/{accountId}/password":                               {"계정 비밀번호 초기화", "Reset an account’s password"},
+	"DELETE /admin/accounts/{accountId}/two-step":                            {"계정의 2단계 인증 끄기", "Turn off an account’s 2-step verification"},
 	"POST /admin/backups/schedule/restore":                                   {"백업에서 복원 예약하기", "Schedule a restore from a backup"},
 	"DELETE /admin/backups/schedule/restore":                                 {"예약한 복원 취소하기", "Cancel a scheduled restore"},
 	"POST /admin/backups/schedule/restore/undo":                              {"복원 되돌리기", "Undo a restore"},
@@ -49,14 +51,41 @@ var mcpActionNames = map[string]mcpWords{
 	"PUT /admin/apps/installs/{installId}/credentials":                       {"사람들이 앱에 자기 계정 정보를 줄 수 있게 하기 바꾸기", "Change whether people may give an app their credentials"},
 	"PATCH /admin/settings":                                                  {"서버 설정 바꾸기", "Change the server’s settings"},
 
+	// An app's guest link revoked, an organization taken off its hook, a
+	// hook's secret made again, a workspace's public page closed.
+	"POST /admin/apps/installs/{installId}/guests/links/{linkId}/revoke":         {"앱 게스트 링크 끊기", "Revoke an app’s guest link"},
+	"DELETE /admin/apps/installs/{installId}/hooks/{hook}/orgs/{organizationId}": {"앱 훅에서 조직 빼기", "Remove an organization from an app’s hook"},
+	"POST /admin/apps/installs/{installId}/hooks/{hook}/secret":                  {"앱 훅 비밀 다시 만들기", "Make an app hook’s secret again"},
+	"POST /admin/workspaces/{workspaceId}/public/{kind}/{itemId}/disable":        {"워크스페이스 페이지 공개 끄기", "Turn off a workspace page’s publishing"},
+
 	// Keys, connections and groups people hold.
 	"POST /workspaces/{workspaceId}/personal-access-tokens/{tokenId}/revoke":    {"개인 액세스 토큰 철회", "Revoke a personal access token"},
 	"POST /organizations/{organizationId}/notion-admin-tokens/{tokenId}/revoke": {"조직 관리 API 토큰 철회", "Revoke an organization’s Admin API token"},
 	"DELETE /workspaces/{workspaceId}/groups/{groupId}":                         {"그룹 삭제", "Delete a group"},
 	"DELETE /workspaces/{workspaceId}/internal-connections/{connectionId}":      {"내부 연결 삭제", "Delete an internal connection"},
+	"DELETE /mcp/connections/{id}":                                              {"에이전트 연결 끊기", "Disconnect an agent connection"},
+	"POST /mcp/connections/{id}/token":                                          {"MCP 토큰 새로고침", "Refresh an MCP token"},
+	"DELETE /mcp-services/{serviceId}":                                          {"외부 서비스 연결 끊기", "Disconnect an external service"},
+	"POST /workspaces/{workspaceId}/connections/{grantId}/disconnect":           {"워크스페이스의 연결 끊기", "Disconnect a workspace’s connection"},
+	"DELETE /organizations/{organizationId}/scim/tokens/{tokenId}":              {"조직 SCIM 토큰 철회", "Revoke an organization’s SCIM token"},
+	"POST /workspaces/{workspaceId}/internal-connections/{connectionId}/token":  {"내부 연결 토큰 새로고침", "Refresh an internal connection’s token"},
+	"DELETE /apps/{appId}":                                                      {"연결 삭제", "Delete a connection"},
+	"DELETE /workspaces/{workspaceId}/apps/{appId}":                             {"워크스페이스에서 앱 삭제", "Remove an app from a workspace"},
+	"DELETE /workspaces/{workspaceId}/webhooks/{webhookId}":                     {"웹훅 삭제", "Delete a webhook"},
+	"DELETE /workspaces/{workspaceId}/internal-connections/{connectionId}/webhooks/{webhookId}": {"내부 연결의 웹훅 삭제",
+		"Delete an internal connection’s webhook"},
 
 	// The agent's own token.
 	"PUT " + mcpHandsAllOverPath: {"이 MCP 토큰의 ‘모두 맡기기(묻지 않음)’ 켜기", "Turn on “Hand it all over (don’t ask)” for this MCP token"},
+	// What stops a question to the person (connection_settings_asks.go), in
+	// the words of the switch each turns on: a connection's settings, an
+	// outside service's tool and all its tools, and agents' login approval.
+	"PATCH /mcp/connections/{id}/settings": {"에이전트 연결의 ‘모두 맡기기(묻지 않음)’ 켜기",
+		"Turn on “Hand it all over (don’t ask)” for an agent connection"},
+	"PATCH /mcp-services/tools/{serviceId}/{tool}": {"외부 서비스 도구를 ‘자동으로 실행’으로 바꾸기",
+		"Set an external service’s tool to “Run automatically”"},
+	"PATCH /mcp-services/{serviceId}": {"외부 서비스의 ‘항상 허용’ 켜기", "Turn on “Always allow” for an external service"},
+	"PUT " + agentSignInSettingPath:   {"‘에이전트로 로그인 승인’ 켜기", "Turn on “Login approval by agents”"},
 	// The person's own sign-in.
 	"DELETE /account/mfa/totp":         {"2단계 인증 끄기", "Turn off 2-step verification"},
 	"POST /account/mfa/recovery-codes": {"복구 코드 재생성", "Regenerate recovery codes"},
@@ -65,6 +94,8 @@ var mcpActionNames = map[string]mcpWords{
 	"POST /account/password":           {"비밀번호 정하기", "Set a password"},
 	"PUT /account/password":            {"비밀번호 바꾸기", "Change the password"},
 	"DELETE /account/password":         {"비밀번호 없애기", "Remove the password"},
+
+	"DELETE /account/app-passwords/{passwordId}": {"앱 비밀번호 철회", "Revoke an app password"},
 	// Pages, databases and their sharing.
 	"PUT /data-sources/{dataSourceId}/properties/{propertyId}/access":          {"속성 사용 권한 바꾸기", "Change a property’s access"},
 	"POST /database-rows/{rowId}/page/delete-permanently":                      {"페이지 영구 삭제", "Delete a page for good"},
@@ -73,6 +104,7 @@ var mcpActionNames = map[string]mcpWords{
 	"POST /pages/{pageId}/permanent-delete":                                    {"페이지 영구 삭제", "Delete a page for good"},
 	"POST /pages/{pageId}/public-mutations":                                    {"페이지 공유·게시 바꾸기", "Change the page’s sharing or publishing"},
 	"POST /workspaces/{workspaceId}/page-guest-links":                          {"게스트 초대 링크 만들기", "Make a guest invite link"},
+	"POST /apps/{installId}/my-guest-links":                                    {"앱 게스트 링크 만들기", "Make an app guest link"},
 	"POST /pages/{pageId}/share-inheritance":                                   {"상위 페이지 권한 상속 바꾸기", "Change what the page inherits from its parent"},
 	"POST /pages/{pageId}/leave":                                               {"공유받은 페이지에서 나가기", "Leave a page shared with you"},
 	"POST /pages/{pageId}/app-connections":                                     {"페이지의 앱 연결 바꾸기", "Change the page’s app connections"},
@@ -93,6 +125,8 @@ var mcpActionNames = map[string]mcpWords{
 	"POST /workspaces/{workspaceId}/deleted-pages/{pageId}/purge":       {"영구 삭제한 페이지 바로 지우기", "Erase a page deleted for good right away"},
 	"POST /workspaces/{workspaceId}/deleted-databases/{blockId}/delete": {"휴지통의 데이터베이스 영구 삭제", "Delete a database in the trash for good"},
 	"POST /workspaces/{workspaceId}/move-out":                           {"워크스페이스를 다른 서버로 보내기", "Move the workspace to another server"},
+	// No screen does it: Leafen's own words.
+	"POST /workspaces/{workspaceId}/search/rebuild": {"워크스페이스 검색 색인 다시 만들기", "Rebuild the workspace’s search index"},
 	// An organization's administration.
 	"PUT /organizations/{organizationId}/sign-in-policy":         {"조직 로그인 정책 바꾸기", "Change the organization’s login policy"},
 	"PUT /organizations/{organizationId}/guest-mfa":              {"게스트 2단계 인증 요구 바꾸기", "Change whether guests need 2-step verification"},

@@ -3,6 +3,7 @@
   "requestFailed": "We couldn’t complete that request. Please try again.",
   "serverNotAnswering": "The server isn’t answering",
   "writeUncertain": "The server didn’t answer, so whether this was saved isn’t known. It’s read again once you’re connected.",
+  "writeUncertainTryAgain": "The server didn’t answer, so whether this went through isn’t known. Try again once it’s connected.",
   "serverUnreachable": "Can’t reach the server. Try again once it’s connected.",
   "readUnanswered": "Can’t reach the server. It’s read again once you’re connected.",
   "unreachableOpenPage": "Couldn’t open the page: the server can’t be reached.",

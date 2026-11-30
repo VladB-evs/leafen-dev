@@ -15,6 +15,7 @@
   "edited": "(सम्पादित)",
   "replyCount_one": "{{count}} जवाफ",
   "replyCount_other": "{{count}} जवाफहरू",
-  "replyCountMore": "{{count}}+ जवाफहरू",
+  "replyCountMore_one": "{{count}}+ जवाफ",
+  "replyCountMore_other": "{{count}}+ जवाफ",
   "discussion": "छलफल"
 }

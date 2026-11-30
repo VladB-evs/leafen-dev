@@ -18,7 +18,8 @@
     "Apps": "Tətbiqlər"
   },
   "itemStatus": "{{label}}, {{position}} / {{total}}. Əlavə etmək üçün Enter düyməsini basın.",
-  "listStatus": "{{total}} blok əmri mövcuddur",
+  "listStatus_one": "{{count}} blok əmri mövcuddur",
+  "listStatus_other": "{{count}} blok əmri mövcuddur",
   "noBlocks": "Blok tapılmadı",
   "noBlocksFor": "\"{{query}}\" üçün blok tapılmadı",
   "inlineEmoji": "Emoji",

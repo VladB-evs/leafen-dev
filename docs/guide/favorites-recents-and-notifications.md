@@ -114,8 +114,8 @@ delivery**. Each digest has a link to stop that digest alone.
 
 - The notification settings have no line for Notion's announcements and
   update emails.
-- The phone apps get no real-time push from Leafen; web push reaches Leafen
-  added to a phone's home screen.
+- The phone apps, once released, get no real-time push from Leafen; web push
+  reaches Leafen added to a phone's home screen.
 
 ## Related chapters
 

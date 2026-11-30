@@ -204,10 +204,13 @@ func compileDatabaseSQLExecution(
 	if err != nil {
 		return "", nil, databaseSQLResultNaming{}, err
 	}
+	firstValue := len(args)
 	parts, args, err := renderDatabaseSQLTokens(tokens, authorized.Plan.Params, args)
 	if err != nil {
 		return "", nil, databaseSQLResultNaming{}, err
 	}
+	// SQLite's clock as the person's (database_sql_query_clock.go).
+	databaseSQLOnPersonClock(tokens, parts, args, firstValue, authorized.clock(), time.Now())
 	statement := "WITH " + strings.Join(commonTables, ", ") +
 		" SELECT * FROM (" + strings.Join(parts, " ") + ") AS `leafen_sql_result`"
 	return statement, args, databaseSQLResultNames(authorized.Plan.Query, tokens, parts), nil

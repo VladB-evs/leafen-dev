@@ -1,6 +1,9 @@
 {
   "title": "Protokol čtení",
-  "keeping": "Každé zobrazení se zaznamenává · uchovává se {{days}} dní",
+  "keeping_one": "Každé zobrazení se zde zaznamenává · uchovává se {{count}} den",
+  "keeping_few": "Každé zobrazení se zde zaznamenává · uchovává se {{count}} dny",
+  "keeping_many": "Každé zobrazení se zde zaznamenává · uchovává se {{count}} dne",
+  "keeping_other": "Každé zobrazení se zde zaznamenává · uchovává se {{count}} dnů",
   "keepingAlways": "Každé zobrazení se zaznamenává a uchovává",
   "serverOff": "Správci tohoto serveru vypnuli protokol čtení; zobrazují se jen záznamy pořízené předtím.",
   "readers": "Kdo může číst tento protokol",

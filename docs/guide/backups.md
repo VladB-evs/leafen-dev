@@ -60,7 +60,10 @@ backups:
      desktop app, **Choose folder…** opens the system's folder picker. A
      server in a container can't write to a path of the computer it runs
      on: give `/backups`, the place mounted for backups, or a folder in it
-     ([Self-hosting: Backup](../self-hosting.md#backup)).
+     ([Self-hosting: Backup](../self-hosting.md#backup)). Where no volume is
+     mounted there, as on a hosting platform that keeps only `/data`, a
+     folder goes when the server is deployed again: the screen says so, and
+     a WebDAV server, S3-compatible storage or a backup file keeps them.
    - **A WebDAV server**: the **WebDAV address** of a folder on a server such
      as Nextcloud or Synology, its **User name** and **WebDAV password** (an
      app password, where the server offers one).
@@ -99,8 +102,10 @@ did not change are stored once and shared between snapshots.
 In the desktop app, **Backups** first lists **Cloud folders on this
 computer**: the folders of Google Drive, iCloud Drive, Dropbox and OneDrive
 that it finds. **Back up here** on one turns scheduled backups on into that
-folder, every day, keeping the last 7, and starts the first backup. Keep the
-server's own data folder out of a synced folder; only the backups go there.
+folder, every day, keeping the last 7, and starts the first backup. A synced
+folder leaves this computer, so with no recovery code or password yet it
+first makes a recovery code for you to keep (see below). Keep the server's
+own data folder out of a synced folder; only the backups go there.
 
 ### When backups are off or failing
 
@@ -127,9 +132,11 @@ the **Backups** page:
   that is not a common one, with or instead of the code.
 
 From then on every backup is encrypted, and either the code or the password
-opens it on any server. Without both, no one can open the backups. **Make a new
-recovery code** and **Change password** keep earlier backups readable with the
-new one; the old code stops working. One of the two always stays.
+opens it on any server. Backups made before are encrypted too, in place, by
+the next backup, and its line under **Last backup** says how many. Without
+both, no one can open the backups. **Make a new recovery code** and **Change
+password** keep earlier backups readable with the new one; the old code stops
+working. One of the two always stays.
 
 A folder on this computer may stay unencrypted. A WebDAV server, S3 storage or
 a cloud drive's synced folder takes no backup until a recovery code or a
@@ -202,9 +209,9 @@ such as Claude Code, Codex, Claude or ChatGPT:
 1. Say where the agent is. **On this computer** (Claude Code, Codex) opens
    nothing to the outside. **Somewhere else** (a chat app, on the web) first
    opens access from outside for the restore alone: **Open a one-time link**
-   (no account, through Cloudflare) or **Open with Tailscale** (a free
-   account; its device for the restore goes away afterwards). A server that
-   is reached from the internet already skips this.
+   (no account, through Cloudflare) or **Open with Tailscale** (an account,
+   free for personal use; its device for the restore goes away afterwards).
+   A server that is reached from the internet already skips this.
 2. Press **Copy text** and paste it to the agent. Its one-time code does this
    restore only, and stops once the restore is done or in 30 minutes; the
    agent finds the backups, asks which one, and restores it.

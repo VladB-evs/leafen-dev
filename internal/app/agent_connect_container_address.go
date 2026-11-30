@@ -23,8 +23,12 @@ import (
 // question step gives and the check of an entry held already — names the
 // address given with --url, else the server's public one
 // (configuredPublicOrigin: the way out chosen in the settings, else
-// LEAFEN_PUBLIC_URL), else the outside address the server last said; with
-// none, the command says in one line how to give it, and makes nothing.
+// LEAFEN_PUBLIC_URL), else the outside address the server last said, else
+// the address on its own network an administrator's browser opened it at
+// (setupNetworkAddress: an office NAS's LAN address, which `leafen setup
+// status` names too) — the other computers of that network reach it, and the
+// command says in one line that an agent outside it doesn't; with none, the
+// command says in one line how to give it, and makes nothing.
 
 // agentConnectInContainer says whether the command runs in a container: its
 // marks, or the image's LEAFEN_CONTAINER_RUNTIME, as the backup and update
@@ -33,29 +37,34 @@ func agentConnectInContainer() bool {
 	return runningInContainer() || strings.TrimSpace(os.Getenv(containerRuntimeEnvironment)) == "1"
 }
 
-// agentConnectAddress is that address, from --url (given) or as above; ""
-// with no error when the server isn't running here.
-func agentConnectAddress(app core.App, given string) (string, error) {
+// agentConnectAddress is that address, from --url (given) or as above, and
+// the line that says what it reaches when it is the network's; "" with no
+// error when the server isn't running here.
+func agentConnectAddress(app core.App, given string) (string, string, error) {
 	if given = strings.TrimSpace(given); given != "" {
 		parsed, err := url.Parse(given)
 		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
-			return "", fmt.Errorf("--url is the address Leafen is opened at, such as http://127.0.0.1:8090 or https://leafen.example.com")
+			return "", "", fmt.Errorf("--url is the address Leafen is opened at, such as http://127.0.0.1:8090 or https://leafen.example.com")
 		}
-		return parsed.Scheme + "://" + parsed.Host, nil
+		return parsed.Scheme + "://" + parsed.Host, "", nil
 	}
 	noteCommandTunnelChoice(app)
 	if !agentConnectInContainer() || strings.TrimSpace(os.Getenv(publishedPortEnvironment)) != "" {
-		return agentConnectOrigin(app), nil
+		return agentConnectOrigin(app), "", nil
 	}
 	if public := strings.TrimRight(configuredPublicOrigin(), "/"); public != "" {
-		return public, nil
+		return public, "", nil
 	}
 	facts := readSetupState(app.DataDir()).Facts
 	if outside := strings.TrimRight(facts.Outside, "/"); outside != "" {
-		return outside, nil
+		return outside, "", nil
 	}
 	if strings.TrimSpace(facts.Here) == "" {
-		return "", nil
+		return "", "", nil
+	}
+	if network := strings.TrimRight(setupNetworkAddress(app), "/"); network != "" {
+		return network, fmt.Sprintf("Leafen has no public address: the agent connects at %s, the address on this network an administrator "+
+			"opened Leafen at, which an agent outside this network can't reach (run this with --url for another address).", network), nil
 	}
 	inside := "8090"
 	if parsed, err := url.Parse(facts.Here); err == nil {
@@ -63,7 +72,7 @@ func agentConnectAddress(app core.App, given string) (string, error) {
 			inside = port
 		}
 	}
-	return "", fmt.Errorf("Leafen runs in a container here, which can't tell the address and port its host publishes it at, and it has "+
+	return "", "", fmt.Errorf("Leafen runs in a container here, which can't tell the address and port its host publishes it at, and it has "+
 		"no public address: run this again with --url and the address Leafen is opened at, such as --url http://127.0.0.1:<the port "+
 		"`docker compose port leafen %s` prints on the host> (or give the container LEAFEN_PUBLISHED_PORT or LEAFEN_PUBLIC_URL)", inside)
 }

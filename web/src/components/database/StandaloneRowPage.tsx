@@ -19,7 +19,7 @@ import { TEMPLATE_PAGE_PARAM } from "./useTemplateAddress";
 import { createRelationDatabaseSearch } from "@/lib/relationDatabaseSearch";
 import { RELATION_CREATION_BOUNDS } from "@/lib/relationPropertyCreationModel";
 import { useProductToast } from "@/lib/productToast";
-import { productLockRefusalReason } from "@/lib/productErrorPresentation";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 import type { Page, PropertyType, TextSpan } from "@/lib/types";
 import type { TitleValue } from "@/lib/titleMerge";
 import { isRowValueChanged } from "@/lib/rowTitleSave";
@@ -47,7 +47,7 @@ import { galleryPresentationPage, galleryPresentationProperty } from "./galleryV
 import type { PropertyCellEnvironment } from "./propertyCellTypes";
 import type { PropertyValueReadContext } from "./PropValue";
 import { serverUrl } from "@/lib/serverOrigin";
-import { uploadWorkspaceFile } from "@/lib/storage";
+import { uploadDatabaseRowFile } from "@/lib/databaseRowFileUpload";
 import { FILE_DROP_BOUNDS } from "../editor/fileDrop";
 import { graphFilePropertyValue, normalizeFileAttachments } from "./files";
 import { buttonExecutionCanRestart, databaseButtonResultFromWire } from "@/lib/buttonExecution";
@@ -56,7 +56,7 @@ import { recordRowDateCommand } from "@/lib/databaseDateCommandHistory";
 import { dependencyShiftNoticesLeave, sayDependencyShift } from "@/lib/dependencyShiftNotice";
 import { requestDatabaseTemplate } from "@/lib/databaseTemplateRequests";
 import { StandaloneRowTemplates, templateBandDatabase } from "./StandaloneRowTemplates";
-import { severalSourcesRowSourceTitle, useRowPathDatabase, useStandaloneRowMenu } from "./useStandaloneRowMenu";
+import { rowPathSourceTitle, severalSourcesRowSourceTitle, useRowPathDatabase, useStandaloneRowMenu } from "./useStandaloneRowMenu";
 import { useRowPageDockedPanel } from "./useRowPageDockedPanel";
 import { inlineDatabasePlaceholderTitle } from "../editor/databaseTitles";
 import { RowPageDatabaseAlone, rowPageDatabaseOpenedAlone } from "./RowPageDatabaseAlone";
@@ -187,6 +187,8 @@ export function StandaloneRowPage({
     .then((next) => {
       if (signal?.aborted || !isCurrent()) return false;
       setSnapshot((current) => readOverMadeHere(current, next));
+      // Read at last — a row asked for and approved while its card was up — it shows in the card's place.
+      setMissing(false);
       setUnanswered(false);
       keepRowPage(signIn(), next);
       return true;
@@ -310,12 +312,12 @@ export function StandaloneRowPage({
         const command = response.dependencyShifts ? response.dateCommand : undefined;
         if (response.dependencyShifts || response.dependencyShiftsDenied) sayDependencyShift({ notify, pageId: snapshot.row.id, count: response.dependencyShifts ?? 0, tasks: response.dependencyShiftTasks, denied: response.dependencyShiftsDenied,
           step: command ? { key: `${response.containerPageId}/${command}`, shown: isCurrent, back: () => writeDatabaseRowPageValues(session, snapshot.row.id, { mutationId: newId(), values: {}, restoreDateCommand: command })
-            .then(() => undefined, () => notify(t("databaseView:toast.couldntSaveChanges"), "error")).finally(() => load()) } : undefined });
+            .then(() => undefined, (error: unknown) => notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error")).finally(() => load()) } : undefined });
         return true;
       }).catch((error) => {
         withdraw?.();
         if (read && isRowValueChanged(error)) throw error;
-        notify(productLockRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error");
+        notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error");
         return false;
       });
       return sent.finally(() => {
@@ -375,8 +377,8 @@ export function StandaloneRowPage({
           if (shown && relation?.type === "relation" && snapshot.databaseWritable) {
             void sendContentGraphChange(session, snapshot.row.containerPageId, [{
               kind: "upsertProperty", property: { ...relation, config: { ...relation.config, relationShownProperties: shown } },
-            }]).then((sent) => { if (sent !== "kept") void load(); }, () => {
-              notify(t("databaseView:toast.couldntSaveChanges"), "error");
+            }]).then((sent) => { if (sent !== "kept") void load(); }, (error: unknown) => {
+              notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error");
               void load();
             });
             return;
@@ -398,8 +400,8 @@ export function StandaloneRowPage({
           if (!current || !patch.config || !snapshot.databaseWritable) return;
           const changes: GraphOperation[] = [{ kind: "upsertProperty", property: { ...current, config: patch.config as Record<string, unknown> } }];
           setSnapshot((shown) => shown && withPropertyChanges(shown, changes));
-          void sendContentGraphChange(session, snapshot.row.containerPageId, changes).then((sent) => { if (sent !== "kept") void load(); }, () => {
-            notify(t("databaseView:toast.couldntSaveChanges"), "error");
+          void sendContentGraphChange(session, snapshot.row.containerPageId, changes).then((sent) => { if (sent !== "kept") void load(); }, (error: unknown) => {
+            notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error");
             void load();
           });
         },
@@ -409,8 +411,8 @@ export function StandaloneRowPage({
         searchPlaces: (query, signal) => api.searchPlaces(session, snapshot.row.containerPageId, query, signal),
         // A file goes up to the row's workspace, as from its database's cells.
         uploadFile: async (file, _row, property, onProgress, options) => {
-          const uploaded = await uploadWorkspaceFile(file, "database/files", {
-            workspaceId: snapshot.workspaceId, pageId: snapshot.row.containerPageId,
+          const uploaded = await uploadDatabaseRowFile(file, {
+            workspaceId: snapshot.workspaceId, containerPageId: snapshot.row.containerPageId, rowId: snapshot.row.id,
             databaseId: snapshot.row.dataSourceId, propertyId: property.id,
           }, { onProgress, signal: options.signal });
           return {
@@ -445,12 +447,12 @@ export function StandaloneRowPage({
         // relation shown asks for its database alone, which a page section's "새 페이지 추가하기" makes into.
         loadRelation: (_dataSourceId, options) => { if (options.rows || options.values) relationRows.load(); else relationRows.loadSources(); },
         setRelation: (_rowId, property, relatedRowIds) => save(property.id, property.type, relatedRowIds),
-        createRelatedRow: (dataSourceId) => relationRows.createRow(dataSourceId).catch(() => {
-          notify(t("databaseView:toast.couldntSaveChanges"), "error");
+        createRelatedRow: (dataSourceId) => relationRows.createRow(dataSourceId).catch((error: unknown) => {
+          notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error");
           return null;
         }),
-        renameRelatedRow: (rowId, title) => relationRows.renameRow(rowId, title).catch(() => notify(t("databaseView:toast.couldntSaveChanges"), "error")),
-        discardRelatedRow: (rowId) => relationRows.discardRow(rowId).catch(() => notify(t("databaseView:toast.couldntSaveChanges"), "error")),
+        renameRelatedRow: (rowId, title) => relationRows.renameRow(rowId, title).catch((error: unknown) => notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error")),
+        discardRelatedRow: (rowId) => relationRows.discardRow(rowId).catch((error: unknown) => notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error")),
         notify: (message, kind) => notify(message, kind === "info" ? "default" : kind),
         getCurrentFiles: (_rowId, propertyId) => normalizeFileAttachments(snapshot.row.values[propertyId]?.value),
       },
@@ -467,10 +469,10 @@ export function StandaloneRowPage({
   // source once read, as a view's row page names it (2026-11-11: the question
   // to delete a property names the database).
   const relatedPages: Record<string, Page | undefined> = relationRows.pagesById;
-  const sourceName = (snapshot && relatedPages[snapshot.row.dataSourceId]?.title) || pathDatabase?.title || database?.title || "";
+  const sourceName = (snapshot && relatedPages[snapshot.row.dataSourceId]?.title) || rowPathSourceTitle(pathDatabase) || database?.title || "";
   const propertyEditing = useMemo<DatabasePropertyEditing | undefined>(() => {
     if (!snapshot?.databaseWritable || snapshot.row.trashedAt) return undefined;
-    const failed = () => notify(t("databaseView:toast.couldntSaveChanges"), "error");
+    const failed = (error?: unknown) => notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error");
     const holderPageId = snapshot.row.containerPageId;
     // A change shows at once, as from its view, so the next one made builds
     // on it, and its write follows the ones before it; the row is read again
@@ -546,8 +548,8 @@ export function StandaloneRowPage({
   async function changeLock(change: () => Promise<unknown>, failed: string) {
     try {
       await change();
-    } catch {
-      notify(failed, "error");
+    } catch (error) {
+      notify(heldRefusalReason(error) || failed, "error");
     }
     await load();
   }
@@ -567,7 +569,7 @@ export function StandaloneRowPage({
   const ownLayout = !missing && !(peek?.openPageId && snapshot?.row.containerPageId === peek.openPageId);
   // The builder is named as the page's path names its database (Notion's, seen 2026-11-06: "스프린트").
   const layoutBuilder = useDatabasePageLayoutBuilder(ownLayout && snapshot && valueRow && propertyValueContext && propertyEditing ? {
-    session, pageId: snapshot.row.containerPageId, dataSourceId: snapshot.row.dataSourceId, title: pathDatabase?.title ?? database?.title ?? "",
+    session, pageId: snapshot.row.containerPageId, dataSourceId: snapshot.row.dataSourceId, title: rowPathSourceTitle(pathDatabase) ?? database?.title ?? "",
     resolveTitle: !pathDatabase && database?.kind === "database"
       ? () => severalSourcesRowSourceTitle(session, snapshot.row.containerPageId, snapshot.row.dataSourceId) : undefined,
     properties, propertyValueContext, editing: propertyEditing,

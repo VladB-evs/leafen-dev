@@ -10,7 +10,8 @@ import (
 // Notion's (seen 2026-11-15 at 1440 and on a phone: "5" finds a row dated
 // 2026년 11월 13일 → 2026년 11월 15일, "13일" finds it too): each end in the
 // property's date and time formats, in the reader's language and on their
-// clock, the ends joined by " → ", as a readable export writes a date cell
+// clock, the ends joined by " → ", an end on its start's day by its time
+// alone (dateRangeEndSaysTimeAlone), as a readable export writes a date cell
 // (workspace_export_document_dates.go). Before, a date read as its start's
 // ISO day alone ("2026-11-13"), so neither "5" nor "13일" found that row.
 
@@ -86,7 +87,7 @@ func databaseQueryDateWords(value any, property storedDatabaseQueryProperty, clo
 		format = "full"
 	}
 	environment := &databaseFormulaEnvironment{location: location, language: language}
-	words := []string{}
+	words, startDay, startTimed := []string{}, "", false
 	for _, text := range []string{start, mapString(date, "end")} {
 		if text == "" {
 			continue
@@ -95,10 +96,17 @@ func databaseQueryDateWords(value any, property storedDatabaseQueryProperty, clo
 		if !ok {
 			return "", false
 		}
-		shown := end.at.Format(time.DateOnly)
+		shown, at := end.at.Format(time.DateOnly), end.at
 		if end.timed && timeFormat != "hidden" {
-			shown = end.at.In(location).Format("2006-01-02T15:04")
+			at = end.at.In(location)
+			shown = at.Format("2006-01-02T15:04")
 		}
+		day := shown[:len(time.DateOnly)]
+		if len(words) > 0 && dateRangeEndSaysTimeAlone(startDay, day, startTimed && end.timed, timeFormat) {
+			words = append(words, dateMentionClockWords(at, timeFormat, language))
+			continue
+		}
+		startDay, startTimed = day, end.timed
 		words = append(words, dateMentionLabelWords(shown, format, timeFormat, language, location, clock.Now))
 	}
 	return strings.Join(words, " → "), true

@@ -6,7 +6,7 @@ annotations — text, drawings and highlights — and **Save** puts the PDF back
 through Leafen's save (a save over a newer version offers overwrite, save as a
 copy or open the latest). Others read it with its forms and annotations as they
 are. The PDF's own text isn't edited. Word, Excel and PowerPoint files open in
-the Office Documents app (`catalog-apps/office`), one app for each format.
+the Office Editor app (`catalog-apps/office-editor`).
 
 The app keeps its first id and slug (`app.leafen.docviewer`, `document-viewer`),
 from when it also showed Office files read-only. It has no worker; its package
@@ -24,11 +24,13 @@ maps each of pdf.js's languages to its file; Korean takes this app's names for
 its tools (`ui/l10n/ko.ftl`) before pdf.js's Korean (`ui/l10n/language.js`
 picks the file). The bar's tool names and **Save** are pdf.js's editor
 buttons' words, so they come in every language pdf.js has. The app's other
-words (opening, saving, the page count, **Select**) are in
-`ui/l10n/words/<language>.json` by Leafen's language codes: Korean and English
-are written with the app, the other languages come from Leafen's
-translations, and a word a language doesn't have yet is English. Leafen's file
-preview reads pdf.js's words the same way, from this app's files.
+words (opening, saving, the page count, **Select**) are in Leafen's catalogs
+(`web/src/locales/<language>/appScreens.json`, under `document-viewer`),
+translated with the rest of Leafen: Leafen hands them to the app in the
+person's language as its frame connects (`context.words`, read by
+`ui/screen-words.js`), and a word a language doesn't have yet is English.
+Leafen's file preview reads pdf.js's words the same way as the app, from this
+app's files.
 
 pdf.js runs on the frame's own thread: its worker is a module, and a frame with
 no origin starts only classic workers. It reads its CMaps,

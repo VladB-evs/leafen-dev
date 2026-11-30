@@ -62,7 +62,10 @@ func mapPageWorkspaceMoveItems(app core.App, move storedPageWorkspaceMove) error
 		WHERE [[item]].[[job_id]] = {:jobId} AND [[item]].[[kind]] = 'page'`)
 	}
 	// A file another page or the workspace itself shows stays where it is
-	// (the plan counts it as shared).
+	// (the plan counts it as shared), as does one a page keeps in a value of a
+	// property that stays (database_row_kept_files.go); a value kept for a
+	// property that moves takes the file with it.
+	staying := " AND [[kept_property]].[[id]] NOT IN " + pageWorkspaceMoveInBundle(pageWorkspaceMoveItemProperty)
 	statements = append(statements, `
 		INSERT OR IGNORE INTO {{leafen_page_workspace_move_items}} ([[job_id]], [[kind]], [[item_id]])
 		SELECT DISTINCT {:jobId}, 'file', [[reference]].[[file_id]]
@@ -77,7 +80,27 @@ func mapPageWorkspaceMoveItems(app core.App, move storedPageWorkspaceMove) error
 					SELECT 1 FROM {{leafen_page_workspace_move_items}} AS [[moved]]
 					WHERE [[moved]].[[job_id]] = {:jobId} AND [[moved]].[[kind]] = 'page'
 						AND [[moved]].[[item_id]] = [[other]].[[page_id]]))
-			AND NOT EXISTS (SELECT 1 FROM {{leafen_custom_emojis}} AS [[emoji]] WHERE [[emoji]].[[file_id]] = [[reference]].[[file_id]])`)
+			AND NOT EXISTS (SELECT 1 FROM {{leafen_custom_emojis}} AS [[emoji]] WHERE [[emoji]].[[file_id]] = [[reference]].[[file_id]])
+			AND NOT `+fileHeldWithoutReferenceSQL("{:workspaceId}", "[[reference]].[[file_id]]")+`
+			AND NOT `+databaseRowKeptFileSQL("[[reference]].[[file_id]]", "{:workspaceId}", staying), `
+		INSERT OR IGNORE INTO {{leafen_page_workspace_move_items}} ([[job_id]], [[kind]], [[item_id]])
+		SELECT DISTINCT {:jobId}, 'file', [[file]].[[id]]
+		FROM {{leafen_database_row_kept_values}} AS [[carried]] INDEXED BY [[`+databaseRowKeptFilesIndex+`]]
+		CROSS JOIN {{leafen_page_workspace_move_items}} AS [[item]] ON [[item]].[[job_id]] = {:jobId}
+			AND [[item]].[[kind]] = 'property' AND [[item]].[[item_id]] = [[carried]].[[property_id]]
+		JOIN json_each([[carried]].[[value]]) AS [[carried_item]]
+		JOIN {{leafen_files}} AS [[file]] ON [[file]].[[id]] = json_extract([[carried_item]].[[value]], '$.fileId')
+			AND [[file]].[[workspace]] = {:workspaceId}
+		WHERE [[carried]].[[type]] = 'files'
+			AND NOT EXISTS (
+				SELECT 1 FROM {{leafen_file_references}} AS [[other]]
+				WHERE [[other]].[[file_id]] = [[file]].[[id]] AND NOT EXISTS (
+					SELECT 1 FROM {{leafen_page_workspace_move_items}} AS [[moved]]
+					WHERE [[moved]].[[job_id]] = {:jobId} AND [[moved]].[[kind]] = 'page'
+						AND [[moved]].[[item_id]] = [[other]].[[page_id]]))
+			AND NOT EXISTS (SELECT 1 FROM {{leafen_custom_emojis}} AS [[emoji]] WHERE [[emoji]].[[file_id]] = [[file]].[[id]])
+			AND NOT `+fileHeldWithoutReferenceSQL("{:workspaceId}", "[[file]].[[id]]")+`
+			AND NOT `+databaseRowKeptFileSQL("[[file]].[[id]]", "{:workspaceId}", staying))
 	for _, statement := range statements {
 		if _, err := app.DB().NewQuery(statement).Bind(params).Execute(); err != nil {
 			return err

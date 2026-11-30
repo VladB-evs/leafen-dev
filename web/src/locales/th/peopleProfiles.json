@@ -37,9 +37,9 @@
   "searchPages": "ค้นหาหน้า",
   "noPagesFound": "ไม่มีผลลัพธ์",
   "noPages": "หน้าที่ {{name}} สร้างจะแสดงไว้ที่นี่",
-  "agoMinutes": "{{count}} นาที",
-  "agoHours": "{{count}} ชม.",
-  "agoDays": "{{count}} วัน",
+  "agoMinutes_other": "{{count}} นาที",
+  "agoHours_other": "{{count}} ชม.",
+  "agoDays_other": "{{count}} วัน",
   "membership": {
     "owner": "เจ้าของพื้นที่ทำงาน",
     "member": "สมาชิก",

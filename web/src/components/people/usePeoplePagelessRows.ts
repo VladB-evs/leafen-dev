@@ -5,6 +5,7 @@ import type { DatabasePagelessRows } from "@/components/database/databasePageles
 import { editorName } from "@/lib/peopleDirectory";
 import { personPageHref } from "@/lib/peopleProfiles";
 import { rowMenuDocumentStats } from "@/lib/rowMenuDocumentStats";
+import { wordAndCharacterCounts } from "@/lib/wordAndCharacterCounts";
 
 // The kinds of property whose value someone writes, not one worked out where
 // it shows (a formula, a rollup) or kept by the row itself (its times, its
@@ -57,7 +58,7 @@ export function usePeoplePagelessRows({ rows, properties, nameId, aboutId, write
         const editorId = row.lastEditedBy || undefined;
         return {
           at: row.updatedAt ?? "",
-          counts: t("footer.counts", { words: stats.words, chars: stats.characters }),
+          counts: wordAndCharacterCounts(stats.words, stats.characters, t),
           ...(editorId ? { name: editorName(editorId, readerId), editorId } : {}),
         };
       },

@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { usePageSharingRevision } from "@/lib/pageSharingEvents";
 import { useReadAgainAfterUncertainWrites } from "@/lib/uncertainWrites";
 import { useAccessRevision } from "@/lib/workspaceChangeCheck";
 
@@ -53,11 +55,23 @@ export const PUBLIC_CONTENT_CHANGED_EVENT = "leafen:public-content-changed";
 
 /**
  * Moves each time an open share window reads the page's sharing again: once
- * the server answers after a change sent without its answer, and when the
+ * the server answers after a change sent without its answer, when the
  * person's own access may have changed elsewhere — an owner raising or
  * lowering them while the window is open — which the window follows as the
- * page's bar does, without being closed and opened again.
+ * page's bar does, without being closed and opened again, and when a page's
+ * sharing changed elsewhere — another tab, device or agent inviting someone,
+ * changing a role or the teamspace's, turning the web link on or publishing
+ * (lib/pageSharingEvents.ts) — as Notion's open window follows within a
+ * second. While the window's own change is on its way (held) it stays: a
+ * read then would drop that change's answer, which says the sharing as it is
+ * after it; once the change ends it reads, if anything came meanwhile. What
+ * the person is choosing in the window stays as the read lands: an invite
+ * being written (TopBarShareInviteDraft.tsx) and the site being styled
+ * (TopBarShare.tsx hydrate).
  */
-export function useShareReadAgain() {
-  return useReadAgainAfterUncertainWrites() + useAccessRevision();
+export function useShareReadAgain(held: boolean) {
+  const latest = useReadAgainAfterUncertainWrites() + useAccessRevision() + usePageSharingRevision();
+  const kept = useRef(latest);
+  if (!held) kept.current = latest;
+  return kept.current;
 }

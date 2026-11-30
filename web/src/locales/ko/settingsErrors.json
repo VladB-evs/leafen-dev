@@ -3,6 +3,7 @@
   "requestFailed": "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
   "serverNotAnswering": "서버가 답하지 않고 있습니다",
   "writeUncertain": "서버가 답하지 않아 저장되었는지 확인하지 못했습니다. 연결되면 다시 읽어 보여 드립니다.",
+  "writeUncertainTryAgain": "서버가 답하지 않아 처리되었는지 확인하지 못했습니다. 연결되면 다시 시도해 주세요.",
   "serverUnreachable": "서버에 연결할 수 없습니다. 연결되면 다시 시도해 주세요.",
   "readUnanswered": "서버에 연결할 수 없습니다. 연결되면 다시 읽어 보여 드립니다.",
   "unreachableOpenPage": "서버에 연결할 수 없어 페이지를 열지 못했습니다.",

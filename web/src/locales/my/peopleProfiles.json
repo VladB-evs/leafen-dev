@@ -37,9 +37,9 @@
   "searchPages": "စာမျက်နှာများ ရှာရန်",
   "noPagesFound": "ရလဒ်မရှိပါ",
   "noPages": "{{name}} ဖန်တီးသည့် စာမျက်နှာများကို ဤနေရာတွင် စာရင်းပြပါမည်။",
-  "agoMinutes": "{{count}} မိနစ်",
-  "agoHours": "{{count}} နာရီ",
-  "agoDays": "{{count}} ရက်",
+  "agoMinutes_other": "{{count}} မိနစ်",
+  "agoHours_other": "{{count}} နာရီ",
+  "agoDays_other": "{{count}} ရက်",
   "membership": {
     "owner": "အလုပ်ခွင် ပိုင်ရှင်",
     "member": "အဖွဲ့ဝင်",

@@ -6,6 +6,9 @@
  * workspace_import_csv_values.go); and a cell's number, checkbox or day, as
  * the server reads it.
  */
+import { asciiDigitsText } from "./typedDigits";
+
+import { readCSVExportDateStart } from "./csvExportDates";
 
 /** The types a new database's column takes, in the order "CSV 열 설정" lists them; "" leaves it out. */
 export const CSV_NEW_DATABASE_TYPES = [
@@ -133,9 +136,9 @@ function dayKey(year: number, month: number, day: number) {
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-/** A cell's number, as the server reads it: an optional sign, digits and a point, its commas left out. */
+/** A cell's number, as the server reads it: an optional sign, digits (of any script or full-width, asciiDigitsText) and a point, its commas left out. */
 export function readCSVNumber(value: string): number | null {
-  const normalized = value.trim().replaceAll(",", "");
+  const normalized = asciiDigitsText(value).trim().replaceAll(",", "");
   if (!NUMBER.test(normalized)) return null;
   const parsed = Number(normalized);
   return Number.isFinite(parsed) ? parsed : null;
@@ -172,9 +175,23 @@ export function readCSVDate(value: string): string | null {
   return ISO_TIME.test(raw) && !Number.isNaN(Date.parse(raw)) ? raw.slice(0, 10) : null;
 }
 
-/** A cell's number as an import keeps it: readCSVNumber's, a percent its number ("12%" is 12, as Notion's import keeps it, seen 2026-11-12). */
+/** A currency as an export writes one, its sign or code before it ("₩19,500", "-US$12.50", "SGD 1,234.50", "₿-1,234.567"). */
+const CURRENCY_NUMBER = /^([+-]?)(?:[A-Z]{0,3}\p{Sc}|[A-Z]{3}[ \u00a0])\s*([+-]?)(\d.*)$/u;
+
+/**
+ * A cell's number as an import keeps it: readCSVNumber's, a currency's
+ * number as the server reads it (workspace_import_csv_values.go), a percent
+ * its number ("12%" is 12, as Notion's import keeps it, seen 2026-11-12).
+ */
 export function readCSVImportNumber(value: string): number | null {
-  return readCSVNumber(value.trim().replace(/%$/u, ""));
+  // Digits of any script first, so a currency of full-width digits ("₩１９，５００") reads as the server's does.
+  let text = asciiDigitsText(value).trim();
+  const currency = CURRENCY_NUMBER.exec(text);
+  if (currency) {
+    if (currency[1] && currency[2]) return null;
+    text = `${currency[1]}${currency[2]}${currency[3]}`;
+  }
+  return readCSVNumber(text.replace(/%$/u, ""));
 }
 
 /** A 24-hour time to the minute ("T09:30"), "" for none, null for one that can't be. */
@@ -214,9 +231,57 @@ export function readCSVDateTime(value: string): string | null {
   return `${day}${time}:00${zone.toUpperCase() === "Z" ? "Z" : zone.replace(/^([+-]\d{2}):?(\d{2})$/u, "$1:$2")}`;
 }
 
-/** A cell's date as an import keeps it: its day and time (readCSVDateTime), else its day (readCSVDate). */
-export function readCSVImportDate(value: string): string | null {
-  return readCSVDateTime(value) ?? readCSVDate(value);
+/** A day of two numbers and a year, one separator between them ("05/03/2026", "5.3.26"), and what follows it. */
+const TWO_NUMBER_DAY = /^(\d{1,2})([/.-])(\d{1,2})\2(\d{4}|\d{2})(\s.*)?$/u;
+
+function twoNumberDay(text: string) {
+  const match = TWO_NUMBER_DAY.exec(text.trim());
+  if (!match) return null;
+  const year = Number(match[4]) + (match[4].length === 2 ? 2000 : 0);
+  return { first: Number(match[1]), second: Number(match[3]), year, rest: match[5] ?? "" };
+}
+
+/**
+ * A cell's date as an import keeps it: its day and time (readCSVDateTime),
+ * else its day (readCSVDate), else the start of a date as an export writes it
+ * (csvExportDates.ts). In a column read day first (csvColumnDayOrder), a day
+ * of two numbers is read day first when it can be, as the server reads it
+ * (workspace_import_csv_dates.go workspaceImportCSVDayFirst).
+ */
+export function readCSVImportDate(value: string, dayFirst = false): string | null {
+  const day = dayFirst ? twoNumberDay(value) : null;
+  const text = day && dayKey(day.year, day.second, day.first)
+    ? `${day.year}/${String(day.second).padStart(2, "0")}/${String(day.first).padStart(2, "0")}${day.rest}` : value;
+  return readCSVDateTime(text) ?? readCSVDate(text)
+    ?? readCSVExportDateStart(text, (words) => readCSVDateTime(words) ?? readCSVDate(words));
+}
+
+/**
+ * How a date column reads its days of two numbers, decided once for the
+ * column as the server decides it (workspace_import_csv_day_order.go): a cell
+ * only one order makes a day of settles it; when every such cell fits both,
+ * the column's date format (day/month/year, month/day/year), else the order
+ * the screen writes a day in. `unsettled` is a column the cells left so —
+ * "both" for one whose days fit either order and no format chose, "mixed"
+ * for one holding days of each order (each read the one way it fits).
+ */
+export type CSVColumnDayOrder = { dayFirst: boolean; unsettled?: "both" | "mixed" };
+
+export function csvColumnDayOrder(cells: readonly string[], format: string | undefined, screenDayFirst: boolean): CSVColumnDayOrder {
+  let dayOnly = false, monthOnly = false, both = false;
+  for (const end of cells.flatMap((cell) => cell.split("→"))) {
+    const day = twoNumberDay(end);
+    if (!day) continue;
+    const monthFirst = dayKey(day.year, day.first, day.second) !== null, dayFirst = dayKey(day.year, day.second, day.first) !== null;
+    if (monthFirst && dayFirst) both = true;
+    else if (dayFirst) dayOnly = true;
+    else if (monthFirst) monthOnly = true;
+  }
+  if (dayOnly !== monthOnly) return { dayFirst: dayOnly };
+  const formatted = format === "day_month_year" || format === "month_day_year";
+  const dayFirst = formatted ? format === "day_month_year" : screenDayFirst;
+  if (dayOnly && monthOnly) return { dayFirst, unsettled: "mixed" };
+  return both && !formatted ? { dayFirst, unsettled: "both" } : { dayFirst };
 }
 
 /** A URL cell as an import keeps it: one without a scheme gets "https://", as Notion's does ("example.com", seen 2026-11-12). */
@@ -264,9 +329,20 @@ export function defaultCSVNewDatabaseChoices(records: readonly string[][], width
 
 /**
  * A column of the table an import makes, as the preview shows it: its
- * property's type, and the CSV column that fills it, if any (-1).
+ * property's type, the CSV column that fills it, if any (-1), and for a date
+ * its format and how its days of two numbers read (csvPreviewDayOrders).
  */
-export type CSVPreviewColumn = { key: string; name: string; type: string; source: number; title?: boolean };
+export type CSVPreviewColumn = {
+  key: string; name: string; type: string; source: number; title?: boolean;
+  dateFormat?: string; dayOrder?: CSVColumnDayOrder;
+};
+
+/** The preview's columns with each date column's day order, read from the rows the import takes. */
+export function csvPreviewDayOrders(columns: readonly CSVPreviewColumn[], rows: readonly (readonly string[])[], screenDayFirst: boolean): CSVPreviewColumn[] {
+  return columns.map((column) => column.type !== "date" || column.source < 0 ? column : {
+    ...column, dayOrder: csvColumnDayOrder(rows.map((row) => row[column.source] ?? ""), column.dateFormat, screenDayFirst),
+  });
+}
 
 /** A file's name without its extension, as the preview names the table. */
 export function csvFileTitle(name: string) {

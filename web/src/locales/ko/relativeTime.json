@@ -13,12 +13,12 @@
   "hoursAgo_other": "{{count}}시간 전",
   "daysAgo_other": "{{count}}일 전",
   "now": "지금",
-  "minutesShort": "{{count}}분",
-  "hoursShort": "{{count}}시간",
-  "daysShort": "{{count}}일",
+  "minutesShort_other": "{{count}}분",
+  "hoursShort_other": "{{count}}시간",
+  "daysShort_other": "{{count}}일",
   "createdAt": "생성 일시: {{date}}",
-  "libraryMinutesAgo": "{{count}}분 전",
-  "libraryHoursAgo": "{{count}}시간 전",
-  "libraryDaysAgo": "{{count}}일 전",
-  "libraryWeeksAgo": "{{count}}주 전"
+  "libraryMinutesAgo_other": "{{count}}분 전",
+  "libraryHoursAgo_other": "{{count}}시간 전",
+  "libraryDaysAgo_other": "{{count}}일 전",
+  "libraryWeeksAgo_other": "{{count}}주 전"
 }

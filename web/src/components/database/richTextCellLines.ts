@@ -106,7 +106,7 @@ function asWords(span: TextSpan): TextSpan {
   const words: TextSpan = { text: span.text };
   for (const mark of MARKS) if (span[mark]) words[mark] = true;
   if (span.equation) words.text = `$${span.equation}$`;
-  else if (span.mention === "date" && span.date) words.text = dateMentionCopyText(span.date, span.dateEnd ?? "", span.dateFormat, span.dateTimeFormat);
+  else if (span.mention === "date" && span.date) words.text = dateMentionCopyText(span.date, span.dateEnd ?? "", span.dateFormat, span.dateTimeFormat, span.dateTimeZone);
   else if (span.mention === "person" && !words.text.startsWith("@")) words.text = `@${words.text}`;
   const page = span.mention === "page" ? span.pageId : span.mention === "database" ? span.databaseId : undefined;
   const link = page ? absolutePageUrl(page) + blockAnchor(page, span.blockId) : span.link;

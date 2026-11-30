@@ -47,8 +47,6 @@
     "duplicateWithContent": "تكرار مع المحتوى",
     "duplicateWithoutContent": "تكرار بدون المحتوى",
     "duplicateToPrivate": "تكرار إلى خاص",
-    "duplicateToWorkspace": "تكرار إلى",
-    "duplicateTo": "تكرار إلى",
     "unlockForMe": "إلغاء القفل لي",
     "lockForMeAgain": "إعادة القفل لي",
     "suggestEdits": "اقتراح تعديلات",
@@ -64,6 +62,12 @@
     "beta": "تجريبي",
     "readLog": "سجل المشاهدة",
     "send": "إرسال"
+  },
+  "dimmed": {
+    "copyContents": "الضيف الذي لا يملك وصولاً كاملاً لا يمكنه نسخ محتويات هذه الصفحة.",
+    "export": "الضيف الذي لا يملك وصولاً كاملاً لا يمكنه تصدير هذه الصفحة.",
+    "move": "يتطلب نقل هذه الصفحة وصولاً كاملاً إليها.",
+    "trash": "يتطلب نقل هذه الصفحة إلى سلة المهملات صلاحية التحرير على الصفحة الأعلى منها."
   },
   "customize": {
     "pageComments": "مناقشات الصفحة",
@@ -95,6 +99,8 @@
     "subscribedRepliesAndMentions": "تم الاشتراك في الردود وإشارات @",
     "copiedLink": "تم نسخ رابط الصفحة إلى الحافظة",
     "couldntChangeIcon": "تعذّر تغيير الأيقونة",
+    "couldntChangeCover": "تعذّر تغيير الغلاف",
+    "couldntChangePageStyle": "تعذّر تغيير نمط الصفحة",
     "couldntCopyLink": "تعذّر نسخ الرابط",
     "couldntUpdateFavorites": "تعذّر تحديث المفضّلات",
     "couldntDuplicatePage": "تعذَّر تكرار الصفحة",
@@ -165,6 +171,7 @@
     "removeTitle": "إزالة {{name}}",
     "removeDetail": "سيتم قطع اتصال {{name}} بهذه الصفحة. هل تريد المتابعة؟",
     "removeConfirm": "تأكيد",
+    "added": "أصبح {{name}} يصل الآن إلى هذه الصفحة والصفحات التابعة لها.",
     "unlinkInheritedTitle": "هل تريد قطع اتصال {{name}} وإيقاف اتباع مشاركة الصفحة الأصلية؟",
     "unlinkInheritedDetail": "ستتوقف هذه الصفحة عن اتباع إعدادات مشاركة الصفحة الأصلية وتحتفظ بإعداداتها الخاصة. يمكن للمسؤول استعادة إعدادات الصفحة الأصلية لاحقاً.",
     "unlinkInheritedConfirm": "قطع الاتصال وإلغاء الربط",

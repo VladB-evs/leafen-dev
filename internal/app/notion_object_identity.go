@@ -206,6 +206,11 @@ func resolveNotionObjectIdentity(
 	if !ok && objectKind == notionObjectIdentityRowPage {
 		return notionRowPageIdentityByInternalID(app, given)
 	}
+	// A database or a view by Leafen's own ID that is no UUID, as its
+	// address names it (leafenOwnObjectID).
+	if !ok && (objectKind == notionObjectIdentityDatabase || objectKind == notionObjectIdentityView) && leafenOwnObjectID(given) {
+		return notionObjectIdentityByOwnID(app, objectKind, given)
+	}
 	if !ok || !validNotionObjectIdentityKind(objectKind) {
 		return notionObjectIdentity{}, errInvalidNotionObjectIdentity
 	}

@@ -67,7 +67,14 @@
     const theme = palette(group.color, info.looks, info.colors);
     const name = (group.name || "").trim();
     const shownName = name || labels.untitledGroup;
-    const titleWords = (info.count === 1 ? labels.groupHeadOne : labels.groupHead)
+    // The line in the plural form the strip's language gives the count.
+    let form = info.count === 1 ? "one" : "other";
+    try {
+      form = new Intl.PluralRules(labels.language || "en").select(info.count);
+    } catch {
+      // A language Intl doesn't know keeps English's two forms.
+    }
+    const titleWords = (labels[`groupHead_${form}`] || labels.groupHead_other || "")
       .replace("{name}", shownName).replace("{count}", String(info.count));
     const node = element("div", "ghead", { title: titleWords, "data-group": group.id });
     node.appendChild(tray(theme, "start", info.open));

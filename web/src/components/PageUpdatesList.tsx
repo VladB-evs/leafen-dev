@@ -5,9 +5,10 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { activeDateLocale } from "@/lib/i18n";
 import { recentTimeStep } from "@/lib/recentTime";
-import { KOREAN_OBJECT_PAIR } from "@/lib/koreanParticles";
+import { koreanActorSubject, KOREAN_OBJECT_PAIR } from "@/lib/koreanParticles";
 import { plainTitleOf } from "@/lib/closedMentions";
 import { pageHref } from "@/lib/navigation";
+import { dataSourcePieceId, pagePathPlaceHref, pagePathPlaceTitle } from "@/lib/pagePathPieces";
 import { pushRoute } from "@/lib/router";
 import { listPageLockRecords, readPageHistoryChangesSince, readPageHistorySnapshot } from "@/lib/pageHistoryService";
 import { readPageUpdateVersions, readWorkspaceActivitiesUpTo, type PageVersionsReading } from "@/lib/pageUpdatesReading";
@@ -41,6 +42,8 @@ import styles from "./PageAnalyticsPanel.module.css";
 import { untitledPageDisplayTitle } from "../lib/pageTitle";
 import { isServerUnreachable } from "@/lib/serverReach";
 import { unansweredReadText, useReadAgainWhenAnswered } from "@/lib/unansweredRead";
+import { usePageUpdatesTurn } from "@/lib/pageUpdatesRevisionEvents";
+import { keptPageUpdate, pageUpdateMark, shownPageUpdates } from "@/lib/pageUpdatesReadAgain";
 
 // The updates the tab lists at most.
 const UPDATE_LIMIT = 10;
@@ -100,7 +103,8 @@ function updateTime(value: number, now: number, t: (key: string, options?: Recor
  * or brought it back, the reader's permission lines of it, and its
  * discussions. It reads them from the page's history, its lock records, its
  * trash moves and permission lines in the workspace's updates and its
- * comments.
+ * comments, and again whenever its room says they moved on: the new ones
+ * come in, and those it shows stay as they are (lib/pageUpdatesReadAgain.ts).
  */
 export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, pathLinks, titleLabel, properties, lockTarget, source, session, onOpenVersion, onNavigate }: {
   /** The page whose history holds the updates, a database page's own included. */
@@ -147,7 +151,13 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
   const [unanswered, setUnanswered] = useState(false);
   const [readTurn, setReadTurn] = useState(0);
   useReadAgainWhenAnswered(unanswered, () => setReadTurn((turn) => turn + 1));
-  const [now] = useState(() => Date.now());
+  // Read again when its room says its updates moved on, for the same list: the list, its changes' marks and what it shows.
+  const updatesTurn = usePageUpdatesTurn(pageId);
+  const readFor = useRef("");
+  const diffMarks = useRef(new Map<string, string>());
+  const listShown = useRef(false);
+  const shownNow = useRef<{ entries: ListedEntry[] | null; diffs: ReadonlyMap<string, PageUpdateDiff> }>({ entries: null, diffs: new Map() });
+  const [now, setNow] = useState(() => Date.now());
   // While an update may be unread, the newest time it can be at: an older discussion waits for it, as a lock does.
   const [waitingFrom, setWaitingFrom] = useState<number | null>(null);
   const lockBlockId = lockTarget?.blockId;
@@ -182,9 +192,16 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
       if (!read) snapshots.set(versionId, read = readSnapshot(session, pageId, versionId, signal));
       return read;
     };
-    setEntries(null);
-    setDiffs(new Map());
-    setFailed(false);
+    const listFor = [pageId, lockBlockId, sourceId, sourceWorkspaceId, pageWorkspaceId, session.user.id].join("\n");
+    const again = readFor.current === listFor && listShown.current;
+    readFor.current = listFor;
+    if (!again) {
+      setEntries(null);
+      setDiffs(new Map());
+      setFailed(false);
+      diffMarks.current = new Map();
+      listShown.current = false;
+    }
     // The versions that are typing, whose changes went in one after another.
     const typed = new Set<string>();
     const diffed = new Set<string>();
@@ -196,6 +213,9 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
         const update = entry.edit;
         const key = pageUpdateKey(update);
         diffed.add(key);
+        // Its versions as they were when its changes were read: they stand.
+        const mark = pageUpdateMark(update);
+        if (diffMarks.current.get(key) === mark) continue;
         const [before, after, made] = await Promise.all([
           update.before ? snapshot(update.before.id) : Promise.resolve(null),
           snapshot(update.version.id),
@@ -204,7 +224,9 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
         if (signal.aborted) return;
         snapshots.delete(update.version.id);
         if (update.part === "record") {
-          setDiffs((current) => new Map(current).set(key, pageUpdateRecordDiff(before, after, recordProperties.current ?? [], made)));
+          const recordDiff = pageUpdateRecordDiff(before, after, recordProperties.current ?? [], made);
+          diffMarks.current.set(key, mark);
+          setDiffs((current) => new Map(current).set(key, recordDiff));
           continue;
         }
         const named = (block: Snapshot["blocks"][number]) => pageName.current(block);
@@ -220,6 +242,7 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
         }
         // A row's title goes with its record's update.
         if (update.part === "body") diff = { lines: diff.lines };
+        diffMarks.current.set(key, mark);
         setDiffs((current) => new Map(current).set(key, diff));
       }
     };
@@ -240,6 +263,8 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
       ]);
       let reading: PageVersionsReading | null = first && !first.done ? first.value : null;
       let diffing = Promise.resolve();
+      // Read again, the edits it shows stay as they are.
+      const shown = shownPageUpdates(again ? shownNow.current.entries : null, shownNow.current.diffs);
       for (;;) {
         const actorProfiles = [...reading?.actorProfiles ?? [], ...locks.actorProfiles, ...activity?.actorProfiles ?? [], ...trashMoves?.actorProfiles ?? []];
         const apps = new Set(actorProfiles.filter((profile) => profile.app).map((profile) => profile.userId));
@@ -247,7 +272,7 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
         const grouped = reading ? groupPageUpdates(reading.versions, reading.read, PAGE_UPDATE_GAP_MS, apps, row) : { updates: [], waitingFrom: null };
         const waiting = grouped.waitingFrom;
         const listed: ListedEntry[] = [
-          ...pageUpdateEntries(grouped.updates, locks.records, waiting, UPDATE_LIMIT, apps),
+          ...pageUpdateEntries(grouped.updates, locks.records, waiting, UPDATE_LIMIT, apps).map((entry) => keptPageUpdate(entry, shown)),
           // A wiki's page made is listed by its edit alone, as Notion's wiki's (seen 2026-11-17 at 1416, three
           // times: two from the sidebar's "+", one from its table's "새 페이지"); an inline database's row's making is a line.
           ...(activity?.items ?? []).filter((item) => lockBlockId || item.entityType !== "page" || item.action !== "create")
@@ -259,14 +284,20 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
         ].sort((left, right) => right.at - left.at).slice(0, UPDATE_LIMIT);
         const more = reading?.read === "more" && listed.length < UPDATE_LIMIT;
         if (signal.aborted) return;
-        // Shown once it holds something, or once it has read all it reads.
-        if (listed.length || !more) {
+        // Shown once it holds something, or once it has read all it reads; read again, once it has read all.
+        if (again ? !more : listed.length || !more) {
           for (const version of reading?.versions ?? []) if (version.source === "collaboration") typed.add(version.id);
+          // Read again, a new update comes with its changes read.
+          if (again) await readDiffs(listed);
+          if (signal.aborted) return;
           setProfiles(new Map(actorProfiles.map((profile) => [profile.userId, profile])));
           setWaitingFrom(waiting);
           setEntries(listed);
+          listShown.current = true;
+          setNow(Date.now());
+          setFailed(false);
           setUnanswered(false);
-          diffing = diffing.then(() => readDiffs(listed));
+          if (!again) diffing = diffing.then(() => readDiffs(listed));
           // Its failure is the read's, said once it ends.
           diffing.catch(() => undefined);
         }
@@ -277,13 +308,15 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
       }
       await diffing;
     })().catch((error: unknown) => {
-      if (signal.aborted) return;
+      // Read again and not answered, it keeps what it shows; its room's next word, or its return, reads them again.
+      if (signal.aborted || again) return;
       setFailed(true);
       setUnanswered(isServerUnreachable(error));
     });
     return () => controller.abort();
-  }, [pageId, lockBlockId, sourceId, sourceWorkspaceId, pageWorkspaceId, session, readTurn]);
+  }, [pageId, lockBlockId, sourceId, sourceWorkspaceId, pageWorkspaceId, session, readTurn, updatesTurn]);
 
+  shownNow.current = { entries, diffs };
   // Asked again, it keeps saying so until the server answers.
   if (unanswered && !entries) return <p role="status" data-read-unanswered>{unansweredReadText()}</p>;
   if (failed) return <p role="alert">{t("updates.loadError")}</p>;
@@ -330,11 +363,16 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
     const names = [...(reader ? [t("updates.me")] : []), ...others, ...integrations];
     // A version no account made reads as one an account since gone made: someone's.
     if (names.length === 0) names.push(t("updates.someone"));
+    // A name's Korean ending: no one's "누군가가", a connection alone the pair; the second of two takes "님이", a
+    // connection too, as Notion's list them.
+    const subjectOf = (at: number) => koreanActorSubject(names[at] === t("updates.someone") ? "unnamed"
+      : at === 0 && integrations.includes(names[0] ?? "") ? "service" : "person");
     // Made through an app or an agent, it says so as the page's history does.
     const through = update.through ?? "";
     const way = through ? "Through" : "";
-    // A lock's record names its one maker, so only an edit is two or more people's.
-    const summaryKey = reader && others.length === 0 && integrations.length === 0
+    // A lock's record names its one maker, so only an edit is two or more people's, and the reader's own
+    // lock or trash move made through a connection is the reader's.
+    const summaryKey = reader && others.length === 0 && (integrations.length === 0 || verb !== "edited")
       ? `updates.${verb}${way}BySelf`
       : names.length === 1 || verb !== "edited"
         ? integrations.length ? `updates.${verb}ByIntegration` : `updates.${verb}${way}ByOne`
@@ -353,12 +391,12 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
         <p className={styles.updateSummary}>
           <Trans t={t} i18nKey={summaryKey} values={{ page: name, name: names[0], first: names[0],
             // Two others are listed as Notion's are ("june lee, 〈integration〉님"); with the reader, "나와 …님".
-            firstWith: reader ? koreanWithAnd(names[0] ?? "") : `${names[0] ?? ""},`, second: names[1], others: names.length - 1,
-            connection: through, object: KOREAN_OBJECT_PAIR }}
+            firstWith: reader ? koreanWithAnd(names[0] ?? "") : `${names[0] ?? ""},`, second: names[1], count: names.length - 1, others: names.length - 1,
+            connection: through, object: KOREAN_OBJECT_PAIR, subject: subjectOf(summaryKey.endsWith("ByTwo") ? 1 : 0) }}
             // Trans supplies the translated page title as the link text.
             components={{ page: <a href={href} className={styles.updatePageLink} onClick={followLink} />,
               // Other people and integrations are named in the page's weight, the reader
-              // ("본인", "나") in the line's, as Notion's (seen 2026-11-06).
+              // ("내가", "나와") in the line's, as Notion's (seen 2026-11-06).
               who: <strong className={styles.updateWho} />,
               first: reader ? <span /> : <strong className={styles.updateWho} /> }} />
         </p>
@@ -392,9 +430,12 @@ export function PageUpdatesList({ pageId, row = false, rowOf, pageTitle, path, p
             titleLabel: target?.titleLabel, profiles, session, onFollow: followLink, t });
           // A row's update sits under the database, a view's under its page; a
           // property's or the database's own names only its time (Notion, seen 2026-11-11).
+          // One of several sources' row, under its source at its view too ("… / 〈source〉", Notion's, seen 2026-11-30 twice).
           const pageLinks = target?.pathLinks ?? pathLinks ?? [];
+          const found = record.location?.find((piece) => piece.kind === "source"), source = found && { ...found, kind: "source" as const };
           const links = place === "database" && target
-            ? [...pageLinks, { id: lockTarget?.blockId ?? pageId, title: database.trim() || untitledPageDisplayTitle({ kind: "database" }), href: target.href }]
+            ? [...pageLinks, { id: lockTarget?.blockId ?? pageId, title: database.trim() || untitledPageDisplayTitle({ kind: "database" }), href: target.href },
+              ...(source ? [{ id: dataSourcePieceId(source.id), title: pagePathPlaceTitle(source), href: pagePathPlaceHref(source) }] : [])]
             : place === "page" ? pageLinks : [];
           return item(`activity:${record.id}`, avatar, <>{summary}{links.length ? meta(entry.at, links) : (
             <p className={styles.updateMeta}>{updateTime(entry.at, now, (key, options) => String(t(key, options)))}</p>

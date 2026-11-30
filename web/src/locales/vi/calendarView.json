@@ -22,7 +22,7 @@
   },
   "gridAriaLabel": "Lịch {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} mục",
+    "ariaLabel_other": "{{date}}, {{count}} mục",
     "newRowAriaLabel": "Hàng mới vào {{date}}"
   },
   "card": {

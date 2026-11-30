@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useOverlayLayer } from "@/lib/overlayLayer";
+import { ownPresses } from "@/lib/ownPresses";
 import { phoneScreen } from "@/lib/screenKind";
 import type { GraphBlock } from "@/contentGraph";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
@@ -33,8 +34,8 @@ function fittedBox(box: { width: number; height: number }) {
  * large as the window lets it with 32px around, with no head or buttons; a
  * press beside it or Escape closes it; a phone's, the screen's width with
  * nothing about it, no window (phoneWindowSheet.ts names it a viewer). It
- * reuses the actual media renderer, including HTML's ticketed opaque
- * sandbox, so full screen never opens active HTML under the product origin.
+ * reuses the actual media renderer (an uploaded HTML file's full screen is
+ * the preview window, openUploadedEmbedPreview).
  */
 export function BlockMediaPreviewDialog({ adapter, block, onClose }: {
   adapter: NativeEditorGraphAdapter; block: GraphBlock; onClose(): void;
@@ -52,7 +53,13 @@ export function BlockMediaPreviewDialog({ adapter, block, onClose }: {
     return () => window.removeEventListener("resize", follow);
   }, [box]);
   const name = String(block.content.name ?? block.content.title ?? t("blockHandle:media.fullScreen"));
-  return createPortal(<div className={styles.backdrop} style={{ zIndex }}>
+  // Drawn into the body but inside its block's handle in React's tree, a
+  // press in it goes no further, as the picture view's: one on the shade
+  // closes the view alone (the layer's outside press), as Notion's does
+  // (seen 2026-11-29 in Chrome 1440), and none reaches the block or the page
+  // under it, which heard it through React before and turned it away only by
+  // their own checks.
+  return createPortal(<div className={styles.backdrop} style={{ zIndex }} {...ownPresses}>
     <div ref={root} className={styles.frame} role="dialog" aria-modal="true" aria-label={name} tabIndex={-1}
       style={size} data-block-media-preview>
       <MediaBlockContent adapter={{ ...adapter, readOnly: true }} block={block} />

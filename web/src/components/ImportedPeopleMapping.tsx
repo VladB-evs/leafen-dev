@@ -16,6 +16,7 @@ import {
   type ImportedPeopleResult,
   type ImportedPersonEntry,
 } from "@/lib/importedPeopleMappingView";
+import { countText } from "@/lib/i18n";
 
 import chromeStyles from "./WorkspaceSettingsChrome.module.css";
 import memberStyles from "./WorkspaceSettingsMembers.module.css";
@@ -155,13 +156,16 @@ export function ImportedPeopleMapping({
       const summary = await service.applyMappings(workspaceId, mappings);
       if (actionGeneration.current !== generation) return;
       const applied = t("importedPeopleMapping:applied", {
-        people: summary.mappedPeople,
-        pages: summary.changedPages,
-        blocks: summary.changedBlocks,
+        people: countText(summary.mappedPeople),
+        pages: countText(summary.changedPages),
+        blocks: countText(summary.changedBlocks),
+        peopleText: t("importedPeopleMapping:appliedPeople", { count: summary.mappedPeople }),
+        pagesText: t("importedPeopleMapping:appliedPages", { count: summary.changedPages }),
+        blocksText: t("importedPeopleMapping:appliedBlocks", { count: summary.changedBlocks }),
       });
       // Pages the admin can't open — another member's private ones — keep their imported people.
       setNotice(summary.skippedPages > 0
-        ? `${applied} ${t("importedPeopleMapping:skipped", { pages: summary.skippedPages })}`
+        ? `${applied} ${t("importedPeopleMapping:skipped", { pages: countText(summary.skippedPages) })}`
         : applied);
       // The people just linked leave the list as it says so; the rest is
       // read again behind (2026-11-06: the notice said done while the button
@@ -263,8 +267,10 @@ export function ImportedPeopleMapping({
                   <span>
                     {person.email ? `${person.email} · ` : ""}
                     {t("importedPeopleMapping:usage", {
-                      values: person.propertyValueCount,
-                      mentions: person.mentionCount,
+                      values: countText(person.propertyValueCount),
+                      mentions: countText(person.mentionCount),
+                      valuesText: t("importedPeopleMapping:usageValues", { count: person.propertyValueCount }),
+                      mentionsText: t("importedPeopleMapping:usageMentions", { count: person.mentionCount }),
                     })}
                   </span>
                 </span>

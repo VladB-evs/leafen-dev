@@ -1,6 +1,7 @@
 import { Extension } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
+import { takeDomSelection } from "@/lib/tiptapDomSelection";
 
 /**
  * Home and End go to the start and end of the caret's line on screen, with
@@ -9,6 +10,14 @@ import { imeComposing } from "@/lib/fieldKeyBoundary";
  * 2026-10-30, Notion's End took the caret to the end of a wrapped line).
  * Every text engine (page body, plain fields, table cells, formulas) carries
  * this one rule.
+ *
+ * Only the browser knows where a line on screen ends, so the caret moves
+ * there first and the editor takes that place as its own selection in the
+ * same key: left to hear of it in the browser's next selection event, a key
+ * pressed on End's heels (Backspace, Enter, "/", a mark key while
+ * suggesting) was judged where the caret had been. The caret already stands
+ * where the editor's selection is then, so the editor leaves it as drawn: at
+ * a wrapped line's end it stays on that line, not the next one's start.
  */
 export const NativeTiptapLineKeys = Extension.create({
   name: "nativeLineKeys",
@@ -19,6 +28,7 @@ export const NativeTiptapLineKeys = Extension.create({
       const selection = view.dom.ownerDocument.getSelection();
       if (!selection?.rangeCount || typeof selection.modify !== "function") return false;
       selection.modify(extend ? "extend" : "move", forward ? "forward" : "backward", "lineboundary");
+      takeDomSelection(view);
       reveal(view.dom, selection);
       return true;
     };

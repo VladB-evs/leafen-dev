@@ -5,6 +5,7 @@ import { deviceTimeZone, setAccountTimeZone } from "./dateReminders";
 import { setNumberSeparatorChoice } from "./numberSeparators";
 import { parseStored, personValue, storePersonValue } from "./browserStorage";
 import { onUncertainWritesSettled } from "./uncertainWrites";
+import { onAccountPreferencesChanged } from "./accountPreferencesEvents";
 import { primaryModifier } from "@/lib/keyboardShortcuts";
 import { fieldEnter } from "./fieldKeyBoundary";
 
@@ -140,6 +141,8 @@ export function useAccountDisplayPreferenceSync(session: Session) {
   // once the server answers again, the preferences are read again.
   const [readAgain, setReadAgain] = useState(0);
   useEffect(() => onUncertainWritesSettled(() => setReadAgain((count) => count + 1)), []);
+  // Changed elsewhere — by the person's agent, on another device — they are read again too.
+  useEffect(() => onAccountPreferencesChanged(() => setReadAgain((count) => count + 1)), []);
   useEffect(() => {
     if (owner !== session.user.id) replace(session.user.id, cached(session.user.id), true);
     const controller = new AbortController();

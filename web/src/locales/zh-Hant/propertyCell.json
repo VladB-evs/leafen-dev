@@ -26,6 +26,7 @@
   "editFiles": "編輯 {{name}} 檔案",
   "editFilesProperty": "編輯檔案屬性",
   "filesSheetTitle": "檔案屬性",
+  "notANumber": "這不是數字",
   "editMultiSelect": "編輯 {{name}} 多選",
   "editMultiSelectProperty": "編輯多選屬性",
   "editPeople": "編輯 {{name}} 人員",
@@ -101,6 +102,8 @@
   },
   "clearDate": "清除",
   "endTime": "結束時間",
+  "invalidDate": "無效日期",
+  "invalidTime": "無效時間",
   "now": "現在",
   "dateFormat": {
     "label": "日期格式",
@@ -197,7 +200,7 @@
     "archived": "僅限已封存頁面"
   },
   "pagesPick": "選取一個頁面",
-  "pagesChosen": "已選取 {{count}} 個",
+  "pagesChosen_other": "已選取 {{count}} 個",
   "pagesMore": "選取更多",
   "pagesChosenOne": "已選取",
   "pagesChange": "變更選擇",

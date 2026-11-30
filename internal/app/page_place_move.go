@@ -15,7 +15,9 @@ import (
 // at the top of their own private pages. The pages under it go with it, its
 // databases' pages and the pages under those included. A page moved to the
 // top of private pages is shared with no one; a page moved under a private
-// page, like the pages under a moved page, keeps its own shares.
+// page, like the pages under a moved page, keeps its own shares. A restricted
+// member kept from making private pages moves none to the top of them, and a
+// guest only, while waiting to be a member, their own private pages.
 
 // pagePlace is where a page lives: a teamspace, or one person's private
 // pages.
@@ -33,10 +35,7 @@ func pagePlaceOf(page *core.Record) pagePlace {
 func authorizePagePlaceMove(
 	app core.App, actorID string, authorization pageAuthorization, parentID string, destination pagePlace,
 ) (bool, error) {
-	if _, err := authorizePageAccessRole(app, actorID, authorization.Page.Id, pageAccessRoleFullAccess); err != nil {
-		if isPermissionDenied(err) {
-			return false, nil
-		}
+	if moves, err := mayMoveFromPage(app, actorID, authorization.Page.Id); err != nil || !moves {
 		return false, err
 	}
 	workspaceID := authorization.Workspace.WorkspaceID
@@ -54,17 +53,11 @@ func authorizePagePlaceMove(
 		}
 		return err == nil && role >= pageAccessRoleEdit && workspace.WorkspaceID == workspaceID, err
 	default:
-		workspace, err := authorizeWorkspace(app, actorID, workspaceID, permissionWorkspaceWrite)
+		closed, err := privateTopClosed(app, actorID, workspaceID)
 		if isPermissionDenied(err) {
-			return false, nil
+			return guestKeepsOwnPrivatePage(app, actorID, authorization)
 		}
-		if err != nil {
-			return false, err
-		}
-		// A restricted member the organization keeps from making private
-		// pages moves none there (organization_request_controls.go).
-		refused, err := restrictedPrivatePagesRefused(app, workspace)
-		return err == nil && !refused, err
+		return err == nil && !closed, err
 	}
 }
 

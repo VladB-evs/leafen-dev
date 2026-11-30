@@ -9,6 +9,7 @@ import { TitleWithCustomEmoji, type NamedTitle } from "@/components/page/TitleWi
 import type { Place } from "@/lib/pagePath";
 import type { Page } from "@/types";
 import styles from "./PageMentionPreview.module.css";
+import { mouseBringsTips } from "@/lib/tipTiming";
 
 // Notion's card, and its tip for one in the trash, come some 420 ms after
 // the pointer comes onto the mention (seen 2026-11-24 in Chrome at 1440, two
@@ -74,6 +75,8 @@ export function useMentionHover(): { shown: ShownMention | null; cardRef: RefObj
       setShown(next);
     };
     function onOver(event: MouseEvent) {
+      // A tap brings no card: a touch screen has no pointer to rest (mouseBringsTips).
+      if (!mouseBringsTips()) return;
       const target = event.target instanceof Element ? event.target : null;
       const mention = target?.closest<HTMLElement>(MENTION_SELECTOR);
       const kind: MentionKind = mention?.dataset.mention !== "database" ? "page"

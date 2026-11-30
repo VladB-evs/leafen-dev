@@ -35,6 +35,8 @@
     "serviceToken": "Kirish tokeni",
     "servicePassword": "Parol",
     "serviceKeyValue": "API kaliti",
-    "temporaryPassword": "Vaqtinchalik parol"
+    "temporaryPassword": "Vaqtinchalik parol",
+    "firstLink": "Parol tanlash havolasi",
+    "firstLinkCode": "Havola kodi"
   }
 }

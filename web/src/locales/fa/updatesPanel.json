@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> یک ورودی افزود",
       "rowEdited": "<name>{{name}}</name> یک ورودی را ویرایش کرد",
       "rowRemoved": "<name>{{name}}</name> یک ورودی را حذف کرد",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "از طریق {{connection}}"
     },
     "changesAria": "تغییرات",
     "closeHistory": "بستن تاریخچه نسخه",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "تغییر نام این نسخه",
     "restoreDatabasesHint": "پایگاه داده درونخطی نماهای خود را بازیابی میکند و اگر در این صفحه ساخته شده باشد، ویژگیها و صفحههایش هم بازیابی میشوند. پایگاه داده تمامصفحه فقط به این صفحه بازمیگردد یا از آن حذف میشود؛ ویژگیها، نماها و صفحههایش دستنخورده باقی میمانند.",
     "databaseShowsCurrent": "این پایگاه داده را به شکل کنونی میبینید؛ بازیابی این نسخه آن را دستنخورده باقی میگذارد.",
+    "linkedDatabaseNotKept": "تاریخچه نسخهها محتوای یک پایگاهداده پیوندشده را نگه نمیدارد.",
     "restoreDatabases_one": "آیا {{count}} پایگاه دادهٔ این صفحه هم بازیابی شود؟",
     "restoreDatabases_other": "آیا {{count}} پایگاه دادهٔ این صفحه هم بازیابی شوند؟",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "بازگردانی به <time>{{time}}</time>",
     "restoredItems": "آنچه بازیابی می‌شود",
     "restoredPrevious": "نسخه قبلی بازیابی شد.",
+    "restoredKeptDatabases_one": "نسخه پیشین بازیابی شد. یک پایگاهداده که از آن پس به پایگاهداده دیگری منتقل شده است، محتوای کنونی خود را حفظ میکند: {{names}}",
+    "restoredKeptDatabases_other": "نسخه پیشین بازیابی شد. {{count}} پایگاهداده که از آن پس به پایگاهدادههای دیگر منتقل شدهاند، محتوای کنونی خود را حفظ میکنند: {{names}}",
     "restoring": "در حال بازیابی...",
     "showChanges": "مشاهده همه تغییرات در نسخه",
     "startRestore": "شروع بازیابی",
@@ -115,6 +119,8 @@
     "removedContent": "محتوای حذف‌شده",
     "removedCollapse": "جمع کردن محتوای حذف‌شده",
     "removedExpand": "باز کردن محتوای حذف‌شده",
+    "movedContent": "محتوای منتقلشده از اینجا",
+    "movedShow": "نمایش مکان جدید آن",
     "byConnection": "{{name}} از طریق {{connection}}",
     "revertConnection": "واگردانی تغییرات {{connection}}",
     "revertConnectionBy": "واگردانی تغییرات {{connection}} توسط {{name}}",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{count}} تغییر اعمال‌شده از طریق {{connection}} واگردانی شد",
     "revertedApp_one": "{{count}} تغییر اعمال‌شده توسط {{app}} واگردانی شد",
     "revertedApp_other": "{{count}} تغییر اعمال‌شده توسط {{app}} واگردانی شد",
-    "revertKept": "{{count}} مورد باقی ماند چون بعداً تغییر کرده بودند",
-    "revertKeptStructure": "{{count}} مورد باقی ماند چون صفحه یا خود پایگاه داده هستند",
+    "revertKept_one": "{{count}} مورد به دلیل تغییر بعدی بازگردانی نشد",
+    "revertKept_other": "{{count}} مورد به دلیل تغییر بعدی بازگردانی نشدند",
+    "revertKeptStructure_one": "{{count}} مورد به دلیل صفحه یا خود پایگاه داده بودن بازگردانی نشد",
+    "revertKeptStructure_other": "{{count}} مورد به دلیل صفحه یا خود پایگاه داده بودن بازگردانی نشدند",
     "revertNothing": "چیزی برای واگردانی نیست",
     "byApp": "{{name}} (برنامه)",
     "restoreDatabaseProperties": "بازگردانی ویژگی‌های پایگاه داده",
@@ -135,6 +143,10 @@
     "removedItemsHint": "این پایگاه‌داده‌ها بعد از این نسخه اضافه شده‌اند — بازیابی، آن‌ها را از صفحه حذف می‌کند."
   },
   "rows": {
+    "addressCut": "قطع شد: دستگاهها و گوشیهایی که با نشانی قدیمی وارد شده بودند، دعوتنامهها و پیوندهای صفحهای که با آن فرستاده شد، و عاملهای بیرونی. نشانی جدید را برای افراد بفرستید و به کسانی که گذرواژه ندارند از سرور ← کاربران کد دستگاه بدهید؛ عاملها دوباره متصل میشوند.",
+    "startAddressUnreached": "پیوندها، دعوتنامهها و کدهای QR با نشانی تنظیمات شروع سرور (LEAFEN_PUBLIC_URL) ساخته میشوند. آن را در جایی که سرور را اجرا میکنید به نشانیای که اکنون باز میکنید تغییر دهید و دوباره مستقر کنید.",
+    "startAddressUnreachedRailway": "پیوندها، دعوتنامهها و کدهای QR با نشانی تنظیمات شروع سرور (LEAFEN_PUBLIC_URL) ساخته میشوند. آن را در Variables سرویس Railway به نشانیای که اکنون باز میکنید تغییر دهید و تغییر را مستقر کنید.",
+    "addressFixesCut": "نشانی قدیمی دیگر به Leafen نمیرسد، پس با نشانی جدید دوباره وارد شوید. به نشانی جدید بهروزرسانی کنید: {{list}}",
     "bySelf": "توسط شما",
     "emptyLine": "خالی",
     "unreadDot": "خوانده‌نشده",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "درخواست دسترسی ویرایش",
     "externalWarning": "این فرد خارج از فضای کاری است — فقط در صورت اعتماد به او به اشتراک بگذارید.",
     "requestApprovedBy": "تأییدشده توسط {{name}} در {{time}}",
+    "requestApprovedBy_self": "تأیید شده توسط شما در {{time}}",
     "requestDeclinedBy": "ردشده توسط {{name}} در {{time}}",
+    "requestDeclinedBy_self": "رد شده توسط شما در {{time}}",
     "requestDecidedBySelf": "شما",
     "approve": "تأیید",
     "viewPages_one": "مشاهده {{count}}",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "تأیید شد",
     "acknowledgeFailed": "نتوانستیم تأیید کنیم. دوباره تلاش کنید.",
     "addressFixes": "وارد شده باقی می‌مانید. این موارد را به نشانی جدید به‌روزرسانی کنید: {{list}}",
+    "quickAddressCut": "قطع شد: دستگاهها و گوشیهایی که با نشانی قدیمی وارد شده بودند، دعوتنامهها و پیوندهای صفحهای که با آن فرستاده شد، و عاملهای بیرونی. نشانی جدید را برای افراد بفرستید و به کسانی که گذرواژه ندارند از سرور ← کاربران کد دستگاه بدهید؛ عاملها دوباره متصل میشوند. نشانی ثابتی که در سرور ← دسترسی از بیرون انتخاب شده باشد بین راهاندازیهای دوباره تغییر نمیکند.",
     "permissionRoles": {
       "full_access": "دسترسی کامل",
       "edit": "ویرایش",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} روز"
     },
     "sentences": {
+      "addressCut": "نشانی Leafen به <page>{{title}}</page> تغییر کرد و نشانی قدیمی دیگر به آن نمیرسد",
+      "startAddressUnreached": "پیوندها همچنان با <page>{{title}}</page> فرستاده میشوند، که دیگر به این سرور نمیرسد",
       "comment": "<name>{{name}}</name> در <page>{{title}}</page> نظر داد",
+      "suggestion": "<name>{{name}}</name> ویرایش‌هایی در <page>{{title}}</page> پیشنهاد داد",
       "mention": "<name>{{name}}</name> شما را در <page>{{title}}</page> منشن کرد",
       "invite": "<name>{{name}}</name> شما را به <page>{{title}}</page> دعوت کرد",
       "accessRequest": "<name>{{name}}</name> درخواست دسترسی به <page>{{title}}</page> کرد",
@@ -247,6 +265,7 @@
       "wikiExpired": "تأیید ویکی برای <page>{{title}}</page> منقضی شد",
       "automation": "<name>{{title}}</name> پیامی فرستاد",
       "agentReconnect": "نشانی عمومی Leafen به <page>{{title}}</page> تغییر کرد: ایجنت‌های خود را دوباره متصل کنید",
+      "quickAddressChanged": "نشانی عمومی موقت Leafen به <page>{{title}}</page> تغییر کرد: آنچه با نشانی قدیمی باز یا فرستاده شده دیگر به آن نمیرسد",
       "addressMoveSoon": "هدایت نشانی عمومی قدیمی Leafen بهزودی متوقف میشود: اتصالاتی را که هنوز از آن استفاده میکنند به <page>{{title}}</page> منتقل کنید",
       "addressMoveEnded": "هدایت نشانی عمومی قدیمی Leafen متوقف شد: اتصالاتی را که از آن استفاده میکردند به <page>{{title}}</page> منتقل کنید",
       "addressCertificate": "گواهی‌ای برای <page>{{title}}</page> پیدا شد که این سرور درخواستش نکرده بود: نشانی عمومی آن تا زمانی که مدیر مالکیت آن را تأیید کند خاموش است",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> شما را به <page>{{title}}</page> افزود",
       "addressChanged": "نشانی Leafen به <page>{{title}}</page> تغییر کرد",
       "permission": "<name>{{name}}</name> دسترسی <page>{{title}}</page> را به‌روزرسانی کرد",
+      "permission_self": "شما مجوز <page>{{title}}</page> را به‌روزرسانی کردید",
       "permissionRestricted": "<name>{{name}}</name> دسترسی به <page>{{title}}</page> را محدود کرد",
-      "permissionRestored": "<name>{{name}}</name> دسترسی ارثی به <page>{{title}}</page> را بازگرداند"
+      "permissionRestricted_self": "شما دسترسی به <page>{{title}}</page> را محدود کردید",
+      "permissionRestored": "<name>{{name}}</name> دسترسی ارثی به <page>{{title}}</page> را بازگرداند",
+      "permissionRestored_self": "شما دسترسی ارثی به <page>{{title}}</page> را بازگرداندید"
     },
     "resize": "تغییر اندازه با کلیدهای جهت چپ و راست",
     "edgeTip": {

@@ -52,6 +52,8 @@ type storedNotificationEmailItem struct {
 	// NameKind is its page's kind, which names it while untitled
 	// (notificationEmailItemsAsRead).
 	NameKind pageNameKind `db:"-"`
+	// Suggestion is a suggested edit's, when its comment begins one (notificationItemsSuggested).
+	Suggestion *suggestionThreadFacts `db:"-"`
 }
 
 // enqueueNotificationEmails gives each new personal notification the email
@@ -65,7 +67,7 @@ func enqueueNotificationEmails(
 	settingsByUser := map[string]storedNotificationSettings{}
 	queued := false
 	for _, projection := range projections {
-		if !projection.Personal {
+		if !personInboxTells(projection) {
 			continue
 		}
 		// Someone opening a shared page is told in the inbox alone: Notion's
@@ -75,9 +77,8 @@ func enqueueNotificationEmails(
 			continue
 		}
 		// Being added to a workspace has its own email (workspace_member_added_emails.go);
-		// a page's permission line none, a share given emailing its invitation.
-		if strings.HasPrefix(projection.ActivityKey, workspaceMemberAddedActivityPrefix) ||
-			pagePermissionNotice(projection.ActivityKey) {
+		// a page's permission line, not in the inbox, none: a share given emails its invitation.
+		if strings.HasPrefix(projection.ActivityKey, workspaceMemberAddedActivityPrefix) {
 			continue
 		}
 		settings, known := settingsByUser[projection.UserID]

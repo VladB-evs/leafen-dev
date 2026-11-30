@@ -1,7 +1,7 @@
 import { CreatedTime } from "@/components/CreatedTime";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { Fragment, useEffect, useRef, useState, type MouseEvent, type MutableRefObject, type ReactNode } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import type { CommentActorProfile } from "@/commentWire.generated";
 import type { NativeComment } from "@/lib/commentService";
 import { firstNewComment } from "@/lib/commentThreadUnread";
@@ -35,6 +35,7 @@ import {
 } from "./commentModel";
 import { commentQuotePlacesOf } from "./commentQuotePlaces";
 import { copyCommentText } from "./commentCopy";
+import { ReactionThreadFaces, ReactionThreadWords, reactionThreadNames, reactionThreadPeople } from "./ReactionThreadHead";
 import { suggestionFacts } from "./suggestionModel";
 import { SuggestionCardSummary, wrapSuggestionFace } from "./SuggestionSummary";
 import ownReplyStyles from "./ThreadReplyRow.module.css";
@@ -181,10 +182,11 @@ export function CommentCard({
   const suggestion = suggestionFacts(comment);
   // A thread begun by a reaction to text has no comment to edit, as Notion's.
   const reactionThread = isReactionThread(comment);
-  // Without words it is headed by who reacted, as Notion's "본인 반응함"
-  // (seen 2026-11-09): no time, no line of words under its quote.
+  // Without words it is headed and pictured by who reacts on it, as Notion's
+  // is: no time, no line of words under its quote (ReactionThreadHead).
   const reactedHead = reactionThread && !text;
-  const reactedByMe = comment.reactions.some((reaction) => reaction.userIds.includes(userId));
+  const reactors = reactedHead ? reactionThreadPeople(comment) : null;
+  const spokenAuthor = reactors ? reactionThreadNames(reactors, actorProfiles) : author;
   // A suggestion is settled by accepting or rejecting it, and its thread
   // can go once it is settled.
   const openSuggestion = suggestion !== null && suggestion.state === null;
@@ -304,8 +306,8 @@ export function CommentCard({
       className={`${styles.comment} ${commentHoverHost}`}
       role="listitem"
       aria-label={comment.resolved
-        ? t("commentsPanel:card.commentAriaResolved", { author: author, time })
-        : t("commentsPanel:card.commentAria", { author: author, time })}
+        ? t("commentsPanel:card.commentAriaResolved", { author: spokenAuthor, time })
+        : t("commentsPanel:card.commentAria", { author: spokenAuthor, time })}
       tabIndex={active ? -1 : undefined}
       data-comment-id={comment.id}
       data-active={active && !activeQuiet ? "true" : undefined}
@@ -318,16 +320,12 @@ export function CommentCard({
         open={flat && !reactionThread && !suggestion ? onOpenSide : undefined}
         resolve={canResolve ? { resolved: !!comment.resolved, onToggle: toggleResolved } : undefined}
         settle={suggestionSettleButtons(comment, { userId, canComment, canEditPage }, onSettleSuggestion)} menu={menu} />}
-      {wrapSuggestionFace(suggestion, <PersonAvatar className={styles.avatar} name={author} {...face} size={24} />)}
+      {reactors ? <ReactionThreadFaces people={reactors} actorProfiles={actorProfiles} className={styles.avatar} />
+        : wrapSuggestionFace(suggestion, <PersonAvatar className={styles.avatar} name={author} {...face} size={24} />)}
       <div className={styles.commentBody}>
         <div className={styles.commentMeta}>
-          {reactedHead ? (
-            <div className={headStyles.reacted}>
-              {reactedByMe
-                ? <Trans t={t} i18nKey="commentsPanel:card.reactedSelf" components={{ name: <b /> }} />
-                : <><b data-person-card={face.userId || undefined}>{author}</b> {t("commentsPanel:card.reacted")}</>}
-            </div>
-          ) : <><span data-person-card={face.userId || undefined}>{author}</span><CreatedTime value={comment.createdAt} /></>}
+          {reactors ? <div className={headStyles.reacted}><ReactionThreadWords people={reactors} userId={userId} actorProfiles={actorProfiles} /></div>
+            : <><span data-person-card={face.userId || undefined}>{author}</span><CreatedTime value={comment.createdAt} /></>}
           {comment.resolved && !comment.parentId ? <ResolvedThreadMark /> : null}
           {comment.editedAt ? <span>{t("commentsPanel:card.edited")}</span> : null}
           {/* Under a page's title one shown whole there has none (discussionShownWhole). */}
@@ -370,7 +368,7 @@ export function CommentCard({
           </div>
         )}
         {!editing && (
-          <CommentAttachmentList attachments={comment.attachments} canRemove={canManageOwn}
+          <CommentAttachmentList comment={comment} attachments={comment.attachments} canRemove={canManageOwn}
             editor={{ id: face.userId ?? "", name: author, at: comment.editedAt || comment.createdAt, bot: face.bot }}
             onRemove={(fileId) => onRemoveAttachment(comment, fileId)} />
         )}

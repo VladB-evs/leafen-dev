@@ -1,31 +1,16 @@
-import { foldedTextWithSourceMap, type CanonicalTextRange } from "@/lib/textMatch";
-
-// The combining diacritical marks (U+0300–U+036F): the accents a view's
-// search leaves out.
-const DIACRITICAL_MARKS = /[\u0300-\u036f]/gu;
-// Past ASCII: text the fold may decompose (ASCII text is only lowered, in a
-// third of the time on 2026-11-16's 50,000 cells).
-const PAST_ASCII = /[^\u0000-\u007f]/u;
+import { foldedTextWithSourceMap, foldSearchLetters, type CanonicalTextRange } from "@/lib/textMatch";
 
 /**
- * Text as a database view's search compares it, as Notion's view search
- * (seen 2026-11-16 in two tabs): decomposed, lower case and without the
- * combining diacritical marks U+0300–U+036F, either side — "cafe" finds
- * "café" and "café" finds "cafe", "sao" "São", "pho" "phở", "nang" "Nẵng",
- * "иод" "йод", "ελλαδα" "Ελλάδα", "istanbul" "İstanbul". A letter that
- * doesn't decompose keeps its form ("da" doesn't find "Đà", nor "ae" "Æ",
- * "o" "ø", "strasse" "Straße", "l" "Ł"), and marks outside that block stay
- * (the kana voicing mark: "かくせい" doesn't find "がくせい"; Hebrew points),
- * as does a compatibility form ("file" doesn't find "ﬁle", "cafe" not
- * "ｃａｆｅ"). Compared decomposed, a Hangul syllable finds the syllables
- * it begins ("해" finds "행"). The server's view search folds alike
- * (foldDatabaseViewSearchText). Search across the workspace (⌘K) folds
- * otherwise (foldSearchText).
+ * Text as a database view's search and its filters' "contains" compare it:
+ * as search across the workspace folds it (foldSearchLetters — "cafe" finds
+ * "café", "line" "ＬＩＮＥ", "リスティング" "ﾘｽﾃｨﾝｸﾞ", "مورد" "مُورِّد", "اسعار"
+ * "أسعار", "strasse" "Straße"), either side, its letters left decomposed: a
+ * Hangul syllable finds the syllables it begins ("해" finds "행"), as Notion's
+ * view search does. The server's view search folds alike
+ * (foldDatabaseViewSearchText).
  */
 export function foldViewSearchText(value: string) {
-  const text = String(value);
-  if (!PAST_ASCII.test(text)) return text.toLowerCase();
-  return text.normalize("NFD").toLowerCase().replace(DIACRITICAL_MARKS, "");
+  return foldSearchLetters(String(value));
 }
 
 /**

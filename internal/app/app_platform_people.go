@@ -85,6 +85,12 @@ func readAppPeopleRoute(event *core.RequestEvent) error {
 			inGroups[appGrantGroupPrefix+strings.TrimSpace(group)] = true
 		}
 	}
+	// ?page= keeps those a task about the page may go to: the people of its
+	// workspace, as the person reads it (app_platform_people_page.go).
+	page := strings.TrimSpace(event.Request.URL.Query().Get("page"))
+	if page != "" && authority.AppAccount {
+		return apiError(event, http.StatusForbidden, errorCodeAppRelayDenied, "Only a person's call asks about a page.")
+	}
 	answer := appPeopleWire{People: []appPersonWire{}}
 	// The person the app's token acts for; an app's own account is no one.
 	if !authority.AppAccount {
@@ -93,6 +99,16 @@ func readAppPeopleRoute(event *core.RequestEvent) error {
 	organizationID, inOrganization := strings.CutPrefix(authority.TenancyKey, "org:")
 	if !inOrganization || utf8.RuneCountInString(query) > 100 {
 		return event.JSON(http.StatusOK, answer)
+	}
+	if page != "" {
+		ofPage, err := appPeopleOfPage(event.App, authority.OwnerID, organizationID, page)
+		if isPermissionDenied(err) {
+			return apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.")
+		}
+		if err != nil {
+			return appPlatformFailure(event, err)
+		}
+		asked = appPeopleAmong(asked, ofPage)
 	}
 	// The organization's people by name, apps' own accounts left out in the
 	// read (they are people to Leafen, not to the app), a window at a time
@@ -110,6 +126,13 @@ func readAppPeopleRoute(event *core.RequestEvent) error {
 		},
 		func(people []storedOrganizationPerson) (bool, error) {
 			for _, person := range people {
+				// A guest of the organization uses no app (grantedApps: no
+				// workspace of their own there), so none names them: an
+				// approvals app listed the guests a page was shared with
+				// among its approvers.
+				if person.OrganizationRole == organizationRoleGuest {
+					continue
+				}
 				granted, err := appGranted(event.App, install.ID, authority.TenancyKey, person.UserID)
 				if err != nil {
 					return false, err

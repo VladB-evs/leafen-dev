@@ -45,6 +45,7 @@ type databaseRowToPageRequest struct {
 	// (database_source_trash_rows.go); OutOfTrash takes one the trash holds,
 	// as a cut leaves it, out of it as it moves (page_row_conversion_out_of_trash.go).
 	FromTrashedSource, OutOfTrash bool
+	Lock                          pageLockMode // whether a locked parent holds it: the app's, not the API's or MCP's
 }
 
 func (p *pocketBaseYgoPersistence) convertDatabaseRowToPage(
@@ -266,6 +267,7 @@ type pageToDatabaseRowRequest struct {
 	// made, as CheckedPropertyID when one is given, when the source has none.
 	Checked           *bool
 	CheckedPropertyID string
+	Lock              pageLockMode // whether a locked parent holds it: the app's, not the API's or MCP's
 }
 
 func (p *pocketBaseYgoPersistence) convertPageToDatabaseRow(
@@ -279,8 +281,8 @@ func (p *pocketBaseYgoPersistence) convertPageToDatabaseRow(
 			Authorize: func(txApp core.App) (pageAuthorization, error) {
 				var err error
 				container, err = authorizePageBody(txApp, request.PrincipalID, request.ContainerPageID, permissionWorkspaceWrite)
-				if err != nil {
-					return pageAuthorization{}, err
+				if err != nil { // a database they only view says so (destination_read_only_refusal.go)
+					return pageAuthorization{}, destinationViewOnlyIfDenied(txApp, request.PrincipalID, request.ContainerPageID, "dataSourceId", "that database", err)
 				}
 				// A replay finds the record already the database's page.
 				if converted, err := pageRecordConverted(txApp, request.PageID, request.DataSourceID, request.DataSourceID); err != nil || converted {
@@ -416,8 +418,8 @@ func turnPageIntoDatabaseRow(app core.App, page pageAuthorization, request pageT
 		return err
 	}
 	// The values it took back from this data source are no longer kept.
-	if _, err := app.DB().NewQuery(`DELETE FROM {{leafen_database_row_kept_values}} WHERE [[page_id]] = {:id} AND [[data_source_id]] = {:sourceId}`).
-		Bind(dbx.Params{"id": request.PageID, "sourceId": request.DataSourceID}).Execute(); err != nil {
+	if err := dropDatabaseRowKeptValues(app, `[[page_id]] = {:id} AND [[data_source_id]] = {:sourceId}`,
+		dbx.Params{"id": request.PageID, "sourceId": request.DataSourceID}); err != nil {
 		return err
 	}
 	return retargetPageRecordKind(app, page.Workspace.WorkspaceID, request.PageID, request.ContainerPageID, false)

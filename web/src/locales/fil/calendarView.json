@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "Kalendaryo ng {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} na item",
+    "ariaLabel_one": "{{date}}, {{count}} item",
+    "ariaLabel_other": "{{date}}, {{count}} item",
     "newRowAriaLabel": "Bagong row sa {{date}}"
   },
   "card": {

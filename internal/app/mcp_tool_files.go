@@ -105,11 +105,16 @@ func createMCPFileUploadURL(
 	}
 	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{AllowImplicit: true}, permissionWorkspaceWrite)
 	if err != nil {
-		return nil, notionMCPCreateFileUploadOutput{}, err
+		return nil, notionMCPCreateFileUploadOutput{}, mcpGuestUploadRefusal(app, authority, err)
 	}
 	filename, contentType, err := normalizeMCPAttachmentMetadata(input.Filename, input.ContentType)
 	if err != nil {
 		return nil, notionMCPCreateFileUploadOutput{}, mcpInvalid("filename has an extension and no folders, at most 900 characters, and content_type, if given, matches it")
+	}
+	// A name or type the organization's DLP policy refuses is told now, as
+	// the app's upload is told before its bytes go, not once they are sent.
+	if err := authorizeProductFileUploadMetadata(app, workspace, filename, contentType); err != nil {
+		return nil, notionMCPCreateFileUploadOutput{}, mcpReasoned(err)
 	}
 	fileID := mcpFileMutationID(authority, "upload-capability")
 	payload := mcpFileUploadCapabilityPayload{
@@ -164,7 +169,7 @@ func createMCPAttachment(
 
 	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{AllowImplicit: true}, permissionWorkspaceWrite)
 	if err != nil {
-		return nil, notionMCPAttachmentOutput{}, err
+		return nil, notionMCPAttachmentOutput{}, mcpGuestUploadRefusal(app, authority, err)
 	}
 	filename, contentType, err := normalizeMCPAttachmentMetadata(input.Filename, input.ContentType)
 	if err != nil {
@@ -275,7 +280,9 @@ func storeMCPAttachment(
 // (notion_page_markdown_file_blocks.go), whose download addresses the file
 // tools give under the server it connected to; a person mention names its
 // person by the public ID notion-get-users gives, with their email and name,
-// as Notion's MCP names one (notion_markdown_person_mentions.go). A token narrowed to chosen pages
+// as Notion's MCP names one — the email to the workspace's owner and members,
+// a guest's agent reading their own alone, as the guest's screen shows
+// (notion_markdown_person_mentions.go emailsOf). A token narrowed to chosen pages
 // can't open a page outside them, so a mention, link, sub-page, synced block
 // or database of one names nothing it may not read (mcp_reader_mentions.go).
 func mcpMarkdownReader(authority mcpAuthority) notionMarkdownReader {

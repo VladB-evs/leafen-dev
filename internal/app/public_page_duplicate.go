@@ -18,8 +18,9 @@ import (
 // private pages of a workspace of theirs, where the site lets visitors
 // duplicate it ("템플릿으로 복제", on by default). The copy reads its pages
 // through the site's link, not the workspace the visitor is outside of: the
-// site must stay published and letting them duplicate while it runs, and a
-// page under it the site doesn't show stays behind.
+// site must stay published and letting them duplicate while it runs, and the
+// copy takes what the site shows alone, whoever makes it
+// (page_duplication_site_reader.go).
 
 const publicPageDuplicatePath = "/public/sites/{slug}/duplicate"
 

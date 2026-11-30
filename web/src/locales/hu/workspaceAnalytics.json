@@ -12,7 +12,8 @@
     "content": "Tartalom",
     "search": "Keresés"
   },
-  "activeMembersChart": "Aktív tagok naponta; ma {{count}} fő",
+  "activeMembersChart_one": "Aktív tagok naponta; ma {{count}}",
+  "activeMembersChart_other": "Aktív tagok naponta; ma {{count}}",
   "activeMembersOverTime": "Aktív tagok időbeli alakulása",
   "engagement": "Felhasználói elköteleződés",
   "activeMembersCount_one": "{{count}} aktív tag",

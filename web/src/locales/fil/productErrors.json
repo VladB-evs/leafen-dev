@@ -14,6 +14,14 @@
         "stateCheckAction": "I-refresh ang listahan ng email at tingnan ang mensahe ng verification bago subukang muli."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "I-save ang wika ng account",
+        "deniedEffect": "Hindi na-save ang wika mo.",
+        "uncertainEffect": "Hindi matiyak ng Leafen kung na-save ang wika mo.",
+        "stateCheckAction": "Pindutin muli ang “Magpatuloy”."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "I-load ang mga setting ng notification",
@@ -677,6 +685,10 @@
     "reference": "Sanggunian"
   },
   "meanings": {
+    "addressNotLeafen": "Hindi na nakakarating ang address na ito sa Leafen ngayon: may ibang sumagot sa halip nito.",
+    "temporaryAddressAskNew": "Ito ay pansamantalang address na nagbabago tuwing muling magsisimula ang Leafen. Itanong sa administrator ang bago.",
+    "askLeafenAddressNow": "Suriin ang address, o itanong sa administrator kung nagbago ang address ng Leafen.",
+    "safeRetryAtLeafenAddress": "Walang nakarating sa Leafen, kaya ligtas itong gawin muli sa address ng Leafen.",
     "samlAccountCreationOff": "Hindi gumagawa ng bagong account ang organisasyong ito sa pag-login sa kumpanya.",
     "samlAccountCreationOffNext": "Hilingin sa administrator ng iyong organisasyon na imbitahan ka.",
     "samlRetryAfterInvite": "Mag-login muli kapag naimbitahan ka na.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Ilipat ang data folder sa mas malaking disk.",
     "railwayVolumeAlmostFull": "Malapit nang mapuno ang Railway volume ng server.",
     "railwayVolumeTooSmall": "Masyadong maliit ang Railway volume ng server para paglagyan ito.",
-    "growRailwayVolume": "Sa Railway, buksan ang volume ng serbisyo ng Leafen at piliin ang Live Resize. Lumalaki ang mga volume sa Hobby at Pro plan; ang volume ng Trial o Free plan ay nananatiling 0.5 GB.",
+    "growRailwayVolume": "Sa project ng Railway, buksan ang volume na nakakabit sa service at piliin ang Live Resize. Lumalaki ang volume sa Hobby at Pro na mga plan; ang volume ng Trial o Free na plan ay nananatiling 0.5 GB.",
     "readDoesNotChangeSavedData": "Hindi binabago ng pagbasang ito ang naka-save na data, kaya ligtas itong subukan muli.",
     "reloadCurrentBackupBeforeChoosingAnother": "I-reload ang kasalukuyang backup bago pumili ng ibang aksyon.",
     "reloadCurrentBackupStateBeforeContinuing": "I-reload ang kasalukuyang estado ng backup bago magpatuloy.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Hindi maaaring ilipat o i-link ang mga bagay sa pagitan ng mga workspace.",
     "makeItAnewInThatWorkspace": "Gawin itong bago sa workspace na iyon at kopyahin ang nilalaman nito. Ang buong page ay inililipat o kinokopya doon mula sa Ilipat sa, kapag pinili ang workspace.",
     "otherWorkspaceRefusedAgain": "Tatanggihan ang muling pagsubok dahil sa parehong dahilan.",
+    "destinationReadOnly": "Ang pahinang pupuntahan nito ay pinapayagan ka lamang na tingnan o magkomento, kaya hindi ito mae-edit.",
+    "chooseEditablePlaceOrAskEdit": "Pumili ng lugar na puwede mong i-edit, o humingi ng access para i-edit ang pahinang iyon.",
+    "destinationReadOnlyRefusedAgain": "Hindi papayagan ang muling pagsubok hangga't hindi ka pa makakapag-edit sa pahinang iyon.",
     "signInEndedForThisBrowser": "Nag-expire o natapos ang pag-log in sa browser na ito.",
     "signInEndedForThisApp": "Nag-expire o natapos ang pag-log in sa app na ito.",
     "signInAgainToContinue": "Mag-log in muli para magpatuloy.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "Hindi mababago ang page na nasa Basurahan hangga't hindi ito na-restore.",
     "restorePageThenTryAgain": "I-restore ang page mula sa Basurahan, pagkatapos ay subukan muli.",
     "tryAgainOnceRestored": "Hindi gagana ang muling pagsubok hangga't hindi na-restore ang page.",
+    "databaseItemInTrashCantChange": "Hindi mababago ang isang item sa database na nasa Basurahan hangga’t hindi ito naibabalik.",
+    "restoreDatabaseItemThenTryAgain": "Ibalik ang item mula sa Basurahan, pagkatapos ay subukan muli.",
+    "tryAgainOnceDatabaseItemRestored": "Walang mangyayari sa muling pagsubok hangga’t hindi naibabalik ang item.",
     "optionNameHasComma": "Hindi maaaring magkaroon ng comma (,) ang pangalan ng opsyon.",
     "takeCommaOutOrSplitOption": "Alisin ang comma, o gawin itong dalawang opsyon.",
     "optionRefusedUntilRenamed": "Subukang muli kapag nabago na ang pangalan.",

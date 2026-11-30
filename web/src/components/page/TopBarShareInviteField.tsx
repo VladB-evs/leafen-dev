@@ -14,6 +14,8 @@ import inherited from "./TopBarShareInherited.module.css";
 import address from "./TopBarShareInviteAddress.module.css";
 import { SelfMark } from "@/components/people/SelfMark";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { nameInitial } from "@/lib/nameInitial";
+import { dimmedRowTip } from "@/lib/dimmedRowTips";
 
 export type ShareAlreadyShared = { key: string; label: string; email: string; roleLabel: string; isYou: boolean; userId?: string; guest?: boolean; restricted?: boolean };
 
@@ -51,7 +53,8 @@ export function InviteChip({ chip, disabled, onRemove }: { chip: SelectedPrincip
  * into the invite step listing who it isn't shared with yet and who already
  * has it. Choosing only prepares the invite; the caller's submit shares. */
 export function TopBarShareInviteField({ inputRef, dialogRef, query, onQuery, chips, onRemoveChip, candidates, onToggle, addressRows, invalidInvites,
-  alreadyShared, alreadySharedRole, inviting, disabled, busy, visible, focusRequest, role, onRole, onSubmit, onOpen, hasMore, onMore, message, onMessage }: {
+  alreadyShared, alreadySharedRole, inviting, disabled, busy, visible, focusRequest, role, onRole, onSubmit, onOpen, hasMore, onMore, message, onMessage,
+  lockedReason }: {
   inputRef: RefObject<HTMLInputElement | null>; dialogRef: RefObject<HTMLDivElement | null>; query: string; onQuery(next: string): void;
   chips: SelectedPrincipal[]; onRemoveChip(chip: SelectedPrincipal): void;
   candidates: PublicMutationPrincipalOption[]; onToggle(option: PublicMutationPrincipalOption): void;
@@ -60,6 +63,14 @@ export function TopBarShareInviteField({ inputRef, dialogRef, query, onQuery, ch
   disabled: boolean; busy: boolean; visible: boolean; focusRequest: number; role: PublicMutationRole; onRole(next: PublicMutationRole): void;
   message: string; onMessage(next: string): void;
   onSubmit(): void; onOpen(): void; hasMore: boolean; onMore(): void;
+  /**
+   * Why the field and "공유하기" are greyed for this person, said in the dark
+   * tip beside them while the pointer rests on either, as Notion's for a
+   * guest given edit (seen 2026-11-29 in Chrome at 1440, dpr 2, two tabs at
+   * different times: up to 300px, 6px off the row's start side, its middle
+   * on the row's, after about 0.18 s) — dimmedRowTip's rule for a dimmed row.
+   */
+  lockedReason?: string;
 }) {
   const { t } = useTranslation(["topBar", "siteBuilder"]);
   const listRef = useRef<HTMLDivElement>(null), ready = useRef(false);
@@ -91,7 +102,7 @@ export function TopBarShareInviteField({ inputRef, dialogRef, query, onQuery, ch
     if (focused) { ready.current = true; focusedRequest.current = focusRequest; }
   }, [disabled, inputRef, visible, focusRequest]);
   return <>
-    <div className={access.inviteRow}>
+    <div className={access.inviteRow} {...(disabled ? dimmedRowTip(lockedReason) : {})} data-share-invite-row>
       {/* The chips sit in one wrapper before the field, so the field keeps
           its place, and its focus, as people are chosen; with any chosen the
           field takes a line of its own under them, the role at the top right
@@ -132,7 +143,7 @@ export function TopBarShareInviteField({ inputRef, dialogRef, query, onQuery, ch
         {alreadyShared.map(row => <div key={row.key} className={access.candidate} data-share-already-shared>
           {row.userId
             ? <PersonAvatar className={styles.shareSuggestionAvatar} userId={row.userId} name={row.label} size={32} />
-            : <span className={styles.shareSuggestionAvatar} aria-hidden="true">{row.label.trim().slice(0, 1).toUpperCase() || "?"}</span>}
+            : <span className={styles.shareSuggestionAvatar} aria-hidden="true">{nameInitial(row.label)}</span>}
           <span className={styles.shareSuggestionText}><span className={inherited.name}><span>{row.label}{row.isYou ? <SelfMark className={styles.shareYou} text={t("topBar:youMark")} /> : null}</span>
             <SharePersonMark guest={row.guest} restricted={row.restricted} /></span>
             {row.email ? <span>{row.email}</span> : null}</span>
@@ -154,7 +165,7 @@ export function TopBarShareInviteField({ inputRef, dialogRef, query, onQuery, ch
               {option.principalType === "user"
                 ? <PersonAvatar className={styles.shareSuggestionAvatar} userId={option.principalId} name={option.label} size={32} />
                 : <span className={styles.shareSuggestionAvatar} aria-hidden="true">
-                  {option.label.trim().slice(0, 1).toUpperCase() || "?"}</span>}
+                  {nameInitial(option.label)}</span>}
               <span className={styles.shareSuggestionText}><span className={inherited.name}><span {...labelProps}>{option.label}</span>
                 <SharePersonMark guest={option.guest} restricted={option.restricted} /></span>
                 <span {...descriptionProps}>{sharePrincipalNote({ principalType: option.principalType, label: option.label, email: option.email, principalId: option.principalId }, t)}</span></span>

@@ -1,6 +1,7 @@
 {
   "title": "Lukuloki",
-  "keeping": "Jokainen katselu kirjataan · säilytetään {{days}} päivää",
+  "keeping_one": "Jokainen katselu täällä kirjataan · säilytetään {{count}} päivän ajan",
+  "keeping_other": "Jokainen katselu täällä kirjataan · säilytetään {{count}} päivän ajan",
   "keepingAlways": "Jokainen katselu kirjataan ja säilytetään",
   "serverOff": "Tämän palvelimen ylläpitäjät poistivat lukulokin käytöstä; näkyvissä on vain se, mikä kirjattiin sitä ennen.",
   "readers": "Lukulokin lukijat",

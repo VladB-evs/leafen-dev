@@ -14,6 +14,14 @@
         "stateCheckAction": "আবার চেষ্টা করার আগে ইমেল তালিকা রিফ্রেশ করুন এবং যাচাইকরণ বার্তাটি খুঁজে দেখুন।"
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "অ্যাকাউন্টের ভাষা সংরক্ষণ",
+        "deniedEffect": "আপনার ভাষা সংরক্ষণ করা হয়নি।",
+        "uncertainEffect": "আপনার ভাষা সংরক্ষণ করা হয়েছে কি না তা Leafen নিশ্চিত করতে পারেনি।",
+        "stateCheckAction": "আবার “চালিয়ে যান” চাপুন।"
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "নোটিফিকেশন সেটিংস লোড করুন",
@@ -677,6 +685,10 @@
     "reference": "রেফারেন্স"
   },
   "meanings": {
+    "addressNotLeafen": "এই ঠিকানায় এখন Leafen-এ পৌঁছানো যাচ্ছে না: এর জায়গায় অন্য কিছু সাড়া দিয়েছে।",
+    "temporaryAddressAskNew": "এটি একটি অস্থায়ী ঠিকানা, Leafen প্রতিবার চালু হলে বদলে যায়। নতুন ঠিকানাটি অ্যাডমিনিস্ট্রেটরের কাছ থেকে নিন।",
+    "askLeafenAddressNow": "ঠিকানাটি দেখুন, অথবা Leafen-এর ঠিকানা বদলেছে কি না অ্যাডমিনিস্ট্রেটরকে জিজ্ঞাসা করুন।",
+    "safeRetryAtLeafenAddress": "Leafen-এ কিছুই পৌঁছায়নি, তাই Leafen-এর ঠিকানায় আবার করা নিরাপদ।",
     "samlAccountCreationOff": "এই সংস্থা কোম্পানি লগ ইন করার সময় নতুন অ্যাকাউন্ট তৈরি করে না।",
     "samlAccountCreationOffNext": "আপনার সংস্থার প্রশাসককে আপনাকে আমন্ত্রণ জানাতে বলুন।",
     "samlRetryAfterInvite": "আমন্ত্রণ পাওয়ার পর আবার লগ ইন করুন।",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "ডেটা ফোল্ডারটি বড় ডিস্কে সরান।",
     "railwayVolumeAlmostFull": "সার্ভারের Railway ভলিউম প্রায় ভরে গেছে।",
     "railwayVolumeTooSmall": "সার্ভারের Railway ভলিউমটি এটি রাখার জন্য খুব ছোট।",
-    "growRailwayVolume": "Railway-এ Leafen সার্ভিসের ভলিউম খুলে Live Resize বেছে নিন। Hobby ও Pro প্ল্যানে ভলিউম বাড়ানো যায়; Trial বা Free প্ল্যানের ভলিউম 0.5 GB-তেই থাকে।",
+    "growRailwayVolume": "Railway প্রকল্পে সার্ভিসের সঙ্গে যুক্ত ভলিউম খুলে Live Resize বেছে নিন। Hobby ও Pro প্ল্যানে ভলিউমের আকার বাড়ানো যায়; Trial বা Free প্ল্যানের ভলিউম 0.5 GB-তেই থাকে।",
     "readDoesNotChangeSavedData": "এই রিডটি সংরক্ষিত ডেটা পরিবর্তন করে না, তাই আবার চেষ্টা করা নিরাপদ।",
     "reloadCurrentBackupBeforeChoosingAnother": "অন্য কোনো কাজ বেছে নেওয়ার আগে বর্তমান ব্যাকআপ আবার লোড করুন।",
     "reloadCurrentBackupStateBeforeContinuing": "চালিয়ে যাওয়ার আগে বর্তমান ব্যাকআপ অবস্থা আবার লোড করুন।",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "ওয়ার্কস্পেসের মধ্যে কিছু সরানো বা লিংক করা যায় না।",
     "makeItAnewInThatWorkspace": "ওই ওয়ার্কস্পেসে এটি নতুন করে তৈরি করুন এবং এর বিষয়বস্তু কপি করুন। সরানোর মেনু থেকে ওয়ার্কস্পেস বেছে নিলে পুরো একটি পৃষ্ঠা সেখানে সরানো বা কপি করা যায়।",
     "otherWorkspaceRefusedAgain": "একই কারণে আবার চেষ্টা করলে তা প্রত্যাখ্যাত হয়।",
+    "destinationReadOnly": "যে পেজে এটি যাবে সেখানে শুধু দেখার বা মন্তব্য করার অনুমতি আছে, তাই সেটি সম্পাদনা করা যাবে না।",
+    "chooseEditablePlaceOrAskEdit": "এমন একটি জায়গা বাছুন যেখানে আপনি সম্পাদনা করতে পারেন, অথবা সেই পেজে সম্পাদনার অনুমতি চান।",
+    "destinationReadOnlyRefusedAgain": "আপনি সেই পেজটি সম্পাদনা করতে পারার আগে আবার চেষ্টা করলে তা প্রত্যাখ্যাত হবে।",
     "signInEndedForThisBrowser": "এই ব্রাউজারের লগইন মেয়াদোত্তীর্ণ হয়েছে বা শেষ করা হয়েছে।",
     "signInEndedForThisApp": "এই অ্যাপের লগইন মেয়াদোত্তীর্ণ হয়েছে বা শেষ করা হয়েছে।",
     "signInAgainToContinue": "চালিয়ে যেতে আবার লগ ইন করুন।",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "ট্র্যাশে থাকা পৃষ্ঠা পুনরুদ্ধার না করা পর্যন্ত পরিবর্তন করা যায় না।",
     "restorePageThenTryAgain": "পৃষ্ঠাটি ট্র্যাশ থেকে পুনরুদ্ধার করুন, তারপর আবার চেষ্টা করুন।",
     "tryAgainOnceRestored": "পৃষ্ঠাটি পুনরুদ্ধার না করা পর্যন্ত আবার চেষ্টা করলে কাজ হবে না।",
+    "databaseItemInTrashCantChange": "ট্র্যাশে থাকা ডেটাবেস আইটেম পুনরুদ্ধার না করা পর্যন্ত পরিবর্তন করা যাবে না।",
+    "restoreDatabaseItemThenTryAgain": "আইটেমটি ট্র্যাশ থেকে পুনরুদ্ধার করুন, তারপর আবার চেষ্টা করুন।",
+    "tryAgainOnceDatabaseItemRestored": "আইটেমটি পুনরুদ্ধার না করা পর্যন্ত আবার চেষ্টা করেও কাজ হবে না।",
     "optionNameHasComma": "কোনো বিকল্পের নামে কমা (,) থাকতে পারে না।",
     "takeCommaOutOrSplitOption": "কমাটি সরান, অথবা এটিকে দুটি বিকল্প করুন।",
     "optionRefusedUntilRenamed": "নাম পরিবর্তন করার পরে আবার চেষ্টা করুন।",

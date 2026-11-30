@@ -124,3 +124,15 @@ export function editorOwnsKeyboard(root: Element | null, nested: boolean) {
   const owner = editorCommandOwner();
   return owner ? owner === root : !nested;
 }
+
+/**
+ * Whether a window is open over the editor with this root, one that doesn't
+ * hold it: the window has the keys, its focus in it or not. The picture view
+ * keeps the focus off itself, and the blocks chosen under it took its keys —
+ * its Escape let them go and left the view, its arrows moved the choice
+ * (2026-11-29); Notion's view closes on that Escape.
+ */
+export function windowOpenOver(root: Element | null) {
+  for (const window of document.querySelectorAll('[aria-modal="true"]')) if (!root || !window.contains(root)) return true;
+  return false;
+}

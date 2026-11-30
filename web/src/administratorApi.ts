@@ -187,6 +187,13 @@ export function createAdministratorApi(request: JsonRequest, requestBinaryRespon
       `${administratorAccountsPath}/${encodeURIComponent(accountId)}/sessions/revoke`,
       { method: "POST", body: JSON.stringify(input), signal }, session,
     ),
+    // Its person lost the authenticator (internal/app/administrator_account_two_step.go).
+    turnOffAdministratorAccountTwoStep: (
+      session: Session, accountId: string, input: AdministratorAccountMutationInput, signal?: AbortSignal,
+    ) => request<AdministratorAccountMutation>(
+      `${administratorAccountsPath}/${encodeURIComponent(accountId)}/two-step`,
+      { method: "DELETE", body: JSON.stringify(input), signal }, session,
+    ),
     // How an account came in and its devices (account_joins.go).
     readAdministratorAccountDevices: (session: Session, accountId: string, signal?: AbortSignal) =>
       request<AdministratorAccountDevices>(`${administratorAccountsPath}/${encodeURIComponent(accountId)}/devices`, { signal }, session),

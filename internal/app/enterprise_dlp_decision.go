@@ -3,6 +3,7 @@ package app
 import (
 	"errors"
 	"net/http"
+	"slices"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
@@ -71,6 +72,30 @@ func (scanner organizationDLPContentScanner) requireCurrentPolicy(app core.App, 
 	return scanner.check.RequireCurrentPolicy(app, organizationID)
 }
 
+// dlpField is one field of a request and the value it holds.
+type dlpField struct{ name, value string }
+
+// dlpFieldRefusal is the policy refusing the value one field of a request
+// held — an upload's file name or type — which its answer names.
+type dlpFieldRefusal struct {
+	field string
+	err   error
+}
+
+func (refusal *dlpFieldRefusal) Error() string { return refusal.err.Error() }
+func (refusal *dlpFieldRefusal) Unwrap() error { return refusal.err }
+
+// enforceFields checks each field's value on its own, in order, failing as
+// enforce does for the first that holds a sensitive term, naming that field.
+func (scanner organizationDLPContentScanner) enforceFields(fields ...dlpField) error {
+	for _, field := range fields {
+		if err := scanner.enforce(map[string]any{field.name: field.value}); err != nil {
+			return &dlpFieldRefusal{field: field.name, err: err}
+		}
+	}
+	return nil
+}
+
 func enforceOrganizationDLPContent(app core.App, organizationID string, values ...any) error {
 	scanner, err := newOrganizationDLPContentScanner(app, organizationID)
 	if err != nil {
@@ -108,6 +133,13 @@ func writeDLPPolicyError(event *core.RequestEvent, err error, stage string) erro
 		return storageError
 	}
 	if errors.Is(err, errDLPPolicyBlocked) {
+		// What the policy refused is what a field held, not how the request
+		// is shaped: the answer names that field where the request's
+		// operation reads it, else none, and nothing it would read from the
+		// body (2026-11-30: an upload refused for its file name named pageId
+		// as required, which an upload isn't, and an agent's call of it was
+		// told only that pageId was missing).
+		apiErrorAboutOnly(event, nil, dlpRefusedFields(event, err)...)
 		return apiErrorWithCause(
 			event, http.StatusBadRequest, errorCodeDLPPolicyBlocked,
 			"The organization DLP policy blocked this operation.", "enterprise_dlp", stage,
@@ -119,6 +151,25 @@ func writeDLPPolicyError(event *core.RequestEvent, err error, stage string) erro
 		"Couldn't check the DLP policy.", "enterprise_dlp", stage,
 		errorCodeDLPUnavailable, err,
 	)
+}
+
+// dlpRefusedFieldProblem is what a field the policy refused is told.
+const dlpRefusedFieldProblem = "holds a term the organization's DLP policy blocks"
+
+// dlpRefusedFields is the field a DLP refusal names: the one whose value the
+// policy refused, where the request's operation reads a field by that name.
+func dlpRefusedFields(event *core.RequestEvent, err error) []apiErrorField {
+	var refusal *dlpFieldRefusal
+	if !errors.As(err, &refusal) || event == nil || event.Request == nil {
+		return nil
+	}
+	input, known := apiOperationInputOf(event.Request)
+	if !known || !slices.ContainsFunc(input.Records[input.Record], func(field nativeOperationInputField) bool {
+		return field.Name == refusal.field
+	}) {
+		return nil
+	}
+	return []apiErrorField{{Name: refusal.field, Problem: dlpRefusedFieldProblem}}
 }
 
 func dlpStorageAPIError(event *core.RequestEvent, err error, stage string) (error, bool) {

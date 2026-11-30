@@ -22,7 +22,10 @@
   },
   "gridAriaLabel": "Koledar {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} elementov",
+    "ariaLabel_one": "{{date}}, {{count}} element",
+    "ariaLabel_two": "{{date}}, {{count}} elementa",
+    "ariaLabel_few": "{{date}}, {{count}} elementi",
+    "ariaLabel_other": "{{date}}, {{count}} elementov",
     "newRowAriaLabel": "Nova vrstica na {{date}}"
   },
   "card": {

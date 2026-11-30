@@ -12,7 +12,8 @@
     "content": "අන්තර්ගතය",
     "search": "සෙවීම"
   },
-  "activeMembersChart": "දිනපතා සක්‍රීය සාමාජිකයින්; අද {{count}}",
+  "activeMembersChart_one": "දිනපතා ක්‍රියාකාරී සාමාජිකයින්; අද {{count}} දෙනෙක්",
+  "activeMembersChart_other": "දිනපතා ක්‍රියාකාරී සාමාජිකයින්; අද {{count}} දෙනෙක්",
   "activeMembersOverTime": "කාලය තුළ සක්‍රීය සාමාජිකයින්",
   "engagement": "පරිශීලක නිරතවීම",
   "activeMembersCount_one": "සක්‍රීය සාමාජික {{count}}",

@@ -13,12 +13,18 @@ import (
 //     and name it: "2026년 1월 2일 오전 10:30 (GMT+9)", a time set in UTC
 //     "2026년 5월 6일 오후 5:00 (GMT+9)", a range "… (GMT+9) → … (GMT+9)",
 //     a day alone with no name;
+//   - a timed range ending on its start's day (on the clock written) says its
+//     end's time alone, with no name after it, in every format (dateRangeWords;
+//     seen 2026-11-29 in Korean and English): "2026년 3월 5일 오후 2:00 (GMT+9)
+//     → 오후 4:30", in HTML "2026년 3월 5일 오후 2:00 → 오후 4:30";
 //   - its HTML gives each end on the clock the date keeps, naming that clock
 //     only when its offset is not the exporter's: "2026년 1월 2일 오전 10:30",
 //     "2026년 5월 6일 오전 8:00 (UTC)", "2026년 6월 7일 오전 9:15 (GMT-4)",
-//     in <time datetime="2026-05-06T08:00">;
+//     in <time datetime="2026-05-06T08:00">, marked relative when its
+//     property shows it relative to today (workspaceExportTimeHTML);
 //   - a row's created and edited times are on the exporter's clock without a
-//     name, "2026년 11월 12일 오후 6:15", in HTML in <time datetime>;
+//     name, "2026년 11월 12일 오후 6:15", in HTML in <time datetime>, never
+//     marked relative (seen 2026-11-29 with a relative created time);
 //   - formulas work on the exporter's clock, as the app's cells do for their
 //     viewer (workspaceExportDocument.queryContext).
 //
@@ -66,14 +72,38 @@ func (document *workspaceExportDocument) dateCellPart(property *workspaceExportD
 		return workspaceExportCellPart{Text: workspaceExportDateText(value)}
 	}
 	format, timeFormat := mapString(property.Config, "dateFormat"), mapString(property.Config, "timeFormat")
-	exporter, own := make([]string, len(ends)), make([]string, len(ends))
-	for index, at := range ends {
-		exporter[index] = document.dateEndWords(at, format, timeFormat, true)
-		own[index] = document.dateEndWords(at, format, timeFormat, false)
-	}
 	return workspaceExportCellPart{
-		Text: strings.Join(exporter, " → "), HTMLText: strings.Join(own, " → "), DateTime: workspaceExportClock(ends[0]),
+		Text: document.dateRangeWords(ends, format, timeFormat, true), HTMLText: document.dateRangeWords(ends, format, timeFormat, false),
+		DateTime: workspaceExportClock(ends[0]), DateRelative: format == dateMentionFormatRelative,
 	}
+}
+
+// dateRangeWords writes a date's ends (dateEndWords) joined by "→"; an end
+// on its start's day says its time alone (dateRangeEndSaysTimeAlone), as
+// Notion's export and the app's cell write it.
+func (document *workspaceExportDocument) dateRangeWords(ends []databaseFormulaDateEnd, format, timeFormat string, exporterClock bool) string {
+	clock := func(end databaseFormulaDateEnd) time.Time {
+		if end.timed && exporterClock {
+			return end.at.In(document.exportLocation())
+		}
+		return end.at
+	}
+	words := make([]string, len(ends))
+	for index, end := range ends {
+		if index > 0 && dateRangeEndSaysTimeAlone(clock(ends[0]).Format(time.DateOnly), clock(end).Format(time.DateOnly),
+			ends[0].timed && end.timed, timeFormat) {
+			words[index] = dateMentionClockWords(clock(end), timeFormat, document.Language)
+			continue
+		}
+		words[index] = document.dateEndWords(end, format, timeFormat, exporterClock)
+	}
+	return strings.Join(words, " → ")
+}
+
+// dateRangeEndSaysTimeAlone is the rule a range's end is written by where
+// the server says a date in words: both ends with a time, shown, on one day.
+func dateRangeEndSaysTimeAlone(startDay, endDay string, timed bool, timeFormat string) bool {
+	return timed && timeFormat != "hidden" && startDay == endDay
 }
 
 // dateEnds reads a date's ends on the clocks they keep: a time zone's, a
@@ -128,6 +158,29 @@ func workspaceExportClock(end databaseFormulaDateEnd) string {
 		return end.at.Format(time.DateOnly)
 	}
 	return end.at.Format("2006-01-02T15:04")
+}
+
+// workspaceExportTimeHTML writes a date's words in HTML's <time datetime>,
+// its start on its own clock. A date the app shows relative to today — a
+// date mention in the relative format or in none, a date property set to
+// relative — carries data-notion-date-format="relative", as Notion's HTML
+// export marks it and its HTML import reads it back as a relative date (seen
+// 2026-11-29); Notion marks no other format, nor any time format.
+func workspaceExportTimeHTML(datetime string, relative bool, words string) string {
+	format := ""
+	if relative {
+		format = ` data-notion-date-format="relative"`
+	}
+	return `<time datetime="` + workspaceExportEscape(datetime) + `"` + format + `>` + words + "</time>"
+}
+
+// timeHTML is a value part's words in its <time> when it is a date
+// (workspaceExportTimeHTML), else the words as they are.
+func (part workspaceExportCellPart) timeHTML(words string) string {
+	if part.DateTime == "" {
+		return words
+	}
+	return workspaceExportTimeHTML(part.DateTime, part.DateRelative, words)
 }
 
 // timeCellPart writes a row's created or edited time in the property's

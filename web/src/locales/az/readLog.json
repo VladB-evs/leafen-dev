@@ -1,6 +1,7 @@
 {
   "title": "Baxış jurnalı",
-  "keeping": "Buradakı hər baxış qeyd olunur · {{days}} gün saxlanılır",
+  "keeping_one": "Buradakı hər baxış qeydə alınır · {{count}} gün saxlanılır",
+  "keeping_other": "Buradakı hər baxış qeydə alınır · {{count}} gün saxlanılır",
   "keepingAlways": "Buradakı hər baxış qeyd olunur və saxlanılır",
   "serverOff": "Bu serverin administratorları baxış jurnalını söndürüb; yalnız əvvəl qeyd olunanlar göstərilir.",
   "readers": "Bu jurnalı kim görə bilər",

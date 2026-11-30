@@ -106,9 +106,6 @@ func moveDatabaseDataSource(event *core.RequestEvent, ygo *pocketBaseYgoPersiste
 			},
 			nil,
 		)
-		if err == nil {
-			err = followDataSourceMoveLinkersElsewhere(event.App, authorization, authorization.Container.ContainerID, spec.TargetID)
-		}
 		if err != nil {
 			return databaseDataSourceError(event, err, "move")
 		}

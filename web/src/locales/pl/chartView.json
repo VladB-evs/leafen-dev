@@ -31,7 +31,10 @@
     "donut": "Pierścień",
     "number": "Liczba"
   },
-  "dateRangeDays": "{{count}} dni",
+  "dateRangeDays_one": "{{count}} dzień",
+  "dateRangeDays_few": "{{count}} dni",
+  "dateRangeDays_many": "{{count}} dni",
+  "dateRangeDays_other": "{{count}} dnia",
   "empty": "Puste",
   "legend": "Legenda wykresu",
   "missingProperty": "zapisana właściwość",

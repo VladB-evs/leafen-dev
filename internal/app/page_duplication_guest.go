@@ -1,6 +1,8 @@
 package app
 
 import (
+	"net/http"
+
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
@@ -17,16 +19,17 @@ import (
 // (2026-11-16: a member's copy of a teamspace page held a sub-page only its
 // owner opened, and the member opened the copy's).
 //
-// A guest's "페이지 복제 ›" copies a page shared with them into a workspace
-// of their own, as Notion's does (seen 2026-11-15): they write no page of
-// the workspace the page is in, so the page's own authorization names that
-// workspace, and the copy keeps to the sub-pages and rows the guest may open
-// — what is shared with them and what inherits it. Links, mentions, synced
-// copies and linked views keep pointing at what they named, read with the
-// reader's own rights wherever they show; files are copied as their maker
-// reads them (page_duplication_files.go), and comments are not copied.
-// A visitor's copy of a published site keeps to what the site shows
-// (public_page_duplicate.go).
+// A guest copies a page shared with them only within its workspace — beside
+// it, under a page they may edit — never into another workspace, a workspace
+// of their own included: Notion's guest menus no longer offer "페이지 복제 ›"
+// (seen 2026-11-29 in Chrome, two tabs at different times each: a page's "⋯"
+// given edit or full access, and a sidebar row's, the page topping what is
+// shared with them and a page under one they edit), and as with copying a page's
+// contents and exporting it, the page stays with the workspace that shares
+// it. The server refuses such a copy with its reason (guestCopyElsewhereRefusal),
+// whoever asks — the screen, the REST route or an agent through it.
+// A visitor's copy of a published site keeps to what the site shows, whoever
+// makes it (public_page_duplicate.go, page_duplication_site_reader.go).
 
 // A guest who may edit the page above a page shared with them duplicates it
 // beside it, as Notion's "복제" does (seen 2026-11-16, a guest editing both:
@@ -36,9 +39,10 @@ import (
 // no "복제", and the server refuses such a copy.
 
 // pageDuplicationSourceWorkspace is the workspace a copy reads its page in:
-// one the person writes, or the page's own, which a guest reads by its
-// shares: for a copy into another workspace of theirs, or beside the page
-// under a page they may edit, which admitting the copy checks.
+// one the person writes, or, for a guest's copy beside the page under a page
+// they may edit, the page's own, which they read by its shares and which
+// admitting the copy checks. A guest's copy into another workspace is refused
+// with its reason.
 func pageDuplicationSourceWorkspace(
 	app core.App, actorID string, source pageAuthorization, input pageDuplicationInput,
 ) (workspaceAuthorization, error) {
@@ -48,18 +52,47 @@ func pageDuplicationSourceWorkspace(
 	if !isPermissionDenied(err) || !elsewhere && !beside {
 		return workspace, err
 	}
+	if elsewhere {
+		return workspaceAuthorization{}, guestCopyElsewhereRefused(app, actorID, source.Workspace.WorkspaceID, err)
+	}
 	return source.Workspace, nil
 }
 
+// guestCopyElsewhereRefusal is why a guest's copy of a page into another
+// workspace is refused, wherever it is asked.
+const guestCopyElsewhereRefusal = "Check destinationWorkspaceId: a guest can't duplicate a page shared with them into another workspace; " +
+	"it stays with the workspace that shares it. Duplicate it beside itself under a page you may edit, or ask a member of its workspace."
+
+// guestCopyElsewhereRefused refuses a guest's copy into another workspace with
+// its reason; one who is no guest there keeps the refusal they had (denied).
+func guestCopyElsewhereRefused(app core.App, actorID, workspaceID string, denied error) error {
+	guest, err := workspaceGuest(app, actorID, workspaceID)
+	if err != nil {
+		return err
+	}
+	if !guest {
+		return denied
+	}
+	return refusedFor(http.StatusForbidden, errorCodePermissionDenied, guestCopyElsewhereRefusal,
+		apiErrorField{Name: "destinationWorkspaceId", Problem: "a guest's copy stays in the page's workspace"})
+}
+
 // authorizePageDuplicationTarget says the copy's maker may still write where
-// it goes: its workspace, or, for a guest's copy beside its page, the page
-// it goes under.
+// it goes: its workspace, or, for a guest's copy beside its page or of a
+// sub-page their block copy carries, the page it goes under, as it stands
+// (pagesAsTheyStand): a block copy holds the page its blocks went to until
+// the copies of their sub-pages are made, which then failed a guest's every
+// one.
 func authorizePageDuplicationTarget(app core.App, actorID string, job storedPageDuplicationJob) error {
 	_, err := authorizeWorkspace(app, actorID, job.WorkspaceID, permissionWorkspaceWrite)
 	if !isPermissionDenied(err) || job.crossWorkspace() || job.DestinationParentID == "" {
 		return err
 	}
-	_, err = authorizePage(app, actorID, job.DestinationParentID, permissionWorkspaceWrite)
+	scope, err := pagesAsTheyStand(app, job.WorkspaceID, actorID)
+	if err != nil {
+		return err
+	}
+	_, err = pageAccessDespiteHold(authorizePage(scope, actorID, job.DestinationParentID, permissionWorkspaceWrite))
 	return err
 }
 
@@ -71,23 +104,18 @@ func pageDuplicationReadsAsActor(job storedPageDuplicationJob) bool {
 
 // copyUnreadablePages are the pages among pageIDs — sub-pages, or database
 // items, whose pages they are — that the copy's maker may not open. They are
-// judged as the pages stand, without the fence a block move or copy puts on
-// its pages while it runs: that fence keeps writes off content on its way —
-// a block copy fences the very page it copies from — not its readers out.
-// One copy's window asks its questions — the teamspace's roles, the pages
+// judged as the pages stand (pagesAsTheyStand), without the fence a block
+// move or copy puts on its pages while it runs. One copy's window asks its questions — the teamspace's roles, the pages
 // above — once.
 func copyUnreadablePages(app core.App, actorID, workspaceID string, pageIDs []string) (map[string]struct{}, error) {
 	left := map[string]struct{}{}
 	if len(pageIDs) == 0 {
 		return left, nil
 	}
-	reading := &accessMemoApp{App: app, memo: map[any]accessMemoEntry{}}
-	fences, err := workspacePageFences(reading, workspaceID)
+	reading, err := pagesAsTheyStand(app, workspaceID, actorID)
 	if err != nil {
 		return nil, err
 	}
-	fences.Moving = false
-	reading.memo[pageFencesMemoKey{workspaceID: workspaceID}] = accessMemoEntry{value: fences}
 	for _, pageID := range pageIDs {
 		if _, err := authorizePage(reading, actorID, pageID, permissionWorkspaceRead); isPermissionDenied(err) {
 			left[pageID] = struct{}{}
@@ -126,16 +154,17 @@ func pageDuplicationReadableChildren(
 }
 
 // pageDuplicationUnreadableRows are the rows of a database a copy leaves out:
-// those whose pages its maker may not open.
+// those whose pages its maker may not open, or, for a visitor's copy, those a
+// site's views don't list.
 func pageDuplicationUnreadableRows(
 	app core.App, job storedPageDuplicationJob, rows []pageDuplicationDatabaseSourceID,
 ) (map[string]struct{}, error) {
-	if !pageDuplicationReadsAsActor(job) {
-		return map[string]struct{}{}, nil
-	}
 	ids := make([]string, len(rows))
 	for index, row := range rows {
 		ids[index] = row.ID
+	}
+	if !pageDuplicationReadsAsActor(job) {
+		return siteCopyUnlinkedRows(app, ids)
 	}
 	return copyUnreadablePages(app, job.ActorID, job.sourceWorkspace(), ids)
 }
@@ -144,32 +173,49 @@ func pageDuplicationUnreadableRows(
 // its copy's maker unable to open it: the sub-item then comes as an item of
 // its own, as one whose item is in the trash does.
 func pageDuplicationParentLeftOut(app core.App, job storedPageDuplicationJob, parentID string) (bool, error) {
-	if !pageDuplicationReadsAsActor(job) {
-		return false, nil
-	}
-	left, err := copyUnreadablePages(app, job.ActorID, job.sourceWorkspace(), []string{parentID})
+	left, err := pageDuplicationUnreadableRows(app, job, []pageDuplicationDatabaseSourceID{{ID: parentID}})
 	_, unreadable := left[parentID]
 	return unreadable, err
 }
 
-// storePageDuplicationReadableFiles takes in the files a copy carries: those
-// of a database item its maker may not open — its file cells', its page
-// icon's — stay behind with the item.
+// storePageDuplicationReadableFiles takes in the files among references a
+// copy brings (pageDuplicationBroughtFiles).
 func storePageDuplicationReadableFiles(
 	app core.App, job storedPageDuplicationJob, references []pageDuplicationFileReference,
 ) error {
+	brought, err := pageDuplicationBroughtFiles(app, job, references)
+	if err != nil {
+		return err
+	}
+	return storePageDuplicationFileMappings(app, job.ID, brought)
+}
+
+// pageDuplicationBroughtFiles are the references among references whose files
+// a copy brings: those of what it carries
+// (pageDuplicationCarriedFileReferences) that its maker may read, so those of
+// a database item they may not open (its file cells', its page icon's) stay
+// behind with the item. A visitor's copy takes those its site shows alone
+// (siteCopyFileReferences).
+func pageDuplicationBroughtFiles(
+	app core.App, job storedPageDuplicationJob, references []pageDuplicationFileReference,
+) ([]pageDuplicationFileReference, error) {
+	references, err := pageDuplicationCarriedFileReferences(app, job, references)
+	if err != nil {
+		return nil, err
+	}
+	if !pageDuplicationReadsAsActor(job) {
+		return siteCopyFileReferences(app, references)
+	}
 	rowIDs := []string{}
-	if pageDuplicationReadsAsActor(job) {
-		for _, reference := range references {
-			if reference.OwnerKind == productFileReferenceOwnerRow ||
-				reference.OwnerKind == productFileReferenceOwnerDatabaseRowPageIcon {
-				rowIDs = append(rowIDs, reference.OwnerID)
-			}
+	for _, reference := range references {
+		if reference.OwnerKind == productFileReferenceOwnerRow ||
+			reference.OwnerKind == productFileReferenceOwnerDatabaseRowPageIcon {
+			rowIDs = append(rowIDs, reference.OwnerID)
 		}
 	}
 	left, err := copyUnreadablePages(app, job.ActorID, job.sourceWorkspace(), rowIDs)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	kept := make([]pageDuplicationFileReference, 0, len(references))
 	for _, reference := range references {
@@ -178,7 +224,7 @@ func storePageDuplicationReadableFiles(
 			kept = append(kept, reference)
 		}
 	}
-	return storePageDuplicationFileMappings(app, job.ID, kept)
+	return kept, nil
 }
 
 // readableRowDuplicateTree is an item's tree its duplicate takes: without

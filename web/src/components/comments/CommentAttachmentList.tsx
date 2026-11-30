@@ -13,7 +13,11 @@ import { formatFileSize } from "../database/files";
 import { ImageLoadFailure } from "../editor/ImageLoadFailure";
 import { HoverTip } from "../IconTipButton";
 import styles from "./CommentAttachments.module.css";
+import { CommentAttachmentSlider } from "./CommentAttachmentSlider";
+import { CommentPictureView } from "./CommentPictureView";
 import { triggerBrowserLinkDownload } from "@/lib/browserFileDownload";
+import { useFileOpening } from "@/components/apps/fileOpenRule";
+import { useProductPages } from "@/components/product/productPagesContext";
 import { inlineStartX } from "@/lib/readingDirection";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 
@@ -26,46 +30,83 @@ function downloadFile(url: string, name: string) {
 }
 
 /**
- * A comment's files after its text, as Notion's (seen 2026-09-30): a picture
- * shows itself and opens whole when pressed; another file is a chip with its
- * name and size that downloads when pressed, and whose "…" offers deleting
- * it from the comment (the comment's writer), viewing the original and
- * downloading.
+ * A comment's files after its text, as Notion's (seen 2026-09-30; laid out
+ * as seen 2026-11-29 in Chrome at 1440, dpr 1): its pictures first — up to
+ * three under each other, each whole within 240 square; four as 48 squares
+ * cut to fill on one line, 4 apart; from five the first three so and the
+ * fourth under a "+N" naming the rest — then its other files' chips on one
+ * sliding line, each in a frame 6 wide (CommentAttachmentSlider). A picture,
+ * or the "+N" from the fourth, opens the comment's pictures in the picture
+ * view (CommentPictureView); a chip, with its name and size, opens by the
+ * one rule a file opens by (fileOpenRule.ts) — Leafen's preview of a Word,
+ * Excel, PowerPoint or PDF file, as Notion's opens its preview (seen
+ * 2026-11-29, a Word and a PDF file, two tabs) with its "페이지에 추가", with
+ * no app, which has no place to save a comment's file back to — else
+ * downloads, and its "…"
+ * offers deleting it from the comment (the comment's writer), viewing the
+ * original and downloading.
  */
-export function CommentAttachmentList({ attachments, canRemove, editor, onRemove }: {
+export function CommentAttachmentList({ comment, attachments, canRemove, editor, onRemove }: {
+  /** The comment holding the files, for its preview's "페이지에 추가". */
+  comment: CommentPlace;
   attachments?: readonly CommentAttachment[];
   canRemove: boolean;
   editor?: CommentFileEditor;
   onRemove: (fileId: string) => void;
 }) {
+  const [viewing, setViewing] = useState<number | null>(null);
   if (!attachments?.length) return null;
+  const pictures = attachments.filter((file) => file.contentType.startsWith("image/"));
+  const files = attachments.filter((file) => !file.contentType.startsWith("image/"));
+  const small = pictures.length > 3;
+  const rest = pictures.length > 4 ? pictures.length - 3 : 0;
+  const faces = (small ? pictures.slice(0, 4) : pictures).map((file, index) => (
+    <CommentImage key={file.id} file={file} small={small} rest={index === 3 ? rest : 0} onOpen={() => setViewing(index)} />
+  ));
   return (
     <div className={styles.list} data-comment-attachments>
-      {attachments.map((file) => file.contentType.startsWith("image/")
-        ? <CommentImage key={file.id} file={file} />
-        : <CommentFileChip key={file.id} file={file} canRemove={canRemove} editor={editor} onRemove={() => onRemove(file.id)} />)}
+      {pictures.length ? <div className={small ? styles.pictureRow : styles.pictures}>{faces}</div> : null}
+      {viewing !== null && pictures.length ? (
+        <CommentPictureView pictures={pictures} at={viewing} onStep={setViewing} onClose={() => setViewing(null)} />
+      ) : null}
+      {files.length ? (
+        <CommentAttachmentSlider>
+          {files.map((file) => (
+            <span key={file.id} className={styles.chipFrame}>
+              <CommentFileChip comment={comment} file={file} canRemove={canRemove} editor={editor} onRemove={() => onRemove(file.id)} />
+            </span>
+          ))}
+        </CommentAttachmentSlider>
+      ) : null}
     </div>
   );
 }
 
 // A picture that couldn't be loaded shows the page's failure state at the
 // picture's size, as an image in Notion's pages and feed does (seen
-// 2026-10-21); Notion's own comment files don't go missing.
-function CommentImage({ file }: { file: CommentAttachment }) {
-  const shown = useWorkspaceFile(nativeWorkspaceFileLocator(file.id), ["data:image/"], { width: filePreviewWidth(320) });
+// 2026-10-21); Notion's own comment files don't go missing. The fourth of
+// five or more carries "+N" over it, white bold on a 40% black veil (seen
+// 2026-11-29), and is named by it.
+function CommentImage({ file, small, rest, onOpen }: { file: CommentAttachment; small: boolean; rest: number; onOpen: () => void }) {
+  const { t } = useTranslation("commentsPanel");
+  const shown = useWorkspaceFile(nativeWorkspaceFileLocator(file.id), ["data:image/"], { width: filePreviewWidth(small ? 48 : 240) });
   const url = shown.url;
   const failure = useImageLoadFailure(url, shown.failedStatus);
   if (failure.failed) {
     return (
-      <div className={styles.imageFailed} title={file.name} data-comment-attachment={file.id}>
+      <div className={styles.imageFailed} data-small={small || undefined} title={file.name} data-comment-attachment={file.id}>
         <ImageLoadFailure url={url} refused={shown.failedStatus} />
       </div>
     );
   }
-  if (!url) return <span className={styles.imagePlaceholder} data-comment-attachment={file.id} aria-hidden="true" />;
+  if (!url) return <span className={styles.imagePlaceholder} data-small={small || undefined} data-comment-attachment={file.id} aria-hidden="true" />;
   return (
-    <img className={styles.image} src={url} alt={file.name} title={file.name} data-comment-attachment={file.id}
-      onClick={() => openFile(url)} onError={failure.fail} />
+    <button type="button" className={styles.picture} data-small={small || undefined} onClick={onOpen}
+      aria-label={rest ? t("attachments.morePictures", { count: rest }) : undefined} aria-haspopup="dialog">
+      <img className={styles.image} data-small={small || undefined} src={url} alt={file.name} title={rest ? undefined : file.name}
+        data-comment-attachment={file.id} onError={failure.fail} />
+      {rest ? <span className={styles.morePictures} aria-hidden="true">+{rest}</span> : null}
+    </button>
   );
 }
 
@@ -73,7 +114,11 @@ function CommentImage({ file }: { file: CommentAttachment }) {
 /** Who wrote a comment's file in; `bot` for a connection, named alone on its face, as an integration's edit is. */
 export type CommentFileEditor = { id: string; name: string; at?: string | null; bot?: boolean };
 
-function CommentFileChip({ file, canRemove, editor, onRemove }: {
+/** Where a comment is: its ID, its page (a database page's own) and workspace. */
+export type CommentPlace = { id: string; pageId: string; workspaceId: string };
+
+function CommentFileChip({ comment, file, canRemove, editor, onRemove }: {
+  comment: CommentPlace;
   file: CommentAttachment;
   canRemove: boolean;
   editor?: CommentFileEditor;
@@ -81,6 +126,11 @@ function CommentFileChip({ file, canRemove, editor, onRemove }: {
 }) {
   const { t } = useTranslation("commentsPanel");
   const url = useWorkspaceFileUrl(nativeWorkspaceFileLocator(file.id));
+  const session = useProductPages()?.session;
+  const opening = useFileOpening({ session, file: { name: file.name, contentType: file.contentType, fileId: file.id },
+    preview: session && url ? { resolve: async () => url, download: () => downloadFile(url, file.name),
+      pageId: comment.pageId, workspaceId: comment.workspaceId, commentFile: { commentId: comment.id, fileId: file.id } } : null });
+  const press = () => (opening ? opening.open() : downloadFile(url, file.name));
   // Opened where it was pressed, as Notion's file menu (seen 2026-11-06);
   // from the keyboard, under its "…".
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
@@ -103,12 +153,13 @@ function CommentFileChip({ file, canRemove, editor, onRemove }: {
 
   return (
     <div ref={host} className={styles.chip} role="button" tabIndex={0} data-comment-attachment={file.id}
-      aria-label={t("attachments.download", { name: file.name })}
-      onClick={() => downloadFile(url, file.name)}
+      aria-label={opening ? t("file.previewNamed", { ns: "blockItem", fileName: file.name }) : t("attachments.download", { name: file.name })}
+      aria-haspopup={opening ? "dialog" : undefined}
+      onClick={press}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget || (!fieldEnter(event) && event.key !== " ")) return;
         event.preventDefault();
-        downloadFile(url, file.name);
+        press();
       }}>
       <span className={styles.chipIconBox}><FileText size="regular" aria-hidden="true" /></span>
       <span className={styles.chipText}>

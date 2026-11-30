@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "బ్లాక్ను ఇక్కడికి తరలించడం సాధ్యం కాదు",
   "copyViewLink": "వ్యూ లింక్ను కాపీ చేయండి",
   "deletedBlock": "1 బ్లాక్ తొలగించబడింది",
-  "deletedBlocks": "{{count}} బ్లాక్లు తొలగించబడ్డాయి",
+  "deletedBlocks_one": "{{count}} బ్లాక్ తొలగించబడింది",
+  "deletedBlocks_other": "{{count}} బ్లాక్లు తొలగించబడ్డాయి",
   "duplicateView": "వ్యూను నకలు చేయండి",
   "editIcon": "ఐకాన్ సవరించండి",
   "editLayout": "లేఅవుట్ సవరించండి",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "చిత్రం క్యాప్షన్",
     "closePreview": "చిత్ర ప్రివ్యూ మూసివేయండి",
+    "closeKey": "Esc",
     "editLink": "లింక్ను సవరించండి",
     "invalidLink": "చెల్లుబాటు అయ్యే చిత్ర లింక్‌ను పేస్ట్ చేయండి.",
     "preview": "చిత్ర ప్రివ్యూ",
@@ -164,7 +166,11 @@
     "cropFailed": "చిత్రాన్ని క్రాప్ చేయడం సాధ్యపడలేదు. ప్రస్తుత చిత్రం అలాగే ఉంచబడింది.",
     "loadFailed": "చిత్రం లోడ్ కాలేదు.",
     "notFound": "చిత్రం ఫైల్ కనబడలేదు.",
-    "failedAt": "{{host}} (లోపం {{status}})"
+    "failedAt": "{{host}} (లోపం {{status}})",
+    "back": "వెనుకకు",
+    "next": "తదుపరి",
+    "place_one": "{{count}}లో {{position}}",
+    "place_other": "{{count}}లో {{position}}"
   },
   "media": {
     "audioCaption": "ఆడియో క్యాప్షన్",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{app}}లో {{fileName}} తెరవండి",
     "previewNamed": "{{fileName}} ప్రివ్యూ",
     "previewDownload": "డౌన్‌లోడ్",
+    "previewDownloadDocument": "ఫైల్ను డౌన్లోడ్ చేయండి",
     "previewFailed": "ఈ పత్రాన్ని ఇక్కడ ప్రివ్యూ చేయలేము. తెరవడానికి దీన్ని డౌన్‌లోడ్ చేయండి.",
     "previewUnavailable": "ప్రివ్యూ లోడ్ చేయడం సాధ్యం కాదు",
     "previewUnavailableReason": "లోపం కారణంగా ఈ ఫైల్ లోడ్ కాలేదు.",
@@ -228,6 +235,7 @@
     "previewAdded": "పేజీకి జోడించబడింది",
     "previewAddFailed": "దాన్ని ఆ పేజీకి జోడించలేకపోయాం",
     "previewAddNoAccess": "దాన్ని జోడించలేకపోయాం: మీరు ఆ పేజీని సవరించలేరు",
+    "previewAddLocked": "దీన్ని జోడించలేకపోయాం: ఆ పేజీ లాక్ చేయబడి ఉంది. మొదట పేజీ పైభాగంలోని “లాక్” నుంచి దాన్ని అన్లాక్ చేయండి.",
     "previewCurrentPage": "ప్రస్తుత పేజీ",
     "previewNoPages": "ఫలితాలు లేవు",
     "previewNewPrivatePage": "కొత్త ప్రైవేట్ పేజీ",

@@ -463,7 +463,7 @@ export function AutomationActionEditor({
       {webhookCount >= MAX_WEBHOOK_ACTIONS - 1 && automationActionTypesForSurface(surface).includes("send_webhook") ? (
         <p data-automation-webhooks-capacity={webhookCount >= MAX_WEBHOOK_ACTIONS ? "full" : "near"}>
           {t(webhookCount >= MAX_WEBHOOK_ACTIONS ? "databaseView:webhooksFull" : "databaseView:webhooksNear",
-            { count: webhookCount, limit: MAX_WEBHOOK_ACTIONS })}
+            { count: Math.min(webhookCount, MAX_WEBHOOK_ACTIONS), limit: MAX_WEBHOOK_ACTIONS })}
         </p>
       ) : null}
     </div>

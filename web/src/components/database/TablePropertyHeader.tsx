@@ -13,6 +13,8 @@ import { stickyPad, tableColumnMinWidth } from "./tableInteractionModel";
 import { cellLine, cellOnLine } from "./tableCellLine";
 import styles from "./databaseSheet";
 import { inlineSign } from "@/lib/readingDirection";
+import { columnWidthAfterKey } from "./columnWidthKeys";
+import { tableColumnWidth } from "./tableViewModel";
 
 type TablePropertyHeaderProps = {
   property: GraphProperty;
@@ -159,14 +161,15 @@ const KeptPropertyHeader = memo(function KeptPropertyHeader({
         <div
           className={styles.colResize}
           role="separator"
-          aria-label={t("resizeColumnValue", { name: property.name, width: Math.round(displayedWidth) })}
+          aria-label={t("resizeColumnValue", { name: property.name, count: Math.round(displayedWidth), width: Math.round(displayedWidth) })}
           aria-orientation="vertical"
           tabIndex={0}
           onPointerDown={beginResize}
           onKeyDown={(event) => {
-            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+            const next = columnWidthAfterKey(event, width, tableColumnWidth({}, property.id, property.type));
+            if (next === null) return;
             event.preventDefault();
-            onResize(property.id, width + (event.key === "ArrowRight" ? 12 : -12));
+            onResize(property.id, next);
           }}
         />
       )}

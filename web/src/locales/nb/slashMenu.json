@@ -18,7 +18,8 @@
     "Apps": "Apper"
   },
   "itemStatus": "{{label}}, {{position}} av {{total}}. Trykk på Enter for å sette inn.",
-  "listStatus": "{{total}} blokkkommandoer tilgjengelig",
+  "listStatus_one": "{{count}} blokkommando tilgjengelig",
+  "listStatus_other": "{{count}} blokkommandoer tilgjengelig",
   "noBlocks": "Fant ingen blokker",
   "noBlocksFor": "Fant ingen blokker for «{{query}}»",
   "inlineEmoji": "Emoji",

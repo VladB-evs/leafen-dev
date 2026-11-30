@@ -18,7 +18,8 @@
     "Apps": "యాప్లు"
   },
   "itemStatus": "{{label}}, {{total}}లో {{position}}వది. చొప్పించడానికి Enter నొక్కండి.",
-  "listStatus": "{{total}} బ్లాక్ కమాండ్లు అందుబాటులో ఉన్నాయి.",
+  "listStatus_one": "{{count}} బ్లాక్ కమాండ్ అందుబాటులో ఉంది",
+  "listStatus_other": "{{count}} బ్లాక్ కమాండ్లు అందుబాటులో ఉన్నాయి",
   "noBlocks": "బ్లాక్లు కనుగొనబడలేదు",
   "noBlocksFor": "“{{query}}” కోసం బ్లాక్లు కనుగొనబడలేదు",
   "inlineEmoji": "ఎమోజీ",

@@ -43,7 +43,7 @@ var notionMarkdownTextKinds = map[string]bool{
 
 // notionMarkdownSameKinds keep their block only as their own kind: a code
 // block or an equation whose line changed, a callout only as a callout, a
-// table, and a table's row only while its cells stay as they are
+// table, and a table's row, its cells changed or not
 // (notionMarkdownRereadRows). A file or a link keeps its block as
 // matchNotionMarkdownBlocks says.
 var notionMarkdownSameKinds = map[string]bool{

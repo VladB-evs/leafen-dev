@@ -14,6 +14,14 @@
         "stateCheckAction": "もう一度お試しになる前に、メール一覧を更新して認証メールを確認してください。"
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "アカウントの言語を保存",
+        "deniedEffect": "言語は保存されませんでした。",
+        "uncertainEffect": "Leafenは、言語が保存されたかどうかを確認できませんでした。",
+        "stateCheckAction": "「続行」をもう一度押してください。"
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "通知設定を読み込む",
@@ -677,6 +685,10 @@
     "reference": "リファレンス"
   },
   "meanings": {
+    "addressNotLeafen": "このアドレスでは現在Leafenに接続できません。代わりに別のものが応答しています。",
+    "temporaryAddressAskNew": "Leafenが起動するたびに変わる一時的なアドレスです。新しいアドレスを管理者にお問い合わせください。",
+    "askLeafenAddressNow": "アドレスを確認するか、Leafenのアドレスが変更されたかどうかを管理者にお問い合わせください。",
+    "safeRetryAtLeafenAddress": "Leafenには何も届いていないため、Leafenのアドレスでもう一度実行しても問題ありません。",
     "samlAccountCreationOff": "この組織では、会社のログインで新しいアカウントは作成されません。",
     "samlAccountCreationOffNext": "組織の管理者に招待を依頼してください。",
     "samlRetryAfterInvite": "招待されたら、もう一度ログインしてください。",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "データフォルダーをより大きなディスクに移動してください。",
     "railwayVolumeAlmostFull": "サーバーのRailwayボリュームがほぼ満杯です。",
     "railwayVolumeTooSmall": "サーバーのRailwayボリュームが小さすぎて、これを保存できません。",
-    "growRailwayVolume": "RailwayでLeafenのサービスのボリュームを開き、「Live Resize」を選択してください。ボリュームはHobbyプランとProプランで拡張できます。TrialプランまたはFreeプランのボリュームは0.5 GBのままです。",
+    "growRailwayVolume": "Railwayプロジェクトで、サービスに接続されているボリュームを開き、「Live Resize」を選択してください。ボリュームはHobbyプランとProプランで拡張でき、TrialプランまたはFreeプランのボリュームは0.5 GBのままです。",
     "readDoesNotChangeSavedData": "この読み取りは保存済みデータを変更しないため、安全に再試行できます。",
     "reloadCurrentBackupBeforeChoosingAnother": "別の操作を選択する前に、現在のバックアップを再読み込みしてください。",
     "reloadCurrentBackupStateBeforeContinuing": "続行する前に、現在のバックアップ状態を再読み込みしてください。",
@@ -881,6 +893,9 @@
     "otherWorkspaceCantMoveOrLink": "ワークスペース間でアイテムを移動したりリンクしたりすることはできません。",
     "makeItAnewInThatWorkspace": "そのワークスペースで新しく作成し、コンテンツをコピーしてください。ページ全体は「別ページへ移動」でワークスペースを選択すると、そこへ移動またはコピーできます。",
     "otherWorkspaceRefusedAgain": "もう一度試しても、同じ理由で拒否されます。",
+    "destinationReadOnly": "移動先のページでは表示またはコメントのみ可能なため、編集できません。",
+    "chooseEditablePlaceOrAskEdit": "編集できる場所を選択するか、そのページの編集権限をリクエストしてください。",
+    "destinationReadOnlyRefusedAgain": "そのページを編集できるようになるまで、やり直しても拒否されます。",
     "signInEndedForThisBrowser": "このブラウザのログインは期限切れになったか、終了しました。",
     "signInEndedForThisApp": "このアプリのログインは期限切れになったか、終了しました。",
     "signInAgainToContinue": "続行するには、もう一度ログインしてください。",
@@ -908,6 +923,9 @@
     "pageInTrashCantChange": "ごみ箱にあるページは、復元するまで変更できません。",
     "restorePageThenTryAgain": "ページをごみ箱から復元してから、もう一度お試しください。",
     "tryAgainOnceRestored": "ページを復元するまで、やり直しても成功しません。",
+    "databaseItemInTrashCantChange": "ごみ箱にあるデータベースの項目は、復元するまで変更できません。",
+    "restoreDatabaseItemThenTryAgain": "項目をごみ箱から復元してから、やり直してください。",
+    "tryAgainOnceDatabaseItemRestored": "項目を復元するまで、やり直しても成功しません。",
     "optionNameHasComma": "オプション名にカンマ（,）は使用できません。",
     "takeCommaOutOrSplitOption": "カンマを削除するか、2つのオプションに分けてください。",
     "optionRefusedUntilRenamed": "名前を変更してから、もう一度お試しください。",

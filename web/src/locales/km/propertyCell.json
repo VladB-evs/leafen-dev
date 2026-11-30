@@ -26,6 +26,7 @@
   "editFiles": "កែសម្រួលឯកសារ {{name}}",
   "editFilesProperty": "កែសម្រួលលក្ខណសម្បត្តិឯកសារ",
   "filesSheetTitle": "លក្ខណសម្បត្តិឯកសារ",
+  "notANumber": "តម្លៃនេះមិនមែនជាលេខទេ",
   "editMultiSelect": "កែសម្រួលជម្រើសច្រើន {{name}}",
   "editMultiSelectProperty": "កែសម្រួលលក្ខណសម្បត្តិជម្រើសច្រើន",
   "editPeople": "កែសម្រួលមនុស្ស {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "សម្អាត",
   "endTime": "ពេលវេលាបញ្ចប់",
+  "invalidDate": "កាលបរិច្ឆេទមិនត្រឹមត្រូវ",
+  "invalidTime": "ពេលវេលាមិនត្រឹមត្រូវ",
   "now": "ឥឡូវ",
   "dateFormat": {
     "label": "ទម្រង់កាលបរិច្ឆេទ",
@@ -197,7 +200,7 @@
     "archived": "ទំព័រដែលបានទុកក្នុងបណ្ណសារតែប៉ុណ្ណោះ"
   },
   "pagesPick": "ជ្រើសរើសទំព័រ",
-  "pagesChosen": "បានជ្រើសរើស {{count}}",
+  "pagesChosen_other": "បានជ្រើសរើស {{count}}",
   "pagesMore": "ជ្រើសរើសបន្ថែម",
   "pagesChosenOne": "បានជ្រើសរើស",
   "pagesChange": "ផ្លាស់ប្តូរជម្រើស",

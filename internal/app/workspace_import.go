@@ -70,6 +70,13 @@ type workspaceImportJobPayload struct {
 	MergeDataSourceID   string   `json:"mergeDataSourceId,omitempty"`
 	MergeRows           int      `json:"mergeRows,omitzero"`
 	MergeNewPropertyIDs []string `json:"mergeNewPropertyIds,omitempty"`
+	// CSVUnread is what a CSV's cells held that their properties couldn't
+	// read, left empty and said in the import's answer (workspace_import_csv_dates.go).
+	CSVUnread []workspaceImportUnreadColumn `json:"csvUnread,omitempty"`
+	// CSVDayOrders are a CSV's date columns whose cells left the order of
+	// their days of two numbers unsettled, said in the import's answer
+	// (workspace_import_csv_day_order.go).
+	CSVDayOrders []workspaceImportCSVDayOrderNote `json:"csvDayOrders,omitempty"`
 	// PageIDs marks a job admitted once the rows it names from its own ID
 	// took page IDs (page_ids.go): a CSV merge's rows
 	// (workspaceCSVMergeJobRowID) and a ZIP batch's attachments database's
@@ -205,6 +212,7 @@ func (r *durableJobRunner) createWorkspaceImport(event *core.RequestEvent) error
 	input.Format = strings.TrimSpace(input.Format)
 	input.Locale = strings.TrimSpace(input.Locale)
 	input.Title = strings.TrimSpace(input.Title)
+	input.CSVViewName = strings.TrimSpace(input.CSVViewName)
 	input.ParentPageID = strings.TrimSpace(input.ParentPageID)
 	input.TeamspaceID = strings.TrimSpace(input.TeamspaceID)
 	input.DataSourceID = strings.TrimSpace(input.DataSourceID)
@@ -297,6 +305,9 @@ func workspaceImportRequestHash(workspaceID string, input workspaceImportInput) 
 	if input.ParentPageID != "" {
 		parts = append(parts, "parent", input.ParentPageID)
 	}
+	if input.CSVViewName != "" {
+		parts = append(parts, "view", input.CSVViewName)
+	}
 	if input.FillEmptyPage {
 		parts = append(parts, "fill")
 	}
@@ -314,7 +325,7 @@ func workspaceImportRequestHash(workspaceID string, input workspaceImportInput) 
 // parseWorkspaceImportInput reads an import's text; a CSV's data source
 // takes dataSourceID when it is given, else one of its own.
 func parseWorkspaceImportInput(
-	input workspaceImportInput, reserved []workspaceImportReservedRow, dataSourceID string,
+	input workspaceImportInput, reserved []workspaceImportReservedRow, dataSourceID string, reading *workspaceImportCSVReading,
 ) (workspaceImportItemSource, error) {
 	if input.Format == workspaceImportFormatMarkdown {
 		return workspaceImportTitledMarkdownSource(input.Markdown, input.Title, input.Locale), nil
@@ -324,7 +335,7 @@ func parseWorkspaceImportInput(
 		locale = workspaceImportLocaleEnglish
 	}
 	return workspaceImportHeadedCSV(input.CSV, func(value string) (workspaceImportItemSource, error) {
-		return parseWorkspaceImportCSV(value, input.Title, locale, input.CSVColumnTypes, input.CSVKeepFirstRow, reserved, dataSourceID)
+		return parseWorkspaceImportCSV(value, input.Title, locale, input.CSVViewName, input.CSVColumnTypes, input.CSVKeepFirstRow, reserved, dataSourceID, reading)
 	})
 }
 

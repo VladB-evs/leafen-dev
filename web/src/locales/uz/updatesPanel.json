@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> yozuv qo'shdi",
       "rowEdited": "<name>{{name}}</name> yozuvni tahrirladi",
       "rowRemoved": "<name>{{name}}</name> yozuvni o'chirdi",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "{{connection}} orqali"
     },
     "changesAria": "O'zgarishlar",
     "closeHistory": "Versiyalar tarixini yopish",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Bu versiyani qayta nomlash",
     "restoreDatabasesHint": "Inline maʼlumotlar bazasi oʻz koʻrinishlarini, shu sahifada yaratilgan boʻlsa, xususiyatlari va sahifalarini ham qaytaradi. Butun sahifali maʼlumotlar bazasi faqat shu sahifaga qaytadi yoki undan chiqadi; uning xususiyatlari, koʻrinishlari va sahifalari oʻzgarishsiz qoladi.",
     "databaseShowsCurrent": "Siz bu maʼlumotlar bazasini hozirgi holatida koʻryapsiz; bu versiyani tiklash u yerda hech narsani oʻzgartirmaydi.",
+    "linkedDatabaseNotKept": "Versiyalar tarixi bog‘langan ma’lumotlar bazasidagi ma’lumotlarni saqlamaydi.",
     "restoreDatabases_one": "Bu sahifadagi {{count}} ta maʼlumotlar bazasi ham tiklansinmi?",
     "restoreDatabases_other": "Bu sahifadagi {{count}} ta maʼlumotlar bazasi ham tiklansinmi?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "<time>{{time}}</time>ga tiklash",
     "restoredItems": "Nima tiklanadi",
     "restoredPrevious": "Oldingi versiya tiklandi.",
+    "restoredKeptDatabases_one": "Avvalgi versiya tiklandi. O‘shandan beri boshqa ma’lumotlar bazasiga ko‘chgan bitta ma’lumotlar bazasi joriy mazmunini saqlab qoldi: {{names}}",
+    "restoredKeptDatabases_other": "Avvalgi versiya tiklandi. O‘shandan beri boshqa ma’lumotlar bazalariga ko‘chgan {{count}} ta ma’lumotlar bazasi joriy mazmunini saqlab qoldi: {{names}}",
     "restoring": "Tiklanmoqda...",
     "showChanges": "Versiyadagi barcha o‘zgarishlarni ko‘rish",
     "startRestore": "Tiklashni boshlash",
@@ -115,6 +119,8 @@
     "removedContent": "O‘chirilgan kontent",
     "removedCollapse": "O‘chirilgan kontentni yig‘ish",
     "removedExpand": "O‘chirilgan kontentni yoyish",
+    "movedContent": "Bu yerdan ko‘chirilgan kontent",
+    "movedShow": "Yangi joyini ko‘rsatish",
     "byConnection": "{{name}} {{connection}} orqali",
     "revertConnection": "{{connection}} o‘zgarishlarini bekor qilish",
     "revertConnectionBy": "{{name}}ning {{connection}} o‘zgarishlarini bekor qilish",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{connection}} orqali qilingan {{count}} ta o‘zgarish bekor qilindi",
     "revertedApp_one": "{{app}} kiritgan {{count}} ta o‘zgarish bekor qilindi",
     "revertedApp_other": "{{app}} kiritgan {{count}} ta o‘zgarish bekor qilindi",
-    "revertKept": "{{count}} ta o‘zgarish keyinroq o‘zgartirilgani uchun saqlanib qoldi",
-    "revertKeptStructure": "{{count}} ta o‘zgarish sahifa yoki ma’lumotlar bazasining o‘zi bo‘lgani uchun saqlanib qoldi",
+    "revertKept_one": "{{count}} tasi keyinchalik o'zgargani uchun qoldirildi",
+    "revertKept_other": "{{count}} tasi keyinchalik o'zgargani uchun qoldirildi",
+    "revertKeptStructure_one": "{{count}} tasi sahifa yoki ma'lumotlar bazasining o'zi bo'lgani uchun qoldirildi",
+    "revertKeptStructure_other": "{{count}} tasi sahifa yoki ma'lumotlar bazasining o'zi bo'lgani uchun qoldirildi",
     "revertNothing": "Bekor qiladigan narsa yo‘q",
     "byApp": "{{name}} (ilova)",
     "restoreDatabaseProperties": "Ma’lumotlar bazasi xususiyatlarini tiklash",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Bu versiyadan keyin qo‘shilgan ma’lumotlar bazalari tiklanganda sahifadan olib tashlanadi."
   },
   "rows": {
+    "addressCut": "Uzildi: eski manzil orqali kirgan qurilmalar va telefonlar, u bilan yuborilgan takliflar va sahifa havolalari hamda tashqi agentlar. Odamlarga yangi manzilni yuboring, paroli yo‘qlarga esa Server → Foydalanuvchilar bo‘limidan qurilma kodini bering; agentlar qayta ulanadi.",
+    "startAddressUnreached": "Havolalar, takliflar va QR kodlar serverning ishga tushish sozlamalaridagi manzil (LEAFEN_PUBLIC_URL) bilan yaratiladi. Uni server ishga tushiriladigan joyda hozir ochayotgan manzilingizga o‘zgartiring va qayta deploy qiling.",
+    "startAddressUnreachedRailway": "Havolalar, takliflar va QR kodlar serverning ishga tushish sozlamalaridagi manzil (LEAFEN_PUBLIC_URL) bilan yaratiladi. Uni Railway xizmatining Variables bo‘limida hozir ochayotgan manzilingizga o‘zgartiring va o‘zgarishni deploy qiling.",
+    "addressFixesCut": "Eski manzil endi Leafenga yetib bormaydi, shuning uchun yangi manzilda qayta kiring. Yangi manzilga o‘tkazing: {{list}}",
     "bySelf": "Siz tomonidan",
     "emptyLine": "Bo'sh",
     "unreadDot": "O'qilmagan",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Tahrirlash ruxsati so'raldi",
     "externalWarning": "Bu tashqi shaxs — faqat ishonchingiz komil bo‘lsa, ulashing.",
     "requestApprovedBy": "{{name}} tomonidan tasdiqlandi · {{time}}",
+    "requestApprovedBy_self": "Siz {{time}}da tasdiqladingiz",
     "requestDeclinedBy": "{{name}} tomonidan rad etildi · {{time}}",
+    "requestDeclinedBy_self": "Siz {{time}}da rad etdingiz",
     "requestDecidedBySelf": "siz",
     "approve": "Tasdiqlash",
     "viewPages_one": "{{count}} tani ko'rish",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Qabul qilindi",
     "acknowledgeFailed": "Qabul qilib bo'lmadi. Qayta urinib ko'ring.",
     "addressFixes": "Hisobingizga kirgan holda qolasiz. Yangi manzilga o‘tkazing: {{list}}",
+    "quickAddressCut": "Uzildi: eski manzil orqali kirgan qurilmalar va telefonlar, u bilan yuborilgan takliflar va sahifa havolalari hamda tashqi agentlar. Odamlarga yangi manzilni yuboring, paroli yo‘qlarga esa Server → Foydalanuvchilar bo‘limidan qurilma kodini bering; agentlar qayta ulanadi. Server → Tashqaridan kirish bo‘limida tanlangan qat’iy manzil qayta ishga tushirishlarda o‘zgarmaydi.",
     "permissionRoles": {
       "full_access": "To'liq ruxsat",
       "edit": "Tahrirlay oladi",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} kun"
     },
     "sentences": {
+      "addressCut": "Leafen manzili <page>{{title}}</page> ga o‘zgardi, eski manzil endi unga yetib bormaydi",
+      "startAddressUnreached": "Havolalar hali ham <page>{{title}}</page> manzilida chiqadi, bu esa endi bu serverga yetib bormaydi",
       "comment": "<name>{{name}}</name> <page>{{title}}</page> sahifasida izoh qoldirdi",
+      "suggestion": "<name>{{name}}</name> <page>{{title}}</page> sahifasida tahrir taklif qildi",
       "mention": "<name>{{name}}</name> sizni <page>{{title}}</page> sahifasida eslatib o‘tdi",
       "invite": "<name>{{name}}</name> sizni <page>{{title}}</page> sahifasiga taklif qildi",
       "accessRequest": "<name>{{name}}</name> <page>{{title}}</page> sahifasiga kirish huquqini so‘radi",
@@ -247,6 +265,7 @@
       "wikiExpired": "<page>{{title}}</page> uchun Wiki tasdiqlash muddati tugadi",
       "automation": "<name>{{title}}</name> xabar yubordi",
       "agentReconnect": "Leafenning ommaviy manzili <page>{{title}}</page> manziliga oʻzgardi: agentlaringizni qayta ulang",
+      "quickAddressChanged": "Leafenning vaqtinchalik ommaviy manzili <page>{{title}}</page> ga o‘zgardi: eski manzilda ochilgan yoki yuborilgan narsalar endi unga yetib bormaydi",
       "addressMoveSoon": "Leafenning eski ommaviy manzili tez orada yo‘naltirishni to‘xtatadi: undan foydalanayotgan ulanishlarni <page>{{title}}</page> sahifasiga ko‘chiring",
       "addressMoveEnded": "Leafenning eski ommaviy manzili yo‘naltirishni to‘xtatdi: undan foydalangan ulanishlarni <page>{{title}}</page> sahifasiga ko‘chiring",
       "addressCertificate": "Bu server soʻramagan <page>{{title}}</page> sertifikati paydo boʻldi: administrator u oʻziga tegishli ekanini tasdiqlamaguncha uning ommaviy manzili oʻchirilgan",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> sizni <page>{{title}}</page> ish maydoniga qoʻshdi",
       "addressChanged": "Leafenning manzili <page>{{title}}</page> manziliga oʻzgardi",
       "permission": "<name>{{name}}</name> <page>{{title}}</page> uchun ruxsatni yangiladi",
+      "permission_self": "Siz <page>{{title}}</page> uchun ruxsatni yangiladingiz",
       "permissionRestricted": "<name>{{name}}</name> <page>{{title}}</page> sahifasiga kirishni chekladi",
-      "permissionRestored": "<name>{{name}}</name> <page>{{title}}</page> uchun meros qilib olingan ruxsatni tikladi"
+      "permissionRestricted_self": "Siz <page>{{title}}</page> uchun kirishni chekladingiz",
+      "permissionRestored": "<name>{{name}}</name> <page>{{title}}</page> uchun meros qilib olingan ruxsatni tikladi",
+      "permissionRestored_self": "Siz <page>{{title}}</page> uchun meros qilib olingan kirish huquqini tikladingiz"
     },
     "resize": "Chap va oʻng yoʻnalish tugmalari bilan oʻlchamni oʻzgartiring",
     "edgeTip": {

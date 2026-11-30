@@ -1,0 +1,54 @@
+/* A version's inline database on the page's own line takes the row Notion's
+   preview gives it, the preview's column or, while the page behind the
+   history is narrow, that less 152 (usePageHistoryColumnRoom: 333 at 860,
+   573 at 1100 with the sidebar open, 900 at 1440), starting with the
+   column; its table scrolls on past the row by the box's side. Its name and
+   tools stand 8px in and 8px short of the row, its tab bar and table 8px in
+   (PageHistoryPreview.tsx marks the database's two parts). */
+.name[data-history-database-row] {
+  width: calc(var(--history-database-row, 100% + 16px) - 16px);
+}
+
+.table[data-history-database-row] {
+  --history-database-past: var(--history-database-side, 0px);
+  width: calc(var(--history-database-row, 100% + 16px) - 8px);
+  margin-inline-end: 0;
+}
+
+/* Its tools fold by its row's width, under 480 only "⤢" and settings
+   staying, as Notion's preview (seen 2026-11-30: the row narrowed past 480
+   at 1440, and 333 and 473 wide at 860 and 1000, with tabs or picker
+   alike, 573 and 625 not): its name's line holds them 16px short of the
+   row, its tab bar (PageHistoryInlineDatabase.module.css) 8px. */
+.name {
+  container: history-database-name / inline-size;
+}
+
+@container history-database-name (width < 464px) {
+  [data-history-database-tools] > :not(:nth-last-child(-n + 2)) {
+    display: none;
+  }
+}
+
+@container history-database-bar (width < 472px) {
+  [data-history-database-tools] > :not(:nth-last-child(-n + 2)) {
+    display: none;
+  }
+}
+
+/* On a touch screen the database keeps the column and its tools as they
+   were: Notion's iPad and iPhone preview of one was not measured. */
+[data-page-history-touch-preview] .name[data-history-database-row] {
+  width: auto;
+}
+
+[data-page-history-touch-preview] .table[data-history-database-row] {
+  --history-database-past: 0px;
+  width: auto;
+  margin-inline-end: -8px;
+}
+
+[data-page-history-touch-preview] .name,
+[data-page-history-touch-preview] [data-history-database-tabs] {
+  container-type: normal;
+}

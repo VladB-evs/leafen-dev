@@ -57,17 +57,26 @@ export function serverPath(path: string): string {
 
 // The address the active server is reached at from anywhere — the one its
 // administrator wrote, or its tunnel's — when its settings say one.
-let published: { server: string; address: string } | null = null;
+let published: { server: string; address: string; unreached: boolean } | null = null;
 
-/** Records the active server's public address, from its runtime settings. */
-export function setPublishedAddress(address: string): void {
+/**
+ * Records the active server's public address, from its runtime settings,
+ * and whether it no longer reaches the server (its start settings' address
+ * after a hosting platform renamed it: server_address_reaches_here.go).
+ */
+export function setPublishedAddress(address: string, unreached = false): void {
   let origin = "";
   try {
     origin = address ? new URL(address).origin : "";
   } catch {
     origin = "";
   }
-  published = origin ? { server: serverOrigin(), address: origin } : null;
+  published = origin ? { server: serverOrigin(), address: origin, unreached } : null;
+}
+
+/** The public address links are made with when it no longer reaches the server, else "". */
+export function unreachedPublishedAddress(): string {
+  return published && published.server === serverOrigin() && published.unreached ? published.address : "";
 }
 
 function publishedOrigin(): string {

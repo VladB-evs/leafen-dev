@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/xml"
+	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -50,8 +51,24 @@ func (store *webdavBackupStore) propfind(relative, depth string, collection bool
 	if err != nil {
 		return nil, err
 	}
-	response, err := store.request("PROPFIND", relative, collection, strings.NewReader(webdavPropfindBody), map[string]string{
-		"Depth": depth, "Content-Type": "application/xml; charset=utf-8",
+	// A 500 or an empty 200 may be a path going meanwhile
+	// (scheduled_backup_webdav_locked.go).
+	var response *http.Response
+	err = store.askAgain(webdavBackupRacedWaits, func(err error) bool {
+		var raced webdavBackupRaced
+		return errors.As(err, &raced)
+	}, func() error {
+		answer, err := store.request("PROPFIND", relative, collection, strings.NewReader(webdavPropfindBody), map[string]string{
+			"Depth": depth, "Content-Type": "application/xml; charset=utf-8",
+		})
+		if err != nil {
+			return err
+		}
+		if answer.StatusCode == http.StatusInternalServerError || answer.StatusCode == http.StatusOK {
+			return webdavBackupRaced{webdavBackupStatusError("PROPFIND", answer)}
+		}
+		response = answer
+		return nil
 	})
 	if err != nil {
 		return nil, err

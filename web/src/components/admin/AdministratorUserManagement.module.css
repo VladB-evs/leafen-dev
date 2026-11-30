@@ -96,31 +96,3 @@
   overflow-wrap: anywhere;
 }
 
-/* A temporary password to pass on whole: one line that scrolls where the
-   panel is narrower, never broken at its hyphen (2026-10-27: "Temp-" stood
-   on a line of its own). */
-.temporaryPassword {
-  display: block;
-  overflow-x: auto;
-  padding: 10px 12px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius);
-  color: var(--text-default);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  white-space: nowrap;
-  user-select: all;
-}
-
-/* A temporary password to pass on, with its copy beside it. */
-.temporaryPasswordRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.temporaryPasswordRow code {
-  flex: 1 1 auto;
-  min-width: 0;
-}

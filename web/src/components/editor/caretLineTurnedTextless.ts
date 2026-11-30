@@ -1,7 +1,7 @@
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import type { EditorView } from "@tiptap/pm/view";
-import { focusTitleStartInPlace } from "./focus";
+import { caretAskedSince, caretAsks, caretBeingPlaced, focusTitleStartInPlace } from "./focus";
 import { nativeProjectionMeta } from "./nativeTiptapBinding";
 
 const placedKey = new PluginKey<boolean>("caretPlacedByChange");
@@ -73,7 +73,11 @@ function caretLineTurnedTextless(before: EditorState, after: EditorState): { fir
 /**
  * After the editor's selection moved: where its line has just turned a page
  * (caretLineTurnedTextless), the caret goes to the title's start from the
- * page's first line, else out of the editor, once the change is through.
+ * page's first line, else out of the editor, once the change is through —
+ * unless what turned it asked for the caret, now or still waiting for its
+ * line: "/목차" made in its line sends the caret to the start of the next
+ * line (slashBlockPlacement), and the editor let go of the focus first, the
+ * letters typed next going nowhere (0.2.1, on a page opened after another).
  * Says whether it was such a turn.
  */
 export function leaveTurnedLine(view: EditorView, before: EditorState) {
@@ -81,7 +85,10 @@ export function leaveTurnedLine(view: EditorView, before: EditorState) {
   if (!turned) return false;
   const { selection } = view.state;
   const pageId = turned.first ? view.dom.closest("[data-editor-page]")?.getAttribute("data-editor-page") : null;
+  // A caret asked for is its asker's: put there by the change that turned the line, or asked or waiting after it.
+  const asked = caretAsks(), placed = caretBeingPlaced();
   queueMicrotask(() => {
+    if (placed || caretAskedSince(asked)) return;
     if (view.state.selection.eq(selection) && view.hasFocus() && !(pageId && focusTitleStartInPlace(pageId))) view.dom.blur();
   });
   return true;

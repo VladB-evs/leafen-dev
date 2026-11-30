@@ -6,7 +6,7 @@ import { createFocusManager } from "@react-aria/focus";
 import { focusOwed, focusWhenFree, followRedrawn, redrawnControl, spotOf, standIn, standInWhereGone } from "./focusThroughWaits";
 import { isolateBodyForModal, trapModalTab } from "./modalFocus";
 import { rehomeModalFocus } from "./modalFocusRehome";
-import { holdingTyping } from "./pageTitleFocus"; import { escapeForPeekBeside } from "./peekBesideEscape";
+import { holdingTyping } from "./pageTitleFocus"; import { escapeForPeekBeside } from "./peekBesideEscape"; import { focusMovedSince, giveBackAsked } from "./focusMovedByPerson";
 import { holdsPlaced } from "./popoverLayer"; import { handRingOn, holdUnderKind, type KindExceptions, type OverlayKind, takeHandedRing, withKind } from "./overlayKinds";
 import { layScreenLayerOnPhonePage } from "./phoneBarGround";
 import { sheetPhoneWindow } from "./phoneWindowSheet";
@@ -133,8 +133,8 @@ const FOCUS_KEEPER = 'input, textarea, select, [contenteditable="true"], [role="
 const FOCUS_BAR = '[data-database-chrome], [data-table-add-property], [data-database-view], [role="toolbar"], [role="tablist"]';
 const FOCUS_ITEM = '[data-block-id], [data-row-property-id], [data-row-add-property-row], [data-table-row-id], [data-timeline-table-row-id], [data-timeline-row-id], [data-list-row-id], [data-row-id], [data-table-head] [role="columnheader"], [role="treeitem"]';
 const CLOSED_DRAWER = "[data-mobile-sidebar-slot]:not([data-open])";
-export function focusGoesToPage(opener: HTMLElement | null) {
-  if (!opener || opener.isContentEditable || opener.matches("[data-file-open]") && !phoneScreen() || chosenItemControl(opener)) return false;
+export function focusGoesToPage(opener: HTMLElement | null, byKeys = false) { // A files value's chip the keys opened its preview from takes it back, as a page's file row does.
+  if (!opener || opener.isContentEditable || opener.matches("[data-file-open]") && !phoneScreen() || byKeys && opener.matches("[data-attachment-open]") || chosenItemControl(opener)) return false;
   if (opener.closest(CLOSED_DRAWER)) return true;
   const place = opener.closest(`${FOCUS_KEEPER}, ${FOCUS_BAR}, ${FOCUS_ITEM}`);
   return Boolean(place && !place.matches(`${FOCUS_KEEPER}, ${FOCUS_BAR}`)
@@ -151,9 +151,9 @@ export function focusOpener(control: HTMLElement | null | undefined, options?: F
 }
 /** focusOpener once the closing is painted, unless another layer opened meanwhile, which has the focus now (2026-11-25:
  *  a row's menu closed by Escape gave its title cell the focus after a right press at once had opened the next menu,
- *  and that menu's Escape went to the cell, the menu staying open). */
+ *  and that menu's Escape went to the cell, the menu staying open), or the person moved it on since (focusMovedByPerson.ts). */
 export function focusOpenerAfterPaint(control: HTMLElement | null | undefined, options?: FocusOptions) {
-  const at = openings; window.requestAnimationFrame(() => { if (openings === at) focusOpener(control, options); });
+  const at = openings, asked = giveBackAsked(); window.requestAnimationFrame(() => { if (openings === at && !focusMovedSince(asked, control)) focusOpener(control, options); });
 }
 let listening = false;
 /** The floating layers on top (hover tips aside), as one: the page's backdrop goes under the lowest of them, below a
@@ -504,7 +504,7 @@ export function useOverlayLayer(open: boolean, given: OverlayLayerOptions): {
   // it stayed open, taking the focus to the page (droppedAt, above).
   const held = useRef<Element | null>(null), dropped = useRef(false);
   const modal = options.modal === true, restoreFocus = options.restoreFocus ?? modal;
-  const focusLease = useRef<{ open: boolean; restore: boolean; opener: HTMLElement | null; host: Layer | null }>({ open: false, restore: false, opener: null, host: null });
+  const focusLease = useRef<{ open: boolean; restore: boolean; opener: HTMLElement | null; host: Layer | null; byKeys?: boolean }>({ open: false, restore: false, opener: null, host: null });
   // Capture the native opener before a descendant Aria item autofocuses in
   // commit effects, including when that item shares this component's hooks,
   // and the layer holding it while that is still open.
@@ -517,7 +517,7 @@ export function useOverlayLayer(open: boolean, given: OverlayLayerOptions): {
     const behind = takeHandedOff();
     const named = options.returnFocusRef?.current && openerOf(options.returnFocusRef.current);
     focusLease.current.opener = !restoreFocus ? null : named && !keptFocusWhenPressed(named, focused) ? named : active;
-    focusLease.current.host = !restoreFocus ? null : focusLease.current.opener ? layerHolding(focusLease.current.opener) : behind;
+    focusLease.current.host = !restoreFocus ? null : focusLease.current.opener ? layerHolding(focusLease.current.opener) : behind; focusLease.current.byKeys = keyCameLast();
   }
   focusLease.current.open = open; focusLease.current.restore = restoreFocus;
   // A tip stays out of Aria's stack too, which answers Escape and outside presses for its top overlay alone, and so does
@@ -603,7 +603,7 @@ export function useOverlayLayer(open: boolean, given: OverlayLayerOptions): {
     const above = latest.current.above === true;
     const firstAbove = layers.findIndex(candidate => candidate.above);
     const beneath = firstAbove < 0 ? layers : layers.slice(0, firstAbove);
-    const opener = restoreFocus ? focusLease.current.opener : null;
+    const opener = restoreFocus ? focusLease.current.opener : null, byKeys = focusLease.current.byKeys;
     const host = restoreFocus ? focusLease.current.host : null;
     const layer: Layer = {
       zIndex: above ? (layers.at(-1)?.above ? layers.at(-1)!.zIndex : LAYER_ABOVE - LAYER_STEP) + LAYER_STEP
@@ -709,7 +709,7 @@ export function useOverlayLayer(open: boolean, given: OverlayLayerOptions): {
             if (!current.current && !target && lost) followRedrawn(markedOpener(opener, host));
             pendingReturn.current = null; return;
           }
-          if (leftOnPage || sheetLeaves || focusGoesToPage(target)) {
+          if (leftOnPage || sheetLeaves || focusGoesToPage(target, byKeys)) {
             pendingReturn.current = null;
             if (active instanceof HTMLElement && active !== document.body && active.isConnected) active.blur();
             return;

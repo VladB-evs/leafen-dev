@@ -14,6 +14,14 @@
         "stateCheckAction": "फिर से प्रयास करने से पहले ईमेल सूची रीफ़्रेश करें और सत्यापन संदेश देखें।"
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "खाते की भाषा सहेजें",
+        "deniedEffect": "आपकी भाषा सहेजी नहीं गई।",
+        "uncertainEffect": "Leafen पुष्टि नहीं कर सका कि आपकी भाषा सहेजी गई या नहीं।",
+        "stateCheckAction": "“जारी रखें” फिर से दबाएँ।"
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "सूचना सेटिंग्स लोड करें",
@@ -677,6 +685,10 @@
     "reference": "संदर्भ"
   },
   "meanings": {
+    "addressNotLeafen": "यह पता अब Leafen तक नहीं पहुँचता: इसकी जगह किसी और ने जवाब दिया।",
+    "temporaryAddressAskNew": "यह एक अस्थायी पता है जो Leafen हर बार शुरू होने पर बदल जाता है। नए पते के लिए किसी एडमिनिस्ट्रेटर से पूछें।",
+    "askLeafenAddressNow": "पता जाँचें, या किसी एडमिनिस्ट्रेटर से पूछें कि क्या Leafen का पता बदल गया है।",
+    "safeRetryAtLeafenAddress": "Leafen तक कुछ नहीं पहुँचा, इसलिए Leafen के पते पर इसे फिर से करना सुरक्षित है।",
     "samlAccountCreationOff": "यह संगठन कंपनी लॉग इन के समय नए खाते नहीं बनाता।",
     "samlAccountCreationOffNext": "अपने संगठन के व्यवस्थापक से आपको आमंत्रण भेजने के लिए कहें।",
     "samlRetryAfterInvite": "आमंत्रण मिलने के बाद फिर से लॉग इन करें।",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "डेटा फ़ोल्डर को बड़ी डिस्क पर ले जाएँ।",
     "railwayVolumeAlmostFull": "सर्वर का Railway वॉल्यूम लगभग भर गया है।",
     "railwayVolumeTooSmall": "सर्वर का Railway वॉल्यूम इसे संग्रहीत करने के लिए बहुत छोटा है।",
-    "growRailwayVolume": "Railway में Leafen सेवा का वॉल्यूम खोलें और Live Resize चुनें। वॉल्यूम Hobby और Pro प्लान पर बढ़ता है; Trial या Free प्लान का वॉल्यूम 0.5 GB पर ही रहता है।",
+    "growRailwayVolume": "Railway प्रोजेक्ट में सेवा से जुड़ा वॉल्यूम खोलें और Live Resize चुनें। Hobby और Pro प्लान में वॉल्यूम बढ़ाए जा सकते हैं; Trial या Free प्लान का वॉल्यूम 0.5 GB पर ही रहता है।",
     "readDoesNotChangeSavedData": "यह रीड सहेजे गए डेटा को नहीं बदलता, इसलिए फिर से प्रयास करना सुरक्षित है।",
     "reloadCurrentBackupBeforeChoosingAnother": "कोई दूसरी कार्रवाई चुनने से पहले मौजूदा बैकअप फिर से लोड करें।",
     "reloadCurrentBackupStateBeforeContinuing": "जारी रखने से पहले मौजूदा बैकअप स्थिति फिर से लोड करें।",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "वर्कस्पेस के बीच चीज़ें ले जाई या लिंक नहीं की जा सकतीं।",
     "makeItAnewInThatWorkspace": "उसे उस वर्कस्पेस में नया बनाएँ और उसका कॉन्टेंट कॉपी करें। पूरा पेज ‘यहाँ ले जाएँ’ में वर्कस्पेस चुनकर वहाँ ले जाया या कॉपी किया जा सकता है।",
     "otherWorkspaceRefusedAgain": "फिर कोशिश करने पर भी उसी कारण से मना किया जाता है।",
+    "destinationReadOnly": "जिस पेज पर यह जाएगा, वहाँ सिर्फ़ देखने या टिप्पणी करने की अनुमति है, इसलिए उसे संपादित नहीं किया जा सकता।",
+    "chooseEditablePlaceOrAskEdit": "कोई ऐसी जगह चुनें जिसे आप संपादित कर सकें, या उस पेज के लिए संपादन की अनुमति माँगें।",
+    "destinationReadOnlyRefusedAgain": "उस पेज को संपादित करने की अनुमति मिलने तक फिर से कोशिश करने पर मना कर दिया जाएगा।",
     "signInEndedForThisBrowser": "इस ब्राउज़र का लॉग इन समाप्त हो गया या बंद कर दिया गया।",
     "signInEndedForThisApp": "इस ऐप का लॉग इन समाप्त हो गया या बंद कर दिया गया।",
     "signInAgainToContinue": "जारी रखने के लिए फिर से लॉग इन करें।",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "ट्रैश में मौजूद पेज को पुनर्स्थापित होने तक बदला नहीं जा सकता।",
     "restorePageThenTryAgain": "पेज को ट्रैश से पुनर्स्थापित करें, फिर दोबारा कोशिश करें।",
     "tryAgainOnceRestored": "पेज पुनर्स्थापित होने तक दोबारा कोशिश करना काम नहीं करेगा।",
+    "databaseItemInTrashCantChange": "ट्रैश में मौजूद डेटाबेस आइटम को पुनर्स्थापित होने तक बदला नहीं जा सकता।",
+    "restoreDatabaseItemThenTryAgain": "आइटम को ट्रैश से पुनर्स्थापित करें, फिर फिर से प्रयास करें।",
+    "tryAgainOnceDatabaseItemRestored": "आइटम पुनर्स्थापित होने तक फिर से प्रयास करने से काम नहीं होगा।",
     "optionNameHasComma": "विकल्प के नाम में कॉमा (,) नहीं हो सकता।",
     "takeCommaOutOrSplitOption": "कॉमा हटा दें या उसे दो विकल्पों में बाँट दें।",
     "optionRefusedUntilRenamed": "नाम बदलने के बाद फिर कोशिश करें।",

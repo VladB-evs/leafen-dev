@@ -92,7 +92,7 @@ function spanContentHtml(span: TextSpan, links?: RichtextPageLinks) {
   const unreadDate = span.mention === "date" && !dateMentionValue;
   const dateMentionEnd = span.mention === "date" ? safeDateMentionValueValue(span.dateEnd) : undefined;
   const unreadDateEnd = unreadDate && dateMentionEnd
-    ? ` ${dateMentionLabel(dateMentionEnd, undefined, span.dateFormat, span.dateTimeFormat)}` : "";
+    ? ` ${dateMentionLabel(dateMentionEnd, undefined, span.dateFormat, span.dateTimeFormat, safeDateMentionTimeZoneValue(span.dateTimeZone))}` : "";
   const dateMentionTimeZone = dateMentionValue
     ? safeDateMentionTimeZoneValue(span.dateTimeZone)
     : undefined;
@@ -105,7 +105,7 @@ function spanContentHtml(span: TextSpan, links?: RichtextPageLinks) {
     : unavailable
     ? (links?.unavailable ?? closedMentionLabel())
     : dateMentionValue
-    ? dateMentionDisplayText(dateMentionValue, span.text ?? "", undefined, dateMentionEnd, span.dateFormat, span.dateTimeFormat)
+    ? dateMentionDisplayText(dateMentionValue, span.text ?? "", undefined, dateMentionEnd, span.dateFormat, span.dateTimeFormat, dateMentionTimeZone)
     : unreadDate ? `@${span.dateEnd ? ` →${unreadDateEnd}` : ""}`
     // An untitled page by its kind, as the server read it for the visitor:
     // a full-page database's "새 데이터베이스", one of several sources "A 및

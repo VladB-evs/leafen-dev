@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CommentAttachment } from "@/commentWire.generated";
 import { FileText, PaperclipIcon, X } from "@/icons/leafen";
@@ -6,10 +6,17 @@ import { HoverTip } from "../IconTipButton";
 import { formatFileSize } from "../database/files";
 import { waitingNoteText } from "@/lib/pendingChoice";
 import type { CommentAttachmentDraft } from "./commentAttachmentDraft";
+import { CommentAttachmentSlider } from "./CommentAttachmentSlider";
+import { CommentDraftPictureView } from "./CommentPictureView";
 import styles from "./CommentAttachments.module.css";
 import toolStyles from "./CommentTools.module.css";
 
-/** A comment field's "파일 첨부", as Notion's, beside its mention button. */
+/**
+ * A comment field's "파일 첨부", as Notion's, beside its mention button. It
+ * stays pressable with the comment full, as Notion's does (seen 2026-11-29 at
+ * ten files): files chosen past what it holds are refused with a word
+ * (commentAttachmentDraft).
+ */
 export function CommentAttachButton({ draft }: { draft: CommentAttachmentDraft }) {
   const { t } = useTranslation("commentsPanel");
   const input = useRef<HTMLInputElement>(null);
@@ -17,7 +24,7 @@ export function CommentAttachButton({ draft }: { draft: CommentAttachmentDraft }
   return (
     <>
       <button type="button" className={toolStyles.tool} aria-label={t("attachments.attach")} title={t("attachments.attach")}
-        data-comment-attach disabled={draft.full} onMouseDown={(event) => event.preventDefault()}
+        data-comment-attach onMouseDown={(event) => event.preventDefault()}
         onClick={() => input.current?.click()}>
         <PaperclipIcon size="regular" aria-hidden="true" />
       </button>
@@ -32,36 +39,90 @@ export function CommentAttachButton({ draft }: { draft: CommentAttachmentDraft }
 
 /**
  * The files a comment being written or edited will hold, as Notion's (seen
- * 2026-11-06): a card each with its name and size, a round "×" ("파일 제거")
- * on its corner while the pointer is on it, its whole name in a tip above.
- * One being edited shows the files it holds first, removable the same way.
+ * 2026-11-29 in Chrome at 1440, dpr 1, in two tabs: a page comment, a reply
+ * and an edit; the cards first seen 2026-11-06), 4 under its words: the
+ * pictures first, then the other files' cards on one line that slides
+ * sideways (CommentAttachmentSlider) — not cards wrapping into rows. Up to
+ * three pictures show whole within 120 square, side by side 4 apart; from
+ * four they are 48 squares cut to fill, on a sliding line of their own. A
+ * card has its name and size, its whole name in a tip above; a picture or a
+ * card has a round "×" ("파일 제거") on its corner while the pointer is on it.
+ * One being edited shows the files it holds first, each a card, pictures too.
  */
 export function CommentPendingAttachments({ draft, held = [], onRemoveHeld }: {
   draft: CommentAttachmentDraft;
   held?: readonly CommentAttachment[];
   onRemoveHeld?: (fileId: string) => void;
 }) {
+  // A picture that couldn't go up is a card, which says so where its size was.
+  const pictures = draft.items.filter((item) => item.preview && !item.failed);
   const files = [
-    ...held.map((file) => ({ key: file.id, name: file.name, size: file.size, uploading: false, waiting: false, remove: () => onRemoveHeld?.(file.id) })),
-    ...draft.items.map((item) => ({ key: item.key, name: item.name, size: item.size, uploading: !item.fileId, waiting: Boolean(item.waiting), remove: () => draft.remove(item.key) })),
+    ...held.map((file) => ({ key: file.id, name: file.name, size: file.size, uploading: false, waiting: false, failed: false, remove: () => onRemoveHeld?.(file.id) })),
+    ...draft.items.filter((item) => !pictures.includes(item)).map((item) => ({ key: item.key, name: item.name, size: item.size,
+      uploading: !item.fileId && !item.failed, waiting: Boolean(item.waiting), failed: Boolean(item.failed), remove: () => draft.remove(item.key) })),
   ];
-  if (files.length === 0) return null;
+  if (files.length === 0 && pictures.length === 0) return null;
+  const small = pictures.length > 3;
+  const faces = pictures.map((item) => (
+    <PendingPicture key={item.key} name={item.name} src={item.preview ?? ""} small={small} uploading={!item.fileId}
+      remove={() => draft.remove(item.key)} />
+  ));
   return (
     <div className={styles.pending} data-comment-pending-attachments>
-      {files.map(({ key, ...file }) => <PendingFileCard key={key} {...file} />)}
+      {pictures.length === 0 ? null : small
+        ? <CommentAttachmentSlider>{faces}</CommentAttachmentSlider>
+        : <div className={styles.pendingPictures}>{faces}</div>}
+      {files.length ? (
+        <CommentAttachmentSlider>{files.map(({ key, ...file }) => <PendingFileCard key={key} {...file} />)}</CommentAttachmentSlider>
+      ) : null}
     </div>
   );
 }
 
-function PendingFileCard({ name, size, uploading, waiting, remove }: { name: string; size: number; uploading: boolean; waiting: boolean; remove: () => void }) {
+/**
+ * A picture the comment will hold, shown from its own pixels while it goes
+ * up; pressed, it opens alone in the picture view (CommentDraftPictureView),
+ * as Notion's (seen 2026-11-29).
+ */
+function PendingPicture({ name, src, small, uploading, remove }: {
+  name: string; src: string; small: boolean; uploading: boolean; remove: () => void;
+}) {
+  const { t } = useTranslation("commentsPanel");
+  const [viewing, setViewing] = useState(false);
+  return (
+    <span className={styles.pendingPicture} data-small={small || undefined} data-uploading={uploading || undefined}
+      aria-label={uploading ? t("attachments.uploading", { name }) : name} data-comment-pending-item data-comment-pending-picture>
+      {/* Pressed, the field keeps its caret, as the "×" does. */}
+      <button type="button" className={styles.pendingPictureOpen} aria-haspopup="dialog"
+        onMouseDown={(event) => event.preventDefault()} onClick={() => setViewing(true)}>
+        <img src={src} alt={name} draggable={false} />
+      </button>
+      {viewing ? <CommentDraftPictureView name={name} src={src} onClose={() => setViewing(false)} /> : null}
+      <button type="button" className={styles.pendingRemove} aria-label={t("attachments.remove")}
+        onMouseDown={(event) => event.preventDefault()} onClick={remove}>
+        <X size="tiny" aria-hidden="true" />
+      </button>
+    </span>
+  );
+}
+
+/**
+ * A file the comment will hold. One that couldn't go up says so where its
+ * size was, and the comment waits till it is removed (commentAttachmentDraft).
+ */
+function PendingFileCard({ name, size, uploading, waiting, failed, remove }: {
+  name: string; size: number; uploading: boolean; waiting: boolean; failed: boolean; remove: () => void;
+}) {
   const { t } = useTranslation("commentsPanel");
   return (
-    <span className={styles.pendingCard} data-uploading={uploading || undefined}
-      aria-label={uploading ? t("attachments.uploading", { name }) : name}>
+    <span className={styles.pendingCard} data-comment-pending-item data-uploading={uploading || undefined} data-failed={failed || undefined}
+      aria-label={failed ? t("attachments.uploadFailed", { name }) : uploading ? t("attachments.uploading", { name }) : name}>
       <span className={styles.chipIconBox}><FileText size="regular" aria-hidden="true" /></span>
       <span className={styles.chipText}>
         <HoverTip label={name} placement="top" className={styles.chipName}>{name}</HoverTip>
-        <span className={styles.chipSize} {...(waiting ? { role: "status" } : {})}>{waiting ? waitingNoteText() : formatFileSize(size)}</span>
+        {failed
+          ? <span className={`${styles.chipSize} ${styles.chipFailed}`} role="alert">{t("attachments.failed")}</span>
+          : <span className={styles.chipSize} {...(waiting ? { role: "status" } : {})}>{waiting ? waitingNoteText() : formatFileSize(size)}</span>}
       </span>
       <button type="button" className={styles.pendingRemove} aria-label={t("attachments.remove")}
         onMouseDown={(event) => event.preventDefault()} onClick={remove}>

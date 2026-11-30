@@ -16,6 +16,7 @@ import { rowCellSpans } from "./richTextCellModel";
 import { readOnlyStop, useCellReadOnly } from "./cellReadOnly";
 import styles from "./databaseSheet";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { ownWords } from "@/lib/textDirection";
 
 
 export function PropertyTextCell({
@@ -141,7 +142,7 @@ export function PropertyTextCell({
     // URL that holds no link is plain text (seen 2026-11-12, propertyLinks.ts).
     return (
       <div className={`${styles.numberDisplay} ${styles.linkCell}`} onClick={edit}>
-        <span className={styles.linkValue} data-url-short={short ? "" : undefined} title={short && !link ? initial : undefined}>
+        <span className={styles.linkValue} data-url-short={short ? "" : undefined} title={short && !link ? initial : undefined} {...ownWords("ltr")}>
           {link ? (
             <a className={styles.linkText} href={link.href ?? undefined} target={prop.type === "url" ? "_blank" : undefined} rel="noreferrer noopener"
               tabIndex={readOnly ? -1 : undefined}
@@ -160,10 +161,12 @@ export function PropertyTextCell({
   // shows its words until it is edited, its editor made then (RichTextCellShown).
   if (prop.type === "title" || prop.type === "rich_text") {
     const fieldClass = `${styles.cellInput} ${styles.richCellInput} ${isRowDetailText ? styles.rowTextCell : ""}`;
+    // Its words read their own way under a right-to-left screen (ownWords).
+    const ownWay = ownWords();
     const editor = !awake || readOnly ? (
       <RichTextCellShown spans={rowCellSpans(row, prop.id, value)} value={value} shiftBreaks={prop.type === "rich_text"}
         ariaLabel={t("propertyCell:edit", { name: prop.name })} className={fieldClass}
-        dataAttributes={prop.type === "title" ? { "data-table-title-input": "" } : undefined} onWake={() => setAwake(true)} />
+        dataAttributes={prop.type === "title" ? { "data-table-title-input": "", ...ownWay } : ownWay} onWake={() => setAwake(true)} />
     ) : (
       <RichTextCellEditor
         lineRules
@@ -186,8 +189,8 @@ export function PropertyTextCell({
         ariaLabel={t("propertyCell:edit", { name: prop.name })}
         className={fieldClass}
         pageId={row.id} propertyId={prop.id} inviteOn={presentation === "rowDetail" ? row.id : undefined}
-        dataAttributes={prop.type === "title" ? { "data-table-title-input": "" }
-          : isRowDetailText ? { "data-row-property-text": "true" } : undefined}
+        dataAttributes={prop.type === "title" ? { "data-table-title-input": "", ...ownWay }
+          : isRowDetailText ? { "data-row-property-text": "true", ...ownWay } : ownWay}
         onChange={(change) => onInput(change.value, change.spans)}
         onComment={cellComments?.canComment && prop.type === "rich_text" ? (at) => cellComments.start({ rowId: row.id, property: { id: prop.id, name: prop.name, type: prop.type, config: prop.config }, ...at }) : undefined}
         onCommentMark={cellComments ? (commentIds, rect) => cellComments.open({ rowId: row.id, property: { id: prop.id, name: prop.name, type: prop.type, config: prop.config }, commentIds, rect }) : undefined}

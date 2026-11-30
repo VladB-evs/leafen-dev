@@ -21,6 +21,8 @@
     "accept": "Przyjmij nowy klucz"
   },
   "serverMoved": {
+    "addressNotLeafen": "Ten adres nie prowadzi teraz do Leafen: w jego miejscu odpowiedziało coś innego. Sprawdź adres lub zapytaj administratora, czy adres Leafen się zmienił.",
+    "addressNotLeafenQuick": "Ten tymczasowy adres nie prowadzi już do Leafen: zmienia się przy każdym ponownym uruchomieniu Leafen. Poproś administratora o nowy adres.",
     "text": "Dane tego serwera zostały przeniesione na inny serwer. Zmiany wprowadzone tutaj nie są zapisywane.",
     "textNoAddress": "Dane tego serwera zostały przeniesione na inny serwer. Zmiany wprowadzone tutaj nie są zapisywane. Otwórz Leafen pod adresem serwera, który przejął te dane.",
     "open": "Otwórz nowy serwer",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Ten serwer ma teraz stały adres {{address}}. Ten adres nadal tutaj działa; kontynuuj tam, aby korzystać z niego z dowolnego miejsca.",
     "goOn": "Kontynuuj pod stałym adresem",
+    "temporaryOffer": "Ten serwer ma teraz tymczasowy adres {{address}}. Zmienia się on przy każdym ponownym uruchomieniu Leafen, a ten adres nadal tutaj działa. Przejdź tam, aby już teraz korzystać z niego z dowolnego miejsca.",
+    "temporaryGoOn": "Przejdź na adres tymczasowy",
     "dismiss": "Zamknij",
     "failed": "Nie udało się przenieść logowania. Spróbuj ponownie albo zaloguj się tam kodem."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Dodaj do ekranu początkowego"
   },
   "localReach": {
-    "loopbackOnly": "Ten adres można otworzyć tylko na tym komputerze",
+    "unreached": "Linki są tworzone za pomocą adresu {{address}}, który nie dociera już do tego serwera: dopóki administrator nie zmieni adresu startowego serwera (LEAFEN_PUBLIC_URL), nie będą się otwierać.",
+    "fixAddress": "Zmień adres",
+    "loopbackOnly": "Ten adres można otworzyć tylko na tym komputerze.",
     "homeOnly": "Ten adres mogą otworzyć tylko urządzenia w tej samej sieci.",
-    "turnOn": "Włącz dostęp z zewnątrz"
+    "turnOn": "Włącz dostęp z zewnątrz",
+    "keepAddress": "Ustaw stały adres"
   },
   "startupRecovery": {
     "slowTitle": "Leafen uruchamia się dłużej niż zwykle",

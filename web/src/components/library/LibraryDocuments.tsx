@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { UsableApp, UsableAppFileOpener } from "@/appPlatformWire.generated";
 import { fileOpenersFor } from "@/components/apps/AppFileOpener";
 import { openAppFile } from "@/components/apps/appFileOpening";
+import { fileOpening } from "@/components/apps/fileOpenRule";
 import { useUsableAppList, withAppInstalledAgain } from "@/components/apps/useUsableApps";
 import { NotionSelect } from "@/components/database/NotionSelect";
 import { TopBar } from "@/components/page/TopBar";
@@ -14,6 +15,8 @@ import { FileText, FilterIcon, SheetRowIcon, SlidesRowIcon, SortIcon } from "@/i
 import { pageHref } from "@/lib/navigation";
 import { usePageNames } from "@/lib/pageNames";
 import { libraryAgoLabel } from "@/lib/relativeTime";
+import { triggerBrowserURLDownload } from "@/lib/browserFileDownload";
+import { createFileDownloadCapabilityResolver } from "@/lib/fileDownloadCapability";
 import { newId } from "@/lib/ids";
 import { libraryHref, pushRoute, type LibraryViewId } from "@/lib/router";
 import { api } from "@/api";
@@ -82,11 +85,14 @@ export function LibraryDocuments({ session, workspace, pages, views, list, canCr
   const openWith = ({ app, opener, document }: { app: UsableApp; opener: UsableAppFileOpener; document: WorkspaceDocument }) => openAppFile({
     session, app, opener, onClosed: () => setRefresh((count) => count + 1),
     file: {
-      workspaceId: workspace.id, pageId: document.pageId, blockId: document.blockId, fileId: document.fileId,
-      name: document.name, contentType: document.contentType, size: document.size, canEdit: document.canEdit, version: document.version,
+      // A files property's document names its place in the list's own words ("row:property:index"), not a block.
+      workspaceId: workspace.id, pageId: document.pageId, blockId: document.propertyId ? "" : document.blockId, propertyId: document.propertyId, fileId: document.fileId,
+      // Its page's lock keeps it as it is here as on the page: the app opens it to read, the window saying where to unlock it.
+      name: document.name, contentType: document.contentType, size: document.size, canEdit: document.canEdit && document.locked !== true,
+      locked: document.locked === true, version: document.version,
     },
   });
-  const [creating, setCreating] = useState<"busy" | "failed" | "pageConflict" | null>(null);
+  const [creating, setCreating] = useState<"busy" | "failed" | "pageConflict" | "pageLocked" | null>(null);
   const newChoices = libraryNewDocumentChoices(usable.apps, organizationId);
 
   useEffect(() => {
@@ -116,12 +122,24 @@ export function LibraryDocuments({ session, workspace, pages, views, list, canCr
       setCreating(null);
       setRefresh((count) => count + 1);
       openWith({ app: now, opener, document });
-    }, (error: unknown) => setCreating(error instanceof LeafenApiError && error.status === 409 ? "pageConflict" : "failed"));
+    }, (error: unknown) => setCreating(!(error instanceof LeafenApiError) ? "failed"
+      : error.code === "LEAFEN_PAGE_LOCKED" ? "pageLocked" : error.status === 409 ? "pageConflict" : "failed"));
   }
-  // A document a database page's file property holds opens with its page.
+  // A document opens by the one rule a file opens by (fileOpenRule.ts): its
+  // app — a database page's files property's file too, saved back there —
+  // else Leafen's own preview, else its page.
   function openDocument(document: WorkspaceDocument) {
-    const found = document.propertyId ? undefined : fileOpenersFor(usable.apps, document.name, document.contentType, organizationId)[0];
-    if (found) openWith({ ...found, document });
+    const found = fileOpenersFor(usable.apps, document.name, document.contentType, organizationId)[0];
+    if (found) { openWith({ ...found, document }); return; }
+    const capability = async () => {
+      const resolver = createFileDownloadCapabilityResolver(() => api.managedFileCapability(session, document.fileId));
+      try { return (await resolver.resolve()).url; } finally { resolver.clear(); }
+    };
+    const opening = fileOpening(undefined, document, {
+      resolve: capability, download: () => void capability().then((url) => triggerBrowserURLDownload(url, document.name), () => undefined),
+      ...(document.propertyId ? {} : { pageId: document.pageId, blockId: document.blockId, workspaceId: workspace.id }),
+    });
+    if (opening) opening.open();
     else openPage(document);
   }
 
@@ -174,6 +192,14 @@ export function LibraryDocuments({ session, workspace, pages, views, list, canCr
           list={list} onNarrow={setNarrow} />
         <div className={panelStyles.body}>
           <div className={styles.tableScroll}>
+            {/* Why "새 문서" made nothing stands under the row it was pressed in,
+                above the documents, not after a long list where it was out of sight. */}
+            {creating === "failed" || creating === "pageConflict" || creating === "pageLocked" ? (
+              <p className={styles.empty} role="status" data-library-new-document-error>
+                {t(creating === "pageLocked" ? "library:documentList.pageLocked"
+                  : creating === "pageConflict" ? "library:documentList.pageConflict" : "library:documentList.createFailed")}
+              </p>
+            ) : null}
             <div className={styles.table} role="table" aria-label={t("library:documentList.table")}
               style={{ width: NAME_WIDTH + COLUMNS.length * COLUMN_WIDTH + TABLE_END }}>
               <div className={styles.headRow} role="row">
@@ -229,11 +255,6 @@ export function LibraryDocuments({ session, workspace, pages, views, list, canCr
               <button type="button" className={styles.showMore} data-library-documents-more onClick={listed.loadMore}>{t("library:showMore")}</button>
             ) : null}
             {listed.failed ? <p className={styles.empty} role="status">{t("library:documentList.loadFailed")}</p> : null}
-            {creating === "failed" || creating === "pageConflict" ? (
-              <p className={styles.empty} role="status" data-library-new-document-error>
-                {t(creating === "pageConflict" ? "library:documentList.pageConflict" : "library:documentList.createFailed")}
-              </p>
-            ) : null}
           </div>
         </div>
       </div>

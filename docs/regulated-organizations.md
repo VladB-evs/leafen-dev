@@ -117,7 +117,8 @@ tools:
   administrator can set **Who reads this log** to "Compliance administrators
   only" for a page and all under it. Only the
   server's administrators can turn the read log off, for the whole server
-  (Settings → Server → Audit log → Read log); keep it on.
+  (Settings → Server → Audit log → Read log → **Record reads**, on unless
+  changed); keep it on.
 - **Who viewed, in page analytics** (Settings → Organization, under the audit
   log): "Each person chooses", by their own "Show my view history"; "Show
   everyone", so no one hides their views — a law firm's choice; or "Show no

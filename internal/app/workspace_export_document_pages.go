@@ -240,7 +240,7 @@ func (renderer *workspaceExportRenderer) commentHTML(comment *workspaceExportDoc
 	}
 	return `<div class="comment"><p class="comment-meta"><strong>` + workspaceExportEscape(author) + `</strong> <time>` +
 		workspaceExportEscape(comment.CreatedAt) + "</time>" + status + `</p><div class="comment-body">` +
-		renderer.runsHTML(workspaceExportRunsFromSpans(body["rich"], renderer.document.Language)) + "</div></div>"
+		renderer.runsHTML(workspaceExportRunsFromSpans(body["rich"], renderer.document.Language, renderer.document.exportLocation())) + "</div></div>"
 }
 
 // workspaceExportHTMLDocument is an exported file as Notion's export writes

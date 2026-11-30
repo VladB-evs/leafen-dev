@@ -57,8 +57,10 @@ func appAvailabilityFor(app core.App, userID, slug, appID, tenancy string) (appA
 		// places say so and that it can be restored, not that it was never
 		// installed (2026-11-15: the address said to find and install it).
 		trashed, err := loadAppInstalls(app, "[[removed_at]] > 0 AND ([[slug]] = {:slug} OR [[app_id]] = {:app})", dbx.Params{"slug": slug, "app": appID})
-		if err != nil || len(trashed) == 0 {
+		if err != nil {
 			return answer, err
+		} else if len(trashed) == 0 {
+			return appAvailabilityForGuest(app, userID, answer)
 		}
 		latest := trashed[0]
 		for _, candidate := range trashed[1:] {
@@ -117,6 +119,9 @@ func appAvailabilityFor(app core.App, userID, slug, appID, tenancy string) (appA
 			return answer, err
 		}
 		answer.CanAdd = allowed[install.AppID] != ""
+	}
+	if answer.State == "notGranted" {
+		return appAvailabilityForGuest(app, userID, answer)
 	}
 	return answer, nil
 }

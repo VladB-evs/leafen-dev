@@ -132,7 +132,7 @@ func accessRequestVisible(app core.App, principalID, workspaceRole string, row s
 	case row.RequesterID == principalID:
 		return true, nil
 	case row.Kind == accessRequestKindPage:
-		_, err := authorizePageAccessRole(app, principalID, row.PageID, pageAccessRoleFullAccess)
+		_, err := authorizeRequestedPageRole(app, principalID, row.PageID, pageAccessRoleFullAccess)
 		if err != nil && !isPermissionDenied(err) {
 			return false, err
 		}
@@ -269,7 +269,7 @@ func decideStoredAccessRequest(ctx context.Context, app core.App, deciderID, req
 	switch request.Kind {
 	case accessRequestKindPage:
 		// Its page, held a while by an operation, says so (page_held_refusal.go).
-		if _, err := authorizePageAccessRole(app, deciderID, request.PageID, pageAccessRoleFullAccess); err != nil {
+		if _, err := authorizeRequestedPageRole(app, deciderID, request.PageID, pageAccessRoleFullAccess); err != nil {
 			return accessRequestResponse{}, refusalOnPage(err, request.PageID)
 		}
 	default:

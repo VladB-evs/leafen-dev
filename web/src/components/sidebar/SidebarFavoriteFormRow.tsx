@@ -3,6 +3,7 @@ import { FormBlockIcon, CheckboxIcon } from "@/icons/leafen";
 import type { FormFavorite } from "@/lib/formFavorites";
 import { formHref } from "@/lib/formViewModel";
 import { pushRoute } from "@/lib/router";
+import { ownWords } from "@/lib/textDirection";
 import { styles as treeStyles } from "./sidebarStyles";
 import { onTreeRowKeyDown } from "./pageTreeDom";
 
@@ -24,7 +25,7 @@ export function SidebarFavoriteFormRow({ favorite }: { favorite: FormFavorite })
       <span className={treeStyles.treeLeading} data-tree-leading="true">
         <span className={treeStyles.treeIcon} data-tree-icon="true" aria-hidden="true">{favorite.icon || <FormBlockIcon size="small" />}</span>
       </span>
-      <span className={treeStyles.treeTitle} data-tree-title="true">{favorite.title || t("untitledForm")}</span>
+      <span className={treeStyles.treeTitle} data-tree-title="true" {...ownWords()}>{favorite.title || t("untitledForm")}</span>
     </a>
   );
 }

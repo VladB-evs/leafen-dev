@@ -43,6 +43,10 @@ type pageLinkTarget struct {
 	// SourceTitles name a database without a name of several sources
 	// (database_container_name.go).
 	SourceTitles []databaseSourceTitle `json:"sourceTitles,omitempty"`
+	// HasContent says a page's body holds anything: a link to a page the
+	// reader's list doesn't hold, a database's page, draws the empty or the
+	// lined document by it, as Notion's do (seen 2026-11-30).
+	HasContent bool `json:"hasContent,omitempty"`
 }
 
 func registerPageLinkTargetRoutes(event *core.ServeEvent) {
@@ -139,7 +143,11 @@ func resolvePageLinkPage(app core.App, principalID string, current pageAuthoriza
 		copying, err := pageDuplicationTargetToCome(app, pageID, current.Workspace.WorkspaceID)
 		return pageLinkTarget{Copying: copying}, err
 	}
-	target := pageLinkTarget{Available: true, InTrash: trashed, PageID: pageID}
+	contents, err := pageContentsByID(app, []string{pageID})
+	if err != nil {
+		return pageLinkTarget{}, err
+	}
+	target := pageLinkTarget{Available: true, InTrash: trashed, PageID: pageID, HasContent: contents[pageID]}
 	if page, err := app.FindRecordById(pagesCollection, pageID); storageFailure(err) {
 		return pageLinkTarget{}, err
 	} else if err == nil {

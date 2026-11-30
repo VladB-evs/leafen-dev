@@ -3,6 +3,7 @@ import { WorkspaceIconGlyph, workspaceIconKind } from "@/components/page/PageIco
 import { nativeWorkspaceFileIdFromLocator } from "@/lib/workspaceFileTransport";
 import type { PageWorkspace } from "./usePageLoginWall";
 import styles from "./PageLoginWall.module.css";
+import { nameInitial } from "@/lib/nameInitial";
 
 /** The wall's screen and card, for the sign-in screen to take on at a page's address. */
 export const pageWallStyles = { screen: styles.screen, card: styles.card };
@@ -47,7 +48,7 @@ export function PageWallHead({ workspace, line }: {
   return (
     <div className={styles.head} data-page-wall-head>
       <span className={styles.icon} aria-hidden="true" data-workspace-icon={workspaceIconKind(icon)}>
-        {icon ? <WorkspaceIconGlyph icon={icon} size={36} fallback={workspace.name.slice(0, 1)} /> : workspace.name.slice(0, 1)}
+        {icon ? <WorkspaceIconGlyph icon={icon} size={36} fallback={nameInitial(workspace.name, { asWritten: true })} /> : nameInitial(workspace.name, { asWritten: true })}
       </span>
       <h1 className={styles.title}>
         <Trans i18nKey="authGate:pageWallTitle" />

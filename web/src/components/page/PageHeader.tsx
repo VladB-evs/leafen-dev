@@ -7,7 +7,7 @@ import { caretDownFromTitle } from "../editor/titleBodyCaret";
 import { CommentIcon, type GlyphFrame, PhotoIcon, SmileyIcon } from "@/icons/leafen";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { activeNumberLocale } from "@/lib/i18n";
+import { countText } from "@/lib/i18n";
 import { focusNextFrame, isCaretAtEnd, isEditableFullySelected, placeCaret, registerEditable, selectEditableContents } from "@/components/editor/focus";
 import { lineArrowStep } from "@/lib/readingDirection";
 import { pasteAtBodyStart, splitIntoBodyStart } from "@/components/editor/pageBodyStart";
@@ -403,7 +403,7 @@ function PageHeaderBody({
       const html = pastesTextOverHtml(event.clipboardData) ? "" : event.clipboardData.getData("text/html");
       const spans = html ? titleHtmlSpans(event.clipboardData, paste.text) : pastedFieldSpans(paste.text, EDITOR_PASTE_BOUNDS);
       core.insert(spans ?? paste.text, !html && !spans);
-    } else if (paste.into === "refused") toast?.notify(t("titlePasteTooLong", { max: graphWireBounds.titleRunes.toLocaleString(activeNumberLocale()) }), "error");
+    } else if (paste.into === "refused") toast?.notify(t("titlePasteTooLong", { count: graphWireBounds.titleRunes, max: countText(graphWireBounds.titleRunes) }), "error");
     else if (paste.into === "body") pasteAtBodyStart(page.id, event.clipboardData, element, message => toast?.notify(message, "error"));
   }
 

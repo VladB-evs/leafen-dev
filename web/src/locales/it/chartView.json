@@ -31,7 +31,9 @@
     "donut": "Grafico a torta",
     "number": "Numero"
   },
-  "dateRangeDays": "{{count}} giorni",
+  "dateRangeDays_one": "{{count}} giorno",
+  "dateRangeDays_many": "{{count}} giorni",
+  "dateRangeDays_other": "{{count}} giorni",
   "empty": "Vuoto",
   "legend": "Legenda del grafico",
   "missingProperty": "la proprietà salvata",

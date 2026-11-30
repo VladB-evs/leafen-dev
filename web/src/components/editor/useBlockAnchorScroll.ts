@@ -79,6 +79,37 @@ export function openTogglesAround(
   return opened;
 }
 
+/**
+ * The block an address at a block shows and chooses: the block itself, or,
+ * for one drawn only inside what holds it — no box of its own to scroll to
+ * or choose — that holder: a simple table for its row (the row's cells stand
+ * in the table's grid), a column list for its column, a tab group for one of
+ * its tabs (drawn as the group's panel, TabBlockContent). As Notion's, seen
+ * 2026-11-29 in Chrome at 1440, a synthetic page opened at each address in
+ * turn: a row's chose its table (twice, in two tabs), a row of a table in a
+ * closed toggle opened the toggle and chose that table, a column's chose its
+ * column list. Every producer of such an address — a search result, a
+ * backlink, an update's line, a comment's notice, a copied or imported block
+ * link — means that block, so it is followed here, once, not by each producer.
+ */
+export function linkedBlockShown(blocks: readonly GraphBlock[], blockId: string) {
+  const byId = new Map(blocks.map((block) => [block.id, block]));
+  let block = byId.get(blockId);
+  const seen = new Set<string>();
+  for (let holder = block && heldWithoutBox(block, byId); holder && !seen.has(holder.id); holder = heldWithoutBox(holder, byId)) {
+    seen.add(holder.id);
+    block = holder;
+  }
+  return block?.id ?? blockId;
+}
+
+// What draws a block that draws no box of its own (linkedBlockShown).
+function heldWithoutBox(block: GraphBlock, byId: ReadonlyMap<string, GraphBlock>) {
+  const holder = block.parentId ? byId.get(block.parentId) : undefined;
+  if (!holder) return undefined;
+  return block.type === "table_row" || block.type === "column" || holder.type === "tab" ? holder : undefined;
+}
+
 // How long a link waits for a block its closed toggles hid to be drawn.
 const OPENED_BLOCK_WAIT_MS = 1500;
 
@@ -86,7 +117,8 @@ const OPENED_BLOCK_WAIT_MS = 1500;
  * Opening a page at a block link (`#block-<id>`) — its address, a search
  * result — scrolls to that block and chooses it once it has rendered, as
  * Notion's "Copy link to block" links do; a block in closed toggles is shown
- * by opening them (unfold). A later change of the address to another block
+ * by opening them (unfold), one drawn only inside what holds it — a table's
+ * row — by that holder (`shown`, linkedBlockShown). A later change of the address to another block
  * link, a link on the page pressed, scrolls again. A link at the page itself
  * — its own ID, or a block its body is (`pageItself`: a full-page database's,
  * a database opened alone) — opens the page as it is, nothing chosen, as
@@ -94,13 +126,15 @@ const OPENED_BLOCK_WAIT_MS = 1500;
  */
 export function useBlockAnchorScroll(
   pageId: string, blockCount: number, enabled = true, unfold?: (blockId: string) => boolean,
-  pageItself?: (blockId: string) => boolean,
+  pageItself?: (blockId: string) => boolean, shown?: (blockId: string) => string,
 ) {
   const done = useRef("");
   const latestUnfold = useRef(unfold);
   latestUnfold.current = unfold;
   const latestItself = useRef(pageItself);
   latestItself.current = pageItself;
+  const latestShown = useRef(shown);
+  latestShown.current = shown;
   useEffect(() => {
     if (typeof window === "undefined" || !enabled) return;
     // The block the page was opened at, as against one a link on it goes to.
@@ -112,7 +146,8 @@ export function useBlockAnchorScroll(
       const key = `${pageId}:${linked}`;
       if (done.current === key) return;
       if (shownByPage === key) { done.current = key; return; }
-      const target = document.getElementById(`block-${linked}`);
+      // A block drawn only inside what holds it is shown by that (linkedBlockShown).
+      const target = document.getElementById(`block-${latestShown.current?.(linked) ?? linked}`);
       // A block a closed toggle holds is there but not shown.
       if (!target || target.getClientRects().length === 0) {
         // Its toggles open, it is shown a moment later.

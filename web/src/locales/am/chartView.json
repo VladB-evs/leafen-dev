@@ -31,7 +31,8 @@
     "donut": "ዶናት",
     "number": "ቁጥር"
   },
-  "dateRangeDays": "{{count}} ቀን",
+  "dateRangeDays_one": "{{count}} ቀን",
+  "dateRangeDays_other": "{{count}} ቀናት",
   "empty": "ባዶ",
   "legend": "የገበታ መግለጫ",
   "missingProperty": "የተቀመጠው ንብረት",

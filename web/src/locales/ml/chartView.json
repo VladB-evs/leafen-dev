@@ -31,7 +31,8 @@
     "donut": "ഡോനട്ട്",
     "number": "സംഖ്യ"
   },
-  "dateRangeDays": "{{count}} ദിവസം",
+  "dateRangeDays_one": "{{count}} ദിവസം",
+  "dateRangeDays_other": "{{count}} ദിവസങ്ങൾ",
   "empty": "ശൂന്യം",
   "legend": "ചാർട്ട് ലെജൻഡ്",
   "missingProperty": "സേവ് ചെയ്ത പ്രോപ്പർട്ടി",

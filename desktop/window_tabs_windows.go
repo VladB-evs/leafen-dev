@@ -122,6 +122,10 @@ func controllerOf(window *application.WebviewWindow) *comObject {
 	return controller
 }
 
+// call calls the method at place; what a pointer given as one of args
+// points to stays where it is through the call.
+//
+//go:uintptrescapes
 func (object *comObject) call(place int, args ...uintptr) uintptr {
 	result, _, _ := syscall.SyscallN(object.method(place), append([]uintptr{uintptr(unsafe.Pointer(object))}, args...)...)
 	return result

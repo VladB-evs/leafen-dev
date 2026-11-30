@@ -4,6 +4,7 @@
   "roleDescription": "మ్యాప్",
   "zoomIn": "జూమ్ ఇన్",
   "zoomOut": "జూమ్ అవుట్",
-  "pinLimit": "{{count}} స్థలాల్లో మొదటి {{shown}} స్థలాలు మాత్రమే చూపబడుతున్నాయి",
+  "pinLimit_one": "{{count}} స్థలంలో మొదటి {{shown}} చూపబడుతోంది",
+  "pinLimit_other": "{{count}} స్థలాలలో మొదటి {{shown}} చూపబడుతున్నాయి",
   "naturalEarth": "న్యాచురల్ ఎర్త్"
 }

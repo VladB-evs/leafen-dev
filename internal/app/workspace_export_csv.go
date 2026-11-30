@@ -47,8 +47,13 @@ func workspaceExportCSVValue(raw any) string {
 }
 
 // csvNumber is a whole cell a spreadsheet reads as a number: "-1.5", "+3",
-// "-0.25e3".
-var csvNumber = regexp.MustCompile(`^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$`)
+// "-0.25e3"; or a number as a number column shows it, its thousands
+// separators, a percent or a currency's sign or code before it ("-1,234.5",
+// "-12.5%", "-US$12.50", "-SGD 1,234.50", workspace_export_document_numbers.go).
+var (
+	csvNumber      = regexp.MustCompile(`^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$`)
+	csvShownNumber = regexp.MustCompile(`^[+-]?(?:[A-Z]{0,3}\p{Sc}|[A-Z]{3}\x{00a0})?[+-]?(?:\d{1,3}(?:,\d{3})*|\d+)(?:\.\d+)?%?$`)
+)
 
 // csvText is a CSV cell as Leafen's CSV files write it (exports, the members
 // file): a value a spreadsheet would run as a formula — one starting with
@@ -57,7 +62,7 @@ var csvNumber = regexp.MustCompile(`^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$`)
 // written as it is, as Notion's export writes it (seen 2026-11-12: "-1.5").
 // Notion writes the others bare too ("@2026년 1월 2일 오전 10:30,…").
 func csvText(text string) string {
-	if text != "" && strings.ContainsRune("=+-@\t\r", rune(text[0])) && !csvNumber.MatchString(text) {
+	if text != "" && strings.ContainsRune("=+-@\t\r", rune(text[0])) && !csvNumber.MatchString(text) && !csvShownNumber.MatchString(text) {
 		return "'" + text
 	}
 	return text

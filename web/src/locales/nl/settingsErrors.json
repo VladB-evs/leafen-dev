@@ -3,6 +3,7 @@
   "requestFailed": "We konden die aanvraag niet voltooien. Probeer het opnieuw.",
   "serverNotAnswering": "De server antwoordt niet",
   "writeUncertain": "De server heeft niet geantwoord, dus of dit is opgeslagen, is niet bekend. Zodra je verbinding hebt, wordt het opnieuw gelezen.",
+  "writeUncertainTryAgain": "De server heeft niet geantwoord, dus het is niet bekend of dit is doorgegaan. Probeer het opnieuw zodra de server is verbonden.",
   "serverUnreachable": "Kan de server niet bereiken. Probeer het opnieuw zodra er verbinding is.",
   "readUnanswered": "Kan de server niet bereiken. Zodra je verbinding hebt, wordt het opnieuw gelezen.",
   "unreachableOpenPage": "Kon de pagina niet openen: de server kan niet worden bereikt.",

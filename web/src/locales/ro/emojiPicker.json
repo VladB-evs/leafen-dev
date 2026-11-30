@@ -78,6 +78,12 @@
     "added": "Emoji-ul {{name}} a fost adăugat în spațiul tău de lucru",
     "addToLibrary": "Adaugă la biblioteca de emoji a spațiului de lucru",
     "back": "Înapoi",
+    "link": {
+      "or": "sau",
+      "placeholder": "Lipește un link către o imagine…",
+      "next": "Următorul",
+      "noImage": "Nu s-a găsit nicio imagine la acest link."
+    },
     "pasteHint": "sau {{mod}}+V pentru a lipi o imagine sau un link",
     "pasteLinkHint": "Lipește un link de imagine cu {{mod}}+V",
     "add": {

@@ -4,7 +4,7 @@ import type { DatabaseRowPagePresentationInput } from "@/databaseRowPageWire.gen
 import { createDatabaseToolbarTemplateRow, readDatabaseToolbarConfig } from "@/databaseToolbarConfigApi";
 import { placeCaret } from "@/components/editor/focus";
 import { rowOrderWithNew, rowsInViewOrder } from "@/components/database/viewRowOrder";
-import { collectAuthenticatedContentGraph } from "@/lib/authenticatedContentGraph";
+import { collectAuthenticatedContentGraph, collectContentGraphToFirstRow } from "@/lib/authenticatedContentGraph";
 import type { PagePresentationChange } from "@/components/page/pagePresentation";
 import { sendContentGraphChange } from "@/lib/contentGraphSend";
 import { newId } from "@/lib/ids";
@@ -22,19 +22,30 @@ import type { Session } from "@/types";
 import type { SidebarLayoutShortcut, SidebarLayoutView } from "@/workspaceMembershipWire.generated";
 
 // The pages holding the databases the sidebar's shortcuts add to, as last
-// read here, so a shortcut's "새 페이지" makes its row on this device at the
-// press (useSidebarShortcutAhead); and the first place each database's new
-// rows took here, so one made before the page is read again still goes
-// first, not level with the last one.
+// read here as far as each database's first row (collectContentGraphToFirstRow),
+// so a shortcut's "새 페이지" makes its row on this device at the press
+// (useSidebarShortcutAhead); and the first place each database's new rows
+// took here, so one made before the page is read again still goes first,
+// not level with the last one.
 const heldGraphs = new Map<string, { graph: ContentGraph; canEdit: boolean }>();
 const madeFirst = new Map<string, string>();
+// The orders being written down over all of a view's rows (writeShownOrder).
+const orderWrites = new Map<string, Promise<unknown>>();
 const heldKey = (session: Pick<Session, "user">, id: string) => `${session.user.id}\u0000${id}`;
+const aheadKey = (session: Pick<Session, "user">, pageId: string, dataSourceId: string) => heldKey(session, `${pageId}\u0000${dataSourceId}`);
 
 /** The view a section shows or a shortcut adds to: the one it names, else its database's first. */
 export function sidebarTargetView(view: SidebarLayoutView, graph: ContentGraph): GraphView | undefined {
   const same = graph.views.filter((candidate) => candidate.dataSourceId === view.dataSourceId);
   return same.find((candidate) => candidate.id === view.viewId)
     ?? [...same].sort((left, right) => (left.position < right.position ? -1 : left.position > right.position ? 1 : 0))[0];
+}
+
+/** Where a view's New places a row in the order it keeps of its own, if it keeps one and isn't sorted. */
+function newRowPlace(view: GraphView): "first" | "last" | null {
+  const sorted = Array.isArray(view.config.sorts) && view.config.sorts.length > 0;
+  if (sorted || !Array.isArray(view.config.rowOrder)) return null;
+  return view.type === "board" ? "last" : view.type === "table" || view.type === "list" || view.type === "gallery" ? "first" : null;
 }
 
 /**
@@ -45,9 +56,8 @@ export function sidebarTargetView(view: SidebarLayoutView, graph: ContentGraph):
  * rows the view had placed — second, behind one made in its table (2026-11-14).
  */
 export function viewWithRowsPlaced(target: GraphView, rows: readonly GraphRow[], madeIds: readonly string[]): GraphView | null {
-  const sorted = Array.isArray(target.config.sorts) && target.config.sorts.length > 0;
-  const place = target.type === "board" ? "last" : target.type === "table" || target.type === "list" || target.type === "gallery" ? "first" : null;
-  if (!place || sorted || !Array.isArray(target.config.rowOrder)) return null;
+  const place = newRowPlace(target);
+  if (!place) return null;
   const own = rows.filter((row) => row.dataSourceId === target.dataSourceId && !row.subitemParentId);
   let config: Record<string, unknown> = target.config;
   for (const rowId of madeIds) {
@@ -59,8 +69,28 @@ export function viewWithRowsPlaced(target: GraphView, rows: readonly GraphRow[],
 }
 
 /** The page holding a shortcut's database as last read here, or none. */
-export function heldSidebarGraph(session: Session, pageId: string) {
-  return heldGraphs.get(heldKey(session, pageId));
+export function heldSidebarGraph(session: Session, pageId: string, dataSourceId: string) {
+  return heldGraphs.get(aheadKey(session, pageId, dataSourceId));
+}
+
+/**
+ * Writes down the order a view shows with a new row first, as the view's own
+ * New does (viewRowOrder.ts rowOrderWithNew), from all its rows read now,
+ * behind the press: a shortcut's row is placed first over the order read
+ * ahead, which holds no rows to write down, and rows made after it would
+ * show before the ones the view had not placed. One at a time for a view, so
+ * each reads what the one before wrote. With the server out of reach it is
+ * left at that: the row is already first.
+ */
+function writeShownOrder(session: Session, pageId: string, viewId: string, rowId: string) {
+  const key = heldKey(session, viewId);
+  const next = (orderWrites.get(key) ?? Promise.resolve()).then(async () => {
+    const graph = (await collectAuthenticatedContentGraph(session, pageId, null))?.graph;
+    const view = graph?.views.find((candidate) => candidate.id === viewId);
+    const placed = graph && view ? viewWithRowsPlaced(view, graph.rows, [rowId]) : null;
+    if (placed) await sendContentGraphChange(session, pageId, [{ kind: "upsertView", view: placed }]);
+  }).catch(() => undefined);
+  orderWrites.set(key, next);
 }
 
 /**
@@ -81,11 +111,13 @@ export function heldSidebarGraph(session: Session, pageId: string) {
  * and body as read ahead here (useSidebarViewTemplateAhead,
  * rowTemplateHere.ts), and the server fills what it leaves empty as it makes
  * the row — the body too when it wasn't copied here. Without `here` a
- * template's row is made by the server first.
+ * template's row is made by the server first. A `graph` whose rows go only
+ * as far as the database's first (`toFirstRow`) places it all the same.
  */
 export async function createSidebarViewRow(
   session: Session, view: SidebarLayoutView, graph: ContentGraph,
   here?: { workspaceId: string; shown: (row: GraphRow, saved: Promise<boolean>) => void },
+  toFirstRow = false,
 ): Promise<{ rowId: string; values: GraphRow["values"]; kept: boolean }> {
   const first = graph.rows
     .filter((row) => row.dataSourceId === view.dataSourceId && !row.subitemParentId)
@@ -128,15 +160,19 @@ export async function createSidebarViewRow(
       ...Object.fromEntries(templateValues),
     },
   };
-  // The view it is added to places it as its New would, once the server has the row.
-  const placed = target ? viewWithRowsPlaced(target, graph.rows, [row.id]) : null;
+  // The view it is added to places it as its New would, once the server has the row. Over a graph without
+  // its rows, one that writes down the order it shows takes it first over that order, the rest following.
+  const unread = toFirstRow && target !== undefined && newRowPlace(target) === "first";
+  const placed = target ? viewWithRowsPlaced(target, unread ? [] : graph.rows, [row.id]) : null;
   // A shortcut's database as read ahead holds it too, so its next press places the next row before it.
-  const ahead = heldGraphs.get(heldKey(session, view.pageId));
+  const key = aheadKey(session, view.pageId, view.dataSourceId);
+  const ahead = heldGraphs.get(key);
   if (ahead?.graph === graph) {
-    heldGraphs.set(heldKey(session, view.pageId), { ...ahead, graph: { ...graph, rows: [...graph.rows, row],
+    heldGraphs.set(key, { ...ahead, graph: { ...graph, rows: [...graph.rows, row],
       views: placed ? graph.views.map((candidate) => candidate.id === placed.id ? placed : candidate) : graph.views } });
   }
-  const place = () => placed ? sendContentGraphChange(session, view.pageId, [{ kind: "upsertView", view: placed }]).catch(() => undefined) : undefined;
+  const place = () => placed ? sendContentGraphChange(session, view.pageId, [{ kind: "upsertView", view: placed }])
+    .then(() => { if (unread) writeShownOrder(session, view.pageId, placed.id, row.id); }, () => undefined) : undefined;
   if (here) {
     // Its making names the view's template, which the server fills it from as
     // it makes it: its icon, the values it couldn't give here, its body when
@@ -149,7 +185,7 @@ export async function createSidebarViewRow(
     const made = making ? madeFromTemplate(session, row.id, making) : null;
     const shown = rowWithTemplateIcon(row, template);
     const sourcePageId = graph.dataSources.find(({ id }) => id === view.dataSourceId)?.pageId ?? view.pageId;
-    rowPageMadeHere(session, shown, graph.properties, sourcePageId, here.workspaceId);
+    rowPageMadeHere(session, shown, graph.properties, sourcePageId, here.workspaceId, graph);
     // The page holding the database, open, shows it too, drawn behind the
     // press's frame (startTransition): drawn in it, its table held the press
     // 190 ms (2026-11-13, NAS condition).
@@ -200,12 +236,12 @@ export function useSidebarViewTemplateAhead(session: Session, view: SidebarLayou
 export function useSidebarShortcutAhead(session: Session, shortcut: SidebarLayoutShortcut) {
   const view = useMemo(() => sidebarShortcutView(shortcut), [shortcut]);
   const [editable, setEditable] = useState(false);
-  const { pageId } = shortcut;
+  const { pageId, dataSourceId } = view;
   useEffect(() => {
     let live = true;
-    const read = () => void collectAuthenticatedContentGraph(session, pageId, null, () => live).then((found) => {
+    const read = () => void collectContentGraphToFirstRow(session, pageId, dataSourceId, () => live).then((found) => {
       if (!live || !found) return;
-      heldGraphs.set(heldKey(session, pageId), { graph: found.graph, canEdit: found.canEdit === true });
+      heldGraphs.set(aheadKey(session, pageId, dataSourceId), { graph: found.graph, canEdit: found.canEdit === true });
       setEditable(found.canEdit === true);
     }, () => undefined);
     read();
@@ -215,7 +251,7 @@ export function useSidebarShortcutAhead(session: Session, shortcut: SidebarLayou
       live = false;
       document.removeEventListener("visibilitychange", again);
     };
-  }, [session, pageId]);
+  }, [session, pageId, dataSourceId]);
   useSidebarViewTemplateAhead(session, view, editable);
 }
 

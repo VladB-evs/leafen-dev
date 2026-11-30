@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Bu geçici bir adres: Leafen her yeniden başlatıldığında (bir güncellemeden sonra veya bu bilgisayar ya da Docker yeniden başlatıldığında) ve tünel kapatılıp yeniden açıldığında değişir; ardından onu kullanan ajanlar, telefonlar ve bağlantılar çalışmayı durdurur. Kalıcı bir adres için Ayarlar → Sunucu → Dışarıdan erişim bölümünde kendi alan adınızı, kendi Cloudflare tünelinizi veya Tailscale'i kullanın.",
   "serverBusy": "Sunucu bunu yapamayacak kadar meşguldü. Birazdan tekrar deneyin.",
   "retry": "Tekrar dene",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Bu uygulamayı henüz eklemediniz. Uygulamalar listesinden kendiniz ekleyebilirsiniz.",
       "notGrantedManager": "Henüz bu uygulamayı kullanabilecek kişiler arasında değilsiniz. Sunucu → Uygulamalar bölümünde kimlerin kullanabileceğini seçin.",
       "otherOrganization": "Bu uygulama bu çalışma alanında değil, diğer kuruluşlarınızdan birinde kullanılıyor.",
+      "guest": "Burada konuksunuz, bu yüzden uygulamaları kullanamazsınız: uygulamalar çalışma alanı üyeleri içindir. Bir yönetici önce sizi bir çalışma alanına üye olarak ekleyebilir.",
       "openServerApps": "Sunucu → Uygulamalar'ı aç",
       "browseApps": "Uygulamalara göz at"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Uygulama parolası oluşturulamadı",
       "revokeFailed": "Uygulama parolası iptal edilemedi",
       "limit": "Bir uygulamada en fazla 20 parola olabilir. Kullanmadığınız birini iptal edin.",
-      "near": "Bu uygulama için {{left}} parola daha oluşturabilirsiniz (uygulama başına en fazla {{limit}}). Kullanmadığınız parolaları iptal edin.",
+      "near_one": "Bu uygulama için {{count}} parola daha oluşturabilirsiniz (uygulama başına en fazla {{limit}}). Kullanmadıklarınızı iptal edin.",
+      "near_other": "Bu uygulama için {{count}} parola daha oluşturabilirsiniz (uygulama başına en fazla {{limit}}). Kullanmadıklarınızı iptal edin.",
       "full": "Bu uygulama parola sınırına ulaştı (uygulama başına en fazla {{limit}}). Yeni bir parola oluşturmadan önce kullanmadığınız birini iptal edin.",
       "stored": "Bu uygulama üzerinden sakladığınız dosyalar: {{used}}",
       "storedOf": "Bu uygulama üzerinden sakladığınız dosyalar: {{used}} / {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "saat diliminiz",
       "failed": "Zamanlama değiştirilemedi",
       "cron": {
-        "minutes": "her {{count}} dakikada bir",
+        "minutes_one": "her {{count}} dakikada bir",
+        "minutes_other": "her {{count}} dakikada bir",
         "hourly": "her saat :{{minute}}",
         "daily": "her gün {{time}}",
         "weekdays": "hafta içi {{time}}",
@@ -322,6 +326,7 @@
     "busy": "Sunucu meşgul olduğu için uygulama açılmadı. Birazdan tekrar deneyin.",
     "mark": "Uygulama",
     "actionDone": "“{{name}}” çalıştırıldı ({{app}})",
+    "actionGoesOn": "{{app}} uygulamasında “{{name}}” ile devam et",
     "actionRunning": "“{{name}}” çalıştırılıyor…",
     "actionRunningDismiss": "Kapat",
     "stopped": "Bu uygulama şu anda durduruldu. Yalnızca bir yönetici yeniden başlatabilir.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Son kaydetmeden bu yana burada yapılan değişiklikler kaybolur.",
     "closeWithoutSaving": "Kaydetmeden kapat",
     "editingEnded": "Bu sayfayı artık düzenleyemezsiniz; burada yapılan değişiklikler kaydedilmez.",
+    "pageLocked": "Bu sayfa kilitli olduğundan burada yapılan değişiklikler kaydedilmez. Düzenlemek için sayfanın üst kısmındaki “Kilitli” bölümünden kilidini açın.",
+    "pageLockedKept": "Bu sayfa kilitliydi, bu yüzden değişiklikleriniz kaydedilmedi. Sayfanın üst kısmındaki “Kilitli” bölümünden kilidini açıp yeniden kaydedin veya kaydetmeye çalıştığınız içeriği indirin.",
     "appGone": "Bu uygulama sunucudan kaldırıldı, bu yüzden buradaki değişiklikler kaydedilemez. Değişiklikleri dosya olarak indirmek için uygulamada kaydedin.",
     "appGoneKept": "Bu uygulama sunucudan kaldırıldı, bu yüzden buradaki değişiklikler kaydedilemez. Kaydetmeye çalıştığınız içeriği dosya olarak indirebilirsiniz.",
     "downloadEdits": "Dosya olarak indir",
@@ -399,12 +406,14 @@
     "url": "http:// veya https:// ile başlayan tam bir URL girin.",
     "atLeast": "{{min}} veya daha fazlasını girin.",
     "atMost": "En fazla {{max}} girin.",
-    "tooShort": "En az {{count}} karakter girin.",
+    "tooShort_one": "En az {{count}} karakter girin.",
+    "tooShort_other": "En az {{count}} karakter girin.",
     "check": "Girdiğiniz değeri kontrol edin."
   },
   "dontAskAgain": "Bir daha sorma",
   "listNames": {
     "two": "{{first}} ve {{second}}",
-    "more": "{{first}} ve {{others}} öğe daha"
+    "more_one": "{{first}} ve {{count}} diğeri",
+    "more_other": "{{first}} ve {{count}} diğeri"
   }
 }

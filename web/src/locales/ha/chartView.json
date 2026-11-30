@@ -31,7 +31,8 @@
     "donut": "Zobe",
     "number": "Lamba"
   },
-  "dateRangeDays": "kwanaki {{count}}",
+  "dateRangeDays_one": "kwana {{count}}",
+  "dateRangeDays_other": "kwanaki {{count}}",
   "empty": "Fanko",
   "legend": "Bayanin jadawali",
   "missingProperty": "Sifar da aka ajiye",

@@ -1,6 +1,7 @@
 {
   "title": "Läslogg",
-  "keeping": "Varje visning här registreras · sparas i {{days}} dagar",
+  "keeping_one": "Varje visning här registreras · sparas i {{count}} dag",
+  "keeping_other": "Varje visning här registreras · sparas i {{count}} dagar",
   "keepingAlways": "Varje visning här registreras och sparas",
   "serverOff": "Administratörerna för den här servern har inaktiverat läsloggen. Endast det som registrerades tidigare visas.",
   "readers": "Vilka som läser loggen",

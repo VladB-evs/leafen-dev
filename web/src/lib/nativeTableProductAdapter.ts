@@ -28,6 +28,7 @@ import {
 import type { InteractiveAutomationExecuteInput, InteractiveAutomationExecuteResponse } from "@/interactiveAutomationWire.generated";
 import type { Session } from "@/types";
 import type { PageGraphStore } from "@/lib/pageGraphStore";
+import { rowDatesOnWritersClock } from "@/lib/writerClock";
 import { api } from "@/api";
 import type { SearchOrganizationPeopleInput, SearchOrganizationPeopleResult } from "@/lib/typeaheadSearch";
 import { markDatabaseViewShown } from "@/lib/databaseDeletedProperties";
@@ -232,7 +233,7 @@ export function createNativeTableProductAdapter({
   // A value typed into its cell goes through the row's page, kept on the device at each key, in its database's turn (rowValuesTyped.ts);
   // a refused one reads the graph again.
   async function saveRows(rows: readonly GraphRow[], isCurrent: () => boolean, record: boolean, typed = false) {
-    const changes = peopleRowsWritten(graph, rows.map((row) => rowChange(graph.rows, row)));
+    const changes = peopleRowsWritten(graph, rows.map((row) => rowDatesOnWritersClock(rowChange(graph.rows, row))));
     if (!changes.length) return false;
     let written = false;
     const steps = record ? valueChangesOf(graph, changes) : [];

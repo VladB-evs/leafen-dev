@@ -21,6 +21,8 @@
     "accept": "Take the new key"
   },
   "serverMoved": {
+    "addressNotLeafen": "This address doesn’t reach Leafen now: something else answered in its place. Check the address, or ask an administrator whether Leafen’s address changed.",
+    "addressNotLeafenQuick": "This temporary address no longer reaches Leafen: it changes each time Leafen starts again. Ask an administrator for the new address.",
     "text": "This server’s data moved to another server. Changes made here aren’t kept.",
     "textNoAddress": "This server’s data moved to another server. Changes made here aren’t kept. Open Leafen at the address of the server that took the data over.",
     "open": "Open the new server",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "This server now has a permanent address, {{address}}. This address still works here; continue there to use it from anywhere.",
     "goOn": "Continue at the permanent address",
+    "temporaryOffer": "This server now has a temporary address, {{address}}. It changes each time Leafen starts again, while this address keeps working here; continue there to use it from anywhere for now.",
+    "temporaryGoOn": "Continue at the temporary address",
     "dismiss": "Close",
     "failed": "Couldn’t transfer the login. Try again, or log in there with a code."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Add to Home Screen"
   },
   "localReach": {
-    "loopbackOnly": "Only this computer can open this address",
+    "unreached": "Links are made with {{address}}, which no longer reaches this server: until an administrator changes the server’s start address (LEAFEN_PUBLIC_URL), they won’t open.",
+    "fixAddress": "Change the address",
+    "loopbackOnly": "Only this computer can open this address.",
     "homeOnly": "Only devices on the same network can open this address.",
-    "turnOn": "Turn on outside access"
+    "turnOn": "Turn on outside access",
+    "keepAddress": "Set an address that stays"
   },
   "startupRecovery": {
     "slowTitle": "Leafen is taking longer than usual to start",

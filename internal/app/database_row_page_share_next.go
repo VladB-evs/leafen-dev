@@ -15,9 +15,10 @@ import (
 // "a row's page is shared with people who have one" and told the person to
 // have them sign up first): sharing the row's page by their email as any
 // page is shared, which lets them in as a guest when they sign up with its
-// invitation, and at once for an account an administrator made for them
-// first (a share by its id still needs them in the organization); or a guest
-// invite link to the page (page_guest_links.go). A
+// invitation; a guest invite link to the page (page_guest_links.go); or, for
+// someone of the team, an account an administrator makes for them first, whose
+// first link asks for a password, after which that share lets them in at once
+// (a share by its id still needs them in the organization). A
 // connection hears only those it can run (native_operation_grant.go), and how
 // to get more where it can run none.
 
@@ -46,11 +47,12 @@ type rowShareNextWay struct {
 
 var rowShareNextWays = []rowShareNextWay{
 	{method: "POST", path: "/pages/{pageId}/public-mutations",
-		says: "share it by their email as any page is shared — POST /pages/%s/public-mutations, action grant_permission, principalType email — and they come in as a guest (with no account yet, when they sign up with its invitation)"},
-	{method: "POST", path: "/admin/accounts", noAccount: true,
-		says: "make their account first as this server's administrator (POST /admin/accounts), and that share by email lets them in at once"},
+		says: "share it by their email as any page is shared — POST /pages/%s/public-mutations, action grant_permission, principalType email — and they come in as a guest (with no account yet, when they sign up with its invitation, by a name alone)"},
 	{method: "POST", path: "/workspaces/{workspaceId}/page-guest-links",
-		says: "give them a guest invite link to it (POST /workspaces/%s/page-guest-links with pageIds)"},
+		says: "give them a guest invite link to it (POST /workspaces/%s/page-guest-links with pageIds), which lets them in by a name alone"},
+	// Last, as it asks the most of them (people_way_in_notes.go).
+	{method: "POST", path: "/admin/accounts", noAccount: true,
+		says: "for someone of the team, make their account first as this server's administrator (POST /admin/accounts) — its first link has them choose a password — and that share by email lets them in at once"},
 }
 
 // rowShareNextWaysOf says how to go on from such a refusal, or "".

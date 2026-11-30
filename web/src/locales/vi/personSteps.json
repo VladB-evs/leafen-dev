@@ -35,6 +35,8 @@
     "serviceToken": "Token truy cập",
     "servicePassword": "Mật khẩu",
     "serviceKeyValue": "Khoá API",
-    "temporaryPassword": "Mật khẩu tạm thời"
+    "temporaryPassword": "Mật khẩu tạm thời",
+    "firstLink": "Liên kết để chọn mật khẩu",
+    "firstLinkCode": "Mã của liên kết"
   }
 }

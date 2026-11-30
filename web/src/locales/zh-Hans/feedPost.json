@@ -13,6 +13,6 @@
   "recentViewers": "最近查看者",
   "edited": "（已编辑）",
   "replyCount_other": "{{count}} 条回复",
-  "replyCountMore": "{{count}}+ 条回复",
+  "replyCountMore_other": "{{count}}+ 条回复",
   "discussion": "讨论"
 }

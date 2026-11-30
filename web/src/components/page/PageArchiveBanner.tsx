@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ArchiveIcon } from "@/icons/leafen";
 import type { NativePageMetadataChange } from "@/lib/nativePageMetadata";
 import { archiveBandText, pageArchiveRoot, pageLookup } from "@/lib/pageArchive";
+import { sayPageChangeFailure } from "@/lib/pageChangeFailureWords";
 import { actorLabel } from "@/lib/peopleDirectory";
 import { useProductToast } from "@/lib/productToast";
 import { menuTimestampLabel } from "@/lib/relativeTime";
@@ -61,10 +62,10 @@ export function PageArchiveBanner({
     try {
       const result = await onPageMetadataChange(archiveRoot, { isArchived: false }, controller.signal);
       if (controller.signal.aborted) return;
-      notify(t(result === false ? "pageArchive:couldntUnarchive" : "pageArchive:unarchived"),
-        result === false ? "error" : "success");
+      // Refused, it said why (changePageMetadata).
+      if (result !== false) notify(t("pageArchive:unarchived"), "success");
     } catch (error) {
-      if (!controller.signal.aborted) notify(t("pageArchive:couldntUnarchive"), "error");
+      if (!controller.signal.aborted) sayPageChangeFailure(notify, error, t("pageArchive:couldntUnarchive"));
       else throw error;
     } finally {
       if (operationRef.current === controller) {

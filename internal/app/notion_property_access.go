@@ -31,6 +31,16 @@ func newNotionRowPropertyAccess(app core.App, readerID string, authority databas
 	if err != nil || reader == nil {
 		return nil, err
 	}
+	return notionRowPropertyAccessWith(reader, authority, stored), nil
+}
+
+// notionRowPropertyAccessWith is a reader's rules, read for the row's data
+// source, for one row; nil for no reader, where the database has none.
+func notionRowPropertyAccessWith(reader *databasePropertyAccessReader, authority databaseRowPageAuthority,
+	stored []storedNotionDatabaseRowPageProperty) *notionRowPropertyAccess {
+	if reader == nil {
+		return nil
+	}
 	values := map[string][]byte{}
 	for _, property := range stored {
 		if property.Value.Valid {
@@ -40,7 +50,7 @@ func newNotionRowPropertyAccess(app core.App, readerID string, authority databas
 	return &notionRowPropertyAccess{reader: reader, dataSourceID: authority.DataSourceID, row: &databasePropertyAccessRow{
 		ID: authority.RowID, CreatedBy: authority.CreatedBy,
 		People: func(propertyID string) []string { return peopleInValue(values[propertyID]) },
-	}}, nil
+	}}
 }
 
 // shows is whether the property shows in the row, and whether its value does.

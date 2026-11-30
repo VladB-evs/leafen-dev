@@ -297,11 +297,6 @@ func validateGraphMutationWithAllReferenceCachesMode(
 	if err := validateGraphBlockCycles(app, owner, pageID, structuralCycleOperations(operations)); err != nil {
 		return counts, err
 	}
-	if err := validateDatabaseContainerDeletionReferences(
-		app, owner, workspaceID, pageID, operations,
-	); err != nil {
-		return counts, err
-	}
 	return counts, nil
 }
 

@@ -12,9 +12,9 @@ import { useViewNoResultsCommands } from "./viewNoResultsCommands";
 import { usePageVisitRecorder } from "@/components/product/usePageVisitRecorder";
 import { PageLayoutTabProviders } from "./PageLayoutTabProviders";
 import { useFilterThisPage } from "./filterThisPage";
-import { pageHref } from "@/lib/navigation";
 import { requestDatabaseTemplate, useDatabaseTemplates } from "@/lib/databaseTemplateRequests";
-import type { DatabaseSubitemsFeature, Page, TextSpan } from "@/lib/types";
+import type { DatabaseSubitemsFeature, Page } from "@/lib/types";
+import { useViewRowPathDatabase } from "./useViewRowPathDatabase";
 import { toolbarSubitemsFeature } from "./subitemFilterScope";
 import { useDefaultTemplateRows } from "./useDefaultTemplateRows";
 import { useTemplateBodyRows } from "./templateBodyRows";
@@ -101,7 +101,7 @@ import { DatabaseRowCommentKey } from "./DatabaseRowCommentKey";
 import { useRowPeekSiblings, viewFirstShownRowId } from "./rowPeekSiblings";
 import { useProductPagesSelect } from "@/components/product/productPagesStore";
 import { saveHeldRowTitle, useRowPageRead } from "./useRowPageRead";
-import { rowPageMadeHere } from "@/lib/rowMadeHere";
+import { rowPageMadeHere, rowPageMadeHereAsOpened } from "@/lib/rowMadeHere";
 import { useRowBodyEdits } from "@/lib/rowBodyEdits"; import type { AutomationSurface } from "./DatabaseToolbarMenus";
 import { useWikiSourceShape } from "./wikiSourceShape"; import { useRowPageWithDatabaseUnlocked } from "./rowPageDatabaseUnlockedForMe"; import { DatabaseSourceRules, OutsideDatabaseSourceRules } from "./databaseSourceRules";
 
@@ -222,10 +222,8 @@ export function NativeDatabaseViewMount({
   const ownPage = useDatabaseOwnPage(), fullPageHref = useDatabaseFullPageLink();
   // Its own page's title, which alone of the page list draws it again (productPagesStore.tsx): a database page's; an inline one shown alone (a peek, "전체 페이지로 열기", a home's pin) is its block's name, as Notion's builder (seen 2026-11-18).
   const ownPageTitle = useProductPagesSelect((pages) => (ownPage ? pages?.pages.find((page) => page.id === pageId && page.kind === "database") : undefined)?.title);
-  const pathDatabase = useMemo(() => !ownPage && fullPageHref ? {
-    blockId: block.id, title: displayTitle, href: fullPageHref, titleSpans: source.titleSpans as TextSpan[] | undefined,
-    icon: { icon: source.icon ?? "", iconType: source.iconType ?? "none" },
-  } : undefined, [block.id, displayTitle, fullPageHref, ownPage, source.icon, source.iconType, source.titleSpans]);
+  // As a page made from it names it: a linked view's the database it shows, one of several with its source under it.
+  const pathDatabase = useViewRowPathDatabase({ block, source, dataSources, views, pageId, displayTitle, ownPage: Boolean(ownPage), href: fullPageHref });
   // The filters and sorts a viewer sets apply for them alone, by view, until
   // an editor saves them for everyone; a dashboard widget's changes save.
   const savedViews = useMemo(() => views.some((view) => view.id === activeView.id) ? views : [...views, activeView],
@@ -326,7 +324,7 @@ export function NativeDatabaseViewMount({
   }, (rowId, text, rowsNow) => saveHeldRowTitle(rowsReadOnly ? undefined : tableAdapter, rowsNow,
     properties.find((property) => property.dataSourceId === source.id && property.type === "title")?.id, rowId, text, () => true),
   // A row made here opens at once, before the server has it (rowMadeHere.ts).
-  (row) => { if (session) setRowPageSnapshot(rowPageMadeHere(session, row, properties, source.pageId ?? pageId, workspaceId)); });
+  (row) => { if (session) setRowPageSnapshot(rowPageMadeHere(session, row, properties, source.pageId ?? pageId, workspaceId, { blocks: [block], dataSources, views })); });
   // A page that was open may have changed: its cards' "페이지 콘텐츠" reads it again.
   useEffect(() => {
     if (!openedRowId || !cardPageContent) return;
@@ -344,10 +342,10 @@ export function NativeDatabaseViewMount({
     snapshotIdentity: snapshot.snapshotIdentity,
     viewId: snapshot.activeView.id,
   });
-  // A row made just now opens once the view has drawn it: by the view as it is then.
+  // A row made just now opens once the view has drawn it: by the view as it is then; whole, from its page made here (rowMadeHere.ts).
   const openRowNow = useRef((_rowId: string, _mode: DatabaseViewOpenMode, _fromMenu?: boolean) => {});
-  openRowNow.current = (rowId, mode, fromMenu) => preview ? undefined : onOpenRow ? onOpenRow(rowId, mode)
-    : controller.operations.openRow(rowId, mode, operationContext(`row:open:${rowId}:${mode}`), fromMenu);
+  openRowNow.current = (rowId, mode, fromMenu) => { if (preview) return; if (onOpenRow) { onOpenRow(rowId, mode); return; }
+    if (mode === "full" && session) rowPageMadeHereAsOpened(session, rowId, properties, source.pageId ?? pageId, workspaceId, { blocks: [block], dataSources, views }); controller.operations.openRow(rowId, mode, operationContext(`row:open:${rowId}:${mode}`), fromMenu); };
   const openRow = (rowId: string, mode: DatabaseViewOpenMode = "side", fromMenu = false) => openRowNow.current(rowId, mode, fromMenu);
   const openRowAtSide = useCallback((rowId: string) => openRowNow.current(rowId, "side"), []);
   // A relation's page pressed on the opened row's page opens in its peek, in its way (relatedPageOpen.ts).
@@ -533,7 +531,7 @@ export function NativeDatabaseViewMount({
     onError={viewFailed} onSearchChange={setToolbarSearch}
     onOwnQueryChange={personal.setOwnQuery} ownQuery={ownQuery} onTaskFeatures={(features) => { setSubitems(toolbarSubitemsFeature(features)); setTaskSettings(features ? features.tasks?.enabled === true : null); setTaskRoles(new Set<string>(features?.tasks?.enabled ? [features.tasks.statusPropertyId, features.tasks.assigneePropertyId, features.tasks.dueDatePropertyId].filter((id): id is string => Boolean(id)) : [])); }}
     onResetOwnQuery={structureLocked && personal.hasOwnQuery(activeView.id) ? () => personal.resetOwnQuery(activeView.id) : undefined}
-    onRowCreated={(rowId, row) => { const way = effectiveOpenPageIn(toolbarView); requestPageTitleFocus(rowId); if (row && session && way !== "full") setRowPageSnapshot(rowPageMadeHere(session, row, properties, source.pageId ?? pageId, workspaceId)); openRow(rowId, way); }}
+    onRowCreated={(rowId, row) => { const way = effectiveOpenPageIn(toolbarView); requestPageTitleFocus(rowId); const made = row && session ? rowPageMadeHere(session, row, properties, source.pageId ?? pageId, workspaceId, { blocks: [block], dataSources, views }) : null; if (made && way !== "full") setRowPageSnapshot(made); openRow(rowId, way); }}
     onCopyViewLink={copyViewLink} {...(dashboardEditing ? {
       onTurnIntoDashboard: (view: GraphView) => databaseViewAdapter.turnViewIntoDashboard(block, view, () => true),
       onLeaveDashboard: (dashboard: GraphView, next: GraphView) => databaseViewAdapter.turnDashboardInto(dashboard, next, () => true),
@@ -691,7 +689,7 @@ export function NativeDatabaseViewMount({
       <DatabaseViewControlsContext.Provider value={viewControlsSlot}><DatabaseView snapshot={snapshot} title={title} operations={controller.operations} onNewViewSettings={trigger => toolbarCommands.current?.openMenu("newView", trigger)}
         onViewSettings={trigger => toolbarCommands.current?.openMenu("view", trigger)} onCopyViewLink={copyViewLink} databaseToolbar={databaseToolbar} filterBar={filterBar}
         archivedBar={archivedMode.viewing && !embedded ? <ArchivedRowsBar onExit={archivedMode.exit} /> : null}
-        sourceTrashedBar={(sourceInTrash || sourcePageInTrash) && !ownPage && !embedded ? <DatabaseSourceTrashedBanner href={sourcePageInTrash && source.pageId ? pageHref(source.pageId) : fullPageHref} /> : null}
+        sourceTrashedBar={(sourceInTrash || sourcePageInTrash) && !ownPage && !embedded ? <DatabaseSourceTrashedBanner block={block} source={source} ownHref={fullPageHref} /> : null}
         renderer={<DatabaseRowCommentKey onComment={rowMenu.commentOnRow}><ViewSearchHighlight query={toolbarSearch}><DatabaseRowsPreviewContext.Provider value={preview}>
           {preview ? <div className={previewStyles.preview} data-rows-preview><DatabaseViewRenderer activeType={activeView.type} renderers={renderers} /></div>
             : <DatabaseViewRenderer activeType={activeView.type} renderers={renderers} />}</DatabaseRowsPreviewContext.Provider></ViewSearchHighlight></DatabaseRowCommentKey>}

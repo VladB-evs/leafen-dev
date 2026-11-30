@@ -65,7 +65,8 @@ type appAgentListed struct {
 
 // appAgentOwnTools are the chosen apps' tools, each by its own name; an app
 // the person reaches in more than one organization stays behind
-// leafen_app_call, which names the organization.
+// leafen_app_call, which names the organization, and so does a tool whose
+// own name is past the room Leafen's entry name leaves (agent_tool_name_room.go).
 func appAgentOwnTools(app core.App, authority mcpAuthority) (map[string]appAgentListed, []*mcp.Tool, error) {
 	if _, limited, err := appConnectionChosenApps(app, authority.ConnectionID); err != nil || !limited {
 		return nil, nil, err
@@ -88,6 +89,9 @@ func appAgentOwnTools(app core.App, authority mcpAuthority) (map[string]appAgent
 				continue
 			}
 			name := appAgentOwnName(usable, action.Key)
+			if !agentToolNameFits(name) {
+				continue
+			}
 			schema := any(map[string]any{"type": "object"})
 			if len(action.Input) > 0 {
 				_ = json.Unmarshal(action.Input, &schema)

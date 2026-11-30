@@ -4,6 +4,7 @@
   "roleDescription": "harita",
   "zoomIn": "Yakınlaştır",
   "zoomOut": "Uzaklaştır",
-  "pinLimit": "{{count}} yerden ilk {{shown}} tanesi gösteriliyor",
+  "pinLimit_one": "{{count}} yerden ilk {{shown}} tanesi gösteriliyor",
+  "pinLimit_other": "{{count}} yerden ilk {{shown}} tanesi gösteriliyor",
   "naturalEarth": "Doğal Dünya"
 }

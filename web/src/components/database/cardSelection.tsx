@@ -93,6 +93,24 @@ export function cardLine(element: Element | null | undefined): string | undefine
   return id !== undefined && group !== undefined && lineRowId(id) === id ? groupLine(group, id) : id;
 }
 
+// What the browser presses with Enter or Space, or what Tab reaches and takes its own keys.
+const ITEM_CONTROL = "button, a[href], summary, [tabindex]:not([tabindex^='-'])";
+
+/**
+ * Whether a key is a control's own inside an item: Enter or Space on a
+ * button the item holds — its title's pencil or "⋯", reached with Tab — which
+ * presses it, as a focused button's keys do, so the pencil types the title
+ * and does not open the item. On the item itself, on a value that only a
+ * press focuses, and on the handle beside a list row its menu gives the
+ * focus back to, Enter opens the item as before.
+ */
+function itemControlKey(event: KeyboardEvent): boolean {
+  if (!fieldEnter(event) && event.key !== " ") return false;
+  const target = event.target instanceof Element ? event.target : null;
+  const item = target?.closest("[data-card-choice]"), control = target?.closest(ITEM_CONTROL);
+  return Boolean(item && control && control !== item && item.contains(control));
+}
+
 /** An item's menu opener, given what its "복제" does instead of the page menu's (useRowContextMenu). */
 type ItemMenu = (rowId: string, element: HTMLElement, duplicate?: () => void) => void;
 
@@ -223,6 +241,7 @@ export function useCardSelection({ onTrash, onMenu, onOpen, onDuplicate, room, m
     };
     const keys = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
+      if (itemControlKey(event)) return;
       // Only with focus on the page, a chosen item or a control of the view's that keeps them
       // chosen (choiceKeyFromControl, as a table's rows): a field, a menu or a peek keeps its keys.
       const typing = Boolean(target?.isContentEditable || target?.closest("input, textarea, select"));

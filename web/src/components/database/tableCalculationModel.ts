@@ -2,7 +2,7 @@ import type { GraphProperty } from "@/contentGraph";
 import type { DbProperty, Page } from "@/lib/types";
 import { aggregateChartValue, type ChartAggregate } from "./chartViewModel";
 import { formatDateForProperty } from "./dateUtils";
-import { formatNumberValue, numberFormatForProperty } from "./numberFormat";
+import { formatCalculatedNumber, numberDisplayForProperty } from "./numberFormat";
 import { percentPresentationProperty } from "./rollupNumberDisplay";
 import { rollupDurationText } from "./rollupDateDisplay";
 import type { SummaryValueBounds } from "./summaryValue";
@@ -80,10 +80,18 @@ export type TableCalculationEnvironment = {
 
 /**
  * A column's calculation as the table's foot shows it: its short name and
- * its value, as Notion's "합계 8", "평균 4.00", "비어 있음 33.33%",
- * "체크 표시됨 33.333%", "범위 20분"·"2일"·"1.5개월"·"1.7년" (the span from the
- * earliest date to the latest, ends included, read as a rollup's range is —
- * seen 2026-10-08); none for a calculation its type lacks.
+ * its value, as Notion's "합계 8", "평균 4.00", "체크 표시됨 33.333%",
+ * "범위 20분"·"2일"·"1.5개월"·"1.7년" (the span from the earliest date to the
+ * latest, ends included, read as a rollup's range is — seen 2026-10-08); none
+ * for a calculation its type lacks. As Notion's foot writes them (seen
+ * 2026-11-30 in Chrome over 1,001 rows): a count in bare digits, never
+ * grouped ("개수 1001", "체크 표시됨 1000", "고유 1001" — unlike the counts a
+ * line names, countText), a percent to three places, trailing zeros dropped
+ * ("비어 있음 66.733%", "비어 있지 않음 33.267%", "66.7%"), and a number in its
+ * property's format and decimal places, an average to two places where none
+ * are chosen ("평균 1510.83", "1,510.83", "₩1,510.83"; with 0 places "1511"),
+ * all in the language's separators whatever the account's "숫자 형식"
+ * (formatCalculatedNumber).
  */
 export function tableCalculationResult(
   calculation: TableCalculation,
@@ -96,15 +104,12 @@ export function tableCalculationResult(
   if (!presentation) return null;
   const aggregate: ChartAggregate = calculation === "count_all" ? "count" : calculation;
   const value = aggregateChartValue([...rows], aggregate, presentation, environment.pagesById,
-    [...environment.properties], environment.bounds);
+    [...environment.properties], environment.bounds, environment.propertiesByDatabaseId as Record<string, DbProperty[]> | undefined);
   if (value == null) return { label: calculation, value: "" };
   if (COUNTS.has(calculation)) {
     return { label: calculation, value: environment.limitLargeCounts ? cappedCount(value) : String(value) };
   }
-  if (calculation === "percent_empty" || calculation === "percent_not_empty") {
-    return { label: calculation, value: `${trimmed(value, 2)}%` };
-  }
-  if (calculation === "percent_checked" || calculation === "percent_unchecked") {
+  if (calculation === "percent_empty" || calculation === "percent_not_empty" || calculation === "percent_checked" || calculation === "percent_unchecked") {
     return { label: calculation, value: `${trimmed(value, 3)}%` };
   }
   if (calculation === "earliest_date" || calculation === "latest_date") {
@@ -112,13 +117,12 @@ export function tableCalculationResult(
   }
   if (calculation === "date_range") {
     const span = (aggregate: ChartAggregate) => aggregateChartValue([...rows], aggregate, presentation, environment.pagesById,
-      [...environment.properties], environment.bounds) ?? 0;
+      [...environment.properties], environment.bounds, environment.propertiesByDatabaseId as Record<string, DbProperty[]> | undefined) ?? 0;
     return { label: calculation, value: rollupDurationText(span("latest_date") - span("earliest_date")) };
   }
-  const format = numberFormatForProperty({ config: { ...percentPresentationProperty(presentation,
+  const { format, decimals } = numberDisplayForProperty({ config: { ...percentPresentationProperty(presentation,
     environment.properties, environment.propertiesByDatabaseId).config } });
-  if (calculation === "average" && format === "number") return { label: calculation, value: value.toFixed(2) };
-  return { label: calculation, value: formatNumberValue(value, format) };
+  return { label: calculation, value: formatCalculatedNumber(value, format, calculation === "average" ? decimals ?? 2 : decimals) };
 }
 
 function trimmed(value: number, digits: number) {

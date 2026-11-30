@@ -427,11 +427,11 @@ func mcpDeviceConnectionAllowedAnswer(event *core.RequestEvent, stored mcpDevice
 	}
 	workspaceIDs := []string{}
 	_ = json.Unmarshal([]byte(stored.WorkspaceID), &workspaceIDs)
-	reach := agentEntryReachHere(event.App, stored.OwnerID, origin)
 	names := agentEntryNamesHere(event.App, stored.OwnerID)
-	pipe := claudeCodeAddLine(claudeCodeEveryFolder, names, reach, fmt.Sprintf(`curl -sSf %s -H `+
+	reach := agentEntryReachAt(agentEntryReachHere(event.App, stored.OwnerID, origin), names, origin)
+	pipe := claudeCodeAddLine(claudeCodeEveryFolder, names, reach, shLeafenAnswer(fmt.Sprintf(`%s -H `+
 		`'Content-Type: application/json' -d '{"device_code": "<device_code>", "answer": "claude-code"}'`,
-		shellQuoted(origin+apiRoot+mcpDeviceConnectionTokenPath)), "") + " — in Windows PowerShell: " +
+		shellQuoted(origin+apiRoot+mcpDeviceConnectionTokenPath))), "") + " — in Windows PowerShell: " +
 		claudeCodeAddLinePowerShell(claudeCodeEveryFolder, names, reach, "(Invoke-RestMethod -Method Post -Uri "+
 			psQuoted(origin+apiRoot+mcpDeviceConnectionTokenPath)+" "+psJSONBody+` -Body '{"device_code": "<device_code>", "answer": "claude-code"}')`,
 			"Run this same line again: within the request's minutes Leafen gives the key once more while the one it gave is unused.", "")

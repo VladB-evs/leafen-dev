@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { ContentGraph, GraphOperation } from "@/contentGraph";
 import { overlayPendingGraphOperations } from "@/components/product/pendingGraphOverlay";
 import { useProductPages } from "@/components/product/productPagesContext";
-import { collectAuthenticatedContentGraph } from "@/lib/authenticatedContentGraph";
+import { collectAuthenticatedContentGraph, collectContentGraphStructure } from "@/lib/authenticatedContentGraph";
 import { contentGraphOutboxOf } from "@/lib/contentGraphSend";
 import { isServerUnreachable, readUntilServerAnswers } from "@/lib/serverReach";
 import { afterOwnWrites } from "@/lib/ownWritesInFlight";
@@ -24,8 +24,11 @@ export type HolderGraph = { status: "loading" } | { status: "missing" } | { stat
  * read again once they are sent, or once the server may answer
  * (readUntilServerAnswers) — read first while it didn't, a section stayed
  * without its database's name and rows after the server was back (2026-11-25).
+ * With `rows` false its databases' rows are left out, for a reader that needs
+ * none of them (a list of views, a name, an icon, a menu): a page of many
+ * rows is read a window of a hundred at a time.
  */
-export function useHolderGraph(session: Session, pageId: string, enabled = true, revision: number | string = 0): HolderGraph {
+export function useHolderGraph(session: Session, pageId: string, enabled = true, revision: number | string = 0, rows = true): HolderGraph {
   // What was read is kept apart from what shows, which holds the changes
   // waiting here: a reread the server can't answer shows them on what was
   // read, not again on what showed (made again, a move goes by where the
@@ -67,7 +70,7 @@ export function useHolderGraph(session: Session, pageId: string, enabled = true,
     const waiting = () => outbox?.pendingGraphWrites(pageId).then((writes) => writes.map(({ operations }) => operations as GraphOperation[]), () => []) ?? [];
     const stop = readUntilServerAnswers(async () => {
       try {
-        const read = await collectAuthenticatedContentGraph(session, pageId, null, () => current);
+        const read = await (rows ? collectAuthenticatedContentGraph(session, pageId, null, () => current) : collectContentGraphStructure(session, pageId, () => current));
         if (!current || !read) return;
         const kept = await waiting();
         if (current) setState({ key, read: read.graph, graph: { status: "ready", graph: overlayPendingGraphOperations(read.graph, kept), canEdit: read.canEdit === true } });
@@ -85,7 +88,7 @@ export function useHolderGraph(session: Session, pageId: string, enabled = true,
       current = false;
       stop();
     };
-  }, [enabled, key, outbox, pageId, session]);
+  }, [enabled, key, outbox, pageId, rows, session]);
   // A reread keeps showing what was read until it comes back.
   return state.key === key || state.key.startsWith(`${pageId}:`) ? state.graph : { status: "loading" };
 }

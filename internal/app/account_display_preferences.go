@@ -270,5 +270,7 @@ func saveAccountDisplayPreferences(event *core.RequestEvent) error {
 			errorCodeAccountDisplayPreferencesFailed, err,
 		)
 	}
+	// The person's open screens take them, wherever they were changed.
+	noteAccountPreferencesChanged(event.App, user.Id)
 	return event.JSON(http.StatusOK, preferences)
 }

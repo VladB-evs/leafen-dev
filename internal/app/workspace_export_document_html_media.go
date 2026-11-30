@@ -104,7 +104,7 @@ func (renderer *workspaceExportRenderer) bookmarkHTML(block *workspaceExportDocB
 }
 
 func (renderer *workspaceExportRenderer) captionHTML(block *workspaceExportDocBlock) string {
-	caption := workspaceExportRunsFromSpans(block.Content["caption"], renderer.document.Language)
+	caption := workspaceExportRunsFromSpans(block.Content["caption"], renderer.document.Language, renderer.document.exportLocation())
 	if len(caption) == 0 {
 		return ""
 	}

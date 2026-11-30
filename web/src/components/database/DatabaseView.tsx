@@ -22,6 +22,7 @@ import styles from "./databaseSheet";
 import { DatabaseArchivedBanner, useDatabaseArchived } from "./databaseArchive";
 import { WikiViewsContext } from "./wikiViewsContext";
 import { useDatabaseChromeMarks } from "./databaseBlockRowMarks";
+import { useSidebarRowDrop } from "./useSidebarRowDrop";
 
 export type DatabaseViewPlacement = "inline" | "page" | "loading";
 export type DatabaseViewOpenMode = "side" | "center" | "full" | "new_tab";
@@ -122,6 +123,8 @@ export function DatabaseView({
   const wiki = useContext(WikiViewsContext);
   // Its tool row tells an inline database's editor row what it shows the "+ ⋮⋮" for (databaseBlockRowMarks).
   const chromeMarks = useDatabaseChromeMarks();
+  // A page dragged from the sidebar over the view becomes a row.
+  const rowDrop = useSidebarRowDrop(snapshot, operations);
   if (snapshot.placement === "loading") {
     return <>{title}<div className={styles.dbLoading} data-database-loading role="status" /></>;
   }
@@ -135,6 +138,7 @@ export function DatabaseView({
       <div className={styles.phoneTitleRow} data-phone-title-row>{title}<span ref={setTitleSlot} className={styles.phoneTitleSlot} /></div>
     ) : title}
     <section
+      ref={rowDrop.ref}
       className={styles.db}
       data-database-view
       data-database-placement={snapshot.placement}
@@ -168,6 +172,7 @@ export function DatabaseView({
         {renderer}
       </div>
       {rowPreview}
+      {rowDrop.line}
     </section>
     </DatabaseSprintRowContext.Provider>
     </WikiViewsContext.Provider>

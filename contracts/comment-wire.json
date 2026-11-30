@@ -110,6 +110,7 @@
         { "goName": "EditedAt", "jsonName": "editedAt", "goType": "string", "tsType": "string" },
         { "goName": "Attachments", "jsonName": "attachments", "goType": "[]commentAttachment", "tsType": "CommentAttachment[]", "optional": true },
         { "goName": "Reactions", "jsonName": "reactions", "goType": "[]commentReaction", "tsType": "CommentReaction[]", "optional": true },
+        { "goName": "ReactionPlaces", "jsonName": "reactionPlaces", "goType": "[]string", "tsType": "string[]", "optional": true },
         { "goName": "RepliesMuted", "jsonName": "repliesMuted", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Unread", "jsonName": "unread", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "New", "jsonName": "new", "goType": "bool", "tsType": "boolean", "optional": true },
@@ -217,7 +218,7 @@
         { "goName": "ID", "jsonName": "id", "goType": "string", "tsType": "string" },
         { "goName": "RequestID", "jsonName": "requestId", "goType": "string", "tsType": "string" },
         { "goName": "BlockID", "jsonName": "blockId", "goType": "string", "tsType": "string" },
-        { "goName": "Kind", "jsonName": "kind", "goType": "string", "tsType": "\"insert\" | \"delete\" | \"replace\" | \"format\" | \"block\" | \"split\" | \"turn\" | \"remove\"" },
+        { "goName": "Kind", "jsonName": "kind", "goType": "string", "tsType": "\"insert\" | \"delete\" | \"replace\" | \"format\" | \"withdraw\" | \"block\" | \"split\" | \"turn\" | \"remove\"" },
         { "goName": "Offset", "jsonName": "offset", "goType": "int", "tsType": "number" },
         { "goName": "Length", "jsonName": "length", "goType": "int", "tsType": "number", "optional": true },
         { "goName": "Text", "jsonName": "text", "goType": "string", "tsType": "string", "optional": true },
@@ -253,6 +254,7 @@
       "tsName": "PageReactionResponse",
       "fields": [
         { "goName": "Reactions", "jsonName": "reactions", "goType": "[]commentReaction", "tsType": "CommentReaction[]" },
+        { "goName": "ReactionPlaces", "jsonName": "reactionPlaces", "goType": "[]string", "tsType": "string[]", "optional": true },
         { "goName": "Duplicate", "jsonName": "duplicate", "goType": "bool", "tsType": "boolean" }
       ]
     },
@@ -311,7 +313,8 @@
         { "goName": "SourceRevision", "jsonName": "sourceRevision", "goType": "int", "tsType": "number" },
         { "goName": "NextCursor", "jsonName": "nextCursor", "goType": "*string", "tsType": "string", "optional": true },
         { "goName": "HasMore", "jsonName": "hasMore", "goType": "bool", "tsType": "boolean" },
-        { "goName": "PageReactions", "jsonName": "pageReactions", "goType": "[]commentReaction", "tsType": "CommentReaction[]", "optional": true }
+        { "goName": "PageReactions", "jsonName": "pageReactions", "goType": "[]commentReaction", "tsType": "CommentReaction[]", "optional": true },
+        { "goName": "PageReactionPlaces", "jsonName": "pageReactionPlaces", "goType": "[]string", "tsType": "string[]", "optional": true }
       ]
     },
     {
@@ -334,6 +337,7 @@
         { "goName": "ReadAt", "jsonName": "readAt", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "Personal", "jsonName": "personal", "goType": "bool", "tsType": "boolean" },
         { "goName": "Resolved", "jsonName": "resolved", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "Suggestion", "jsonName": "suggestion", "goType": "json.RawMessage", "tsType": "unknown", "optional": true },
         { "goName": "ItemID", "jsonName": "itemId", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "GroupIDs", "jsonName": "groupIds", "goType": "[]string", "tsType": "string[]", "optional": true },
         { "goName": "Discussions", "jsonName": "discussions", "goType": "int", "tsType": "number", "optional": true },

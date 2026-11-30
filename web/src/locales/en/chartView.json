@@ -31,7 +31,8 @@
     "donut": "Donut",
     "number": "Number"
   },
-  "dateRangeDays": "{{count}} days",
+  "dateRangeDays_one": "{{count}} day",
+  "dateRangeDays_other": "{{count}} days",
   "empty": "Empty",
   "legend": "Chart legend",
   "missingProperty": "the saved property",

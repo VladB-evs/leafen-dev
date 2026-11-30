@@ -34,6 +34,7 @@ func (p *pocketBaseYgoPersistence) moveDatabaseRowPageOut(
 		// A parent it can't go under is refused, with its reason, first.
 		request := databaseRowToPageRequest{
 			PrincipalID: userID, RowID: rowID, ParentID: input.TargetPageID, Place: databaseRowTopPlace(userID, input), OutOfTrash: input.FromTrash,
+			Lock: databaseRowMover(event, userID).lock,
 		}
 		if err := errors.Join(rowToPageTrashRefused(request, preliminary), checkDatabaseRowToPageParent(event.App, request, preliminary)); err != nil {
 			return writeDatabaseRowPageActionError(event, err, "to-page-preview")
@@ -56,7 +57,7 @@ func (p *pocketBaseYgoPersistence) moveDatabaseRowPageOut(
 	}
 	receipt, err := p.convertDatabaseRowToPage(event.Request.Context(), databaseRowToPageRequest{
 		PrincipalID: userID, RowID: rowID, ContainerPageID: preliminary.ContainerPageID, ParentID: input.TargetPageID,
-		Place: databaseRowTopPlace(userID, input), OutOfTrash: input.FromTrash,
+		Place: databaseRowTopPlace(userID, input), OutOfTrash: input.FromTrash, Lock: databaseRowMover(event, userID).lock,
 		MutationID:  databaseRowPageActionIdentity("to-page", userID, rowID, input.RequestID),
 		RequestHash: databaseRowPageActionRequestHash("to-page", rowID, input),
 	})
@@ -138,7 +139,7 @@ func (p *pocketBaseYgoPersistence) moveDatabaseRowPageIn(event *core.RequestEven
 		PrincipalID: user.Id, PageID: pageID, DataSourceID: input.DataSourceID, ContainerPageID: containerPageID,
 		MutationID:  databaseRowPageActionIdentity("from-page", user.Id, pageID, input.RequestID),
 		RequestHash: hex.EncodeToString(digest[:]), First: input.First, Position: input.Position,
-		Checked: input.Checked, CheckedPropertyID: input.CheckedPropertyID,
+		Checked: input.Checked, CheckedPropertyID: input.CheckedPropertyID, Lock: databaseRowMover(event, user.Id).lock,
 	})
 	if err != nil {
 		return writeDatabaseRowPageActionError(event, err, "from-page")

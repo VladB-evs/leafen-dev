@@ -46,6 +46,25 @@
   height: 22px;
   color: var(--icon-primary);
 }
+/* A picture's line is the picture itself, with no icon and no name, as
+   Notion's (seen 2026-11-29 at 402pt in iOS Safari, light, a 2:1, a square
+   and a 1:2 picture alone and the three together): 12 under the line's top
+   and above its foot, 16 in, as wide as the line leaves it 10 before its
+   "⋯" and up to 180 high at its own shape (323×161.5, 180×180, 90×180 at
+   402), its "⋯" level with the picture's top. */
+.sheet [data-file-drop-zone] [role="listitem"][data-image-line] {
+  grid-template-columns: minmax(0, 1fr) 45px;
+  column-gap: 10px;
+  height: auto;
+  padding-block: 12px;
+  padding-inline-start: calc(16px + var(--phone-safe-start, 0px));
+}
+.sheet [data-file-drop-zone] [role="listitem"][data-image-line] > [data-file-drag-handle] + * {
+  display: block;
+  grid-column: auto;
+  width: auto;
+  height: auto;
+}
 .sheet [data-file-drop-zone] [role="listitem"] span {
   font-size: 16px;
 }

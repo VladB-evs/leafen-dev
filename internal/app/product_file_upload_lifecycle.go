@@ -277,9 +277,13 @@ func authorizeProductFileUploadMetadata(
 	if authorization.Organization.OrganizationID == "" {
 		return nil
 	}
-	return enforceOrganizationDLPContent(app, authorization.Organization.OrganizationID, map[string]any{
-		"name": name, "contentType": contentType,
-	})
+	// One at a time, so a refusal names which the policy refused, as the
+	// app's prepare names them.
+	scanner, err := newOrganizationDLPContentScanner(app, authorization.Organization.OrganizationID)
+	if err != nil {
+		return err
+	}
+	return scanner.enforceFields(dlpField{"name", name}, dlpField{"contentType", contentType})
 }
 
 func expectedProductFileUploadPartBytes(

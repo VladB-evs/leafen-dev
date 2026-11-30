@@ -367,7 +367,7 @@ func createChildPageForBlock(
 		title = string(runes[:maxGraphTitleRunes])
 	}
 	if spelledName(spans) != title {
-		spans = nil
+		spans = titleSpansWithout(spans, content["childPageTitleWithout"], title)
 	}
 	_, status, err := admitPageCreationTransactionWithLock(app, actorID, normalizePageCreationAdmissionInput(
 		pageCreationAdmissionInput{

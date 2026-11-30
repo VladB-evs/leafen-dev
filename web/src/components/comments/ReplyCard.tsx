@@ -119,7 +119,7 @@ export function ReplyCard({
           </div>
         )}
         {!editing && (
-          <CommentAttachmentList attachments={comment.attachments} canRemove={canManageOwn}
+          <CommentAttachmentList comment={comment} attachments={comment.attachments} canRemove={canManageOwn}
             editor={{ id: face.userId ?? "", name: author, at: comment.editedAt || comment.createdAt, bot: face.bot }}
             onRemove={(fileId) => onRemoveAttachment(comment, fileId)} />
         )}

@@ -4,6 +4,7 @@ import type { RelationDatabaseOption } from "@/lib/relationPropertyCreationModel
 import { pageSearchRank } from "@/lib/pageSearchRank";
 import { searchWorkspacePages } from "@/lib/workspacePageSearch";
 import { foldNfcText } from "@/shared/database/natural-order.mjs";
+import { foldSearchText } from "@/lib/textMatch";
 import type { Page, Session } from "@/types";
 import { MOVE_SEARCH_DEBOUNCE_MS, mergeMoveRemotePages } from "./pageMoveDialogModel";
 import { useMoveSearchWindow } from "./moveSearchWindow";
@@ -97,8 +98,9 @@ export function useMoveSearches({
       search(trimmedQuery, controller.signal).then(
         (found) => {
           if (controller.signal.aborted) return;
-          const folded = foldNfcText(trimmedQuery);
-          const rank = (name?: string) => name ? pageSearchRank(foldNfcText(name), folded) : Number.POSITIVE_INFINITY;
+          // Folded as search folds (foldSearchText): "ＬＩＮＥ" finds "LINE", "اسعار" "أسعار".
+          const folded = foldSearchText(trimmedQuery);
+          const rank = (name?: string) => name ? pageSearchRank(foldSearchText(name), folded) : Number.POSITIVE_INFINITY;
           setDatabases(found.flatMap(({ id, title, pageId, containerId, mark, sourceTitles, databaseTitle }) => {
             const score = Math.min(rank(title), rank(databaseTitle));
             return score < Number.POSITIVE_INFINITY ? [{ id, title, pageId, containerId, mark, sourceTitles, databaseTitle, score }] : [];

@@ -21,6 +21,8 @@
     "accept": "Yangi kalitni qabul qilish"
   },
   "serverMoved": {
+    "addressNotLeafen": "Bu manzil hozir Leafen’ga yetib bormaydi: uning oʻrniga boshqa narsa javob berdi. Manzilni tekshiring yoki administratordan Leafen manzili oʻzgarganini soʻrang.",
+    "addressNotLeafenQuick": "Bu vaqtinchalik manzil endi Leafen’ga yetib bormaydi: u har safar Leafen qayta ishga tushganda oʻzgaradi. Yangi manzilni administratordan soʻrang.",
     "text": "Bu serverning ma'lumotlari boshqa serverga ko'chirildi. Bu yerda qilingan o'zgarishlar saqlanmaydi.",
     "textNoAddress": "Bu serverning ma'lumotlari boshqa serverga ko'chirildi. Bu yerda qilingan o'zgarishlar saqlanmaydi. Ma'lumotlarni qabul qilib olgan server manzilida Leafen'ni oching.",
     "open": "Yangi serverni ochish",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Endi bu serverning doimiy manzili bor: {{address}}. Bu manzil bu yerda hali ham ishlaydi; undan istalgan joyda foydalanish uchun o'sha manzilda davom eting.",
     "goOn": "Doimiy manzilda davom etish",
+    "temporaryOffer": "Bu serverda endi vaqtinchalik manzil bor: {{address}}. Leafen har safar qayta ishga tushganda u o‘zgaradi, bu manzil esa bu yerda ishlashda davom etadi; hozircha istalgan joydan foydalanish uchun o‘sha manzilda davom eting.",
+    "temporaryGoOn": "Vaqtinchalik manzilda davom etish",
     "dismiss": "Yopish",
     "failed": "Tizimga kirishni o'tkazib bo'lmadi. Qayta urinib ko'ring yoki u yerda kod orqali kiring."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Bosh ekranga qo'shish"
   },
   "localReach": {
-    "loopbackOnly": "Bu manzilni faqat shu kompyuter ocha oladi",
+    "unreached": "Havolalar {{address}} asosida yaratiladi, ammo bu manzil endi bu serverga yetib bormaydi: administrator serverning boshlangʻich manzilini (LEAFEN_PUBLIC_URL) oʻzgartirmaguncha ular ochilmaydi.",
+    "fixAddress": "Manzilni oʻzgartirish",
+    "loopbackOnly": "Bu manzilni faqat shu kompyuter ocha oladi.",
     "homeOnly": "Bu manzilni faqat bir xil tarmoqdagi qurilmalar ocha oladi.",
-    "turnOn": "Tashqi kirishni yoqish"
+    "turnOn": "Tashqi kirishni yoqish",
+    "keepAddress": "Oʻzgarmas manzil belgilash"
   },
   "startupRecovery": {
     "slowTitle": "Leafen odatdagidan sekinroq ishga tushmoqda",

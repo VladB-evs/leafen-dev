@@ -142,7 +142,7 @@ export function ChartView({
   // A calculation of numbers keeps its "소수점 이하 자리" on bars, points, slices, tips and the axis (Notion's, seen 2026-11-12: 2 → 3.50, 0.00).
   const barDecimals = aggregateFamily === "number" ? settings.decimals : undefined;
   const valueOf = (bucketRows: Page[]) =>
-    aggregateChartValue(bucketRows, aggregate, aggregateBy, pagesById, props, snapshot.summaryValueBounds);
+    aggregateChartValue(bucketRows, aggregate, aggregateBy, pagesById, props, snapshot.summaryValueBounds, snapshot.propertiesByDatabaseId);
   const data = groupProp && aggregateSupported && chartType !== "number" ? chartData({
     rows: shown, groupProp, stackProp, settings, theme: view.config?.chartColorTheme,
     colorByValue: view.config?.chartColorByValue === true, slices: chartType === "donut", accumulate: chartCumulativeApplies(settings, aggregate),

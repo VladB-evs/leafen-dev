@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { activeDateLocale } from "@/lib/i18n";
 import { recentTimeStep } from "@/lib/recentTime";
 
 /** "Edited 5m ago", as Notion's top bar writes the time a page was last edited,
@@ -23,12 +24,12 @@ export function topBarEditedLabel(
 
 /** The top bar's edited label for a time, kept current each minute. */
 export function useEditedLabel(value: string) {
-  const { t, i18n } = useTranslation("topBar");
+  const { t } = useTranslation("topBar");
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     setNow(Date.now());
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
   }, [value]);
-  return topBarEditedLabel(value, now, (key, options) => String(t(key, options)), i18n.language);
+  return topBarEditedLabel(value, now, (key, options) => String(t(key, options)), activeDateLocale());
 }

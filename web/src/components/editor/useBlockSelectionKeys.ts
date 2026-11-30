@@ -8,11 +8,12 @@ import {
   lastTopLevelBlock, outdentSelectedBlocks, selectedRootsInOrder, togglesCollapsedChange,
   type BlockSelectionWalk,
 } from "./blockSelectionKeyboard";
-import { requestEditorBlockCommand, type EditorBlockCommand } from "./editorCommands";
+import { holdChosenBlockKeys, requestEditorBlockCommand, type EditorBlockCommand } from "./editorCommands";
+import { spaceShowsFullScreen } from "./blockFileMenuModel";
 import { duplicateChosenBlocks } from "./editorBlockDuplicate";
 import { editorDescendantIds } from "./editorGraphModel";
 import { printableTextKey, shortcutBlockType, shortcutTextMark } from "./editorInputModel";
-import { dropTextRangeIn, editorOwnsKeyboard, notePointedEditor } from "./editorScope";
+import { dropTextRangeIn, editorOwnsKeyboard, notePointedEditor, windowOpenOver } from "./editorScope";
 import type { EditorSelection, NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { focusEditable } from "./focus";
 import { dispatchPastedBlocksMenu } from "./textBlockClipboardModel";
@@ -33,12 +34,11 @@ import { VIEW_CHOICE_OUT, VIEW_CHOICE_PAGE_ALL } from "../database/viewChoiceSte
 import { showChosen } from "./chosenBlockShown";
 import { chosenPlace, placeChoice } from "./blockOccurrences";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { lockedForMeHere } from "@/lib/pageUnlockSession";
 
 const textBlockTypes = new Set<string>(graphTextBlockTypes);
 /** Blocks whose menu renames them with ⌘⇧R: a sub-page and an inline database. */
 const RENAMED_BLOCK_TYPES: ReadonlySet<string> = new Set(["child_page", "child_database", "inline_database"]);
-/** Blocks whose menu shows them full screen with Space. */
-const FULL_SCREEN_BLOCK_TYPES: ReadonlySet<string> = new Set(["image", "pdf", "embed"]);
 
 function textFocused() {
   const active = document.activeElement as HTMLElement | null;
@@ -104,7 +104,7 @@ export function useBlockSelectionKeys({ adapter, rootRef, nested, rootBlockId, s
     }
 
     function onKeyDown(event: KeyboardEvent) {
-      if (adapter.readOnly || !adapter.isCurrent() || event.defaultPrevented || !editorOwnsKeyboard(rootRef.current, nested)) return;
+      if (adapter.readOnly || !adapter.isCurrent() || event.defaultPrevented || !editorOwnsKeyboard(rootRef.current, nested) || windowOpenOver(rootRef.current)) return;
       if (matchesKeyboardShortcut("toggleAllToggles", event)) {
         if (!editorOwnsKeyboard(rootRef.current, nested)) return;
         const shown = rootBlockId === null ? null : editorDescendantIds(adapter.graph, [rootBlockId]);
@@ -162,10 +162,10 @@ export function useBlockSelectionKeys({ adapter, rootRef, nested, rootBlockId, s
 
     function selectedKey(event: KeyboardEvent, current: EditorSelection, roots: GraphBlock[], anchor: GraphBlock) {
       const ids = roots.map((block) => block.id);
-      // A locked page's block is neither copied nor sent to the trash from its
-      // parent, as its menu offers neither (Notion, seen 2026-10-31).
+      // A page locked for the reader has its block neither copied nor sent to the
+      // trash from its parent, as its menu offers neither (Notion, seen 2026-10-31).
       const holdsLockedPage = roots.some((block) => block.type === "child_page"
-        && adapter.moveContext?.pages.find((page) => page.id === childPageBlockPageId(block))?.isLocked === true);
+        && lockedForMeHere(adapter.moveContext?.pages.find((page) => page.id === childPageBlockPageId(block))));
       const key = chordLetter(event);
       const command = primaryModifier(event);
       const plain = !(command || event.altKey);
@@ -359,7 +359,7 @@ export function useBlockSelectionKeys({ adapter, rootRef, nested, rootBlockId, s
         if (change) {
           handled();
           adapter.changeLayout(() => change);
-        } else if (current.size === 1 && FULL_SCREEN_BLOCK_TYPES.has(anchor.type) && matchesKeyboardShortcut("fullScreen", event)) {
+        } else if (current.size === 1 && spaceShowsFullScreen(anchor) && matchesKeyboardShortcut("fullScreen", event)) {
           // Space shows a selected image, PDF or embed full screen, as its menu says.
           handled();
           requestEditorBlockCommand(anchor.id, "imageFullScreen");
@@ -462,6 +462,8 @@ export function useBlockSelectionKeys({ adapter, rootRef, nested, rootBlockId, s
       walk.current = null;
       setSelection(selectable(allBlockSelection(adapter.graph, rootBlockId)));
     }
+    holdChosenBlockKeys(core, (event) => core.run(() => { const current = selectionRef.current, roots = current ? selectedRootsInOrder(adapter.graph, current, rootBlockId) : [];
+      if (current && roots[0] && !adapter.readOnly && adapter.isCurrent()) selectedKey(event, current, roots, roots[0]); }));
     const forgetEscaped = () => { escaped.current = null; };
     const root = rootRef.current;
     root?.addEventListener(VIEW_CHOICE_OUT, onViewOut);

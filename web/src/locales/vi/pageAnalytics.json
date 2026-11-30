@@ -17,11 +17,11 @@
     "editedByOne": "<who>{{name}}</who> đã chỉnh sửa <page>{{page}}</page>",
     "editedByIntegration": "<who>{{name}}</who> đã chỉnh sửa <page>{{page}}</page>",
     "editedByTwo": "<first>{{first}}</first> và <who>{{second}}</who> đã chỉnh sửa <page>{{page}}</page>",
-    "editedByMany": "<first>{{first}}</first> và {{others}} người khác đã chỉnh sửa <page>{{page}}</page>",
+    "editedByMany_other": "<first>{{first}}</first> và {{count}} người khác đã chỉnh sửa <page>{{page}}</page>",
     "editedThroughBySelf": "Bạn đã chỉnh sửa <page>{{page}}</page> qua {{connection}}",
     "editedThroughByOne": "<who>{{name}}</who> đã chỉnh sửa <page>{{page}}</page> qua {{connection}}",
     "editedThroughByTwo": "<first>{{first}}</first> và <who>{{second}}</who> đã chỉnh sửa <page>{{page}}</page> qua {{connection}}",
-    "editedThroughByMany": "<first>{{first}}</first> và {{others}} người khác đã chỉnh sửa <page>{{page}}</page> qua {{connection}}",
+    "editedThroughByMany_other": "<first>{{first}}</first> và {{count}} người khác đã chỉnh sửa <page>{{page}}</page> thông qua {{connection}}",
     "lockedBySelf": "Bạn đã khóa <page>{{page}}</page>",
     "lockedByOne": "<who>{{name}}</who> đã khóa <page>{{page}}</page>",
     "lockedByIntegration": "<who>{{name}}</who> đã khóa <page>{{page}}</page>",
@@ -86,7 +86,7 @@
   "views": "Lượt xem",
   "viewsTotal": "(Tổng {{total}})",
   "chart": {
-    "label": "Lượt xem theo ngày, tổng cộng {{count}}",
+    "label_other": "Lượt xem theo ngày, tổng cộng {{count}}",
     "on": "Ngày {{date}}",
     "total": "Tổng lượt xem {{count}}",
     "unique": "Lượt xem duy nhất {{count}}"

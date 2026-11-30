@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "Kalenda ya {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, vipengee {{count}}",
+    "ariaLabel_one": "{{date}}, kipengee {{count}}",
+    "ariaLabel_other": "{{date}}, vipengee {{count}}",
     "newRowAriaLabel": "Safu mpya kwenye {{date}}"
   },
   "card": {

@@ -129,7 +129,7 @@ func buildAdministratorBackupArtifact(
 		return storedAdministratorBackupArtifact{}, err
 	} else if exists {
 		progress.restart(backupProgressStepCheck, 0, 0)
-		return inspectAdministratorBackupFile(ctx, backups, filename, job)
+		return inspectAdministratorBackupFile(ctx, app.DataDir(), backups, filename, job)
 	}
 
 	rawName := "leafen_administrator_raw_" + security.RandomString(16) + ".zip"
@@ -152,7 +152,7 @@ func buildAdministratorBackupArtifact(
 	}
 	defer rawReader.Close()
 
-	staging, err := os.MkdirTemp("", "leafen-administrator-backup-")
+	staging, err := serverSpoolDir(app.DataDir(), "administrator-backup")
 	if err != nil {
 		return storedAdministratorBackupArtifact{}, err
 	}
@@ -195,7 +195,7 @@ func buildAdministratorBackupArtifact(
 	if exists, err := backups.Exists(filename); err != nil {
 		return storedAdministratorBackupArtifact{}, err
 	} else if exists {
-		return inspectAdministratorBackupFile(ctx, backups, filename, job)
+		return inspectAdministratorBackupFile(ctx, app.DataDir(), backups, filename, job)
 	}
 	progress.restart(backupProgressStepKeep, 0, 0)
 	upload, err := filesystem.NewFileFromPath(versionedPath)
@@ -212,11 +212,12 @@ func buildAdministratorBackupArtifact(
 
 func inspectAdministratorBackupFile(
 	ctx context.Context,
+	dataDir string,
 	backups *filesystem.System,
 	filename string,
 	job storedJob,
 ) (storedAdministratorBackupArtifact, error) {
-	path, cleanup, err := copyAdministratorBackupToTemporary(ctx, backups, filename)
+	path, cleanup, err := copyAdministratorBackupToTemporary(ctx, dataDir, backups, filename)
 	if err != nil {
 		return storedAdministratorBackupArtifact{}, err
 	}
@@ -235,6 +236,7 @@ func inspectAdministratorBackupFile(
 
 func copyAdministratorBackupToTemporary(
 	ctx context.Context,
+	dataDir string,
 	backups *filesystem.System,
 	filename string,
 ) (string, func(), error) {
@@ -244,7 +246,7 @@ func copyAdministratorBackupToTemporary(
 		return "", func() {}, err
 	}
 	defer reader.Close()
-	directory, err := os.MkdirTemp("", "leafen-administrator-backup-read-")
+	directory, err := serverSpoolDir(dataDir, "administrator-backup-read")
 	if err != nil {
 		return "", func() {}, err
 	}
@@ -344,7 +346,7 @@ func (r *durableJobRunner) downloadAdministratorBackup(event *core.RequestEvent)
 		return apiError(event, http.StatusConflict, errorCodeAdministratorBackupArtifactInvalid, "Couldn't check the backup file.")
 	}
 	defer backups.Close()
-	path, cleanup, err := copyAdministratorBackupToTemporary(event.Request.Context(), backups, artifact.Filename)
+	path, cleanup, err := copyAdministratorBackupToTemporary(event.Request.Context(), r.app.DataDir(), backups, artifact.Filename)
 	if err != nil {
 		return apiError(event, http.StatusConflict, errorCodeAdministratorBackupArtifactInvalid, "Couldn't check the backup file.")
 	}

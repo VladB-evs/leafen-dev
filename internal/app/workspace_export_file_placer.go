@@ -1,16 +1,19 @@
 package app
 
-// workspaceExportFilePlacer gives each included file one archive path, next
-// to the first page that shows it. A picture the export draws itself (a
-// gallery cover, workspace_export_document_html_covers.go) is placed so too,
-// its contents its own. A file of no page's folder stands in "files/" in the
-// export's top folder, root (workspaceExportSectionFolder).
+// workspaceExportFilePlacer gives each file one archive path, next to the
+// first page that shows it, whether or not the ZIP holds it (writeFiles). A
+// picture the export draws itself (a gallery cover,
+// workspace_export_document_html_covers.go) is placed so too, its contents
+// its own. A file of no page's folder stands in "files/" in the export's top
+// folder, root (workspaceExportSectionFolder). namesOnly is a single Markdown
+// file, which names its files instead.
 type workspaceExportFilePlacer struct {
-	root     string
-	byRecord map[string]string
-	used     map[string]bool
-	order    []string
-	drawn    map[string]func() ([]byte, error)
+	namesOnly bool
+	root      string
+	byRecord  map[string]string
+	used      map[string]bool
+	order     []string
+	drawn     map[string]func() ([]byte, error)
 }
 
 func newWorkspaceExportFilePlacer() *workspaceExportFilePlacer {

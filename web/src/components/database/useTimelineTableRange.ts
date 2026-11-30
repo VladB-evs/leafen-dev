@@ -58,7 +58,7 @@ export function timelineTableCells({ snapshot, readOnly, operations, run, makeRo
         makeRows(rows.map((row, at) => ({ ...row, values: { ...row.values, ...kept(row, lines[at]) } })), lines.slice(rows.length), paste.after);
         return;
       }
-      write(new Map(rows.map((row, at) => [row.id, Object.fromEntries(Object.entries(kept(row, lines[at])).map(([id, value]) => [id, value.value]))])));
+      write(new Map(rows.flatMap((row, at) => Object.keys(kept(row, lines[at])).length ? [[row.id, Object.fromEntries(Object.entries(kept(row, lines[at])).map(([id, value]) => [id, value.value]))] as const] : [])));
     },
   };
 }

@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Om Leafen",
+      "preferences": "Indstillinger…",
+      "restartToUpdate": "Genstart for at anvende opdateringen",
+      "checkForUpdates": "Søg efter opdateringer…",
+      "downloadingUpdate": "Downloader opdatering ({{percent}} %)",
+      "services": "Tjenester",
+      "hide": "Skjul Leafen",
+      "hideOthers": "Skjul andre",
+      "showAll": "Vis alle",
+      "quitWithoutSavingTabs": "Afslut uden at gemme faner",
+      "quit": "Afslut",
+      "exitWithoutSavingTabs": "Afslut uden at gemme faner",
+      "exit": "Afslut"
+    },
+    "file": {
+      "title": "Fil",
+      "newTab": "Ny fane",
+      "newWindow": "Nyt vindue",
+      "reopenClosedTab": "Genåbn senest lukkede fane",
+      "closeTab": "Luk fane",
+      "print": "Udskriv…"
+    },
+    "edit": {
+      "title": "Rediger",
+      "undo": "Fortryd",
+      "redo": "Annullér fortryd",
+      "cut": "Klip",
+      "copy": "Kopiér",
+      "copyPageLink": "Kopiér link til nuværende side",
+      "copyPageName": "Kopiér navnet på nuværende side",
+      "paste": "Indsæt",
+      "pasteAndMatchStyle": "Indsæt og tilpas typografi",
+      "selectAll": "Vælg alle",
+      "speech": "Tale",
+      "startSpeaking": "Start talen",
+      "stopSpeaking": "Stop talen"
+    },
+    "view": {
+      "title": "Vis",
+      "reload": "Genindlæs",
+      "forceReload": "Gennemtving genindlæsning",
+      "developerTools": "Slå udviklerværktøjer til/fra",
+      "sidebar": "Vis/skjul sidemenu",
+      "zoomIn": "Zoom ind",
+      "zoomOut": "Zoom ud",
+      "actualSize": "Faktisk størrelse",
+      "fullScreen": "Slå fuld skærm til/fra"
+    },
+    "history": {
+      "title": "Historik",
+      "back": "Tilbage",
+      "forward": "Fremad"
+    },
+    "window": {
+      "title": "Vindue",
+      "minimize": "Minimer",
+      "zoom": "Zoom",
+      "maximize": "Maksimer",
+      "previousTab": "Vis forrige fane",
+      "nextTab": "Vis næste fane",
+      "bringAllToFront": "Bring alle til forsiden"
+    },
+    "help": {
+      "title": "Hjælp",
+      "troubleshooting": "Fejlfinding",
+      "showLogsInFinder": "Vis logfiler i Finder",
+      "showLogsInExplorer": "Vis logfiler i Stifinder",
+      "openConsole": "Åbn Konsol",
+      "documentation": "Åbn hjælp og dokumentation",
+      "whatsNewMac": "Åbn Hvad er nyt i Leafen til macOS",
+      "whatsNewWindows": "Åbn Hvad er nyt i Leafen til Windows"
+    }
+  },
+  "update": {
+    "noConnection": "Kunne ikke få forbindelse til opdateringsserveren. Tjek internetforbindelsen, og prøv igen lidt senere.",
+    "latest": "Denne kopi af Leafen er den nyeste version.",
+    "downloading": "En nyere version af Leafen downloades i baggrunden. Når den er klar, giver appmenuen mulighed for at genstarte appen med den.",
+    "available": "En ny version af Leafen er tilgængelig. Opdater den fra Microsoft Store, eller download den nye zip-fil.",
+    "openDownloadPage": "Vil du åbne downloadsiden?"
+  },
+  "tray": {
+    "serving": "Serverer arbejdsområdet",
+    "toggleCommandSearch": "Slå kommandosøgning til/fra",
+    "changeCommandSearchKey": "Skift genvej til Kommandosøgning",
+    "menuBarIcon": "Vis Leafen i menulinjen",
+    "quit": "Afslut Leafen",
+    "launch": "Åbn præferencer",
+    "openAtLogin": "Åbn Leafen ved login",
+    "quickSearch": "Aktivér hurtig søgning",
+    "keepInBackground": "Kør i baggrunden",
+    "showImmediately": "Vis øjeblikkeligt"
+  },
+  "tabs": {
+    "newTab": "Ny fane",
+    "back": "Tilbage",
+    "forward": "Fremad",
+    "openSidebar": "Åbn sidemenu",
+    "closeSidebar": "Luk sidemenu",
+    "closeTab": "Luk fanen, {{title}}",
+    "untitled": "Fane",
+    "appMenu": "Appmenu",
+    "inbox": "Indbakke",
+    "compose": "Ny",
+    "untitledGroup": "Gruppe uden titel",
+    "groupHead_one": "{{name}}, {{count}} fane",
+    "groupHead_other": "{{name}}, {{count}} faner",
+    "expandGroup": "Udvid {{name}}",
+    "collapseGroup": "Skjul {{name}}"
+  },
+  "caption": {
+    "minimize": "Minimer",
+    "maximize": "Maksimer",
+    "restore": "Gendan",
+    "close": "Luk"
+  },
+  "text": {
+    "addToDictionary": "Tilføj til ordbog",
+    "disableSpellCheck": "Deaktiver stavekontrol",
+    "enableSpellCheck": "Aktivér stavekontrol",
+    "openLinkInNewTab": "Åbn link i ny fane",
+    "openLinkInNewWindow": "Åbn link i nyt vindue",
+    "openLinkInBrowser": "Åbn linket i browseren",
+    "copyEmail": "Kopiér e-mailadresse",
+    "copyLink": "Kopiér link",
+    "copyImage": "Kopiér billede",
+    "copyImageAddress": "Kopiér billedadresse",
+    "lookUp": "Slå op: »{{text}}«",
+    "searchWithGoogle": "Søg med Google"
+  },
+  "panel": {
+    "imageFiles": "Billedfiler",
+    "audioFiles": "Lydfiler",
+    "videoFiles": "Videofiler",
+    "customFiles": "Brugerdefinerede filer",
+    "extensionFile": "{{kind}}-fil (.{{extension}})",
+    "format": "Format:",
+    "allFiles": "Alle filer"
+  },
+  "fatal": {
+    "windowFailed": "Leafen kunne ikke åbne vinduet: {{error}}",
+    "webviewMissing": "Leafen skal bruge Microsoft Edge WebView2 Runtime for at åbne vinduet. Vælg OK for at åbne siden, hvor den tilbydes, installér den, og åbn Leafen igen."
+  }
+}

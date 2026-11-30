@@ -18,7 +18,8 @@
     "Apps": "Приложения"
   },
   "itemStatus": "{{label}}, {{position}} от {{total}}. Натиснете Enter за вмъкване.",
-  "listStatus": "Налични блокови команди: {{total}}",
+  "listStatus_one": "{{count}} налична команда за блок",
+  "listStatus_other": "{{count}} налични команди за блок",
   "noBlocks": "Няма намерени блокове",
   "noBlocksFor": "Няма намерени блокове за „{{query}}“",
   "inlineEmoji": "Емоджи",

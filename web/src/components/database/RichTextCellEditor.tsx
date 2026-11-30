@@ -13,7 +13,7 @@ import { pasteAtBodyStart } from "../editor/pageBodyStart";
 import { pastedLines, titleCellPaste, titlePaste } from "../page/titlePaste";
 import { i18next } from "@/i18n";
 import { graphWireBounds } from "@/contentGraphWire.generated";
-import { activeNumberLocale } from "@/lib/i18n";
+import { countText } from "@/lib/i18n";
 import { useOptionalProductToast } from "@/lib/productToast";
 import { cellRangeFormat, cellSpansOrText, colorCellRange, linkCellRange, toggleCellMark, unlinkCellRange } from "./richTextCellModel";
 import { createRichTextCellEngine, fieldElementAttributes, type CellCommentPending, type RichTextCellEngine, type RichTextCellChange } from "./richTextCellEngine";
@@ -260,7 +260,7 @@ export function RichTextCellEditor(props: {
             if (!latest.current.titleCell && !latest.current.textCell) return kept;
             const fitted = titleCellPaste(kept, around, latest.current.titleCell ? graphWireBounds.titleRunes : graphWireBounds.textCharacters);
             if (fitted === null) toastRef.current?.notify(latest.current.titleCell ? i18next.t("pageHeader:titlePasteTooLong",
-              { max: graphWireBounds.titleRunes.toLocaleString(activeNumberLocale()) }) : i18next.t("editor:pasteRefused"), "error");
+              { count: graphWireBounds.titleRunes, max: countText(graphWireBounds.titleRunes) }) : i18next.t("editor:pasteRefused"), "error");
             return fitted;
           }
           const paste = titlePaste(text, around);

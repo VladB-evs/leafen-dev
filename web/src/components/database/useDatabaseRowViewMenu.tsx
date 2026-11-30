@@ -1,13 +1,14 @@
 import { Fragment, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ArchiveIcon, BulletedListIcon, CardLayoutIcon, ClockIcon, CommentIcon, Copy, Download, EyeIcon, FullPagePeekIcon, LinkIcon, LockIcon, NewWindowIcon, OpenInNew,
-  Pencil as SuggestIcon, PresentIcon, RenameInPlaceIcon, SidePeekIcon, SmileIcon, Star, StarFilled, SuggestEditIcon, Trash, UnlockIcon, Upload,
+  ArchiveIcon, BulletedListIcon, CardLayoutIcon, ClockIcon, CommentIcon, ComposeIcon, Copy, Download, EyeIcon, FullPagePeekIcon, LinkIcon, LockIcon, NewWindowIcon, OpenInNew,
+  Pencil as SuggestIcon, PresentIcon, SidePeekIcon, SmileIcon, Star, StarFilled, SuggestEditIcon, Trash, UnlockIcon, Upload,
 } from "@/icons/leafen";
 import { matchesKeyboardShortcut } from "@/lib/keyboardShortcuts";
 import type { DatabaseRowPageOpenMode } from "@/lib/databaseRowPageService";
 import { NativeActionMenuItem, NativeMenuSeparator } from "@/lib/nativeActionMenu";
 import type { PageSuggestingControl } from "../RowMenu";
+import { BadgedLabel } from "../BadgedLabel";
 import { RowMenuBesideSubmenu, RowMenuSubmenuRow } from "../RowMenuSubmenus";
 import { useSubmenuHover } from "../PageMenu";
 import styles from "../RowMenu.module.css";
@@ -17,6 +18,7 @@ import { PropertyIcon } from "./PropertyIcon";
 import { SidePeekContext } from "./databaseRowOpeners";
 import type { DatabaseRowMoveTargetSearch } from "./useDatabaseRowMoveTargets";
 import { menuKeyHint } from "@/lib/menuKeyHint";
+import type { DimmedRowTip } from "@/lib/dimmedRowTips";
 
 /** A row's ways to open, from its menu's "다음에서 열기 ›". */
 export type DatabaseRowMenuOpenMode = DatabaseRowPageOpenMode | "new_tab";
@@ -56,7 +58,7 @@ export type DatabaseRowMenuLines = {
 export function useDatabaseRowViewMenu({
   query, busy, readOnly, archived, favorite, lines, lock, suggesting, moveTargets, searchMoveTargets,
   onFavorite, onOpenMode, onOpenWindow, onCopyLink, copyLinkLabel, onDuplicate, onMove, onPreviewMove, onOpenMove, onImport, onExport, onHistory,
-  onArchive, onTrash, onClose,
+  onArchive, onTrash, onClose, moveTip,
 }: {
   query: string;
   busy: boolean;
@@ -85,6 +87,8 @@ export function useDatabaseRowViewMenu({
   onArchive?: (archived: boolean) => Promise<void>;
   onTrash?: () => Promise<void>;
   onClose: () => void;
+  /** "옮기기" dimmed without the row page's full access, its reason beside it (usePageMoveTip). */
+  moveTip?: DimmedRowTip;
 }) {
   const { t } = useTranslation(["rowMenu", "databaseView", "topBar", "blockHandle"]);
   const [submenu, setSubmenu] = useState<{ kind: "properties" | "openIn"; row: HTMLElement } | null>(null);
@@ -120,7 +124,7 @@ export function useDatabaseRowViewMenu({
     <NativeActionMenuItem key={key} type="button" className={`${styles.item} ${options.className ?? ""}`} data-menu-item role={options.role ?? "menuitem"}
       aria-checked={options.checked} disabled={busy || options.disabled} onClick={onClick} {...options.data}>
       {icon}
-      <span>{label}{options.badge ? <span className={styles.itemBadge}>{options.badge}</span> : null}</span>
+      <BadgedLabel label={label} badge={options.badge} badgeClassName={styles.itemBadge} />
       {options.hint ? <span className={styles.itemHint}>{options.hint}</span> : null}
     </NativeActionMenuItem>
   ) : null);
@@ -154,7 +158,7 @@ export function useDatabaseRowViewMenu({
     onDuplicate ? item("duplicate", t("rowMenu:actions.duplicate"), <Copy size="regular" aria-hidden="true" />, () => void onDuplicate(),
       { hint: menuKeyHint("⌘D"), disabled: readOnly }) : null,
     onMove && visible(t("rowMenu:actions.moveTo")) ? (
-      <DatabaseRowMoveSubmenu key="move" busy={busy} disabled={readOnly} hint={menuKeyHint("⌘⇧P")} moveTargets={moveTargets}
+      <DatabaseRowMoveSubmenu key="move" busy={busy} disabled={readOnly || Boolean(moveTip)} tip={readOnly ? undefined : moveTip} hint={menuKeyHint("⌘⇧P")} moveTargets={moveTargets}
         searchMoveTargets={searchMoveTargets} onMove={onMove} onPreviewMove={onPreviewMove} onOpen={onOpenMove} />
     ) : null,
     lock ? item("lock", t(lock.locked ? "rowMenu:actions.unlockPage" : "rowMenu:actions.lockPage"),
@@ -182,7 +186,8 @@ export function useDatabaseRowViewMenu({
     // ⌘/ over the row or card alone: Notion's page item menu (seen 2026-11-12) — icon, favorite, name,
     // properties | the opens | link, duplicate, move, archive, trash | comment, suggesting | presenting here.
     [icon, favoriteLine,
-      pageItem.onRename && !readOnly ? item("rename", t("rowMenu:actions.rename"), <RenameInPlaceIcon size="regular" aria-hidden="true" />,
+      // Its "이름 바꾸기", the pencil in a square of every page menu's (Notion's "compose", seen 2026-11-29).
+      pageItem.onRename && !readOnly ? item("rename", t("rowMenu:actions.rename"), <ComposeIcon size="regular" aria-hidden="true" />,
         later(pageItem.onRename), { hint: menuKeyHint("⌘⇧R"), data: { "data-row-rename-action": "" } }) : null,
       properties],
     opens,

@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Om Leafen",
+      "preferences": "Inställningar…",
+      "restartToUpdate": "Starta om för att tillämpa uppdateringen",
+      "checkForUpdates": "Sök efter uppdateringar…",
+      "downloadingUpdate": "Laddar ned uppdatering ({{percent}} %)",
+      "services": "Tjänster",
+      "hide": "Dölj Leafen",
+      "hideOthers": "Dölj övriga",
+      "showAll": "Visa alla",
+      "quitWithoutSavingTabs": "Avsluta utan att spara flikar",
+      "quit": "Avsluta",
+      "exitWithoutSavingTabs": "Stäng utan att spara flikar",
+      "exit": "Stäng"
+    },
+    "file": {
+      "title": "Fil",
+      "newTab": "Ny flik",
+      "newWindow": "Nytt fönster",
+      "reopenClosedTab": "Öppna senast stängda flik igen",
+      "closeTab": "Stäng flik",
+      "print": "Skriv ut…"
+    },
+    "edit": {
+      "title": "Redigera",
+      "undo": "Ångra",
+      "redo": "Gör om",
+      "cut": "Klipp",
+      "copy": "Kopiera",
+      "copyPageLink": "Kopiera länk till aktuell sida",
+      "copyPageName": "Kopiera namnet på aktuell sida",
+      "paste": "Klistra in",
+      "pasteAndMatchStyle": "Klistra in och matcha stil",
+      "selectAll": "Markera allt",
+      "speech": "Tal",
+      "startSpeaking": "Börja tala",
+      "stopSpeaking": "Sluta tala"
+    },
+    "view": {
+      "title": "Visa",
+      "reload": "Läs in igen",
+      "forceReload": "Tvinga omläsning",
+      "developerTools": "Växla utvecklarverktyg",
+      "sidebar": "Visa/dölj sidofält",
+      "zoomIn": "Zooma in",
+      "zoomOut": "Zooma ut",
+      "actualSize": "Faktisk storlek",
+      "fullScreen": "Växla helskärm"
+    },
+    "history": {
+      "title": "Historik",
+      "back": "Tillbaka",
+      "forward": "Nästa"
+    },
+    "window": {
+      "title": "Fönster",
+      "minimize": "Minimera",
+      "zoom": "Zooma",
+      "maximize": "Maximera",
+      "previousTab": "Visa föregående flik",
+      "nextTab": "Visa nästa flik",
+      "bringAllToFront": "Lägg alla fönster överst"
+    },
+    "help": {
+      "title": "Hjälp",
+      "troubleshooting": "Felsökning",
+      "showLogsInFinder": "Visa loggar i Finder",
+      "showLogsInExplorer": "Visa loggar i Utforskaren",
+      "openConsole": "Öppna Konsol",
+      "documentation": "Öppna hjälp och dokumentation",
+      "whatsNewMac": "Öppna nyheter i Leafen för macOS",
+      "whatsNewWindows": "Öppna nyheter i Leafen för Windows"
+    }
+  },
+  "update": {
+    "noConnection": "Det gick inte att nå uppdateringsservern. Kontrollera internetanslutningen och försök igen lite senare.",
+    "latest": "Den här kopian av Leafen är den nyaste versionen.",
+    "downloading": "En nyare version av Leafen laddas ner i bakgrunden. När den är klar erbjuder appmenyn att starta om i den.",
+    "available": "En ny version av Leafen finns tillgänglig. Uppdatera den från Microsoft Store eller ladda ner den nya zip-filen.",
+    "openDownloadPage": "Öppna nedladdningssidan?"
+  },
+  "tray": {
+    "serving": "Visar den här arbetsytan",
+    "toggleCommandSearch": "Växla kommandosökning",
+    "changeCommandSearchKey": "Ändra snabbkommando för kommandosökning",
+    "menuBarIcon": "Visa Leafen i menyfältet",
+    "quit": "Avsluta Leafen",
+    "launch": "Öppna inställningar",
+    "openAtLogin": "Öppna Leafen vid inloggning",
+    "quickSearch": "Aktivera snabbsökning",
+    "keepInBackground": "Behåll i bakgrunden",
+    "showImmediately": "Visa omedelbart"
+  },
+  "tabs": {
+    "newTab": "Ny flik",
+    "back": "Tillbaka",
+    "forward": "Framåt",
+    "openSidebar": "Öppna sidofältet",
+    "closeSidebar": "Stäng sidofältet",
+    "closeTab": "Stäng fliken {{title}}",
+    "untitled": "Flik",
+    "appMenu": "Appmeny",
+    "inbox": "Inkorg",
+    "compose": "Ny",
+    "untitledGroup": "Namnlös grupp",
+    "groupHead_one": "{{name}}, {{count}} flik",
+    "groupHead_other": "{{name}}, {{count}} flikar",
+    "expandGroup": "Expandera {{name}}",
+    "collapseGroup": "Dölj {{name}}"
+  },
+  "caption": {
+    "minimize": "Minimera",
+    "maximize": "Maximera",
+    "restore": "Återställ",
+    "close": "Stäng"
+  },
+  "text": {
+    "addToDictionary": "Lägg till i ordlista",
+    "disableSpellCheck": "Inaktivera stavningskontroll",
+    "enableSpellCheck": "Aktivera stavningskontroll",
+    "openLinkInNewTab": "Öppna länken i en ny flik",
+    "openLinkInNewWindow": "Öppna länken i ett nytt fönster",
+    "openLinkInBrowser": "Öppna länk i webbläsaren",
+    "copyEmail": "Kopiera e-postadress",
+    "copyLink": "Kopiera länk",
+    "copyImage": "Kopiera bild",
+    "copyImageAddress": "Kopiera bildadress",
+    "lookUp": "Slå upp ”{{text}}”",
+    "searchWithGoogle": "Sök med Google"
+  },
+  "panel": {
+    "imageFiles": "Bildfiler",
+    "audioFiles": "Ljudfiler",
+    "videoFiles": "Videofiler",
+    "customFiles": "Anpassade filer",
+    "extensionFile": "{{kind}}-fil (.{{extension}})",
+    "format": "Format:",
+    "allFiles": "Alla filer"
+  },
+  "fatal": {
+    "windowFailed": "Det gick inte att öppna Leafens fönster: {{error}}",
+    "webviewMissing": "Leafen behöver Microsoft Edge WebView2 Runtime för att öppna sitt fönster. Välj OK för att öppna sidan där du kan hämta det, installera det och öppna Leafen igen."
+  }
+}

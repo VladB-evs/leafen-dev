@@ -42,6 +42,7 @@ export function withoutPages(current: Bootstrap, pageIds: ReadonlySet<string>): 
     pageFavorites: (current.pageFavorites ?? []).filter(({ pageId }) => kept(pageId)),
     databaseFavorites: (current.databaseFavorites ?? []).filter(({ pageId }) => kept(pageId)),
     inlineDatabases: (current.inlineDatabases ?? []).filter(({ pageId }) => kept(pageId)),
+    ...(current.pageLinks ? { pageLinks: current.pageLinks.filter(({ pageId }) => kept(pageId)) } : {}),
     ...(current.sharedPageIds ? { sharedPageIds: current.sharedPageIds.filter(kept) } : {}),
     ...(current.workspaceWidePageIds ? { workspaceWidePageIds: current.workspaceWidePageIds.filter(kept) } : {}),
   };
@@ -60,6 +61,7 @@ function appendBootstrapPage(current: Bootstrap | null, page: Bootstrap, listed:
       pageFavorites: [...(page.pageFavorites ?? [])],
       databaseFavorites: [...(page.databaseFavorites ?? [])],
       inlineDatabases: [...(page.inlineDatabases ?? [])],
+      ...(page.pageLinks ? { pageLinks: [...page.pageLinks] } : {}),
       ...(page.sharedPageIds ? { sharedPageIds: [...page.sharedPageIds] } : {}),
       ...(page.workspaceWidePageIds ? { workspaceWidePageIds: [...page.workspaceWidePageIds] } : {}),
       workspaceRefreshTokens: [...page.workspaceRefreshTokens],
@@ -91,6 +93,8 @@ function appendBootstrapPage(current: Bootstrap | null, page: Bootstrap, listed:
     databaseFavorites: [...(current.databaseFavorites ?? []), ...(page.databaseFavorites ?? [])],
     // And the databases its pages hold.
     inlineDatabases: [...(current.inlineDatabases ?? []), ...(page.inlineDatabases ?? [])],
+    // And the pages they link to.
+    ...(current.pageLinks || page.pageLinks ? { pageLinks: [...(current.pageLinks ?? []), ...(page.pageLinks ?? [])] } : {}),
     ...sharedPageIds,
     ...workspaceWidePageIds,
     workspaceRefreshTokens: [

@@ -16,8 +16,9 @@ database's views are in the Databases chapters
 ## The shortcuts window
 
 Cmd+Option+/ (Ctrl+Alt+/ on Windows and Linux) opens **Keyboard shortcuts**:
-the shortcuts in three lists, **Popular**, **Create & style** and **Edit &
-move**, with **Search shortcuts…** to find one. The window shows the keys of
+the shortcuts in tabs — **Popular**, **Create & style**, **Edit & move**,
+**Markdown**, **Commands** and **Slash commands**, those the window has no
+room for under **more…** — with **Search…** to find one. The window shows the keys of
 the computer you are on. Some shortcuts below are not in the window and work
 all the same.
 

@@ -7,6 +7,7 @@ import type { TFunction } from "i18next";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorField } from "@/lib/errorField";
+import { joinSentences } from "@/lib/sentenceGap";
 
 type NotionImportScope = Awaited<ReturnType<typeof api.notionImportScope>>;
 
@@ -20,7 +21,7 @@ export type NotionImportScopeFailure = { at: "list" | "more"; query: string; tex
 /** A failed read's line: the words searched for, then why Notion's request failed. */
 function scopeFailureText(t: TFunction, error: unknown, query: string) {
   const why = notionRequestFailureText(t, error, query ? "" : t("importDialog:cantScanRoots"), true);
-  return query ? [t("importDialog:rootSearchFailed", { query }), why].filter(Boolean).join(" ") : why;
+  return query ? joinSentences([t("importDialog:rootSearchFailed", { query }), why]) : why;
 }
 
 function mergeNotionImportRoots(

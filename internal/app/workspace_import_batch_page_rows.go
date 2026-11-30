@@ -120,8 +120,28 @@ func (r *durableJobRunner) makeWorkspaceImportBatchPageRows(
 				}
 			case payload.ParentPageID != "":
 				input.ParentID = payload.ParentPageID
+			case payload.DataSourceID != "":
+				// It waits at the private top to become the database's row.
+				code, waits, err := admitWorkspaceImportBatchRow(txApp, job, payload.DataSourceID, row.Position, hold)
+				if err != nil {
+					return err
+				}
+				if waits {
+					waiting = true
+					break turn
+				}
+				if code != "" {
+					refused[row.Position] = code
+					continue
+				}
+				input.AwaitsRow = true
 			default:
 				input.TeamspaceID = payload.TeamspaceID
+				after, err := workspaceImportBatchTopBefore(txApp, job.ID, row.PageID)
+				if err != nil {
+					return err
+				}
+				input.Place.After = after
 			}
 			input.Imported = true
 			_, status, err := admitPageCreationTransaction(txApp, job.Owner, input)
@@ -150,12 +170,28 @@ func (r *durableJobRunner) makeWorkspaceImportBatchPageRows(
 	// A page made under a wiki's page becomes the wiki's, a batch's top page
 	// a database's row (settleWorkspaceImportBatchPage); asked again on a stop.
 	if r.ygo != nil {
+		// The pages under one that waits or was taken out go as it does, so
+		// nothing goes into them meanwhile.
+		held, removed := map[int]bool{}, map[int]bool{}
 		for _, row := range rows {
 			if !made[row.Position] {
 				continue
 			}
-			if err := r.settleWorkspaceImportBatchPage(ctx, job, payload, row); err != nil {
-				return err
+			waits, gone := held[row.ParentPosition], removed[row.ParentPosition]
+			if !waits && !gone {
+				var err error
+				if waits, gone, err = r.settleWorkspaceImportBatchPage(ctx, job, payload, row, hold); err != nil {
+					return err
+				}
+			}
+			if waits || gone {
+				delete(made, row.Position)
+			}
+			if waits {
+				held[row.Position], waiting = true, true
+			}
+			if gone {
+				removed[row.Position], refused[row.Position] = true, errorCodePermissionDenied
 			}
 		}
 	}

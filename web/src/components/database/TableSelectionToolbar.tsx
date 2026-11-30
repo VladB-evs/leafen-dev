@@ -141,11 +141,11 @@ function SelectionToolbar({
               onKeyDown={event => { menu.menuProps.onKeyDown(event); layer.onKeyDown(event); }}>
               <NativeMenuItem state={menu.state} itemKey="duplicate" className={styles.selectionMenuItem}>
                 {({ labelProps }) => <><Copy size="regular" aria-hidden="true" /> <span {...labelProps}>{t("duplicate")}</span>
-                  <kbd className={styles.selectionMenuShortcut}>{menuKeyHint("⌘D")}</kbd></>}
+                  <kbd className={styles.selectionMenuShortcut} data-key-hint>{menuKeyHint("⌘D")}</kbd></>}
               </NativeMenuItem>
               <NativeMenuItem state={menu.state} itemKey="delete" className={styles.selectionMenuItem}>
                 {({ labelProps }) => <><Trash size="regular" aria-hidden="true" /> <span {...labelProps}>{t("moveSelectedToTrash")}</span>
-                  <kbd className={styles.selectionMenuShortcut}>Del</kbd></>}
+                  <kbd className={styles.selectionMenuShortcut} data-key-hint>Del</kbd></>}
               </NativeMenuItem>
             </div>
           )}

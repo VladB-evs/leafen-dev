@@ -14,6 +14,14 @@
         "stateCheckAction": "Aggiorna l'elenco degli indirizzi email e controlla il messaggio di verifica prima di riprovare."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Salva la lingua dell'account",
+        "deniedEffect": "La tua lingua non è stata salvata.",
+        "uncertainEffect": "Leafen non è riuscito a confermare se la tua lingua è stata salvata.",
+        "stateCheckAction": "Premi di nuovo \"Continua\"."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Carica impostazioni di notifica",
@@ -677,6 +685,10 @@
     "reference": "Riferimento"
   },
   "meanings": {
+    "addressNotLeafen": "Questo indirizzo non raggiunge Leafen al momento: qualcos'altro ha risposto al suo posto.",
+    "temporaryAddressAskNew": "È un indirizzo temporaneo che cambia ogni volta che Leafen si avvia di nuovo. Chiedi a un amministratore il nuovo indirizzo.",
+    "askLeafenAddressNow": "Controlla l'indirizzo o chiedi a un amministratore se l'indirizzo di Leafen è cambiato.",
+    "safeRetryAtLeafenAddress": "Non è arrivato nulla a Leafen, quindi puoi ripetere l'operazione senza rischi all'indirizzo di Leafen.",
     "samlAccountCreationOff": "Questa organizzazione non crea nuovi account tramite l'accesso aziendale.",
     "samlAccountCreationOffNext": "Chiedi all'amministratore della tua organizzazione di invitarti.",
     "samlRetryAfterInvite": "Accedi di nuovo dopo aver ricevuto l'invito.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Sposta la cartella dei dati su un disco più grande.",
     "railwayVolumeAlmostFull": "Il volume Railway del server è quasi pieno.",
     "railwayVolumeTooSmall": "Il volume Railway del server è troppo piccolo per contenere questi dati.",
-    "growRailwayVolume": "In Railway, apri il volume del servizio Leafen e scegli Live Resize. I volumi possono crescere con i piani Hobby e Pro; il volume di un piano Trial o Free resta a 0,5 GB.",
+    "growRailwayVolume": "Nel progetto Railway, apri il volume collegato al servizio e scegli Live Resize. I volumi si espandono nei piani Hobby e Pro; in un piano Trial o Free il volume resta a 0,5 GB.",
     "readDoesNotChangeSavedData": "Questa lettura non modifica i dati salvati, quindi puoi riprovare senza rischi.",
     "reloadCurrentBackupBeforeChoosingAnother": "Ricarica il backup attuale prima di scegliere un'altra azione.",
     "reloadCurrentBackupStateBeforeContinuing": "Ricarica lo stato attuale del backup prima di continuare.",
@@ -887,6 +899,9 @@
     "otherWorkspaceCantMoveOrLink": "Non è possibile spostare o collegare elementi tra spazi di lavoro.",
     "makeItAnewInThatWorkspace": "Creala in quello spazio di lavoro e copiane il contenuto. Una pagina intera si sposta o si copia lì da Sposta in, scegliendo lo spazio di lavoro.",
     "otherWorkspaceRefusedAgain": "Un nuovo tentativo viene rifiutato per lo stesso motivo.",
+    "destinationReadOnly": "La pagina di destinazione consente solo di visualizzare o commentare, quindi non è possibile modificarla.",
+    "chooseEditablePlaceOrAskEdit": "Scegli un luogo che puoi modificare oppure chiedi l'accesso in modifica a quella pagina.",
+    "destinationReadOnlyRefusedAgain": "I nuovi tentativi verranno rifiutati finché non potrai modificare quella pagina.",
     "signInEndedForThisBrowser": "L'accesso di questo browser è scaduto o è stato terminato.",
     "signInEndedForThisApp": "L'accesso di questa app è scaduto o è stato terminato.",
     "signInAgainToContinue": "Effettua nuovamente l'accesso per continuare.",
@@ -914,6 +929,9 @@
     "pageInTrashCantChange": "Una pagina nel Cestino non può essere modificata finché non viene ripristinata.",
     "restorePageThenTryAgain": "Ripristina la pagina dal Cestino, poi riprova.",
     "tryAgainOnceRestored": "Riprovare non funzionerà finché la pagina non viene ripristinata.",
+    "databaseItemInTrashCantChange": "Un elemento di database nel Cestino non può essere modificato finché non viene ripristinato.",
+    "restoreDatabaseItemThenTryAgain": "Ripristina l'elemento dal Cestino e riprova.",
+    "tryAgainOnceDatabaseItemRestored": "Non servirà riprovare finché l'elemento non viene ripristinato.",
     "optionNameHasComma": "Il nome di un'opzione non può contenere una virgola (,).",
     "takeCommaOutOrSplitOption": "Rimuovi la virgola oppure crea due opzioni.",
     "optionRefusedUntilRenamed": "Riprova dopo aver cambiato il nome.",

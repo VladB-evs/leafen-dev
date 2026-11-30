@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Leafen туралы",
+      "preferences": "Параметрлер…",
+      "restartToUpdate": "Жаңартуды қолдану үшін қайта іске қосу",
+      "checkForUpdates": "Жаңартуларды тексеру…",
+      "downloadingUpdate": "Жаңарту жүктелуде ({{percent}}%)",
+      "services": "Қызметтер",
+      "hide": "Leafen жасыру",
+      "hideOthers": "Басқаларын жасыру",
+      "showAll": "Барлығын көрсету",
+      "quitWithoutSavingTabs": "Қойындыларды сақтамай шығу",
+      "quit": "Шығу",
+      "exitWithoutSavingTabs": "Қойындыларды сақтамай шығу",
+      "exit": "Шығу"
+    },
+    "file": {
+      "title": "Файл",
+      "newTab": "Жаңа қойынды",
+      "newWindow": "Жаңа терезе",
+      "reopenClosedTab": "Соңғы жабылған қойындыны қайта ашу",
+      "closeTab": "Қойындыны жабу",
+      "print": "Басып шығару…"
+    },
+    "edit": {
+      "title": "Өңдеу",
+      "undo": "Болдырмау",
+      "redo": "Қайталау",
+      "cut": "Қиып алу",
+      "copy": "Көшіру",
+      "copyPageLink": "Ағымдағы беттің сілтемесін көшіру",
+      "copyPageName": "Ағымдағы беттің атауын көшіру",
+      "paste": "Қою",
+      "pasteAndMatchStyle": "Қою және стильді сәйкестендіру",
+      "selectAll": "Барлығын таңдау",
+      "speech": "Сөйлеу",
+      "startSpeaking": "Сөйлеуді бастау",
+      "stopSpeaking": "Сөйлеуді тоқтату"
+    },
+    "view": {
+      "title": "Көрініс",
+      "reload": "Қайта жүктеу",
+      "forceReload": "Мәжбүрлеп қайта жүктеу",
+      "developerTools": "Әзірлеуші құралдарын қосу/өшіру",
+      "sidebar": "Бүйір тақтаны көрсету/жасыру",
+      "zoomIn": "Үлкейту",
+      "zoomOut": "Кішірейту",
+      "actualSize": "Нақты өлшем",
+      "fullScreen": "Толық экранды қосу/өшіру"
+    },
+    "history": {
+      "title": "Тарих",
+      "back": "Артқа",
+      "forward": "Алға"
+    },
+    "window": {
+      "title": "Терезе",
+      "minimize": "Кішірейту",
+      "zoom": "Үлкейту",
+      "maximize": "Үлкейту",
+      "previousTab": "Алдыңғы қойындыны көрсету",
+      "nextTab": "Келесі қойындыны көрсету",
+      "bringAllToFront": "Барлығын алдыға шығару"
+    },
+    "help": {
+      "title": "Анықтама",
+      "troubleshooting": "Ақаулықтарды жою",
+      "showLogsInFinder": "Журналдарды Finder-де көрсету",
+      "showLogsInExplorer": "Журналдарды Explorer-де көрсету",
+      "openConsole": "Консольді ашу",
+      "documentation": "Анықтама мен құжаттаманы ашу",
+      "whatsNewMac": "macOS үшін Leafen жаңалықтарын ашу",
+      "whatsNewWindows": "Windows үшін Leafen жаңалықтарын ашу"
+    }
+  },
+  "update": {
+    "noConnection": "Жаңарту серверіне қосылу мүмкін болмады. Интернет байланысын тексеріп, сәл кейінірек қайталап көріңіз.",
+    "latest": "Leafen-нің бұл көшірмесі — ең жаңа нұсқа.",
+    "downloading": "Жаңарақ Leafen нұсқасы артқы фонда жүктеліп жатыр. Ол дайын болғанда, қолданба мәзірінен қайта іске қосып, жаңа нұсқаға көшуге болады.",
+    "available": "Leafen-нің жаңа нұсқасы шықты. Оны Microsoft Store арқылы жаңартыңыз немесе жаңа zip файлын жүктеп алыңыз.",
+    "openDownloadPage": "Жүктеу беті ашылсын ба?"
+  },
+  "tray": {
+    "serving": "Осы жұмыс кеңістігі сервер ретінде ашылуда",
+    "toggleCommandSearch": "Пәрмен іздеуді қосу/өшіру",
+    "changeCommandSearchKey": "Пәрмен іздеу тіркесімін өзгерту",
+    "menuBarIcon": "Leafen-ді мәзір жолағында көрсету",
+    "quit": "Leafen-нен шығу",
+    "launch": "Іске қосу параметрлері",
+    "openAtLogin": "Кіру кезінде Leafen-ді ашу",
+    "quickSearch": "Жылдам іздеуді қосу",
+    "keepInBackground": "Фонда жұмысты жалғастыру",
+    "showImmediately": "Бірден көрсету"
+  },
+  "tabs": {
+    "newTab": "Жаңа қосымша",
+    "back": "Артқа",
+    "forward": "Алға",
+    "openSidebar": "Бүйір тақтаны ашу",
+    "closeSidebar": "Бүйір тақтаны жабу",
+    "closeTab": "{{title}} қосымшасын жабу",
+    "untitled": "Қосымша",
+    "appMenu": "Қолданба мәзірі",
+    "inbox": "Кіріс жәшігі",
+    "compose": "Жаңа",
+    "untitledGroup": "Атаусыз топ",
+    "groupHead_one": "{{name}}, {{count}} қосымша",
+    "groupHead_other": "{{name}}, {{count}} қосымша",
+    "expandGroup": "{{name}} жаю",
+    "collapseGroup": "{{name}} жию"
+  },
+  "caption": {
+    "minimize": "Кішірейту",
+    "maximize": "Үлкейту",
+    "restore": "Қалпына келтіру",
+    "close": "Жабу"
+  },
+  "text": {
+    "addToDictionary": "Сөздікке қосу",
+    "disableSpellCheck": "Емле тексеруді өшіру",
+    "enableSpellCheck": "Емле тексеруді қосу",
+    "openLinkInNewTab": "Сілтемені жаңа қойындыда ашу",
+    "openLinkInNewWindow": "Сілтемені жаңа терезеде ашу",
+    "openLinkInBrowser": "Сілтемені браузерде ашу",
+    "copyEmail": "Пошта мекенжайын көшіру",
+    "copyLink": "Сілтемені көшіру",
+    "copyImage": "Кескінді көшіру",
+    "copyImageAddress": "Кескін мекенжайын көшіру",
+    "lookUp": "«{{text}}» іздеу",
+    "searchWithGoogle": "Google арқылы іздеу"
+  },
+  "panel": {
+    "imageFiles": "Сурет файлдары",
+    "audioFiles": "Дыбыс файлдары",
+    "videoFiles": "Бейне файлдары",
+    "customFiles": "Пайдаланушы файлдары",
+    "extensionFile": "{{kind}} файлы (.{{extension}})",
+    "format": "Пішім:",
+    "allFiles": "Барлық файлдар"
+  },
+  "fatal": {
+    "windowFailed": "Leafen өз терезесін аша алмады: {{error}}",
+    "webviewMissing": "Leafen терезесін ашу үшін Microsoft Edge WebView2 Runtime қажет. Оны ұсынатын бетті ашу үшін «OK» түймесін басыңыз, оны орнатып, Leafen бағдарламасын қайта ашыңыз."
+  }
+}

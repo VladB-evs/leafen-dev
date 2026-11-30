@@ -18,7 +18,9 @@
     "Apps": "Aplikacije"
   },
   "itemStatus": "{{label}}, {{position}} od {{total}}. Pritisnite Enter za umetanje.",
-  "listStatus": "Dostupno naredbi blokova: {{total}}",
+  "listStatus_one": "{{count}} naredba za blok dostupna",
+  "listStatus_few": "{{count}} naredbe za blok dostupne",
+  "listStatus_other": "{{count}} naredbi za blok dostupno",
   "noBlocks": "Nema blokova",
   "noBlocksFor": "Nema blokova za „{{query}}”",
   "inlineEmoji": "Emoji",

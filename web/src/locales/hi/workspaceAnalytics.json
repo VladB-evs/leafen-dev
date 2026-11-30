@@ -12,7 +12,8 @@
     "content": "सामग्री",
     "search": "खोज"
   },
-  "activeMembersChart": "हर दिन सक्रिय सदस्य; आज {{count}}",
+  "activeMembersChart_one": "हर दिन सक्रिय सदस्य; आज {{count}}",
+  "activeMembersChart_other": "हर दिन सक्रिय सदस्य; आज {{count}}",
   "activeMembersOverTime": "समय के साथ सक्रिय सदस्य",
   "engagement": "उपयोगकर्ता सहभागिता",
   "activeMembersCount_one": "{{count}} सक्रिय सदस्य",

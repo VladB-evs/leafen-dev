@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -66,6 +67,9 @@ type databaseSQLAuthorizedPlan struct {
 	WorkspaceID    string
 	Sources        []databaseSQLAuthorizedSource
 	CanonicalHash  string
+	// Clock is the person's the query reads its times on, its 'now' too
+	// (database_sql_query_clock.go).
+	Clock *time.Location
 }
 
 type databaseSQLSourceContainerRow struct {
@@ -91,7 +95,7 @@ func authorizeDatabaseSQLQueryPlanTransaction(
 	authority mcpAuthority,
 	plan databaseSQLQueryPlan,
 ) (databaseSQLAuthorizedPlan, error) {
-	authorized := databaseSQLAuthorizedPlan{Plan: plan}
+	authorized := databaseSQLAuthorizedPlan{Plan: plan, Clock: authority.clock()}
 	if len(plan.DataSourceURLs) == 0 || authority.PrincipalID == "" {
 		return databaseSQLAuthorizedPlan{}, mcpInvalid("data_source_urls names the data sources the query reads, as collection://… URLs")
 	}
@@ -110,7 +114,10 @@ func authorizeDatabaseSQLQueryPlanTransaction(
 			page.Workspace.OwnerID != location.OwnerID {
 			return databaseSQLAuthorizedPlan{}, mcpRefusedUnlessStorage(errMCPCantRead, err)
 		}
-		workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+		if !mcpAuthorityReachesPageID(app, authority, location.PageID) {
+			return databaseSQLAuthorizedPlan{}, errMCPOutsideTokenPages
+		}
+		workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 			WorkspaceID: location.WorkspaceID,
 		}, permissionWorkspaceRead)
 		if err != nil || workspace.WorkspaceID != location.WorkspaceID {
@@ -157,7 +164,11 @@ func authorizeDatabaseSQLQueryPlanTransaction(
 	// A query is the one it was while its sources change: one being taken
 	// goes on (a count of 19 sources never came while an import wrote to
 	// them, 2026-11-16), and a finished one asked anew is taken again when
-	// they have (admitDatabaseSQLQueryJob).
+	// they have (admitDatabaseSQLQueryJob). Its times are written on the
+	// person's clock as it is taken (projectDatabaseSQLSourceRows), so a
+	// query asked on another clock — the person's time zone changed — is
+	// another query: the same one gave the old clock's times until a source
+	// changed (2026-11-29).
 	unrevised := slices.Clone(authorized.Sources)
 	for index := range unrevised {
 		unrevised[index].Revision = 0
@@ -168,9 +179,10 @@ func authorizeDatabaseSQLQueryPlanTransaction(
 		Plan           databaseSQLQueryPlan          `json:"plan"`
 		Sources        []databaseSQLAuthorizedSource `json:"sources"`
 		Build          string                        `json:"build"`
+		Clock          string                        `json:"clock"`
 	}{
 		PrincipalID: authority.PrincipalID, OrganizationID: authorized.OrganizationID,
-		Plan: plan, Sources: unrevised, Build: serverBuildIdentity,
+		Plan: plan, Sources: unrevised, Build: serverBuildIdentity, Clock: authority.clock().String(),
 	})
 	if err != nil {
 		return databaseSQLAuthorizedPlan{}, err

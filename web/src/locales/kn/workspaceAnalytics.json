@@ -12,7 +12,8 @@
     "content": "ವಿಷಯ",
     "search": "ಹುಡುಕಾಟ"
   },
-  "activeMembersChart": "ಪ್ರತಿದಿನ ಸಕ್ರಿಯ ಸದಸ್ಯರು, ಇಂದು {{count}} ಮಂದಿ",
+  "activeMembersChart_one": "ಪ್ರತಿದಿನದ ಸಕ್ರಿಯ ಸದಸ್ಯರು; ಇಂದು {{count}}",
+  "activeMembersChart_other": "ಪ್ರತಿದಿನದ ಸಕ್ರಿಯ ಸದಸ್ಯರು; ಇಂದು {{count}}",
   "activeMembersOverTime": "ಕಾಲಾನಂತರದಲ್ಲಿ ಸಕ್ರಿಯ ಸದಸ್ಯರು",
   "engagement": "ಬಳಕೆದಾರರ ತೊಡಗಿಸಿಕೊಳ್ಳುವಿಕೆ",
   "activeMembersCount_one": "{{count}} ಸಕ್ರಿಯ ಸದಸ್ಯ",

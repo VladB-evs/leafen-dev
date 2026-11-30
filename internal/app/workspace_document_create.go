@@ -106,6 +106,10 @@ func createWorkspaceDocumentRoute(event *core.RequestEvent) error {
 	if errors.Is(err, errWorkspaceDocumentPageConflict) {
 		return apiError(event, http.StatusConflict, errorCodeWorkspaceDocumentPageConflict, workspaceDocumentRequestReused)
 	}
+	// A page its lock keeps as it is takes no new document, named as every page write's refusal is (page_write_refusal.go).
+	if answered, answer := answerPageWrite(event, user.Id, pageID, err, false, "workspace-document"); answered {
+		return answer
+	}
 	if err != nil {
 		return workspaceDocumentsFailure(event, err)
 	}
@@ -115,7 +119,8 @@ func createWorkspaceDocumentRoute(event *core.RequestEvent) error {
 	}
 	return event.JSON(http.StatusCreated, workspaceDocumentCreatedWire{Document: workspaceDocumentWire{
 		BlockID: blockID, PageID: pageID, FileID: content.FileID, Name: content.Name, ContentType: content.ContentType,
-		Size: content.Size, Version: mcpFileBaseVersion(content), Kind: strings.TrimPrefix(input.Type, "."), CanEdit: about.Editable,
+		Size: content.Size, Version: mcpFileBaseVersion(content), Kind: strings.TrimPrefix(input.Type, "."),
+		CanEdit: about.Editable, Locked: about.Editable && about.Locked,
 		CreatedBy: user.Id, UpdatedAt: record.GetDateTime("created").Time().UTC().Format(time.RFC3339Nano),
 		PageTitle: about.Title, PageIcon: about.Icon, PageIconType: about.IconType, ContainerPageID: about.ContainerPageID,
 	}})
@@ -260,7 +265,7 @@ func appendWorkspaceDocumentBlock(ctx context.Context, app core.App, userID, pag
 	}
 	_, err := persistence.applyContentGraphMutationContext(ctx, userID, pageID,
 		graphMutationInput{MutationID: "new-document:" + security.RandomString(20)},
-		contentGraphMutationHooks{
+		pageFileWrite(contentGraphMutationHooks{
 			Authorize: func(txApp core.App) (pageAuthorization, error) {
 				return authorizePageBody(txApp, userID, pageID, permissionWorkspaceWrite)
 			},
@@ -285,7 +290,7 @@ func appendWorkspaceDocumentBlock(ctx context.Context, app core.App, userID, pag
 					Block: &graphBlock{ID: blockID, Position: position, Type: graphBlockTypeFile, Content: encoded},
 				}}}, nil
 			},
-		},
+		}),
 	)
 	return content, err
 }

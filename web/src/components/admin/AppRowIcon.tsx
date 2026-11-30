@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { serverPath } from "@/lib/serverOrigin";
 import styles from "./AppRowIcon.module.css";
+import { nameInitial } from "@/lib/nameInitial";
 
 /**
  * An installed app's own picture in a list, or its first letter when it has
@@ -11,7 +12,7 @@ import styles from "./AppRowIcon.module.css";
  */
 export function AppRowIcon({ name, iconUrl, className, tile }: { name: string; iconUrl?: string; className?: string; tile?: boolean }) {
   const [broken, setBroken] = useState("");
-  const initial = name.slice(0, 1).toUpperCase();
+  const initial = nameInitial(name);
   return (
     <span className={tile ? styles.tile : className} aria-hidden="true">
       {iconUrl && broken !== iconUrl

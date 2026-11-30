@@ -78,6 +78,12 @@
     "added": "{{name}} lisättiin työtilaasi",
     "addToLibrary": "Lisää työtilan emoji-kirjastoon",
     "back": "Takaisin",
+    "link": {
+      "or": "tai",
+      "placeholder": "Liitä kuvan linkki…",
+      "next": "Seuraava",
+      "noImage": "Tästä linkistä ei löytynyt kuvaa."
+    },
     "pasteHint": "tai {{mod}}+V liittääksesi kuvan tai linkin",
     "pasteLinkHint": "Liitä kuvalinkki yhdistelmällä {{mod}}+V",
     "add": {

@@ -19,6 +19,17 @@ import (
 // parent's Markdown (mcp_page_anchor.go); a place that can't be written any
 // more leaves them at the bottom and says so in warnings.
 
+// mcpPageMadeBefore is the page this call made last: a top-level page made
+// next goes right after it (newPageSiblingPosition), so the pages a call
+// makes without a parent keep the order given at the top of the private
+// pages or the teamspace's, rather than each going above the last.
+func mcpPageMadeBefore(made []notionMCPCreatedPage) string {
+	if len(made) == 0 {
+		return ""
+	}
+	return made[len(made)-1].ID
+}
+
 // definitionProperties are the properties the page at index was given.
 func definitionProperties(pages []notionMCPCreatePageDefinition, index int) map[string]any {
 	if index < 0 || index >= len(pages) {
@@ -60,12 +71,13 @@ func createMCPPagesPlaced(
 		if err != nil {
 			return nil, notionMCPCreatePagesOutput{}, err
 		}
-		if _, err := notionMarkdownAnchorTarget(page.markdown, page.spans, before, position.Anchor); err != nil {
+		if _, err := notionMarkdownAnchorTarget(page.markdown, page.spans, before, position.Anchor, page.reread); err != nil {
 			return nil, notionMCPCreatePagesOutput{}, mcpPageMarkdownError(err)
 		}
 	}
 	result, output, err := createMCPPages(ctx, request, app, input)
-	if err != nil || result != nil && result.IsError || len(output.Pages) == 0 {
+	// Pages the same call made before, sent again with its key, stand where it put them.
+	if err != nil || result != nil && result.IsError || len(output.Pages) == 0 || mcpCreatedAllBefore(output.Pages) {
 		return result, output, err
 	}
 	made := make([]string, 0, len(output.Pages))
@@ -80,7 +92,7 @@ func createMCPPagesPlaced(
 		if !anchored {
 			return strings.TrimRight(pages+"\n\n"+rest, "\n"), nil
 		}
-		target, err := notionMarkdownAnchorTarget(rest, spans, before, position.Anchor)
+		target, err := notionMarkdownAnchorTarget(rest, spans, before, position.Anchor, page.reread)
 		if err != nil {
 			return "", err
 		}

@@ -169,9 +169,9 @@ document.body.append(button);
 }
 
 const appInitWorker = `// The app's worker. Each function the manifest's worker lists is exported
-// here; Leafen builds this folder to workers/main.wasm:
-//
-//	GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o ../workers/main.wasm .
+// here; leafen app validate, build and dev build this folder to
+// workers/main.wasm, as its own module (local modules come by replace lines
+// in go.mod). A toolchain line in go.mod makes the same bytes on any machine.
 package main
 
 import "{{module}}/leafen"

@@ -12,7 +12,8 @@
     "content": "உள்ளடக்கம்",
     "search": "தேடல்"
   },
-  "activeMembersChart": "ஒவ்வொரு நாளும் செயலில் உள்ள உறுப்பினர்கள்; இன்று {{count}} பேர்",
+  "activeMembersChart_one": "ஒவ்வொரு நாளும் செயலில் உள்ள உறுப்பினர்கள்; இன்று {{count}} பேர்",
+  "activeMembersChart_other": "ஒவ்வொரு நாளும் செயலில் உள்ள உறுப்பினர்கள்; இன்று {{count}} பேர்",
   "activeMembersOverTime": "காலப்போக்கில் செயலில் உள்ள உறுப்பினர்கள்",
   "engagement": "பயனர் ஈடுபாடு",
   "activeMembersCount_one": "{{count}} செயலில் உள்ள உறுப்பினர்",

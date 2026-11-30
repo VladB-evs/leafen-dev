@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strings"
 	"sync"
 	"sync/atomic"
 
@@ -55,6 +56,23 @@ type mcpRequestServer struct {
 	// busy: a stopping server turned it away before any of it ran
 	// (turnMCPRequestAwayBusy).
 	busy bool
+	// id is its call's JSON-RPC id and answered what its tool answered, for
+	// the answer the stop cut (mcp_answer_kept.go).
+	id       json.RawMessage
+	answered atomic.Pointer[mcp.CallToolResult]
+	// partly is what its call's tool answered of what it made before the
+	// stop cut it (mcpCreatedPagesPartly, mcpMadeUnfinished), for the answer the stop cut.
+	partly atomic.Pointer[string]
+}
+
+// keepMCPPartAnswer keeps, on the request a call is served for, its tool's
+// answer of what it made in part: once the server's stop ended the request,
+// the library sends no answer, and the request's says it in its place.
+func keepMCPPartAnswer(ctx context.Context, text string) {
+	if held, ok := ctx.Value(mcpRequestServerKey{}).(*mcpRequestServer); ok &&
+		(strings.HasPrefix(text, errorCodeMCPPagesPartlyMade+":") || strings.HasPrefix(text, errorCodeMCPMadeUnfinished+":")) {
+		held.partly.Store(&text)
+	}
 }
 
 // turnMCPRequestAwayBusy has an MCP request a stopping server won't take
@@ -97,7 +115,7 @@ func serveMCPRequest(request *core.RequestEvent, handler http.Handler) error {
 	case response.dropped:
 		return serverBusy(request)
 	case !response.started && request.Request.Context().Err() != nil && serverStopping(request.App):
-		return answerMCPRequestCutByStop(request)
+		return answerMCPRequestCutByStop(request, held)
 	}
 	return nil
 }
@@ -120,12 +138,20 @@ const (
 // it kept, the request is told busy, as one whose write the stop ended, and
 // the client sends it again once the server is back; some of it kept, it is
 // told its answer was lost, for its client to read what it changed rather
-// than make it twice. An answer begun — a stream's first event, a call
+// than make it twice, with what its tool said it made where it said so. An answer begun — a stream's first event, a call
 // answered — goes on as it was.
-func answerMCPRequestCutByStop(request *core.RequestEvent) error {
+func answerMCPRequestCutByStop(request *core.RequestEvent, held *mcpRequestServer) error {
 	request.Response.Header().Set("Connection", "close")
 	if mcpRequestCutByStop(request) {
 		return serverBusy(request)
+	}
+	// Its tool's answer, as the library would have written it (mcp_answer_kept.go).
+	if body := mcpKeptAnswerBody(held); body != nil {
+		return request.Blob(http.StatusOK, "application/json", body)
+	}
+	if partly := held.partly.Load(); partly != nil {
+		return apiError(request, http.StatusServiceUnavailable, errorCodeMCPAnswerLost,
+			"The server stopped before this call's answer went out. Its tool had answered: "+strings.TrimPrefix(*partly, errorCodeMCPPagesPartlyMade+": "))
 	}
 	return apiError(request, http.StatusServiceUnavailable, errorCodeMCPAnswerLost, mcpAnswerLostMessage)
 }
@@ -147,7 +173,11 @@ func mcpRequestCutByStop(request *core.RequestEvent) bool {
 // kept one serving its app for a call that may write, else the shared one.
 func mcpServerForRequest(request *http.Request, shared *mcp.Server, writes *mcpWriteServers) *mcp.Server {
 	held, ok := request.Context().Value(mcpRequestServerKey{}).(*mcpRequestServer)
-	if !ok || held.app == nil || !mcpCallMayWrite(request, writes.readOnly) {
+	if !ok || held.app == nil {
+		return shared
+	}
+	mayWrite := false
+	if mayWrite, held.id = mcpCallMayWrite(request, writes.readOnly); !mayWrite {
 		return shared
 	}
 	if held.server == nil {
@@ -224,11 +254,12 @@ func (app *mcpCallApp) RunInTransaction(fn func(txApp core.App) error) error {
 }
 
 // mcpCallMayWrite is whether an MCP request calls a tool not marked
-// read-only. Its body, read here, is put back for the library to read, with
-// the error reading it ended in, which the library answers.
-func mcpCallMayWrite(request *http.Request, readOnly map[string]bool) bool {
+// read-only, and its call's JSON-RPC id when it is one call. Its body, read
+// here, is put back for the library to read, with the error reading it ended
+// in, which the library answers.
+func mcpCallMayWrite(request *http.Request, readOnly map[string]bool) (bool, json.RawMessage) {
 	if request.Body == nil {
-		return false
+		return false, nil
 	}
 	body, err := io.ReadAll(request.Body)
 	readers := []io.Reader{bytes.NewReader(body)}
@@ -237,6 +268,7 @@ func mcpCallMayWrite(request *http.Request, readOnly map[string]bool) bool {
 	}
 	request.Body = io.NopCloser(io.MultiReader(readers...))
 	type message struct {
+		ID     json.RawMessage `json:"id"`
 		Method string          `json:"method"`
 		Params json.RawMessage `json:"params"`
 	}
@@ -248,6 +280,10 @@ func mcpCallMayWrite(request *http.Request, readOnly map[string]bool) bool {
 		_ = json.Unmarshal(trimmed, &one)
 		messages = append(messages, one)
 	}
+	id := json.RawMessage(nil)
+	if len(messages) == 1 {
+		id = messages[0].ID
+	}
 	for _, each := range messages {
 		if each.Method != "tools/call" {
 			continue
@@ -256,10 +292,10 @@ func mcpCallMayWrite(request *http.Request, readOnly map[string]bool) bool {
 			Name string `json:"name"`
 		}{}
 		if json.Unmarshal(each.Params, &call) != nil || !readOnly[call.Name] {
-			return true
+			return true, id
 		}
 	}
-	return false
+	return false, id
 }
 
 // mcpBodyError is the error a request's body ended in, read again.

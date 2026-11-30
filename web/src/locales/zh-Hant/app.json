@@ -21,6 +21,8 @@
     "accept": "接受新金鑰"
   },
   "serverMoved": {
+    "addressNotLeafen": "這個地址目前無法連上 Leafen：有其他服務代為回應。請檢查地址，或向管理員確認 Leafen 的地址是否已變更。",
+    "addressNotLeafenQuick": "這個臨時地址已無法連上 Leafen：每次 Leafen 重新啟動時地址都會變更。請向管理員索取新的地址。",
     "text": "此伺服器的資料已移至另一台伺服器。在此所做的變更不會保留。",
     "textNoAddress": "此伺服器的資料已移至另一台伺服器。在此所做的變更不會保留。請在接手資料的伺服器地址開啟 Leafen。",
     "open": "打開新伺服器",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "此伺服器現在有固定地址 {{address}}。這個地址在這裡仍可使用；如要從任何地方使用，請到該地址繼續。",
     "goOn": "在固定地址繼續",
+    "temporaryOffer": "此伺服器現在有臨時地址 {{address}}。每次 Leafen 重新啟動時該地址都會改變，而這裡的地址仍可繼續使用；目前若要從任何地方使用，請前往該地址繼續。",
+    "temporaryGoOn": "在臨時地址繼續",
     "dismiss": "關閉",
     "failed": "無法轉移登入狀態。請再試一次，或在那個網址用代碼登入。"
   },
@@ -54,9 +58,12 @@
     "addToHome": "加入主畫面"
   },
   "localReach": {
-    "loopbackOnly": "只有這部電腦可以開啟此地址",
+    "unreached": "連結是以 {{address}} 建立，但這個地址已無法連上此伺服器：在管理員變更伺服器的啟動地址（LEAFEN_PUBLIC_URL）之前，這些連結都無法開啟。",
+    "fixAddress": "變更地址",
+    "loopbackOnly": "只有這台電腦可以開啟這個地址。",
     "homeOnly": "只有位於相同網路上的裝置可以開啟此地址。",
-    "turnOn": "開啟外部存取"
+    "turnOn": "開啟外部存取",
+    "keepAddress": "設定固定不變的地址"
   },
   "startupRecovery": {
     "slowTitle": "Leafen 啟動時間比平常久",

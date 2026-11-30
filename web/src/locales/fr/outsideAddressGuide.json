@@ -19,6 +19,10 @@
       "caption": "Votre téléphone, vos collègues et des applications d’IA comme Claude ouvrent Leafen à cette adresse."
     }
   ],
+  "networkScene": {
+    "title": "Ce réseau uniquement, pour l’instant",
+    "caption": "Pour l’instant, les téléphones et ordinateurs du même réseau ouvrent Leafen. En dehors, ils ne peuvent pas y accéder."
+  },
   "mock": {
     "pageTitle": "Premiers pas",
     "unreachable": "Impossible d’accéder à ce site",

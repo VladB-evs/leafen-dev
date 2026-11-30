@@ -1,9 +1,9 @@
-import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { relativeSlashPath } from './source-paths.mjs'
+import { gofmt } from './gofmt.mjs'
 
 // The icons an HTML export draws, as the web app draws them; the server
 // writes the exports, so it keeps them, drawn once here. --check fails when
@@ -79,7 +79,7 @@ function lightIconColors() {
 
 function goFile(icons) {
   const lines = icons.map(([type, svg]) => `\t${JSON.stringify(type)}: ${JSON.stringify(svg)},`)
-  const formatted = spawnSync('gofmt', [], { input: goSource(lines), encoding: 'utf8' })
+  const formatted = gofmt(goSource(lines))
   if (formatted.status !== 0) throw new Error(formatted.stderr || 'gofmt failed')
   return formatted.stdout
 }

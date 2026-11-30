@@ -78,6 +78,12 @@
     "added": "Se agregó a {{name}} a tu espacio de trabajo",
     "addToLibrary": "Agregar a la biblioteca de emojis del espacio de trabajo",
     "back": "Volver",
+    "link": {
+      "or": "o",
+      "placeholder": "Pega un enlace a una imagen…",
+      "next": "Siguiente",
+      "noImage": "No se encontró ninguna imagen en este enlace."
+    },
     "pasteHint": "o {{mod}}+V para pegar una imagen o un enlace",
     "pasteLinkHint": "Pega un enlace a una imagen con {{mod}}+V",
     "add": {

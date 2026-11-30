@@ -4,6 +4,7 @@
   "roleDescription": "සිතියම",
   "zoomIn": "විශාල කරන්න",
   "zoomOut": "කුඩා කරන්න",
-  "pinLimit": "ස්ථාන {{count}}කින් පළමු {{shown}} පෙන්වයි",
+  "pinLimit_one": "ස්ථාන {{count}}කින් පළමු {{shown}} පෙන්වයි",
+  "pinLimit_other": "ස්ථාන {{count}}කින් පළමු {{shown}} පෙන්වයි",
   "naturalEarth": "ස්වාභාවික පෘථිවිය"
 }

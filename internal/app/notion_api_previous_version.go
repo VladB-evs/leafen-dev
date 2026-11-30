@@ -27,10 +27,23 @@ const notionPreviousAPIVersion = "2025-09-03"
 // are lower.
 const notionPreviousVersionBodyLimit = 8 << 20
 
+// serveNotionAtPreviousVersion is the one door an older version's request
+// passes to the served version: one at 2022-06-28 as the 2025-09-03 requests
+// that do the same (serveNotionAtDatabaseVersion), and one at 2025-09-03 by
+// its names (serveNotionAtSourceVersion).
 func serveNotionAtPreviousVersion(event *core.RequestEvent, serve func() error) error {
-	if strings.TrimSpace(event.Request.Header.Get("Notion-Version")) != notionPreviousAPIVersion {
-		return serve()
+	switch strings.TrimSpace(event.Request.Header.Get("Notion-Version")) {
+	case notionDatabaseAPIVersion:
+		return serveNotionAtDatabaseVersion(event, func() error { return serveNotionAtSourceVersion(event, serve) })
+	case notionPreviousAPIVersion:
+		return serveNotionAtSourceVersion(event, serve)
 	}
+	return serve()
+}
+
+// serveNotionAtSourceVersion serves a request at 2025-09-03 as the served
+// version's, and its answer in 2025-09-03's names.
+func serveNotionAtSourceVersion(event *core.RequestEvent, serve func() error) error {
 	event.Request.Header.Set("Notion-Version", notionCurrentAPIVersion)
 	notionPreviousVersionRequest(event.Request)
 	original := event.Response

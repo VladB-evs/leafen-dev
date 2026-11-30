@@ -13,9 +13,11 @@ import { SettingsFormDialog } from "./SettingsFormDialog";
  * of its own, which says at once which agent connected with the text made
  * here. The settings keep the list of connected agents.
  */
-export function AgentConnectDialog({ session, workspaceId, onClose }: {
+export function AgentConnectDialog({ session, workspaceId, guest = false, onClose }: {
   session: Session;
   workspaceId: string;
+  /** The person is a guest in the workspace (AgentConnect). */
+  guest?: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation(["sidebar", "workspaceSettingsDialog", "common"]);
@@ -35,7 +37,7 @@ export function AgentConnectDialog({ session, workspaceId, onClose }: {
     <SettingsFormDialog title={t("sidebar:connectAgent")} busy={false} wide initialFocus={first} onClose={onClose}>
       <div ref={body} className={dialogs.dialogBody} data-agent-connect-window>
         <p className={dialogs.dialogNote}>{t("workspaceSettingsDialog:agents.meta")}</p>
-        <AgentConnect session={session} workspaceId={workspaceId} connectedNow={connectedNow}
+        <AgentConnect session={session} workspaceId={workspaceId} connectedNow={connectedNow} guest={guest}
           onCodeMade={() => setBefore(new Set((known.current ?? []).map((agent) => agent.id)))} />
         <div className={dialogs.dialogActions}>
           <button type="button" className={dialogs.primary} onClick={onClose}>{t("common:actions.done")}</button>

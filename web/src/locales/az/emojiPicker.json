@@ -78,6 +78,12 @@
     "added": "{{name}} iş sahənizə əlavə edildi",
     "addToLibrary": "İş sahəsinin emoji kitabxanasına əlavə et",
     "back": "Geri",
+    "link": {
+      "or": "və ya",
+      "placeholder": "Şəkil linkini yapışdırın…",
+      "next": "Növbəti",
+      "noImage": "Bu linkdə şəkil tapılmadı."
+    },
     "pasteHint": "və ya şəkil və ya keçid yapışdırmaq üçün {{mod}}+V",
     "pasteLinkHint": "Şəkil keçidini {{mod}}+V ilə yapışdırın",
     "add": {

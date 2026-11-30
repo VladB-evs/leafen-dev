@@ -17,15 +17,19 @@ export type LibraryNewDocumentChoice = { app: UsableApp; opener: UsableAppFileOp
 
 /**
  * The kinds of new document the reader's apps start (manifest newFiles), a
- * kind once, the app of the page's organization first.
+ * kind once: the first app of the page's organization that starts it, else
+ * the first of the list, whose order is the one a file opens by (an app an
+ * administrator installed before one Leafen installed itself).
  */
 export function libraryNewDocumentChoices(apps: readonly UsableApp[], organizationId?: string): LibraryNewDocumentChoice[] {
   const byType = new Map<string, LibraryNewDocumentChoice>();
+  const own = (app: UsableApp) => app.tenancyKey === `org:${organizationId}`;
   for (const app of apps) {
     for (const opener of app.fileOpeners ?? []) {
       if (!opener.edit) continue;
       for (const made of opener.newFiles ?? []) {
-        if (!byType.has(made.type) || app.tenancyKey === `org:${organizationId}`) byType.set(made.type, { app, opener, made });
+        const chosen = byType.get(made.type);
+        if (!chosen || own(app) && !own(chosen.app)) byType.set(made.type, { app, opener, made });
       }
     }
   }
@@ -36,7 +40,8 @@ export function libraryNewDocumentChoices(apps: readonly UsableApp[], organizati
 /**
  * "새 문서" in the documents' tab row:
  * a menu of the kinds the reader's apps start, then where the new document
- * goes — the reader's own "문서" page until another is chosen.
+ * goes — the reader's own "문서" page until another is chosen, a page its
+ * lock keeps as it is dimmed among them (SidebarPagePicker `takesIn`).
  */
 export function LibraryNewDocumentMenu({ choices, pages, session, workspaceId, busy, icon, onCreate }: {
   choices: readonly LibraryNewDocumentChoice[];
@@ -88,7 +93,7 @@ export function LibraryNewDocumentMenu({ choices, pages, session, workspaceId, b
         document.body,
       ) : null}
       {picking ? (
-        <SidebarPagePicker anchor={picking} placeholder={t("documentList.choosePage")} pages={pages} session={session} workspaceId={workspaceId}
+        <SidebarPagePicker anchor={picking} placeholder={t("documentList.choosePage")} pages={pages} session={session} workspaceId={workspaceId} takesIn
           onChoose={(pageId) => { setTarget(pageId); setPicking(null); }} onClose={() => setPicking(null)} />
       ) : null}
     </>

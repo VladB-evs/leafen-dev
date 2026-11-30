@@ -17,23 +17,26 @@ import (
 // reconnecting; a room that is not open reads it when it opens.
 
 // publishStoredYgoUpdateAfterCommit brings a stored text change into its
-// room once the change is committed.
+// room once the change is committed, told first with the graph position a
+// change of the page's blocks in the same transaction reached
+// (ygo_room_text_behind_graph.go).
 func publishStoredYgoUpdateAfterCommit(app core.App, room string, update []byte) {
 	if room == "" || len(update) == 0 {
 		return
 	}
 	stored := append([]byte(nil), update...)
-	publish := func() { applyStoredYgoUpdateToRoom(app, room, stored) }
 	if transaction := app.TxInfo(); transaction != nil {
+		positions := roomGraphReachedIn(transaction)
 		transaction.OnComplete(func(err error) error {
 			if err == nil {
-				publish()
+				tellRoomTextBehindGraph(app, room, positions.at(room), stored)
+				applyStoredYgoUpdateToRoom(app, room, stored)
 			}
 			return nil
 		})
 		return
 	}
-	publish()
+	applyStoredYgoUpdateToRoom(app, room, stored)
 }
 
 // applyStoredYgoUpdateToRoom brings a committed text change into its room,
@@ -83,6 +86,10 @@ func storeRoomTypingAhead(ctx context.Context, app core.App, pageID string) {
 func announceGraphCursorAfterCommit(app core.App, room string, cursor int) {
 	if room == "" || cursor <= 0 {
 		return
+	}
+	// The text the transaction brings into the room is told with it (ygo_room_text_behind_graph.go).
+	if transaction := app.TxInfo(); transaction != nil {
+		roomGraphReachedIn(transaction).reach(room, cursor)
 	}
 	announceRoomStateAfterCommit(app, room, "leafenGraph", map[string]any{"cursor": cursor})
 	// The items of this page open alone are told by the graph readers

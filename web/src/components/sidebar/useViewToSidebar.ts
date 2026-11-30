@@ -21,7 +21,7 @@ export function useViewToSidebar(holderPageId: string | undefined) {
   if (!session || !workspaceId || !holderPageId || !sections.loaded) return null;
   return (view: GraphView) => {
     if (!canAddSidebarView(sections.layout, SIDEBAR_HOME_TAB)) {
-      toast?.notify(i18next.t("sidebar:viewsFull", { limit: workspaceMembershipBounds.sidebarViewsPerTab }), "error");
+      toast?.notify(i18next.t("sidebar:viewsFull", { count: workspaceMembershipBounds.sidebarViewsPerTab, limit: workspaceMembershipBounds.sidebarViewsPerTab }), "error");
       return;
     }
     sections.change(addSidebarView(sections.layout, SIDEBAR_HOME_TAB, {

@@ -4,6 +4,7 @@
   "roleDescription": "ਨਕਸ਼ਾ",
   "zoomIn": "ਜ਼ੂਮ ਇਨ",
   "zoomOut": "ਜ਼ੂਮ ਆਊਟ",
-  "pinLimit": "{{count}} ਥਾਵਾਂ ਵਿੱਚੋਂ ਪਹਿਲੀਆਂ {{shown}} ਥਾਵਾਂ ਦਿਖਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ",
+  "pinLimit_one": "{{count}} ਥਾਂ ਵਿੱਚੋਂ ਪਹਿਲੀ {{shown}} ਦਿਖਾਈ ਜਾ ਰਹੀ ਹੈ",
+  "pinLimit_other": "{{count}} ਥਾਵਾਂ ਵਿੱਚੋਂ ਪਹਿਲੀਆਂ {{shown}} ਦਿਖਾਈਆਂ ਜਾ ਰਹੀਆਂ ਹਨ",
   "naturalEarth": "ਕੁਦਰਤੀ ਧਰਤੀ"
 }

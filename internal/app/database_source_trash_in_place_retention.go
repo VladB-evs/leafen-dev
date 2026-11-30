@@ -209,9 +209,9 @@ func detachDatabaseSourceTrashedInPlace(
 				if !content.trashedInPlace(due.DataSourceID) {
 					return contentGraphMutationPreparation{}, errDatabaseRowPageConflict
 				}
-				if err := rejectLinkedDataSourceDetach(txApp, due.ContainerID, due.DataSourceID); err != nil {
-					return contentGraphMutationPreparation{}, err
-				}
+				// A copy of this database may keep its tabs for the source, linked
+				// to it (database_copy_trash.go): they read as linking one gone
+				// for good once it goes (database_gone_links_live.go).
 				remaining := slices.DeleteFunc(content.dataSourceIDs(), func(id string) bool { return id == due.DataSourceID })
 				block, err := notionDataSourceMembershipBlock(txApp, current, due.ContainerID, due.PageID, due.OwnerID, remaining)
 				if err != nil {

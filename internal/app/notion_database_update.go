@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"net/http"
 	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -85,6 +86,10 @@ func serveNotionDatabaseUpdate(event *core.RequestEvent, ygo *pocketBaseYgoPersi
 		err = recordConnectionStoredMark(event.App, workspace.Identity, connectionAuthoredDatabase, container.ID, false,
 			notionBlockEditMark(container.Updated))
 	}
+	if errors.Is(err, errBlockMoveNeedsFullAccess) {
+		return notionCompatibilityError(event, http.StatusForbidden, notionErrorRestrictedResource,
+			"Moving the database to another page takes full access to the page it is on.")
+	}
 	if err != nil {
 		return notionDataSourceMutationError(event, err)
 	}
@@ -157,8 +162,11 @@ func updateNotionDatabase(
 		}
 		if fullPage {
 			moves = parentID != strings.TrimSpace(page.Page.GetString("parent_id"))
-		} else {
-			moves = parentID != container.PageID
+		} else if moves = parentID != container.PageID; moves {
+			// Before anything else changes, as the editor's "옮기기" asks it (refuseBlockLeavingPage).
+			if err := refuseBlockLeavingPage(event.App, identity.PrincipalID, container.BlockID, container.PageID, parentID, blockMoveOperationMove); err != nil {
+				return err
+			}
 		}
 	}
 	if input.Title != nil || input.Icon != nil || description != nil {

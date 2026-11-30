@@ -25,6 +25,8 @@ export type TextInlineMenu = {
   lineCommands?: boolean;
   /** A typed "/" on a line holding nothing else (SlashMenu's "추천"). */
   lineEmpty?: boolean;
+  /** An input method is composing its query: its letters are not typed yet (SlashMenu). */
+  composing?: boolean;
 };
 
 export function TextBlockMenus({
@@ -84,7 +86,7 @@ export function TextBlockMenus({
         anchor={menu.anchor}
         bounds={slashBounds}
         ownerBlockId={blockId}
-        query={menu.query}
+        query={menu.query} composing={menu.composing}
         lineCommands={menu.lineCommands} lineEmpty={menu.lineEmpty}
         suggesting={suggesting}
         pageIn={pageIn}

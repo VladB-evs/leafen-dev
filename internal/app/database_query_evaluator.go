@@ -35,6 +35,7 @@ type databaseQueryContext struct {
 	// no role in: rollups and formulas read past them, as rows they can't
 	// open (Notion's, seen 2026-10-14: a sum left out the hidden item's value).
 	Hidden map[string]bool
+	Away   *databaseQueryRowsAway // where the rows its source's relations name are, read past in another database (database_query_relation_away.go)
 	// DeletedPropertyIDs are the source's properties in Deleted properties;
 	// sorts and filters on them wait until they are restored.
 	DeletedPropertyIDs map[string]struct{}
@@ -54,8 +55,7 @@ type databaseQueryContext struct {
 	// can't open as "Untitled" (database_query_reader_mentions.go); nil
 	// reads every mention as written.
 	Mentions *databaseQueryMentionReading
-	// TargetValues are the related rows' computed values a request's steps
-	// worked out (database_query_target_window.go); nil keeps none.
+	// TargetValues are the related rows' computed values a request's steps worked out (database_query_target_window.go); nil keeps none.
 	TargetValues *databaseQueryTargetValues
 }
 
@@ -304,8 +304,8 @@ func evaluateDatabaseQueryRows(
 	plan databaseQueryPlan,
 	principalID, pageID string,
 ) ([]databaseQueryEvaluatedRow, int, error) {
-	result := make([]databaseQueryEvaluatedRow, 0, len(rows))
-	held := 0
+	result, held := make([]databaseQueryEvaluatedRow, 0, len(rows)), 0
+	context.primeRelationCells(databaseQueryWindowCells(rows, nil))
 	for index, stored := range rows {
 		if held >= databaseQueryTurnComputedBytes {
 			return result, index, nil
@@ -359,7 +359,7 @@ func evaluateDatabaseQueryRow(
 	}
 	row.Values = stored.Values
 	return databaseQueryEvaluatedRow{
-		Row: row, SortKey: databaseQuerySortKey(visible, plan.Sorts, context),
+		Row: row, SortKey: databaseQuerySortKey(visible, plan.Sorts, plan.FloatingClock, context),
 	}, true, nil
 }
 
@@ -418,7 +418,7 @@ func matchesDatabaseQueryFilterGroup(
 
 func databaseQuerySortKey(
 	row databaseQueryRow,
-	sorts []databaseQuerySort,
+	sorts []databaseQuerySort, clock *time.Location,
 	context databaseQueryContext,
 ) string {
 	parts := make([]string, 0, len(sorts)+2)
@@ -428,7 +428,7 @@ func databaseQuerySortKey(
 			continue
 		}
 		// A row with no value comes last in either direction, as Notion's (seen 2026-11-04).
-		key, empty := databaseQueryPropertySortKey(row, property, context)
+		key, empty := databaseQueryPropertySortKey(row, property, clock, context)
 		switch {
 		case empty:
 			key = "1"

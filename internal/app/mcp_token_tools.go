@@ -174,14 +174,18 @@ func parseMCPNameList(raw string) []string {
 
 // Tools a token narrowed to chosen pages keeps: those that read or change a
 // page they are given, each checking it lies under the chosen ones
-// (mcpAuthorityReachesPage), and those that touch no page. Every other tool
-// — moving, copying, databases, views, files, the API — names places it
-// can't be held to, so it is closed to such a token.
+// (mcpAuthorityReachesPage), a query of a database under them (each source
+// checked so, as its rows are pages under it: closed, a token held to a bug
+// tracker's page couldn't list its bugs, 2026-11-29), and those that touch
+// no page. Every other tool — moving, copying, changing databases, views,
+// files, the API — names places it can't be held to, so it is closed to
+// such a token.
 var mcpPageScopedTools = map[string]bool{
 	"notion-fetch": true, "leafen_fetch": true, "notion-search": true, "leafen_search": true,
 	"notion-update-page": true, "leafen_update_page": true, "notion-create-pages": true,
 	"notion-get-comments": true, "notion-create-comment": true,
 	"notion-get-users": true, "notion-get-teams": true, "leafen_list_workspaces": true, "notion-get-tool-access": true,
+	"notion-query-data-sources": true, "notion-query-multiple-data-sources": true, "notion-get-self": true,
 }
 
 // mcpToolClosed says why a token can't use a tool, or "" when it can.
@@ -198,6 +202,15 @@ func mcpToolClosed(authority mcpAuthority, name string) string {
 // errMCPOutsideTokenPages refuses what lies outside the pages a token was
 // narrowed to.
 var errMCPOutsideTokenPages = mcpDenied("it isn't under the pages this token was narrowed to on its page in Leafen")
+
+// mcpSourceReadRefusal is why a data source's page doesn't read: the page
+// refused it, or, read, it lies outside a token's chosen pages.
+func mcpSourceReadRefusal(app core.App, authority mcpAuthority, pageID string, read error) error {
+	if read == nil && !mcpAuthorityReachesPageID(app, authority, pageID) {
+		return errMCPOutsideTokenPages
+	}
+	return errMCPCantRead
+}
 
 // mcpAuthorityReachesPage says whether a token reaches a page: any page while
 // its page's "모든 페이지" is on, else a chosen page or one under it, a

@@ -3,6 +3,7 @@
   "requestFailed": "Te zahteve nismo mogli izvesti. Poskusite znova.",
   "serverNotAnswering": "Strežnik se ne odziva",
   "writeUncertain": "Strežnik se ni odzval, zato ni znano, ali je bilo shranjeno. Ko boste povezani, bo znova prebrano.",
+  "writeUncertainTryAgain": "Strežnik se ni odzval, zato ni znano, ali je bilo dejanje izvedeno. Poskusite znova, ko bo povezava vzpostavljena.",
   "serverUnreachable": "Strežnika ni mogoče doseči. Poskusite znova, ko bo povezan.",
   "readUnanswered": "Strežnika ni mogoče doseči. Ko boste povezani, bo znova prebrano.",
   "unreachableOpenPage": "Strani ni bilo mogoče odpreti: strežnik ni dosegljiv.",

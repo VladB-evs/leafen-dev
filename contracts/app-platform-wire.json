@@ -76,6 +76,11 @@
     { "goName": "appPlatformGuestReportsList", "tsName": "listGuestReports", "method": "GET", "path": "/admin/apps/installs/{installId}/guests/reports" },
     { "goName": "appPlatformGuestLinkRevoke", "tsName": "revokeGuestLink", "method": "POST", "path": "/admin/apps/installs/{installId}/guests/links/{linkId}/revoke" },
     { "goName": "appPlatformGuestLinkMake", "tsName": "makeGuestLink", "method": "POST", "path": "/apps/{installId}/guest-links" },
+    { "goName": "appPlatformMyGuestLinkMake", "tsName": "makeMyGuestLink", "method": "POST", "path": "/apps/{installId}/my-guest-links" },
+    { "goName": "appPlatformMyGuestLinks", "tsName": "listMyGuestLinks", "method": "GET", "path": "/apps/{installId}/my-guest-links" },
+    { "goName": "appPlatformMyGuestLinkRevoke", "tsName": "revokeMyGuestLink", "method": "DELETE", "path": "/apps/{installId}/my-guest-links/{linkId}" },
+    { "goName": "appPlatformMyGuests", "tsName": "listMyGuests", "method": "GET", "path": "/apps/{installId}/my-guests" },
+    { "goName": "appPlatformMyGuestReport", "tsName": "reportMyGuest", "method": "POST", "path": "/apps/{installId}/my-guests/{guestId}/report" },
     { "goName": "appPlatformGuestReport", "tsName": "reportGuest", "method": "POST", "path": "/apps/{installId}/guests/{guestId}/report" },
     { "goName": "appPlatformGuestSession", "tsName": "openGuestSession", "method": "POST", "path": "/app-guests/sessions" },
     { "goName": "appPlatformGuestRoomTicket", "tsName": "guestRoomTicket", "method": "POST", "path": "/app-guests/rooms/ticket" },
@@ -327,7 +332,8 @@
         { "goName": "PurgeAt", "jsonName": "purgeAt", "goType": "int64", "tsType": "number", "optional": true },
         { "goName": "RevokedReason", "jsonName": "revokedReason", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "PausedReason", "jsonName": "pausedReason", "goType": "string", "tsType": "\"budget\"", "optional": true },
-        { "goName": "IconURL", "jsonName": "iconUrl", "goType": "string", "tsType": "string", "optional": true }
+        { "goName": "IconURL", "jsonName": "iconUrl", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "Next", "jsonName": "next", "goType": "string", "tsType": "string", "optional": true }
       ]
     },
     {
@@ -486,7 +492,7 @@
       "goName": "appAvailabilityWire",
       "tsName": "AppAvailability",
       "fields": [
-        { "goName": "State", "jsonName": "state", "goType": "string", "tsType": "\"usable\" | \"notInstalled\" | \"stopped\" | \"revoked\" | \"notGranted\" | \"otherOrganization\" | \"trashed\"" },
+        { "goName": "State", "jsonName": "state", "goType": "string", "tsType": "\"usable\" | \"notInstalled\" | \"stopped\" | \"revoked\" | \"notGranted\" | \"otherOrganization\" | \"trashed\" | \"guest\"" },
         { "goName": "Name", "jsonName": "name", "goType": "map[string]string", "tsType": "Record<string, string>", "optional": true },
         { "goName": "Slug", "jsonName": "slug", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "PurgeAt", "jsonName": "purgeAt", "goType": "int64", "tsType": "number", "optional": true },
@@ -765,6 +771,8 @@
         { "goName": "Opener", "jsonName": "opener", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "PageID", "jsonName": "pageId", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "FileBlockID", "jsonName": "fileBlockId", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "FileProperty", "jsonName": "fileProperty", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "FileID", "jsonName": "fileId", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "ImportSource", "jsonName": "importSource", "goType": "string", "tsType": "string", "optional": true }
       ]
     },
@@ -1137,7 +1145,8 @@
         { "goName": "ExpiresAt", "jsonName": "expiresAt", "goType": "int64", "tsType": "number" },
         { "goName": "Fields", "jsonName": "fields", "goType": "[]appApprovalFieldWire", "tsType": "AppApprovalField[]" },
         { "goName": "AllowHour", "jsonName": "allowHour", "goType": "bool", "tsType": "boolean" },
-        { "goName": "ExternalEffect", "jsonName": "externalEffect", "goType": "bool", "tsType": "boolean" }
+        { "goName": "ExternalEffect", "jsonName": "externalEffect", "goType": "bool", "tsType": "boolean" },
+        { "goName": "PressApproves", "jsonName": "pressApproves", "goType": "bool", "tsType": "boolean" }
       ]
     },
     {
@@ -1234,7 +1243,8 @@
       "fields": [
         { "goName": "Since", "jsonName": "since", "goType": "int64", "tsType": "number" },
         { "goName": "Total", "jsonName": "total", "goType": "int64", "tsType": "number" },
-        { "goName": "Items", "jsonName": "items", "goType": "[]appDataReadWire", "tsType": "AppDataRead[]" }
+        { "goName": "Items", "jsonName": "items", "goType": "[]appDataReadWire", "tsType": "AppDataRead[]" },
+        { "goName": "NextCursor", "jsonName": "nextCursor", "goType": "string", "tsType": "string", "optional": true }
       ]
     },
     {
@@ -1491,6 +1501,24 @@
       ]
     },
     {
+      "goName": "appPresentGuestWire",
+      "tsName": "AppPresentGuest",
+      "fields": [
+        { "goName": "Guest", "jsonName": "guest", "goType": "string", "tsType": "string" },
+        { "goName": "Room", "jsonName": "room", "goType": "string", "tsType": "string" },
+        { "goName": "LinkID", "jsonName": "linkId", "goType": "string", "tsType": "string" },
+        { "goName": "ExpiresAt", "jsonName": "expiresAt", "goType": "int64", "tsType": "number" }
+      ]
+    },
+    {
+      "goName": "appPresentGuestsWindow",
+      "tsName": "AppPresentGuestsWindow",
+      "fields": [
+        { "goName": "Guests", "jsonName": "guests", "goType": "[]appPresentGuestWire", "tsType": "AppPresentGuest[]" },
+        { "goName": "NextCursor", "jsonName": "nextCursor", "goType": "string", "tsType": "string", "optional": true }
+      ]
+    },
+    {
       "goName": "appGuestReportsWindow",
       "tsName": "AppGuestReportsWindow",
       "fields": [
@@ -1544,6 +1572,7 @@
       "goName": "appGuestLinkMade",
       "tsName": "AppGuestLinkMade",
       "fields": [
+        { "goName": "ID", "jsonName": "id", "goType": "string", "tsType": "string" },
         { "goName": "URL", "jsonName": "url", "goType": "string", "tsType": "string" },
         { "goName": "ExpiresAt", "jsonName": "expiresAt", "goType": "int64", "tsType": "number" }
       ]
@@ -1687,7 +1716,8 @@
         { "goName": "FullPage", "jsonName": "fullPage", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Installed", "jsonName": "installed", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "InTrash", "jsonName": "inTrash", "goType": "bool", "tsType": "boolean", "optional": true },
-        { "goName": "Stopped", "jsonName": "stopped", "goType": "string", "tsType": "\"stopped\" | \"emergency\" | \"revoked\"", "optional": true }
+        { "goName": "Stopped", "jsonName": "stopped", "goType": "string", "tsType": "\"stopped\" | \"emergency\" | \"revoked\"", "optional": true },
+        { "goName": "Unavailable", "jsonName": "unavailable", "goType": "string", "tsType": "\"guest\" | \"notGranted\"", "optional": true }
       ]
     },
     {
@@ -1725,7 +1755,8 @@
         { "goName": "Reason", "jsonName": "reason", "goType": "string", "tsType": "string" },
         { "goName": "Status", "jsonName": "status", "goType": "string", "tsType": "\"pending\" | \"approved\" | \"declined\"" },
         { "goName": "Created", "jsonName": "created", "goType": "int64", "tsType": "number" },
-        { "goName": "InstalledID", "jsonName": "installedId", "goType": "string", "tsType": "string" }
+        { "goName": "InstalledID", "jsonName": "installedId", "goType": "string", "tsType": "string" },
+        { "goName": "Listed", "jsonName": "listed", "goType": "bool", "tsType": "boolean" }
       ]
     },
     {

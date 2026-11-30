@@ -18,7 +18,8 @@
     "Apps": "Programu"
   },
   "itemStatus": "{{label}}, {{position}} kati ya {{total}}. Bonyeza Enter ili kuingiza.",
-  "listStatus": "Amri {{total}} za vizuizi zinapatikana",
+  "listStatus_one": "Amri {{count}} ya kizuizi inapatikana",
+  "listStatus_other": "Amri {{count}} za vizuizi zinapatikana",
   "noBlocks": "Hakuna vitalu vilivyopatikana",
   "noBlocksFor": "Hakuna vizuizi vilivyopatikana kwa “{{query}}”",
   "inlineEmoji": "Emoji",

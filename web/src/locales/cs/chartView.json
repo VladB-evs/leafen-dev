@@ -31,7 +31,10 @@
     "donut": "Prstencový",
     "number": "Číslo"
   },
-  "dateRangeDays": "{{count}} dní",
+  "dateRangeDays_one": "{{count}} den",
+  "dateRangeDays_few": "{{count}} dny",
+  "dateRangeDays_many": "{{count}} dne",
+  "dateRangeDays_other": "{{count}} dní",
   "empty": "Prázdné",
   "legend": "Legenda grafu",
   "missingProperty": "uložená vlastnost",

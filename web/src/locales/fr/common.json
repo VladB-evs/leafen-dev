@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Il s’agit d’une adresse temporaire : elle change à chaque redémarrage de Leafen (après une mise à jour, ou un redémarrage de cet ordinateur ou de Docker) et lorsque le tunnel est désactivé puis réactivé ; les agents, téléphones et liens qui l’utilisent cessent alors de fonctionner. Pour une adresse qui reste fixe, utilisez votre propre domaine, votre propre tunnel Cloudflare ou Tailscale dans Paramètres → Serveur → Accès depuis l’extérieur.",
   "serverBusy": "Le serveur était trop occupé pour effectuer cette action. Réessayez dans un instant.",
   "retry": "Réessayer",
   "actions": {
@@ -134,6 +135,7 @@
       "notGrantedAdd": "Vous n’avez pas encore ajouté cette application. Vous pouvez l’ajouter vous-même dans la liste des applications.",
       "notGrantedManager": "Vous ne faites pas encore partie des personnes qui peuvent utiliser cette application. Choisissez qui peut l’utiliser dans Serveur → Applications.",
       "otherOrganization": "Cette application est utilisée dans une autre de vos organisations, pas dans celle de cet espace de travail.",
+      "guest": "Vous avez le rôle d’invité·e ici, vous ne pouvez donc pas utiliser les applications : elles sont réservées aux membres de l’espace de travail. Un administrateur peut d’abord vous ajouter à un espace de travail comme membre.",
       "openServerApps": "Ouvrir Serveur → Applications",
       "browseApps": "Parcourir les applications"
     },
@@ -294,7 +296,9 @@
       "createFailed": "Impossible de créer le mot de passe d’application",
       "revokeFailed": "Impossible de révoquer le mot de passe d’application",
       "limit": "Une application peut avoir jusqu’à 20 mots de passe. Révoquez ceux dont vous ne vous servez pas.",
-      "near": "Vous pouvez encore créer {{left}} mots de passe pour cette application (jusqu’à {{limit}} par application). Révoquez ceux dont vous ne vous servez pas.",
+      "near_one": "Vous pouvez créer {{count}} mot de passe supplémentaire pour cette application (jusqu’à {{limit}} par application). Révoquez ceux que vous n’utilisez pas.",
+      "near_many": "Vous pouvez créer {{count}} mots de passe supplémentaires pour cette application (jusqu’à {{limit}} par application). Révoquez ceux que vous n’utilisez pas.",
+      "near_other": "Vous pouvez créer {{count}} mots de passe supplémentaires pour cette application (jusqu’à {{limit}} par application). Révoquez ceux que vous n’utilisez pas.",
       "full": "Cette application a atteint sa limite de mots de passe (jusqu’à {{limit}} par application). Révoquez celui dont vous ne vous servez pas avant d’en créer un autre.",
       "stored": "Fichiers conservés via cette application : {{used}}",
       "storedOf": "Fichiers conservés via cette application : {{used}} sur {{limit}}"
@@ -306,7 +310,9 @@
       "myZone": "votre fuseau horaire",
       "failed": "Impossible de modifier la programmation",
       "cron": {
-        "minutes": "toutes les {{count}} minutes",
+        "minutes_one": "toutes les {{count}} minutes",
+        "minutes_many": "toutes les {{count}} minutes",
+        "minutes_other": "toutes les {{count}} minutes",
         "hourly": "toutes les heures à :{{minute}}",
         "daily": "tous les jours à {{time}}",
         "weekdays": "en semaine à {{time}}",
@@ -325,6 +331,7 @@
     "busy": "Le serveur est occupé, l’application ne s’est donc pas ouverte. Réessayez dans un instant.",
     "mark": "Application",
     "actionDone": "A exécuté « {{name}} » ({{app}})",
+    "actionGoesOn": "Continuer « {{name}} » dans {{app}}",
     "actionRunning": "Exécution de « {{name}} » en cours…",
     "actionRunningDismiss": "Fermer",
     "stopped": "Cette application est arrêtée pour le moment. Seul un administrateur peut la réactiver.",
@@ -342,6 +349,8 @@
     "closeUnsavedDetail": "Les modifications apportées ici depuis le dernier enregistrement seront perdues.",
     "closeWithoutSaving": "Fermer sans enregistrer",
     "editingEnded": "Vous ne pouvez plus modifier cette page : les modifications apportées ici ne seront pas enregistrées.",
+    "pageLocked": "Cette page est verrouillée, les modifications apportées ici ne seront donc pas enregistrées. Pour la modifier, déverrouillez-la depuis « Verrouillé » en haut de la page.",
+    "pageLockedKept": "Cette page était verrouillée, vos modifications n’ont donc pas été enregistrées. Déverrouillez-la depuis « Verrouillé » en haut de la page et enregistrez à nouveau, ou téléchargez ce que vous avez tenté d’enregistrer.",
     "appGone": "Cette application a été supprimée du serveur : les modifications faites ici ne peuvent pas être enregistrées. Enregistrez dans l’application pour les télécharger sous forme de fichier.",
     "appGoneKept": "Cette application a été supprimée du serveur : les modifications faites ici ne peuvent pas être enregistrées. Vous pouvez télécharger sous forme de fichier ce que vous avez tenté d’enregistrer.",
     "downloadEdits": "Télécharger le fichier",
@@ -403,12 +412,16 @@
     "url": "Saisissez une URL complète commençant par http:// ou https://.",
     "atLeast": "Saisissez {{min}} ou plus.",
     "atMost": "Saisissez {{max}} ou moins.",
-    "tooShort": "Saisissez au moins {{count}} caractères.",
+    "tooShort_one": "Saisissez au moins {{count}} caractère.",
+    "tooShort_many": "Saisissez au moins {{count}} caractères.",
+    "tooShort_other": "Saisissez au moins {{count}} caractères.",
     "check": "Vérifiez ce que vous avez saisi."
   },
   "dontAskAgain": "Ne plus demander",
   "listNames": {
     "two": "{{first}} et {{second}}",
-    "more": "{{first}}, et {{others}} autres"
+    "more_one": "{{first}}, et {{count}} autre",
+    "more_many": "{{first}}, et {{count}} autres",
+    "more_other": "{{first}}, et {{count}} autres"
   }
 }

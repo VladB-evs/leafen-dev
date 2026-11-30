@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { PageIconGlyph } from "@/components/page/PageIcon";
+import { PendingCheckbox } from "@/components/PendingCheckbox";
 import { useProductPages } from "@/components/product/productPagesContext";
 import { Search } from "@/icons/leafen";
 import { useOverlayLayer } from "@/lib/overlayLayer";
@@ -22,10 +23,14 @@ const SHOWN_MOST = 50;
  * page menu's "연결" does (page_notion_connections.go). An MCP token's page
  * chooses its own way (toggle).
  */
-export function InternalConnectionPagesPicker({ session, grantId, toggle: change, chosen, onChanged, onClose, title }: {
+export function InternalConnectionPagesPicker({ session, grantId, toggle: change, chosen, onChanged, onClose, title, workspaceId, failedText }: {
   session: Session; grantId?: string; toggle?(pageId: string, connect: boolean): Promise<void>;
   /** Its heading where it chooses pages for something else (a guest invite link, TopBarShareGuestLinks). */
   title?: string;
+  /** The one workspace its pages come from (an MCP token's); none, every one listed. */
+  workspaceId?: string;
+  /** What a change it can't make says when the server gives no reason. */
+  failedText?: string;
   chosen: ReadonlySet<string>; onChanged(): void; onClose(): void;
 }) {
   const pageNames = usePageNames();
@@ -42,9 +47,10 @@ export function InternalConnectionPagesPicker({ session, grantId, toggle: change
     const needle = query.trim().toLocaleLowerCase();
     const listed = pages?.pages ?? [], outOfTrash = outOfTrashIn(listed);
     return listed
-      .filter((page) => outOfTrash(page) && (!needle || pageNames.title(page).toLocaleLowerCase().includes(needle)))
+      .filter((page) => outOfTrash(page) && (!workspaceId || page.workspaceId === workspaceId) &&
+        (!needle || pageNames.title(page).toLocaleLowerCase().includes(needle)))
       .slice(0, SHOWN_MOST);
-  }, [pages?.pages, query, pageNames]);
+  }, [pages?.pages, query, pageNames, workspaceId]);
   async function toggle(pageId: string) {
     if (busy) return;
     setBusy(pageId);
@@ -59,7 +65,7 @@ export function InternalConnectionPagesPicker({ session, grantId, toggle: change
       setOn((current) => { const next = new Set(current); if (connect) next.add(pageId); else next.delete(pageId); return next; });
       onChanged();
     } catch (failure) {
-      setError(settingsErrorMessage(failure, t("appFailed")));
+      setError(settingsErrorMessage(failure, failedText ?? t("appFailed")));
     } finally {
       setBusy("");
     }
@@ -78,7 +84,7 @@ export function InternalConnectionPagesPicker({ session, grantId, toggle: change
           <div className={own.pickList}>
             {candidates.map((page) => (
               <label key={page.id} className={own.pageRow} data-connection-pick={page.id}>
-                <input type="checkbox" checked={on.has(page.id)} disabled={busy === page.id} onChange={() => void toggle(page.id)} />
+                <PendingCheckbox checked={on.has(page.id)} busy={busy === page.id} onChange={() => void toggle(page.id)} />
                 <PageIconGlyph page={page} size={18} />
                 <span><PageTitleText page={page} /></span>
               </label>

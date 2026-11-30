@@ -21,23 +21,23 @@ const DIFFERENCE_LIMIT = 128;
 
 /**
  * The changes from `a` to `b`, in order, by their places in `a`. A middle
- * too different to compare in reasonable time is one change.
+ * with more differences than `limit` is one change.
  */
-export function textChanges(a: readonly string[], b: readonly string[]): Change[] {
+export function textChanges(a: readonly string[], b: readonly string[], limit = DIFFERENCE_LIMIT): Change[] {
   let start = 0;
   while (start < a.length && start < b.length && a[start] === b[start]) start += 1;
   let endA = a.length, endB = b.length;
   while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) { endA -= 1; endB -= 1; }
   if (endA === start && endB === start) return [];
   const middleA = a.slice(start, endA), middleB = b.slice(start, endB);
-  const changes = shortestChanges(middleA, middleB) ?? [{ from: 0, to: middleA.length, insert: middleB }];
+  const changes = shortestChanges(middleA, middleB, limit) ?? [{ from: 0, to: middleA.length, insert: middleB }];
   return changes.map((change) => ({ from: change.from + start, to: change.to + start, insert: change.insert }));
 }
 
 // Myers' difference: the fewest removals and insertions from a to b, or null
 // past the limit.
-function shortestChanges(a: readonly string[], b: readonly string[]): Change[] | null {
-  const n = a.length, m = b.length, limit = Math.min(n + m, DIFFERENCE_LIMIT), offset = limit + 1;
+function shortestChanges(a: readonly string[], b: readonly string[], most: number): Change[] | null {
+  const n = a.length, m = b.length, limit = Math.min(n + m, most), offset = limit + 1;
   const reach = new Int32Array(2 * limit + 3);
   const trace: Int32Array[] = [];
   for (let d = 0; d <= limit; d += 1) {

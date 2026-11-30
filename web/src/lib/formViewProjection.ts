@@ -9,6 +9,8 @@ import {
   isFormQuestionOffered,
   isFormViewProperty,
 } from "./formViewModel";
+import { asciiDigitsText } from "./typedDigits";
+import { dateOnWritersClock } from "./writerClock";
 
 export function createDefaultFormViewConfig(
   properties: DbProperty[],
@@ -83,8 +85,13 @@ export function buildFormSubmissionAnswers(
     const property = propertiesById.get(question.propertyId);
     if (!property || !isFormViewProperty(property)) continue;
     const raw = values[property.id];
+    // A time answered is the moment it names on the respondent's clock (writerClock.ts).
     if (property.type === "date" && raw && typeof raw === "object") {
-      answers[property.id] = raw;
+      answers[property.id] = dateOnWritersClock(raw);
+      continue;
+    }
+    if (property.type === "date" && typeof raw === "string" && raw.trim()) {
+      answers[property.id] = dateOnWritersClock(raw.trim());
       continue;
     }
     if (property.type === "checkbox") {
@@ -114,7 +121,8 @@ export function buildFormSubmissionAnswers(
     }
     if (property.type === "number") {
       if (raw === "" || raw === undefined || raw === null) continue;
-      const number = typeof raw === "number" ? raw : Number(normalizedText(raw));
+      // Its digits in any script or full-width, as the form checked it (asciiDigitsText).
+      const number = typeof raw === "number" ? raw : Number(asciiDigitsText(normalizedText(raw)));
       if (Number.isFinite(number)) answers[property.id] = number;
       continue;
     }

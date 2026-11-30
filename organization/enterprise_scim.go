@@ -92,9 +92,17 @@ func revokeSCIMTokenRoute(event *core.RequestEvent) error {
 	if !ok {
 		return nil
 	}
-	err := revokeSCIMToken(
-		event.App, authorization, strings.TrimSpace(event.Request.PathValue("tokenId")),
-	)
+	tokenID := strings.TrimSpace(event.Request.PathValue("tokenId"))
+	revoke := func(txApp core.App) error { return revokeSCIMToken(txApp, authorization, tokenID) }
+	// The identity provider holding it is shut out at once, as the screen's
+	// confirmation says: a key's call asks its person once it would be revoked.
+	err := leafen.RehearseBeforeAsking(event, revoke)
+	if err == nil {
+		if asked, askErr := leafen.AskBeforeActing(event); asked {
+			return askErr
+		}
+		err = revoke(event.App)
+	}
 	if err != nil {
 		return scimManagementError(event, err, "token-revoke")
 	}

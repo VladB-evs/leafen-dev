@@ -246,7 +246,8 @@ func blockCopyLeftOutProperties(app core.App, job storedBlockMoveJob) (map[strin
 			var copied int
 			err := app.DB().NewQuery(`
 				SELECT EXISTS(SELECT 1 FROM {{leafen_block_move_database_scopes}}
-					WHERE [[job_id]]={:jobId} AND [[data_source_id]]={:dataSourceId})
+					WHERE [[job_id]]={:jobId} AND [[data_source_id]]={:dataSourceId}
+						AND NOT ` + databaseSourceTrashedInPlaceSQL("{:dataSourceId}") + `)
 			`).Bind(dbx.Params{"jobId": job.ID, "dataSourceId": dataSourceID}).Row(&copied)
 			return copied == 1, err
 		})

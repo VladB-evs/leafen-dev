@@ -19,6 +19,10 @@
       "caption": "Telefonunuz, birlikte çalıştığınız kişiler ve Claude gibi AI uygulamaları Leafen'i bu adresten açar."
     }
   ],
+  "networkScene": {
+    "title": "Şimdilik yalnızca bu ağ",
+    "caption": "Şu anda aynı ağdaki telefonlar ve bilgisayarlar Leafen'e erişebiliyor. Ağın dışından erişemezler."
+  },
   "mock": {
     "pageTitle": "Başlarken",
     "unreachable": "Bu siteye ulaşılamıyor",

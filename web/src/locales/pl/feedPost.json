@@ -19,6 +19,9 @@
   "replyCount_few": "{{count}} odpowiedzi",
   "replyCount_many": "{{count}} odpowiedzi",
   "replyCount_other": "{{count}} odpowiedzi",
-  "replyCountMore": "{{count}}+ odpowiedzi",
+  "replyCountMore_one": "{{count}}+ odpowiedzi",
+  "replyCountMore_few": "{{count}}+ odpowiedzi",
+  "replyCountMore_many": "{{count}}+ odpowiedzi",
+  "replyCountMore_other": "{{count}}+ odpowiedzi",
   "discussion": "Dyskusja"
 }

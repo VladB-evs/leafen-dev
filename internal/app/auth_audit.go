@@ -325,7 +325,7 @@ func readOwnAuthAuditHistory(event *core.RequestEvent) error {
 		response.Events = append(response.Events, authAuditEventResponse{
 			ID: row.ID, Method: row.Method, Phase: row.Phase, Outcome: row.Outcome,
 			ReasonCode: reasonCode, ReasonStatus: row.ReasonStatus, Reference: row.DiagnosticReference,
-			UserAgent: row.UserAgent, IP: row.IP,
+			UserAgent: row.UserAgent, IP: row.IP, AddressHidden: clientAddressHidden(row.IP),
 			OccurredAt: time.Unix(0, row.OccurredAt).UTC().Format(time.RFC3339Nano),
 		})
 	}

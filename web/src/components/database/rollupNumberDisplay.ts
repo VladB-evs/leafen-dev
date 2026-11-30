@@ -67,13 +67,16 @@ const DISPLAY_KEYS = ["numberDisplay", "numberDisplayColor", "numberDivideBy", "
 /**
  * Which number settings a rollup takes, as Notion's "속성 편집" (seen
  * 2026-10-10): a count or a percentage only how it shows (a number, a bar or
- * a ring); a sum, an average and the like, or a number property's originals,
- * also their format and decimal places. Other rollups show text.
+ * a ring); a sum, an average and the like — of a number or of a formula's
+ * numbers alike (seen 2026-11-29: "숫자 형식" and "소수점 이하 자리" on a sum of
+ * a formula) — or a number property's originals, also their format and
+ * decimal places. Other rollups show text.
  */
 export function rollupNumberSettings(fn: unknown, target: Pick<DbProperty, "type"> | undefined, config?: DbProperty["config"]): "display" | "format" | null {
   if (typeof fn !== "string") return null;
   if (COUNTS.has(fn) || PERCENT_ROLLUPS.has(fn) || rollupStatusGroupOf(config)) return "display";
-  if ((ARITHMETIC.has(fn) || ORIGINALS.has(fn)) && target?.type === "number") return "format";
+  if (ARITHMETIC.has(fn) && (target?.type === "number" || target?.type === "formula")) return "format";
+  if (ORIGINALS.has(fn) && target?.type === "number") return "format";
   return null;
 }
 

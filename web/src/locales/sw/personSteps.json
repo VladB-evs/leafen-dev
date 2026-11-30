@@ -35,6 +35,8 @@
     "serviceToken": "Tokeni ya ufikiaji",
     "servicePassword": "Nenosiri",
     "serviceKeyValue": "Ufunguo wa API",
-    "temporaryPassword": "Nenosiri la muda"
+    "temporaryPassword": "Nenosiri la muda",
+    "firstLink": "Kiungo cha kuchagua nenosiri",
+    "firstLinkCode": "Msimbo wa kiungo"
   }
 }

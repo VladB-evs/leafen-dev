@@ -271,7 +271,7 @@ func mcpRowsAsRead(app core.App, authority mcpAuthority, workspaceID string, row
 	for _, row := range rows {
 		for propertyID, value := range row.Values {
 			if value.Type == graphValueTypeRelation {
-				if read, changed := relations(value.Value); changed {
+				if read, changed := relations(propertyID, value.Value); changed {
 					value.Value = read
 					row.Values[propertyID] = value
 				}
@@ -297,15 +297,23 @@ func mcpRowsAsRead(app core.App, authority mcpAuthority, workspaceID string, row
 // may open (notionRelationRowOpen), one in the trash among them, as Notion's
 // MCP fetch gives a trashed related page (seen 2026-11-10); a row it can't
 // open stays in the cell when it writes it
-// (database_relation_closed_targets.go). It keeps what it learned for the
-// one answer it serves.
-func mcpRelationsAsRead(app core.App, authority mcpAuthority, workspaceID string) func(json.RawMessage) (json.RawMessage, bool) {
-	shown := mcpRelationRowOpener(app, authority, workspaceID)
-	return func(value json.RawMessage) (json.RawMessage, bool) {
+// (database_relation_closed_targets.go). A row moved to another database
+// than the relation propertyID's is left out while it is there
+// (database_relation_moved_targets.go); a version's relation, read with no
+// property, keeps it. It keeps what it learned for the one answer it serves.
+func mcpRelationsAsRead(app core.App, authority mcpAuthority, workspaceID string) func(string, json.RawMessage) (json.RawMessage, bool) {
+	shown, elsewhere := mcpRelationRowOpener(app, authority, workspaceID), newRelationRowsElsewhere(app)
+	return func(propertyID string, value json.RawMessage) (json.RawMessage, bool) {
 		ids := graphRelationRowIDs(value)
+		// dropped read: the rows' places read at once; unread, each row is left out below
+		placed := elsewhere.prime([]string{propertyID}, ids) == nil
 		kept := make([]string, 0, len(ids))
 		for _, id := range ids {
-			if open, err := shown(id); err == nil && open {
+			if open, err := shown(id); err != nil || !open {
+				continue
+			}
+			// dropped read: a row whose place can't be read is left out, as one the agent can't open is
+			if away, err := elsewhere.away(propertyID, id); placed && err == nil && !away {
 				kept = append(kept, id)
 			}
 		}

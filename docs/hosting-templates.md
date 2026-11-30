@@ -26,7 +26,7 @@ moves its volume too, which takes a while and stops the service meanwhile
 | Command | the image's default: `serve --http=0.0.0.0:8090 --dir=/data` |
 | Data | a persistent volume at `/data` — everything Leafen keeps is there |
 | Health check | `GET /api/leafen/v1/health` → 200 |
-| Memory | 1536 MiB or more; set `LEAFEN_MEMORY_LIMIT` to the plan's size (for example `1536m`) |
+| Memory | 1536 MiB or more; set `LEAFEN_MEMORY_LIMIT` to the plan's size (for example `1536m`). Railway's template sets `1536m`; on a plan with less (Railway's Trial gives 1 GB) nothing needs changing, as Leafen reads the container's own limit first and plans for that |
 | Public address | `LEAFEN_PUBLIC_URL` = the `https://` address the platform gives |
 | Routing | WebSockets passed through (collaboration and live updates use them) |
 | First administrator | `LEAFEN_SETUP_CODE` = a random code made at install (on Railway `${{secret(24, "0123456789")}}`): the platform shows it among the service's variables. The server also prints a one-time setup link as it starts (`LEAFEN_SETUP_OPEN_MODE=print`, the image's default), and `leafen setup link` prints it again |
@@ -36,7 +36,11 @@ mounts the volume owned by root, and the image runs as a non-root user, so
 without it Leafen can't write to `/data`. It also sets `LEAFEN_SETUP_LINK` to
 `https://${{RAILWAY_PUBLIC_DOMAIN}}/setup#code=${{LEAFEN_SETUP_CODE}}`, which
 Railway fills in: the first setup's link with its code in it, so opening it
-asks only for a name.
+asks only for a name. Railway's Variables screen marks `LEAFEN_PUBLIC_URL` and
+`LEAFEN_SETUP_LINK` with a "Public endpoint warning" about egress fees and
+`RAILWAY_PRIVATE_DOMAIN`: it can be ignored. Both are addresses people and
+agents open from outside; Leafen's own traffic to them is a small check now
+and then that its address still reaches it.
 
 Railway's Trial and Free plans give the volume 0.5 GB: a new server's
 databases and the room Leafen keeps free beside them take under 100 MB of it,
@@ -45,6 +49,22 @@ grows on the Hobby and Pro plans, 5 GB and 50 GB to start (open the volume
 and choose Live Resize; [docs](https://docs.railway.com/reference/volumes)).
 A file the volume has no room for is refused with that reason, and the
 server's administrator is told to grow the volume.
+
+The volume at `/data` is the only folder a template keeps: everything else
+in the container, the image's `/backups` included, goes when the platform
+deploys it again (a redeploy, an update). Leafen reads the container's mounts,
+so on such a platform its backup screen doesn't offer `/backups`; it says to
+back up to a WebDAV server or S3-compatible storage, or to make a backup file
+and download it, and a folder that isn't kept is named as such, with how many
+of the backups made there are gone. Mounting another volume at `/backups` makes
+it a folder that is kept.
+
+Renaming the service's domain on Railway lets the old name go at once: set
+`LEAFEN_PUBLIC_URL` to the new address in the service's Variables and deploy
+the change, and everyone logs in again at the new address (members without a
+password with a device code from Settings › Server › Users). Until the
+variable is changed, the links Leafen makes still name the old address; its
+screens and the administrators' inbox say so.
 
 Nothing else is required. Leafen's thanks in the app (the workspace menu's GitHub line, and the sponsor list and the row at
 the bottom of Home that come in an early update after the first release) stay on by default; a host may set
@@ -77,7 +97,7 @@ Where to find them:
 
 | Platform | The code | The setup link |
 | --- | --- | --- |
-| Railway | the Leafen service → Variables → `LEAFEN_SETUP_CODE` | the Leafen service → Variables → open `LEAFEN_SETUP_LINK`; without the template's variables, Deployments → the latest deployment → Deploy Logs |
+| Railway | the project's service → Variables → `LEAFEN_SETUP_CODE` | the project's service → Variables → open `LEAFEN_SETUP_LINK`; without the template's variables, Deployments → the latest deployment → Deploy Logs |
 | PikaPods | the pod's settings → Env Vars → `LEAFEN_SETUP_CODE` | the pod's card → More → Show Logs |
 | Elestio | the service's overview → Update config (the `.env` file) → `LEAFEN_SETUP_CODE` | the service's overview → View app logs |
 | Any other | wherever the platform lists a service's environment variables | `leafen setup link` in the service's shell, or the platform's screen that shows what the service printed |

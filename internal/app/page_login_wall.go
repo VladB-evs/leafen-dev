@@ -12,11 +12,14 @@ import (
 
 // The sign-in screen at a page's address says which workspace the page waits
 // in, as Notion's does. It answers with that name and the workspace's icon
-// alone, for a page that is there; anything else, a page or workspace on its way out too, reads as no
-// such page. A page of an app's own workspace also names the app's address:
-// nobody asks for such a page, as its people are those who may use the app,
-// so the screen of a page someone can't open says so and opens the app
-// (2026-11-08: it offered a request nobody receives).
+// alone, for a page that is there — in the trash too, as Notion's screen of a
+// trashed page someone can't open is a page's (seen 2026-11-29), and a
+// database's address and a block's name the page holding them; anything
+// else, a page or workspace on its way out too, reads as no such page. A
+// page of an app's own workspace also names the app's address: nobody asks
+// for such a page, as its people are those who may use the app, so the
+// screen of a page someone can't open says so and opens the app (2026-11-08:
+// it offered a request nobody receives).
 func servePageLoginWall(event *core.RequestEvent) error {
 	return answerLoginWall(event, event.Request.PathValue("pageId"))
 }
@@ -38,18 +41,23 @@ func serveFormLoginWall(event *core.RequestEvent) error {
 	return answerLoginWall(event, link.PageID)
 }
 
-func answerLoginWall(event *core.RequestEvent, pageID string) error {
+func answerLoginWall(event *core.RequestEvent, address string) error {
+	// A database's and a block's address name the page holding them (page_address_place.go).
+	pageID, err := pageNamedByAddress(event.App, address)
+	if err != nil {
+		return err
+	}
 	place := struct {
 		Name    string `db:"name"`
 		Icon    string `db:"icon"`
 		AppSlug string `db:"app_slug"`
 	}{}
-	err := event.App.DB().NewQuery(`SELECT [[workspace]].[[name]], COALESCE([[workspace]].[[icon]], '') AS [[icon]],
+	err = event.App.DB().NewQuery(`SELECT [[workspace]].[[name]], COALESCE([[workspace]].[[icon]], '') AS [[icon]],
 		COALESCE([[install]].[[slug]], '') AS [[app_slug]]
 		FROM {{` + pagesCollection + `}} [[page]]
 		JOIN {{leafen_workspaces}} [[workspace]] ON [[workspace]].[[id]] = [[page]].[[workspace]]
 		LEFT JOIN {{leafen_app_installs}} [[install]] ON [[install]].[[id]] = [[workspace]].[[app_install_id]] AND [[install]].[[removed_at]] = 0
-		WHERE [[page]].[[id]]={:id} AND [[page]].[[in_trash]]=FALSE AND [[page]].[[notion_import_staging]]=FALSE
+		WHERE [[page]].[[id]]={:id} AND [[page]].[[notion_import_staging]]=FALSE
 			AND COALESCE([[page]].[[deletion_job_id]], '')='' AND COALESCE([[workspace]].[[deletion_job_id]], '')=''`).
 		WithContext(event.Request.Context()).Bind(dbx.Params{"id": pageID}).One(&place)
 	if errors.Is(err, sql.ErrNoRows) {

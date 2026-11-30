@@ -19,6 +19,9 @@ import choiceCss from "./TopBarShareGeneralChoices.module.css";
 import { useMenuButtonTrigger } from "@/lib/menuButtonTrigger";
 import { inheritedWorkspaceLowers } from "./TopBarShareInheritanceActions";
 import { ShareRowTip, ShareRowTipPage } from "./ShareRowTip";
+import tipCss from "./ShareRowTip.module.css";
+import { useTeamspaceRowTips } from "./TopBarShareTeamspace";
+import { nameInitial } from "@/lib/nameInitial";
 
 /** A row of general access, and a choice in its menu. */
 type GeneralRow = "invited" | "workspace" | "web";
@@ -90,7 +93,7 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
   const openRole = [...inherited, state?.workspacePermission?.role].filter(Boolean)
     .sort((a, b) => roles.indexOf(b as PublicMutationRole) - roles.indexOf(a as PublicMutationRole))[0] as PublicMutationRole | undefined;
   const workspaceLabel = t("everyoneInWorkspace", { name: state?.workspaceName ?? "" });
-  const workspaceInitial = (state?.workspaceName ?? "").trim().slice(0, 1).toUpperCase() || "W";
+  const workspaceInitial = nameInitial(state?.workspaceName);
   const held = heldOf(Boolean(openRole), web);
   // The choice made shows at once while its change is out, and the row says
   // so after ten seconds without an answer (lib/pendingChoice.ts).
@@ -167,6 +170,9 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
   // 1440 in two tabs: that the access comes from People, and that changing it narrows who reaches the page).
   const peopleTip = owners && lowers ? <Trans t={t} i18nKey="topBar:rowTipInherited" values={{ title: t("peopleProfiles:people") }}
     components={{ page: <ShareRowTipPage icon={<PersonCircleIcon size="small" />} /> }} /> : undefined;
+  // A teamspace page's everyone row says its access comes from the teamspace while the page follows it (useTeamspaceRowTips).
+  const teamspaceTips = useTeamspaceRowTips(state?.teamspace ?? { name: "", icon: "" }, !state?.shareUnlink);
+  const workspaceTip = peopleTip ?? (state?.teamspace ? teamspaceTips.workspace : undefined);
   // A phone's, as Notion's (seen 2026-10-27): a 40px tile and the choice
   // with "›", which opens the choices as a sheet of their own.
   if (phone) {
@@ -215,7 +221,7 @@ export function TopBarShareGeneralAccess({ state, disabled, readOnly: viewerRead
       <TopBarSharePermissionPicker readOnly value={publicMutationRoles.fullAccess} disabled onChange={onRole} />
     </div> : null}
     {rows.map(row => <GeneralAccessRow key={row} row={row} label={labelOf(row)} readOnly={readOnly} disabled={disabled} waitingNote={pending.note}
-      tip={row === "workspace" ? peopleTip : undefined}
+      tip={row === "workspace" ? workspaceTip : undefined}
       mark={row === "web" ? <GlobeIcon size="regular" /> : row === "workspace" ? workspaceInitial : <LockIcon size="page" weight="fill" />}
       choices={choicesOf(row, held).map(({ choice, checked }) => ({ choice, checked, label: labelOf(choice), off: offOf(choice),
         // With the workspace's mark, as Notion's (seen 2026-10-17).
@@ -243,9 +249,9 @@ function GeneralAccessRow({ row, label, mark, readOnly, disabled, waitingNote, c
     popoverRectOf(trigger.current) ?? { top: 0, bottom: 0, left: 0, right: 0 }, size, viewport, { align: "start", gap: 4 },
   ) : null, [menuState.isOpen], undefined, { kind: "menu", onEscape: menuState.close, onOutsidePress: menuState.close,
     inside: () => [trigger.current], canRestoreFocus: () => !disabled });
-  return <div className={access.generalRow} data-share-general-access={row}>
+  return <div className={access.generalRow} data-share-tip-row data-share-general-access={row}>
     <span className={access.generalIcon}>{mark}</span>
-    {readOnly ? <span className={access.generalPlain}>{label}</span>
+    {readOnly ? <ShareTipped tip={tip}><span className={access.generalPlain}>{label}</span></ShareTipped>
       : <ShareTipped tip={tip}><button {...buttonProps} ref={trigger} className={access.generalButton} aria-label={`${t("generalAccessMenu")}: ${label}`}
         data-waiting-note={waitingNote}>
         <span>{label}</span><ChevronDown size="small" aria-hidden="true" />
@@ -264,7 +270,7 @@ function GeneralAccessRow({ row, label, mark, readOnly, disabled, waitingNote, c
   </div>;
 }
 
-/** A row's words with the tip its hover shows, where it has one. */
+/** A row's words with the tip its hover shows, where it has one: the tip's box is the words' column (tipCss.words). */
 function ShareTipped({ tip, children }: { tip?: ReactNode; children: ReactNode }) {
-  return tip ? <ShareRowTip text={tip}>{children}</ShareRowTip> : <>{children}</>;
+  return tip ? <ShareRowTip className={tipCss.words} text={tip}>{children}</ShareRowTip> : <>{children}</>;
 }

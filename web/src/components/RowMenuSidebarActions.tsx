@@ -14,6 +14,7 @@ import { titleWithClosedMentions } from "@/lib/closedMentions";
 import { menuKeyHint } from "@/lib/menuKeyHint";
 import { keepLayerKeys } from "@/lib/overlayLayer";
 import { archivesPages } from "@/lib/pageReaderChrome";
+import { type DimmedRowTip, usePageMenuDimmedTips } from "@/lib/dimmedRowTips";
 
 /**
  * A sidebar page's own short menu, as Notion's "삭제, 복제 등…" (seen
@@ -103,15 +104,15 @@ export function RowMenuSidebarActions({
   const { t } = useTranslation(["rowMenu", "topBar", "common", "blockHandle"]);
   const wikiRoot = page.isWiki && page.wikiRootId === page.id;
   const database = page.kind === "database";
-  // A database's "복제 ›" row, its two rows open beside it, or a guest's "복제 대상 ›" and their workspaces.
+  // A database's "복제 ›" row, its two rows open beside it.
   const [beside, setBeside] = useState<{ kind: string; row: HTMLElement } | null>(null);
   const duplicateRow = beside?.kind === "duplicate" ? beside.row : null;
-  const duplicateToRow = beside?.kind === "duplicate-to" ? beside.row : null;
   const besideHover = useSubmenuHover(beside?.kind ?? null, (kind, row) => setBeside({ kind, row }), () => setBeside(null));
-  const duplicateTo = canEdit && !favoritesList && !lockedForMe ? guestRows?.duplicateTo : undefined;
-  const item = (key: string, icon: ReactNode, label: string, onClick: () => void, hint?: string, disabled = false) => (
+  // A guest's rows dimmed by their access say why beside them, as the page's "⋯" (usePageMenuDimmedTips).
+  const dimmedTips = usePageMenuDimmedTips();
+  const item = (key: string, icon: ReactNode, label: string, onClick: () => void, hint?: string, disabled = false, tip?: DimmedRowTip) => (
     <NativeActionMenuItem key={key} type="button" className={styles.item} data-menu-item
-      data-sidebar-page-action={key} role="menuitem" disabled={busy || disabled} onClick={onClick}>
+      data-sidebar-page-action={key} role="menuitem" disabled={busy || disabled} onClick={onClick} {...(disabled ? tip : undefined)}>
       {icon}
       <span>{label}</span>
       {hint ? <span className={styles.itemHint}>{hint}</span> : null}
@@ -122,7 +123,7 @@ export function RowMenuSidebarActions({
     <>
       <div className={styles.sectionLabel}>{database ? t("blockHandle:database.title") : t("rowMenu:sections.page")}</div>
       {heldBy ? <div className={styles.submenuNote} data-row-menu-held>{heldBy}</div> : null}
-      <span className={styles.submenuHost} onPointerMove={database || duplicateTo ? besideHover.onPointerMove : undefined}>
+      <span className={styles.submenuHost} onPointerMove={database ? besideHover.onPointerMove : undefined}>
       <NativeActionMenu aria-label={t("rowMenu:aria.pageActionsFor", { title: titleWithClosedMentions(page.title, page.titleSpans) || untitledPageDisplayTitle(page) })} autoFocus>
       {item("favorite", favorite ? <StarFilled size="regular" aria-hidden="true" /> : <Star size="regular" aria-hidden="true" />,
         favorite ? t("rowMenu:actions.unfavorite") : t("rowMenu:actions.addToFavorites"), onFavorite)}
@@ -134,19 +135,19 @@ export function RowMenuSidebarActions({
           ? <RowMenuSubmenuRow key="duplicate-menu" kind="duplicate" icon={<Copy size="regular" aria-hidden="true" />} label={t("rowMenu:actions.duplicate")}
             value="" open={duplicateRow !== null} disabled={busy} onOpen={(row) => setBeside({ kind: "duplicate", row })} data={{ "data-sidebar-page-action": "duplicate-menu" }} />
           : item("duplicate", <Copy size="regular" aria-hidden="true" />, t("rowMenu:actions.duplicate"), onDuplicate, menuKeyHint("⌘D"))
-        : duplicateTo ? <RowMenuSubmenuRow key="duplicate-to" kind="duplicate-to" icon={<Copy size="regular" aria-hidden="true" />} label={t("rowMenu:actions.duplicateTo")}
-          value="" open={duplicateToRow !== null} disabled={busy} onOpen={(row) => setBeside({ kind: "duplicate-to", row })} data={{ "data-sidebar-page-action": "duplicate-to" }} />
-          : null}
+        : null}
       {onRename && canEdit && !lockedForMe
         ? item("rename", <ComposeIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.rename"), onRename, menuKeyHint("⌘⇧R"))
         : null}
-      {canEdit && onMove && !lockedForMe ? item("move", <MoveIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.moveTo"), onMove, menuKeyHint("⌘⇧P"), guestRows ? !guestRows.move : false) : null}
+      {canEdit && onMove && !lockedForMe ? item("move", <MoveIcon size="regular" aria-hidden="true" />, t("rowMenu:actions.moveTo"), onMove, menuKeyHint("⌘⇧P"),
+        guestRows ? !guestRows.move : false, guestRows?.full === false ? dimmedTips.move : undefined) : null}
       {canEdit && onArchive && archiveState !== "inherited" && archivesPages(guest)
         ? item("archive", <ArchiveIcon size="regular" aria-hidden="true" />,
           t(archiveState === "archived" ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onArchive, undefined, lockedForMe)
         : null}
       {canEdit && !favoritesList
-        ? item("trash", <Trash size="regular" aria-hidden="true" />, t("rowMenu:actions.moveToTrash"), onTrash, undefined, lockedForMe || (guestRows ? !guestRows.trash : false))
+        ? item("trash", <Trash size="regular" aria-hidden="true" />, t("rowMenu:actions.moveToTrash"), onTrash, undefined, lockedForMe || (guestRows ? !guestRows.trash : false),
+          lockedForMe ? undefined : dimmedTips.trash)
         : null}
       {onWiki && canEdit && !lockedForMe && !database && (guestRows?.wiki ?? true) ? (
         <>
@@ -169,21 +170,6 @@ export function RowMenuSidebarActions({
               {/* Its two rows have no icon, each with its key, as the page menu's. */}
               {item("duplicate", null, t("rowMenu:actions.duplicateWithContent"), onDuplicate, menuKeyHint("⌘D"))}
               {item("duplicate-empty", null, t("rowMenu:actions.duplicateWithoutContent"), onDuplicateWithoutContent, menuKeyHint("⌘⇧D"))}
-            </NativeActionMenu>
-          </RowMenuBesideSubmenu>
-        </span>
-      ) : null}
-      {duplicateToRow && duplicateTo ? (
-        <span className={styles.submenuHost} onKeyDown={keepLayerKeys} onPointerMove={besideHover.hold}>
-          <RowMenuBesideSubmenu row={duplicateToRow} width={220} label={t("rowMenu:actions.duplicateTo")} onClose={() => setBeside(null)} ownMenu>
-            <NativeActionMenu aria-label={t("rowMenu:actions.duplicateTo")}>
-              {duplicateTo.map((choice) => (
-                <NativeActionMenuItem key={choice.key} type="button" className={styles.item} data-menu-item role="menuitem" disabled={busy}
-                  onClick={choice.run} {...choice.data}>
-                  {choice.icon}
-                  <span>{choice.label}</span>
-                </NativeActionMenuItem>
-              ))}
             </NativeActionMenu>
           </RowMenuBesideSubmenu>
         </span>

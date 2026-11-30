@@ -15,6 +15,7 @@
   "edited": "(ಸಂಪಾದಿಸಲಾಗಿದೆ)",
   "replyCount_one": "{{count}} ಪ್ರತ್ಯುತ್ತರ",
   "replyCount_other": "{{count}} ಪ್ರತ್ಯುತ್ತರಗಳು",
-  "replyCountMore": "{{count}}+ ಪ್ರತ್ಯುತ್ತರಗಳು",
+  "replyCountMore_one": "{{count}}+ ಪ್ರತ್ಯುತ್ತರಗಳು",
+  "replyCountMore_other": "{{count}}+ ಪ್ರತ್ಯುತ್ತರಗಳು",
   "discussion": "ಚರ್ಚೆ"
 }

@@ -126,8 +126,8 @@ Every contribution — code, documentation, translations — comes under the
 [Leafen Individual Contributor License Agreement](CLA.md), modelled on the
 Apache Software Foundation's. You keep the copyright in your work and give
 Leafen a license to it, including the right to release it under other terms
-than the AGPL: a commercial license Leafen gives a company in a partner
-contract, and Leafen's own app store editions under the stores' terms.
+than the AGPL: a commercial license Leafen gives a company in a contract, and
+Leafen's own app store editions under the stores' terms.
 
 You sign it once, with your GitHub account: on your first pull request, the
 CLA Assistant check asks you to accept the agreement by posting as a comment
@@ -135,8 +135,9 @@ the sentence it gives, and the pull request can be merged once you have.
 
 ## License
 
-Leafen — its server, web client, desktop and phone apps and built-in apps — is
-licensed under the GNU Affero General Public License, version 3 only
+Leafen — its server, web client, desktop and phone apps and its own apps, built
+in or from its app catalog — is licensed under the GNU Affero General Public
+License, version 3 only
 (see [LICENSE](LICENSE)). The app SDK (`sdk/`), the connection contracts
 (`contracts/`), the examples (`examples/`), the benchmark tools (`bench/`) and
 the documents for building on Leafen are licensed under the Apache License 2.0,

@@ -52,10 +52,6 @@
   box-shadow: var(--name-field-ring-focus);
 }
 
-.code textarea[aria-invalid="true"] {
-  box-shadow: var(--name-field-ring-danger);
-}
-
 .pair {
   display: flex;
   align-items: center;

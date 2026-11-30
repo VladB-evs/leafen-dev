@@ -2,6 +2,7 @@ import { administratorErrorCodes } from "../../administratorWire.generated";
 import { LeafenApiError } from "../../apiTransport";
 import { pickedFoldersOnly } from "../../lib/deviceFolder";
 import { protectionRequiredText } from "./scheduledBackupFolderWords";
+import { joinSentences } from "@/lib/sentenceGap";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
@@ -54,7 +55,7 @@ const CAUSE_SAID_BY_CODE: Record<string, string> = {
 /** Under a backup place's failure: the common cause of what the place answered, then what it answered. */
 export function backupFailureDetails(reason: string | undefined, cause: string | undefined, code: string, t: Translate) {
   const line = cause && CAUSE_SAID_BY_CODE[code] !== cause && FAILURE_CAUSES[cause] ? t(FAILURE_CAUSES[cause]) : "";
-  return [line, reason ? t("serverConsole:schedule.failureReason", { reason }) : ""].filter(Boolean).join(" ");
+  return joinSentences([line, reason ? t("serverConsole:schedule.failureReason", { reason }) : ""]);
 }
 
 /** The same under a refusal that came from what the place answered. */

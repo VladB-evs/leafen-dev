@@ -18,7 +18,8 @@
     "Apps": "Εφαρμογές"
   },
   "itemStatus": "{{label}}, {{position}} από {{total}}. Πατήστε Enter για εισαγωγή.",
-  "listStatus": "{{total}} διαθέσιμες εντολές μπλοκ",
+  "listStatus_one": "{{count}} διαθέσιμη εντολή μπλοκ",
+  "listStatus_other": "{{count}} διαθέσιμες εντολές μπλοκ",
   "noBlocks": "Δεν βρέθηκαν μπλοκ",
   "noBlocksFor": "Δεν βρέθηκαν μπλοκ για «{{query}}»",
   "inlineEmoji": "Emoji",

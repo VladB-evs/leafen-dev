@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Toto je dočasná adresa: mění se při každém dalším spuštění Leafenu (po aktualizaci nebo po restartu tohoto počítače či Dockeru) a při vypnutí a zapnutí tunelu, a agenti, telefony a odkazy, které ji používají, pak přestanou fungovat. Trvalou adresu nastavíte vlastní doménou, vlastním tunelem Cloudflare nebo Tailscale v Nastavení → Server → Přístup zvenčí.",
   "serverBusy": "Server byl příliš vytížený, takže to nešlo provést. Zkuste to za chvíli znovu.",
   "retry": "Zkusit znovu",
   "actions": {
@@ -136,6 +137,7 @@
       "notGrantedAdd": "Tuto aplikaci jste ještě nepřidali. Můžete si ji přidat sami v seznamu aplikací.",
       "notGrantedManager": "Zatím nepatříte mezi lidi, kteří mohou tuto aplikaci používat. V části Server → Aplikace vyberte, kdo ji může používat.",
       "otherOrganization": "Tato aplikace se používá v jiné z vašich organizací, nikoli v organizaci tohoto pracovního prostoru.",
+      "guest": "Jste zde host, takže nemůžete používat aplikace: ty jsou pro členy pracovního prostoru. Správce vás může nejdřív přidat do pracovního prostoru jako člena.",
       "openServerApps": "Otevřít Server → Aplikace",
       "browseApps": "Procházet aplikace"
     },
@@ -297,7 +299,10 @@
       "createFailed": "Nepodařilo se vytvořit heslo aplikace",
       "revokeFailed": "Heslo aplikace se nepodařilo zrušit.",
       "limit": "Aplikace může mít až 20 hesel. Zrušte ta, která nepoužíváte.",
-      "near": "Pro tuto aplikaci můžete vytvořit ještě {{left}} hesel (max. {{limit}} na aplikaci). Nepoužívaná hesla zrušte.",
+      "near_one": "Pro tuto aplikaci můžete vytvořit ještě {{count}} heslo (maximálně {{limit}} na aplikaci). Nepoužívaná hesla zrušte.",
+      "near_few": "Pro tuto aplikaci můžete vytvořit ještě {{count}} hesla (maximálně {{limit}} na aplikaci). Nepoužívaná hesla zrušte.",
+      "near_many": "Pro tuto aplikaci můžete vytvořit ještě {{count}} hesla (maximálně {{limit}} na aplikaci). Nepoužívaná hesla zrušte.",
+      "near_other": "Pro tuto aplikaci můžete vytvořit ještě {{count}} hesel (maximálně {{limit}} na aplikaci). Nepoužívaná hesla zrušte.",
       "full": "Tato aplikace dosáhla limitu hesel (max. {{limit}} na aplikaci). Než vytvoříte další, zrušte některé z nepoužívaných.",
       "stored": "Soubory uložené touto aplikací: {{used}}",
       "storedOf": "Soubory uložené touto aplikací: {{used}} z {{limit}}"
@@ -309,7 +314,10 @@
       "myZone": "vaše časové pásmo",
       "failed": "Naplánovanou úlohu se nepodařilo změnit.",
       "cron": {
-        "minutes": "každých {{count}} min",
+        "minutes_one": "každou {{count}} minutu",
+        "minutes_few": "každé {{count}} minuty",
+        "minutes_many": "každých {{count}} minuty",
+        "minutes_other": "každých {{count}} minut",
         "hourly": "každou hodinu v :{{minute}}",
         "daily": "každý den v {{time}}",
         "weekdays": "v pracovní dny v {{time}}",
@@ -328,6 +336,7 @@
     "busy": "Server je zaneprázdněn, takže se aplikace neotevřela. Zkuste to za chvíli znovu.",
     "mark": "Aplikace",
     "actionDone": "Spuštěno „{{name}}“ ({{app}})",
+    "actionGoesOn": "Pokračovat v „{{name}}“ v aplikaci {{app}}",
     "actionRunning": "Spouští se „{{name}}“…",
     "actionRunningDismiss": "Zavřít",
     "stopped": "Tato aplikace je právě zastavená. Znovu ji může spustit jen správce.",
@@ -345,6 +354,8 @@
     "closeUnsavedDetail": "Změny provedené od posledního uložení se ztratí.",
     "closeWithoutSaving": "Zavřít bez uložení",
     "editingEnded": "Tuto stránku už nemůžete upravovat, takže změny zde nebudou uloženy.",
+    "pageLocked": "Tato stránka je zamčená, takže se zde provedené změny neuloží. Chcete-li ji upravovat, odemkněte ji v části „Zamčeno“ v horní části stránky.",
+    "pageLockedKept": "Stránka byla zamčená, takže se vaše změny neuložily. Odemkněte ji v části „Zamčeno“ v horní části stránky a uložte znovu, nebo si stáhněte to, co jste se snažili uložit.",
     "appGone": "Tato aplikace byla odebrána ze serveru, takže zdejší změny nelze uložit. Uložte je v aplikaci, abyste je mohli stáhnout jako soubor.",
     "appGoneKept": "Tato aplikace byla odebrána ze serveru, takže zdejší změny nelze uložit. Co jste se pokusili uložit, si můžete stáhnout jako soubor.",
     "downloadEdits": "Stáhnout jako soubor",
@@ -407,12 +418,18 @@
     "url": "Zadejte úplnou URL začínající http:// nebo https://.",
     "atLeast": "Zadejte {{min}} nebo více.",
     "atMost": "Zadejte maximálně {{max}}.",
-    "tooShort": "Zadejte alespoň {{count}} znaků.",
+    "tooShort_one": "Zadejte alespoň {{count}} znak.",
+    "tooShort_few": "Zadejte alespoň {{count}} znaky.",
+    "tooShort_many": "Zadejte alespoň {{count}} znaku.",
+    "tooShort_other": "Zadejte alespoň {{count}} znaků.",
     "check": "Zkontrolujte zadané údaje."
   },
   "dontAskAgain": "Znovu se neptat",
   "listNames": {
     "two": "{{first}} a {{second}}",
-    "more": "{{first}} a další {{others}}"
+    "more_one": "{{first}} a {{count}} další",
+    "more_few": "{{first}} a {{count}} další",
+    "more_many": "{{first}} a {{count}} dalšího",
+    "more_other": "{{first}} a {{count}} dalších"
   }
 }

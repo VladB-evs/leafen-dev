@@ -1,7 +1,8 @@
 import { type Dispatch, type RefObject, type SetStateAction, startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { personValue, storePersonValue } from "@/lib/browserStorage";
 import { loadSession } from "@/lib/authSessionStore";
-import { calendarCells, type CalendarLayout } from "./calendarViewModel";
+import { useWeekStartDay } from "@/lib/displayPreferences";
+import { calendarCells, calendarShowsToday, type CalendarLayout } from "./calendarViewModel";
 import { useDatabaseOwnPage } from "./databaseFullPageLink";
 
 /**
@@ -66,11 +67,13 @@ const KEPT_KEY = "leafen:calendar-shown";
  * "LocalPreferenceStore3:<person>:CalendarView:<view>" {dateRangeStart}
  * in the browser's local storage (seen 2026-11-15: December shown again
  * after a reload in Chrome, twice; the Notion desktop app, its own storage,
- * opened the same view on today's week). Nothing kept, it opens on today.
+ * opened the same view on today's week) — and lets go of it when the days
+ * shown hold today (calendarShowsToday). Nothing kept, it opens on today.
  */
-export function useKeptCalendarAnchor(viewer: string | undefined, viewId: string): [Date, Dispatch<SetStateAction<Date>>] {
+export function useKeptCalendarAnchor(viewer: string | undefined, viewId: string, layout: CalendarLayout): [Date, Dispatch<SetStateAction<Date>>] {
   // The person signed in here where the view names none.
   const [userId] = useState(() => viewer ?? loadSession()?.user.id);
+  const weekStart = useWeekStartDay(), running = useDatabaseOwnPage() && layout === "month";
   const [anchor, setAnchor] = useState(() => {
     const kept = userId ? Number(personValue(KEPT_KEY, { userId, part: viewId })) : Number.NaN;
     return Number.isFinite(kept) && kept > 0 ? new Date(kept) : new Date();
@@ -79,7 +82,8 @@ export function useKeptCalendarAnchor(viewer: string | undefined, viewId: string
   useEffect(() => {
     // The day it opened on is not kept until it moves.
     if (!userId || anchor === opened.current) return;
-    storePersonValue(KEPT_KEY, String(anchor.getTime()), { userId, part: viewId });
-  }, [anchor, userId, viewId]);
+    const kept = calendarShowsToday(anchor, layout, weekStart, running) ? null : String(anchor.getTime());
+    storePersonValue(KEPT_KEY, kept, { userId, part: viewId });
+  }, [anchor, layout, running, userId, viewId, weekStart]);
   return [anchor, setAnchor];
 }

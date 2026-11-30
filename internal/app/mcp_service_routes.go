@@ -355,7 +355,18 @@ func deleteMCPServiceRoute(event *core.RequestEvent) error {
 	if !ok {
 		return nil
 	}
-	if err := DeleteMCPService(event.App, userID, event.Request.PathValue("serviceId")); err != nil {
+	serviceID := event.Request.PathValue("serviceId")
+	// Every agent's use of it ends, as the screen's confirmation says: a key's
+	// call asks its person once the service is found (user_key_acting_ask.go).
+	if userKeyAsksWhereItActs(event) {
+		if _, err := loadMCPService(event.App, userID, serviceID); err != nil {
+			return mcpServiceFailure(event, err)
+		}
+		if asked, err := askBeforeActing(event); asked {
+			return err
+		}
+	}
+	if err := DeleteMCPService(event.App, userID, serviceID); err != nil {
 		return mcpServiceFailure(event, err)
 	}
 	return event.NoContent(http.StatusNoContent)

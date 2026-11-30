@@ -119,7 +119,7 @@
   --handle-line-top: 7px;
 }
 .blockRow:is([data-type="image"], [data-type="video"], [data-type="pdf"], [data-type="embed"]) > .gutter {
-  translate: var(--picture-left, 0);
+  translate: var(--picture-shift, 0);
 }
 /* An inline database's table reaches into the page's margin, under the
    handle column; there the handle keeps to the database's title row and

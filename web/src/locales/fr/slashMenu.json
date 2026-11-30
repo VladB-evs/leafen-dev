@@ -18,7 +18,9 @@
     "Apps": "Applications"
   },
   "itemStatus": "{{label}}, {{position}} sur {{total}}. Appuyez sur Entrée pour insérer.",
-  "listStatus": "{{total}} commandes de blocs disponibles",
+  "listStatus_one": "{{count}} commande de bloc disponible",
+  "listStatus_many": "{{count}} commandes de bloc disponibles",
+  "listStatus_other": "{{count}} commandes de bloc disponibles",
   "noBlocks": "Aucun bloc trouvé",
   "noBlocksFor": "Aucun bloc trouvé pour « {{query}} »",
   "inlineEmoji": "Émoji",

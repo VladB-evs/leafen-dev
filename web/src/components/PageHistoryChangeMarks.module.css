@@ -49,7 +49,9 @@
   position: absolute;
   z-index: -1;
   inset-block: calc(var(--history-pad-top-now, 8px) - 8px) calc(var(--history-pad-bottom-now, 8px) - 8px);
-  inset-inline: -8px;
+  /* A nested block's ends 6px short for each block over it (Notion's,
+     seen 2026-11-30: a nested block a move tinted ends at 1324, not 1330). */
+  inset-inline: -8px calc(var(--history-depth, 0) * 6px - 8px);
   border-radius: 4px;
   background: color-mix(in srgb, var(--history-change-color, rgb(35, 131, 226)) 14%, transparent);
   pointer-events: none;

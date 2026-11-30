@@ -119,7 +119,7 @@ func mcpTemplateDatabaseNamed(app core.App, authority mcpAuthority, templateID s
 	if err != nil || !mcpAuthorityReachesPage(app, authority, page.Page) {
 		return unnamed, true
 	}
-	if workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: page.Workspace.WorkspaceID}, permissionWorkspaceRead); err != nil ||
+	if workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true, WorkspaceID: page.Workspace.WorkspaceID}, permissionWorkspaceRead); err != nil ||
 		workspace.WorkspaceID != page.Workspace.WorkspaceID {
 		return unnamed, true
 	}

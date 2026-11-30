@@ -14,6 +14,14 @@
         "stateCheckAction": "Oppdater e-postlisten, og se etter bekreftelsesmeldingen før du prøver på nytt."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Lagre kontospråket",
+        "deniedEffect": "Språket ditt ble ikke lagret.",
+        "uncertainEffect": "Leafen kunne ikke bekrefte om språket ditt ble lagret.",
+        "stateCheckAction": "Trykk på «Fortsett» igjen."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Last inn varslingsinnstillinger",
@@ -677,6 +685,10 @@
     "reference": "Referanse"
   },
   "meanings": {
+    "addressNotLeafen": "Denne adressen når ikke frem til Leafen nå: noe annet svarte i stedet.",
+    "temporaryAddressAskNew": "Det er en midlertidig adresse som endres hver gang Leafen starter på nytt. Be en administrator om den nye.",
+    "askLeafenAddressNow": "Sjekk adressen, eller spør en administrator om Leafens adresse er endret.",
+    "safeRetryAtLeafenAddress": "Ingenting nådde frem til Leafen, så det er trygt å gjøre det igjen på Leafens adresse.",
     "samlAccountCreationOff": "Denne organisasjonen oppretter ikke nye kontoer ved bedriftsinnlogging.",
     "samlAccountCreationOffNext": "Be administratoren i organisasjonen din om å invitere deg.",
     "samlRetryAfterInvite": "Logg inn på nytt når du har blitt invitert.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Flytt datamappen til en større disk.",
     "railwayVolumeAlmostFull": "Serverens Railway-volum er nesten fullt.",
     "railwayVolumeTooSmall": "Serverens Railway-volum er for lite til å romme dette.",
-    "growRailwayVolume": "I Railway åpner du volumet til Leafen-tjenesten og velger Live Resize. Volumer kan økes på Hobby- og Pro-abonnementene; på Trial- og Free-abonnementet blir volumet stående på 0,5 GB.",
+    "growRailwayVolume": "I Railway-prosjektet: Åpne volumet som er knyttet til tjenesten, og velg Live Resize. Volumer kan vokse på Hobby- og Pro-planene; volumet i en Trial- eller Free-plan forblir på 0,5 GB.",
     "readDoesNotChangeSavedData": "Denne lesingen endrer ikke lagrede data, så det er trygt å prøve på nytt.",
     "reloadCurrentBackupBeforeChoosingAnother": "Last inn den gjeldende sikkerhetskopien på nytt før du velger en annen handling.",
     "reloadCurrentBackupStateBeforeContinuing": "Last inn den gjeldende tilstanden for sikkerhetskopien på nytt før du fortsetter.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Innhold kan ikke flyttes eller kobles mellom arbeidsområder.",
     "makeItAnewInThatWorkspace": "Opprett det i det arbeidsområdet og kopier innholdet dit. En hel side flyttes eller kopieres dit fra Flytt til ved å velge arbeidsområdet.",
     "otherWorkspaceRefusedAgain": "Å prøve på nytt avvises av samme årsak.",
+    "destinationReadOnly": "Siden den skal flyttes til, gir deg bare tilgang til å se eller kommentere, så den kan ikke redigeres.",
+    "chooseEditablePlaceOrAskEdit": "Velg et sted du kan redigere, eller be om redigeringstilgang til den siden.",
+    "destinationReadOnlyRefusedAgain": "Å prøve på nytt avvises frem til du kan redigere den siden.",
     "signInEndedForThisBrowser": "Denne nettleserens pålogging er utløpt eller avsluttet.",
     "signInEndedForThisApp": "Denne appens pålogging er utløpt eller avsluttet.",
     "signInAgainToContinue": "Logg inn på nytt for å fortsette.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "En side i papirkurven kan ikke endres før den er gjenopprettet.",
     "restorePageThenTryAgain": "Gjenopprett siden fra papirkurven, og prøv på nytt.",
     "tryAgainOnceRestored": "Det nytter ikke å prøve på nytt før siden er gjenopprettet.",
+    "databaseItemInTrashCantChange": "Et databaseelement i papirkurven kan ikke endres før det er gjenopprettet.",
+    "restoreDatabaseItemThenTryAgain": "Gjenopprett elementet fra papirkurven, og prøv på nytt.",
+    "tryAgainOnceDatabaseItemRestored": "Det nytter ikke å prøve på nytt før elementet er gjenopprettet.",
     "optionNameHasComma": "Et alternativs navn kan ikke inneholde komma (,).",
     "takeCommaOutOrSplitOption": "Fjern kommaet, eller del det opp i to alternativer.",
     "optionRefusedUntilRenamed": "Prøv på nytt når navnet er endret.",

@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "网页剪藏",
+    "description": "将你的剪藏工具（MarkSnip 或任何向 Webhook 发送内容的工具）发送的网页，保存为你自己的“网页剪藏”数据库中的页面。",
+    "endpoints": {
+      "clip": {
+        "name": "剪藏工具的发送地址"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "查找网页剪藏",
+        "description": "按标题、网址或摘要中的字词查找此人的剪藏，最新优先。",
+        "inputLabels": {
+          "query": "字词",
+          "limit": "数量"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF 文档",
+    "description": "在页面上打开 PDF 文件以阅读、填写其中的表单并添加文本、绘图和高亮，然后将其保存回 PDF。",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF 文档"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "韩文文档",
+    "description": "在页面上打开韩文（HWP 和 HWPX）文档，无需 Hancom Office 即可阅读和编辑，并以原格式保存。",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "韩文文档",
+          "newFiles": {
+            "0": {
+              "name": "韩文文档"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "导入工具箱",
+    "description": "通过迁移方案和报告，将其他工具中的空间和笔记移入 Leafen：Confluence、Evernote、Logseq、SiYuan 以及 Markdown 导出内容。",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "来自你的帐号或 HTML 导出的空间"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "来自 ENEX 导出的笔记本"
+        },
+        "logseq": {
+          "name": "Logseq 笔记",
+          "description": "图谱文件夹，以 ZIP 形式提供"
+        },
+        "siyuan": {
+          "name": "思源笔记",
+          "description": "data 文件夹或笔记本的 .sy.zip 导出"
+        },
+        "markdown": {
+          "name": "Markdown 工具",
+          "description": "Bear、Joplin、Craft 或 Roam 的 Markdown 导出文件"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence 帐号",
+        "help": "你的 Atlassian 帐号的电子邮件地址，以及你在 id.atlassian.com › 安全 › API 令牌中创建的 API 令牌（能读取 Confluence 的范围令牌也可以）——不是你的密码。",
+        "fields": {
+          "email": {
+            "name": "电子邮件"
+          },
+          "token": {
+            "name": "API 令牌"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "审批",
+    "description": "发起审批、处理等你决定的审批，并查看每个请求的进展。",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "审批一览"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "工作日待审批提醒"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "发起审批",
+        "description": "向审批人发送请求。",
+        "inputLabels": {
+          "requestId": "请求",
+          "title": "标题",
+          "approver": "审批人",
+          "amount": "金额",
+          "reason": "原因",
+          "pageId": "页面"
+        }
+      },
+      "draft": {
+        "name": "从这里发起请求"
+      },
+      "discard": {
+        "name": "删除草稿",
+        "description": "删除此人自己尚未发送的草稿。",
+        "inputLabels": {
+          "requestId": "请求"
+        }
+      },
+      "approve": {
+        "name": "批准",
+        "inputLabels": {
+          "requestId": "请求",
+          "note": "备注"
+        }
+      },
+      "reject": {
+        "name": "拒绝",
+        "inputLabels": {
+          "requestId": "请求",
+          "note": "备注"
+        }
+      },
+      "pending": {
+        "name": "待我审批",
+        "description": "等待审批人做出决定的请求。"
+      },
+      "overview": {
+        "name": "概览"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "审批一览"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "发起审批"
+      }
+    }
+  },
+  "briefing": {
+    "name": "每日简报",
+    "description": "汇总你逾期、今天到期和本周到期的未完成任务，以及未读提及，并在你选定的时间发送早间通知。",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "今天的任务"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "在你选定的时间发送每日简报"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "今日简报",
+        "description": "按截止日期整理的未完成任务和未读提及。"
+      }
+    }
+  },
+  "mail": {
+    "name": "邮箱",
+    "description": "你在组织邮件服务器或 Gmail 上的邮箱：收件箱、每封邮件，以及经你确认后发送的邮件，并在新邮件到达时发出通知。",
+    "settings": {
+      "imap": {
+        "name": "接收邮件服务器（IMAP）",
+        "help": "其 TLS 地址，通常为 993 端口。"
+      },
+      "smtp": {
+        "name": "发送邮件服务器（SMTP）",
+        "help": "其 TLS 地址，通常为 465 端口。"
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "邮箱帐号",
+        "help": "你在组织邮件服务器上的帐号。用户名通常就是你的电子邮件地址。",
+        "fields": {
+          "address": {
+            "name": "电子邮件地址"
+          },
+          "user": {
+            "name": "用户名"
+          },
+          "password": {
+            "name": "密码"
+          }
+        }
+      },
+      "gmail": {
+        "name": "使用应用专用密码的 Gmail",
+        "help": "你的 Gmail 地址，以及你在 Google 帐号中创建的应用专用密码（安全 → 两步验证 → 应用专用密码，网址为 myaccount.google.com/apppasswords）——不是你的 Google 密码。",
+        "fields": {
+          "address": {
+            "name": "Gmail 地址"
+          },
+          "password": {
+            "name": "应用专用密码"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "新邮件通知"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "收件箱",
+        "description": "收件箱中最新的邮件。"
+      },
+      "read": {
+        "name": "阅读邮件",
+        "description": "读取一封邮件的正文，并标记为已读。"
+      },
+      "send": {
+        "name": "发送邮件",
+        "description": "从你的邮箱帐号发送一封邮件。",
+        "inputLabels": {
+          "to": "发送至",
+          "cc": "抄送",
+          "subject": "主题",
+          "body": "正文",
+          "inReplyTo": "回复对象"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Office 文档编辑器",
+    "description": "打开页面上的 Word、Excel 和 PowerPoint（docx、xlsx、pptx）文件，在浏览器中使用 WordCraft、GridCraft 和 DeckCraft 进行编辑，并以原有格式保存。",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Office 文档编辑器",
+          "newFiles": {
+            "0": {
+              "name": "Word 文档"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Office 文档编辑器",
+          "newFiles": {
+            "0": {
+              "name": "Excel 表格"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Office 文档编辑器",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint 演示文稿"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "团队小测验",
+    "description": "团队及其访客在同一桌进行的测验，题目由团队添加。",
+    "guests": {
+      "names": {
+        "table-1": "1 号桌",
+        "table-2": "2 号桌",
+        "table-3": "3 号桌",
+        "table-4": "4 号桌"
+      }
+    }
+  },
+  "vault": {
+    "name": "保险库",
+    "description": "Bitwarden 应用用作服务器的密码保险库：在你的设备上加密，连 Leafen 也无法读取。共享保险库（测试版）遵循你所在组织的群组。",
+    "endpoints": {
+      "bw": {
+        "name": "Bitwarden 应用的服务器"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "每晚整理已关闭和未使用的保险库"
+      },
+      "follow": {
+        "name": "共享保险库跟随其群组"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "我的保险库"
+      },
+      "prepare": {
+        "name": "准备我的保险库",
+        "inputLabels": {
+          "email": "Bitwarden 邮箱"
+        }
+      },
+      "signout": {
+        "name": "登出所有设备"
+      },
+      "reset": {
+        "name": "删除我的保险库并重新开始"
+      },
+      "shared": {
+        "name": "我的共享保险库"
+      },
+      "orgVaults": {
+        "name": "组织的共享保险库"
+      },
+      "link": {
+        "name": "将群组关联到共享保险库",
+        "inputLabels": {
+          "vault": "共享保险库",
+          "group": "群组"
+        }
+      },
+      "unlink": {
+        "name": "解除群组与共享保险库的关联",
+        "inputLabels": {
+          "vault": "共享保险库",
+          "link": "群组"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "云端硬盘",
+    "description": "通过 WebDAV 在 Finder、Windows 资源管理器和 Office 中将 Leafen 的页面和文件作为文件夹打开，并为你自己的文件和共享文件提供位置。",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "同步到云端硬盘的仓库，或仓库的 ZIP 文件"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV 硬盘"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian 库",
+        "description": "此人的 Obsidian 仓库已同步到云端硬盘的文件夹中。"
+      },
+      "notes": {
+        "name": "查找笔记",
+        "description": "按笔记名称或正文中的字词，在保管库中查找笔记。",
+        "inputLabels": {
+          "vault": "保管库",
+          "query": "名称中的字词",
+          "text": "正文中的字词",
+          "limit": "数量"
+        }
+      },
+      "note": {
+        "name": "读取笔记",
+        "description": "按撰写原样读取的笔记，包含其前置信息、链接和标签。",
+        "inputLabels": {
+          "path": "路径"
+        }
+      }
+    }
+  }
+}

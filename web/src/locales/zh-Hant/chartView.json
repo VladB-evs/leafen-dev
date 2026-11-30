@@ -31,7 +31,7 @@
     "donut": "環形圖",
     "number": "數字"
   },
-  "dateRangeDays": "{{count}} 天",
+  "dateRangeDays_other": "{{count}} 天",
   "empty": "空白",
   "legend": "圖表圖例",
   "missingProperty": "已儲存的屬性",

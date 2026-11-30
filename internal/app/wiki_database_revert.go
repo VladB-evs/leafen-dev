@@ -162,9 +162,11 @@ func (p *pocketBaseYgoPersistence) revertWikiDatabaseWindow(
 
 // turnWikiRowIntoPage makes a wiki database's page a page under the page it
 // sat under in the wiki, keeping its place there, its archive and the
-// comments and notification settings of a page. A page trashed in the wiki
-// stays in the trash: the one the person trashed as a trashed page, the
-// pages trashed with it under it.
+// comments and notification settings of a page, and its title with the
+// mentions and formatting its row's title value has, as a database page
+// turned into a page takes them. A page trashed in the wiki stays in the
+// trash: the one the person trashed as a trashed page, the pages trashed
+// with it under it.
 func turnWikiRowIntoPage(app core.App, authority databaseRowPageAuthority, wikiPageID string) error {
 	parentID := authority.SubitemParentID
 	if parentID == "" {
@@ -178,13 +180,13 @@ func turnWikiRowIntoPage(app core.App, authority databaseRowPageAuthority, wikiP
 		UPDATE {{leafen_pages}}
 		SET [[data_source_id]] = '', [[parent_id]] = {:parentId}, [[in_trash]] = {:inTrash},
 			[[trashed_at]] = {:trashedAt}, [[archived_at]] = {:archivedAt}, [[archived_by]] = {:archivedBy},
-			[[updated]] = {:now}
+			[[updated]] = {:now}, [[title_spans]] = {:titleSpans}
 		WHERE [[id]] = {:id} AND [[data_source_id]] = {:sourceId}
 	`).Bind(dbx.Params{
 		"id": authority.RowID, "sourceId": authority.DataSourceID, "parentId": parentID,
 		"inTrash": inTrash, "trashedAt": trashedAt,
 		"archivedAt": authority.ArchivedAt, "archivedBy": authority.ArchivedBy,
-		"now": pageUpdatedNow(),
+		"now": pageUpdatedNow(), "titleSpans": rowTitleSpansAsPageTitle(app, authority.RowID),
 	}).Execute()
 	if err := requireOneAffected(result, err); err != nil {
 		return err

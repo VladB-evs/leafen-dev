@@ -98,7 +98,7 @@ func listWorkspaceAgentKeys(event *core.RequestEvent, authorization workspaceAut
 func disconnectWorkspaceAgentKey(event *core.RequestEvent, userID string) error {
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
 	keyID := strings.TrimSpace(event.Request.PathValue("grantId"))
-	err := event.App.RunInTransaction(func(txApp core.App) error {
+	disconnect := func(txApp core.App) error {
 		authorization, err := authorizeWorkspace(txApp, userID, workspaceID, permissionWorkspaceRead)
 		if err != nil {
 			return err
@@ -127,7 +127,16 @@ func disconnectWorkspaceAgentKey(event *core.RequestEvent, userID string) error 
 			ActorID: userID, Action: "connection.disconnect", TargetType: "connection", TargetID: keyID,
 			Metadata: map[string]any{"kind": workspaceAgentKeyKind, "person": ownerID}, OccurredAt: now,
 		})
-	})
+	}
+	// Its agent is cut off at once, as the screen's confirmation says: a
+	// key's call asks its person once the key would end (user_key_acting_ask.go).
+	err := rehearseBeforeAsking(event, disconnect)
+	if err == nil {
+		if asked, askErr := askBeforeActing(event); asked {
+			return askErr
+		}
+		err = event.App.RunInTransaction(disconnect)
+	}
 	if err != nil {
 		return workspaceConnectionError(event, err, "disconnect")
 	}

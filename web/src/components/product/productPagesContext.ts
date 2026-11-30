@@ -1,11 +1,12 @@
 import type { ProductStatusSink } from "@/lib/productStatus";
 import { createContext, useContext, type Dispatch, type SetStateAction } from "react";
 import type { ImportDestination } from "@/components/import/ImportDialog";
+import type { EditorPageMenu } from "@/components/editor/editorRuntimeTypes";
 import type { NativeGraphMutationOutbox, NativePageMutationBrowser } from "@/lib/nativePageMutationBrowser";
 import type { PageMadeHereOutbox } from "@/lib/pageMadeHere";
 import type { WorkspacePerson } from "@/lib/workspacePeopleChoices";
 import type { Bootstrap, Page, Session, Workspace } from "@/types";
-import type { DatabaseFavoriteProjection, InlineDatabaseProjection } from "@/workspaceMembershipWire.generated";
+import type { DatabaseFavoriteProjection, InlineDatabaseProjection, SidebarPageLinkProjection } from "@/workspaceMembershipWire.generated";
 import type { DatabaseFavoriteTarget } from "./useDatabaseFavorites";
 
 /**
@@ -43,7 +44,11 @@ export interface ProductPages {
   databaseFavorites?: readonly DatabaseFavoriteProjection[];
   /** The databases the pages hold in their bodies, which the sidebar lists under their page. */
   inlineDatabases?: readonly InlineDatabaseProjection[];
+  /** And the pages they link to there, listed under them too. */
+  pageLinks?: readonly SidebarPageLinkProjection[];
   setDatabaseFavorite?: (target: DatabaseFavoriteTarget, favorite: boolean) => Promise<void>;
+  /** What a page block's own menu does to its page in such a body, as in the open page's (editorPageMenu.ts). */
+  pageMenu?: EditorPageMenu;
 }
 
 export const ProductPagesContext = createContext<ProductPages | null>(null);

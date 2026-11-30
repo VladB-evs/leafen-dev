@@ -76,8 +76,8 @@ export type SidebarProps = {
   maxWidth: number;
   /** Makes a page and opens it; "새로" asks for it in a new tab in the Mac and Windows apps. */
   onCreatePage: (teamspaceId?: string, options?: { inNewTab?: boolean }) => void;
-  /** Makes a page at the top of the private pages (or a teamspace's) without opening it; a database starts as one. */
   loadDatabaseSources?: DatabaseStarterSourceLoader;
+  /** Makes a page at the top of the private pages (or a teamspace's) without opening it, or last as place.atEnd asks; a database starts as one. */
   onCreateRootPage: (database: boolean, place?: AddRootPageDetails) => Promise<Page | null>;
   onCreateSubpage: (parentId: string, workspaceId?: string) => Promise<Page | null>;
   onDuplicatePage: (page: Page, signal: AbortSignal, options?: PageDuplicationOptions) => Promise<Page>;
@@ -334,7 +334,7 @@ export function Sidebar({
     openDocuments: () => onOpenLibrary("documents"),
     openMyTasks,
     openPage: (page) => onOpenPage(page, false),
-    createRootPage: onCreateRootPage,
+    createRootPage: (database) => onCreateRootPage(database, { atEnd: !database }), // the "새 페이지" shortcut's page goes last, as Notion's
     createSubpage: onCreateSubpage,
   };
 
@@ -470,7 +470,7 @@ export function Sidebar({
           <PageTreeProvider value={{
             pages,
             trashedPages,
-            canCreateRoot: !guest,
+            canCreateRoot: !guest, privatePlaces: { workspace, sharedPageIds },
             favoritePageIds,
             selectedPageId: trashActive ? null : selectedPageId,
             session,
@@ -587,7 +587,7 @@ export function Sidebar({
       {membershipAsk.dialog}
       <AddPageWindowHost teamspaces={orderTeamspaces(sidebarTeamspaces.joinedTeamspaces, sidebarLayout.layout.teamspaceOrder)}
         previewAuthor={session.user}
-        loadDatabaseSources={loadDatabaseSources} canAddPrivate={!guest} onCreateRootPage={onCreateRootPage} onOpenPage={(page, replace) => onOpenPage(page, false, replace)} />
+        loadDatabaseSources={loadDatabaseSources} workspace={workspace} onCreateRootPage={onCreateRootPage} onOpenPage={(page, replace) => onOpenPage(page, false, replace)} />
       {teamspaceDialogOpen && workspace && (
         <Suspense fallback={null}>
           <ErrorBoundary scope="teamspace-dialog">

@@ -4,6 +4,8 @@
   "roleDescription": "hartă",
   "zoomIn": "Mărește",
   "zoomOut": "Micșorează",
-  "pinLimit": "Se afișează primele {{shown}} din {{count}} locuri",
+  "pinLimit_one": "Se afișează primul {{shown}} din {{count}} loc",
+  "pinLimit_few": "Se afișează primele {{shown}} din {{count}} locuri",
+  "pinLimit_other": "Se afișează primele {{shown}} din {{count}} de locuri",
   "naturalEarth": "Natural Earth"
 }

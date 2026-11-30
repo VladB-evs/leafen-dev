@@ -3,6 +3,7 @@ package app
 import (
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/reearth/ygo/crdt"
 )
@@ -22,15 +23,18 @@ type workspaceExportTextRun struct {
 	PageID        string
 	UserID        string
 	Equation      string
-	// DateTime is a date mention's start, for HTML's <time datetime>.
-	DateTime string
+	// DateTime is a date mention's start, for HTML's <time datetime>, and
+	// DateRelative marks one the app shows relative to today.
+	DateTime     string
+	DateRelative bool
 }
 
 // workspaceExportRunFromAttributes reads one run; a date mention's words are
-// its date in language (workspace_export_date_mentions.go), and a page or
+// its date in language, its clock named when it is not the exporter's
+// (workspace_export_date_mentions.go), and a page or
 // database mention its exporter may not open, in no-access marks, "사용 권한
 // 없음" (workspaceExportDocument.closes).
-func workspaceExportRunFromAttributes(text string, attributes map[string]any, language string) workspaceExportTextRun {
+func workspaceExportRunFromAttributes(text string, attributes map[string]any, language string, exporter *time.Location) workspaceExportTextRun {
 	flag := func(key string) bool {
 		value, _ := attributes[key].(bool)
 		return value
@@ -43,8 +47,9 @@ func workspaceExportRunFromAttributes(text string, attributes map[string]any, la
 		Equation: mapString(attributes, "equation"),
 	}
 	if run.Mention == "date" {
-		if words, datetime, ok := workspaceExportDateMentionFromAttributes(attributes).words(language); ok {
-			run.Text, run.DateTime = words, datetime
+		mention := workspaceExportDateMentionFromAttributes(attributes)
+		if words, datetime, ok := mention.words(language, exporter); ok {
+			run.Text, run.DateTime, run.DateRelative = words, datetime, mention.relative()
 		}
 	}
 	if searchMentionHasNoWords(run.Mention) && isClosedMentionText(run.Text) {
@@ -55,7 +60,7 @@ func workspaceExportRunFromAttributes(text string, attributes map[string]any, la
 
 // workspaceExportRunsFromYText reads a block's text as its exporter reads
 // it, by closes.
-func workspaceExportRunsFromYText(text *crdt.YText, language string, closes func() searchMentionCloser) []workspaceExportTextRun {
+func workspaceExportRunsFromYText(text *crdt.YText, language string, exporter *time.Location, closes func() searchMentionCloser) []workspaceExportTextRun {
 	runs := []workspaceExportTextRun{}
 	for _, delta := range textDeltaAsItStands(text.ToDelta(), false) {
 		content, ok := delta.Insert.(string)
@@ -67,14 +72,14 @@ func workspaceExportRunsFromYText(text *crdt.YText, language string, closes func
 		if reach != mentionOpens {
 			content = unnamedMentionWords(reach, content, true)
 		}
-		runs = append(runs, workspaceExportRunFromAttributes(content, attributes, language))
+		runs = append(runs, workspaceExportRunFromAttributes(content, attributes, language, exporter))
 	}
 	return runs
 }
 
 // workspaceExportRunsFromSpans reads stored span lists: captions, table
 // cells, row page block text and comment bodies.
-func workspaceExportRunsFromSpans(value any, language string) []workspaceExportTextRun {
+func workspaceExportRunsFromSpans(value any, language string, exporter *time.Location) []workspaceExportTextRun {
 	spans, _ := value.([]any)
 	runs := make([]workspaceExportTextRun, 0, len(spans))
 	for _, raw := range spans {
@@ -87,14 +92,14 @@ func workspaceExportRunsFromSpans(value any, language string) []workspaceExportT
 			text = mapString(span, "plainText")
 		}
 		if text != "" {
-			runs = append(runs, workspaceExportRunFromAttributes(text, span, language))
+			runs = append(runs, workspaceExportRunFromAttributes(text, span, language, exporter))
 		}
 	}
 	return runs
 }
 
-func workspaceExportRowBlockRuns(content map[string]any, language string) []workspaceExportTextRun {
-	if runs := workspaceExportRunsFromSpans(content["rich"], language); len(runs) > 0 {
+func workspaceExportRowBlockRuns(content map[string]any, language string, exporter *time.Location) []workspaceExportTextRun {
+	if runs := workspaceExportRunsFromSpans(content["rich"], language, exporter); len(runs) > 0 {
 		return runs
 	}
 	if text := mapString(content, "text"); text != "" {
@@ -238,7 +243,7 @@ func workspaceExportRunsHTML(runs []workspaceExportTextRun, link workspaceExport
 			text = workspaceExportInlineEquationHTML(run.Equation)
 		}
 		if run.DateTime != "" {
-			text = `<time datetime="` + workspaceExportEscape(run.DateTime) + `">@` + text + "</time>"
+			text = workspaceExportTimeHTML(run.DateTime, run.DateRelative, "@"+text)
 		}
 		if run.Code {
 			text = "<code>" + text + "</code>"

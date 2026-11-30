@@ -68,22 +68,28 @@ func mcpDeviceAsk(ctx context.Context, app core.App, request mcpDeviceConnection
 	if err != nil {
 		language = accountLanguageEn
 	}
-	account := plan.OwnerID
-	// dropped read: a name only; unread, the account goes by its id
-	if user, err := app.FindRecordById("users", plan.OwnerID); err == nil {
-		account = firstNonempty(strings.TrimSpace(user.GetString("name")), user.Email(), plan.OwnerID)
-	}
+	account := mcpDeviceAccountName(app, plan.OwnerID)
 	when := mcpDeviceAskNow.in(language)
 	if minutes := int(time.Since(time.UnixMilli(request.CreatedAt)).Minutes()); minutes >= 1 {
 		when = fmt.Sprintf(mcpDeviceAskMinutes.in(language), minutes)
 	}
-	from := firstNonempty(request.RequestIP, "?")
+	from := writtenAddressPlace(request.RequestIP, language)
 	return personAsk{
 		Question: fmt.Sprintf(mcpDeviceAskQuestion.in(language), appOneLine(request.ClientName, 80), appOneLine(account, 80)) + "\n" +
 			fmt.Sprintf(mcpDeviceAskFrom.in(language), from, when),
 		Effect:   agentConnectEffect(app, plan.OwnerID, language) + " " + mcpDeviceAskOwn.in(language),
 		Language: language,
 	}
+}
+
+// mcpDeviceAccountName is the account a request would connect as, as its
+// question names it: its name, else its email, else its id.
+func mcpDeviceAccountName(app core.App, ownerID string) string {
+	// dropped read: a name only; unread, the account goes by its id
+	if user, err := app.FindRecordById("users", ownerID); err == nil {
+		return firstNonempty(strings.TrimSpace(user.GetString("name")), user.Email(), ownerID)
+	}
+	return ownerID
 }
 
 // mcpDevicePlanHash binds the person's yes to the request and what it allows.

@@ -797,6 +797,13 @@
           "optional": true
         },
         {
+          "goName": "FullWidth",
+          "jsonName": "fullWidth",
+          "goType": "bool",
+          "tsType": "boolean",
+          "optional": true
+        },
+        {
           "goName": "Height",
           "jsonName": "height",
           "goType": "float64",
@@ -871,6 +878,13 @@
           "jsonName": "columnWide",
           "goType": "bool",
           "tsType": "boolean",
+          "optional": true
+        },
+        {
+          "goName": "BlockWidth",
+          "jsonName": "blockWidth",
+          "goType": "float64",
+          "tsType": "number",
           "optional": true
         }
       ]
@@ -1761,6 +1775,36 @@
       ]
     },
     {
+      "goName": "graphPropertyBase",
+      "tsName": "GraphPropertyBase",
+      "fields": [
+        {
+          "goName": "Type",
+          "jsonName": "type",
+          "goType": "string",
+          "tsType": "GraphValueType"
+        },
+        {
+          "goName": "Name",
+          "jsonName": "name",
+          "goType": "string",
+          "tsType": "string"
+        },
+        {
+          "goName": "Position",
+          "jsonName": "position",
+          "goType": "string",
+          "tsType": "string"
+        },
+        {
+          "goName": "Config",
+          "jsonName": "config",
+          "goType": "json.RawMessage",
+          "tsType": "Record<string, unknown>"
+        }
+      ]
+    },
+    {
       "goName": "graphProperty",
       "tsName": "GraphProperty",
       "fields": [
@@ -1820,6 +1864,13 @@
           "keepsZero": true,
           "goType": "int",
           "tsType": "number",
+          "optional": true
+        },
+        {
+          "goName": "Base",
+          "jsonName": "base",
+          "goType": "*graphPropertyBase",
+          "tsType": "GraphPropertyBase",
           "optional": true
         }
       ]
@@ -1963,6 +2014,13 @@
           "optional": true
         },
         {
+          "goName": "BodyRevision",
+          "jsonName": "bodyRevision",
+          "goType": "int",
+          "tsType": "number",
+          "optional": true
+        },
+        {
           "goName": "FullWidth",
           "jsonName": "fullWidth",
           "goType": "bool",
@@ -1972,6 +2030,13 @@
         {
           "goName": "SmallText",
           "jsonName": "smallText",
+          "goType": "bool",
+          "tsType": "boolean",
+          "optional": true
+        },
+        {
+          "goName": "KeepsPlace",
+          "jsonName": "keepsPlace",
           "goType": "bool",
           "tsType": "boolean",
           "optional": true

@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "קליפי אינטרנט",
+    "description": "שומר את דפי האינטרנט שהקליפר שלכם שולח — MarkSnip או כל כלי שמפרסם ל-Webhook — כדפים במאגר קליפי האינטרנט שלכם.",
+    "endpoints": {
+      "clip": {
+        "name": "לאן הקליפרים שולחים קליפים"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "חיפוש קליפי אינטרנט",
+        "description": "הקליפים של האדם, החדשים ביותר קודם, לפי מילים בכותרת, בכתובת או בתקציר.",
+        "inputLabels": {
+          "query": "מילים",
+          "limit": "כמה"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "מסמכי PDF",
+    "description": "פתיחת קובצי PDF בדפים כדי לקרוא אותם, למלא את הטפסים שלהם ולהוסיף טקסט, ציורים והדגשות, ושמירתם חזרה כ-PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "מסמכי PDF"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "מסמכי הנגול",
+    "description": "פתיחת מסמכי Hangul (HWP ו-HWPX) בדפים כדי לקרוא ולערוך אותם בלי Hancom Office, ושמירתם בפורמט המקורי שלהם.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "מסמכי הנגול",
+          "newFiles": {
+            "0": {
+              "name": "מסמך הנגול"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "ארגז כלים לייבוא",
+    "description": "העברת מרחבים והערות מכלים אחרים אל Leafen דרך תוכנית המעבר והדוח שלה: Confluence, Evernote, Logseq, SiYuan וייצוא Markdown.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "מרחב מהחשבון שלכם או מייצוא ה-HTML שלו"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "מחברות מייצוא ה-ENEX שלהן"
+        },
+        "logseq": {
+          "name": "לוגסק",
+          "description": "תיקיית גרף, כקובץ ZIP"
+        },
+        "siyuan": {
+          "name": "סייואן",
+          "description": "תיקיית data או ייצוא .sy.zip של מחברת"
+        },
+        "markdown": {
+          "name": "כלי Markdown",
+          "description": "ייצוא מרקדאון מבייר, ג'ופלין, קראפט או רואם"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "חשבון קונפלואנס",
+        "help": "כתובת האימייל של חשבון ה-Atlassian שלכם ואסימון API שיוצרים ב-id.atlassian.com › Security › API tokens (גם אסימון עם הרשאה לקרוא Confluence מתאים) — לא הסיסמה שלכם.",
+        "fields": {
+          "email": {
+            "name": "אימייל"
+          },
+          "token": {
+            "name": "אסימון API"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "אישורים",
+    "description": "לבקש אישור, להחליט מה ממתין לכם ולראות היכן עומדת כל בקשה.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "אישורים במבט מהיר"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "תזכורת בימי חול לאישורים שממתינים"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "בקשת אישור",
+        "description": "שולח בקשה לאדם שמאשר אותה.",
+        "inputLabels": {
+          "requestId": "בקשה",
+          "title": "כותרת",
+          "approver": "מאשר/ת",
+          "amount": "סכום",
+          "reason": "סיבה",
+          "pageId": "דף"
+        }
+      },
+      "draft": {
+        "name": "התחלת בקשה מכאן"
+      },
+      "discard": {
+        "name": "מחיקת טיוטה",
+        "description": "מוחק טיוטה משלכם שלא נשלחה.",
+        "inputLabels": {
+          "requestId": "בקשה"
+        }
+      },
+      "approve": {
+        "name": "אישור",
+        "inputLabels": {
+          "requestId": "בקשה",
+          "note": "הערה"
+        }
+      },
+      "reject": {
+        "name": "דחייה",
+        "inputLabels": {
+          "requestId": "בקשה",
+          "note": "הערה"
+        }
+      },
+      "pending": {
+        "name": "מה ממתין לי",
+        "description": "בקשות שממתינות להחלטה שלכם."
+      },
+      "overview": {
+        "name": "סקירה"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "אישורים במבט מהיר"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "בקשת אישור"
+      }
+    }
+  },
+  "briefing": {
+    "name": "תדרוך יומי",
+    "description": "המשימות הפתוחות שלכם שעברו את מועדן, אלה שמועדן היום והשבוע, ואזכורים שלא נקראו — עם הודעת בוקר בשעה שתבחרו.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "משימות היום"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "תדרוך יומי בשעה שתבחרו"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "תדרוך היום",
+        "description": "המשימות הפתוחות של האדם לפי תאריך יעד והאזכורים שלא נקראו."
+      }
+    }
+  },
+  "mail": {
+    "name": "דואר",
+    "description": "תיבת הדואר שלכם בשרת הדואר של הארגון או ב-Gmail: תיבת דואר נכנס, קריאת כל הודעה, ושליחת מייל לאחר אישור — עם הודעה כשמגיע דואר חדש.",
+    "settings": {
+      "imap": {
+        "name": "שרת דואר נכנס (IMAP)",
+        "help": "הכתובת שלו ב-TLS, בדרך כלל ביציאה 993."
+      },
+      "smtp": {
+        "name": "שרת דואר יוצא (SMTP)",
+        "help": "הכתובת שלו ב-TLS, בדרך כלל ביציאה 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "חשבון דואר",
+        "help": "החשבון שלכם בשרת הדואר של הארגון. שם המשתמש הוא לרוב כתובת האימייל שלכם.",
+        "fields": {
+          "address": {
+            "name": "כתובת אימייל"
+          },
+          "user": {
+            "name": "שם משתמש/ת"
+          },
+          "password": {
+            "name": "סיסמה"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail עם סיסמת אפליקציה",
+        "help": "כתובת ה-Gmail שלכם וסיסמת אפליקציה שיצרתם בחשבון Google שלכם (אבטחה ← אימות דו-שלבי ← סיסמאות אפליקציה, בכתובת myaccount.google.com/apppasswords) — לא סיסמת ה-Google שלכם.",
+        "fields": {
+          "address": {
+            "name": "כתובת Gmail"
+          },
+          "password": {
+            "name": "סיסמת אפליקציה"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "הודעת דואר חדש"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "תיבת דואר נכנס",
+        "description": "ההודעות החדשות ביותר בתיבת דואר הנכנס של האדם."
+      },
+      "read": {
+        "name": "קריאת הודעה",
+        "description": "הטקסט של הודעה אחת, מסומן כ'נקרא'."
+      },
+      "send": {
+        "name": "שליחת אימייל",
+        "description": "שליחת הודעה מחשבון הדואר של האדם.",
+        "inputLabels": {
+          "to": "ל:",
+          "cc": "CC",
+          "subject": "נושא",
+          "body": "הודעה",
+          "inReplyTo": "בתגובה ל"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "עורך Office",
+    "description": "פותח קבצי Word, Excel ו-PowerPoint (docx, xlsx, pptx) בדפים כדי לערוך אותם בדפדפן עם WordCraft, GridCraft ו-DeckCraft, ולשמור אותם בפורמט המקורי שלהם.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "עורך Office",
+          "newFiles": {
+            "0": {
+              "name": "מסמך Word"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "עורך Office",
+          "newFiles": {
+            "0": {
+              "name": "גיליון Excel"
+            }
+          }
+        },
+        "pptx": {
+          "name": "עורך Office",
+          "newFiles": {
+            "0": {
+              "name": "מצגת PowerPoint"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "שאלון צוות",
+    "description": "שאלון ליד שולחן עבור הצוות והאורחים שלו, משאלות שהצוות מוסיף.",
+    "guests": {
+      "names": {
+        "table-1": "שולחן 1",
+        "table-2": "שולחן 2",
+        "table-3": "שולחן 3",
+        "table-4": "שולחן 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "כספת",
+    "description": "כספת סיסמאות שאפליקציות של Bitwarden משתמשות בה כשרת שלהן: מוצפנת במכשירים שלכם, כך שאפילו Leafen לא יכול לקרוא אותה. כספות משותפות (בטא) עוקבות אחר הקבוצות של הארגון שלכם.",
+    "endpoints": {
+      "bw": {
+        "name": "שרת לאפליקציות Bitwarden"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "סידור לילי של כספות סגורות ובלתי בשימוש"
+      },
+      "follow": {
+        "name": "כספות משותפות עוקבות אחרי הקבוצות שלהן"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "הכספת שלי"
+      },
+      "prepare": {
+        "name": "הכנת הכספת שלי",
+        "inputLabels": {
+          "email": "אימייל ל-Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "התנתקות מכל המכשירים"
+      },
+      "reset": {
+        "name": "מחיקת הכספת שלי והתחלה מחדש"
+      },
+      "shared": {
+        "name": "הכספות המשותפות שלי"
+      },
+      "orgVaults": {
+        "name": "הכספות המשותפות של הארגון"
+      },
+      "link": {
+        "name": "קישור קבוצה לכספת משותפת",
+        "inputLabels": {
+          "vault": "כספת משותפת",
+          "group": "קבוצה"
+        }
+      },
+      "unlink": {
+        "name": "ביטול הקישור בין קבוצה לכספת משותפת",
+        "inputLabels": {
+          "vault": "כספת משותפת",
+          "link": "קבוצה"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "כונן",
+    "description": "פותח את הדפים והקבצים של Leafen כתיקיות ב-Finder, ב-Windows Explorer וב-Office דרך WebDAV, עם מקום לקבצים שלכם ולקבצים משותפים.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "אובסידיאן",
+          "description": "כספת שמסונכרנת ל-Drive, או קובץ ZIP של כספת"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "כונן WebDAV"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "כספות אובסידיאן",
+        "description": "כספות ה-Obsidian של האדם, מסונכרנות לתיקיות של ה-Drive."
+      },
+      "notes": {
+        "name": "חיפוש הערות",
+        "description": "אפשר לחפש הערות בכספת לפי מילים בשמותיהן או בטקסט שלהן.",
+        "inputLabels": {
+          "vault": "כספת",
+          "query": "מילים בשם",
+          "text": "מילים בטקסט",
+          "limit": "כמה"
+        }
+      },
+      "note": {
+        "name": "קריאת הערה",
+        "description": "הערה כפי שנכתבה, עם ה-front matter שלה, הקישורים והתגיות שלה.",
+        "inputLabels": {
+          "path": "נתיב"
+        }
+      }
+    }
+  }
+}

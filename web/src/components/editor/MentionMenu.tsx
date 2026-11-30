@@ -40,6 +40,7 @@ import { mentionOpenKey, showMentionOpenRow } from "./mentionOpenChoice";
 import { useProductPagesSelect } from "@/components/product/productPagesStore";
 import { SharePersonMark } from "../page/SharePersonMark";
 import { mentionPeopleScope, mentionPeopleSeen, rememberMentionPeople } from "@/lib/mentionPeopleSeen";
+import { peopleAnsweredFor } from "@/lib/peopleSearchAnswer";
 import type { Session } from "@/types";
 import taskStyles from "./TodoTaskMenu.module.css";
 import type { TodoMenuTask } from "./todoTask";
@@ -233,7 +234,7 @@ export function MentionMenu({
     if (automation?.alone) return [...automation.items];
     const own = mentionMenuItems({
       mode, only, newPages, invite: offersInvite, guest, query, snapshot,
-      searchedPeople: peopleNow,
+      searchedPeople: peopleNow, answeredPeople: peopleAnsweredFor(searchedPeople, q),
       searchedRows: searchedRows.key === q ? searchedRows.rows : [],
       visited, typedDate,
     });
@@ -258,7 +259,7 @@ export function MentionMenu({
       ...under(labels.groupPeople), ...ownOf(labels.groupPeople),
       ...under(labels.groupLinkToPage), ...ownOf(labels.groupLinkToPage),
     ];
-  }, [automation, comment, guest, offersInvite, mode, newPages, only, pathsRead, peopleNow, q, query, searchedRows, snapshot, typedDate, visited]);
+  }, [automation, comment, guest, offersInvite, mode, newPages, only, pathsRead, peopleNow, q, query, searchedPeople, searchedRows, snapshot, typedDate, visited]);
 
   const results = useMemo(() => {
     const making = (item: (typeof found)[number]) => item.kind === "sub_page" || item.kind === "add_page";
@@ -427,7 +428,7 @@ export function MentionMenu({
                 key={item.id}
                 className={`${item.kind === "page" && (item.place?.length || item.description)
                   ? `${styles.mentionItem} ${styles.mentionPlaceItem}` : styles.mentionItem} ${panel?.row ?? ""}`}
-              >{({ labelProps, placeProps, descriptionProps }) => <>
+              >{({ active, labelProps, placeProps, descriptionProps }) => <>
                 {/* A template's mention has no icon, its words at the row's start (Notion's, seen 2026-11-09). */}
                 {item.kind === "template" ? null : <span className={styles.mentionGlyph} data-kind={item.kind} aria-hidden="true">
                   {item.kind === "automation" ? <AutomationMentionIcon token={item.token} type={item.tokenType} size="regular" />
@@ -456,7 +457,8 @@ export function MentionMenu({
                       ? <span className={`${styles.mentionHint} ${panel?.hint ?? ""}`} {...descriptionProps}>— {item.description}</span> : null}
                     {item.kind === "person" && item.distinction
                       ? <span className={`${styles.mentionHint} ${panel?.hint ?? ""}`} {...descriptionProps}>— {item.distinction}</span> : null}
-                    {item.kind === "person" && reach.get(item.userId) ? (
+                    {/* On the chosen row alone, as Notion's (seen 2026-11-29 in two tabs). */}
+                    {item.kind === "person" && active && reach.get(item.userId) ? (
                       <span className={styles.mentionReach} role="img"
                         aria-label={blockItemText(reach.get(item.userId) === "invite" ? "mention.reachInvite" : "mention.reachSilent")}>
                         {reach.get(item.userId) === "invite" ? <UserPlusIcon size="small" aria-hidden="true" /> : <BellSlashIcon size="small" aria-hidden="true" />}

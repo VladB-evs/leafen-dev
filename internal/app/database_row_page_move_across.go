@@ -16,13 +16,14 @@ import (
 // of the target page, as in Notion. The target writes the row with the
 // values its database can hold, as a move within a page does. In the same
 // transaction the source page lets the row go: its dependency edges end,
-// rows that related to it one way or two ways within its data source let it
-// go, its sub-items stay behind as
-// top-level rows, and the row leaves the source graph. The row keeps its
+// its parent's Sub-items and the dependencies naming it let it go, its
+// sub-items go with it under their own, and the rows leave the source graph. Every other relation naming it keeps it while reads leave it out,
+// as Notion's do, and the target's two-way relations whose other side names
+// it give it back through the relation pair runner
+// (database_row_page_move_relations.go). The row keeps its
 // identity, and what hangs on it moves with it to the target page: its page
 // record with its content, icon and favorites, its uploaded files and its
-// comments. Two-way relations to other data sources let it go through the
-// relation pair runner. The source page records the row's leaving as a
+// comments. The source page records the row's leaving as a
 // change of its own (announceSource).
 // A row moves to a page in another place, a teamspace or private pages, only
 // for someone with full access to its page, and its page record and the
@@ -33,8 +34,9 @@ type databaseRowPageMoveLeave struct {
 	rows      []string
 	pairWork  []databaseRelationPairWork
 	// released are the rows staying on the source page that the leaving
-	// changed: those whose relations let the rows go, and the item a moved
-	// sub-item was under; edges is whether dependency edges went with them.
+	// changed: those whose place relations let the rows go, and the item a
+	// moved sub-item was under; edges is whether dependency edges went with
+	// them.
 	released []string
 	edges    bool
 }
@@ -50,6 +52,8 @@ type databaseRowPageMoveAccess struct {
 type databaseRowPageMoveAcrossRequest struct {
 	PrincipalID, RowID, MutationID, RequestHash    string
 	SourcePageID, TargetPageID, TargetDataSourceID string
+	// Lock is pageLockIgnored for a move by access alone (databaseMover).
+	Lock pageLockMode
 	// ExpectedRevision, when set, is the row authority the mover saw.
 	ExpectedRevision int
 	Accept           func(propertyID string) bool
@@ -100,6 +104,7 @@ func (p *pocketBaseYgoPersistence) applyDatabaseRowPageMoveAcrossRecord(
 					return contentGraphMutationPreparation{}, err
 				}
 				noteDatabaseRowsMoving(txApp, authority.WorkspaceID, databaseRowPageMoveTreeIDs(tree)...)
+				authority.mover = databaseMover{request.PrincipalID, request.Lock}
 				values, err := planDatabaseRowPageMoveValues(
 					txApp, authority, request.TargetPageID, request.TargetDataSourceID, databaseRowPageMoveTreeIDs(tree),
 				)
@@ -142,6 +147,9 @@ func (p *pocketBaseYgoPersistence) applyDatabaseRowPageMoveAcrossRecord(
 					}
 				}
 				leave, err = leaveDatabaseRowPageSource(txApp, authority, tree, request.TargetPageID, request.TargetDataSourceID, request.PrincipalID)
+				if err == nil {
+					err = keepDatabaseRowPageMoveValues(txApp, leave.rows, values.Kept, authority.DataSourceID, request.TargetDataSourceID)
+				}
 				if err != nil {
 					return contentGraphMutationPreparation{}, err
 				}
@@ -167,7 +175,7 @@ func (p *pocketBaseYgoPersistence) moveDatabaseRowPageAcross(
 	accepted map[string]struct{},
 ) error {
 	receipt, err := p.applyDatabaseRowPageMoveAcross(event.Request.Context(), databaseRowPageMoveAcrossRequest{
-		PrincipalID: userID, RowID: rowID,
+		PrincipalID: userID, RowID: rowID, Lock: databaseRowMover(event, userID).lock,
 		MutationID:   databaseRowPageActionIdentity("move", userID, rowID, input.RequestID),
 		RequestHash:  databaseRowPageActionRequestHash("move", rowID, input),
 		SourcePageID: preliminary.ContainerPageID, TargetPageID: targetPageID,
@@ -185,6 +193,7 @@ func (p *pocketBaseYgoPersistence) moveDatabaseRowPageAcross(
 		},
 		target: func(txApp core.App) (pageAuthorization, error) {
 			authorization, err := authorizePageBody(txApp, userID, targetPageID, permissionWorkspaceWrite)
+			err = destinationViewOnlyIfDenied(txApp, userID, targetPageID, "targetDataSourceId", "that database", err)
 			return authorization, databaseRowPageMoveRefusal(err)
 		},
 	})
@@ -220,7 +229,7 @@ func leaveDatabaseRowPageSource(
 	if err != nil {
 		return leave, err
 	}
-	if leave.pairWork, err = databaseRowPageMovePairWork(app, authority.OwnerID, leave.rows); err != nil {
+	if leave.pairWork, err = databaseRowPageMovePairWork(app, authority.OwnerID, targetDataSourceID, leave.rows); err != nil {
 		return leave, err
 	}
 	if err := applyDatabaseGraphMutation(
@@ -264,9 +273,9 @@ func leaveDatabaseRowPageSource(
 			WHERE {:parentId}!='' AND [[id]]={:parentId} AND [[owner]]={:owner} AND [[page_id]]={:sourcePageId}`,
 		`DELETE FROM {{leafen_database_row_values}}
 			WHERE [[owner]]={:owner} AND [[page_id]]={:sourcePageId} AND [[row_id]] IN (SELECT [[value]] FROM json_each({:rowIds}))`,
-		// The rows' own links leave with their values. Rows that stay let
-		// them go above, except through two-way relations to other data
-		// sources, which keep them until the relation pair runner lets go.
+		// The rows' own links leave with their values. The links of rows
+		// that stay naming them stay, but for the place relations let go
+		// above.
 		`DELETE FROM {{leafen_database_relation_items}}
 			WHERE [[owner]]={:owner} AND [[page_id]]={:sourcePageId}
 				AND [[row_id]] IN (SELECT [[value]] FROM json_each({:rowIds}))`,
@@ -292,7 +301,7 @@ func leaveDatabaseRowPageSource(
 	return leave, markSearchDirtyByPageID(app, sourcePageID)
 }
 
-// finish lets two-way relations go, drops file references of the source's
+// finish gives back two-way relations, drops file references of the source's
 // properties the rows no longer have, and reads the rows' search text and
 // reminders again on their new page.
 func (leave databaseRowPageMoveLeave) finish(app core.App, actorID, mutationID, targetPageID, targetDataSourceID string) error {

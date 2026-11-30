@@ -281,6 +281,7 @@ func (p *pocketBaseYgoPersistence) moveDatabaseRowPage(event *core.RequestEvent)
 		// before the values it would lose are counted.
 		if targetPageID != preliminary.ContainerPageID {
 			if _, err := authorizePageBody(event.App, user.Id, targetPageID, permissionWorkspaceWrite); err != nil {
+				err = destinationViewOnlyIfDenied(event.App, user.Id, targetPageID, "targetDataSourceId", "that database", err)
 				return writeDatabaseRowPageActionError(event, databaseRowPageMoveRefusal(err), "move-preview")
 			}
 			if err := authorizeDatabaseRowPlaceMove(event.App, user.Id, preliminary, nil); err != nil {
@@ -291,6 +292,7 @@ func (p *pocketBaseYgoPersistence) moveDatabaseRowPage(event *core.RequestEvent)
 		if err != nil {
 			return writeDatabaseRowPageActionError(event, err, "move-preview")
 		}
+		preliminary.mover = databaseRowMover(event, user.Id)
 		values, err := planDatabaseRowPageMoveValues(
 			event.App, preliminary, targetPageID, input.TargetDataSourceID, databaseRowPageMoveTreeIDs(tree),
 		)
@@ -342,6 +344,7 @@ func (p *pocketBaseYgoPersistence) moveDatabaseRowPage(event *core.RequestEvent)
 					authority.ContainerPageID != preliminary.ContainerPageID {
 					return contentGraphMutationPreparation{}, errDatabaseRowPageConflict
 				}
+				authority.mover = databaseRowMover(event, user.Id)
 				plan, loadErr = planDatabaseRowPageMove(
 					txApp, authority, input.TargetDataSourceID,
 					func(propertyID string) bool { _, ok := accepted[propertyID]; return ok },

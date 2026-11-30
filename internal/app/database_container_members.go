@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 	"time"
 
@@ -137,10 +136,28 @@ func validateDatabaseContainerMemberReferences(
 	return nil
 }
 
+// projectDatabaseContainerBlock writes one database block's row, sources and
+// views, checked as a write of its own (databaseOwnershipCheck).
 func projectDatabaseContainerBlock(
 	app core.App,
 	owner, workspaceID, pageID, blockID, parentID, position string,
 	content databaseContainerBlockContent,
+) error {
+	check := newDatabaseOwnershipCheck(owner, workspaceID, pageID, "")
+	if err := projectDatabaseContainerBlockChecked(app, owner, workspaceID, pageID, blockID, parentID, position, content, check); err != nil {
+		return err
+	}
+	return check.verify(app)
+}
+
+// projectDatabaseContainerBlockChecked writes the block's row as one of a
+// write's database blocks, whose check sees the members it takes: a member
+// newly attached must not come from a database in the trash, and an own
+// source belongs to this database alone, once the write is made.
+func projectDatabaseContainerBlockChecked(
+	app core.App,
+	owner, workspaceID, pageID, blockID, parentID, position string,
+	content databaseContainerBlockContent, check *databaseOwnershipCheck,
 ) error {
 	members := content.memberDataSourceIDs()
 	linked := content.linkedSourceContainers()
@@ -150,39 +167,6 @@ func projectDatabaseContainerBlock(
 		WHERE [[container_id]] = {:id}
 	`).Bind(dbx.Params{"id": blockID}).Column(&attached); err != nil {
 		return err
-	}
-	for _, dataSourceID := range members {
-		// Only a newly attached member must not come from a trashed database;
-		// rewriting a block that already shows it keeps working.
-		if slices.Contains(attached, dataSourceID) {
-			continue
-		}
-		trashedSourceContainerID := ""
-		err := app.DB().NewQuery(`
-			SELECT [[container]].[[id]]
-			FROM {{leafen_database_containers}} AS [[container]]
-			JOIN {{leafen_database_container_sources}} AS [[membership]]
-				ON [[membership]].[[container_id]] = [[container]].[[id]]
-			JOIN {{leafen_database_container_trash}} AS [[trash]]
-				ON [[trash]].[[container_id]] = [[container]].[[id]] AND [[trash]].[[kind]] = 'source'
-			WHERE [[container]].[[kind]] = 'source' AND [[membership]].[[source_container_id]] = ''
-				AND [[membership]].[[data_source_id]] = {:dataSourceId}
-			ORDER BY [[container]].[[id]] LIMIT 1
-		`).Bind(dbx.Params{"dataSourceId": dataSourceID}).Row(&trashedSourceContainerID)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return err
-		}
-		if err == nil && blockID != trashedSourceContainerID {
-			return graphInputError(
-				errorCodeGraphReferenceInvalid,
-				"A database in trash cannot be attached to another active container.",
-			)
-		}
-	}
-	if !content.LinkedDatabaseSource {
-		if err := rejectSharedDatabaseContainerMembers(app, owner, workspaceID, blockID, content.dataSourceIDs()); err != nil {
-			return err
-		}
 	}
 	// Webhooks hear of a database made, brought back or moved, and of the
 	// data sources it gained or lost (event_webhook_database_events.go).
@@ -205,6 +189,7 @@ func projectDatabaseContainerBlock(
 			}
 		}
 	}
+	check.took(blockID, content, attached, before.SourcesBefore)
 	if len(members) == 0 {
 		return deleteDatabaseContainerProjection(app, blockID)
 	}
@@ -282,38 +267,6 @@ func projectDatabaseContainerBlock(
 		if err := resolveDatabaseContainerSources(app, owner, workspaceID, dataSourceID); err != nil {
 			return err
 		}
-	}
-	return nil
-}
-
-// rejectSharedDatabaseContainerMembers keeps each own source in exactly one
-// own database; another block showing the source is a linked database.
-func rejectSharedDatabaseContainerMembers(
-	app core.App, owner, workspaceID, blockID string, members []string,
-) error {
-	encoded, err := json.Marshal(members)
-	if err != nil {
-		return err
-	}
-	var shared int
-	if err := app.DB().NewQuery(`
-		SELECT COUNT(*)
-		FROM {{leafen_database_container_sources}} AS [[membership]]
-		JOIN {{leafen_database_containers}} AS [[container]]
-			ON [[container]].[[id]] = [[membership]].[[container_id]]
-		WHERE [[membership]].[[owner]] = {:owner} AND [[membership]].[[workspace_id]] = {:workspaceId}
-			AND [[membership]].[[data_source_id]] IN (SELECT [[value]] FROM json_each({:members}))
-			AND [[container]].[[kind]] = 'source' AND [[container]].[[id]] != {:blockId}
-			AND [[membership]].[[source_container_id]] = ''
-	`).Bind(dbx.Params{
-		"owner": owner, "workspaceId": workspaceID, "members": string(encoded), "blockId": blockID,
-	}).Row(&shared); err != nil {
-		return err
-	}
-	if shared != 0 {
-		return graphInputError(
-			errorCodeGraphReferenceInvalid, "A data source can belong to only one database.",
-		)
 	}
 	return nil
 }

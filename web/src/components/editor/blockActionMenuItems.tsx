@@ -2,19 +2,18 @@ import type { TFunction } from "i18next";
 import type { HTMLAttributes, ReactNode, RefObject } from "react";
 import { SwitchMark } from "@/components/Switch";
 import type { GraphBlockType } from "@/contentGraph";
-import { menuKeyHint } from "@/lib/menuKeyHint";
-import { detectKeyboardShortcutPlatform, type KeyboardShortcutId, shortcutCompactLabel, shortcutDisplayKeys } from "@/lib/keyboardShortcuts";
+import { menuKeyHint, shortcutMenuHint } from "@/lib/menuKeyHint";
+import type { KeyboardShortcutId } from "@/lib/keyboardShortcuts";
 import type { TextDirection } from "@/lib/textDirection";
 import { BulletedListIcon, TableHeaderColumnIcon, TableHeaderRowIcon } from "@/icons/leafen";
 import { ACTION_ICONS } from "./blockActionMenuIcons";
-import { BlockIcon } from "./BlockIcon";
 import { BLOCK_DEFS } from "./blockDefinitions";
 import { blockDefLabel } from "./blockDefinitionLabels";
 import { BLOCK_HANDLE_BACKGROUND_COLORS, BLOCK_HANDLE_COLORS } from "./blockHandleModel";
 import { blockMenuActionSearchNames, blockMenuColorSearchNames, blockMenuEnglishColorName, blockMenuFound, blockMenuGroupsBestFirst, blockTurnChoiceSearchNames } from "./blockMenuSearch";
 import { backgroundListWords, recentColorListWords, recentColorWord } from "./blockSearchWords";
 import { storedEditorColor } from "./colorMemory";
-import { BlockColorSwatch, type BlockListFormat, type BlockSubmenu } from "./BlockMenuSubmenu";
+import { BlockColorSwatch, type BlockListFormat, type BlockSubmenu, turnChoiceMark } from "./BlockMenuSubmenu";
 import type { BlockMenuShape } from "./blockMenuShape";
 import { blockTurnChoiceLabel } from "./blockItemLabels";
 import type { BlockTurnChoice } from "./blockTurnInto";
@@ -23,6 +22,7 @@ import type { EditorBlockMenuAnchor } from "./editorCommands";
 import type { BlockMenuFile } from "./useBlockFileMenu";
 import type { BlockMenuDatabase } from "./useBlockDatabaseMenu";
 import type { BlockMenuSeveral } from "./blockMenuSeveral";
+import type { DimmedRowTip } from "@/lib/dimmedRowTips";
 import { addFileMenuRows } from "./blockActionMenuFileRows";
 import { addImageMenuRows, type BlockMenuImage, type BlockMenuImageFields } from "./blockActionMenuImageRows";
 
@@ -61,6 +61,10 @@ export type BlockActionMenuProps = {
   /** Whether "전환" offers a synced block, which it doesn't for blocks inside one (blockTurnChoices). */
   turnIntoSynced?: boolean;
   onClose: () => void;
+  /** Opened by a press on the block's handle, whose block keys go to the blocks (blockMenuKeys.ts). */
+  pressed?: boolean;
+  /** The chosen blocks' keys, which an editable page's handle menu hands its block keys; a reader's runs its rows. */
+  onBlockKey?: (event: KeyboardEvent) => void;
   onColor: (color: string) => void;
   onComment?: () => void;
   /** "편집 내용 제안": turns the page's suggesting mode on or off, as Notion's block menu (seen 2026-10-07). */
@@ -77,6 +81,8 @@ export type BlockActionMenuProps = {
   /** A phone's "아래에 삽입": a new line under the block, the caret in it (Notion's "작업" sheet, seen 2026-11-11). */
   onInsertBelow?: () => void;
   onMove: () => void;
+  /** "옮기기" dimmed for want of the page's full access, with its reason beside it (useBlockMoveTip). */
+  moveTip?: DimmedRowTip;
   // A synced block offers a copy; a copy offers to unsync.
   onSyncedBlock?: () => void;
   syncedBlock?: "copy" | "unsync";
@@ -99,7 +105,7 @@ export type BlockActionMenuProps = {
   /** A bookmark becomes a mention of its link, and copies the link, as Notion's (seen 2026-10-11). */
   bookmark?: { onTurnMention(): void; onCopySource(): void };
   /** A link to a page opens it in a new tab or a side peek, as Notion's (seen 2026-10-11). */
-  openPage?: { onNewTab(): void; onSidePeek(): void };
+  openPage?: { onNewTab(): void; onFullPage?(): void; onSidePeek(): void };
   /** A simple table's header row and column, switched from its menu. */
   table?: { headerRow: boolean; headerColumn: boolean; onToggleHeaderRow(): void; onToggleHeaderColumn(): void; onFitWidth(): void };
   // The color shortcut opens the menu at its colors.
@@ -136,11 +142,7 @@ export type BlockActionMenuState = {
 
 export const blockTypeLabel = (type: GraphBlockType) => { const def = BLOCK_DEFS.find((candidate) => candidate.type === type); return def ? blockDefLabel(def) : type; };
 
-// A Mac's keys in Notion's order, ⇧ before ⌥ ("⌘⇧⌥X", seen 2026-10-04).
-export const blockMenuKeys = (id: KeyboardShortcutId) => {
-  const platform = detectKeyboardShortcutPlatform();
-  return platform === "mac" ? shortcutCompactLabel(id, platform) : shortcutDisplayKeys(id, platform)[0]?.join("+");
-};
+export const blockMenuKeys = shortcutMenuHint;
 
 /**
  * The block menu's rows for the blocks in hand, in Notion's order: a locked
@@ -217,7 +219,7 @@ export function blockActionMenuItems(props: BlockActionMenuProps, menu: BlockAct
       const action = add(`turn:${choice.key}`, blockTurnChoiceLabel(choice), () => turnInto(choice),
         { className: styles.turnItem, "data-turn-type": choice.key });
       if (index === 0) action.before = searchLabel(t("blockHandle:menu.turnInto"));
-      action.content = labelProps => <><span aria-hidden="true"><BlockIcon type={choice.placeIn ? "link_to_page" : choice.type} size="regular" /></span><span {...labelProps}>{action.label}</span></>;
+      action.content = labelProps => <><span aria-hidden="true">{turnChoiceMark(choice)}</span><span {...labelProps}>{action.label}</span></>;
     } } });
     // "최근 사용": the color last used, found by its own words under its list's (recentColorWord, recentColorListWords).
     const recent = image || database || file && activeType !== "file" || !shape.color ? null : storedEditorColor();
@@ -269,7 +271,8 @@ export function blockActionMenuItems(props: BlockActionMenuProps, menu: BlockAct
       onCopyLinks && many ? { id: "copy-links", title: t("blockHandle:menu.copyAllLinks"), en: "copy all links", run: onCopyLinks } : null,
       ...(database?.structureLocked ? [] : [
         { id: "duplicate", title: t("blockHandle:menu.duplicate"), en: "duplicate", run: onDuplicate, hint: keysFor("duplicateBlock") },
-        { id: "move", title: t("blockHandle:menu.moveTo"), en: "move to", run: onMove, hint: keysFor("moveBlock") },
+        // Dimmed, it isn't found, as a database's dimmed rows aren't.
+        ...(props.moveTip ? [] : [{ id: "move", title: t("blockHandle:menu.moveTo"), en: "move to", run: onMove, hint: keysFor("moveBlock") }]),
         { id: "delete", title: deleteTitle, en: deleteEnglish, run: onDelete, hint: deleteHint }]),
       onComment && !many && !database && shape.comment ? { id: "comment", title: t("blockHandle:menu.comment"), en: "comment", run: onComment, hint: keysFor("addComment") } : null,
       onSuggest && !database && shape.suggest ? { id: "suggest", title: t("blockHandle:menu.suggestEdits"), en: "suggest edits", run: onSuggest, hint: keysFor("suggestEdits") } : null,
@@ -397,6 +400,7 @@ export function blockActionMenuItems(props: BlockActionMenuProps, menu: BlockAct
     if (direction) child("direction", t("blockHandle:menu.textDirection"));
     if (openPage && !many) {
       add("open-tab", t("blockHandle:database.openInNewTab"), openPage.onNewTab, undefined, keysFor("openInNewTab"));
+      if (openPage.onFullPage) add("open-full", t("databaseView:openAsFullPage"), openPage.onFullPage);
       add("open-side", t("blockHandle:database.openInSidePeek"), openPage.onSidePeek, undefined,
         menuKeyHint("⌥Click"));
     }
@@ -443,5 +447,7 @@ export function blockActionMenuItems(props: BlockActionMenuProps, menu: BlockAct
     back(t("blockHandle:turnInline.title"));
     add("confirm-inline", t("blockHandle:turnInline.confirm"), onTurnDatabase.run, { "data-turn-inline-confirm-action": true });
   }
+  // "옮기기", whichever block's menu holds it, says beside it why it is dimmed (useBlockMoveTip; BlockActionMenu dims it).
+  if (props.moveTip) for (const action of actions) if (action.id === "move") action.attributes = { ...action.attributes, ...props.moveTip };
   return actions;
 }

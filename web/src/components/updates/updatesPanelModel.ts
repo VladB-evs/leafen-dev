@@ -235,6 +235,9 @@ export function inboxSentenceKey(notification: NotificationInboxRecord) {
     if (notification.activityKey.startsWith("teamspace-join-approved:")) return "teamspaceJoinApproved";
     if (notification.activityKey.startsWith("workspace-member-added:")) return "workspaceAdded";
     if (notification.activityKey.startsWith("agent-reconnect:")) return "agentReconnect";
+    if (notification.activityKey.startsWith("address-quick-changed:")) return "quickAddressChanged";
+    if (notification.activityKey.startsWith("address-cut:")) return "addressCut";
+    if (notification.activityKey.startsWith("address-start-unreached:")) return "startAddressUnreached";
     if (notification.activityKey.startsWith("address-changed:")) return "addressChanged";
     if (notification.activityKey.startsWith("address-move-soon:")) return "addressMoveSoon";
     if (notification.activityKey.startsWith("address-move-ended:")) return "addressMoveEnded";
@@ -244,6 +247,10 @@ export function inboxSentenceKey(notification: NotificationInboxRecord) {
     if (notification.activityKey.startsWith(PAGE_PERMISSION_NOTICE)) return "permission";
     return "system";
   }
+  // A comment that begins a suggested edit reads as a suggestion, as Notion's
+  // page updates say one ("〈page〉에서 제안했습니다.", seen 2026-11-29); the
+  // server sends what it suggests (suggestion_thread_words.go).
+  if ((notification.kind === "comment" || notification.kind === "mention") && notification.suggestion) return "suggestion";
   // A comment that mentions the reader reads as a comment, as Notion's inbox
   // says it (seen 2026-11-06); "나를 멘션함" is for a mention in a page's text.
   if (notification.kind === "mention" && notification.commentId) return "comment";

@@ -149,6 +149,8 @@ export function routeInfoFromPath(pathname: string): RouteInfo {
   }
   // The former consoles' addresses, which open the settings window.
   if (pathname === "/settings" || pathname === "/settings/") return { kind: "settings" };
+  // A section by its name after it (/settings/server-tunnel), as a person or an agent writes one (settingsWindowModel.ts).
+  if (/^\/settings\/[a-z][a-z-]{0,39}\/?$/u.test(pathname)) return { kind: "settings" };
   if (pathname === "/admin/settings" || pathname === "/admin/settings/") return { kind: "settings" };
   if (pathname === "/account" || pathname === "/account/") return { kind: "account" };
   if (pathname === "/apps" || pathname === "/apps/") return { kind: "apps" };

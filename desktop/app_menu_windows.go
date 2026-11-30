@@ -4,7 +4,6 @@ package main
 
 import (
 	"strconv"
-	"strings"
 	"unsafe"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -42,16 +41,8 @@ func (background *Background) showUpdateResult(title, detail string) {
 // updateFound says a newer version is out, which the zip doesn't install by
 // itself (updater_windows.go), and offers its download page: Windows' message
 // box answers only with its own Yes and No, in the system's language.
-func (background *Background) updateFound(korean bool, current string, release *app.DesktopRelease) {
-	say := func(english, hangul string) string {
-		if korean {
-			return hangul
-		}
-		return english
-	}
-	message := say("A new version of Leafen is available. Update it from the Microsoft Store, or download the new zip.",
-		"새 버전의 리펜을 사용할 수 있습니다. Microsoft Store에서 업데이트하거나 새 zip을 다운로드하세요.") +
-		"\n\n" + current + " → " + release.Version + "\n\n" + say("Open the download page?", "다운로드 페이지를 열까요?")
+func (background *Background) updateFound(words shellWords, current string, release *app.DesktopRelease) {
+	message := words.say("update.available") + "\n\n" + current + " → " + release.Version + "\n\n" + words.say("update.openDownloadPage")
 	caption := appCaption()
 	application.InvokeAsync(func() {
 		dialog := background.app.Dialog.Question().SetTitle(caption).SetMessage(message)
@@ -64,12 +55,7 @@ func (background *Background) updateFound(korean bool, current string, release *
 // appCaption is the app's name in the window's language, as its message
 // boxes are captioned.
 func appCaption() string {
-	desktopBackground.mu.Lock()
-	defer desktopBackground.mu.Unlock()
-	if strings.HasPrefix(desktopBackground.language, "ko") {
-		return "리펜"
-	}
-	return "Leafen"
+	return currentWords().say("appName")
 }
 
 // tabKeyBindings are the app menu's keys and the tab keys Notion's Windows
@@ -161,9 +147,6 @@ const appMenuTop = 39
 // Notion's opens: 12px in, its top at appMenuTop (in a right-to-left
 // window, from its other end past the window's buttons).
 func showAppMenu(frame *tabFrame, hwnd w32.HWND) {
-	desktopBackground.mu.Lock()
-	korean := strings.HasPrefix(desktopBackground.language, "ko")
-	desktopBackground.mu.Unlock()
 	x := scaled(hwnd, 12)
 	if desktopTabs.look.RTL {
 		if client := w32.GetClientRect(hwnd); client != nil {
@@ -171,7 +154,7 @@ func showAppMenu(frame *tabFrame, hwnd w32.HWND) {
 		}
 	}
 	screenX, screenY := w32.ClientToScreen(hwnd, int(x), int(scaled(hwnd, appMenuTop)))
-	popupMenu(hwnd, appMenuEntries(frame, korean), screenX, screenY)
+	popupMenu(hwnd, appMenuEntries(frame, currentWords()), screenX, screenY)
 }
 
 // appMenuByKey opens the app's menu for Alt pressed and let go by itself,
@@ -194,13 +177,8 @@ func appMenuByKey(hwnd w32.HWND, command, key uintptr) bool {
 // appMenuEntries are the app menu's items, as Notion's Windows app has them
 // (7.42.3's menu source and its ko-KR words), but for the developer tools
 // outside development builds and Notion's own Chromium diagnostics.
-func appMenuEntries(frame *tabFrame, korean bool) []menuEntry {
-	say := func(english, hangul string) string {
-		if korean {
-			return hangul
-		}
-		return english
-	}
+func appMenuEntries(frame *tabFrame, words shellWords) []menuEntry {
+	say := words.say
 	t := desktopTabs
 	shown := func(fn func(tab *appTab)) func() {
 		return func() {
@@ -219,81 +197,81 @@ func appMenuEntries(frame *tabFrame, korean bool) []menuEntry {
 		})
 	}
 	file := []menuEntry{
-		{label: say("New Tab", "새로운 탭"), keys: "Ctrl+T", do: func() { t.newTabSearch(frame) }},
-		{label: say("New Window", "새 창"), keys: "Ctrl+Shift+N", do: func() { openNewAppWindow(nil) }},
-		{label: say("Reopen Last Closed Tab", "마지막으로 닫은 탭 다시 열기"), keys: "Ctrl+Shift+T", do: t.reopen},
+		{label: say("menu.file.newTab"), keys: "Ctrl+T", do: func() { t.newTabSearch(frame) }},
+		{label: say("menu.file.newWindow"), keys: "Ctrl+Shift+N", do: func() { openNewAppWindow(nil) }},
+		{label: say("menu.file.reopenClosedTab"), keys: "Ctrl+Shift+T", do: t.reopen},
 		{separator: true},
-		{label: say("Close Tab", "탭 닫기"), keys: "Ctrl+W", do: shown(func(tab *appTab) { t.closeTabs(frame, []*appTab{tab}) })},
+		{label: say("menu.file.closeTab"), keys: "Ctrl+W", do: shown(func(tab *appTab) { t.closeTabs(frame, []*appTab{tab}) })},
 		{separator: true},
 		// The shown page's export window, as the Mac app's (app_menu_bar_darwin.go).
-		{label: say("Print…", "인쇄"), do: emit(exportPageEvent)},
+		{label: say("menu.file.print"), do: emit(exportPageEvent)},
 		{separator: true},
 	}
 	// The zip only says a newer version is out, so its line is always
 	// "업데이트 확인" (updater_windows.go); the store's app has none.
 	if update, _ := updateLine(); update == "check" {
-		file = append(file, menuEntry{label: say("Check for Updates…", "업데이트 확인"),
-			do: func() { go desktopBackground.checkForUpdates(korean) }}, menuEntry{separator: true})
+		file = append(file, menuEntry{label: say("menu.app.checkForUpdates"),
+			do: func() { go desktopBackground.checkForUpdates(words) }}, menuEntry{separator: true})
 	}
 	file = append(file,
-		menuEntry{label: say("Exit Without Saving Tabs", "탭 저장 없이 종료"), keys: "Ctrl+Shift+Q", do: tabsQuitWithoutSaving},
-		menuEntry{label: say("Exit", "나가기"), do: func() { go application.Get().Quit() }})
+		menuEntry{label: say("menu.app.exitWithoutSavingTabs"), keys: "Ctrl+Shift+Q", do: tabsQuitWithoutSaving},
+		menuEntry{label: say("menu.app.exit"), do: func() { go application.Get().Quit() }})
 	edit := []menuEntry{
-		{label: say("Undo", "실행 취소"), keys: "Ctrl+Z", do: keys(w32.VK_CONTROL, 'Z')},
-		{label: say("Redo", "다시 실행"), keys: "Ctrl+Shift+Z", do: keys(w32.VK_CONTROL, w32.VK_SHIFT, 'Z')},
+		{label: say("menu.edit.undo"), keys: "Ctrl+Z", do: keys(w32.VK_CONTROL, 'Z')},
+		{label: say("menu.edit.redo"), keys: "Ctrl+Shift+Z", do: keys(w32.VK_CONTROL, w32.VK_SHIFT, 'Z')},
 		{separator: true},
-		{label: say("Cut", "잘라내기"), keys: "Ctrl+X", do: keys(w32.VK_CONTROL, 'X')},
-		{label: say("Copy", "복사"), keys: "Ctrl+C", do: keys(w32.VK_CONTROL, 'C')},
-		{label: say("Copy Link to Current Page", "현재 페이지 링크 복사"), keys: "Ctrl+L", do: emit(copyPageLinkEvent)},
-		{label: say("Copy Name of Current Page", "현재 페이지의 이름 복사"), keys: "Ctrl+Alt+L", do: emit(copyPageNameEvent)},
-		{label: say("Paste", "붙여넣기"), keys: "Ctrl+V", do: keys(w32.VK_CONTROL, 'V')},
+		{label: say("menu.edit.cut"), keys: "Ctrl+X", do: keys(w32.VK_CONTROL, 'X')},
+		{label: say("menu.edit.copy"), keys: "Ctrl+C", do: keys(w32.VK_CONTROL, 'C')},
+		{label: say("menu.edit.copyPageLink"), keys: "Ctrl+L", do: emit(copyPageLinkEvent)},
+		{label: say("menu.edit.copyPageName"), keys: "Ctrl+Alt+L", do: emit(copyPageNameEvent)},
+		{label: say("menu.edit.paste"), keys: "Ctrl+V", do: keys(w32.VK_CONTROL, 'V')},
 		{separator: true},
-		{label: say("Select All", "모두 선택"), keys: "Ctrl+A", do: keys(w32.VK_CONTROL, 'A')},
+		{label: say("menu.edit.selectAll"), keys: "Ctrl+A", do: keys(w32.VK_CONTROL, 'A')},
 	}
 	view := []menuEntry{
-		{label: say("Reload", "다시 불러오기"), keys: "Ctrl+R", do: func() { tabsReload(false) }},
-		{label: say("Force Reload", "강제 새로고침"), keys: "Ctrl+Shift+R", do: func() { tabsReload(true) }},
-		{label: say("Toggle Developer Tools", "개발자 도구 토글"), keys: "Ctrl+Shift+I", do: tabsInspect},
+		{label: say("menu.view.reload"), keys: "Ctrl+R", do: func() { tabsReload(false) }},
+		{label: say("menu.view.forceReload"), keys: "Ctrl+Shift+R", do: func() { tabsReload(true) }},
+		{label: say("menu.view.developerTools"), keys: "Ctrl+Shift+I", do: tabsInspect},
 		{separator: true},
-		{label: say("Show/Hide Sidebar", "사이드바 표시/숨기기"), keys: "Ctrl+\\", do: emit(toggleSidebarEvent)},
+		{label: say("menu.view.sidebar"), keys: "Ctrl+\\", do: emit(toggleSidebarEvent)},
 		{separator: true},
-		{label: say("Zoom In", "확대"), keys: "Ctrl+Plus", do: func() { tabsZoom(1) }},
-		{label: say("Zoom Out", "축소"), keys: "Ctrl+-", do: func() { tabsZoom(-1) }},
-		{label: say("Actual Size", "실제 크기"), keys: "Ctrl+0", do: func() { tabsZoom(0) }},
-		{label: say("Toggle Full Screen", "전체 화면 토글"), keys: "F11", do: func() { frame.window.ToggleFullscreen() }},
+		{label: say("menu.view.zoomIn"), keys: "Ctrl+Plus", do: func() { tabsZoom(1) }},
+		{label: say("menu.view.zoomOut"), keys: "Ctrl+-", do: func() { tabsZoom(-1) }},
+		{label: say("menu.view.actualSize"), keys: "Ctrl+0", do: func() { tabsZoom(0) }},
+		{label: say("menu.view.fullScreen"), keys: "F11", do: func() { frame.window.ToggleFullscreen() }},
 	}
 	history := []menuEntry{
-		{label: say("Back", "뒤로"), keys: "Ctrl+[", do: shown(func(tab *appTab) { goTab(tab, false) })},
-		{label: say("Forward", "앞으로"), keys: "Ctrl+]", do: shown(func(tab *appTab) { goTab(tab, true) })},
+		{label: say("menu.history.back"), keys: "Ctrl+[", do: shown(func(tab *appTab) { goTab(tab, false) })},
+		{label: say("menu.history.forward"), keys: "Ctrl+]", do: shown(func(tab *appTab) { goTab(tab, true) })},
 	}
 	window := []menuEntry{
-		{label: say("Minimize", "최소화"), keys: "Ctrl+M", do: func() { frame.window.Minimise() }},
-		{label: say("Show Previous Tab", "이전 탭 표시"), keys: "Ctrl+Shift+Tab", do: func() { t.step(frame, -1) }},
-		{label: say("Show Next Tab", "다음 탭 표시"), keys: "Ctrl+Tab", do: func() { t.step(frame, 1) }},
-		{label: say("Maximize", "최대화"), do: func() { frame.window.ToggleMaximise() }},
+		{label: say("menu.window.minimize"), keys: "Ctrl+M", do: func() { frame.window.Minimise() }},
+		{label: say("menu.window.previousTab"), keys: "Ctrl+Shift+Tab", do: func() { t.step(frame, -1) }},
+		{label: say("menu.window.nextTab"), keys: "Ctrl+Tab", do: func() { t.step(frame, 1) }},
+		{label: say("menu.window.maximize"), do: func() { frame.window.ToggleMaximise() }},
 	}
 	var troubleshooting []menuEntry
-	for _, item := range troubleshootingItems(korean) {
+	for _, item := range troubleshootingItems(words) {
 		troubleshooting = append(troubleshooting, menuEntry{label: item.label, do: item.do})
 	}
 	help := []menuEntry{
-		{label: say("About Leafen", "리펜 소개"), do: func() {
-			application.Get().Dialog.Info().SetTitle(say("About Leafen", "리펜 소개")).SetMessage("Leafen " + app.ReleaseVersion()).Show()
+		{label: say("menu.app.about"), do: func() {
+			application.Get().Dialog.Info().SetTitle(say("menu.app.about")).SetMessage("Leafen " + app.ReleaseVersion()).Show()
 		}},
 		{separator: true},
-		{label: say("Troubleshooting", "트러블슈팅"), sub: troubleshooting},
+		{label: say("menu.help.troubleshooting"), sub: troubleshooting},
 		{separator: true},
-		{label: say("Open Help & Documentation", "도움말과 설명서 열기"), do: func() { _ = application.Get().Browser.OpenURL(helpAddress) }},
-		{label: say("Open What’s New in Leafen for Windows", "Windows용 리펜 업데이트 사항 확인"),
+		{label: say("menu.help.documentation"), do: func() { _ = application.Get().Browser.OpenURL(helpAddress) }},
+		{label: say("menu.help.whatsNewWindows"),
 			do: func() { _ = application.Get().Browser.OpenURL(whatsNewWindowsAddress) }},
 	}
 	return []menuEntry{
-		{label: say("File", "파일"), sub: file},
-		{label: say("Edit", "편집"), sub: edit},
-		{label: say("View", "보기"), sub: view},
-		{label: say("History", "기록"), sub: history},
-		{label: say("Window", "창"), sub: window},
-		{label: say("Help", "도움말"), sub: help},
+		{label: say("menu.file.title"), sub: file},
+		{label: say("menu.edit.title"), sub: edit},
+		{label: say("menu.view.title"), sub: view},
+		{label: say("menu.history.title"), sub: history},
+		{label: say("menu.window.title"), sub: window},
+		{label: say("menu.help.title"), sub: help},
 	}
 }
 

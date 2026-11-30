@@ -1,0 +1,149 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "O aplikácii Leafen",
+      "preferences": "Nastavenia…",
+      "restartToUpdate": "Reštartovať a použiť aktualizáciu",
+      "checkForUpdates": "Skontrolovať aktualizácie…",
+      "downloadingUpdate": "Sťahuje sa aktualizácia ({{percent}} %)",
+      "services": "Služby",
+      "hide": "Skryť Leafen",
+      "hideOthers": "Skryť ostatné",
+      "showAll": "Zobraziť všetko",
+      "quitWithoutSavingTabs": "Ukončiť bez uloženia kariet",
+      "quit": "Ukončiť",
+      "exitWithoutSavingTabs": "Skončiť bez uloženia kariet",
+      "exit": "Skončiť"
+    },
+    "file": {
+      "title": "Súbor",
+      "newTab": "Nová karta",
+      "newWindow": "Nové okno",
+      "reopenClosedTab": "Znova otvoriť poslednú zatvorenú kartu",
+      "closeTab": "Zavrieť kartu",
+      "print": "Tlačiť…"
+    },
+    "edit": {
+      "title": "Upraviť",
+      "undo": "Späť",
+      "redo": "Znova",
+      "cut": "Vystrihnúť",
+      "copy": "Kopírovať",
+      "copyPageLink": "Kopírovať odkaz na aktuálnu stránku",
+      "copyPageName": "Kopírovať názov aktuálnej stránky",
+      "paste": "Prilepiť",
+      "pasteAndMatchStyle": "Prilepiť a prispôsobiť štýl",
+      "selectAll": "Vybrať všetko",
+      "speech": "Reč",
+      "startSpeaking": "Začať hovoriť",
+      "stopSpeaking": "Zastaviť hovorenie"
+    },
+    "view": {
+      "title": "Zobraziť",
+      "reload": "Znova načítať",
+      "forceReload": "Vynútiť načítanie",
+      "developerTools": "Prepnúť nástroje pre vývojárov",
+      "sidebar": "Zobraziť/skryť bočný panel",
+      "zoomIn": "Priblížiť",
+      "zoomOut": "Oddialiť",
+      "actualSize": "Skutočná veľkosť",
+      "fullScreen": "Prepnúť na celú obrazovku"
+    },
+    "history": {
+      "title": "História",
+      "back": "Späť",
+      "forward": "Dopredu"
+    },
+    "window": {
+      "title": "Okno",
+      "minimize": "Minimalizovať",
+      "zoom": "Priblížiť",
+      "maximize": "Maximalizovať",
+      "previousTab": "Zobraziť predchádzajúcu kartu",
+      "nextTab": "Zobraziť nasledujúcu kartu",
+      "bringAllToFront": "Presunúť všetko do popredia"
+    },
+    "help": {
+      "title": "Pomocník",
+      "troubleshooting": "Riešenie problémov",
+      "showLogsInFinder": "Zobraziť záznamy vo Finderi",
+      "showLogsInExplorer": "Zobraziť záznamy v Prieskumníkovi",
+      "openConsole": "Otvoriť konzolu",
+      "documentation": "Otvoriť pomocníka a dokumentáciu",
+      "whatsNewMac": "Otvoriť novinky v aplikácii Leafen pre macOS",
+      "whatsNewWindows": "Otvoriť „Čo je nové“ v aplikácii Leafen pre Windows"
+    }
+  },
+  "update": {
+    "noConnection": "Server aktualizácií sa nepodarilo kontaktovať. Skontrolujte pripojenie na internet a potom to o chvíľu skúste znova.",
+    "latest": "Táto kópia aplikácie Leafen je najnovšia verzia.",
+    "downloading": "Novšia verzia aplikácie Leafen sa sťahuje na pozadí. Keď bude pripravená, v ponuke aplikácie sa zobrazí možnosť reštartovať do novej verzie.",
+    "available": "K dispozícii je nová verzia aplikácie Leafen. Aktualizujte ju v Microsoft Store alebo si stiahnite nový zip.",
+    "openDownloadPage": "Otvoriť stránku na stiahnutie?"
+  },
+  "tray": {
+    "serving": "Poskytuje pracovný priestor",
+    "toggleCommandSearch": "Prepnúť hľadanie príkazov",
+    "changeCommandSearchKey": "Zmeniť skratku vyhľadávania príkazov",
+    "menuBarIcon": "Zobraziť Leafen v paneli ponúk",
+    "quit": "Ukončiť Leafen",
+    "launch": "Otvoriť nastavenia",
+    "openAtLogin": "Otvoriť Leafen pri prihlásení",
+    "quickSearch": "Zapnúť rýchle hľadanie",
+    "keepInBackground": "Ponechať na pozadí",
+    "showImmediately": "Zobraziť okamžite"
+  },
+  "tabs": {
+    "newTab": "Nová karta",
+    "back": "Späť",
+    "forward": "Dopredu",
+    "openSidebar": "Otvoriť bočný panel",
+    "closeSidebar": "Zavrieť bočný panel",
+    "closeTab": "Zavrieť kartu {{title}}",
+    "untitled": "Karta",
+    "appMenu": "Ponuka aplikácie",
+    "inbox": "Schránka",
+    "compose": "Nové",
+    "untitledGroup": "Skupina bez názvu",
+    "groupHead_one": "{{name}}, {{count}} karta",
+    "groupHead_few": "{{name}}, {{count}} karty",
+    "groupHead_many": "{{name}}, {{count}} karty",
+    "groupHead_other": "{{name}}, {{count}} kariet",
+    "expandGroup": "Rozbaliť {{name}}",
+    "collapseGroup": "Zbaliť {{name}}"
+  },
+  "caption": {
+    "minimize": "Minimalizovať",
+    "maximize": "Maximalizovať",
+    "restore": "Obnoviť",
+    "close": "Zavrieť"
+  },
+  "text": {
+    "addToDictionary": "Pridať do slovníka",
+    "disableSpellCheck": "Vypnúť kontrolu pravopisu",
+    "enableSpellCheck": "Zapnúť kontrolu pravopisu",
+    "openLinkInNewTab": "Otvoriť odkaz na novej karte",
+    "openLinkInNewWindow": "Otvoriť odkaz v novom okne",
+    "openLinkInBrowser": "Otvoriť odkaz v prehliadači",
+    "copyEmail": "Kopírovať e-mailovú adresu",
+    "copyLink": "Kopírovať odkaz",
+    "copyImage": "Kopírovať obrázok",
+    "copyImageAddress": "Kopírovať adresu obrázka",
+    "lookUp": "Vyhľadať „{{text}}“",
+    "searchWithGoogle": "Vyhľadať v Google"
+  },
+  "panel": {
+    "imageFiles": "Obrázkové súbory",
+    "audioFiles": "Zvukové súbory",
+    "videoFiles": "Video súbory",
+    "customFiles": "Vlastné súbory",
+    "extensionFile": "Súbor {{kind}} (.{{extension}})",
+    "format": "Formát:",
+    "allFiles": "Všetky súbory"
+  },
+  "fatal": {
+    "windowFailed": "Leafen nedokázal otvoriť svoje okno: {{error}}",
+    "webviewMissing": "Leafen potrebuje na otvorenie svojho okna modul Microsoft Edge WebView2 Runtime. Kliknutím na OK otvoríte stránku s ponukou na jeho stiahnutie, nainštalujte ho a znova otvorte Leafen."
+  }
+}

@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Mga Web Clip",
+    "description": "Pinapanatili ang mga web page na ipinapadala ng iyong clipper — MarkSnip o anumang tool na nagpo-post sa isang webhook — bilang mga pahina sa sarili mong database ng Mga Web Clip.",
+    "endpoints": {
+      "clip": {
+        "name": "Saan nagpapadala ng clip ang mga clipper"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Hanapin ang web clip",
+        "description": "Ang mga clip ng isang tao, pinakabago muna, ayon sa mga salita sa pamagat, address, o buod nito.",
+        "inputLabels": {
+          "query": "Mga salita",
+          "limit": "Ilan"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "Mga Dokumentong PDF",
+    "description": "Binubuksan ang mga PDF file sa mga pahina upang basahin ang mga ito, punan ang kanilang mga form, at magdagdag ng teksto, mga guhit, at mga highlight, at i-save ang mga ito pabalik bilang PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Mga Dokumentong PDF"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Mga Dokumentong Hangul",
+    "description": "Binubuksan ang mga dokumentong Hangul (HWP at HWPX) sa mga pahina upang basahin at i-edit ang mga ito nang walang Hancom Office, at i-save ang mga ito sa sarili nilang format.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Mga Dokumentong Hangul",
+          "newFiles": {
+            "0": {
+              "name": "Dokumentong Hangul"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Toolbox ng Pag-import",
+    "description": "Naglilipat ng mga space at tala mula sa ibang tool papunta sa Leafen sa pamamagitan ng plano at ulat ng migration: mga export mula sa Confluence, Evernote, Logseq, SiYuan at Markdown.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Isang space mula sa account mo o sa HTML export nito"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Mga notebook mula sa ENEX export nito"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Isang folder ng graph, bilang ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "Ang folder ng data o ang .sy.zip export ng isang notebook"
+        },
+        "markdown": {
+          "name": "Mga tool sa Markdown",
+          "description": "Markdown export ng Bear, Joplin, Craft o Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Account ng Confluence",
+        "help": "Ang email ng iyong Atlassian account at isang API token na gagawin mo sa id.atlassian.com › Seguridad › Mga API token (puwede rin ang scoped token na makakabasa ng Confluence) — hindi ang password mo.",
+        "fields": {
+          "email": {
+            "name": "Email"
+          },
+          "token": {
+            "name": "API token"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Mga Pag-apruba",
+    "description": "Humiling ng pag-apruba, magpasya sa mga naghihintay sa iyo, at tingnan ang katayuan ng bawat kahilingan.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Buod ng mga pag-apruba"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Paalala tuwing karaniwang araw tungkol sa mga naghihintay na pag-apruba"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Humiling ng pag-apruba",
+        "description": "Nagpapadala ng kahilingan sa taong mag-aapruba nito.",
+        "inputLabels": {
+          "requestId": "Kahilingan",
+          "title": "Pamagat",
+          "approver": "Tagapag-apruba",
+          "amount": "Halaga",
+          "reason": "Dahilan",
+          "pageId": "Pahina"
+        }
+      },
+      "draft": {
+        "name": "Magsimula ng kahilingan dito"
+      },
+      "discard": {
+        "name": "I-delete ang draft",
+        "description": "Ine-delete ang isa sa sariling mga draft ng tao na hindi naipadala.",
+        "inputLabels": {
+          "requestId": "Kahilingan"
+        }
+      },
+      "approve": {
+        "name": "Aprubahan",
+        "inputLabels": {
+          "requestId": "Kahilingan",
+          "note": "Tala"
+        }
+      },
+      "reject": {
+        "name": "Tanggihan",
+        "inputLabels": {
+          "requestId": "Kahilingan",
+          "note": "Tala"
+        }
+      },
+      "pending": {
+        "name": "Naghihintay sa akin",
+        "description": "Mga kahilingang naghihintay ng iyong desisyon."
+      },
+      "overview": {
+        "name": "Buod"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Buod ng mga pag-apruba"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Humingi ng pag-apruba"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Araw-araw na Briefing",
+    "description": "Ang mga hindi pa tapos mong gawain na lagpas sa takdang petsa, nakatakda ngayon at ngayong linggo, at mga mention na hindi pa nababasa — may abiso sa umaga sa oras na pipiliin mo.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Mga gawain ngayon"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Araw-araw na briefing sa oras na pinili mo"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Briefing ngayon",
+        "description": "Ang mga hindi pa tapos mong gawain ayon sa takdang petsa at ang mga mention mong hindi pa nababasa."
+      }
+    }
+  },
+  "mail": {
+    "name": "Mail",
+    "description": "Ang iyong mailbox sa mail server ng iyong organisasyon o sa Gmail: ang inbox, bawat mensahe, at ang mail na ipapadala mo pagkatapos mong aprubahan ito — may abiso kapag may bagong mail.",
+    "settings": {
+      "imap": {
+        "name": "Server ng papasok na mail (IMAP)",
+        "help": "Ang TLS address nito, karaniwang port 993."
+      },
+      "smtp": {
+        "name": "Server ng palabas na mail (SMTP)",
+        "help": "Ang TLS address nito, karaniwang port 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Account ng mail",
+        "help": "Ang iyong account sa mail server ng organisasyon. Ang username ay kadalasang ang iyong email address.",
+        "fields": {
+          "address": {
+            "name": "Address ng email"
+          },
+          "user": {
+            "name": "Username"
+          },
+          "password": {
+            "name": "Password"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail gamit ang app password",
+        "help": "Ang iyong Gmail address at isang app password na gagawin mo sa iyong Google account (Security → 2-Step Verification → App passwords, sa myaccount.google.com/apppasswords) — hindi ang iyong Google password.",
+        "fields": {
+          "address": {
+            "name": "Address ng Gmail"
+          },
+          "password": {
+            "name": "Password ng app"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Abiso sa bagong mail"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Inbox",
+        "description": "Ang mga pinakabagong mensahe sa inbox ng tao."
+      },
+      "read": {
+        "name": "Magbasa ng mensahe",
+        "description": "Ang teksto ng isang mensahe, minarkahan bilang nabasa."
+      },
+      "send": {
+        "name": "Ipadala",
+        "description": "Nagpapadala ng mensahe mula sa mail account ng tao.",
+        "inputLabels": {
+          "to": "Para sa",
+          "cc": "Cc",
+          "subject": "Paksa",
+          "body": "Mensahe",
+          "inReplyTo": "Tugon sa"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Editor ng Office",
+    "description": "Binubuksan ang mga file na Word, Excel, at PowerPoint (docx, xlsx, pptx) sa mga pahina para i-edit ang mga ito sa browser gamit ang WordCraft, GridCraft, at DeckCraft, at ini-save ang mga ito sa sarili nilang format.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Editor ng Office",
+          "newFiles": {
+            "0": {
+              "name": "Dokumentong Word"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Editor ng Office",
+          "newFiles": {
+            "0": {
+              "name": "Spreadsheet ng Excel"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Editor ng Office",
+          "newFiles": {
+            "0": {
+              "name": "Presentation ng PowerPoint"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Quiz ng Koponan",
+    "description": "Isang quiz sa isang mesa para sa koponan at mga bisita nito, mula sa mga tanong na idinadagdag ng koponan.",
+    "guests": {
+      "names": {
+        "table-1": "Mesa 1",
+        "table-2": "Mesa 2",
+        "table-3": "Mesa 3",
+        "table-4": "Mesa 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Vault",
+    "description": "Isang Vault para sa mga password na ginagamit ng mga Bitwarden app bilang kanilang server: naka-encrypt sa iyong mga device, kaya kahit ang Leafen ay hindi ito mababasa. Ang mga ibinahaging Vault (beta) ay sumusunod sa mga grupo ng iyong organisasyon.",
+    "endpoints": {
+      "bw": {
+        "name": "Server para sa mga Bitwarden app"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Gabi-gabing paglilinis ng mga sarado at hindi na ginagamit na Vault"
+      },
+      "follow": {
+        "name": "Ang mga ibinahaging Vault ay sumusunod sa kanilang mga grupo"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Vault ko"
+      },
+      "prepare": {
+        "name": "Ihanda ang Vault ko",
+        "inputLabels": {
+          "email": "Email para sa Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Mag-log out sa lahat ng device"
+      },
+      "reset": {
+        "name": "Burahin ang Vault ko at magsimulang muli"
+      },
+      "shared": {
+        "name": "Mga ibinahaging Vault ko"
+      },
+      "orgVaults": {
+        "name": "Ang mga ibinahaging Vault ng organisasyon"
+      },
+      "link": {
+        "name": "Ikonekta ang isang grupo sa isang ibinahaging Vault",
+        "inputLabels": {
+          "vault": "Ibinahaging Vault",
+          "group": "Grupo"
+        }
+      },
+      "unlink": {
+        "name": "Idiskonekta ang isang grupo mula sa isang ibinahaging Vault",
+        "inputLabels": {
+          "vault": "Ibinahaging vault",
+          "link": "Grupo"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drive",
+    "description": "Binubuksan ang mga pahina at file ng Leafen bilang mga folder sa Finder, Windows Explorer, at Office sa pamamagitan ng WebDAV, na may lugar para sa sarili mong mga file at sa mga ibinahaging file.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Isang vault na naka-sync sa drive, o isang ZIP ng vault"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV na drive"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Mga vault ng Obsidian",
+        "description": "Ang mga vault ng Obsidian ng tao na naka-sync sa mga folder ng drive."
+      },
+      "notes": {
+        "name": "Hanapin ang nota",
+        "description": "Mga nota sa isang vault ayon sa mga salita sa pangalan nito o sa teksto nito.",
+        "inputLabels": {
+          "vault": "Vault",
+          "query": "Mga salita sa pangalan",
+          "text": "Mga salita sa teksto",
+          "limit": "Ilan"
+        }
+      },
+      "note": {
+        "name": "Basahin ang nota",
+        "description": "Isang nota tulad ng nakasulat, kasama ang front matter, mga link, at mga tag.",
+        "inputLabels": {
+          "path": "Path"
+        }
+      }
+    }
+  }
+}

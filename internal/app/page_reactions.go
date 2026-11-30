@@ -12,15 +12,11 @@ import (
 
 // Emoji reactions on a page itself, as Notion's feed posts take them (seen
 // 2026-10-11): a person reacts with an emoji once and reacting with it again
-// takes it back, as on a comment; the page shows them over its comments.
-// Anyone who can comment on the page can react, and a reaction moves the
-// page's comment revision so the people reading its comments see it. The
-// page's reactions are resolved together (schema_baseline.json).
-
-type storedPageReaction struct {
-	UserID string `db:"user_id"`
-	Emoji  string `db:"emoji"`
-}
+// takes it back, as on a comment; the page shows them over its comments,
+// each emoji in its place (comment_reaction_places.go). Anyone who can
+// comment on the page can react, and a reaction moves the page's comment
+// revision so the people reading its comments see it. The page's reactions
+// are resolved together (schema_baseline.json).
 
 func registerPageReactionRoutes(event *core.ServeEvent) {
 	event.Router.Route(pageReactionSetMethod, apiRoot+pageReactionSetPath, commentsOfRowPage(
@@ -102,11 +98,11 @@ func resolvePageReactionsForTarget(
 				return err
 			}
 		}
-		reactions, err := loadPageReactions(txApp, target)
+		reactions, places, err := loadPageReactions(txApp, target)
 		if err != nil {
 			return err
 		}
-		response = pageReactionResponse{Reactions: reactions, Duplicate: resolved == 0}
+		response = pageReactionResponse{Reactions: reactions, ReactionPlaces: places, Duplicate: resolved == 0}
 		return nil
 	})
 	return response, err
@@ -184,11 +180,11 @@ func setPageReactionForTarget(
 				return err
 			}
 		}
-		reactions, err := loadPageReactions(txApp, target)
+		reactions, places, err := loadPageReactions(txApp, target)
 		if err != nil {
 			return err
 		}
-		response = pageReactionResponse{Reactions: reactions, Duplicate: !changed}
+		response = pageReactionResponse{Reactions: reactions, ReactionPlaces: places, Duplicate: !changed}
 		return nil
 	})
 	return response, err
@@ -201,6 +197,9 @@ func storePageReaction(
 ) (bool, error) {
 	params := dbx.Params{"kind": target.Kind, "targetId": target.ID, "userId": actorID, "emoji": input.Emoji}
 	if !input.Reacted {
+		if _, err := app.DB().NewQuery(keepPageReactionPlaceSQL).Bind(params).Execute(); err != nil {
+			return false, err
+		}
 		result, err := app.DB().NewQuery(`
 			DELETE FROM {{leafen_page_reactions}}
 			WHERE [[target_kind]]={:kind} AND [[target_id]]={:targetId} AND [[user_id]]={:userId} AND [[emoji]]={:emoji}
@@ -210,7 +209,10 @@ func storePageReaction(
 			return false, err
 		}
 		removed, err := result.RowsAffected()
-		return removed > 0, err
+		if err != nil {
+			return false, err
+		}
+		return removed > 0, forgetPageReactionPlaces(app, params)
 	}
 	var own struct {
 		Exists int `db:"existing"`
@@ -245,36 +247,22 @@ func storePageReaction(
 			[[created_at]]=excluded.[[created_at]],[[resolved_at]]=''
 	`).Bind(dbx.Params{
 		"workspaceId": workspaceID, "pageId": target.StoragePageID, "kind": target.Kind, "targetId": target.ID,
-		"userId": actorID, "emoji": input.Emoji, "now": time.Now().UTC().Format(time.RFC3339Nano),
+		"userId": actorID, "emoji": input.Emoji, "now": time.Now().UTC().Format(reactionTimeLayout),
 	}).Execute()
 	return err == nil, err
 }
 
 // loadPageReactions reads a page's reactions: each emoji with its people in
-// the order they reacted, the emoji in the order each was first used.
-func loadPageReactions(app core.App, target nativeCommentTarget) ([]commentReaction, error) {
-	rows := []storedPageReaction{}
+// the order they reacted, the emoji in their places (reactionsInPlace).
+func loadPageReactions(app core.App, target nativeCommentTarget) ([]commentReaction, []string, error) {
+	rows := []reactionRow{}
 	if err := app.DB().NewQuery(`
 		SELECT [[user_id]],[[emoji]] FROM {{leafen_page_reactions}}
 		WHERE [[target_kind]]={:kind} AND [[target_id]]={:targetId} AND [[resolved_at]]=''
 		ORDER BY [[created_at]],[[user_id]],[[emoji]]
 	`).Bind(dbx.Params{"kind": target.Kind, "targetId": target.ID}).All(&rows); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	reactions := []commentReaction{}
-	for _, row := range rows {
-		at := -1
-		for index := range reactions {
-			if reactions[index].Emoji == row.Emoji {
-				at = index
-				break
-			}
-		}
-		if at < 0 {
-			reactions = append(reactions, commentReaction{Emoji: row.Emoji, UserIDs: []string{}})
-			at = len(reactions) - 1
-		}
-		reactions[at].UserIDs = append(reactions[at].UserIDs, row.UserID)
-	}
-	return reactions, nil
+	reactions, places := reactionsInPlace(rows)
+	return reactions, places, nil
 }

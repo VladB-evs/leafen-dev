@@ -32,11 +32,11 @@ func agentFolderConnectNext(app core.App, origin, code, exchangeURL, clientName,
 	opening := `{"answer": "` + agentAddToClaudeCode + `", "code": "` + code + `", "name": ` + string(named[:len(named)-1])
 	kept, _ := json.Marshal(map[string]string{"code": code})
 	names := agentEntryNamesHere(app, ownerID)
-	reach := agentEntryReachFor([]string{origin + nativeMCPPath}, ownerID)
+	reach := agentEntryReachAt(agentEntryReachFor([]string{origin + nativeMCPPath}, ownerID), names, origin)
 	keptPath := apiRoot + mcpOwnCodePath
 	shell := claudeCodeAddLine(claudeCodeThisFolder, names, reach,
-		agentListNameComputer+agentListNameFolder+"curl -sSf "+shellQuoted(exchangeURL)+" -H 'Content-Type: application/json' -d "+
-			shellQuoted(opening)+`"`+agentListNameWords+`"`+shellQuoted(`"}`),
+		agentListNameComputer+agentListNameFolder+shLeafenAnswer(shellQuoted(exchangeURL)+" -H 'Content-Type: application/json' -d "+
+			shellQuoted(opening)+`"`+agentListNameWords+`"`+shellQuoted(`"}`)),
 		`printf '%s\n' "$K" | curl -sS -X POST "${A%`+nativeMCPPath+`}`+keptPath+`" -H @- -H 'Content-Type: application/json' -d `+
 			shellQuoted(string(kept))+`; echo; `)
 	// $W goes as $($W) before a colon in PowerShell's double-quoted words,

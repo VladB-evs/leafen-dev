@@ -56,6 +56,13 @@
   box-shadow: var(--name-field-ring-focus-out);
 }
 
+/* A path the site can't have edges the row in the failures' red, as Notion
+   edges its site's link box (redBorAccPri, #e56458 in both themes, read from
+   its code); the line under it says why. */
+.address[data-editing="true"]:has(input[aria-invalid="true"]) {
+  border-color: var(--danger);
+}
+
 .path {
   min-width: 0;
   overflow: hidden;

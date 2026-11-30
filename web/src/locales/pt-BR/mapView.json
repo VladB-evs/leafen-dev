@@ -4,6 +4,8 @@
   "roleDescription": "Mapa",
   "zoomIn": "Mais zoom",
   "zoomOut": "Menos zoom",
-  "pinLimit": "Mostrando os primeiros {{shown}} de {{count}} lugares",
+  "pinLimit_one": "Mostrando os primeiros {{shown}} de {{count}} local",
+  "pinLimit_many": "Mostrando os primeiros {{shown}} de {{count}} locais",
+  "pinLimit_other": "Mostrando os primeiros {{shown}} de {{count}} locais",
   "naturalEarth": "Natural Earth"
 }

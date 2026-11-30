@@ -67,6 +67,9 @@ func workspaceImportCSVHashParts(input workspaceImportInput) []string {
 	if input.CSVKeepFirstRow {
 		parts = append(parts, "keep-first-row")
 	}
+	if input.CSVDayFirst {
+		parts = append(parts, "day-first")
+	}
 	return parts
 }
 
@@ -119,7 +122,8 @@ func newWorkspaceImportCSVReader(value string) *csv.Reader {
 }
 
 func parseWorkspaceImportCSV(
-	value, title, locale string, chosen []string, keepFirstRow bool, reserved []workspaceImportReservedRow, dataSourceID string,
+	value, title, locale, viewName string, chosen []string, keepFirstRow bool, reserved []workspaceImportReservedRow, dataSourceID string,
+	reading *workspaceImportCSVReading,
 ) (workspaceImportItemSource, error) {
 	reader := newWorkspaceImportCSVReader(value)
 	records := [][]string{}
@@ -143,8 +147,9 @@ func parseWorkspaceImportCSV(
 	}
 	headers := workspaceImportCSVHeaders(records[0], width, locale)
 	rows := records[1:]
+	reading = reading.from(2)
 	if keepFirstRow {
-		rows = records
+		rows, reading = records, reading.from(1)
 	}
 	if len(chosen) > 0 {
 		if len(chosen) != width {
@@ -154,7 +159,7 @@ func parseWorkspaceImportCSV(
 		for column, choice := range chosen {
 			types[column], formats[column] = workspaceImportCSVColumnChoice(choice)
 		}
-		return buildWorkspaceImportCSVItems(title, locale, headers, types, formats, true, rows, reserved, dataSourceID)
+		return buildWorkspaceImportCSVItems(title, locale, viewName, headers, types, formats, true, rows, reserved, dataSourceID, reading)
 	}
 	types, formats := make([]string, width), make([]string, width)
 	titleColumn := -1
@@ -176,7 +181,7 @@ func parseWorkspaceImportCSV(
 	// when none reads as text; here the first column takes it.
 	titleColumn = max(titleColumn, 0)
 	types[titleColumn], formats[titleColumn] = graphValueTypeTitle, ""
-	return buildWorkspaceImportCSVItems(title, locale, headers, types, formats, false, rows, reserved, dataSourceID)
+	return buildWorkspaceImportCSVItems(title, locale, viewName, headers, types, formats, false, rows, reserved, dataSourceID, reading)
 }
 
 func workspaceImportCSVRowHasValue(row []string) bool {

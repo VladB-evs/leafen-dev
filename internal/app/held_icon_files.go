@@ -45,8 +45,9 @@ func withoutHeldIconFile(icon string) string {
 }
 
 // checkHeldIconFile refuses an icon showing a file that isn't one of the
-// workspace's whole pictures; any other icon passes.
-func checkHeldIconFile(app core.App, workspaceID, icon string) bool {
+// workspace's whole pictures the person may give (given_file_access.go); any
+// other icon passes.
+func checkHeldIconFile(app core.App, workspaceID, principalID, icon string) bool {
 	fileID, managed := heldIconFileID(icon)
 	if !managed {
 		return !strings.HasPrefix(strings.TrimSpace(icon), productFilePresentationPrefix)
@@ -56,8 +57,12 @@ func checkHeldIconFile(app core.App, workspaceID, icon string) bool {
 	if err != nil {
 		return false
 	}
-	_, picture := heldIconImageTypes[strings.ToLower(files[fileID].ContentType)]
-	return picture
+	if _, picture := heldIconImageTypes[strings.ToLower(files[fileID].ContentType)]; !picture {
+		return false
+	}
+	given, err := mayGiveFile(app, fileGiver{PrincipalID: principalID, WorkspaceID: workspaceID}, fileID)
+	// dropped read: unread, the icon is refused, the narrower side
+	return err == nil && given
 }
 
 // settleHeldIconFiles keeps or lets go the files that icons showed or show
@@ -74,25 +79,6 @@ func settleHeldIconFiles(app core.App, workspaceID string, icons ...string) erro
 	}
 	return reconcileProductFileReferenceLifecycle(app, workspaceID, fileIDs)
 }
-
-// heldIconFileReferenceSQL says, for findProductFileReference, that the
-// file's workspace, or a teamspace or a group of it, shows it
-// ({:fileAddress}).
-const heldIconFileReferenceSQL = `EXISTS(
-			SELECT 1 FROM {{leafen_files}} AS [[held_workspace_file]]
-			JOIN {{leafen_workspaces}} AS [[held_workspace]] ON [[held_workspace]].[[id]]=[[held_workspace_file]].[[workspace]]
-			WHERE [[held_workspace_file]].[[id]]={:fileId} AND [[held_workspace]].[[icon]]={:fileAddress} LIMIT 1
-		) OR EXISTS(
-			SELECT 1 FROM {{leafen_teamspaces}} AS [[held_teamspace]]
-			JOIN {{leafen_files}} AS [[held_teamspace_file]] ON [[held_teamspace_file]].[[id]]={:fileId}
-				AND [[held_teamspace_file]].[[workspace]]=[[held_teamspace]].[[workspace_id]]
-			WHERE [[held_teamspace]].[[deleted_at]]=0 AND [[held_teamspace]].[[icon]]={:fileAddress} LIMIT 1
-		) OR EXISTS(
-			SELECT 1 FROM {{leafen_workspace_permission_groups}} AS [[held_group]]
-			JOIN {{leafen_files}} AS [[held_group_file]] ON [[held_group_file]].[[id]]={:fileId}
-				AND [[held_group_file]].[[workspace]]=[[held_group]].[[workspace_id]]
-			WHERE [[held_group]].[[deleted_at]] IS NULL AND [[held_group]].[[icon]]={:fileAddress} LIMIT 1
-		)`
 
 // heldIconFileOpen says whether a member of the file's workspace reads it as
 // the icon of the workspace, of a group there, or of a teamspace there they

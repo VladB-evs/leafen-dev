@@ -14,7 +14,10 @@ import type {
 import { graphManagedFileBlockTypes } from "./contentGraphWire.generated";
 import { graphPositionBetween } from "@/lib/graphPosition";
 import { newId } from "@/lib/ids";
+import { rowWritesJoined } from "@/lib/rowPlaceKept";
+import { propertyWritesJoined } from "@/lib/propertyBase";
 import { viewWrapsAtFirst } from "@/lib/viewFirstWrap";
+import { viewsRead } from "@/lib/viewConfigRead";
 
 export {
   graphBlockTypes,
@@ -113,7 +116,8 @@ export function materializeContentGraph(items: GraphReadItem[]): ContentGraph {
   }
   graph.blocks.sort(byPosition);
   graph.databaseContainers.sort(byPosition);
-  graph.views.sort(byPosition);
+  // Each view's settings as this app reads them, whoever wrote them (viewConfigRead).
+  graph.views = viewsRead(graph.views).sort(byPosition);
   graph.properties.sort(byPosition);
   graph.rows.sort(byPosition);
   return graph;
@@ -374,9 +378,14 @@ export function coalesceGraphOperation(previous: GraphOperation | undefined, nex
     return { kind: "upsertView", view: next.viewUpdate.view };
   }
   // A row's change holds the values it changes, which the server merges into
-  // the row's others: one made while another to the row waits keeps both.
+  // the row's others: one made while another to the row waits keeps both,
+  // and a move in either is the row's place (lib/rowPlaceKept.ts).
   if (previous?.kind === "upsertRow" && next.kind === "upsertRow") {
-    return { kind: "upsertRow", row: { ...previous.row, ...next.row, values: { ...previous.row.values, ...next.row.values } } };
+    return { kind: "upsertRow", row: rowWritesJoined(previous.row, next.row) };
+  }
+  // Two writes of one property: the later, from what the first one's writer saw.
+  if (previous?.kind === "upsertProperty" && next.kind === "upsertProperty") {
+    return { kind: "upsertProperty", property: propertyWritesJoined(previous.property, next.property) };
   }
   if (previous?.kind === "upsertBlock" && next.kind === "upsertBlock") {
     const { baseContent: _base, ...block } = next.block;

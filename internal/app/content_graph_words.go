@@ -117,6 +117,7 @@ func publishGraphWordsAfterCommit(app core.App, pageID string, cursor int, words
 	}
 	room.coming = cursor
 	room.mu.Unlock()
+	positions := roomGraphReachedIn(transaction)
 	transaction.OnComplete(func(err error) error {
 		room.mu.Lock()
 		defer room.mu.Unlock()
@@ -125,6 +126,8 @@ func publishGraphWordsAfterCommit(app core.App, pageID string, cursor int, words
 			return nil
 		}
 		if len(words) > 0 {
+			// Told first with the change's position (ygo_room_text_behind_graph.go).
+			tellRoomTextBehindGraph(app, pageID, max(cursor, positions.at(pageID)), words)
 			applyStoredYgoUpdateToRoom(app, pageID, words)
 		}
 		room.held = max(room.held, cursor)

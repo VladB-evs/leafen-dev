@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "È un indirizzo temporaneo: cambia ogni volta che Leafen si avvia di nuovo (dopo un aggiornamento o un riavvio di questo computer o di Docker) e quando il tunnel viene spento e riacceso; a quel punto gli agenti, i telefoni e i link che lo usano smettono di funzionare. Per un indirizzo che non cambia, usa il tuo dominio, il tuo tunnel Cloudflare o Tailscale in Impostazioni → Server → Accesso dall'esterno.",
   "serverBusy": "Il server era troppo occupato per completare l'operazione. Riprova tra qualche istante.",
   "retry": "Riprova",
   "actions": {
@@ -134,6 +135,7 @@
       "notGrantedAdd": "Non hai ancora aggiunto questa app. Puoi aggiungerla da te nell'elenco delle app.",
       "notGrantedManager": "Non sei ancora tra le persone che possono usare questa app. Scegli chi può usarla in Server → App.",
       "otherOrganization": "Questa app è utilizzata in un'altra delle tue organizzazioni, non in quella di questo spazio di lavoro.",
+      "guest": "Sei un ospite qui, quindi non puoi usare le app: sono per i membri dello spazio di lavoro. Un amministratore può prima aggiungerti a uno spazio di lavoro come membro.",
       "openServerApps": "Apri Server → App",
       "browseApps": "Sfoglia le app"
     },
@@ -294,7 +296,9 @@
       "createFailed": "Impossibile creare la password dell'app",
       "revokeFailed": "Impossibile revocare la password dell'app",
       "limit": "Un'app può avere fino a 20 password. Revoca quella che non usi.",
-      "near": "Puoi creare altre {{left}} password per questa app (fino a {{limit}} per app). Revoca quelle che non usi.",
+      "near_one": "Puoi creare {{count}} password in più per questa app (fino a {{limit}} per app). Revoca quelle che non usi.",
+      "near_many": "Puoi creare {{count}} password in più per questa app (fino a {{limit}} per app). Revoca quelle che non usi.",
+      "near_other": "Puoi creare {{count}} password in più per questa app (fino a {{limit}} per app). Revoca quelle che non usi.",
       "full": "Questa app ha raggiunto il limite di password (fino a {{limit}} per app). Revoca quella che non usi prima di crearne un'altra.",
       "stored": "File che conservi tramite questa app: {{used}}",
       "storedOf": "File che conservi tramite questa app: {{used}} di {{limit}}"
@@ -306,7 +310,9 @@
       "myZone": "il tuo fuso orario",
       "failed": "Impossibile modificare il programma",
       "cron": {
-        "minutes": "ogni {{count}} minuti",
+        "minutes_one": "ogni {{count}} minuto",
+        "minutes_many": "ogni {{count}} minuti",
+        "minutes_other": "ogni {{count}} minuti",
         "hourly": "ogni ora alle :{{minute}}",
         "daily": "ogni giorno alle {{time}}",
         "weekdays": "giorni feriali alle {{time}}",
@@ -325,6 +331,7 @@
     "busy": "Il server è occupato, quindi l'app non si è aperta. Riprova tra qualche istante.",
     "mark": "App",
     "actionDone": "Esecuzione di “{{name}}” completata ({{app}})",
+    "actionGoesOn": "Continua “{{name}}” in {{app}}",
     "actionRunning": "“{{name}}” in esecuzione…",
     "actionRunningDismiss": "Ignora",
     "stopped": "Questa app è arrestata in questo momento. Solo un amministratore può riattivarla.",
@@ -342,6 +349,8 @@
     "closeUnsavedDetail": "Le modifiche apportate qui dall'ultimo salvataggio andranno perse.",
     "closeWithoutSaving": "Chiudi senza salvare",
     "editingEnded": "Non puoi più modificare questa pagina, quindi le modifiche apportate qui non verranno salvate.",
+    "pageLocked": "Questa pagina è bloccata, quindi le modifiche fatte qui non verranno salvate. Per modificarla, sbloccala da \"Bloccata\" in cima alla pagina.",
+    "pageLockedKept": "La pagina era bloccata, quindi le tue modifiche non sono state salvate. Sbloccala da \"Bloccata\" in cima alla pagina e salva di nuovo, oppure scarica quello che hai provato a salvare.",
     "appGone": "Questa app è stata rimossa dal server, quindi le modifiche qui non possono essere salvate. Salva nell'app per scaricarle come file.",
     "appGoneKept": "Questa app è stata rimossa dal server, quindi le modifiche qui non possono essere salvate. Puoi scaricare come file ciò che hai cercato di salvare.",
     "downloadEdits": "Scarica come file",
@@ -403,12 +412,16 @@
     "url": "Inserisci un URL completo che inizi con http:// o https://.",
     "atLeast": "Inserisci {{min}} o più.",
     "atMost": "Inserisci {{max}} o meno.",
-    "tooShort": "Inserisci almeno {{count}} caratteri.",
+    "tooShort_one": "Inserisci almeno {{count}} carattere.",
+    "tooShort_many": "Inserisci almeno {{count}} caratteri.",
+    "tooShort_other": "Inserisci almeno {{count}} caratteri.",
     "check": "Controlla quello che hai inserito."
   },
   "dontAskAgain": "Non chiedere di nuovo",
   "listNames": {
     "two": "{{first}} e {{second}}",
-    "more": "{{first}} e altri {{others}}"
+    "more_one": "{{first}} e {{count}} altro",
+    "more_many": "{{first}} e altri {{count}}",
+    "more_other": "{{first}} e altri {{count}}"
   }
 }

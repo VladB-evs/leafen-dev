@@ -4,7 +4,7 @@
   "cantMoveBlockHere": "មិនអាចផ្លាស់ទីប្លុកមកទីនេះបានទេ",
   "copyViewLink": "ចម្លងតំណទៅទិដ្ឋភាព",
   "deletedBlock": "បានលុប 1 ប្លុក",
-  "deletedBlocks": "បានលុប {{count}} ប្លុក",
+  "deletedBlocks_other": "បានលុបប្លុកចំនួន {{count}}",
   "duplicateView": "ចម្លងទិដ្ឋភាព",
   "editIcon": "កែសម្រួលរូបតំណាង",
   "editLayout": "កែសម្រួលប្លង់",
@@ -128,6 +128,7 @@
   "image": {
     "caption": "ចំណងជើងរូបភាព",
     "closePreview": "បិទការមើលរូបភាពជាមុន",
+    "closeKey": "Esc",
     "editLink": "កែសម្រួលតំណ",
     "invalidLink": "សូមបិទភ្ជាប់តំណរូបភាពដែលត្រឹមត្រូវ។",
     "preview": "ការមើលរូបភាពជាមុន",
@@ -160,7 +161,10 @@
     "cropFailed": "មិនអាចកាត់រូបភាពបានទេ។ រូបភាពបច្ចុប្បន្ននៅដដែល។",
     "loadFailed": "មិនអាចផ្ទុករូបភាពបានទេ។",
     "notFound": "ឯកសាររូបភាពបាត់។",
-    "failedAt": "{{host}} (កំហុស {{status}})"
+    "failedAt": "{{host}} (កំហុស {{status}})",
+    "back": "ថយក្រោយ",
+    "next": "បន្ទាប់",
+    "place_other": "{{position}} នៃ {{count}}"
   },
   "media": {
     "audioCaption": "ចំណងជើងអូឌីយ៉ូ",
@@ -215,6 +219,7 @@
     "openNamedInApp": "បើក {{fileName}} ក្នុង {{app}}",
     "previewNamed": "មើល {{fileName}} ជាមុន",
     "previewDownload": "ទាញយក",
+    "previewDownloadDocument": "ទាញយកឯកសារ",
     "previewFailed": "ឯកសារនេះមិនអាចមើលជាមុននៅទីនេះបានទេ។ ទាញយកវាដើម្បីបើក។",
     "previewUnavailable": "មិនអាចផ្ទុកការមើលជាមុនបានទេ",
     "previewUnavailableReason": "ឯកសារនេះផ្ទុកមិនបានដោយសារកំហុស។",
@@ -224,6 +229,7 @@
     "previewAdded": "បានបន្ថែមទៅទំព័រ",
     "previewAddFailed": "មិនអាចបន្ថែមវាទៅទំព័រនោះបានទេ",
     "previewAddNoAccess": "មិនអាចបន្ថែមបានទេ៖ អ្នកមិនអាចកែសម្រួលទំព័រនោះបានទេ",
+    "previewAddLocked": "មិនអាចបន្ថែមបានទេ៖ ទំព័រនោះបានចាក់សោ។ សូមដោះសោវាជាមុនពី “ចាក់សោ” នៅផ្នែកខាងលើនៃទំព័រ។",
     "previewCurrentPage": "ទំព័របច្ចុប្បន្ន",
     "previewNoPages": "គ្មានលទ្ធផល",
     "previewNewPrivatePage": "ទំព័រឯកជនថ្មី",

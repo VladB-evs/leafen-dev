@@ -21,6 +21,7 @@ import (
 // the way it reads a link's metadata — public addresses only, redirects
 // checked hop by hop, within a size and time limit — and hands back only a
 // file that begins as a PDF; the page shows it as it shows an uploaded one.
+// A published page's visitor reads it by the block (public_content_linked_pdf.go).
 
 var errURLMetadataNotPdf = errors.New(errorCodeURLMetadataNotPdf)
 
@@ -44,7 +45,13 @@ func readLinkedPdf(event *core.RequestEvent) error {
 		return refused
 	}
 	defer release()
-	pdf, err := fetchLinkedPdf(event.Request.Context(), newLinkedPdfHTTPClient(), input.URL)
+	return writeLinkedPdf(event, input.URL)
+}
+
+// writeLinkedPdf reads the linked PDF at an address and sends it on, or says
+// why it couldn't be read.
+func writeLinkedPdf(event *core.RequestEvent, address string) error {
+	pdf, err := fetchLinkedPdf(event.Request.Context(), newLinkedPdfHTTPClient(), address)
 	if err != nil {
 		if errors.Is(err, errURLMetadataNotPdf) {
 			return apiErrorWithCause(event, http.StatusUnprocessableEntity, errorCodeURLMetadataNotPdf,

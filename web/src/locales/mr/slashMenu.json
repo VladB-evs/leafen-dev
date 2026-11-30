@@ -18,7 +18,8 @@
     "Apps": "ॲप्स"
   },
   "itemStatus": "{{label}}, {{total}} पैकी {{position}}. समाविष्ट करण्यासाठी Enter दाबा.",
-  "listStatus": "{{total}} ब्लॉक कमांड उपलब्ध आहेत",
+  "listStatus_one": "{{count}} ब्लॉक कमांड उपलब्ध आहे",
+  "listStatus_other": "{{count}} ब्लॉक कमांड उपलब्ध आहेत",
   "noBlocks": "कोणतेही ब्लॉक आढळले नाहीत",
   "noBlocksFor": "“{{query}}” साठी कोणतेही ब्लॉक आढळले नाहीत",
   "inlineEmoji": "इमोजी",

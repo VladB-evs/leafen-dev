@@ -26,6 +26,12 @@ A Leafen account belongs to one server. It needs only a name: the person who
 sets up a server and people who accept an invitation choose a name, and they
 are in. An email and a password are optional.
 
+An account a server's administrator makes for you has your email. The
+administrator gives you a link (on a server that sends mail, it comes by mail
+too); opening it logs you in and asks you to choose your password, and from
+then on you log in with your email and that password in any browser. The link
+works once, within 7 days, and the administrator never sees your password.
+
 Your devices are how you log in. A browser or app that logged in stays
 logged in until it is logged out. A device that is already logged in lets
 another join with a one-time code, with no password. An email with a
@@ -128,8 +134,8 @@ agents** in Settings → Account → **Devices**.
 **Log in with email** takes the account's email and password. **Forgot your
 password?** mails a reset link when the server sends mail; the link works once,
 for 1 hour, and a new password logs every device out. A server that sends no
-mail says so and asks you to turn to an administrator, who gives you a
-temporary password; you choose your own at the next login.
+mail says so and asks you to turn to an administrator, who resets your
+password and gives you a link to choose a new one, as for a new account.
 
 Five wrong passwords for one account within 15 minutes make its next
 password login wait 1 minute; each wrong password after a wait doubles it
@@ -201,6 +207,7 @@ administrator.
 | Password | At least 15 letters, or at least 8 characters with letters and numbers | |
 | Wrong passwords | 5 in 15 minutes, then a wait of 1, 2, 4, 8 and at most 15 minutes | Never a lock; other ways in don't wait. |
 | Password reset link | Once, 1 hour | Only on a server that sends mail. |
+| Administrator's link to choose a password | Once, 7 days | For an account an administrator made or reset; mailed too where the server sends mail. |
 | 2-step verification | 6-digit codes every 30 seconds, 8 recovery codes | For password login. |
 | Sign-up | Invited people only | On a server set up now; the administrator changes it in Settings → Server → **Sign-up and login**. |
 

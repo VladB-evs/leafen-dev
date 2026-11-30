@@ -75,7 +75,7 @@ export function DeveloperConnectionDialog({ session, makeInternal, onCreated, on
       // An app's registration that went unanswered is sent again, the same,
       // once the server answers (an internal connection is found in the list).
       if (method === "oauth") sendAgain(failure, () => send());
-      setError(settingsErrorMessage(failure, t("appFailed")));
+      setError(settingsErrorMessage(failure, t("appFailed"), true));
     } finally {
       setBusy(false);
     }

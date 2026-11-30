@@ -36,6 +36,7 @@ import moduleStyles from "./DatabasePageLayoutModules.module.css";
 import canvasStyles from "./PageLayoutCanvas.module.css";
 import phoneStyles from "./PhonePageLayoutBuilder.module.css";
 import rowPageStyles from "./DatabaseRowPage.module.css";
+import nameStyles from "./RowPagePropertyName.module.css";
 import rowLayoutStyles from "./RowPageLayout.module.css";
 import { untitledPageDisplayTitle } from "../../lib/pageTitle";
 import { hasExplicitPageIcon, isPagePictureIcon, PageIconGlyph, type PageIconSource } from "../page/PageIcon";
@@ -146,7 +147,7 @@ export function PageLayoutCanvas({ layout, properties, row, propertyValueContext
           {layout.options.propertyIcons ? (
             <span className={rowPageStyles.rowPropertyGlyph} aria-hidden="true"><PropertyIcon property={found} size="regular" /></span>
           ) : null}
-          <span>{found.name}</span>
+          <span className={nameStyles.label}>{found.name}</span><span className={nameStyles.marks} />
         </span>
         <span className={`${rowPageStyles.rowPropertyValue} ${rowPageStyles.rowPropertyValueInset}`}>{value(id)}</span>
       </div>
@@ -206,7 +207,7 @@ export function PageLayoutCanvas({ layout, properties, row, propertyValueContext
         return <>{lines}{more > 0 ? (
           <div className={rowPageStyles.rowProperty} data-layout-preview-more>
             <span className={sheet.rowHiddenProperties}>
-              <ChevronDown className={sheet.rowHiddenPropertiesIcon} size="tiny" aria-hidden="true" />{t("rowProperties:moreProperties", { n: more })}
+              <ChevronDown className={sheet.rowHiddenPropertiesIcon} size="tiny" aria-hidden="true" />{t("rowProperties:moreProperties", { count: more, n: more })}
             </span>
           </div>
         ) : null}</>;
@@ -347,7 +348,7 @@ export function PageLayoutCanvas({ layout, properties, row, propertyValueContext
     onChooseContent: () => onSelect(CONTENT_TAB_SELECTION), onChoose: (id) => onSelect(`${TAB_SELECTION}${id}`),
     onSettings: (id) => onTabSettings?.(id), onTabActions });
   const tabRow = layout.structure === "tabbed" ? (
-    <LayoutTabStrip className={canvasStyles.tabs} gap={5} attributes={{ "data-layout-tabs": "" }} activeId={shownStripTab} tabs={stripTabs}
+    <LayoutTabStrip className={canvasStyles.tabs} gap={5} wholeMore attributes={{ "data-layout-tabs": "" }} activeId={shownStripTab} tabs={stripTabs}
       onPick={(id) => { if (id !== shownStripTab) press(id); }} onAdd={onAddTab} onMove={onMoveTab} rowActions={rowActions}
       listOpen={tabList} onListOpen={setTabList}
       // The shown tab's pill pressed again opens its settings, and once more closes them.

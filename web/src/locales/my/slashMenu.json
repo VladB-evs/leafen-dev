@@ -18,7 +18,7 @@
     "Apps": "အက်ပ်များ"
   },
   "itemStatus": "{{label}}၊ {{total}} ခုအနက် {{position}} ခုမြောက်။ ထည့်ရန် Enter ကို နှိပ်ပါ။",
-  "listStatus": "ဘလောက် အမိန့် {{total}} ခု ရနိုင်သည်",
+  "listStatus_other": "ဘလောက်ကွန်မန်း {{count}} ခု အသုံးပြုနိုင်သည်။",
   "noBlocks": "ဘလောက် မတွေ့ပါ",
   "noBlocksFor": "“{{query}}” အတွက် ဘလောက် မတွေ့ပါ",
   "inlineEmoji": "အီမိုဂျီ",

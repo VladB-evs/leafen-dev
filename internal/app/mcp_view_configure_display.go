@@ -90,15 +90,15 @@ func (change *mcpViewConfigure) cover(words *mcpViewWords) error {
 	if err := change.only("COVER", graphViewTypeBoard, graphViewTypeGallery); err != nil {
 		return err
 	}
-	name, ok := words.quoted()
+	name, ok := words.value()
 	if !ok {
-		return change.unreadable("COVER", `COVER "Property" [SIZE small|medium|large] [ASPECT cover|contain]`)
+		return change.unreadable("COVER", `COVER "Property"|page_cover|page_content|none [SIZE small|medium|large] [ASPECT cover|contain]`)
 	}
-	property, err := change.property(name)
+	preview, err := change.cardPreview(name)
 	if err != nil {
 		return err
 	}
-	change.config["coverProperty"] = property.ID
+	change.config["coverProperty"] = preview
 	for !words.done() {
 		switch {
 		case words.keyword("SIZE"):

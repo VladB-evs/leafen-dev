@@ -80,6 +80,14 @@ func (r *durableJobRunner) createNotionImportJob(event *core.RequestEvent) error
 		if !errors.Is(loadErr, sql.ErrNoRows) {
 			return loadErr
 		}
+		// It puts what it brings at the top of the person's private pages.
+		if closed, closedErr := restrictedPrivatePagesRefused(txApp, currentAuthorization); closedErr != nil {
+			return closedErr
+		} else if closed {
+			return refusedFor(http.StatusForbidden, errorCodePermissionDenied, "The organization keeps its restricted members from "+
+				"making private pages, where this import puts what it brings; move it in with a Notion migration whose plan names "+
+				"a destinationPageId.")
+		}
 		inserted, insertErr := insertNotionImportJob(txApp, jobID, user.Id, workspaceID, input.RequestID, requestHash, payload)
 		if insertErr != nil {
 			return insertErr

@@ -90,6 +90,9 @@ function appUnavailableText(t: (key: string, options?: Record<string, string>) =
       return t(manager ? "appHost.unavailable.notGrantedManager" : "appHost.unavailable.notGranted");
     case "otherOrganization":
       return t("appHost.unavailable.otherOrganization");
+    // Only a guest here: no administrator gives a guest an app, so the reason is that, not "ask an administrator".
+    case "guest":
+      return t("appHost.unavailable.guest");
     // Removed to the trash, it can still be restored until its date (Server › Apps' row says the same).
     case "trashed":
       return manager ? t("appHost.unavailable.trashedManager", { date: displayDate(availability.purgeAt ?? 0) })

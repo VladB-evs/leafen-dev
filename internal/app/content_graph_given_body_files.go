@@ -27,14 +27,18 @@ import (
 // already stored, checked when they were written, and don't come here.
 
 // checkGivenPageBodyFiles passes a given first body's blocks through the
-// graph's file check, their content then the files'.
-func checkGivenPageBodyFiles(app core.App, workspaceID string, operations []graphOperation) error {
-	return validateAndCanonicalizeGraphFileReferences(app, workspaceID, operations)
+// graph's file check, their content then the files', each one the giver may
+// give (given_file_access.go); the giver's page is the page they go to.
+func checkGivenPageBodyFiles(app core.App, giver fileGiver, operations []graphOperation) error {
+	if err := validateAndCanonicalizeGraphFileReferences(app, giver.WorkspaceID, operations); err != nil {
+		return err
+	}
+	return checkGraphFileGives(app, giver.PrincipalID, giver.WorkspaceID, giver.PageID, operations)
 }
 
 // checkGivenPageBodyBlockFiles is checkGivenPageBodyFiles for a body given as
 // a page's body blocks.
-func checkGivenPageBodyBlockFiles(app core.App, workspaceID string, blocks []newRowPageBlock) error {
+func checkGivenPageBodyBlockFiles(app core.App, giver fileGiver, blocks []newRowPageBlock) error {
 	operations := make([]graphOperation, len(blocks))
 	for index, block := range blocks {
 		content, err := json.Marshal(block.Content)
@@ -45,7 +49,7 @@ func checkGivenPageBodyBlockFiles(app core.App, workspaceID string, blocks []new
 			ID: block.ID, Type: block.Type, Content: content,
 		}}
 	}
-	if err := checkGivenPageBodyFiles(app, workspaceID, operations); err != nil {
+	if err := checkGivenPageBodyFiles(app, giver, operations); err != nil {
 		return err
 	}
 	for index := range blocks {

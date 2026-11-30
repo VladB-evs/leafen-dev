@@ -26,9 +26,24 @@
      the page as if its scrollbar stood, Notion's scroller inside its bar
      (read 2026-11-15 at 1440: 1155). A touch screen's keeps to its column. */
   --page-room: calc(var(--page-width) - var(--page-scrollbar-room, 0px));
+  /* How wide a framed block dragged to its widest (full width) grows: a
+     picture's, a video's and a PDF's to that page, an embed's to it less the
+     page's 96px sides (BlockCornerHandles frameShareStyle). */
+  --page-full-room: var(--page-room);
+  --page-full-embed-room: calc(var(--page-room) - 192px);
 }
 :where([data-touch="true"] .column) {
   --page-room: initial;
+  --page-full-room: initial;
+  --page-full-embed-room: initial;
+}
+/* A phone's full-width block, an embed's too, reaches the page's edges, its
+   frame 8px in from them, past the column's 24px margins, as Notion's (seen
+   2026-11-30 on a Galaxy A90 in Chrome, 411 wide: a full-width picture,
+   video and embed framed from 8 to 403). */
+:where([data-phone="true"] .column) {
+  --page-full-room: var(--page-width);
+  --page-full-embed-room: var(--page-width);
 }
 /* A touch screen's column of text is its own (PageView .doc); a database's
    own head keeps its name beside its icon (PageHeader). */

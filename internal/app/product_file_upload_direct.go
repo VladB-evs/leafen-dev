@@ -55,9 +55,6 @@ func uploadProductFileDirect(event *core.RequestEvent) error {
 	)
 	defer release()
 	receipt, created, err := admitDirectProductFileUpload(event.App, user.Id, input, digest)
-	if isDLPPolicyDecisionError(err) {
-		return writeDLPPolicyError(event, err, "file-upload-metadata")
-	}
 	if err != nil {
 		return directFileUploadError(event, err, "direct-admit")
 	}
@@ -260,6 +257,13 @@ func directFileUploadError(event *core.RequestEvent, err error, stage string) er
 	}
 	if storageError, ok := fileOperationalStorageAPIError(event, err, "file_upload", stage); ok {
 		return storageError
+	}
+	// A file the organization's DLP policy refuses is told so, on every road
+	// that sends one this way — the app's, and an agent's upload address
+	// (2026-11-30: an agent's upload of a file whose name holds a term the
+	// policy blocks read "Couldn't save the file.", a failure to try again).
+	if isDLPPolicyDecisionError(err) {
+		return writeDLPPolicyError(event, err, "file-upload-metadata")
 	}
 	if code := storedFileTypeAdmissionCode(err); code != "" {
 		return writeAPIError(

@@ -1,0 +1,71 @@
+/* A version's database drawn as its view lays it out (PageHistoryDatabaseKinds),
+   read only: nothing in it is pressed, so it keeps the arrow. */
+.kind {
+  cursor: default;
+}
+
+/* A list and a gallery keep to the row, 8px short of its end, as Notion's
+   preview (measured 2026-11-30 at 1440: rows and cards 884 wide in a 900
+   row, from 8px in). */
+.kind:is([data-history-database-kind="list"], [data-history-database-kind="gallery"]) {
+  margin-inline-end: 8px;
+}
+
+/* Its values take their shares of the list's width (HistoryList). */
+.kind[data-history-database-kind="list"] {
+  container-type: inline-size;
+}
+
+/* A value's words on one line, ending in "…" past its share, as the list's
+   own (DatabaseListRowRoom .cardField). */
+.listValue {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A board scrolls on past the row as the table does (PageHistoryDatabaseRow). */
+.board {
+  margin-inline-end: calc(-1 * var(--history-database-past, 0px));
+}
+
+/* A list's line, as the list's own (DatabaseSecondaryViews .listTreeRow): its
+   30px row 1px off the next, with no hover. */
+.listLine {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 32px;
+  padding: 1px 0;
+}
+
+.kind .listRow,
+.kind .card {
+  cursor: default;
+}
+
+/* What the version changed, as its table marks it (PageHistoryDatabaseTable):
+   a row it added on its author's tint, rounded 4px under a card (Notion's
+   preview, measured 2026-11-30: a 30px list row's tint 884 wide, a card's
+   behind it), one it took away on red, a changed value on the tint. */
+.listRow[data-history-row-change="added"],
+.cardMark[data-history-row-change="added"],
+.kind [data-history-cell-changed="true"] {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--history-change-color, rgb(35, 131, 226)) 14%, transparent);
+}
+
+.listRow[data-history-row-change="removed"],
+.cardMark[data-history-row-change="removed"] {
+  border-radius: 4px;
+  background: var(--c-bg-red);
+}
+
+.boardHead {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  padding: 3px;
+}

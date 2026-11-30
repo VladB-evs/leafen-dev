@@ -16,7 +16,10 @@ import {
 } from "@/lib/productErrorStorageMeaning";
 import { moveRefusalMeaning } from "@/lib/productErrorMoveMeaning";
 import { optionRefusalMeaning } from "@/lib/productErrorOptionMeaning";
+import { heldRefusalMeaning } from "@/lib/productErrorHeldMeaning";
 import { thisWindowKey } from "@/lib/thisWindowWords";
+import { isQuickTunnelAddress } from "@/lib/quickTunnelAddress";
+import { serverOrigin } from "@/lib/serverOrigin";
 
 // Each failure class's public meaning — its cause, effect, next action and
 // whether trying again helps — composed from the shared catalog for the
@@ -97,13 +100,9 @@ export function meaningFor(
     "safe-after-action",
     { key: "meanings.importAgainOnceRestored" },
   );
-  if (classification === "page-in-trash") return result(
-    { key: "meanings.pageInTrashCantChange" },
-    deniedEffect,
-    { key: "meanings.restorePageThenTryAgain" },
-    "safe-after-action",
-    { key: "meanings.tryAgainOnceRestored" },
-  );
+  // In the trash, or locked: restore or unlock it, then try again (productErrorHeldMeaning.ts).
+  const held = heldRefusalMeaning(classification, operation, deniedEffect);
+  if (held) return held;
   if (classification === "workspace-import-page-deleted") return result(
     { key: "meanings.importPageDeletedForGood" },
     deniedEffect,
@@ -342,28 +341,12 @@ export function meaningFor(
   const moveMeaning = moveRefusalMeaning(classification, operation, deniedEffect)
     ?? optionRefusalMeaning(classification, operation, deniedEffect);
   if (moveMeaning) return moveMeaning;
-  if (classification === "page-locked") return result(
-    { key: "meanings.pageIsLocked" },
-    deniedEffect,
-    { key: "meanings.unlockPageThenTryAgain" },
-    "safe-after-action",
-    { key: "meanings.safeToRetryAfterUnlocking" },
-  );
   if (classification === "page-busy") return result(
     { key: "meanings.pageBusyWithAnotherChange" },
     deniedEffect,
     { key: "meanings.tryAgainOnceThatChangeIsDone" },
     "safe-after-wait",
     { key: "meanings.safeTryAgainAfterWait" },
-  );
-  // A database's lock tells whoever can't unlock it who can, as Notion shows
-  // them no lock at all (the server's lock_refusal.go).
-  if (classification === "database-locked" || classification === "database-locked-not-unlockable") return result(
-    { key: "meanings.databaseIsLocked" },
-    deniedEffect,
-    { key: classification === "database-locked" ? "meanings.unlockDatabaseThenTryAgain" : "meanings.databaseEditorsCanUnlock" },
-    "safe-after-action",
-    { key: "meanings.safeToRetryAfterDatabaseUnlocked" },
   );
   if (classification === "server-restored") return result(
     { key: "meanings.serverRestoredSinceDeviceCopies" },
@@ -387,6 +370,15 @@ export function meaningFor(
     stateCheckAction,
     "state-check-required",
     { key: "meanings.reloadCurrentStateBeforeDecidingWhether" },
+  );
+  // Nothing reached Leafen: something else answered at its address — a
+  // temporary one, gone as Leafen started again, says to ask for the new.
+  if (classification === "address-not-leafen") return result(
+    { key: "meanings.addressNotLeafen" },
+    deniedEffect,
+    { key: isQuickTunnelAddress(serverOrigin()) ? "meanings.temporaryAddressAskNew" : "meanings.askLeafenAddressNow" },
+    "safe-after-action",
+    { key: "meanings.safeRetryAtLeafenAddress" },
   );
   if (classification === "transport-unavailable") return result(
     { key: "meanings.leafenDidNotReceiveServerResponse" },

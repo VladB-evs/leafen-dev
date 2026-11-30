@@ -43,3 +43,11 @@
   width: 14px;
   height: 14px;
 }
+
+/* The tip's box as a row's words column (general access's ShareTipped): a long name still ends in "…" in the
+   room the role leaves, as every share row's does (Notion's, measured 2026-11-30 at 1440, dpr 1, on a group
+   row: the name cut with "…" 16px before its role, the role whole) — not run on under the role. */
+.words {
+  display: flex;
+  min-width: 0;
+}

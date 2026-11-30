@@ -2,6 +2,7 @@ package app
 
 import (
 	"net/http"
+	"strings"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -10,11 +11,18 @@ import (
 // workspaceExportDateMention is a date mention as an export writes it. The
 // editor shows a mention relative to today ("@오늘", "@어제") and keeps the
 // words of the day it was written, which are wrong a day later. Notion's
-// export (seen 2026-11-06) writes the date in the language of the person
-// exporting and in the mention's own date and time formats, a relative one as
-// the full date: "2026년 11월 7일 오후 3:31", "11/20/2026", "15:31", a range
-// "2026년 11월 6일 → 2026년 11월 8일", and no time zone. Its Markdown writes the
-// words alone; its HTML writes "@" and them in <time datetime="…">.
+// export (seen 2026-11-06, and 2026-11-29 for times on other clocks, a Seoul
+// exporter's Markdown & CSV and HTML) writes the date in the language of the
+// person exporting and in the mention's own date and time formats, a
+// relative one as the full date: "2026년 11월 7일 오후 3:31", "11/20/2026",
+// "15:31", a range "2026년 11월 6일 → 2026년 11월 8일". A time is on the clock
+// it keeps (its time zone, the offset or "Z" it was written with), naming
+// that clock when its offset is not the exporter's, "2026년 11월 20일 오전
+// 10:00 (GMT-5)", "… 오후 8:00 (UTC)" (Tokyo's none for a Seoul exporter),
+// and an end on its start's day says its time alone, "… (GMT-5) → 오전
+// 11:00", as the app's copy gives it (dateMentionCopyText). Its Markdown
+// writes the words alone; its HTML writes "@" and them in <time datetime="…">,
+// marked when the mention is relative (relative).
 type workspaceExportDateMention struct {
 	Start, End, TimeZone, Format, TimeFormat string
 }
@@ -27,9 +35,17 @@ func workspaceExportDateMentionFromAttributes(attributes map[string]any) workspa
 	}
 }
 
-// words are the mention's date in language, and its start as a datetime; ok
-// is false for a mention without a date it can read, which keeps its words.
-func (mention workspaceExportDateMention) words(language string) (words, datetime string, ok bool) {
+// relative is whether the app shows the mention relative to today: in the
+// relative format, or in none it knows, as a mention reads without one
+// (date_mention_format.go); its HTML says so (workspaceExportTimeHTML).
+func (mention workspaceExportDateMention) relative() bool {
+	return mention.Format == dateMentionFormatRelative || !validDateMentionFormat(mention.Format)
+}
+
+// words are the mention's date in language, its clock named when it is not
+// the exporter's, and its start as a datetime; ok is false for a mention without
+// a date it can read, which keeps its words.
+func (mention workspaceExportDateMention) words(language string, exporter *time.Location) (words, datetime string, ok bool) {
 	from, to, ok := parseNotionMentionDateRange(mention.Start, mention.End, mention.TimeZone)
 	if !ok {
 		return "", "", false
@@ -44,9 +60,26 @@ func (mention workspaceExportDateMention) words(language string) (words, datetim
 		}
 		return moment.at.Format("2006-01-02T15:04")
 	}
-	words = dateMentionLabelWords(clock(from), format, mention.TimeFormat, language, time.UTC, time.Time{})
+	// A time keeps a clock of its own by its zone or by the offset or "Z" it
+	// was written with; one on neither is on the exporter's and names none.
+	_, err := time.Parse(time.RFC3339Nano, strings.TrimSpace(mention.Start))
+	ownClock := mention.TimeZone != "" || err == nil
+	named := from.timed && ownClock && exporter != nil &&
+		zoneOffsetAt(from.at, from.at.Location()) != zoneOffsetAt(from.at, exporter)
+	locale := databaseFormulaLocaleFor(language)
+	name := func(moment notionMentionMoment) string {
+		if !named || !moment.timed {
+			return ""
+		}
+		return " (" + databaseFormulaZoneLabel(moment.at, mention.TimeZone, locale) + ")"
+	}
+	words = dateMentionLabelWords(clock(from), format, mention.TimeFormat, language, time.UTC, time.Time{}) + name(from)
 	if to != nil {
-		words += " → " + dateMentionLabelWords(clock(*to), format, mention.TimeFormat, language, time.UTC, time.Time{})
+		if dateRangeEndSaysTimeAlone(clock(from)[:len(time.DateOnly)], clock(*to)[:len(time.DateOnly)], from.timed && to.timed, mention.TimeFormat) {
+			words += " → " + dateMentionClockWords(to.at, mention.TimeFormat, language)
+		} else {
+			words += " → " + dateMentionLabelWords(clock(*to), format, mention.TimeFormat, language, time.UTC, time.Time{}) + name(*to)
+		}
 	}
 	return words, clock(from), true
 }

@@ -17,6 +17,8 @@
   "replyCount_one": "{{count}} одговор",
   "replyCount_few": "{{count}} одговора",
   "replyCount_other": "{{count}} одговора",
-  "replyCountMore": "{{count}}+ одговора",
+  "replyCountMore_one": "{{count}}+ одговор",
+  "replyCountMore_few": "{{count}}+ одговора",
+  "replyCountMore_other": "{{count}}+ одговора",
   "discussion": "Дискусија"
 }

@@ -15,6 +15,7 @@
   "edited": "(өңделген)",
   "replyCount_one": "{{count}} жауап",
   "replyCount_other": "{{count}} жауап",
-  "replyCountMore": "{{count}}+ жауап",
+  "replyCountMore_one": "{{count}}+ жауап",
+  "replyCountMore_other": "{{count}}+ жауап",
   "discussion": "Пікірталас"
 }

@@ -7,7 +7,7 @@ import { teamspaceGlyph } from "@/components/teamspace/KeptIconGlyph";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { placeAround, popoverAnchorOf, popoverPlacementStyle, usePopoverPlacement, type PopoverAnchor } from "@/lib/popoverPlacement";
 import { holdTypingWhile, pressPageBeingMade, requestPageTitleFocus } from "@/lib/pageTitleFocus";
-import type { Page } from "@/types";
+import type { Page, Workspace } from "@/types";
 import { closeAddPageWindow, openAddPageWindow, useAddPageWindowRequest, type AddPagePlace, type AddPageRequest } from "./addPageWindowStore";
 import { whenPageMadeHereRefused } from "@/lib/pageMadeHereRefused";
 import styles from "./AddPageWindow.module.css";
@@ -20,6 +20,7 @@ import { keysMovedHighlight, pointerTakenRow } from "@/lib/pointerHover";
 import { authenticatedProductErrorMessage } from "@/lib/authenticatedProductErrors";
 import { useClosedForLink } from "@/lib/productWindows";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { makesPrivatePages } from "@/lib/privatePlaces";
 
 type Kind = "page" | "database";
 
@@ -27,9 +28,10 @@ type Kind = "page" | "database";
  * The add window wherever something opened it: the page or database made at
  * the top of the place picked, then opened, a page at its title.
  */
-export function AddPageWindowHost({ teamspaces, canAddPrivate, onCreateRootPage, onOpenPage, loadDatabaseSources, previewAuthor }: {
+export function AddPageWindowHost({ teamspaces, workspace, onCreateRootPage, onOpenPage, loadDatabaseSources, previewAuthor }: {
   teamspaces: readonly DialogTeamspace[];
-  canAddPrivate: boolean;
+  /** Whose private pages the window may add to (makesPrivatePages). */
+  workspace?: Workspace | null;
   onCreateRootPage: (database: boolean, place: AddRootPageDetails) => Promise<Page | null>;
   /** Opens what the window made; `replace` puts it in the place of the page shown in the history. */
   onOpenPage: (page: Page, replace: boolean) => void;
@@ -39,8 +41,8 @@ export function AddPageWindowHost({ teamspaces, canAddPrivate, onCreateRootPage,
   const request = useAddPageWindowRequest();
   if (!request) return null;
   return (
-    <AddPageWindow request={request} teamspaces={teamspaces} canAddPrivate={canAddPrivate} onClose={closeAddPageWindow}
-      loadDatabaseSources={loadDatabaseSources} previewAuthor={previewAuthor} onCreate={(place, database, title, databaseChoice) => {
+    <AddPageWindow request={request} teamspaces={teamspaces} canAddPrivate={makesPrivatePages(workspace)} onClose={closeAddPageWindow}
+      loadDatabaseSources={workspace?.guest ? undefined : loadDatabaseSources} previewAuthor={previewAuthor} onCreate={(place, database, title, databaseChoice) => {
         // A page, named or not, opens at its title, as Notion's; a database,
         // named or blank, opens with nothing holding the keys, as Notion's
         // blank one from this window (measured 2026-11-16 in Chrome twice, in
@@ -94,7 +96,11 @@ export function AddPageWindow({ request, teamspaces, canAddPrivate, onCreate, on
   const overlayRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
-  const [place, setPlace] = useState(request.place);
+  const places = teamspaces.filter(canAddTeamspacePage);
+  // Asked for at the private pages by one who may add none there, it is at
+  // the first teamspace they may add to.
+  const [place, setPlace] = useState(() => (request.place.kind === "private" && !canAddPrivate && places[0]
+    ? { kind: "teamspace" as const, teamspaceId: places[0].id } : request.place));
   const [query, setQuery] = useState(request.title ?? "");
   const [picked, setPicked] = useState(0);
   const [template, setTemplate] = useState<DatabaseStarterTemplate | null>(null);
@@ -119,7 +125,6 @@ export function AddPageWindow({ request, teamspaces, canAddPrivate, onCreate, on
   });
   // A link going to a place here closes it as Escape does (closeWindowsForLink), unless it is making a page.
   useClosedForLink(() => { if (!createWork.current) onClose(); });
-  const places = teamspaces.filter(canAddTeamspacePage);
   const title = query.trim();
   const kinds: Kind[] = request.mode === "database" ? ["database"] : ["page", "database"];
   const placeTeamspace = place.kind === "teamspace" ? teamspaces.find((teamspace) => teamspace.id === place.teamspaceId) : undefined;

@@ -120,7 +120,8 @@ func startAdministratorAccountCleanup(event *core.RequestEvent) error {
 			return err
 		}
 		now := time.Now().UTC().UnixMilli()
-		if _, err := revokeAllBrowserSessionsCount(txApp, targetID); err != nil {
+		// Every way in ends, its AI connections too (account_access_end.go).
+		if _, err := endAccountAccess(txApp, targetID); err != nil {
 			return err
 		}
 		result, err := txApp.DB().NewQuery(`UPDATE {{leafen_administrator_account_states}}

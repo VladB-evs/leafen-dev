@@ -31,7 +31,8 @@
     "donut": "Ring",
     "number": "Nummer"
   },
-  "dateRangeDays": "{{count}} Tagen",
+  "dateRangeDays_one": "{{count}} Tag",
+  "dateRangeDays_other": "{{count}} Tage",
   "empty": "Leer",
   "legend": "Diagrammlegende",
   "missingProperty": "die gespeicherte Eigenschaft",

@@ -3,6 +3,7 @@
   "requestFailed": "Kami tidak dapat menyelesaikan permintaan itu. Sila cuba lagi.",
   "serverNotAnswering": "Pelayan tidak memberi respons",
   "writeUncertain": "Pelayan tidak memberi respons, jadi tidak dapat dipastikan sama ada perubahan ini disimpan. Ia akan dibaca semula selepas anda bersambung.",
+  "writeUncertainTryAgain": "Pelayan tidak menjawab, jadi tidak diketahui sama ada tindakan ini berjaya. Cuba lagi setelah ia bersambung.",
   "serverUnreachable": "Tidak dapat menghubungi pelayan. Cuba lagi apabila sambungan tersedia.",
   "readUnanswered": "Tidak dapat menghubungi pelayan. Ia akan dibaca semula selepas anda bersambung.",
   "unreachableOpenPage": "Tidak dapat membuka halaman: pelayan tidak dapat dihubungi.",

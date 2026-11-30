@@ -3,6 +3,7 @@
   "requestFailed": "Chúng tôi không thể hoàn tất yêu cầu đó. Vui lòng thử lại.",
   "serverNotAnswering": "Máy chủ không phản hồi",
   "writeUncertain": "Máy chủ không phản hồi nên chưa rõ thay đổi đã được lưu hay chưa. Nội dung sẽ được đọc lại khi bạn kết nối.",
+  "writeUncertainTryAgain": "Máy chủ không phản hồi nên chưa biết thao tác này đã được thực hiện hay chưa. Hãy thử lại khi đã kết nối.",
   "serverUnreachable": "Không thể kết nối với máy chủ. Hãy thử lại khi đã kết nối.",
   "readUnanswered": "Không thể kết nối với máy chủ. Nội dung sẽ được đọc lại khi bạn kết nối.",
   "unreachableOpenPage": "Không thể mở trang: không thể kết nối với máy chủ.",

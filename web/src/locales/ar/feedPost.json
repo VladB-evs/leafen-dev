@@ -23,6 +23,11 @@
   "replyCount_few": "{{count}} من الردود",
   "replyCount_many": "{{count}} من الردود",
   "replyCount_other": "{{count}} من الردود",
-  "replyCountMore": "{{count}}+ من الردود",
+  "replyCountMore_zero": "{{count}}+ من الردود",
+  "replyCountMore_one": "{{count}}+ من الردود",
+  "replyCountMore_two": "{{count}}+ من الردود",
+  "replyCountMore_few": "{{count}}+ من الردود",
+  "replyCountMore_many": "{{count}}+ من الردود",
+  "replyCountMore_other": "{{count}}+ من الردود",
   "discussion": "المناقشة"
 }

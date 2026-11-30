@@ -37,9 +37,9 @@
   "searchPages": "ページを検索する",
   "noPagesFound": "該当なし",
   "noPages": "{{name}}が作成したページがここに表示されます。",
-  "agoMinutes": "{{count}}分",
-  "agoHours": "{{count}}時間",
-  "agoDays": "{{count}}日",
+  "agoMinutes_other": "{{count}}分",
+  "agoHours_other": "{{count}}時間",
+  "agoDays_other": "{{count}}日",
   "membership": {
     "owner": "ワークスペースオーナー",
     "member": "メンバー",

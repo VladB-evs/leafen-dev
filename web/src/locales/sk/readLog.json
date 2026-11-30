@@ -1,6 +1,9 @@
 {
   "title": "Záznam zobrazení",
-  "keeping": "Každé zobrazenie sa tu zaznamenáva · uchováva sa {{days}} dní",
+  "keeping_one": "Každé zobrazenie sa tu zaznamenáva · uchováva sa {{count}} deň",
+  "keeping_few": "Každé zobrazenie sa tu zaznamenáva · uchováva sa {{count}} dni",
+  "keeping_many": "Každé zobrazenie sa tu zaznamenáva · uchováva sa {{count}} dňa",
+  "keeping_other": "Každé zobrazenie sa tu zaznamenáva · uchováva sa {{count}} dní",
   "keepingAlways": "Každé zobrazenie sa tu zaznamenáva a uchováva",
   "serverOff": "Správcovia tohto servera vypli záznam zobrazení; zobrazujú sa len záznamy vytvorené predtým.",
   "readers": "Kto môže vidieť tento záznam",

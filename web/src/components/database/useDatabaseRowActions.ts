@@ -6,6 +6,7 @@ import type { DatabaseRowPageService } from "@/lib/databaseRowPageService";
 import type { DatabaseRowPageSnapshot } from "@/databaseRowPageWire.generated";
 import { pageHref } from "@/lib/navigation";
 import { isLegalHoldPermanentDeleteError } from "@/lib/nativeTrashLifecycle";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 import { chooseStepRows } from "@/lib/stepRowChoice";
 import { useOpenPageGraphStore } from "@/lib/pageGraphStore";
 import { useProductToast } from "@/lib/productToast";
@@ -116,8 +117,8 @@ export function useDatabaseRowActions({ session, service, reread, rowPageSnapsho
       const refreshed = await service?.setPresentation(rowId, rowPagePresentationInput(change), holder);
       if (refreshed) await reread();
       return Boolean(refreshed);
-    } catch {
-      notify(t("databaseView:toast.couldntSaveChanges"), "error");
+    } catch (error) {
+      notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error");
       return false;
     }
   }
@@ -133,8 +134,9 @@ export function useDatabaseRowActions({ session, service, reread, rowPageSnapsho
     try {
       if (!await change()) return;
       await reread();
-    } catch {
-      notify(failed, "error");
+    } catch (error) {
+      // An item gone to the trash meanwhile says so, and to restore it (productErrorHeldMeaning.ts).
+      notify(heldRefusalReason(error) || failed, "error");
     }
   }
   // Trash hides the rows with their sub-items, selected rows together; ones

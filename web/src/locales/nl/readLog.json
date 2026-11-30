@@ -1,6 +1,7 @@
 {
   "title": "Leeslogboek",
-  "keeping": "Elke weergave hier wordt geregistreerd · {{days}} dagen bewaard",
+  "keeping_one": "Elke weergave hier wordt geregistreerd · {{count}} dag bewaard",
+  "keeping_other": "Elke weergave hier wordt geregistreerd · {{count}} dagen bewaard",
   "keepingAlways": "Elke weergave hier wordt geregistreerd en bewaard",
   "serverOff": "De beheerders van deze server hebben het leeslogboek uitgeschakeld; alleen wat eerder is geregistreerd, wordt getoond.",
   "readers": "Wie leest dit logboek",

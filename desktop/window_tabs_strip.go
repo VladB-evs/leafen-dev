@@ -57,51 +57,25 @@ type stripGroup struct {
 	Menu      bool   `json:"menu"`
 }
 
-// tabWords are the strip's and the tab menu's words in the window's
-// language, as Notion's app says them (its ko-KR and en-US messages).
+// tabWords are the strip's own words in the window's language
+// (shell_words.go; its menus' words are the page's, stripLook.Words), as
+// the strip writes them: a value as {name}, a
+// group head's line in each plural form the language has ("groupHead_one",
+// "groupHead_few", …), which the strip picks by its count, and the language
+// it picks by.
 func tabWords() map[string]string {
-	desktopBackground.mu.Lock()
-	korean := strings.HasPrefix(desktopBackground.language, "ko")
-	desktopBackground.mu.Unlock()
-	words := map[string][2]string{
-		"newTab":       {"New Tab", "새 탭"},
-		"back":         {"Back", "뒤로가기"},
-		"forward":      {"Forward", "앞으로 가기"},
-		"openSidebar":  {"Open Sidebar", "사이드바 열기"},
-		"closeSidebar": {"Close Sidebar", "사이드바 닫기"},
-		"closeTab":     {"Close Tab, {title}", "{title} 탭 닫기"},
-		"untitled":     {"Tab", "탭"},
-		"sidebarKey":   {"Cmd+\\", "Cmd+\\"},
-		"appMenu":      {"App Menu", "앱 메뉴"},
-		"copyLink":     {"Copy Link", "링크 복사"},
-		"duplicate":    {"Duplicate Tab", "탭 복제"},
-		"pin":          {"Pin Tab", "탭 고정"},
-		"unpin":        {"Unpin Tab", "탭 고정 해제"},
-		"reopen":       {"Reopen Last Closed Tab", "마지막으로 닫은 탭 다시 열기"},
-		"close":        {"Close Tab", "탭 닫기"},
-		"closeOthers":  {"Close Other Tabs", "다른 탭 닫기"},
-		"closeLeft":    {"Close Tabs to the Left", "왼쪽 탭 닫기"},
-		"closeRight":   {"Close Tabs to the Right", "오른쪽 탭 닫기"},
-		// The sidebar head's buttons on the strip (Notion's desktop.tabBar).
-		"inbox":   {"Inbox", "수신함"},
-		"compose": {"New", "신규"},
-		// Groups of tabs (window_tabs_groups.go), in Notion's words.
-		"untitledGroup": {"Untitled group", "이름 없는 그룹"},
-		"groupHead":     {"{name}, {count} tabs", "{name}, {count}개의 탭"},
-		"groupHeadOne":  {"{name}, 1 tab", "{name}, 1개의 탭"},
-		"expandGroup":   {"Expand {name}", "{name} 펼치기"},
-		"collapseGroup": {"Collapse {name}", "{name} 접기"},
-	}
-	if stripPlatform == "windows" {
-		words["sidebarKey"] = [2]string{"Ctrl+\\", "Ctrl+\\"}
-	}
-	said := make(map[string]string, len(words))
-	for key, pair := range words {
-		if korean {
-			said[key] = pair[1]
-		} else {
-			said[key] = pair[0]
+	words := currentWords()
+	said := map[string]string{"language": words.language}
+	for key, text := range words.all() {
+		name, ok := strings.CutPrefix(key, "tabs.")
+		if !ok {
+			continue
 		}
+		said[name] = strings.NewReplacer("{{title}}", "{title}", "{{name}}", "{name}", "{{count}}", "{count}").Replace(text)
+	}
+	said["sidebarKey"] = "Cmd+\\"
+	if stripPlatform == "windows" {
+		said["sidebarKey"] = "Ctrl+\\"
 	}
 	return said
 }

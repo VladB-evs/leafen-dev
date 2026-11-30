@@ -31,7 +31,8 @@
     "donut": "ডোনাট",
     "number": "সংখ্যা"
   },
-  "dateRangeDays": "{{count}} দিন",
+  "dateRangeDays_one": "{{count}} দিন",
+  "dateRangeDays_other": "{{count}} দিন",
   "empty": "খালি",
   "legend": "চার্টের লেজেন্ড",
   "missingProperty": "সংরক্ষিত প্রপার্টি",

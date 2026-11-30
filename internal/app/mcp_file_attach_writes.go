@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"regexp"
 	"strings"
@@ -87,11 +86,9 @@ func createMCPDatabasePagesBringing(
 	var output notionMCPCreatePagesOutput
 	err := mcpWithBroughtUploads(app, authority, func() error {
 		var err error
+		// One that made pages before an upload to bring says so as it is
+		// (mcpCreatedPagesPartly): made again, its pages would be twice.
 		output, err = createMCPDatabasePages(ctx, app, authority, dataSourceID, definitions)
-		if bring := (mcpUploadsToBring{}); len(output.Pages) > 0 && errors.As(err, &bring) {
-			return mcpInvalid("file_upload %s is in another workspace than the database: the pages before it were made; attach it to the rest with notion-update-page",
-				strings.Join(bring.ids, ", "))
-		}
 		return err
 	})
 	return output, err

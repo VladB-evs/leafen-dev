@@ -7,15 +7,16 @@ import "github.com/wailsapp/wails/v3/pkg/application"
 // windowServices are what only a computer's window calls: the background it
 // keeps serving in, the network proxy setting, what opens its new windows
 // and tabs (new_window.go), the command search's window
-// (quick_search_desktop.go), and what the Mac page's right-press menu and
-// its copies ask (text_menu_darwin.go).
+// (quick_search_desktop.go), what the Mac page's right-press menu and its
+// copies ask (text_menu_darwin.go), and the PDF export saved straight to a
+// file (print_file_darwin.go).
 func windowServices() []application.Service {
-	return append([]application.Service{
+	return append(append([]application.Service{
 		application.NewService(desktopBackground),
 		application.NewService(desktopNetworkProxy),
 		application.NewService(&WindowOpener{}),
 		application.NewService(&QuickSearch{}),
-	}, textMenuServices()...)
+	}, textMenuServices()...), pdfFileServices()...)
 }
 
 // desktopBackground keeps the app running while this computer serves

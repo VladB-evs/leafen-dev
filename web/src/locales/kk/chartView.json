@@ -31,7 +31,8 @@
     "donut": "Сақина",
     "number": "Сан"
   },
-  "dateRangeDays": "{{count}} күн",
+  "dateRangeDays_one": "{{count}} күн",
+  "dateRangeDays_other": "{{count}} күн",
   "empty": "Бос",
   "legend": "Диаграмма легендасы",
   "missingProperty": "сақталған қасиет",

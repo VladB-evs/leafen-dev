@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import { useCommittedOperationScope } from "../product/useCommittedOperationScope";
 import type { GraphDataSource, GraphProperty, GraphRow } from "@/contentGraph";
 import type { NativeTableProductAdapter } from "@/lib/nativeTableProductAdapter";
-import { uploadWorkspaceFile } from "@/lib/storage";
+import { uploadDatabaseRowFile } from "@/lib/databaseRowFileUpload";
 import { FILE_DROP_BOUNDS } from "../editor/fileDrop";
 import { buttonExecutionCanRestart, databaseButtonResultFromWire } from "@/lib/buttonExecution";
 import { newId } from "@/lib/ids";
@@ -209,9 +209,9 @@ export function useNativePropertyCells({
           : async (input) => ({ organization: undefined, query: input.query, limit: input.limit, people: [] }),
         // A files cell uploads through the shared workspace file owner; the
         // cell then saves the uploaded file as a managed files value.
-        uploadFile: async (file, _row, property, onProgress, options) => {
-          const uploaded = await uploadWorkspaceFile(file, "database/files", {
-            workspaceId, pageId, databaseId: dataSource.id, propertyId: property.id,
+        uploadFile: async (file, row, property, onProgress, options) => {
+          const uploaded = await uploadDatabaseRowFile(file, {
+            workspaceId, containerPageId: pageId, rowId: row.id, databaseId: dataSource.id, propertyId: property.id,
           }, { onProgress, signal: options.signal });
           return {
             id: uploaded.fileId, fileId: uploaded.fileId, name: uploaded.name, url: uploaded.url,

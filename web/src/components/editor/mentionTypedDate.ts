@@ -2,6 +2,9 @@ import { fromDate } from "@internationalized/date";
 import { casual } from "chrono-node/en";
 import { daysIntoWeek } from "@/lib/displayPreferences";
 import { startsInLetters } from "@/lib/menuSearch";
+import { asciiDigitsText } from "@/lib/typedDigits";
+import { activeDateLocale } from "@/lib/i18n";
+import { dayOrderOf } from "@/lib/dayOrder";
 
 /**
  * A date typed after "@" (or "@remind "), as Notion takes "a date in any
@@ -125,8 +128,20 @@ function readShortForm(typed: string, today: Date): TypedMentionDate | null | un
   return { date: time ? `${date}T${pad(time.hour)}:${pad(time.minute)}` : date, withTime: Boolean(time), named: !digits };
 }
 
+// A numeric day in the person's language's order, as a date field reads it
+// (readTypedDay): "3/12" and "3/12/2026" are December 3 where the language
+// writes the day first (Arabic, German, French), March 12 in Korean and
+// English — given to the parser month first.
+const NUMERIC_DAY = /^(\d{1,2})([/.-])(\d{1,2})(?:\2(\d{2,4}))?\.?$/u;
+function inMonthFirstOrder(typed: string) {
+  const numeric = NUMERIC_DAY.exec(typed);
+  if (!numeric || dayOrderOf(activeDateLocale()) !== "dmy") return typed;
+  return `${numeric[3]}/${numeric[1]}${numeric[4] ? `/${numeric[4]}` : ""}`;
+}
+
 export function readTypedMentionDate(text: string, timeZone: string, instant = new Date()): TypedMentionDate | null {
-  const typed = englishDateText(text.trim());
+  // Its digits in any script or full-width, as a date cell reads them (asciiDigitsText).
+  const typed = inMonthFirstOrder(englishDateText(asciiDigitsText(text).trim()));
   if (!typed) return null;
   const local = fromDate(instant, timeZone);
   const short = readShortForm(typed, new Date(local.year, local.month - 1, local.day));

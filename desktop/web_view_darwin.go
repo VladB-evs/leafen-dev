@@ -7,15 +7,21 @@ package main
 #cgo LDFLAGS: -framework AppKit -framework WebKit -framework UniformTypeIdentifiers
 
 #include <stdbool.h>
+#include <stdlib.h>
 
 void leafenPrepareWebViews(void);
-void leafenTextMenuLanguage(bool korean);
+void leafenTextMenuWords(const char *words);
 void leafenToggleInspector(void *window);
 void leafenShowConsole(void *window);
 */
 import "C"
 
-import "github.com/wailsapp/wails/v3/pkg/application"
+import (
+	"encoding/json"
+	"unsafe"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
 
 // The app's web views on macOS do what a browser does and Wails' WKWebView
 // doesn't (v3.0.0-beta.27 to v3.1.0): a page's window.print() opens the system's print
@@ -30,11 +36,27 @@ import "github.com/wailsapp/wails/v3/pkg/application"
 // app opens.
 func init() {
 	C.leafenPrepareWebViews()
+	textMenuWords(wordsFor(""))
 }
 
-// textMenuLanguage puts a page's right-press menu in the window's language.
-func textMenuLanguage(korean bool) {
-	C.leafenTextMenuLanguage(C.bool(korean))
+// textMenuSaid is the language a page's right-press menu and the open panel
+// were last given; both are only given words on the main thread.
+var textMenuSaid string
+
+// textMenuWords puts a page's right-press menu and the open panel in the
+// window's language: they read the app's words by key.
+func textMenuWords(words shellWords) {
+	if words.language == textMenuSaid {
+		return
+	}
+	text, err := json.Marshal(words.all())
+	if err != nil {
+		return
+	}
+	textMenuSaid = words.language
+	said := C.CString(string(text))
+	defer C.free(unsafe.Pointer(said))
+	C.leafenTextMenuWords(said)
 }
 
 // toggleDevTools opens a page in the web inspector, or closes it there.

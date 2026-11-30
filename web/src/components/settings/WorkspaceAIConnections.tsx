@@ -23,6 +23,9 @@ import { developerMcpTokenHref, pushRoute } from "@/lib/router";
 import { PERSONAL_ACCESS_TOKEN_LIFETIMES, type PersonalAccessTokenLifetime } from "@/lib/personalAccessTokens";
 import { KEY_LIFETIME_KEYS, keyLifetimeEnd } from "./KeyLifetimeRow";
 import { useRowNotice } from "@/lib/useNoticeFor";
+import { agentEntryNames, agentServerLatinName } from "@/lib/agentEntryNames";
+import { fetchRuntimeConfig } from "@/lib/runtimeConfigService";
+import { QuickAddressNote } from "../remoteAccess/QuickAddressNote";
 
 // How few places left before the connection limit is said.
 const CAPACITY_NOTICE_LEFT = 4;
@@ -71,27 +74,37 @@ export function WorkspaceAIConnections({
   const mcpServerUrl = currentMCPServerUrl();
   const mcpConnectorPort = claudeConnectorBlockingPort(mcpServerUrl);
   const createdKey = connectionKey(connections.createdConnectionUri);
+  // The entry's name the connection text and `leafen connect` give
+  // (lib/agentEntryNames.ts), so a snippet goes in beside them, not as another "leafen".
+  const [entryName, setEntryName] = useState("leafen");
+  useEffect(() => {
+    let current = true;
+    void fetchRuntimeConfig(true).then(({ config }) => {
+      if (current) setEntryName(agentEntryNames(agentServerLatinName({ name: config.serverName ?? "", alias: config.serverAlias ?? "" }), config.serverCode ?? "")[0]);
+    }, () => undefined);
+    return () => { current = false; };
+  }, []);
   const snippets = useMemo(() => [
     {
       key: "claude-code",
       label: t("mcpSnippetClaudeCode"),
-      value: `claude mcp add --transport http leafen ${mcpServerUrl}`,
+      value: `claude mcp add --transport http ${entryName} ${mcpServerUrl}`,
     },
     {
       key: "cursor",
       label: t("mcpSnippetCursor"),
-      value: JSON.stringify({ mcpServers: { leafen: { url: mcpServerUrl } } }, null, 2),
+      value: JSON.stringify({ mcpServers: { [entryName]: { url: mcpServerUrl } } }, null, 2),
     },
     {
       key: "generic",
       label: t("mcpSnippetGeneric"),
       value: JSON.stringify({
         mcpServers: {
-          leafen: { command: "npx", args: ["-y", "mcp-remote", mcpServerUrl] },
+          [entryName]: { command: "npx", args: ["-y", "mcp-remote", mcpServerUrl] },
         },
       }, null, 2),
     },
-  ], [mcpServerUrl, t]);
+  ], [entryName, mcpServerUrl, t]);
 
   // The buttons keep their words while a toast says what was copied (lib/copyNotice):
   // a line above the section pushed everything under it down.
@@ -177,8 +190,8 @@ export function WorkspaceAIConnections({
       {capacity && (capacityFull || capacityNear) ? (
         <ListNotice tone={capacityFull ? "error" : "notice"} data-agent-capacity={capacityFull ? "full" : "near"}>
           {capacityFull
-            ? t("agents.capacityFull", { limit: capacity.limit })
-            : t("agents.capacityNear", { active: capacity.active, limit: capacity.limit, left: capacity.limit - capacity.active })}
+            ? t("agents.capacityFull", { count: capacity.limit, limit: capacity.limit })
+            : t("agents.capacityNear", { count: capacity.limit, active: capacity.active, limit: capacity.limit, left: capacity.limit - capacity.active })}
         </ListNotice>
       ) : null}
       {connected.some((connection) => connection.reconnect) ? (
@@ -303,6 +316,8 @@ export function WorkspaceAIConnections({
               <span>{t("mcpServerUrlDesc")}</span>
               {/* Claude, named above, doesn't connect a connector at a port (lib/claudeConnector). */}
               {mcpConnectorPort ? <span data-mcp-connector-port={mcpConnectorPort}>{t("agents.connectorPort", { port: mcpConnectorPort })}</span> : null}
+              {/* The address below and the snippets made with it change with a quick tunnel's. */}
+              <QuickAddressNote address={mcpServerUrl} />
             </div>
             <button
               type="button"

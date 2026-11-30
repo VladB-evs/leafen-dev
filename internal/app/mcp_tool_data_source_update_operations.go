@@ -140,7 +140,7 @@ func mcpDataSourceUpdateOperations(
 		case mcpDataSourceStatementRename:
 			property, exists := byName[statement.Name]
 			if !exists {
-				return nil, nil, graphInputError(errorCodeGraphInvalid, "Database property not found.")
+				return nil, nil, mcpPropertyMissing(statement.Name)
 			}
 			// A name another column has takes the first free number, its own
 			// counting as taken, as Notion's MCP does (seen 2026-11-14:
@@ -163,7 +163,7 @@ func mcpDataSourceUpdateOperations(
 		case mcpDataSourceStatementAlter:
 			property, exists := byName[statement.Name]
 			if !exists {
-				return nil, nil, graphInputError(errorCodeGraphInvalid, "Database property not found.")
+				return nil, nil, mcpPropertyMissing(statement.Name)
 			}
 			if property, err = mcpAlteredDataSourceProperty(app, principalID, identity.PropertyIDs[index], property, statement); err != nil {
 				return nil, nil, err
@@ -173,7 +173,7 @@ func mcpDataSourceUpdateOperations(
 			// The title stays; the rest goes to the trash, where people can bring it back.
 			property, exists := byName[statement.Name]
 			if !exists {
-				return nil, nil, graphInputError(errorCodeGraphInvalid, "Database property not found.")
+				return nil, nil, mcpPropertyMissing(statement.Name)
 			}
 			if property.Type == graphValueTypeTitle {
 				return nil, nil, graphInputError(errorCodeGraphInvalid, "The title property can't be dropped.")

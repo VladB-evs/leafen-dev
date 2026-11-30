@@ -26,6 +26,7 @@
   "editFiles": "{{name}} ಫೈಲ್ಗಳನ್ನು ಸಂಪಾದಿಸಿ",
   "editFilesProperty": "ಫೈಲ್ ಗುಣಲಕ್ಷಣ ಸಂಪಾದಿಸಿ",
   "filesSheetTitle": "ಫೈಲ್ ಗುಣಲಕ್ಷಣ",
+  "notANumber": "ಅದು ಸಂಖ್ಯೆಯಲ್ಲ",
   "editMultiSelect": "{{name}} ಬಹು ಆಯ್ಕೆ ಸಂಪಾದಿಸಿ",
   "editMultiSelectProperty": "ಬಹು ಆಯ್ಕೆ ಗುಣಲಕ್ಷಣ ಸಂಪಾದಿಸಿ",
   "editPeople": "{{name}} ವ್ಯಕ್ತಿಗಳನ್ನು ಸಂಪಾದಿಸಿ",
@@ -101,6 +102,8 @@
   },
   "clearDate": "ತೆರವುಗೊಳಿಸಿ",
   "endTime": "ಅಂತ್ಯ ಸಮಯ",
+  "invalidDate": "ಅಮಾನ್ಯ ದಿನಾಂಕ",
+  "invalidTime": "ಅಮಾನ್ಯ ಸಮಯ",
   "now": "ಈಗ",
   "dateFormat": {
     "label": "ದಿನಾಂಕ ಸ್ವರೂಪ",
@@ -205,7 +208,8 @@
     "archived": "ಆರ್ಕೈವ್ ಮಾಡಿದ ಪುಟಗಳು ಮಾತ್ರ"
   },
   "pagesPick": "ಪುಟವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-  "pagesChosen": "{{count}} ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
+  "pagesChosen_one": "{{count}} ಆಯ್ಕೆಯಾಗಿದೆ",
+  "pagesChosen_other": "{{count}} ಆಯ್ಕೆಯಾಗಿವೆ",
   "pagesMore": "ಇನ್ನಷ್ಟು ಆಯ್ಕೆಮಾಡಿ",
   "pagesChosenOne": "ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
   "pagesChange": "ಆಯ್ಕೆ ಬದಲಿಸಿ",

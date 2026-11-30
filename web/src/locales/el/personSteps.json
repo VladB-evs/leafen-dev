@@ -35,6 +35,8 @@
     "serviceToken": "Διακριτικό πρόσβασης",
     "servicePassword": "Κωδικός πρόσβασης",
     "serviceKeyValue": "Κλειδί API",
-    "temporaryPassword": "Προσωρινός κωδικός πρόσβασης"
+    "temporaryPassword": "Προσωρινός κωδικός πρόσβασης",
+    "firstLink": "Σύνδεσμος για επιλογή κωδικού πρόσβασης",
+    "firstLinkCode": "Ο κωδικός του συνδέσμου"
   }
 }

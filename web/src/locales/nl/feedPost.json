@@ -15,6 +15,7 @@
   "edited": "(bewerkt)",
   "replyCount_one": "{{count}} antwoord",
   "replyCount_other": "{{count}} antwoorden",
-  "replyCountMore": "{{count}}+ antwoorden",
+  "replyCountMore_one": "{{count}}+ antwoorden",
+  "replyCountMore_other": "{{count}}+ antwoorden",
   "discussion": "Discussie"
 }

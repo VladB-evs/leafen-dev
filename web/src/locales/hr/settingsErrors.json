@@ -3,6 +3,7 @@
   "requestFailed": "Nismo mogli dovršiti taj zahtjev. Pokušajte ponovno.",
   "serverNotAnswering": "Poslužitelj ne odgovara",
   "writeUncertain": "Poslužitelj nije odgovorio pa nije poznato je li ovo spremljeno. Ponovno će se učitati kad se povežete.",
+  "writeUncertainTryAgain": "Server nije odgovorio pa nije poznato je li ova radnja provedena. Pokušajte ponovno kad se veza uspostavi.",
   "serverUnreachable": "Nije moguće doći do poslužitelja. Pokušajte ponovno kad se poveže.",
   "readUnanswered": "Nije moguće doći do poslužitelja. Ponovno će se učitati kad se povežete.",
   "unreachableOpenPage": "Nije bilo moguće otvoriti stranicu: poslužitelj nije dostupan.",

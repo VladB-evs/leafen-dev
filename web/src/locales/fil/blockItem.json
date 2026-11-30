@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Hindi mailipat ang block dito",
   "copyViewLink": "Kopyahin ang link sa view",
   "deletedBlock": "Na-delete ang 1 block",
-  "deletedBlocks": "Na-delete ang {{count}} block",
+  "deletedBlocks_one": "{{count}} block na-delete",
+  "deletedBlocks_other": "{{count}} block na-delete",
   "duplicateView": "I-duplicate ang view",
   "editIcon": "I-edit ang icon",
   "editLayout": "I-edit ang layout",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Caption ng larawan",
     "closePreview": "Isara ang preview ng larawan",
+    "closeKey": "esc",
     "editLink": "I-edit ang link",
     "invalidLink": "Mag-paste ng valid na link ng larawan.",
     "preview": "Preview ng larawan",
@@ -164,7 +166,11 @@
     "cropFailed": "Hindi ma-crop ang larawan. Mananatili ang kasalukuyang larawan.",
     "loadFailed": "Hindi na-load ang larawan.",
     "notFound": "Wala ang file ng larawan.",
-    "failedAt": "{{host}} (Error {{status}})"
+    "failedAt": "{{host}} (Error {{status}})",
+    "back": "Bumalik",
+    "next": "Susunod",
+    "place_one": "{{position}} sa {{count}}",
+    "place_other": "{{position}} sa {{count}}"
   },
   "media": {
     "audioCaption": "Caption ng audio",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Buksan ang {{fileName}} sa {{app}}",
     "previewNamed": "I-preview ang {{fileName}}",
     "previewDownload": "I-download",
+    "previewDownloadDocument": "I-download ang file",
     "previewFailed": "Hindi ma-preview ang dokumentong ito dito. I-download ito para mabuksan.",
     "previewUnavailable": "Hindi ma-load ang preview",
     "previewUnavailableReason": "Hindi na-load ang file na ito dahil may error.",
@@ -228,6 +235,7 @@
     "previewAdded": "Naidagdag na sa page",
     "previewAddFailed": "Hindi ito naidagdag sa page na iyon",
     "previewAddNoAccess": "Hindi ito naidagdag: hindi mo ma-edit ang page na iyon",
+    "previewAddLocked": "Hindi ito naidagdag: naka-lock ang page na iyon. I-unlock muna ito mula sa “Naka-lock” sa itaas ng page.",
     "previewCurrentPage": "Kasalukuyang page",
     "previewNoPages": "Walang resulta",
     "previewNewPrivatePage": "Bagong private page",

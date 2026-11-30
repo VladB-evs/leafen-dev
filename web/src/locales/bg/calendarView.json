@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "Календар {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} елемента",
+    "ariaLabel_one": "{{date}}, {{count}} елемент",
+    "ariaLabel_other": "{{date}}, {{count}} елемента",
     "newRowAriaLabel": "Нов ред на {{date}}"
   },
   "card": {

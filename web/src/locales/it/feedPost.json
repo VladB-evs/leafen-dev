@@ -17,6 +17,8 @@
   "replyCount_one": "{{count}} risposta",
   "replyCount_many": "{{count}} risposte",
   "replyCount_other": "{{count}} risposte",
-  "replyCountMore": "{{count}}+ risposte",
+  "replyCountMore_one": "{{count}}+ risposte",
+  "replyCountMore_many": "{{count}}+ risposte",
+  "replyCountMore_other": "{{count}}+ risposte",
   "discussion": "Conversazione"
 }

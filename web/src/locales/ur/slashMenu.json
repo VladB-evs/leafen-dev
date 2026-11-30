@@ -18,7 +18,8 @@
     "Apps": "ایپس"
   },
   "itemStatus": "{{label}}، {{total}} میں سے {{position}}۔ داخل کرنے کے لیے Enter دبائیں۔",
-  "listStatus": "{{total}} بلاک کمانڈز دستیاب ہیں",
+  "listStatus_one": "{{count}} بلاک کمانڈ دستیاب ہے",
+  "listStatus_other": "{{count}} بلاک کمانڈز دستیاب ہیں",
   "noBlocks": "کوئی بلاک نہیں ملا",
   "noBlocksFor": "“{{query}}” کے لیے کوئی بلاک نہیں ملا",
   "inlineEmoji": "ایموجی",

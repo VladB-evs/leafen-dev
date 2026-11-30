@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"sync"
 	"time"
 
@@ -323,10 +322,7 @@ func (background *Background) followServing(serving bool) {
 // statusLabel is the tray's line on what the app is doing, in the window's
 // language.
 func (background *Background) statusLabel() string {
-	if strings.HasPrefix(background.language, "ko") {
-		return "이 워크스페이스를 서버로 여는 중"
-	}
-	return "Serving this workspace"
+	return wordsFor(background.language).say("tray.serving")
 }
 
 // Open brings the window back: on a Mac the one last in front, with its tabs.

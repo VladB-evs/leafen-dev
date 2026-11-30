@@ -61,9 +61,10 @@ export function cardPreviewLine(blocks: readonly DatabaseRowPageBodyBlock[]): Ca
 
 /**
  * The cards' pages' first block and the first line inside it (a callout's
- * words, cardPreviewLine): each read once at the revision its card has, a few
- * at a time, and read again once its page was open (where it may have
- * changed) — its cards hear of it.
+ * words, cardPreviewLine): each read once at the body revision its card's row
+ * has, a few at a time — again as the row says its body changed, here or
+ * elsewhere, so an open card follows it — and read again once its page was
+ * open (where it may have changed) — its cards hear of it.
  */
 export type CardPageContent = {
   read(rowId: string, revision: number | undefined): Promise<readonly DatabaseRowPageBodyBlock[]>;

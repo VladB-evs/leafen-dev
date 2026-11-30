@@ -26,6 +26,7 @@
   "editFiles": "Editar archivos de {{name}}",
   "editFilesProperty": "Editar propiedad de archivos",
   "filesSheetTitle": "Propiedad de archivos",
+  "notANumber": "Eso no es un número",
   "editMultiSelect": "Editar selección múltiple de {{name}}",
   "editMultiSelectProperty": "Editar propiedad de selección múltiple",
   "editPeople": "Editar personas de {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Borrar",
   "endTime": "Hora de fin",
+  "invalidDate": "Fecha no válida",
+  "invalidTime": "Hora no válida",
   "now": "Ahora",
   "dateFormat": {
     "label": "Formato de fecha",
@@ -213,7 +216,9 @@
     "archived": "Solo páginas archivadas"
   },
   "pagesPick": "Selecciona una página",
-  "pagesChosen": "{{count}} páginas seleccionadas",
+  "pagesChosen_one": "{{count}} página seleccionada",
+  "pagesChosen_many": "{{count}} páginas seleccionadas",
+  "pagesChosen_other": "{{count}} páginas seleccionadas",
   "pagesMore": "Seleccionar más",
   "pagesChosenOne": "Seleccionada",
   "pagesChange": "Cambiar selección",

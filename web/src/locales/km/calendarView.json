@@ -22,7 +22,7 @@
   },
   "gridAriaLabel": "ប្រតិទិន {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} ធាតុ",
+    "ariaLabel_other": "{{date}}, {{count}} ធាតុ",
     "newRowAriaLabel": "ជួរថ្មីនៅ {{date}}"
   },
   "card": {

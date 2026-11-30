@@ -62,8 +62,14 @@ func createAppRequest(app core.App, personID string, input appRequestInput, now 
 		return appRequestWire{}, err
 	}
 	id := security.RandomString(15)
+	// The name is kept as it was asked for, for when the app leaves the lists.
+	name, err := json.Marshal(entry.Name)
+	if err != nil {
+		return appRequestWire{}, err
+	}
 	if _, err := app.DB().Insert(appRequestsTable, dbx.Params{"id": id, "catalog_id": input.CatalogID, "app_id": input.AppID, "person_id": personID,
 		"tenancy_key": input.TenancyKey, "reason": appOneLine(input.Reason, appRequestReasonRunes), "status": "pending", "created": now.UnixMilli(),
+		"app_name": string(name),
 	}).Execute(); err != nil {
 		return appRequestWire{}, err
 	}
@@ -132,6 +138,7 @@ func listAppRequests(app core.App, where string, params dbx.Params) ([]appReques
 		ID         string `db:"id"`
 		CatalogID  string `db:"catalog_id"`
 		AppID      string `db:"app_id"`
+		AppName    string `db:"app_name"`
 		PersonID   string `db:"person_id"`
 		PersonName string `db:"person_name"`
 		TenancyKey string `db:"tenancy_key"`
@@ -139,7 +146,7 @@ func listAppRequests(app core.App, where string, params dbx.Params) ([]appReques
 		Status     string `db:"status"`
 		Created    int64  `db:"created"`
 	}{}
-	if err := app.DB().NewQuery(`SELECT [[request]].[[id]], [[request]].[[catalog_id]], [[request]].[[app_id]], [[request]].[[person_id]],
+	if err := app.DB().NewQuery(`SELECT [[request]].[[id]], [[request]].[[catalog_id]], [[request]].[[app_id]], [[request]].[[app_name]], [[request]].[[person_id]],
 			` + accountNameSQL("person") + ` AS [[person_name]], [[request]].[[tenancy_key]], [[request]].[[reason]],
 			[[request]].[[status]], [[request]].[[created]]
 		FROM {{leafen_app_requests}} [[request]] JOIN {{users}} [[person]] ON [[person]].[[id]] = [[request]].[[person_id]]
@@ -174,12 +181,16 @@ func listAppRequests(app core.App, where string, params dbx.Params) ([]appReques
 		installed[install.AppID] = install.ID
 	}
 	for _, row := range rows {
-		request := appRequestWire{ID: row.ID, CatalogID: row.CatalogID, AppID: row.AppID, AppName: map[string]string{"en": row.AppID},
+		asked := map[string]string{}
+		if json.Unmarshal([]byte(row.AppName), &asked) != nil || len(asked) == 0 {
+			asked = map[string]string{"en": row.AppID}
+		}
+		request := appRequestWire{ID: row.ID, CatalogID: row.CatalogID, AppID: row.AppID, AppName: asked,
 			PersonID: row.PersonID, PersonName: row.PersonName, TenancyKey: row.TenancyKey, TenancyName: names[row.TenancyKey],
 			Reason: row.Reason, Status: row.Status, Created: row.Created, InstalledID: installed[row.AppID]}
 		for _, entry := range browse.Apps {
 			if entry.ID == row.AppID {
-				request.AppName = entry.Name
+				request.AppName, request.Listed = entry.Name, true
 			}
 		}
 		requests = append(requests, request)
@@ -230,6 +241,9 @@ func decideAppRequest(app core.App, id string, approve bool, actorID string, now
 	}
 	status := "declined"
 	if approve {
+		if request.InstalledID == "" && !request.Listed {
+			return appRequestWire{}, appPolicyRefused("This app is no longer in an app list, so it can't be installed. Decline the request instead.")
+		}
 		if request.InstalledID == "" {
 			return appRequestWire{}, appPolicyRefused("Install the app first, then approve the request.")
 		}

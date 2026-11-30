@@ -103,6 +103,11 @@ type OrganizationPolicy struct {
 	// asks the person to sign in with a password and 2-step verification
 	// rather than by a registered device (device_sign_in_policy.go).
 	DeviceSignIn func(app core.App, userID string) error
+	// PasswordTwoStep says whether an organization asks the person to sign
+	// in with a password and 2-step verification, the rule DeviceSignIn
+	// follows; a member without 2-step verification turns it on right after
+	// a password's sign-in (account_two_step_enrolment.go).
+	PasswordTwoStep func(app core.App, userID string) (bool, error)
 	// SuspendedUserSQL is an SQL expression, true when an organization has
 	// suspended the user the given expression names.
 	SuspendedUserSQL func(userExpression string) string

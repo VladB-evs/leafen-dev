@@ -37,6 +37,18 @@ func noteGraphPageEdited(
 	if !edited {
 		return nil
 	}
+	// A block the Notion-compatible API takes out of a page, or brings back
+	// from the trash, is no edit of it (KeepsEditTime), as Notion's API: its
+	// DELETE, its in_trash true or false alone, on a plain page or a database
+	// page, left the page's last edited time where it was, and its table's
+	// column with it (seen 2026-11-29 on synthetic pages, four deletes and two
+	// restores at different minutes, two API versions) — while the same block
+	// deleted on its page's screen, a block written or added through the API,
+	// and one changed and trashed in one request, moved it. A database page's
+	// views still redraw its body (noteRowPageBodyKept).
+	if hooks.KeepsEditTime {
+		return noteRowPageBodyKept(ctx, app, pageID)
+	}
 	// The system's rewrite of a database page's values keeps its own time
 	// (PreserveRowEditStamps), and so does a discussion's mark.
 	if hooks.PreserveRowEditStamps || hooks.CommentMarks {

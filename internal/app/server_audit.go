@@ -158,7 +158,7 @@ func listAdministratorAuditLog(event *core.RequestEvent) error {
 			ActorID: row.ActorID, ActorName: actor.Name, ActorEmail: actor.Email,
 			TargetID: row.TargetID, TargetName: target.Name, TargetEmail: target.Email,
 			FromValue: row.FromValue, ToValue: row.ToValue, Method: row.Method, Phase: row.Phase, Outcome: row.Outcome,
-			ReasonCode: row.ReasonCode, ReasonStatus: row.ReasonStatus, IP: row.IP, UserAgent: row.UserAgent,
+			ReasonCode: row.ReasonCode, ReasonStatus: row.ReasonStatus, IP: row.IP, AddressHidden: clientAddressHidden(row.IP), UserAgent: row.UserAgent,
 			OccurredAt: time.UnixMilli(row.OccurredAt).UTC().Format(time.RFC3339Nano),
 		}
 		log.Items = append(log.Items, item)

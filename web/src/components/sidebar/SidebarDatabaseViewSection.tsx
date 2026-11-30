@@ -4,7 +4,7 @@ import { compareGraphOrder, type ContentGraph, type GraphRow } from "@/contentGr
 import { galleryPresentationPage } from "@/components/database/galleryViewModel";
 import { projectRows } from "@/components/database/viewRowProjection";
 import { PageIconGlyph } from "@/components/page/PageIcon";
-import { PageRenamePopover, renamePopoverAt } from "@/components/page/PageRenamePopover";
+import { PageRenamePopover, renamePopoverAt, renamePopoverAtPoint } from "@/components/page/PageRenamePopover";
 import { graphNameKept } from "@/lib/typedGraphChanges";
 import { TitleWithCustomEmoji } from "@/components/page/TitleWithCustomEmoji";
 import { presentationBefore, type PagePresentationChange } from "@/components/page/pagePresentation";
@@ -34,6 +34,7 @@ import { DataSourceMark } from "../database/DataSourceMark";
 import { styles } from "./sidebarStyles";
 import { useSidebarViewRowActions } from "./useSidebarViewRowActions";
 import { onTreeRowKeyDown } from "./pageTreeDom";
+import { focusRowAfterRename, onRowContextMenu } from "./sidebarRowPress";
 import { viewDisplayName } from "@/components/database/databaseViewShared";
 import { graphDataSourceName } from "@/lib/dataSourceGraphName";
 
@@ -65,7 +66,7 @@ export function sidebarViewHeading(view: SidebarLayoutView, graph: ContentGraph 
 
 /** A view section's name in the sidebar's customize mode, read as its heading reads. */
 export function SidebarViewSectionName({ view, session, fallback }: { view: SidebarLayoutView; session: Session; fallback: string }) {
-  const read = useHolderGraph(session, view.pageId);
+  const read = useHolderGraph(session, view.pageId, true, 0, false);
   return <>{sidebarViewHeading(view, read.status === "ready" ? read.graph : null, fallback)}</>;
 }
 
@@ -74,7 +75,7 @@ export function SidebarViewSectionName({ view, session, fallback }: { view: Side
  * the cylinder (DataSourceMark), nothing while its database is read.
  */
 export function SidebarViewSectionIcon({ view, session, size = "small" }: { view: SidebarLayoutView; session: Session; size?: "small" | "regular" }) {
-  const read = useHolderGraph(session, view.pageId);
+  const read = useHolderGraph(session, view.pageId, true, 0, false);
   if (read.status === "loading") return <span className={styles.viewSectionIconWaiting} />;
   const source = read.status === "ready" ? read.graph.dataSources.find(({ id }) => id === view.dataSourceId) : undefined;
   return <DataSourceMark source={source ?? {}} size={size} />;
@@ -123,7 +124,7 @@ export function SidebarDatabaseViewSection({ view, limit, session, workspaceId, 
   const [collapsed, setCollapsed] = useState(false);
   const [creating, setCreating] = useState(false);
   // The row whose name the rename popover changes, opened at its "…" as a sidebar page's is.
-  const [renaming, setRenaming] = useState<{ rowId: string; at: { top: number; left: number } } | null>(null);
+  const [renaming, setRenaming] = useState<{ rowId: string; at: { top: number; left: number }; pressed?: boolean } | null>(null);
   // A row moved, sent to the trash or brought back anywhere in the app —
   // here, the open page's table, a peek, a favorite — shows so here at the
   // press, as on the open page (useRowsShownBeside).
@@ -186,11 +187,11 @@ export function SidebarDatabaseViewSection({ view, limit, session, workspaceId, 
       const row = rows.find(({ id }) => id === rowId);
       return { icon: row?.icon, iconType: row?.iconType };
     },
-    onRename: (rowId) => {
+    onRename: (rowId, pressedAt) => {
       const before = graph ? sidebarViewRowName(view, graph, rowId) : null;
       renamed.current = before === null ? null : { rowId, before, last: Promise.resolve(null) };
       rowShowing.current = { rowId, by: showingOf(rowId) };
-      setRenaming({ rowId, at: renamePopoverAt(document.querySelector(
+      setRenaming({ rowId, pressed: Boolean(pressedAt), at: pressedAt ? renamePopoverAtPoint(pressedAt) : renamePopoverAt(document.querySelector(
       `[data-sidebar-view-row="${CSS.escape(rowId)}"]`)?.parentElement?.querySelector("[data-sidebar-view-row-more]")) ?? { top: 16, left: 12 } });
     },
   });
@@ -279,8 +280,9 @@ export function SidebarDatabaseViewSection({ view, limit, session, workspaceId, 
       return false;
     }
   }
-  // Closed, the popover leaves focus to the page, as Notion's does.
+  // Closed, the popover leaves focus to the page, as Notion's does, a right press's to its row (focusRowAfterRename).
   function endRename() {
+    if (renaming?.pressed) focusRowAfterRename(document.querySelector<HTMLElement>(`[data-sidebar-view-row="${CSS.escape(renaming.rowId)}"]`));
     setRenaming(null);
     rowShowing.current?.by.end();
     rowShowing.current = null;
@@ -338,7 +340,11 @@ export function SidebarDatabaseViewSection({ view, limit, session, workspaceId, 
               </span>
             ) : null;
             return (
-              <div key={row.id} className={styles.viewRowItem} onMouseEnter={() => rowActions.approachRow(row.id)}>
+              <div key={row.id} className={styles.viewRowItem} onMouseEnter={() => rowActions.approachRow(row.id)}
+                onContextMenu={(event) => {
+                  const item = event.currentTarget.querySelector<HTMLElement>(":scope > [data-sidebar-view-row]");
+                  if (item) onRowContextMenu(event, (at) => rowActions.openRowMenu(row.id, item, at), item);
+                }}>
                 <button type="button" role="treeitem" className={styles.viewRow} data-sidebar-view-row={row.id}
                   onClick={() => openRow(row.id)} onKeyDown={(event) => onTreeRowKeyDown(event, { open: () => openRow(row.id) })}>
                   {icon}

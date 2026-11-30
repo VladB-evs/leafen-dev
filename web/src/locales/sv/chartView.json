@@ -31,7 +31,8 @@
     "donut": "Paj",
     "number": "Tal"
   },
-  "dateRangeDays": "{{count}} dagar",
+  "dateRangeDays_one": "{{count}} dag",
+  "dateRangeDays_other": "{{count}} dagar",
   "empty": "Tom",
   "legend": "Teckenförklaring",
   "missingProperty": "den sparade egenskapen",

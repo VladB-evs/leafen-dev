@@ -22,7 +22,7 @@
   },
   "gridAriaLabel": "{{title}}のカレンダー",
   "cell": {
-    "ariaLabel": "{{date}}、{{count}}件のアイテム",
+    "ariaLabel_other": "{{date}}、{{count}}件のアイテム",
     "newRowAriaLabel": "{{date}}に新しい行を追加"
   },
   "card": {

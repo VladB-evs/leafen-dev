@@ -45,11 +45,7 @@ var workspaceExportRowItemSQL = withWorkspaceExportPageReactions(`json_patch(jso
 			FROM {{leafen_database_row_trash}} WHERE [[row_id]]=[[items]].[[id]]),
 		'trashRootId', (SELECT [[root_row_id]] FROM {{leafen_database_row_trash}} WHERE [[row_id]]=[[items]].[[id]])),
 	COALESCE((SELECT json_object('icon', [[row_page]].[[icon]], 'iconType', [[row_page]].[[icon_type]],
-			'cover', [[row_page]].[[cover]], 'coverPosition', [[row_page]].[[cover_position]], 'font', [[row_page]].[[font]],
-			'smallText', json(CASE WHEN [[row_page]].[[small_text]] THEN 'true' ELSE 'false' END),
-			'fullWidth', json(CASE WHEN [[row_page]].[[full_width]] THEN 'true' ELSE 'false' END),
-			'tableOfContentsDisplay', [[row_page]].[[table_of_contents_display]],
-			'inlineCommentsDisplay', [[row_page]].[[inline_comments_display]],
+			`+workspaceExportPageLookSQL("[[row_page]]")+`,
 			'archivedAt', NULLIF([[row_page]].[[archived_at]], ''))
 		FROM {{leafen_pages}} AS [[row_page]] WHERE [[row_page]].[[id]]=[[items]].[[id]]),
 		json_object('icon', '', 'iconType', 'none')))`, commentTargetDatabaseRow, "[[items]].[[id]]")

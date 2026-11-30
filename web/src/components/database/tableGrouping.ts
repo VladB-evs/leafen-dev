@@ -3,13 +3,14 @@ import { RELATIVE_SPRINTS, type RelativeSprint } from "@/shared/database/queryFi
 import { NO_LAST_SPRINT, relativeSprintIds, relativeSprintPlace } from "./databaseSprintContext";
 import type { GraphProperty } from "@/contentGraph";
 import { holdsClosedMentions, lineWithClosedMentions } from "@/lib/closedMentions";
-import { activeDateLocale, activeNumberLocale } from "@/lib/i18n";
+import { activeDateLocale } from "@/lib/i18n";
 import { normalizePersonIds, personLabel } from "@/lib/peopleDirectory";
 import { dateKey, shownDate } from "./dateUtils";
 import { computedDateText } from "./computedDateValue";
 import { dateGroup, dateGroupDays } from "./tableDateGroups";
 import { FormulaDate, type FormulaValue } from "./formulaSyntax";
 import { formatFormulaValue } from "./formulaValues";
+import { formatNumberValue, numberFormatForProperty, type NumberFormat } from "./numberFormat";
 import { statusGroupLabelKey, statusOptionByOption, statusOptionsByOption, statusOptionsInGroupOrder, statusStageOf, type StatusStage } from "./propertyStatusPolicy";
 import type { GroupPage } from "./GroupPageGlyph";
 
@@ -147,6 +148,19 @@ export function tableNumberGrouping(config: Record<string, unknown>): TableNumbe
   return { range: config.numberGroupBy === "range", start, end: Math.max(start, end), step: step > 0 ? step : 100 };
 }
 
+/**
+ * A number group's name, its value or a range's two ends written in its
+ * property's number format as a cell writes them, the account's "숫자 형식"
+ * included and its decimal places not, as Notion's (seen 2026-11-30 in
+ * Chrome: "1500" and "12345.5" by a plain number, "1,500" and "1,000부터
+ * 2,000까지" with commas, "₩1,500부터 ₩1,600까지" in won; with 1.000.000,00
+ * "12345,5", "12.345,5" and "₩1.500부터 ₩1.600까지"; 0 places kept "12345.5").
+ */
+export function numberGroupName(value: number, format: NumberFormat, step?: number) {
+  return step === undefined ? formatNumberValue(value, format)
+    : i18next.t("tableView:numberGroup.range", { from: formatNumberValue(value, format), to: formatNumberValue(value + step, format) });
+}
+
 export function tableDateGrouping(config: Record<string, unknown>): TableDateGrouping {
   return TABLE_DATE_GROUPINGS.includes(config.dateGroupBy as TableDateGrouping) ? config.dateGroupBy as TableDateGrouping : "relative";
 }
@@ -254,6 +268,8 @@ export function tableGrouper(property: GraphProperty, context: {
   pageTitle?: (pageId: string) => string;
   /** The icon a related page shows. */
   pageIcon?: (pageId: string) => GroupPage | undefined;
+  /** A title's or text's words as its cell shows them (tableGroupPages). */
+  textNow?: (text: string) => string;
 }): (value: unknown) => TableGroupDescriptor {
   const none: TableGroupDescriptor = {
     key: NO_TABLE_GROUP, label: i18next.t("tableView:dateGroup.none", { name: property.name }),
@@ -280,19 +296,20 @@ export function tableGrouper(property: GraphProperty, context: {
     ? { key: "checked", label: property.name, checkbox: true, rank: 0 }
     : { key: "unchecked", label: property.name, checkbox: false, rank: 1 };
   // Numbers go up, or down when the view asks; a range's group is named by
-  // its two ends, and the values outside the ranges go after the ranges.
+  // its two ends (numberGroupName), and the values outside the ranges go
+  // after the ranges.
   const numbers = tableNumberGrouping(context.config);
   const sign = tableGroupsDescending(context.config) ? -1 : 1;
-  const format = new Intl.NumberFormat(activeNumberLocale());
+  const format = numberFormatForProperty(property);
   const byNumber = (value: unknown): TableGroupDescriptor => {
     const number = typeof value === "number" ? value : Number.NaN;
     if (!Number.isFinite(number)) return none;
-    if (!numbers.range) return { key: `number:${number}`, label: format.format(number), rank: sign * number };
+    if (!numbers.range) return { key: `number:${number}`, label: numberGroupName(number, format), rank: sign * number };
     if (number < numbers.start || number > numbers.end) {
       return { key: "number-out-of-range", label: i18next.t("tableView:numberGroup.outOfRange"), rank: Number.MAX_SAFE_INTEGER - 1 };
     }
     const low = numbers.start + Math.floor((number - numbers.start) / numbers.step) * numbers.step;
-    return { key: `range:${low}`, label: i18next.t("tableView:numberGroup.range", { from: format.format(low), to: format.format(low + numbers.step) }), rank: sign * low };
+    return { key: `range:${low}`, label: numberGroupName(low, format, numbers.step), rank: sign * low };
   };
   const byText = () => {
     const letter = tableTextGrouping(context.config) === "letter";
@@ -300,9 +317,10 @@ export function tableGrouper(property: GraphProperty, context: {
     return (text: string): TableGroupDescriptor => {
       if (!text) return none;
       if (letter) return firstLetterGroup(text, descending);
-      // A mention its reader may not open, which the text holds in marks,
-      // is titled as its cell shows it (closedMentions.ts).
-      const label = lineWithClosedMentions(text);
+      // A mention its reader may not open, which the text holds in marks, and
+      // a person renamed since are titled as the cell shows them
+      // (closedMentions.ts, textNow); the group's key keeps the words stored.
+      const label = lineWithClosedMentions(context.textNow?.(text) ?? text);
       return { key: `value:${text}`, label, rank: 0, text: label, descending };
     };
   };

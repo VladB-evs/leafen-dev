@@ -14,7 +14,10 @@
     "content": "Вміст",
     "search": "Пошук"
   },
-  "activeMembersChart": "Активні учасники щодня; сьогодні — {{count}}",
+  "activeMembersChart_one": "Активні учасники щодня; сьогодні — {{count}}",
+  "activeMembersChart_few": "Активні учасники щодня; сьогодні — {{count}}",
+  "activeMembersChart_many": "Активні учасники щодня; сьогодні — {{count}}",
+  "activeMembersChart_other": "Активні учасники щодня; сьогодні — {{count}}",
   "activeMembersOverTime": "Динаміка активних учасників",
   "engagement": "Залученість користувачів",
   "activeMembersCount_one": "{{count}} активний учасник",

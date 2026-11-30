@@ -21,6 +21,8 @@
     "accept": "Prihvati novi ključ"
   },
   "serverMoved": {
+    "addressNotLeafen": "Na ovoj adresi Leafen sada nije dostupan: umjesto njega javilo se nešto drugo. Provjerite adresu ili pitajte administratora je li se promijenila adresa Leafena.",
+    "addressNotLeafenQuick": "Ova privremena adresa više ne vodi do Leafena: mijenja se svaki put kad se Leafen ponovno pokrene. Zatražite novu adresu od administratora.",
     "text": "Podaci ovog poslužitelja premješteni su na drugi poslužitelj. Ovdje napravljene promjene neće se spremiti.",
     "textNoAddress": "Podaci ovog poslužitelja premješteni su na drugi poslužitelj. Ovdje napravljene promjene neće se spremiti. Otvorite Leafen na adresi poslužitelja koji je preuzeo podatke.",
     "open": "Otvori novi poslužitelj",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Ovaj poslužitelj sada ima stalnu adresu, {{address}}. Ova adresa i dalje radi ovdje; nastavite tamo kako biste je mogli koristiti bilo odakle.",
     "goOn": "Nastavi na stalnoj adresi",
+    "temporaryOffer": "Ovaj poslužitelj sada ima privremenu adresu, {{address}}. Mijenja se svaki put kada se Leafen ponovno pokrene, dok ova adresa i dalje radi ovdje; nastavite tamo kako biste je zasad mogli koristiti odasvud.",
+    "temporaryGoOn": "Nastavite na privremenoj adresi",
     "dismiss": "Zatvori",
     "failed": "Prijavu nije bilo moguće prenijeti. Pokušajte ponovno ili se tamo prijavite kodom."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Dodaj na početni zaslon"
   },
   "localReach": {
-    "loopbackOnly": "Ovu adresu može otvoriti samo ovo računalo",
+    "unreached": "Poveznice se izrađuju pomoću adrese {{address}}, koja više ne vodi do ovog poslužitelja: dok administrator ne promijeni početnu adresu poslužitelja (LEAFEN_PUBLIC_URL), neće se otvarati.",
+    "fixAddress": "Promijenite adresu",
+    "loopbackOnly": "Ovu adresu može otvoriti samo ovo računalo.",
     "homeOnly": "Samo uređaji na istoj mreži mogu otvoriti ovu adresu.",
-    "turnOn": "Uključi vanjski pristup"
+    "turnOn": "Uključi vanjski pristup",
+    "keepAddress": "Postavite stalnu adresu"
   },
   "startupRecovery": {
     "slowTitle": "Leafen se pokreće dulje nego obično",

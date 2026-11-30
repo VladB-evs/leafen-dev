@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"reflect"
 	"sort"
 	"time"
 
@@ -49,24 +48,26 @@ func (plan pageHistoryDatabaseRestore) hasEffects() bool {
 	return len(plan.propertiesBack)+len(plan.propertiesAway)+len(plan.rowsBack)+len(plan.rowsAway) > 0
 }
 
+// restorePageHistoryDatabaseContents restores them and names the sources it
+// left as they are now (pageHistoryKeptSourceNames).
 func (p *pocketBaseYgoPersistence) restorePageHistoryDatabaseContents(
 	ctx context.Context, actorID, pageID, versionID string, input pageHistoryRestoreRequest,
-) error {
+) ([]string, error) {
 	version, err := loadPageHistoryVersion(p.app, pageID, versionID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	state, err := materializePageHistoryVersion(p.app, pageID, version.VersionCursor)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	owner, err := pageHistoryDatabaseOwner(p.app, pageID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	scopes, err := pageHistoryDatabaseScopes(p.app, pageID, state, input.DatabaseID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	sourceIDs := make([]string, 0, len(scopes))
 	for sourceID := range scopes {
@@ -83,7 +84,8 @@ func (p *pocketBaseYgoPersistence) restorePageHistoryDatabaseContents(
 		}
 		failed = errors.Join(failed, err)
 	}
-	return failed
+	kept, err := pageHistoryKeptSourceNames(p.app, scopes)
+	return kept, errors.Join(failed, err)
 }
 
 func (p *pocketBaseYgoPersistence) applyPageHistoryDatabaseRestore(
@@ -136,7 +138,7 @@ func (p *pocketBaseYgoPersistence) applyPageHistoryDatabaseRestoreChange(
 	_, err = p.applyContentGraphMutationContext(ctx, actorID, pageID,
 		graphMutationInput{MutationID: "page-history-restore-databases:" + requestHash[:40]},
 		contentGraphMutationHooks{
-			HistoryRows: historyRows,
+			HistoryRows: historyRows, StoredFiles: true,
 			ResolveRequestHash: func(core.App, pageAuthorization, *crdt.Doc) (string, error) {
 				return requestHash, nil
 			},
@@ -211,6 +213,9 @@ func planPageHistoryDatabaseRestore(
 	app core.App, owner, pageID, sourceID string, kept pageHistoryDatabaseState, at int64, input pageHistoryRestoreRequest,
 	scope pageHistoryDatabaseScope,
 ) (pageHistoryDatabaseRestore, error) {
+	if scope.LinkedBy != "" {
+		return planPageHistoryLinkedSourceViews(app, owner, pageID, sourceID, kept, scope)
+	}
 	plan := pageHistoryDatabaseRestore{sourceID: sourceID}
 	params := dbx.Params{"owner": owner, "pageId": pageID, "sourceId": sourceID}
 	var held int
@@ -224,14 +229,7 @@ func planPageHistoryDatabaseRestore(
 	if kept.Source != nil && held == 0 {
 		return plan, nil
 	}
-	views := []struct {
-		ID          string `db:"id"`
-		ContainerID string `db:"container_id"`
-		Type        string `db:"type"`
-		Name        string `db:"name"`
-		Position    string `db:"position"`
-		Config      string `db:"config"`
-	}{}
+	views := []pageHistoryCurrentView{}
 	if err := app.DB().NewQuery(`
 		SELECT [[id]],[[container_id]],[[type]],[[name]],[[position]],[[config]] FROM {{leafen_database_views}}
 		WHERE [[owner]]={:owner} AND [[page_id]]={:pageId} AND [[data_source_id]]={:sourceId}
@@ -260,8 +258,7 @@ func planPageHistoryDatabaseRestore(
 		same := false
 		for _, current := range views {
 			if current.ID == view.ID {
-				same = current.ContainerID == view.ContainerID && current.Type == view.Type && current.Name == view.Name &&
-					current.Position == view.Position && pageHistorySameJSON(current.Config, string(view.Config))
+				same = pageHistorySameView(view, current.state())
 			}
 		}
 		if !same {
@@ -312,7 +309,7 @@ func planPageHistoryDataSourceRestore(app core.App, plan *pageHistoryDatabaseRes
 		return err
 	}
 	source := *kept.Source
-	if current == source {
+	if pageHistorySameSource(&source, &current) {
 		return nil
 	}
 	// The version's name comes back as it was formatted, or plain.
@@ -378,8 +375,9 @@ func planPageHistoryPropertyRestore(
 		types[property.ID] = property.Type
 		if current.Deleted != 0 {
 			plan.propertiesBack = append(plan.propertiesBack, property.ID)
-		} else if current.Type == property.Type && current.Name == property.Name &&
-			current.Position == property.Position && pageHistorySamePropertyConfig(current.Config, string(property.Config)) {
+		} else if pageHistorySameProperty(property, pageHistoryDatabaseProperty{
+			ID: current.ID, Type: current.Type, Name: current.Name, Position: current.Position, Config: pageHistoryDatabaseJSON(current.Config),
+		}) {
 			continue
 		}
 		plan.schema = append(plan.schema, graphOperation{Kind: graphOperationKindUpsertProperty, Property: &graphProperty{
@@ -399,157 +397,4 @@ func pageHistoryPropertyTypeRestorable(current, then string) bool {
 	}
 	_, err := newDatabasePropertyConversion(current, then, nil, nil, databasePropertyConversionNames{})
 	return err == nil
-}
-
-// pageHistorySamePropertyConfig compares two settings of a property apart
-// from the former names the server keeps on its own.
-func pageHistorySamePropertyConfig(left, right string) bool {
-	var a, b map[string]any
-	if json.Unmarshal([]byte(left), &a) != nil || json.Unmarshal([]byte(right), &b) != nil {
-		return pageHistorySameJSON(left, right)
-	}
-	delete(a, databasePropertyFormerNamesKey)
-	delete(b, databasePropertyFormerNamesKey)
-	return reflect.DeepEqual(a, b)
-}
-
-// planPageHistoryRowRestore plans each row the version had back to its
-// values then, and the rows made since to the trash.
-func planPageHistoryRowRestore(
-	app core.App, plan *pageHistoryDatabaseRestore, owner, pageID string, types map[string]string, at int64,
-) error {
-	rows := []struct {
-		databaseRowPageAuthority
-		TrashedAt int64  `db:"trashed_at"`
-		Root      string `db:"root_row_id"`
-		Deleting  int    `db:"deleting"`
-		AwayThen  bool   `db:"away_then"`
-	}{}
-	if err := app.DB().NewQuery(`
-		SELECT [[row]].[[id]] AS [[row_id]], [[row]].[[owner]], [[row]].[[workspace_id]],
-			[[row]].[[page_id]] AS [[container_page_id]], [[row]].[[data_source_id]], [[row]].[[position]],
-			[[row]].[[subitem_parent_id]], [[row]].[[created]],
-			COALESCE([[trash]].[[trashed_at]],0) AS [[trashed_at]], COALESCE([[trash]].[[root_row_id]],'') AS [[root_row_id]],
-			COALESCE([[trash]].[[deleting]],0) AS [[deleting]],
-			` + databaseRowAwayAtSQL("[[row]].[[id]]") + ` AS [[away_then]]
-		FROM {{leafen_database_rows}} AS [[row]]
-		LEFT JOIN {{leafen_database_row_trash}} AS [[trash]] ON [[trash]].[[row_id]]=[[row]].[[id]]
-		WHERE [[row]].[[owner]]={:owner} AND [[row]].[[page_id]]={:pageId} AND [[row]].[[data_source_id]]={:sourceId}
-		ORDER BY [[row]].[[position]],[[row]].[[id]]
-	`).Bind(dbx.Params{"owner": owner, "pageId": pageID, "sourceId": plan.sourceID, "at": at}).All(&rows); err != nil {
-		return err
-	}
-	current := map[string]map[string]pageHistoryRowValue{}
-	cells := []struct {
-		RowID      string `db:"row_id"`
-		PropertyID string `db:"property_id"`
-		Type       string `db:"type"`
-		Value      string `db:"value"`
-		Spans      string `db:"spans"`
-	}{}
-	if err := app.DB().NewQuery(`
-		SELECT [[value]].[[row_id]],[[value]].[[property_id]],[[value]].[[type]],[[value]].[[value]],[[value]].[[spans]]
-		FROM {{leafen_database_row_values}} AS [[value]]
-		JOIN {{leafen_database_rows}} AS [[row]] ON [[row]].[[id]]=[[value]].[[row_id]]
-		WHERE [[row]].[[page_id]]={:pageId} AND [[row]].[[data_source_id]]={:sourceId}
-	`).Bind(dbx.Params{"pageId": pageID, "sourceId": plan.sourceID}).All(&cells); err != nil {
-		return err
-	}
-	for _, cell := range cells {
-		if current[cell.RowID] == nil {
-			current[cell.RowID] = map[string]pageHistoryRowValue{}
-		}
-		current[cell.RowID][cell.PropertyID] = pageHistoryRowValue{
-			Type: cell.Type, Value: json.RawMessage(cell.Value), Spans: json.RawMessage(cell.Spans),
-		}
-	}
-	backRoots := map[string]struct{}{}
-	for _, row := range rows {
-		if row.CreatedAt > at {
-			if row.TrashedAt == 0 {
-				plan.rowsAway = append(plan.rowsAway, row.databaseRowPageAuthority)
-			}
-			continue
-		}
-		if row.TrashedAt != 0 && row.TrashedAt <= at {
-			continue
-		}
-		// In trash at the version and back since: the version had it away.
-		if row.AwayThen {
-			if row.TrashedAt == 0 {
-				plan.rowsAway = append(plan.rowsAway, row.databaseRowPageAuthority)
-			}
-			continue
-		}
-		if row.TrashedAt != 0 {
-			if row.Deleting != 0 {
-				continue
-			}
-			if _, listed := backRoots[row.Root]; !listed {
-				backRoots[row.Root] = struct{}{}
-				plan.rowsBack = append(plan.rowsBack, row.Root)
-			}
-		}
-		then, err := pageHistoryRowValuesAt(app, row.RowID, at)
-		if err != nil {
-			return err
-		}
-		values, changed, err := pageHistoryRowRestoreValues(types, then, current[row.RowID])
-		if err != nil {
-			return err
-		}
-		if changed {
-			plan.rows = append(plan.rows, graphOperation{Kind: graphOperationKindUpsertRow, Row: &graphDatabaseRow{
-				ID: row.RowID, DataSourceID: plan.sourceID, SubitemParentID: optionalDatabaseRowParent(row.SubitemParentID),
-				Position: row.Position, Values: values,
-			}})
-		}
-	}
-	return nil
-}
-
-// pageHistoryRowRestoreValues are a row's values for the properties the
-// version had, as they were then: none where it had none.
-func pageHistoryRowRestoreValues(
-	types map[string]string, then, now map[string]pageHistoryRowValue,
-) (map[string]graphRowValue, bool, error) {
-	values := map[string]graphRowValue{}
-	changed := false
-	for propertyID, valueType := range types {
-		if databaseRowPageComputedValueTypes[valueType] {
-			continue
-		}
-		cell, found := then[propertyID]
-		value := graphRowValue{Type: valueType, Value: graphRowValueCleared}
-		if found && cell.Type == valueType {
-			value.Value = cell.Value
-			if len(cell.Spans) > 0 && json.Unmarshal(cell.Spans, &value.Spans) != nil {
-				return nil, false, errDatabaseRowPageValuesInvalid
-			}
-		}
-		values[propertyID] = value
-		current, has := now[propertyID]
-		if !pageHistoryRowValueSame(value, current, has) {
-			changed = true
-		}
-	}
-	return values, changed, nil
-}
-
-func pageHistoryRowValueSame(value graphRowValue, current pageHistoryRowValue, has bool) bool {
-	empty := func(raw json.RawMessage) bool {
-		return len(raw) == 0 || pageHistorySameJSON(string(raw), "null") || pageHistorySameJSON(string(raw), `""`) ||
-			pageHistorySameJSON(string(raw), "[]")
-	}
-	if !has || empty(current.Value) {
-		return empty(value.Value)
-	}
-	if current.Type != value.Type || !pageHistorySameJSON(string(current.Value), string(value.Value)) {
-		return false
-	}
-	spans, _ := json.Marshal(value.Spans)
-	if len(value.Spans) == 0 {
-		spans = nil
-	}
-	return empty(current.Spans) && len(spans) == 0 || pageHistorySameJSON(string(current.Spans), string(spans))
 }

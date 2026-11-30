@@ -20,9 +20,11 @@ import (
 
 // Reporting a guest (docs/app-platform.md 9): someone using the app reports
 // a guest in their organization's room by the ID Leafen gives the app with
-// the guest's messages; the report is kept for the administrator. Blocking
-// ends the guest's session and its sockets, and keeps the same address out
-// of that link while it lasts — the link's other guests stay.
+// the guest's messages — their connection by an ID of the guests there now
+// (app_platform_person_guest_reports.go) — and the report is kept for the
+// administrator. Blocking ends the guest's session and its sockets, and keeps
+// the same address out of that link while it lasts — the link's other guests
+// stay.
 
 const appGuestReportReasonRunes = 500
 
@@ -47,6 +49,13 @@ func reportAppGuestRoute(event *core.RequestEvent) error {
 		return failure
 	}
 	authority, _ := userKeyOf(event)
+	return reportAppGuest(event, install, authority.TenancyKey, personID)
+}
+
+// reportAppGuest keeps the person's report of a guest in the app's room in
+// the organization, by the app's screen or their connection's key, and a
+// block ends the guest's session.
+func reportAppGuest(event *core.RequestEvent, install storedAppInstall, tenancy, personID string) error {
 	input := appGuestReportInput{}
 	if err := json.NewDecoder(io.LimitReader(event.Request.Body, appPlatformInputMaxBytes)).Decode(&input); err != nil {
 		return apiError(event, http.StatusBadRequest, errorCodeAppGuestRefused,
@@ -61,7 +70,7 @@ func reportAppGuestRoute(event *core.RequestEvent) error {
 	var session appGuestSession
 	appGuests.mu.Lock()
 	for candidate, kept := range appGuests.sessions {
-		if kept.InstallID == install.ID && kept.Tenancy == authority.TenancyKey && appGuestTokenHash(candidate)[:16] == guestID {
+		if kept.InstallID == install.ID && kept.Tenancy == tenancy && appGuestTokenHash(candidate)[:16] == guestID {
 			token, session = candidate, kept
 		}
 	}

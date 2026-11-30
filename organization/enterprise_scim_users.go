@@ -127,7 +127,8 @@ func (handler *enterpriseSCIMUserHandler) Create(
 			return err
 		}
 		if !active {
-			if err := leafen.RevokeAllBrowserSessions(txApp, user.Id); err != nil {
+			// Deprovisioned: every way in ends, its AI connections too.
+			if _, err := leafen.EndAccountAccess(txApp, user.Id); err != nil {
 				return err
 			}
 		}
@@ -388,7 +389,8 @@ func (handler *enterpriseSCIMUserHandler) updateMembership(
 			return err
 		}
 		if !active && membership.GetString("status") == leafen.OrganizationMemberStatusActive {
-			if err := leafen.RevokeAllBrowserSessions(txApp, user.Id); err != nil {
+			// Deprovisioned: every way in ends, its AI connections too.
+			if _, err := leafen.EndAccountAccess(txApp, user.Id); err != nil {
 				return err
 			}
 		}

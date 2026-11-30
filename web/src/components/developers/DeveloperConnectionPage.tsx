@@ -16,6 +16,7 @@ import { InternalConnectionPage } from "./InternalConnectionPage";
 import { askDeveloperDelete } from "./DeveloperQuestions";
 import { DeveloperDangerZone } from "./DeveloperDangerZone";
 import styles from "./DeveloperTools.module.css";
+import { ownWords } from "@/lib/textDirection";
 import portal from "./DeveloperSelect.module.css";
 
 /**
@@ -149,7 +150,7 @@ export function DeveloperConnectionCrumbs({ name }: { name: string }) {
       </span>
       <span className={styles.crumbSep} aria-hidden="true">/</span>
       <span className={topBarStyles.crumbWrap}>
-        <span className={topBarStyles.crumb} data-topbar-current-page><span className={topBarStyles.crumbLabel}>{name}</span></span>
+        <span className={topBarStyles.crumb} data-topbar-current-page><span className={topBarStyles.crumbLabel} {...ownWords()}>{name}</span></span>
       </span>
     </>
   );

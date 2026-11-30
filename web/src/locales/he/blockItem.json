@@ -4,7 +4,9 @@
   "cantMoveBlockHere": "לא ניתן להעביר בלוק לכאן",
   "copyViewLink": "העתקת הקישור לתצוגה",
   "deletedBlock": "בלוק אחד נמחק",
-  "deletedBlocks": "{{count}} בלוקים נמחקו",
+  "deletedBlocks_one": "{{count}} בלוק נמחק",
+  "deletedBlocks_two": "{{count}} בלוקים נמחקו",
+  "deletedBlocks_other": "{{count}} בלוקים נמחקו",
   "duplicateView": "שכפול תצוגה",
   "editIcon": "עריכת הסמל",
   "editLayout": "עריכת הפריסה",
@@ -136,6 +138,7 @@
   "image": {
     "caption": "כיתוב התמונה",
     "closePreview": "סגירת התצוגה המקדימה של התמונה",
+    "closeKey": "esc",
     "editLink": "עריכת הקישור",
     "invalidLink": "יש להדביק קישור תקין לתמונה.",
     "preview": "תצוגה מקדימה של התמונה",
@@ -168,7 +171,12 @@
     "cropFailed": "לא ניתן לחתוך את התמונה. התמונה הנוכחית נשמרה.",
     "loadFailed": "לא ניתן היה לטעון את התמונה.",
     "notFound": "קובץ התמונה חסר.",
-    "failedAt": "{{host}} (שגיאה {{status}})"
+    "failedAt": "{{host}} (שגיאה {{status}})",
+    "back": "חזרה",
+    "next": "הבא",
+    "place_one": "{{position}} מתוך {{count}}",
+    "place_two": "{{position}} מתוך {{count}}",
+    "place_other": "{{position}} מתוך {{count}}"
   },
   "media": {
     "audioCaption": "כיתוב האודיו",
@@ -223,6 +231,7 @@
     "openNamedInApp": "פתיחת {{fileName}} ב-{{app}}",
     "previewNamed": "תצוגה מקדימה של {{fileName}}",
     "previewDownload": "הורדה",
+    "previewDownloadDocument": "הורדת הקובץ",
     "previewFailed": "לא ניתן להציג תצוגה מקדימה של המסמך הזה כאן. יש להוריד אותו כדי לפתוח אותו.",
     "previewUnavailable": "לא ניתן לטעון את התצוגה המקדימה",
     "previewUnavailableReason": "לא ניתן היה לטעון את הקובץ הזה בגלל שגיאה.",
@@ -232,6 +241,7 @@
     "previewAdded": "נוסף לדף",
     "previewAddFailed": "לא ניתן היה להוסיף אותו לדף הזה",
     "previewAddNoAccess": "לא ניתן להוסיף אותו: אין לכם הרשאה לערוך את הדף הזה",
+    "previewAddLocked": "לא ניתן היה להוסיף אותו: הדף הזה נעול. תחילה יש לפתוח את הנעילה דרך \"נעול\" שבראש הדף.",
     "previewCurrentPage": "הדף הנוכחי",
     "previewNoPages": "אין תוצאות",
     "previewNewPrivatePage": "דף פרטי חדש",

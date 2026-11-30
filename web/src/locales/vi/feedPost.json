@@ -13,6 +13,6 @@
   "recentViewers": "Người xem gần đây",
   "edited": "(đã chỉnh sửa)",
   "replyCount_other": "{{count}} phản hồi",
-  "replyCountMore": "{{count}}+ phản hồi",
+  "replyCountMore_other": "{{count}}+ phản hồi",
   "discussion": "Thảo luận"
 }

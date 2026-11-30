@@ -11,13 +11,58 @@ import (
 // (seen 2026-11-09: "Name (1)", " (1)" plain, the database's and its
 // source's name alike): the one source its page names takes the copy's name
 // (full_page_database_name.go), and a database its page names keeps its
-// formatting on its block (database_page_name_spans.go).
+// formatting on its block (database_page_name_spans.go). One of two or more
+// sources of its own, which its page names apart from them, keeps its own
+// name, or none, and numbers each source instead, as Notion's copy does
+// (seen 2026-11-30 in Chrome, from its parent page's block menu and its own
+// top bar, with and without its content, made by hand and through the API:
+// "D" of "A" and "B" copied as "D" of "A (1)" and "B (1)"; one without a
+// name of its own copied without one, read "A (1) and B (1)").
+
+// pageDuplicationCopyTitle is a page's copy's name: its own, numbered as a
+// copy (duplicateCopyTitle) when numbered asks. A full-page database whose own
+// sources are all in the trash keeps its name: the copy takes none of them
+// (database_copy_trash.go), and Notion's copy of it is unnumbered too (seen
+// 2026-11-30, from its parent page's block menu and from its own top bar).
+// One its page names apart from its several sources keeps its name too, its
+// sources taking the numbers (pageDuplicationSourceName). A linked database
+// page is numbered as any page, as Notion's.
+func pageDuplicationCopyTitle(app core.App, page *core.Record, numbered bool) (string, error) {
+	title := page.GetString("title")
+	if !numbered {
+		return title, nil
+	}
+	if isFullPageDatabase(page) {
+		top, found, err := loadDatabasePageBlock(app, page.GetString("owner"), page.Id)
+		if err != nil {
+			return "", err
+		}
+		if found && databaseCopyNaming([]byte(top.Content)) != "" {
+			return title, nil
+		}
+	}
+	named, _ := duplicateCopyTitle(title)
+	return named, nil
+}
 
 // pageDuplicationRoot is a full-page database page being copied: its name,
-// and the source its top database names (none for one its page names).
+// the source its top database names (none for one its page names), and the
+// sources of its own a copy in its workspace numbers.
 type pageDuplicationRoot struct {
 	title, namingSource string
+	numbered            map[string]bool
 	ok                  bool
+}
+
+// pageDuplicationNumbered reports whether a copy is numbered as one made in
+// its workspace is (pageDuplicationCopyTitle): not sent to another workspace
+// nor carried by a copy of other blocks.
+func pageDuplicationNumbered(app core.App, job storedPageDuplicationJob) (bool, error) {
+	if job.SourceWorkspaceID != "" {
+		return false, nil
+	}
+	placeholder, err := pageDuplicationPlaceholder(app, job.ID)
+	return placeholder == "", err
 }
 
 // loadPageDuplicationRoot is the copied root's naming; err is it not read,
@@ -37,15 +82,30 @@ func loadPageDuplicationRoot(app core.App, job storedPageDuplicationJob, sourceP
 	if err != nil || !found {
 		return pageDuplicationRoot{}, err
 	}
-	return pageDuplicationRoot{title: page.GetString("title"), namingSource: databaseNamingSource([]byte(top.Content)), ok: true}, nil
+	root := pageDuplicationRoot{title: page.GetString("title"), namingSource: databaseNamingSource([]byte(top.Content)), ok: true}
+	if several := databaseSeveralOwnSources([]byte(top.Content)); len(several) > 0 {
+		numbered, err := pageDuplicationNumbered(app, job)
+		if err != nil || !numbered {
+			return root, err
+		}
+		root.numbered = map[string]bool{}
+		for _, id := range several {
+			root.numbered[id] = true
+		}
+	}
+	return root, nil
 }
 
 // pageDuplicationSourceName is the name and formatting a copied source
 // takes: the page copy's name for the one source a full-page database's page
-// names, its own otherwise.
+// names, its own numbered as a copy for each of several its page names apart
+// from them, its own otherwise.
 func pageDuplicationSourceName(
 	job storedPageDuplicationJob, root pageDuplicationRoot, sourceID, title string, spans []graphTextSpan,
 ) (string, []graphTextSpan) {
+	if root.numbered[sourceID] {
+		return duplicateCopyName(title, spans)
+	}
 	if !root.ok || sourceID != root.namingSource || title != root.title || job.Title == title {
 		return title, spans
 	}

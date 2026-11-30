@@ -35,6 +35,8 @@
     "serviceToken": "Žeton za dostop",
     "servicePassword": "Geslo",
     "serviceKeyValue": "Ključ API",
-    "temporaryPassword": "Začasno geslo"
+    "temporaryPassword": "Začasno geslo",
+    "firstLink": "Povezava za izbiro gesla",
+    "firstLinkCode": "Koda povezave"
   }
 }

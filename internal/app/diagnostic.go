@@ -185,6 +185,17 @@ func logDiagnostic(
 		"status", status,
 		"sourcePosition", sourcePosition,
 	}
+	// A failure whose route said no more of its cause than its answer's
+	// code names the code its cause carries, as a job's line does
+	// (diagnosticCauseCode) — Leafen's own words for what stopped it, never
+	// the words of any other error, which may hold what people wrote
+	// (2026-11-29: a page read answered 500 over a stored value the API's
+	// shape refused, its line saying only "*errors.errorString").
+	if causeCode == "" || causeCode == code {
+		if inner := diagnosticCauseCode(cause, code); inner != "" {
+			causeCode = inner
+		}
+	}
 	if causeCode != "" {
 		attributes = append(attributes, "causeCode", safeDiagnosticToken(causeCode))
 	}

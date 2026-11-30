@@ -1,5 +1,6 @@
 import { compareGraphOrder, type GraphProperty, type GraphRow } from "@/contentGraph";
 import { createMyTask } from "@/databaseToolbarConfigApi";
+import { dueValue, taskWithDue } from "@/components/myTasks/myTaskDue";
 import type { DatabaseMyTask, DatabaseMyTaskSource } from "@/databaseToolbarConfigWire.generated";
 import { sendContentGraphChange } from "@/lib/contentGraphSend";
 import { readDefaultTemplateWhenMade } from "@/lib/fullPageDatabase";
@@ -94,7 +95,7 @@ export async function makeMyTaskHere(session: Session, workspaceId: string, sour
     () => sendContentGraphChange(session, source.pageId, [{ kind: "upsertRow", row }]).then(() => true), () => {}, making.template);
   const made = madeFromTemplate(session, row.id, making);
   const shown = rowWithTemplateIcon(row, template?.template);
-  rowPageMadeHere(session, shown, properties, source.pageId, workspaceId);
+  rowPageMadeHere(session, shown, properties, source.pageId, workspaceId, graph);
   void readDefaultTemplateWhenMade(session, source.pageId, source.dataSourceId, made);
   const filled = made.filled.then(() => undefined);
   filling.set(row.id, filled);
@@ -102,19 +103,18 @@ export async function makeMyTaskHere(session: Session, workspaceId: string, sour
   await Promise.all([pageReady, made.shown]);
   // The first To-do option is the first of its group the source lists (myTaskStatus.wire), as the server reads it back.
   const status = source.firstToDoOptionId ? source.statusOptions?.find(({ group }) => group === "todo") : undefined;
-  const due = source.dueDatePropertyId ? row.values[source.dueDatePropertyId]?.value : undefined;
-  const dueRange: { start?: unknown; end?: unknown } = typeof due === "string" ? { start: due } : due && typeof due === "object" ? due : {};
-  return {
+  const due = dueValue(source.dueDatePropertyId ? row.values[source.dueDatePropertyId]?.value : undefined);
+  return taskWithDue({
     rowId: row.id, pageId: source.pageId, dataSourceId: source.dataSourceId, databaseTitle: source.title,
     title: typeof title === "string" ? title : "", icon: shown.icon ?? "", iconType: (shown.iconType ?? "none") as DatabaseMyTask["iconType"],
     databaseIcon: source.icon, databaseIconType: source.iconType, canEdit: true,
     statusName: status?.name ?? "", statusColor: status?.color ?? "", statusGroup: "todo", done: false,
-    dueStart: typeof dueRange.start === "string" ? dueRange.start : "", dueEnd: typeof dueRange.end === "string" ? dueRange.end : "",
+    dueStart: "", dueEnd: "",
     titlePropertyId: source.titlePropertyId, dueDatePropertyId: source.dueDatePropertyId, assignees: [me],
     ...(source.untitledName ? { untitledName: source.untitledName } : {}),
     // Made now, so the views that never placed it show it first among those (myTasksViewOrder.ts).
     created: Date.now(),
-  };
+  }, due);
 }
 
 /** A task made on this device first, or by the server first where the source doesn't say what a task takes. */

@@ -78,6 +78,12 @@
     "added": "{{name}} è stato aggiunto al tuo spazio di lavoro",
     "addToLibrary": "Aggiungi alla raccolta di emoji dello spazio di lavoro",
     "back": "Indietro",
+    "link": {
+      "or": "o",
+      "placeholder": "Incolla il link di un'immagine...",
+      "next": "Avanti",
+      "noImage": "Nessuna immagine trovata a questo link."
+    },
     "pasteHint": "o {{mod}}+V per incollare un'immagine o un link",
     "pasteLinkHint": "Incolla il link di un'immagine con {{mod}}+V",
     "add": {

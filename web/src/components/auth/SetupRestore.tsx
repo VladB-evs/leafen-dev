@@ -8,7 +8,7 @@ import { SettingSwitch } from "@/components/admin/AdministratorSettingRows";
 import { canChooseServerFolder, chooseServerFolder, deviceFolderName, listSyncFolders, pickedFoldersOnly, type SyncFolder } from "@/lib/deviceFolder";
 import { displayDateTime } from "@/lib/displayDate";
 import { canRestartPackagedServer, restartPackagedServer } from "@/lib/packagedServerRestart";
-import { productErrorMessage } from "@/lib/productErrorPresentation";
+import { authLine, authWords, productErrorLine, sayAuthLine, type AuthLine, type AuthText } from "@/lib/authErrorPresentation";
 import { saveSession } from "@/lib/authSessionStore";
 import { thisWindowKey } from "@/lib/thisWindowWords";
 import { useSeenSetupStatus } from "@/lib/useSeenSetupStatus";
@@ -61,14 +61,18 @@ export function SetupRestore({ setupCode, setupCodeNeeded, setSetupCode, onBack 
   const [place, setPlace] = useState<SetupRestorePlace | null>(null);
   const [choice, setChoice] = useState<SetupRestoreChoice | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  // Its red line and the place's reason under it: what to say, said in the
+  // screen's language when drawn (lib/authLine.ts) — the language at the
+  // foot of a setup carried to an account being added can change while
+  // they show.
+  const [error, setError] = useState<AuthText>("");
   const [codeAsked, setCodeAsked] = useState(setupCodeNeeded);
   const [phase, setPhase] = useState<Phase>("place");
   const [byAgent, setByAgent] = useState(false);
   const [syncFolders, setSyncFolders] = useState<SyncFolder[]>([]);
   // A restore being put together: how far it has got, and why one stopped in the place's own words.
   const [restoreProgress, setRestoreProgress] = useState<AdministratorBackupProgress | null>(null);
-  const [failureReason, setFailureReason] = useState("");
+  const [failureReason, setFailureReason] = useState<AuthText>("");
   const containerFolder = useSeenSetupStatus()?.containerFolder ?? "";
   const codeGiven = useSetupStart().codeGiven;
   const field = (name: string) => fields[name] ?? "";
@@ -130,28 +134,29 @@ export function SetupRestore({ setupCode, setupCodeNeeded, setSetupCode, onBack 
     ...(secret.trim() ? { code: secret.trim(), password: secret } : {}),
   });
 
-  function failed(cause: unknown, operation: Parameters<typeof productErrorMessage>[1]) {
+  function failed(cause: unknown, operation: Parameters<typeof productErrorLine>[1]): AuthLine {
     if (cause instanceof LeafenApiError) {
-      // A code missing is asked for; a wrong one says so (productErrorMessage). Either opens its field.
+      // A code missing is asked for; a wrong one says so (productErrorLine). Either opens its field.
       if (cause.code === administratorErrorCodes.setupCodeRequired || cause.code === administratorErrorCodes.setupCodeInvalid) {
         setCodeAsked(true);
-        if (cause.code === administratorErrorCodes.setupCodeRequired) return t("setupCodeRequired");
+        if (cause.code === administratorErrorCodes.setupCodeRequired) return authWords("authGate:setupCodeRequired");
       }
-      if (cause.code === administratorErrorCodes.setupClosed) return t("setupRestoreClosed");
+      if (cause.code === administratorErrorCodes.setupClosed) return authWords("authGate:setupRestoreClosed");
       // A place missing, moved or not answering reads as one that can't be read, as before they had codes of their own.
       if (backupPlaceUnavailable(cause.code)) {
-        if (target !== "folder") return t("setupRestorePlaceUnreadable");
-        if (pickedFoldersOnly()) return t("setupRestoreFolderUnreadableDevice");
-        return containerFolder ? t("setupRestoreFolderUnreadableContainer", { folder: containerFolder }) : t("setupRestoreFolderUnreadable");
+        if (target !== "folder") return authWords("authGate:setupRestorePlaceUnreadable");
+        if (pickedFoldersOnly()) return authWords("authGate:setupRestoreFolderUnreadableDevice");
+        return containerFolder ? authWords("authGate:setupRestoreFolderUnreadableContainer", { folder: containerFolder })
+          : authWords("authGate:setupRestoreFolderUnreadable");
       }
-      if (cause.code === administratorErrorCodes.scheduledBackupInputInvalid) return t("setupRestorePlaceInvalid");
+      if (cause.code === administratorErrorCodes.scheduledBackupInputInvalid) return authWords("authGate:setupRestorePlaceInvalid");
       if (cause.code === administratorErrorCodes.scheduledBackupSnapshotUnavailable
-        || cause.code === administratorErrorCodes.replicaUnavailable) return t("setupRestoreUnavailable");
+        || cause.code === administratorErrorCodes.replicaUnavailable) return authWords("authGate:setupRestoreUnavailable");
       // Data a restore can't take says why, and what to do instead.
-      if (cause.code === administratorErrorCodes.dataBeforeSchemaBaseline) return t("setupRestoreEarlierLeafen");
-      if (cause.code === administratorErrorCodes.dataFromNewerLeafen) return t("setupRestoreNewerLeafen");
+      if (cause.code === administratorErrorCodes.dataBeforeSchemaBaseline) return authWords("authGate:setupRestoreEarlierLeafen");
+      if (cause.code === administratorErrorCodes.dataFromNewerLeafen) return authWords("authGate:setupRestoreNewerLeafen");
     }
-    return productErrorMessage(cause, operation);
+    return productErrorLine(cause, operation);
   }
 
   async function find(event?: FormEvent) {
@@ -187,7 +192,8 @@ export function SetupRestore({ setupCode, setupCodeNeeded, setSetupCode, onBack 
         setRestoreProgress(null);
         if (followed.failure) {
           setError(failed(new LeafenApiError(followed.failure.code, 422, "", followed.failure.message), "administratorScheduledBackup.restore"));
-          setFailureReason(backupFailureDetails(followed.failure.reason, followed.failure.cause, followed.failure.code, t));
+          const { reason, cause, code } = followed.failure;
+          setFailureReason(authLine((say) => backupFailureDetails(reason, cause, code, say)));
           return;
         }
       }
@@ -217,7 +223,7 @@ export function SetupRestore({ setupCode, setupCodeNeeded, setSetupCode, onBack 
     if (chosen) change("folder", chosen);
   }
 
-  const errorLine = error ? <p className={styles.error} role="alert" aria-live="assertive">{error}</p> : null;
+  const errorLine = error ? <p className={styles.error} role="alert" aria-live="assertive">{sayAuthLine(error)}</p> : null;
   if (phase !== "place") {
     return (
       <div className={styles.form} data-setup-restore>
@@ -339,7 +345,7 @@ export function SetupRestore({ setupCode, setupCodeNeeded, setSetupCode, onBack 
         </div>
       ) : null}
       {errorLine}
-      {error && failureReason ? <p className={styles.fieldHelp} data-setup-restore-reason>{failureReason}</p> : null}
+      {error && failureReason ? <p className={styles.fieldHelp} data-setup-restore-reason>{sayAuthLine(failureReason)}</p> : null}
       {restoreProgress ? <BackupProgressLine progress={restoreProgress} /> : null}
       {place && choice ? (
         <button className={styles.primary} type="button" disabled={busy} onClick={() => void restore()} data-setup-restore-confirm>

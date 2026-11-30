@@ -3,6 +3,8 @@
 package app
 
 import (
+	"encoding/base64"
+	"encoding/json"
 	"net/http"
 	"strings"
 	"sync"
@@ -18,11 +20,13 @@ import (
 // it read, and the person sees the list from the app's own bar. The app's
 // own account reading its app workspace isn't the person's data. Rows go
 // with the app or the person, and after the organization's audit retention
-// when it chose one (kept where it chose none).
+// when it chose one (kept where it chose none). The list's total counts every
+// read of those days; the things read come a window at a time, and the
+// person reads on with the window's cursor.
 
 const (
-	appDataReadsShownDays  = 30
-	appDataReadsShownItems = 200
+	appDataReadsShownDays = 30
+	appDataReadsPerWindow = 200
 )
 
 type appDataReadKey struct {
@@ -124,8 +128,10 @@ func registerAppDataReadsRoutes(event *core.ServeEvent) {
 }
 
 // appDataReadsRoute shows the person — signed in or through their key,
-// never an app's token — what an app read of theirs in the last 30 days,
-// newest first, naming what they can still read.
+// never an app's token — what an app read of theirs in the last 30 days:
+// every read counted in its total, and the things it read newest first (the
+// most read first within a day), a window at a time from the request's
+// cursor, naming what they can still read.
 func appDataReadsRoute(event *core.RequestEvent) error {
 	user, ok := authenticatedUser(event)
 	if !ok {
@@ -134,10 +140,29 @@ func appDataReadsRoute(event *core.RequestEvent) error {
 	if appTokenCall(event) {
 		return apiError(event, http.StatusForbidden, errorCodeUserKeyClosed, "An app can't see what apps read.")
 	}
+	after, err := decodeAppDataReadsCursor(event.Request.URL.Query().Get("cursor"))
+	if err != nil {
+		return apiError(event, http.StatusBadRequest, errorCodeAppPlatformInputInvalid, "Give the nextCursor of the last list, or none to start.")
+	}
 	if err := saveAppDataReads(event.App); err != nil {
 		return appPlatformFailure(event, err)
 	}
 	since := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, -appDataReadsShownDays+1)
+	params := dbx.Params{"install": event.Request.PathValue("installId"), "person": user.Id, "since": since.UnixMilli(),
+		"limit": appDataReadsPerWindow + 1}
+	answer := appDataReadsWire{Since: since.UnixMilli(), Items: []appDataReadWire{}}
+	if err := event.App.DB().NewQuery(`SELECT COALESCE(SUM([[reads]]), 0) FROM {{leafen_app_data_reads}}
+		WHERE [[install_id]] = {:install} AND [[person_id]] = {:person} AND [[day]] >= {:since}`).Bind(params).Row(&answer.Total); err != nil {
+		return appPlatformFailure(event, err)
+	}
+	// A window goes on past the last thing the one before gave, in the
+	// list's order: by its last day, then its reads, then the thing itself.
+	past := ""
+	if after != nil {
+		past = `HAVING MAX([[day]]) < {:day} OR (MAX([[day]]) = {:day} AND (SUM([[reads]]) < {:reads}
+			OR (SUM([[reads]]) = {:reads} AND ([[kind]] > {:kind} OR ([[kind]] = {:kind} AND [[target_id]] > {:target})))))`
+		params["day"], params["reads"], params["kind"], params["target"] = after.Day, after.Reads, after.Kind, after.Target
+	}
 	rows := []struct {
 		Kind    string `db:"kind"`
 		Target  string `db:"target_id"`
@@ -149,18 +174,47 @@ func appDataReadsRoute(event *core.RequestEvent) error {
 	if err := event.App.DB().NewQuery(`SELECT [[kind]], [[target_id]], SUM([[reads]]) AS [[reads]], COUNT(*) AS [[days]], MAX([[day]]) AS [[last_day]],
 			MAX([[last_at]]) AS [[last_at]]
 		FROM {{leafen_app_data_reads}} WHERE [[install_id]] = {:install} AND [[person_id]] = {:person} AND [[day]] >= {:since}
-		GROUP BY [[kind]], [[target_id]] ORDER BY [[last_day]] DESC, [[reads]] DESC LIMIT {:limit}`).
-		Bind(dbx.Params{"install": event.Request.PathValue("installId"), "person": user.Id, "since": since.UnixMilli(),
-			"limit": appDataReadsShownItems}).All(&rows); err != nil {
+		GROUP BY [[kind]], [[target_id]] ` + past + `
+		ORDER BY [[last_day]] DESC, [[reads]] DESC, [[kind]], [[target_id]] LIMIT {:limit}`).Bind(params).All(&rows); err != nil {
 		return appPlatformFailure(event, err)
 	}
-	answer := appDataReadsWire{Since: since.UnixMilli(), Items: []appDataReadWire{}}
+	if len(rows) > appDataReadsPerWindow {
+		rows = rows[:appDataReadsPerWindow]
+		last := rows[len(rows)-1]
+		answer.NextCursor = encodeAppDataReadsCursor(appDataReadsCursor{Day: last.LastDay, Reads: last.Reads, Kind: last.Kind, Target: last.Target})
+	}
 	for _, row := range rows {
-		answer.Total += row.Reads
 		answer.Items = append(answer.Items, appDataReadWire{Kind: row.Kind, TargetID: row.Target, Title: appDataReadTitle(event.App, user.Id, row.Kind, row.Target),
 			Reads: row.Reads, Days: row.Days, LastDay: row.LastDay, LastAt: row.LastAt})
 	}
 	return event.JSON(http.StatusOK, answer)
+}
+
+// appDataReadsCursor is the last thing a window of the list gave, by what
+// orders it; opaque to clients.
+type appDataReadsCursor struct {
+	Day    int64  `json:"day"`
+	Reads  int64  `json:"reads"`
+	Kind   string `json:"kind"`
+	Target string `json:"target"`
+}
+
+func encodeAppDataReadsCursor(cursor appDataReadsCursor) string {
+	encoded, _ := json.Marshal(cursor)
+	return base64.RawURLEncoding.EncodeToString(encoded)
+}
+
+// decodeAppDataReadsCursor reads a cursor the list gave; "" is the start (nil).
+func decodeAppDataReadsCursor(raw string) (*appDataReadsCursor, error) {
+	if raw = strings.TrimSpace(raw); raw == "" {
+		return nil, nil
+	}
+	cursor := appDataReadsCursor{}
+	decoded, err := base64.RawURLEncoding.DecodeString(raw)
+	if err != nil || json.Unmarshal(decoded, &cursor) != nil || cursor.Kind == "" {
+		return nil, errListWindowCursor
+	}
+	return &cursor, nil
 }
 
 // appDataReadTitle names a page or workspace the person can still read;

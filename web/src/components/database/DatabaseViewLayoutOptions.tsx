@@ -143,7 +143,7 @@ function ViewTypeLayoutOptions({ view, properties, onUpdateView, disabled, openP
             </span>
           </button>
         ) : propertyChoice("groupBy", labels.groupBy, groupId ?? "", groupable,
-          (groupBy) => onUpdateView({ ...view, config: regroupedViewConfig(view.config, groupId, groupBy, properties, "board") })))}
+          (groupBy) => onUpdateView({ ...view, config: regroupedViewConfig(view.config, groupBy, properties, "board") })))}
         {/* "열 배경색": each column tinted by its option's color (on, seen 2026-10-05); groups of what cards hold have no color. */}
         {view.type === "board" && !isBoardValueGroupProperty(properties.find((property) => property.id === groupId)) && toggle("columnColors", labels.columnColors, view.config.boardColumnColors !== false,
           (checked) => update({ boardColumnColors: checked ? undefined : false }))}

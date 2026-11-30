@@ -22,10 +22,11 @@ type mcpToolFieldNames map[string]string
 // mcpMovePagesFieldNames are notion-move-pages' inputs for the fields of the
 // row move (POST /database-rows/{rowId}/page/move) and of the conversions
 // between a page and a database's item its refusals name
-// (page_row_conversion_refusals.go, destination_refusals.go).
+// (page_row_conversion_refusals.go, destination_refusals.go), and of a
+// page's move under a new parent (destination_read_only_refusal.go).
 var mcpMovePagesFieldNames = mcpToolFieldNames{
 	"targetDataSourceId": "new_parent.data_source_id", "dataSourceId": "new_parent.data_source_id",
-	"targetPageId": "new_parent.page_id", "targetTeamspaceId": "new_parent",
+	"targetPageId": "new_parent.page_id", "parentId": "new_parent.page_id", "targetTeamspaceId": "new_parent",
 	"pageId": "page_or_database_ids", "rowId": "page_or_database_ids",
 	"acceptDroppedPropertyIds": "drop_values",
 }

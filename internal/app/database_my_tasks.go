@@ -116,15 +116,27 @@ func readDatabaseMyTasks(ctx context.Context, app core.App, principalID string, 
 		}
 		databases = kept
 	}
-	if len(databases) > maxMyTaskDatabases {
-		databases, response.Truncated = databases[:maxMyTaskDatabases], true
-	}
 	whose := myTasksOwn
 	if everyone {
 		whose = myTasksEveryoneTheirsFirst
 	}
 	reading := newMyTaskReading(ctx, app, principalID, workspace, whose)
+	// The list holds the first maxMyTaskDatabases the person reads, and says
+	// more follow past them; one they don't read takes no place.
+	read := 0
 	for _, database := range databases {
+		listed, err := reading.listed(database)
+		if err != nil {
+			return response, err
+		}
+		if !listed {
+			continue
+		}
+		if read == maxMyTaskDatabases {
+			response.Truncated = true
+			break
+		}
+		read++
 		tasks, truncated, _, err := reading.tasks(database, myTasksCursor{}, maxMyTasksPerDatabase)
 		if err != nil {
 			return response, err
@@ -177,8 +189,9 @@ func myTaskDatabaseWritable(app core.App, principalID, pageID string) (bool, err
 	return err == nil, nil
 }
 
-// readMyTaskDatabases reads the workspace's task databases, in the trash or
-// not, without asking who may read them.
+// readMyTaskDatabases reads every task database of the workspace whose
+// source is out of the trash, without asking who may read them: each reader
+// leaves out those the person doesn't read before it counts any.
 func readMyTaskDatabases(app core.App, workspace workspaceAuthorization) ([]storedMyTaskDatabase, error) {
 	databases := []storedMyTaskDatabase{}
 	if err := app.DB().NewQuery(`
@@ -190,9 +203,9 @@ func readMyTaskDatabases(app core.App, workspace workspaceAuthorization) ([]stor
 		WHERE [[feature]].[[workspace_id]] = {:workspaceId} AND [[feature]].[[owner]] = {:owner}
 			AND json_extract([[feature]].[[tasks_json]], '$.enabled') = 1
 			AND ` + databaseSourceNotTrashedSQL("[[source]].[[id]]") + `
-		ORDER BY [[source]].[[page_id]], [[feature]].[[data_source_id]] LIMIT {:limit}
+		ORDER BY [[source]].[[page_id]], [[feature]].[[data_source_id]]
 	`).Bind(dbx.Params{
-		"workspaceId": workspace.WorkspaceID, "owner": workspace.OwnerID, "limit": maxMyTaskDatabases + 1,
+		"workspaceId": workspace.WorkspaceID, "owner": workspace.OwnerID,
 	}).All(&databases); err != nil {
 		return nil, err
 	}
@@ -335,12 +348,31 @@ func loadMyTasksInDatabase(
 		task.Assignees = peopleInValue(rawByRow[row.ID][roles.AssigneePropertyID])
 		task.Title, _ = values[titleID].(string)
 		task.StatusName, task.StatusColor, task.StatusGroup, task.Done = status.describe(values[roles.StatusPropertyID])
-		if due, ok := values[roles.DueDatePropertyID].(map[string]any); ok && roles.DueDatePropertyID != "" {
-			task.DueStart, task.DueEnd = mapString(due, "start"), mapString(due, "end")
+		if roles.DueDatePropertyID != "" {
+			task.Due = myTaskDue(values[roles.DueDatePropertyID])
+		}
+		if task.Due != nil {
+			task.DueStart, task.DueEnd = task.Due.Start, task.Due.End
 		}
 		tasks = append(tasks, task)
 	}
 	return tasks, truncated, last, nil
+}
+
+// myTaskDue is a task's due date as its database keeps it: its days with
+// the time zone it keeps its times on, its reminder and its deadline, so
+// that My tasks shows and edits the whole date, as the task's own table does
+// (2026-11-29: a date changed there lost its reminder, deadline and zone, and
+// kept the old offset across a summer-time switch); nil for none.
+func myTaskDue(value any) *databaseMyTaskDueWire {
+	date, ok := canonicalGraphDateValue(value)
+	if !ok {
+		return nil
+	}
+	return &databaseMyTaskDueWire{
+		Start: mapString(date, "start"), End: mapString(date, "end"),
+		TimeZone: mapString(date, "timeZone"), Reminder: mapString(date, "reminder"), Deadline: mapString(date, "deadline"),
+	}
 }
 
 // The status groups a task's status sits in, by Notion's order.

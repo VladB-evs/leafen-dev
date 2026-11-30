@@ -78,6 +78,12 @@
     "added": "Emoji {{name}} bolo pridané do vášho pracovného priestoru",
     "addToLibrary": "Pridať do knižnice emoji v pracovnom priestore",
     "back": "Späť",
+    "link": {
+      "or": "alebo",
+      "placeholder": "Prilepte odkaz na obrázok…",
+      "next": "Ďalej",
+      "noImage": "Na tomto odkaze sa nenašiel žiadny obrázok."
+    },
     "pasteHint": "alebo {{mod}}+V na vloženie obrázka alebo odkazu",
     "pasteLinkHint": "Odkaz na obrázok vložíte pomocou {{mod}}+V",
     "add": {

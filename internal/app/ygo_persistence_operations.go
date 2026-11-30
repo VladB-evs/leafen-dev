@@ -114,14 +114,20 @@ func (p *pocketBaseYgoPersistence) operationStop(startedBeforeShutdown bool) con
 // statements stop with stop (sqlite_write_gate.go): a write still running
 // when a closing server stops it is rolled back and refused as canceled
 // before the server ends, rather than ended with it unanswered. A write
-// whose commit began is kept.
-func (p *pocketBaseYgoPersistence) runOperationTransaction(stop context.Context, write func(core.App) error) error {
+// whose commit began is kept, and noted kept for the request it was made
+// for, asked from its context (noteRequestWriteKept).
+func (p *pocketBaseYgoPersistence) runOperationTransaction(asked, stop context.Context, write func(core.App) error) error {
 	err := p.app.RunInTransaction(func(txApp core.App) error {
 		defer interruptWriteStatementsOn(p.app, stop)()
+		// The pair work it records is its mutation's to wait for (database_relation_pair_settle.go).
+		defer holdDatabaseRelationPairSettlement(txApp, asked)()
 		return write(txApp)
 	})
 	if err != nil && stop != nil && stop.Err() != nil {
 		return context.Canceled
+	}
+	if err == nil {
+		noteRequestWriteKept(asked)
 	}
 	return err
 }

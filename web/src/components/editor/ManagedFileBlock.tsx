@@ -1,7 +1,6 @@
 import { FileUploadIcon } from "@/icons/leafen";
 import { fileKindIcon, fileRowKindOf } from "./fileKindIcon";
-import { documentKindOf, embedDocumentKind } from "@/lib/documentKinds";
-import { openDocumentPreview } from "@/components/apps/DocumentPreview";
+import { fileOpening, type FileDocumentApp } from "@/components/apps/fileOpenRule";
 import type { GraphBlock } from "../../contentGraph";
 import type { Session } from "../../types";
 import { formatFileSize } from "../database/files";
@@ -13,43 +12,42 @@ type ManagedFileBlockProps = {
   block: GraphBlock; session: Session | null; readOnly?: boolean; onReplace?: () => void;
   /**
    * The document app for the file's format: pressing the row opens the file in
-   * it, as Notion's row opens its preview (seen 2026-11-05).
+   * it, as Notion's row opens its preview (seen 2026-11-05; fileOpenRule.ts).
    */
-  documentApp?: { name: string; open: () => void };
+  documentApp?: FileDocumentApp;
+  /** What a press opens instead of the rule's, as a phone's sheet embed opening its sheet (phoneEmbedForm). */
+  onPreview?: () => void;
   /** The page and workspace the block is on, for Leafen's preview to add the file to another page. */
   pageId?: string;
   workspaceId?: string;
 };
 
-export function ManagedFileBlock({ block, session, readOnly = false, onReplace, documentApp, pageId, workspaceId }: ManagedFileBlockProps) {
+export function ManagedFileBlock({ block, session, readOnly = false, onReplace, documentApp, onPreview, pageId, workspaceId }: ManagedFileBlockProps) {
   const fileName = String(block.content.name ?? blockItemText("file.label"));
   const size = Number(block.content.size);
   // A file an import brought shows no size, as Notion's ZIP import's (seen 2026-11-12).
   const fileSize = block.content.sizeHidden === true ? ""
     : formatFileSize(Number.isFinite(size) && size >= 0 ? size : undefined) || blockItemText("file.label");
   const actions = useBlockFileActions(block, session);
-  const kind = documentKindOf(fileName, String(block.content.contentType ?? ""));
   const rowKind = fileRowKindOf(fileName, String(block.content.contentType ?? ""));
   // A file of no kind is a page with an arrow up, as Notion's uploaded zip (seen 2026-11-05).
   const KindIcon = fileKindIcon(rowKind, FileUploadIcon);
-  // Without a document app for the format, Leafen's own preview shows a Word,
-  // Excel, PowerPoint or PDF file, as Notion's row opens its preview (2026-11-05;
-  // a PDF opened a new tab, 2026-11-06), and the kin its engines read as an
-  // embed draws them (Notion's row of an .xls or .ods file opens its preview of
-  // the sheet, seen 2026-11-15 twice); a CSV file's row opens it as before.
-  const drawn = embedDocumentKind(fileName, String(block.content.contentType ?? ""));
-  const previewKind = !documentApp && session && block.content.fileId
-    ? kind === "pdf" ? kind : drawn && drawn !== "csv" ? drawn : null : null;
-  const open = documentApp ? documentApp.open : previewKind
-    ? () => openDocumentPreview({ name: fileName, kind: previewKind, resolve: actions.resolve, download: actions.download,
-      pageId, blockId: block.id, workspaceId })
-    : actions.open;
+  // Pressed, the row opens the file by the one rule (fileOpenRule.ts): its
+  // document app, else Leafen's own preview of a Word, Excel, PowerPoint or
+  // PDF file, as Notion's row opens its preview (2026-11-05), and of the kin
+  // its engines read (Notion's row of an .xls or .ods file opens its preview
+  // of the sheet, seen 2026-11-15 twice), signed in; else a tab or a download
+  // as before (a CSV file too).
+  const opening = fileOpening(documentApp,
+    { name: fileName, contentType: String(block.content.contentType ?? ""), fileId: String(block.content.fileId ?? "") || undefined },
+    session ? { resolve: actions.resolve, download: actions.download, pageId, blockId: block.id, workspaceId } : null);
+  const open = onPreview ?? (opening ? opening.open : actions.open);
   return <figure className={styles.fileBlock} contentEditable={false} data-read-only={readOnly ? "true" : undefined}>
     <div className={styles.fileCard}>
       <span className={styles.fileIcon} data-kind={rowKind ?? undefined}><KindIcon size="wide" aria-hidden="true" /></span>
       <button type="button" className={styles.fileInfo} disabled={!actions.available} onClick={open}
-        aria-label={documentApp ? blockItemText("file.openNamedInApp", { fileName, app: documentApp.name })
-          : previewKind ? blockItemText("file.previewNamed", { fileName })
+        aria-label={opening?.way === "app" ? blockItemText("file.openNamedInApp", { fileName, app: opening.appName })
+          : opening || onPreview ? blockItemText("file.previewNamed", { fileName })
           : blockItemText(actions.downloadsOnOpen ? "file.downloadNamed" : "file.openNamed", { fileName })} data-file-open>
         <span className={styles.fileName}>{fileName}</span>
         <span className={styles.fileMeta}>{actions.error ? blockItemText(actions.blocked ? "file.downloadBlocked" : "file.loadFailed") : fileSize}</span>

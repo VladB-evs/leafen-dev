@@ -21,7 +21,7 @@ import (
 // do every key (userKeyPolicyDenial, filterMCPClientApprovedWorkspaces).
 func authorizeManualMCPCompletion(app core.App, ownerID string, connectionID string, input mcpConnectionInput,
 	created int64, expiresAt int64) error {
-	if err := authorizeWorkspaceSet(app, ownerID, input.WorkspaceIDs, permissionWorkspaceRead); err != nil {
+	if err := authorizeGuestConnectionWorkspaces(app, ownerID, input.WorkspaceIDs); err != nil {
 		return err
 	}
 	agent := agentConnectionRequest(input.RequestID)

@@ -3,6 +3,7 @@ import type { ContentGraph, GraphRow } from "@/contentGraph";
 import { collectAuthenticatedContentGraph, collectContentGraphStructure } from "@/lib/authenticatedContentGraph";
 import { sendContentGraphChange } from "@/lib/contentGraphSend";
 import { newId } from "@/lib/ids";
+import { rowAsShown, rowPlaceAsWritten } from "@/lib/rowPlaceKept";
 import { dataSourcePage } from "@/lib/dataSourcePage";
 import { graphPositionBetween } from "@/lib/nativeBoardProductAdapter";
 import type { DbProperty, Page } from "@/lib/types";
@@ -84,8 +85,10 @@ export function useStandaloneRelationRows(session: Session, containerPageId: str
     if (!source) return false;
     // Kept for a server out of reach, it waits to be sent, as a change made in its database does.
     await sendContentGraphChange(session, source.pageId ?? containerPageId ?? "", [{ kind: "upsertRow", row }]);
-    // The name typed follows at once, before this draws again.
-    const next = graphNow.current && { ...graphNow.current, rows: [...graphNow.current.rows.filter(({ id }) => id !== row.id), row] };
+    // The name typed follows at once, before this draws again, over the values the row read has.
+    const read = graphNow.current?.rows.find(({ id }) => id === row.id);
+    const shown = rowAsShown(read ? { ...read, ...row, values: { ...read.values, ...row.values } } : row);
+    const next = graphNow.current && { ...graphNow.current, rows: [...graphNow.current.rows.filter(({ id }) => id !== row.id), shown] };
     graphNow.current = next;
     if (next && containerPageId) setHeld({ pageId: containerPageId, graph: next });
     return true;
@@ -108,7 +111,9 @@ export function useStandaloneRelationRows(session: Session, containerPageId: str
     const current = graphNow.current;
     const row = current?.rows.find(({ id }) => id === rowId);
     const titleId = row && current?.properties.find((property) => property.dataSourceId === row.dataSourceId && property.type === "title")?.id;
-    if (row && titleId) await write({ ...row, values: { ...row.values, [titleId]: { type: "title", value: title } } });
+    // Its name alone, where it stands now: the row's other values and its
+    // place, as read here, would write back over what was changed since.
+    if (row && titleId && current) await write(rowPlaceAsWritten(current, { ...row, values: { [titleId]: { type: "title", value: title } } }));
   }, [write]);
   // A row just made, taken back: out of the read at once, then out of its database.
   const discardRow = useCallback(async (rowId: string) => {

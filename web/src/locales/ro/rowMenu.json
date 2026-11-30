@@ -47,8 +47,6 @@
     "duplicateWithContent": "Duplică cu conținut",
     "duplicateWithoutContent": "Duplică fără conținut",
     "duplicateToPrivate": "Duplică în privat",
-    "duplicateToWorkspace": "Duplică în",
-    "duplicateTo": "Duplică în",
     "unlockForMe": "Deblochează-mi",
     "lockForMeAgain": "Blochează-mi din nou",
     "suggestEdits": "Sugerează modificări",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Jurnal de citire",
     "send": "Trimite"
+  },
+  "dimmed": {
+    "copyContents": "Un oaspete fără acces complet nu poate copia conținutul acestei pagini.",
+    "export": "Un oaspete fără acces complet nu poate exporta această pagină.",
+    "move": "Mutarea acestei pagini necesită acces complet la ea.",
+    "trash": "Pentru a muta această pagină la coș, este nevoie de drept de editare la pagina părinte."
   },
   "customize": {
     "pageComments": "Discuții pe pagină",
@@ -92,6 +96,8 @@
     "subscribedRepliesAndMentions": "V-ați abonat la răspunsuri și @mențiuni",
     "copiedLink": "Linkul paginii a fost copiat în clipboard",
     "couldntChangeIcon": "Nu s-a putut schimba pictograma",
+    "couldntChangeCover": "Nu s-a putut schimba coperta.",
+    "couldntChangePageStyle": "Nu s-a putut schimba stilul paginii.",
     "couldntCopyLink": "Nu s-a putut copia linkul",
     "couldntUpdateFavorites": "Nu s-au putut actualiza favoritele",
     "couldntDuplicatePage": "Nu s-a putut duplica pagina",
@@ -162,6 +168,7 @@
     "removeTitle": "Elimină {{name}}",
     "removeDetail": "{{name}} se va deconecta de la această pagină. Continuați?",
     "removeConfirm": "Confirmă",
+    "added": "{{name}} are acum acces la această pagină și la paginile din interiorul ei.",
     "unlinkInheritedTitle": "Deconectați {{name}} și nu mai urmați partajarea paginii părinte?",
     "unlinkInheritedDetail": "Această pagină nu va mai urma setările de partajare ale paginii părinte și își va păstra propriile setări. Un administrator poate readuce setările paginii părinte mai târziu.",
     "unlinkInheritedConfirm": "Deconectați și dezvinculați",

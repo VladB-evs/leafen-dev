@@ -13,6 +13,7 @@ import { AuthGate } from "./AuthGate";
 import { useViewEntryFocus } from "@/lib/viewEntryFocus";
 import styles from "../AuthGate.module.css";
 import { errorField } from "@/lib/errorField";
+import { passkeyUnavailableKey } from "@/lib/passkeyUnavailable";
 
 // A native app's RP lives on its server's browser origin. This page never
 // stores the app login's bearer credential; only a PKCE-bound completion
@@ -106,7 +107,7 @@ export function PasskeyBrowserPage({ initialSession }: { initialSession: Session
       : <><h2>{t("continueWithPasskey")}</h2><p>{t("passkeysDescription")}</p>
         {capacity ? <div className={styles.notice}><p>{t("authGate:sessionCapacityBody")}</p><button className={styles.primary} disabled={busy} onClick={() => void signIn(true)}>{t("authGate:replaceOldestSession")}</button></div>
           : <button className={styles.primary} disabled={busy || !capability?.available || capability.origin !== window.location.origin || !browserPasskeysAvailable()} onClick={() => void signIn()}>{t("continueWithPasskey")}</button>}
-        {capability && !capability.available ? <p>{t("passkeyUnavailable")}</p> : null}
+        {capability && !capability.available ? <p>{t(passkeyUnavailableKey(capability))}</p> : null}
         {capability?.available && (capability.origin !== window.location.origin || !browserPasskeysAvailable()) ? <p>{t("passkeyDeviceUnsupported")}</p> : null}
         {busy ? <button className={styles.secondary} onClick={() => { abort.current?.abort(); setError(t("passkeyCancelled")); }}>{t("managedUsersCancel")}</button> : null}
       </>}

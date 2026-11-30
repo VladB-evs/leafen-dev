@@ -69,7 +69,7 @@ func fetchMCPBlock(ctx context.Context, app core.App, block storedNotionBlock, i
 	if !mcpAuthorityReachesPage(app, authority, authorization.Page) {
 		return nil, notionMCPFetchOutput{}, errMCPFetchNothing
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: authorization.Workspace.WorkspaceID,
 	}, permissionWorkspaceRead)
 	if err != nil || workspace.WorkspaceID != authorization.Workspace.WorkspaceID {

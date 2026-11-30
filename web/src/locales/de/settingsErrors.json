@@ -3,6 +3,7 @@
   "requestFailed": "Wir konnten diese Anfrage nicht abschließen. Bitte versuche es erneut.",
   "serverNotAnswering": "Der Server antwortet nicht",
   "writeUncertain": "Der Server hat nicht geantwortet, daher ist nicht bekannt, ob dies gespeichert wurde. Sobald du verbunden bist, wird es erneut gelesen.",
+  "writeUncertainTryAgain": "Der Server hat nicht geantwortet, daher ist unklar, ob dies übernommen wurde. Versuche es erneut, sobald die Verbindung steht.",
   "serverUnreachable": "Der Server ist nicht erreichbar. Versuche es erneut, sobald die Verbindung besteht.",
   "readUnanswered": "Der Server ist nicht erreichbar. Sobald du verbunden bist, wird es erneut gelesen.",
   "unreachableOpenPage": "Seite konnte nicht geöffnet werden: Der Server ist nicht erreichbar.",

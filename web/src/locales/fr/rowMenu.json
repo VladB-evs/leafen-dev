@@ -47,8 +47,6 @@
     "duplicateWithContent": "Dupliquer avec les données",
     "duplicateWithoutContent": "Dupliquer sans les données",
     "duplicateToPrivate": "Dupliquer vers Pages privées",
-    "duplicateToWorkspace": "Dupliquer vers",
-    "duplicateTo": "Dupliquer vers",
     "unlockForMe": "Déverrouiller pour moi",
     "lockForMeAgain": "Verrouiller à nouveau pour moi",
     "suggestEdits": "Suggérer des modifications",
@@ -64,6 +62,12 @@
     "beta": "Bêta",
     "readLog": "Journal de lecture",
     "send": "Envoyer"
+  },
+  "dimmed": {
+    "copyContents": "Un invité·e sans accès complet ne peut pas copier le contenu de cette page.",
+    "export": "Un invité·e sans accès complet ne peut pas exporter cette page.",
+    "move": "Déplacer cette page nécessite un accès complet à celle-ci.",
+    "trash": "Déplacer cette page dans la corbeille nécessite l’accès en modification à la page parente."
   },
   "customize": {
     "pageComments": "Discussions sur la page",
@@ -92,6 +96,8 @@
     "subscribedRepliesAndMentions": "Vous êtes désormais abonné(e) aux réponses et @mentions",
     "copiedLink": "Lien de la page copié dans le presse-papiers",
     "couldntChangeIcon": "Impossible de modifier l’icône",
+    "couldntChangeCover": "Impossible de changer l’image de couverture",
+    "couldntChangePageStyle": "Impossible de changer le style de la page",
     "couldntCopyLink": "Impossible de copier le lien",
     "couldntUpdateFavorites": "Impossible de mettre à jour les favoris",
     "couldntDuplicatePage": "Impossible de dupliquer la page",
@@ -162,6 +168,7 @@
     "removeTitle": "Supprimer {{name}}",
     "removeDetail": "{{name}} sera déconnecté de cette page. Continuer ?",
     "removeConfirm": "Confirmer",
+    "added": "{{name}} a désormais accès à cette page et à ses sous-pages.",
     "unlinkInheritedTitle": "Déconnecter {{name}} et ne plus suivre le partage de la page parente ?",
     "unlinkInheritedDetail": "Cette page ne suivra plus les paramètres de partage de sa page parente et conservera les siens. Un administrateur pourra rétablir ceux de la page parente plus tard.",
     "unlinkInheritedConfirm": "Déconnecter et dissocier",

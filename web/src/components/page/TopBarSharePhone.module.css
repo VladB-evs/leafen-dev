@@ -305,26 +305,22 @@
   text-align: start;
 }
 
-/* The question in the room its answer and "›" leave, going on to a next line
-   between words where it doesn't fit — Notion's runs past the screen — so the
-   answer shows whole (TopBarShareAdvanced.module.css). */
-.advancedRow > span:nth-child(2) {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-}
-
 .advancedRow .generalTile svg {
   width: 20px;
   height: 20px;
 }
 
+/* The answer and its "›" one piece, 10px apart: they go to a next line together. */
 .advancedValue {
+  display: flex;
   flex: none;
+  align-items: center;
+  gap: 10px;
   color: var(--text-secondary);
   white-space: nowrap;
 }
 
-.advancedRow > svg:last-child {
+.advancedValue > svg {
   flex: none;
   width: 18px;
   height: 18px;

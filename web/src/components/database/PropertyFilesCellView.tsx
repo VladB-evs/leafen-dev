@@ -9,7 +9,7 @@ import type { PublicFileUrl } from "@/lib/publicFileUrls";
 import { safeStoredFileUrl } from "@/lib/urls";
 import type { UploadProgress } from "@/lib/storage";
 import type { FileAttachment } from "@/lib/types";
-import { AttachmentOpenLink } from "./AttachmentOpenLink";
+import { AttachmentOpenLink, type AttachmentPlace } from "./AttachmentOpenLink";
 import { fileAttachmentAddress, fileNameFromUrl, isImageAttachment } from "./files";
 import { DotsHorizontal, FileBlank } from "../icons";
 import { DragHandleIcon } from "@/icons/leafen";
@@ -109,16 +109,19 @@ export function PropertyFileOpenLink({
   file,
   className,
   ariaLabel,
+  place,
   children,
 }: {
   file: FileAttachment;
   className: string;
   ariaLabel: string;
+  /** The database page and the files property holding the file. */
+  place?: AttachmentPlace;
   children: ReactNode;
 }) {
   const href = useWorkspaceFileUrl(fileAttachmentAddress(file), ["data:image/", "data:application/pdf"]);
   return (
-    <AttachmentOpenLink file={file} href={href} className={className} ariaLabel={ariaLabel}>
+    <AttachmentOpenLink file={file} href={href} className={className} ariaLabel={ariaLabel} place={place}>
       {children}
     </AttachmentOpenLink>
   );
@@ -132,10 +135,10 @@ export function PropertyFileOpenLink({
  * the line 40 high with its 24px ⠿ (Notion's, seen 2026-11-16: 232×40, the
  * picture 16 high 8px down).
  */
-function FileMenuImage({ file }: { file: FileAttachment }) {
+function FileMenuImage({ file, place }: { file: FileAttachment; place?: AttachmentPlace }) {
   const picture = useWorkspaceFile(fileAttachmentAddress(file), ["data:image/"], { width: filePreviewWidth(180) });
   return (
-    <PropertyFileOpenLink file={file} className={styles.fileMenuImage} ariaLabel={i18next.t("propertyCell:open", { name: file.name })}>
+    <PropertyFileOpenLink file={file} className={styles.fileMenuImage} ariaLabel={i18next.t("propertyCell:open", { name: file.name })} place={place}>
       {picture.url || picture.failedStatus
         ? <FilePicture url={picture.url} refused={Boolean(picture.failedStatus)} />
         : <span className={styles.fileMenuImageEmpty} />}
@@ -143,12 +146,13 @@ function FileMenuImage({ file }: { file: FileAttachment }) {
   );
 }
 
-function FileMenuText({ file }: { file: FileAttachment }) {
+function FileMenuText({ file, place }: { file: FileAttachment; place?: AttachmentPlace }) {
   return (
     <PropertyFileOpenLink
       file={file}
       className={styles.fileMenuText}
       ariaLabel={i18next.t("propertyCell:open", { name: file.name })}
+      place={place}
     >
       <span>{file.name}</span>
     </PropertyFileOpenLink>
@@ -157,6 +161,7 @@ function FileMenuText({ file }: { file: FileAttachment }) {
 
 export function PropertyFileListItem({
   file,
+  place,
   reorder,
   neighbours,
   fileMenuId,
@@ -177,6 +182,8 @@ export function PropertyFileListItem({
   removeFile,
 }: {
   file: FileAttachment;
+  /** The database page and the files property holding the file. */
+  place?: AttachmentPlace;
   reorder: DragReorder;
   neighbours: { above?: string; below?: string };
   fileMenuId: string | null;
@@ -212,7 +219,7 @@ export function PropertyFileListItem({
         onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); }}>
         <DragHandleIcon size="small" aria-hidden="true" />
       </span>
-      {picture ? <FileMenuImage file={file} /> : <FileThumb file={file} className={styles.fileMenuThumb} iconSize="regular" />}
+      {picture ? <FileMenuImage file={file} place={place} /> : <FileThumb file={file} className={styles.fileMenuThumb} iconSize="regular" />}
       {picture ? null : isRenaming ? (
         <input
           className={styles.fileRenameInput}
@@ -235,7 +242,7 @@ export function PropertyFileListItem({
             if (event.key === "Escape") cancelRename();
           }}
         />
-      ) : <FileMenuText file={file} />}
+      ) : <FileMenuText file={file} place={place} />}
       <button
         ref={fileMenuId === file.id ? fileMenuTriggerRef : undefined}
         type="button"

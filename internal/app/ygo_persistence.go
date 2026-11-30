@@ -84,6 +84,8 @@ func recordPageHistoryCollaborationUpdate(
 	if err != nil {
 		return err
 	}
+	// Typing gone on in a version is read again by a panel open on the page's updates (page_updates_room_word.go).
+	announcePageUpdatesAfterCommit(app, pageID)
 	if !extended {
 		payload, err := json.Marshal(pageHistoryEventEnvelope{
 			Format: 1, Update: append([]byte(nil), update...), TextDeltas: deltas,
@@ -348,7 +350,7 @@ func (p *pocketBaseYgoPersistence) mutateRoomDocumentContext(
 	}
 
 	var recovered *ygoStructuralRecovery
-	err = p.runOperationTransaction(p.operationStop(startedBeforeShutdown), func(txApp core.App) (err error) {
+	err = p.runOperationTransaction(parent, p.operationStop(startedBeforeShutdown), func(txApp core.App) (err error) {
 		// The blocks a change writes raise their workspace's revisions once
 		// (block_revision_hold_schema.go).
 		release, err := holdBlockRevisions(txApp, room)

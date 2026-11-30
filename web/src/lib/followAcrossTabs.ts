@@ -5,7 +5,9 @@
 // often as the shown one). What a tab learns of such a state, read or
 // written, it tells the others on this server (BroadcastChannel), under the
 // state's topic; a tab that knows an answer newer than its own wait asks
-// nothing. Only a tab in sight asks; one behind follows what it hears and,
+// nothing. Only a tab in sight asks — but where a screen waits for the
+// person's doing in another window, for a while after it went behind too
+// (`behindFor`); one behind follows what it hears and,
 // coming back in sight, asks once at once if it knows nothing fresh. Of two
 // tabs in sight the one that read last goes on, the other waits half a
 // wait longer, so a tab that closes or goes behind is taken over. The app's
@@ -79,6 +81,13 @@ export function hearTabs(topic: string, heard: Heard): () => void {
 const inSight = () => document.visibilityState === "visible";
 
 /**
+ * How long a screen waiting for the person's doing in another window asks
+ * behind (`behindFor`): the ten minutes a connection or sign-in code lasts,
+ * after which it asks again as it comes back in sight.
+ */
+export const WAITING_BEHIND_MS = 10 * 60_000;
+
+/**
  * Reads a followed state once now, for this tab and the others, and while
  * `following` goes on as followAcrossTabs; `heard` hears every answer any of
  * the person's tabs reads of it. Until the returned stop.
@@ -98,13 +107,20 @@ export function readAndFollow(topic: string, every: number, following: boolean, 
  * told within the wait, else its own read; without, the first ask is a wait
  * from now. With `behind` a tab behind asks too, still one for all: a state
  * the app needs while none of its tabs is in sight (the app's notifications).
+ * With `behindFor` it asks behind for that long after it went out of sight:
+ * a screen waiting for what the person does in another window — an agent
+ * connecting, a command from the terminal — where they are meanwhile, so it
+ * shows what happened as they come back rather than a moment after.
  * Until the returned stop.
  */
 export function followAcrossTabs(topic: string, every: number, read: () => Promise<unknown>,
-  heard: Heard, { now = false, behind = false }: { now?: boolean; behind?: boolean } = {}): () => void {
+  heard: Heard, { now = false, behind = false, behindFor = 0 }: { now?: boolean; behind?: boolean; behindFor?: number } = {}): () => void {
   let live = true;
   let timer = 0;
   let asking = false;
+  // When this tab went out of sight, for a follow that goes on behind for a while.
+  let outOfSightAt = inSight() ? 0 : Date.now();
+  const asks = () => behind || inSight() || Date.now() - outOfSightAt < behindFor;
   const notBefore = now ? 0 : Date.now() + every;
   const stopHearing = hearTabs(topic, heard);
   // When this tab asks next: a wait after its own answer, a wait and a half after another tab's.
@@ -114,7 +130,7 @@ export function followAcrossTabs(topic: string, every: number, read: () => Promi
   };
   const look = () => {
     window.clearTimeout(timer);
-    if (!live || asking || (!behind && !inSight())) return;
+    if (!live || asking || !asks()) return;
     const wait = due() - Date.now();
     if (wait > 0) {
       timer = window.setTimeout(look, wait);
@@ -130,7 +146,8 @@ export function followAcrossTabs(topic: string, every: number, read: () => Promi
     });
   };
   const comeBack = () => {
-    if (behind || inSight()) look();
+    outOfSightAt = inSight() ? 0 : outOfSightAt || Date.now();
+    if (asks()) look();
     else window.clearTimeout(timer);
   };
   const answer = latest.get(topic)?.answer;

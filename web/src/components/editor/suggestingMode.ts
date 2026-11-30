@@ -1,7 +1,8 @@
 import { createContext, useContext } from "react";
 import type { SuggestionCreateInput } from "@/commentWire.generated";
 import type { PressMarked } from "@/lib/ownSuggestionEvents";
-export type SuggestedReceipt = { id: string };
+/** The suggestion an edit made or grew, and whether the edit started it. */
+export type SuggestedReceipt = { id: string; started?: boolean };
 
 /** A suggested edit to a block's text, without the IDs the comment service gives it, and when it was asked for. */
 export type SuggestedEdit = PressMarked<Omit<SuggestionCreateInput, "id" | "requestId">>;
@@ -15,6 +16,8 @@ export type SuggestedEdit = PressMarked<Omit<SuggestionCreateInput, "id" | "requ
 export type SuggestingMode = {
   active: boolean;
   suggest(edit: SuggestedEdit): Promise<SuggestedReceipt | void>;
+  /** Rejects the person's own open suggestion, as their undo takes back one an edit started; false when it is not there. */
+  takeBack?(suggestionId: string): Promise<boolean>;
   /** Turns suggesting on or off, where the person may suggest edits to the page. */
   onChange?(active: boolean): void;
   /** A database page shown in a peek, whose selection toolbar has no suggesting

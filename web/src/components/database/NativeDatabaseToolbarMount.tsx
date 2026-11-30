@@ -445,7 +445,7 @@ export function NativeDatabaseToolbarMount({
           const row = looked !== made ? tableAdapter.publishCreatedRow(looked, graphCurrent(context)) ?? made : made;
           // Its page opens with the body copied here; the row shown meanwhile is this New's own change.
           await given?.shown;
-          onRowCreatedRef.current?.(row.id);
+          onRowCreatedRef.current?.(row.id, row);
           if (session && given) {
             fillRowFromTemplate(session, row, template.id, (filled) => tableAdapter.publishCreatedRow(filled, () => true),
               (rowId) => shownRows.current.find(({ id }) => id === rowId), (error) => onErrorRef.current(error), given);

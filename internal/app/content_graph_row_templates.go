@@ -2,6 +2,7 @@ package app
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -82,6 +83,15 @@ func takeRowTemplateFills(input *graphMutationInput) ([]graphRowTemplateFill, ma
 		}
 		if len(fill.Blocks) > maxGraphMutationOperations {
 			return nil, nil, refused("rowTemplates[].blocks hold at most as many blocks as one change")
+		}
+		// Its words are read as a change's are (liftGraphBlockStoredText), refused here, before the rows are written.
+		for at, block := range fill.Blocks {
+			if _, text := graphTextBlockTypes[block.Type]; !text {
+				continue
+			}
+			if key, form := unreadStoredBlockText(block.Content); key != "" {
+				return nil, nil, refused(fmt.Sprintf("rowTemplates[%d].blocks[%d].content.%s is %s", index, at, key, form))
+			}
 		}
 	}
 	return fills, rows, nil

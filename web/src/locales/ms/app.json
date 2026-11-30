@@ -21,6 +21,8 @@
     "accept": "Guna kunci baharu"
   },
   "serverMoved": {
+    "addressNotLeafen": "Alamat ini tidak sampai ke Leafen sekarang: sesuatu yang lain menjawab di tempatnya. Semak alamat itu, atau tanya pentadbir sama ada alamat Leafen telah berubah.",
+    "addressNotLeafenQuick": "Alamat sementara ini tidak lagi sampai ke Leafen: ia berubah setiap kali Leafen dimulakan semula. Minta alamat baharu daripada pentadbir.",
     "text": "Data pelayan ini telah dipindahkan ke pelayan lain. Perubahan yang dibuat di sini tidak disimpan.",
     "textNoAddress": "Data pelayan ini telah dipindahkan ke pelayan lain. Perubahan yang dibuat di sini tidak disimpan. Buka Leafen di alamat pelayan yang mengambil alih data tersebut.",
     "open": "Buka pelayan baharu",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Pelayan ini kini mempunyai alamat kekal, {{address}}. Alamat ini masih berfungsi di sini; teruskan di sana untuk menggunakannya dari mana-mana sahaja.",
     "goOn": "Teruskan di alamat kekal",
+    "temporaryOffer": "Pelayan ini kini mempunyai alamat sementara, {{address}}. Alamat sementara itu berubah setiap kali Leafen dimulakan semula, manakala alamat ini terus berfungsi di sini; teruskan di sana untuk menggunakannya dari mana-mana buat masa ini.",
+    "temporaryGoOn": "Teruskan di alamat sementara",
     "dismiss": "Tutup",
     "failed": "Tidak dapat memindahkan log masuk. Cuba lagi, atau log masuk di sana dengan kod."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Tambah ke Skrin Utama"
   },
   "localReach": {
-    "loopbackOnly": "Hanya komputer ini boleh membuka alamat ini",
+    "unreached": "Pautan dibuat dengan {{address}}, yang tidak lagi sampai ke pelayan ini: sehingga pentadbir menukar alamat permulaan pelayan (LEAFEN_PUBLIC_URL), pautan itu tidak akan dibuka.",
+    "fixAddress": "Tukar alamat",
+    "loopbackOnly": "Hanya komputer ini boleh membuka alamat ini.",
     "homeOnly": "Hanya peranti pada rangkaian yang sama boleh membuka alamat ini.",
-    "turnOn": "Hidupkan akses luar"
+    "turnOn": "Hidupkan akses luar",
+    "keepAddress": "Tetapkan alamat yang kekal"
   },
   "startupRecovery": {
     "slowTitle": "Leafen mengambil masa lebih lama untuk dimulakan",

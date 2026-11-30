@@ -18,7 +18,8 @@
     "Apps": "برنامه‌ها"
   },
   "itemStatus": "{{label}}، {{position}} از {{total}}. برای درج، کلید Enter را فشار دهید.",
-  "listStatus": "{{total}} دستور بلوک در دسترس است",
+  "listStatus_one": "{{count}} فرمان بلوک در دسترس است",
+  "listStatus_other": "{{count}} فرمان بلوک در دسترس است",
   "noBlocks": "هیچ بلوکی یافت نشد",
   "noBlocksFor": "هیچ بلوکی برای «{{query}}» یافت نشد",
   "inlineEmoji": "ایموجی",

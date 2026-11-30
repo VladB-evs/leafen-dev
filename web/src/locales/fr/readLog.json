@@ -1,6 +1,8 @@
 {
   "title": "Journal de lecture",
-  "keeping": "Chaque consultation ici est enregistrée · conservée pendant {{days}} jours",
+  "keeping_one": "Chaque consultation ici est enregistrée · conservée pendant {{count}} jour",
+  "keeping_many": "Chaque consultation ici est enregistrée · conservée pendant {{count}} jours",
+  "keeping_other": "Chaque consultation ici est enregistrée · conservée pendant {{count}} jours",
   "keepingAlways": "Chaque consultation ici est enregistrée et conservée",
   "serverOff": "Les administrateurs de ce serveur ont désactivé le journal de lecture ; seul ce qui a été enregistré avant s’affiche.",
   "readers": "Qui peut lire ce journal",

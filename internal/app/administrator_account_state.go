@@ -44,6 +44,7 @@ func registerAdministratorAccountStateRoutes(event *core.ServeEvent) {
 	event.Router.PATCH(apiRoot+"/admin/accounts/{accountId}/state", updateAdministratorAccountState)
 	event.Router.POST(apiRoot+"/admin/accounts/{accountId}/sessions/revoke", revokeAdministratorAccountSessions)
 	event.Router.PUT(apiRoot+"/admin/accounts/{accountId}/administrator", updateAdministratorAccountRole)
+	event.Router.DELETE(apiRoot+"/admin/accounts/{accountId}/two-step", turnOffAdministratorAccountTwoStep)
 }
 
 func updateAdministratorAccountState(event *core.RequestEvent) error {
@@ -75,7 +76,14 @@ func applyAdministratorAccountStateMutation(event *core.RequestEvent, requestID 
 			if nextStatus != "" {
 				status = nextStatus
 			}
-			if action == "sessions-revoke" || status == administratorAccountStatusDisabled {
+			// Turned off, every way in ends, its AI connections too, and none comes back when it is turned on again
+			// (account_access_end.go); signing it out everywhere ends its logins alone.
+			switch {
+			case status == administratorAccountStatusDisabled:
+				if _, err := endAccountAccess(txApp, targetID); err != nil {
+					return "", err
+				}
+			case action == "sessions-revoke":
 				if _, err := revokeAllBrowserSessionsCount(txApp, targetID); err != nil {
 					return "", err
 				}
@@ -263,6 +271,8 @@ func administratorAccountMutationError(event *core.RequestEvent, err error, stag
 		return apiError(event, http.StatusConflict, errorCodeAdministratorAccountRevisionConflict, "The account state changed. Check it again.")
 	case errors.Is(err, errAdministratorAccountSessionNotFound):
 		return authSessionNotFoundAPIError(event)
+	case errors.Is(err, errAdministratorAccountTwoStepOff):
+		return apiError(event, http.StatusConflict, errorCodeAdministratorAccountTwoStepOff, "This account's 2-step verification is already off.")
 	case errors.Is(err, errLegalHoldPreventsPermanentDelete):
 		return apiError(event, http.StatusPreconditionFailed, errorCodeLegalHoldPreventsPermanentDelete, "Release the active legal hold, then delete.")
 	case errors.Is(err, sql.ErrNoRows):

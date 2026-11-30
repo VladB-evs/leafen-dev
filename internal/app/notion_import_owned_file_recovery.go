@@ -302,6 +302,7 @@ func (r *durableJobRunner) commitRecoveredNotionGraphFile(
 	_, err = r.ygo.applyContentGraphMutationContext(ctx, actorID, pageID, graphMutationInput{
 		MutationID: "notion-import-file:" + notionImportOwnedFileMutationKey(fileKey),
 	}, contentGraphMutationHooks{
+		StoredFiles: true,
 		Prepare: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) (contentGraphMutationPreparation, error) {
 			record, err := store(txApp)
 			if err != nil || record == nil {

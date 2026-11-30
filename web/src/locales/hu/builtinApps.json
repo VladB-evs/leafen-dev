@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Webklipek",
+    "description": "A klipper által küldött weboldalakat – a MarkSnip vagy bármely webhookra küldő eszköz – oldalakként tárolja a saját Webklipek adatbázisában.",
+    "endpoints": {
+      "clip": {
+        "name": "A klipperek küldési címe"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Webklipek keresése",
+        "description": "A felhasználó klippjei, a legújabbak elöl, a címükben, webcímükben vagy összefoglalójukban szereplő szavak szerint.",
+        "inputLabels": {
+          "query": "Szavak",
+          "limit": "Darabszám"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF-dokumentumok",
+    "description": "Az oldalakon lévő PDF-fájlokat nyitja meg olvasásra, űrlapjaik kitöltésére, valamint szöveg, rajzok és kiemelések hozzáadására, majd PDF-ként menti vissza őket.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF-dokumentumok"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Hangul-dokumentumok",
+    "description": "Az oldalakon lévő Hangul- (HWP és HWPX) dokumentumokat nyitja meg olvasásra és szerkesztésre Hancom Office nélkül, és a saját formátumukban menti őket.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Hangul-dokumentumok",
+          "newFiles": {
+            "0": {
+              "name": "Hangul-dokumentum"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Importáló eszköztár",
+    "description": "Más eszközök munkaterületeit és jegyzeteit viszi át a Leafenbe a migráció terve és jelentése mentén: Confluence-, Evernote-, Logseq-, SiYuan- és Markdown-exportok.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Munkaterület a fiókjából vagy annak HTML-exportjából"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Jegyzetfüzetek az ENEX-exportból"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Gráfmappa ZIP-fájlként"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "A data mappa vagy egy jegyzetfüzet .sy.zip exportja"
+        },
+        "markdown": {
+          "name": "Markdown-eszközök",
+          "description": "A Bear, Joplin, Craft vagy Roam Markdown-exportja"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence-fiók",
+        "help": "Az Atlassian-fiókja e-mail-címe és egy API-token, amelyet az id.atlassian.com › Biztonság › API-tokenek alatt hoz létre (egy Confluence olvasására jogosult, hatókörrel korlátozott token is megfelel) — nem a jelszava.",
+        "fields": {
+          "email": {
+            "name": "E-mail"
+          },
+          "token": {
+            "name": "API-token"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Jóváhagyások",
+    "description": "Kérjen jóváhagyást, döntsön az Önre váró kérésekről, és lássa, hol tart minden kérés.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Jóváhagyások egy pillantásra"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Hétköznapi emlékeztető a várakozó jóváhagyásokról"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Jóváhagyás kérése",
+        "description": "Elküldi a kérést a jóváhagyást végző személynek.",
+        "inputLabels": {
+          "requestId": "Kérés",
+          "title": "Cím",
+          "approver": "Jóváhagyó",
+          "amount": "Összeg",
+          "reason": "Indok",
+          "pageId": "Oldal"
+        }
+      },
+      "draft": {
+        "name": "Kérés indítása innen"
+      },
+      "discard": {
+        "name": "Vázlat törlése",
+        "description": "Törli a felhasználó egyik el nem küldött saját vázlatát.",
+        "inputLabels": {
+          "requestId": "Kérelem"
+        }
+      },
+      "approve": {
+        "name": "Jóváhagyás",
+        "inputLabels": {
+          "requestId": "Kérelem",
+          "note": "Megjegyzés"
+        }
+      },
+      "reject": {
+        "name": "Elutasítás",
+        "inputLabels": {
+          "requestId": "Kérelem",
+          "note": "Megjegyzés"
+        }
+      },
+      "pending": {
+        "name": "Rám váró kérelmek",
+        "description": "A döntésére váró kérelmek."
+      },
+      "overview": {
+        "name": "Áttekintés"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Jóváhagyások áttekintése"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Jóváhagyás kérése"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Napi összefoglaló",
+    "description": "Lejárt, ma és ezen a héten esedékes nyitott feladatai, valamint olvasatlan említései – reggeli értesítéssel, a választott időpontban.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Mai feladatok"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Napi összefoglaló a választott időpontban"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Mai összefoglaló",
+        "description": "A nyitott feladatai határidő szerint rendezve, valamint az olvasatlan említései."
+      }
+    }
+  },
+  "mail": {
+    "name": "Levelezés",
+    "description": "A postafiókja a szervezet levelezőszerverén vagy a Gmailben: a beérkező levelek, az egyes üzenetek és a jóváhagyás után elküldött levelek – értesítéssel, amikor új levél érkezik.",
+    "settings": {
+      "imap": {
+        "name": "Bejövő levelezőszerver (IMAP)",
+        "help": "A TLS-címe, általában a 993-as port."
+      },
+      "smtp": {
+        "name": "Kimenő levelezőszerver (SMTP)",
+        "help": "A TLS-címe, általában a 465-ös port."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "E-mail-fiók",
+        "help": "A fiókja a szervezet levelezőszerverén. A felhasználónév gyakran az e-mail-címe.",
+        "fields": {
+          "address": {
+            "name": "E-mail-cím"
+          },
+          "user": {
+            "name": "Felhasználónév"
+          },
+          "password": {
+            "name": "Jelszó"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail alkalmazásjelszóval",
+        "help": "A Gmail-címe és egy alkalmazásjelszó, amelyet a Google-fiókjában hoz létre (Biztonság → Kétlépcsős megerősítés → Alkalmazásjelszavak, a myaccount.google.com/apppasswords oldalon) – nem a Google-jelszava.",
+        "fields": {
+          "address": {
+            "name": "Gmail-cím"
+          },
+          "password": {
+            "name": "App-jelszó"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Újlevél-értesítés"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Beérkező",
+        "description": "A legújabb üzenetek a felhasználó beérkező mappájában."
+      },
+      "read": {
+        "name": "Üzenet olvasása",
+        "description": "Egy üzenet szövege, olvasottként megjelölve."
+      },
+      "send": {
+        "name": "E-mail küldése",
+        "description": "Üzenetet küld a felhasználó e-mail-fiókjából.",
+        "inputLabels": {
+          "to": "Címzett",
+          "cc": "Másolat",
+          "subject": "Tárgy",
+          "body": "Üzenet",
+          "inReplyTo": "Válasz erre"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Office-szerkesztő",
+    "description": "Az oldalakon lévő Word-, Excel- és PowerPoint-fájlokat (docx, xlsx, pptx) nyitja meg, hogy a böngészőben a WordCraft, GridCraft és DeckCraft segítségével szerkessze, és az eredeti formátumukban mentse.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Office-szerkesztő",
+          "newFiles": {
+            "0": {
+              "name": "Word-dokumentum"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Office-szerkesztő",
+          "newFiles": {
+            "0": {
+              "name": "Excel-táblázat"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Office-szerkesztő",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint-prezentáció"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Csapatkvíz",
+    "description": "Kvíz egy asztalnál a csapat és vendégei számára, a csapat által hozzáadott kérdésekből.",
+    "guests": {
+      "names": {
+        "table-1": "1. asztal",
+        "table-2": "2. asztal",
+        "table-3": "3. asztal",
+        "table-4": "4. asztal"
+      }
+    }
+  },
+  "vault": {
+    "name": "Széf",
+    "description": "Egy jelszószéf, amelyet a Bitwarden alkalmazásai szerverként használnak: az eszközein titkosítva van, így még a Leafen sem tudja elolvasni. A megosztott széfek (béta) a szervezete csoportjait követik.",
+    "endpoints": {
+      "bw": {
+        "name": "Szerver a Bitwarden alkalmazásokhoz"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Lezárt és használatlan széfek éjszakai rendbetétele"
+      },
+      "follow": {
+        "name": "A megosztott széfek követik a csoportjaikat"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Saját széfem"
+      },
+      "prepare": {
+        "name": "Saját széfem előkészítése",
+        "inputLabels": {
+          "email": "E-mail a Bitwardenhez"
+        }
+      },
+      "signout": {
+        "name": "Kijelentkezés minden eszközről"
+      },
+      "reset": {
+        "name": "Saját széfem törlése és újrakezdés"
+      },
+      "shared": {
+        "name": "Saját megosztott széfjeim"
+      },
+      "orgVaults": {
+        "name": "A szervezet megosztott széfjei"
+      },
+      "link": {
+        "name": "Csoport hozzákapcsolása egy megosztott széfhez",
+        "inputLabels": {
+          "vault": "Megosztott széf",
+          "group": "Csoport"
+        }
+      },
+      "unlink": {
+        "name": "Csoport leválasztása egy megosztott széfról",
+        "inputLabels": {
+          "vault": "Megosztott tároló",
+          "link": "Csoport"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Meghajtó",
+    "description": "A Leafen oldalait és fájljait mappaként nyitja meg a Finderben, a Windows Intézőben és az Office-ban WebDAV-on keresztül, helyet adva a saját és megosztott fájloknak.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "A meghajtóra szinkronizált tároló vagy egy tároló ZIP-fájlja"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV-meghajtó"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian-tárolók",
+        "description": "A személy meghajtó mappáiba szinkronizált Obsidian-tárolói."
+      },
+      "notes": {
+        "name": "Jegyzetek keresése",
+        "description": "Jegyzetek egy tárolóban a nevükben vagy a szövegükben szereplő szavak alapján.",
+        "inputLabels": {
+          "vault": "Tároló",
+          "query": "Szavak a névben",
+          "text": "Szavak a szövegben",
+          "limit": "Darabszám"
+        }
+      },
+      "note": {
+        "name": "Jegyzet olvasása",
+        "description": "A jegyzet úgy, ahogy megírták, a front matterével, hivatkozásaival és címkéivel.",
+        "inputLabels": {
+          "path": "Útvonal"
+        }
+      }
+    }
+  }
+}

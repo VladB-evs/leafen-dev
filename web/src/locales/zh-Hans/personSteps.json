@@ -35,6 +35,8 @@
     "serviceToken": "访问令牌",
     "servicePassword": "密码",
     "serviceKeyValue": "API 密钥",
-    "temporaryPassword": "临时密码"
+    "temporaryPassword": "临时密码",
+    "firstLink": "用于设置密码的链接",
+    "firstLinkCode": "链接的代码"
   }
 }

@@ -38,8 +38,11 @@ const mcpDeviceAskedWithAppKey = "This connection already works as your person: 
 func mcpDeviceAskAnswer(shown, name, tokenURL string, interval int) string {
 	return fmt.Sprintf("The code is %s, for “%s”, and allowing it is your person's: in their conversation with an agent already connected to "+
 		"this Leafen, by asking it to allow the Leafen connection %s — it asks them there — or, with no agent connected yet, "+
-		"by typing it in Leafen's phone app ("+mcpScreen("", "settings", "features", "agents", "agentsMore", "agentsOtherComputer")+"). "+
-		"Don't send them to a page. Meanwhile poll POST %s with {\"device_code\": \"<device_code>\"} "+
+		"by typing it into Leafen's settings, in the browser or the desktop app ("+mcpScreen("", "settings", "features", "agents", "agentsMore", "agentsOtherComputer")+"). "+
+		"A person who is only a guest here, with pages shared with them and no workspace as a member, types it in the workspace menu's "+
+		mcpScreen("", "connectAgent")+" instead, and you then work as that guest, on the pages shared with them. "+
+		"Don't send them to a page. "+
+		"Meanwhile poll POST %s with {\"device_code\": \"<device_code>\"} "+
 		"every %d seconds: it answers authorization_pending until they decide, then gives your key. Claude Code polls with "+
 		"\"check\": true as well, so that once allowed the answer says how to hand the key to Claude Code without it passing "+
 		"through you. The code lasts ten minutes; keep device_code to yourself. Left to do: the code to your person, with where they "+

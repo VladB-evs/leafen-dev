@@ -134,9 +134,9 @@ function ShareWindow({
   const errorAtRef = useRef("");
   const [errorAt, setErrorAt] = useState("");
   const [loadAttempt, setLoadAttempt] = useState(0), [restoring, setRestoring] = useState(false);
-  // A change sent without the server's answer, or this person's access changed
-  // elsewhere: the window reads what the server holds again (useShareReadAgain).
-  const readAgain = useShareReadAgain();
+  // A change sent without the server's answer, this person's access or the page's sharing changed
+  // elsewhere: the window reads what the server holds again, after its own change on its way (useShareReadAgain).
+  const readAgain = useShareReadAgain(busy);
   const [copied, setCopied] = useState<"web" | "site" | "page" | null>(null);
 
   // A publish from the site editor that didn't take, or wasn't answered,

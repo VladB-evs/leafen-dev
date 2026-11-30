@@ -27,7 +27,7 @@ import {
   boundedQueryConfig,
   type QueryBounds,
 } from "./queryBudget";
-import { valueAsRead } from "./valueAsRead";
+import { textCellValueNow } from "./textCellValueNow";
 
 export const TABLE_INITIAL_LOAD_OPTIONS = [10, 25, 50, 100] as const;
 /** The layouts that keep "처음 불러오기" off their own page (a feed's on any page), grouped on it too (offersInitialLoad). */
@@ -326,12 +326,11 @@ export function isCurrentUserFilterValue(value: unknown) {
 
 /** Raw value for a (row, property) pair. */
 export function cellValue(row: Page, prop: DbProperty): unknown {
-  if (prop.type === "title") return row.title;
   if (prop.type === "created_time") return row.createdAt;
   if (prop.type === "last_edited_time") return row.updatedAt;
   if (prop.type === "created_by") return row.createdBy;
   if (prop.type === "last_edited_by") return row.lastEditedBy;
-  return valueAsRead(row, prop);
+  return textCellValueNow(row, prop); // A title or text cell's person mention reads by the person's name now.
 }
 
 /** Property types that can be meaningfully filtered/sorted in the query layer. */

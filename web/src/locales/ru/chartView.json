@@ -31,7 +31,10 @@
     "donut": "Кольцевая",
     "number": "Число"
   },
-  "dateRangeDays": "{{count}} дн.",
+  "dateRangeDays_one": "{{count}} день",
+  "dateRangeDays_few": "{{count}} дня",
+  "dateRangeDays_many": "{{count}} дней",
+  "dateRangeDays_other": "{{count}} дня",
   "empty": "Пусто",
   "legend": "Легенда диаграммы",
   "missingProperty": "сохраненное свойство",

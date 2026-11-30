@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} कॅलेंडर",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} आयटम",
+    "ariaLabel_one": "{{date}}, {{count}} आयटम",
+    "ariaLabel_other": "{{date}}, {{count}} आयटम",
     "newRowAriaLabel": "{{date}} रोजी नवीन रांग"
   },
   "card": {

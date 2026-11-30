@@ -1,6 +1,7 @@
 {
   "title": "Read log",
-  "keeping": "Every view here is recorded · kept for {{days}} days",
+  "keeping_one": "Every view here is recorded · kept for {{count}} day",
+  "keeping_other": "Every view here is recorded · kept for {{count}} days",
   "keepingAlways": "Every view here is recorded and kept",
   "serverOff": "This server’s administrators turned the read log off; only what was recorded before shows.",
   "readers": "Who reads this log",

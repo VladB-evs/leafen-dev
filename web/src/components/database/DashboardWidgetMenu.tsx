@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { GraphView } from "@/contentGraph";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowsDownUpIcon, ArrowUp, ArrowUpRightIcon, ChevronRight, Copy, MenuIcon, NewRowAboveIcon, NewRowBelowIcon, SlidersIcon, Trash } from "@/icons/leafen";
-import { useHoverTip } from "@/components/IconTipButton";
+import { dimmedRowTip } from "@/lib/dimmedRowTips";
 import { sidebarViewDimmed } from "@/components/sidebar/useViewToSidebar";
 import type { DashboardWidgetMove } from "@/lib/dashboardWidgetMoves";
 import { NativeMenuItem, useNativeMenu } from "@/lib/nativeMenu";
@@ -67,7 +67,7 @@ export function DashboardWidgetMenu({ widget, anchor, moves, viewing, onEdit, on
   const [rowsOpen, setRowsOpen] = useState(false);
   const place = usePopoverPlacement(menuRef, (size, viewport) => placeAround(anchor, size, viewport, { gap: 0 }),
     [anchor.left, anchor.bottom], undefined, { kind: "menu", onEscape: onClose, onOutsidePress: onClose });
-  const dimmed = sidebarViewDimmed(widget, labels), reason = useHoverTip({ delay: 180, placement: "left" });
+  const dimmed = sidebarViewDimmed(widget, labels);
   // Left and right on the screen: a step back along the row where it reads from left to right.
   const leftStep = readsRightToLeft() ? 1 : -1;
   const along = (step: -1 | 1) => moves.find((move) => move.kind === "along" && move.step === step);
@@ -107,9 +107,8 @@ export function DashboardWidgetMenu({ widget, anchor, moves, viewing, onEdit, on
             data-dashboard-widget-duplicate={action === "duplicate" ? widget.id : undefined}
             data-dashboard-widget-remove={action === "remove" ? widget.id : undefined}
             disabled={action === "sidebar" && dimmed.disabled}
-            onPointerEnter={action === "rows" ? () => setRowsOpen(true)
-              : action === "sidebar" && dimmed.reason ? (event) => reason.enter(event.currentTarget, dimmed.reason!) : undefined}
-            onPointerLeave={action === "sidebar" && dimmed.reason ? reason.leave : undefined}>
+            {...(action === "sidebar" && dimmed.disabled ? dimmedRowTip(dimmed.reason) : {})}
+            onPointerEnter={action === "rows" ? () => setRowsOpen(true) : undefined}>
             {({ labelProps }) => <>
               {icon[action]}
               <span {...labelProps}>{text[action]}</span>
@@ -118,7 +117,6 @@ export function DashboardWidgetMenu({ widget, anchor, moves, viewing, onEdit, on
           </NativeMenuItem>
         ))}</div>
       ))}
-      {reason.tip}
     </div>
     {rowsOpen && <RowsMenu anchor={popoverRectOf(rowsRef.current)} moves={rowMoves}
       onMove={(move) => { onMove(move); onClose(); }} onClose={() => setRowsOpen(false)} />}

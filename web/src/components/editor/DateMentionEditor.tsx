@@ -10,7 +10,7 @@ import type { DateMentionChange } from "@/collaboration";
 import { chosenTimeZone, clockForDay, localTimeZone, reminderChoiceKey, reminderChoices, reminderValueKey, safeDateReminderValue } from "@/lib/dateReminders";
 import { placeAround, popoverBackdropStyle, popoverPlacementStyle, popoverRectAt, usePopoverPlacement } from "@/lib/popoverPlacement";
 import { formatDateDraft, formatTimeDraft, parseDate, parseDateDraftIn, parseTimeDraft } from "@/components/database/dateUtils";
-import { pickInRange, rangeCalendarMarks, type DateRangeEnd } from "@/components/database/dateRangeCalendar";
+import { pickInRange, rangeCalendarMarks, shownCalendarDays, type DateRangeEnd } from "@/components/database/dateRangeCalendar";
 import { DateChoiceRow, DateDraftInput, DateSwitchRow, DateZoneRow } from "@/components/database/PropertyDateEditorOptions";
 import dateEditorStyles from "@/components/database/PropertyDateEditor.module.css";
 import sheet from "@/components/database/databaseSheet";
@@ -97,7 +97,8 @@ export function DateMentionEditor({
   const [format, setFormat] = useState<string>(safeDateMentionFormat(target.dateFormat) ?? "relative");
   const [timeFormat, setTimeFormat] = useState<string>(safeDateMentionTimeFormat(target.dateTimeFormat) ?? "12");
   const [active, setActive] = useState<DateRangeEnd>("start");
-  const [focused, setFocused] = useState(() => readCivilDate(target.date.slice(0, 10))
+  // Its calendar marks the days the date shows on for the reader, a press writing that day on the date's own clock (shownCalendarDays).
+  const [focused, setFocused] = useState(() => readCivilDate(shownCalendarDays({ start: target.date, timeZone: target.dateTimeZone }).start ?? "")
     ?? readCivilDate((target.dateEnd ?? "").slice(0, 10)) ?? civilDate(new Date()));
   const dayText = (day: string) => formatDateDraft(parseDate(day), format === "relative" ? undefined : format);
   const [texts, setTexts] = useState(() => ({
@@ -177,11 +178,12 @@ export function DateMentionEditor({
     commit({ startDay: range.start, endDay: range.end });
   }
 
-  // A typed day or time takes effect when it reads as one and differs.
+  // A typed day or time takes effect when it reads as one and differs; text that reads as none stays, refused (DateDraftTip).
   function typedDay(which: DateRangeEnd, raw: string) {
-    // A day typed without its year takes the start's, or this year's for a date without a start.
-    const day = parseDateDraftIn(raw, format, Number(draft.startDay.slice(0, 4)) || new Date().getFullYear());
+    // A day typed without its year is in this year; the day the field shows, untouched, stays (parseDateDraftIn).
+    const day = parseDateDraftIn(raw, format, parseDate(which === "start" ? draft.startDay : draft.endDay));
     const key = day ? civilDate(day).toString() : "";
+    if (!key && raw.trim()) return false;
     if (!key || key === (which === "start" ? draft.startDay : draft.endDay)) {
       show(draft);
       return;
@@ -192,6 +194,7 @@ export function DateMentionEditor({
 
   function typedTime(which: DateRangeEnd, raw: string) {
     const time = parseTimeDraft(raw);
+    if (!time && raw.trim()) return false;
     if (!time || time === (which === "start" ? draft.startTime : draft.endTime)) {
       show(draft);
       return;
@@ -209,7 +212,8 @@ export function DateMentionEditor({
   }
 
   const weekStart = useWeekStartDay();
-  const marks = rangeCalendarMarks(draft.startDay, draft.withEnd ? draft.endDay : null, active);
+  const shown = shownCalendarDays({ start: stored.current.start, ...(draft.withEnd && stored.current.end ? { end: stored.current.end } : {}), timeZone });
+  const marks = rangeCalendarMarks(shown.start ?? draft.startDay, draft.withEnd ? shown.end ?? draft.endDay : null, active);
   const reminderOptions = [
     { value: "", label: t("propertyCell:reminderNone") },
     ...reminderChoices(draft.withTime ? `${draft.startDay}T${draft.startTime}` : draft.startDay).map((minutes) => ({
@@ -237,12 +241,12 @@ export function DateMentionEditor({
   const parts = (
     <>
       <div className={styles.inputs} data-range={draft.withEnd ? "true" : undefined} data-timed={draft.withTime ? "true" : undefined} data-date-inputs="">
-        <div className={styles.inputRow} data-active={draft.withEnd && active === "start" ? "true" : undefined}>
+        <div className={styles.inputRow} data-date-box="" data-active={draft.withEnd && active === "start" ? "true" : undefined}>
           {input("start", "day")}{draft.withTime && <span className={dateEditorStyles.pairRule} aria-hidden="true" />}{draft.withTime && input("start", "time")}</div>
-        {draft.withEnd && <div className={styles.inputRow} data-active={active === "end" ? "true" : undefined}>
+        {draft.withEnd && <div className={styles.inputRow} data-date-box="" data-active={active === "end" ? "true" : undefined}>
           {input("end", "day")}{draft.withTime && <span className={dateEditorStyles.pairRule} aria-hidden="true" />}{draft.withTime && input("end", "time")}</div>}
       </div>
-      <NativeDateCalendar value={readCivilDate(draft.startDay)} focusedValue={focused} onFocusChange={setFocused}
+      <NativeDateCalendar value={readCivilDate(shown.start ?? draft.startDay)} focusedValue={focused} onFocusChange={setFocused}
         onPick={(date) => pick(date.toString())} weekStart={weekStart} label={t("blockItem:dateMention.editor")}
         previousLabel={t("propertyCell:prevMonth")} nextLabel={t("propertyCell:nextMonth")}
         isSelected={marks.isSelected} marker={marks.marker}
@@ -266,7 +270,7 @@ export function DateMentionEditor({
             {formats && <DateChoiceRow label={t("propertyCell:timeFormat.label")} selected={timeFormat}
               choices={DATE_MENTION_TIME_FORMATS.map((choice) => ({ value: choice, label: t(`propertyCell:timeFormat.${choice}`) }))}
               data={{ "data-date-mention-time-format": timeFormat }} onChoose={(next) => commit({}, { timeFormat: next })} />}
-            <DateZoneRow zone={timeZone || localTimeZone()} current={localTimeZone()} at={new Date(`${draft.startDay}T${draft.startTime}`)}
+            <DateZoneRow zone={timeZone || localTimeZone()} current={localTimeZone()}
               onChoose={(zone) => commit({}, { zone })} />
           </>
         )}

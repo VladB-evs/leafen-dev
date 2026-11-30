@@ -14,7 +14,10 @@ const SORTS: readonly SidebarSectionSort[] = ["manual", "edited"];
 /**
  * A sidebar section's "…" menu, as Notion's (seen 2026-10-01, and with its
  * icons and dividers 2026-10-07; 220px 2026-10-30): "정렬" and "표시" with
- * their values, each opening its choices beside the menu, then "위로 옮기기",
+ * their values, each opening its choices beside the menu — "표시"'s say "항목
+ * 5개" and so on, its row the number alone (seen 2026-11-30 in Chrome, two
+ * tabs at two times, in the private, favorites and teamspaces sections;
+ * a database view section's say the number alone) —, then "위로 옮기기",
  * "아래로 옮기기", "섹션 제거" and "사이드바 사용자 지정" — Notion's "탭으로 이동" goes with
  * its tabs. Only the private and
  * shared pages have a sort; the favorites keep the reader's order, set by
@@ -69,7 +72,7 @@ export function SidebarSectionMenu({
         run: () => { onChange({ sort }); close(); } })) } }]),
     ...(section.id === "developer" ? [] : [{ key: "limit", label: t("sectionShow"), icon: icon(HashIcon), value: String(section.limit), data: action("limit"),
       submenu: { label: t("sectionShow"), radio: true, data: { "data-sidebar-section-choices": "limit" }, choices: SIDEBAR_SECTION_LIMITS.map((limit) => ({
-        key: String(limit), label: String(limit), checked: section.limit === limit, data: { "data-sidebar-section-choice": String(limit) },
+        key: String(limit), label: t("sectionShowItems", { count: limit }), checked: section.limit === limit, data: { "data-sidebar-section-choice": String(limit) },
         run: () => { onChange({ limit }); close(); } })) } }]),
     ...(onCreateTeamspace ? [{ key: "create-teamspace", label: t("newTeamspace"), icon: icon(Plus), data: action("create-teamspace"),
       run: () => { close(false); onCreateTeamspace(); } }] : []),

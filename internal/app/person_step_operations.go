@@ -147,12 +147,12 @@ var personStepOperations = map[string]personStepOperation{
 	},
 	"POST /admin/accounts": {
 		section: personStepSection("users"), screen: personStepScreen("settings", "server", "serverUsers"),
-		title: mcpWords{"새 계정", "New account"}, secrets: []string{"password"},
+		title: mcpWords{"새 계정", "New account"}, shows: administratorAccountLinkFields,
 		place: func(body map[string]any, _ string) string { return personStepString(body, "email") },
 	},
 	"PUT /admin/accounts/{accountId}/password": {
 		section: personStepSection("users"), screen: personStepScreen("settings", "server", "serverUsers"),
-		title: mcpWords{"계정 비밀번호", "Account password"}, secrets: []string{"password"}, placeAt: personStepAccountPlace,
+		title: mcpWords{"계정 비밀번호", "Account password"}, shows: administratorAccountLinkFields, placeAt: personStepAccountPlace,
 	},
 	"POST /mcp-services": {
 		section: personStepSection("integrations"), screen: personStepScreen("settings", "connections"), personal: true,

@@ -191,7 +191,8 @@
         { "goName": "CSV", "jsonName": "csv", "goType": "string", "tsType": "string" },
         { "goName": "ColumnPropertyIDs", "jsonName": "columnPropertyIds", "goType": "[]string", "tsType": "string[]" },
         { "goName": "NewProperties", "jsonName": "newProperties", "goType": "[]workspaceCSVMergeNewProperty", "tsType": "WorkspaceCSVMergeNewProperty[]" },
-        { "goName": "KeepFirstRow", "jsonName": "keepFirstRow", "goType": "bool", "tsType": "boolean", "optional": true }
+        { "goName": "KeepFirstRow", "jsonName": "keepFirstRow", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "DayFirst", "jsonName": "dayFirst", "goType": "bool", "tsType": "boolean", "optional": true }
       ]
     },
     {
@@ -210,7 +211,8 @@
       "fields": [
         { "goName": "ID", "jsonName": "id", "goType": "string", "tsType": "string" },
         { "goName": "Name", "jsonName": "name", "goType": "string", "tsType": "string" },
-        { "goName": "Type", "jsonName": "type", "goType": "string", "tsType": "string" }
+        { "goName": "Type", "jsonName": "type", "goType": "string", "tsType": "string" },
+        { "goName": "DateFormat", "jsonName": "dateFormat", "goType": "string", "tsType": "string", "optional": true }
       ]
     },
     {
@@ -264,6 +266,8 @@
         { "goName": "DataSourceID", "jsonName": "dataSourceId", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "CSVColumnTypes", "jsonName": "csvColumnTypes", "goType": "[]string", "tsType": "string[]", "optional": true },
         { "goName": "CSVKeepFirstRow", "jsonName": "csvKeepFirstRow", "goType": "bool", "tsType": "boolean", "optional": true },
+        { "goName": "CSVViewName", "jsonName": "csvViewName", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "CSVDayFirst", "jsonName": "csvDayFirst", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "FillEmptyPage", "jsonName": "fillEmptyPage", "goType": "bool", "tsType": "boolean", "optional": true }
       ]
     },
@@ -290,7 +294,17 @@
         { "goName": "Updated", "jsonName": "updated", "goType": "int64", "tsType": "number" },
         { "goName": "RootPageTitle", "jsonName": "rootPageTitle", "goType": "*string", "tsType": "string | null", "optional": true },
         { "goName": "Title", "jsonName": "title", "goType": "string", "tsType": "string", "optional": true },
-        { "goName": "Warning", "jsonName": "warning", "goType": "string", "tsType": "string", "optional": true }
+        { "goName": "Warning", "jsonName": "warning", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "UnreadCells", "jsonName": "unreadCells", "goType": "[]workspaceImportUnreadColumn", "tsType": "WorkspaceImportUnreadColumn[]", "optional": true }
+      ]
+    },
+    {
+      "goName": "workspaceImportUnreadColumn",
+      "tsName": "WorkspaceImportUnreadColumn",
+      "fields": [
+        { "goName": "Column", "jsonName": "column", "goType": "string", "tsType": "string" },
+        { "goName": "Cells", "jsonName": "cells", "goType": "int", "tsType": "number" },
+        { "goName": "Lines", "jsonName": "lines", "goType": "[]int", "tsType": "number[]" }
       ]
     },
     {

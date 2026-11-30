@@ -206,9 +206,6 @@ func serveNotionDataSourceChange(
 			return len(trashed) > 0, nil
 		},
 	)
-	if err == nil && moves {
-		err = followDataSourceMoveLinkersElsewhere(event.App, authorization, authorization.Container.ContainerID, target.ContainerID)
-	}
 	if err != nil && !errors.Is(err, errNotionDataSourceUnchanged) {
 		return notionDataSourceMutationError(event, err)
 	}

@@ -189,7 +189,8 @@ func mcpPageDiscussionsText(id string, count int, listed []notionMCPDiscussion) 
 		if shown == mcpFetchShownDiscussions {
 			break
 		}
-		if discussion.Kind == "suggested_edit" {
+		// An open suggested edit is no example; a settled one reads as the resolved discussion it is.
+		if discussion.Kind == "suggested_edit" && discussion.State == "" {
 			continue
 		}
 		shown++

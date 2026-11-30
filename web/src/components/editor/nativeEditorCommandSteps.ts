@@ -10,6 +10,17 @@ import { catchNativeEditorCommand, nativeEditorScope, recordInNativeEditorScope,
 type CommandStep = (forward: boolean) => Promise<boolean>;
 
 /**
+ * What a step of a command still on its way shows at its key
+ * (landingNativeEditorCommand): `show` draws it — null where it shows
+ * nothing ahead — and the step takes it over once the command has landed;
+ * `drop` lets go of it when the command didn't happen.
+ */
+export type CommandAhead<Shown> = { show(forward: boolean): Shown | null; drop(shown: Shown): void };
+
+/** A landed command's step, given what its key showed ahead, if anything. */
+type LandedStep<Shown> = (forward: boolean, shown?: Shown) => Promise<boolean>;
+
+/**
  * The step of a server-owned command that takes a while (a database turned
  * into a page, blocks moved to another page), for the history as it starts:
  * a ⌘Z pressed before the server has done it waits for it and takes it
@@ -17,16 +28,27 @@ type CommandStep = (forward: boolean) => Promise<boolean>;
  * page then refused while the command held it (2026-11-11: another block's
  * indent came undone, and the screen kept it apart from what was saved).
  * Landed, the step is the command's own; `fail` gives the step a command
- * that didn't happen takes.
+ * that didn't happen takes. With `ahead`, a key pressed before it has landed
+ * shows at once what its step will do, as Notion's answers at the key (a
+ * press answers on the next frame — blocks moved to another page, taken back
+ * by ⌘Z at once, came back only once the move had landed, 0.35–0.9 s after
+ * the key on a NAS-class server, CPU ×2).
  */
-export function landingNativeEditorCommand(fail: () => Promise<boolean> = () => Promise.resolve(false)) {
-  let settle: (step: CommandStep) => void = () => {};
-  const landing = new Promise<CommandStep>((resolve) => { settle = resolve; });
-  let asked = false;
+export function landingNativeEditorCommand<Shown = never>(fail: () => Promise<boolean> = () => Promise.resolve(false), ahead?: CommandAhead<Shown>) {
+  let settle: (step: LandedStep<Shown>) => void = () => {};
+  const landing = new Promise<LandedStep<Shown>>((resolve) => { settle = resolve; });
+  let asked = false, landed = false;
   return {
-    step: async (forward: boolean) => { asked = true; return (await landing)(forward); },
-    land: (step: CommandStep) => settle(step),
-    fail: () => settle(fail),
+    step: async (forward: boolean) => {
+      asked = true;
+      const shown = landed ? undefined : ahead?.show(forward) ?? undefined;
+      return (await landing)(forward, shown);
+    },
+    land: (step: LandedStep<Shown>) => { landed = true; settle(step); },
+    fail: () => {
+      landed = true;
+      settle((_forward, shown) => { if (shown !== undefined) ahead?.drop(shown); return fail(); });
+    },
     /** Whether a ⌘Z or ⌘⇧Z has asked for the step, waiting for it to land or not. */
     get asked() { return asked; },
   };
@@ -34,11 +56,12 @@ export function landingNativeEditorCommand(fail: () => Promise<boolean> = () => 
 
 /**
  * A server-owned command that takes a while, one step of the page's history
- * from the moment it starts (landingNativeEditorCommand): `land` once the
- * server has done it, `fail` when it didn't, which takes it out again.
+ * from the moment it starts (landingNativeEditorCommand, `ahead` what a key
+ * pressed meanwhile shows): `land` once the server has done it, `fail` when
+ * it didn't, which takes it out again.
  */
-export function startNativeEditorCommand(scope: string, key: string) {
-  const command = landingNativeEditorCommand();
+export function startNativeEditorCommand<Shown = never>(scope: string, key: string, ahead?: CommandAhead<Shown>) {
+  const command = landingNativeEditorCommand(undefined, ahead);
   recordInNativeEditorScope(scope, key, command.step);
   return {
     land: command.land,
@@ -99,6 +122,16 @@ export function recordHandedNativeEditorCommand(
  */
 export function joinCommittedNativeEditorCommand(scope: string, step: (forward: boolean) => Promise<boolean>) {
   return nativeEditorScope(scope)?.join(step) ?? false;
+}
+
+/**
+ * The server refused the half `step` joined (joinCommittedNativeEditorCommand):
+ * the action it joined, while nothing came after it, is taken back as its ⌘Z
+ * takes it and left out of the history both ways. False where something came
+ * after it, or the page keeps no history.
+ */
+export function refuseJoinedNativeEditorCommand(scope: string, step: (forward: boolean) => Promise<boolean>) {
+  return nativeEditorScope(scope)?.refuse(step) ?? false;
 }
 
 /**

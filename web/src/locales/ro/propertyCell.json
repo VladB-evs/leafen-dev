@@ -26,6 +26,7 @@
   "editFiles": "Editați fișierele {{name}}",
   "editFilesProperty": "Editează proprietatea fișiere",
   "filesSheetTitle": "Proprietatea fișiere",
+  "notANumber": "Nu este un număr",
   "editMultiSelect": "Editează {{name}} (selecție multiplă)",
   "editMultiSelectProperty": "Editează proprietatea de selecție multiplă",
   "editPeople": "Editează {{name}} (persoane)",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Golește",
   "endTime": "Ora de sfârșit",
+  "invalidDate": "Dată invalidă",
+  "invalidTime": "Oră invalidă",
   "now": "Acum",
   "dateFormat": {
     "label": "Format dată",
@@ -213,7 +216,9 @@
     "archived": "Doar paginile arhivate"
   },
   "pagesPick": "Selectează o pagină",
-  "pagesChosen": "{{count}} selectate",
+  "pagesChosen_one": "{{count}} selectată",
+  "pagesChosen_few": "{{count}} selectate",
+  "pagesChosen_other": "{{count}} selectate",
   "pagesMore": "Selectează mai multe",
   "pagesChosenOne": "Selectată",
   "pagesChange": "Schimbă selecția",

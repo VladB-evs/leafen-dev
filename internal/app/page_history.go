@@ -362,7 +362,7 @@ func restorePageHistoryVersionRoute(event *core.RequestEvent, ygo *pocketBaseYgo
 		// One database alone (page_history_database_alone_restore.go).
 		response, err := admitPageHistoryDatabaseRestore(event.App, user.Id, pageID, versionID, input)
 		if err == nil {
-			err = ygo.restorePageHistoryDatabaseContents(event.Request.Context(), user.Id, pageID, versionID, input)
+			response.KeptDatabases, err = ygo.restorePageHistoryDatabaseContents(event.Request.Context(), user.Id, pageID, versionID, input)
 			ygo.notifyJobsAfterCommit()
 		}
 		pageResponseAsRead(event.App, user.Id, &response.Page)
@@ -387,7 +387,7 @@ func restorePageHistoryVersionRoute(event *core.RequestEvent, ygo *pocketBaseYgo
 	if err == nil && input.RestoreDatabases {
 		// The databases the page holds take the version's views, properties
 		// and rows; a repeated request finishes what one before left.
-		err = ygo.restorePageHistoryDatabaseContents(event.Request.Context(), user.Id, pageID, versionID, input)
+		response.KeptDatabases, err = ygo.restorePageHistoryDatabaseContents(event.Request.Context(), user.Id, pageID, versionID, input)
 		ygo.notifyJobsAfterCommit()
 	}
 	// The page's title as its restorer reads it (page_name_mentions.go).

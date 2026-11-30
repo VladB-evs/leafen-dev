@@ -3,9 +3,8 @@ import { useTranslation } from "react-i18next";
 import { request as apiRequest } from "@/apiTransport";
 import { AgentPasteGuide } from "@/components/agentPasteGuide/AgentPasteGuide";
 import { AgentConnectorGuide } from "@/components/agentConnectorGuide/AgentConnectorGuide";
-import { AgentAllowByCode } from "./AgentAllowByCode";
+import { AgentAllowByCode, agentRefusalText } from "./AgentAllowByCode";
 import { RemoteAddressChoice } from "@/components/remoteAccess/RemoteAddressChoice";
-import { settingsErrorMessage } from "@/lib/settingsErrors";
 import { serverOrigin } from "@/lib/serverOrigin";
 import {
   agentConnectionPrompt, agentEntryNames, agentInstallLinks, agentInstructionLines, agentServerAddress,
@@ -22,6 +21,7 @@ import { useCopyNotice } from "@/lib/copyNotice";
 import { AppSelect } from "@/components/AppSelect";
 import { PERSONAL_ACCESS_TOKEN_LIFETIMES, type PersonalAccessTokenLifetime } from "@/lib/personalAccessTokens";
 import { KEY_LIFETIME_KEYS, keyLifetimeEnd } from "./KeyLifetimeRow";
+import { QuickAddressNote } from "../remoteAccess/QuickAddressNote";
 
 // How long a one-time code works, as the server makes it.
 const CODE_LIFETIME_MS = 10 * 60_000;
@@ -44,9 +44,12 @@ export function AgentConnect({
   firstRun = false,
   onCodeMade,
   connectedNow = [],
+  guest = false,
 }: {
   session: Session;
   workspaceId: string;
+  /** A guest's: their agent works on the pages shared with them, and they have no agents' settings to make a token in. */
+  guest?: boolean;
   /**
    * The first run's agents step: the text is made as it opens, and the step's
    * own head says what to do, so the copy button stands alone.
@@ -66,18 +69,21 @@ export function AgentConnect({
   const [publicAddress, setPublicAddress] = useState("");
   const [serverName, setServerName] = useState("");
   const [serverCode, setServerCode] = useState("");
+  // A server on a hosting platform runs on the platform's computer, where no
+  // agent of the person's runs: its row is left out (2026-11-29, Railway).
+  const [onPlatform, setOnPlatform] = useState(false);
   useEffect(() => {
     let current = true;
     void fetchRuntimeConfig(true).then(({ config }) => {
       if (!current) return;
       setPublicAddress(config.publicAddress ?? "");
+      setOnPlatform(Boolean(config.hostingPlatform));
       setServerName(agentServerLatinName({ name: config.serverName ?? "", alias: config.serverAlias ?? "" }));
       setServerCode(config.serverCode ?? "");
     });
     return () => { current = false; };
   }, []);
   const address = useMemo(() => agentServerAddress(publicAddress || serverOrigin()), [publicAddress]);
-  const quickTunnel = /\.trycloudflare\.com$/u.test(address.origin);
   // A port that keeps Claude's connector from the public address, said only
   // at the connector's row (lib/claudeConnector).
   const connectorPort = address.outside ? claudeConnectorBlockingPort(address.origin) : "";
@@ -175,7 +181,7 @@ export function AgentConnect({
         onCodeMade?.();
         return text;
       } catch (makeError) {
-        if (!controller.signal.aborted) setError(settingsErrorMessage(makeError, t("agents.codeFailed")));
+        if (!controller.signal.aborted) setError(agentRefusalText(makeError, t, "agents.codeFailed"));
         return "";
       } finally {
         if (request.current === controller) setMaking(false);
@@ -277,7 +283,7 @@ export function AgentConnect({
         <div className={styles.securityInstruction}>
           <span>{t("agents.keyLine", { date: keyLifetimeEnd(lifetime) })}</span>
           {/* The way to give an agent less, where it is made: the usual way reaches all its person reaches. */}
-          <span data-agent-narrow-line>{t("agents.narrowLine")}</span>
+          <span data-agent-narrow-line>{t(guest ? "agents.narrowLineGuest" : "agents.narrowLine")}</span>
         </div>
         <AppSelect look="value" plain="ticked" menuWidth={180} menuGap={8} menuAlign="end" aria-label={t("personalAccessTokenExpiryLabel")}
           value={lifetime} onChange={(event) => { setLifetime(event.target.value as PersonalAccessTokenLifetime); setPrompt(""); }}>
@@ -298,7 +304,7 @@ export function AgentConnect({
           <div className={styles.securityInstruction}>
             <strong>{t("agents.promptTitle")}</strong>
             <span>{making ? t("agents.makingCode") : t("agents.promptHint")}</span>
-            {quickTunnel ? <span data-agent-quick-tunnel>{t("agents.tunnelQuickNote")}</span> : null}
+            <QuickAddressNote address={address.origin} />
             {/* It is for the agent to read: copying is the way, reading it a choice. */}
             {prompt ? <code className={`${styles.securityCode} ${agentStyles.wrapped}`}>{prompt}</code> : null}
           </div>
@@ -308,7 +314,7 @@ export function AgentConnect({
         </div>
         {firstRun ? needsOutside : null}
         {/* An agent on Leafen's own computer connects by its command, asking its person in the conversation first. */}
-        <div className={styles.securityRow} data-agent-command="this-computer">
+        {onPlatform ? null : <div className={styles.securityRow} data-agent-command="this-computer">
           <div className={styles.securityInstruction}>
             <strong>{t("agents.thisComputer")}</strong>
             <code className={`${styles.securityCode} ${agentStyles.wrapped}`}>{thisComputerText}</code>
@@ -318,7 +324,7 @@ export function AgentConnect({
             onClick={() => void copy(thisComputerText)} data-agent-copy="this-computer">
             {t("agents.copyPrompt")}
           </button>
-        </div>
+        </div>}
         <AgentAllowByCode session={session} />
         {address.outside ? (
           <div className={styles.securityRow} data-agent-connector>

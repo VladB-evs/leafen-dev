@@ -1,6 +1,7 @@
 {
   "title": "Læselog",
-  "keeping": "Hver visning her registreres · gemmes i {{days}} dage",
+  "keeping_one": "Hver visning her registreres · gemmes i {{count}} dag",
+  "keeping_other": "Hver visning her registreres · gemmes i {{count}} dage",
   "keepingAlways": "Hver visning her registreres og gemmes",
   "serverOff": "Serverens administratorer har slået læselogen fra; kun det, der blev registreret før, vises.",
   "readers": "Hvem læser denne log",

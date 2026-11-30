@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { FileUsageReportMaintenanceRun } from "@/fileUsageReportWire.generated";
+import { countText } from "@/lib/i18n";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
 import type { Session, Workspace } from "@/types";
 import { displayDateTime } from "@/lib/displayDate";
@@ -191,7 +192,7 @@ export function WorkspaceUsageReport({
                 {latestRun
                   ? t("usageLastCleanup", {
                     date: displayDateTime(latestRun.startedAt),
-                    result: t("cleanupResultSummary", { expired: latestRun.expired, failed: latestRun.failedObjects }),
+                    result: t("cleanupResultSummary", { count: latestRun.expired, expired: countText(latestRun.expired), failed: countText(latestRun.failedObjects) }),
                   })
                   : t("usageNoCleanup")}
               </span>

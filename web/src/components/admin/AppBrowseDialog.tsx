@@ -15,6 +15,7 @@ import styles from "./AdministratorApps.module.css";
 import browseStyles from "./AppBrowseDialog.module.css";
 import { displayDateTime } from "@/lib/displayDate";
 import { AppSelect } from "@/components/AppSelect";
+import { PendingCheckbox } from "@/components/PendingCheckbox";
 import { AppRowMenu } from "./AppRowMenu";
 import { AppRowIcon } from "./AppRowIcon";
 import { ReadFailed } from "../ReadFailed";
@@ -137,8 +138,8 @@ export function AppBrowseDialog({ session, reviewing, onRead, onClose, allowed, 
             onClick={(event) => install(app, event.currentTarget)}>{t(`apps.browse.action.${action}`, { version: app.installedVersion })}</button>
           {allowed && onToggleAllowed && !app.revoked ? (
             <label className={browseStyles.browseAllow}>
-              <input type="checkbox" checked={allowed(app)} disabled={busy} data-catalog-allow={app.id}
-                onChange={(event) => void run(async () => { await onToggleAllowed(app, event.target.checked); }, "apps.changeFailed")} />
+              <PendingCheckbox checked={allowed(app)} busy={busy} data-catalog-allow={app.id}
+                onChange={(value) => void run(async () => { await onToggleAllowed(app, value); }, "apps.changeFailed")} />
               {t("apps.browse.allow")}
             </label>
           ) : null}

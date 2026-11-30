@@ -46,26 +46,20 @@ type troubleshootingItem struct {
 	do    func()
 }
 
-func troubleshootingItems(korean bool) []troubleshootingItem {
-	say := func(english, hangul string) string {
-		if korean {
-			return hangul
-		}
-		return english
-	}
-	logs := troubleshootingItem{say("Show Logs in Finder", "Finder에서 로그 표시"), func() {
+func troubleshootingItems(words shellWords) []troubleshootingItem {
+	logs := troubleshootingItem{words.say("menu.help.showLogsInFinder"), func() {
 		if path, err := startupLogPath(); err == nil {
 			_ = exec.Command("open", "-R", path).Start()
 		}
 	}}
 	if runtime.GOOS == "windows" {
-		logs = troubleshootingItem{say("Show Logs in Explorer", "탐색기에서 로그 표시"), func() {
+		logs = troubleshootingItem{words.say("menu.help.showLogsInExplorer"), func() {
 			if path, err := startupLogPath(); err == nil {
 				_ = exec.Command("explorer.exe", "/select,"+path).Start()
 			}
 		}}
 	}
-	console := troubleshootingItem{say("Open Console", "콘솔 열기"), func() {
+	console := troubleshootingItem{words.say("menu.help.openConsole"), func() {
 		tabsAsk(func(_ *windowTabs, _ *tabFrame, tab *appTab) {
 			if tab != nil && tab.window != nil {
 				openConsole(tab.window)
@@ -91,26 +85,19 @@ func updateLine() (string, int) {
 	return runningUpdater.menuLine()
 }
 
-// checkForUpdates looks for a newer version now and says what it found, in
-// Notion's words for its own: the latest or the list out of reach here, a
-// newer version by its system (updateFound).
-func (background *Background) checkForUpdates(korean bool) {
-	say := func(english, hangul string) string {
-		if korean {
-			return hangul
-		}
-		return english
-	}
+// checkForUpdates looks for a newer version now and says what it found, as
+// Notion's app says it for its own: the latest or the list out of reach
+// here, a newer version by its system (updateFound).
+func (background *Background) checkForUpdates(words shellWords) {
 	current := app.ReleaseVersion()
 	release, err := runningUpdater.checkNow(context.Background())
 	switch {
 	case err != nil:
-		background.showUpdateResult(say("Leafen failed to make a connection with the update server, either because of a problem with your Internet connection or the update server itself. Please try again later.",
-			"인터넷 연결 또는 업데이트 서버 자체에 문제가 있어 업데이트 서버에 연결하지 못했습니다. 나중에 다시 시도하세요."), err.Error())
+		background.showUpdateResult(words.say("update.noConnection"), err.Error())
 	case release != nil:
-		background.updateFound(korean, current, release)
+		background.updateFound(words, current, release)
 	default:
-		background.showUpdateResult(say("You’re on the latest version of Leafen!", "최신 버전의 리펜을 사용 중입니다!"), current)
+		background.showUpdateResult(words.say("update.latest"), current)
 	}
 }
 

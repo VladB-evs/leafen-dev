@@ -51,14 +51,38 @@ export type PageHistoryGroup = {
 };
 
 /**
- * Who made a version, as the page's history and its updates both name them:
- * the person and the connection — an app's screen, an agent — they made it
- * through, or an integration alone; null when nobody is known.
+ * Who made a version or one of its changes, as the page's history and its
+ * updates both name them: the person and the connection — an app's screen, an
+ * agent — they made it through, or an integration alone; null when nobody is
+ * known.
  */
-function pageHistoryAuthorOf(version: PageHistoryVersion): PageHistoryAuthor | null {
+export function pageHistoryAuthorOf(
+  version: Pick<PageHistoryVersion, "actorId" | "connectionName" | "connectionKind">,
+): PageHistoryAuthor | null {
   if (!version.actorId) return null;
   return { actorId: version.actorId, connectionName: version.connectionName ?? "",
     ...(version.connectionKind === "integration" ? { integration: true } : {}) };
+}
+
+/**
+ * Whose avatar and colour an author's changes take: an integration is its own
+ * bot, as Notion's history colours it apart (seen 2026-11-29); anyone else,
+ * an agent's person too, their account.
+ */
+export function pageHistoryAuthorKey(author: PageHistoryAuthor) {
+  return author.integration ? `integration:${author.connectionName}` : author.actorId;
+}
+
+/** An author as a preview's mark shows them: an integration by its own name, without the person's picture. */
+export function pageHistoryAuthorShown(
+  author: PageHistoryAuthor, actorLabel: (actorId: string) => string,
+  profiles: Readonly<Record<string, { avatar?: string; app?: boolean } | undefined>>,
+) {
+  const profile = author.integration ? undefined : profiles[author.actorId];
+  return {
+    userId: pageHistoryAuthorKey(author), name: author.integration ? author.connectionName : actorLabel(author.actorId),
+    avatar: profile?.avatar, bot: author.integration || profile?.app,
+  };
 }
 
 /**

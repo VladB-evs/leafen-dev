@@ -122,12 +122,19 @@ func notionMentionDateObject(start, end, zone string) (notionDateObject, bool) {
 
 // notionDatePropertyObject is a date property's value as Notion's API shows
 // it (seen 2026-10-29): a day as it is; a time to the millisecond with the
-// offset of its zone, a clock with no zone read as UTC; a range with one
-// time shows both ends as times, a day as its midnight; and no zone name.
-// A value kept from before that reads as no date is shown as it was kept.
-func notionDatePropertyObject(start, end, zone string) notionDateObject {
+// offset of its zone, a clock with no zone or offset read on the reader's
+// clock (notionReaderClock; UTC's without one); a range with one time shows
+// both ends as times, a day as its midnight; and no zone name. A value kept
+// from before that reads as no date is shown as it was kept.
+func notionDatePropertyObject(start, end, zone string, readerClock func() *time.Location) notionDateObject {
 	read := func(text string) (notionMentionMoment, bool) {
-		return parseNotionMentionMoment(strings.Replace(strings.TrimSpace(text), " ", "T", 1), zone)
+		text = strings.Replace(strings.TrimSpace(text), " ", "T", 1)
+		if zone == "" && readerClock != nil && strings.Contains(text, "T") {
+			if _, err := time.Parse(time.RFC3339Nano, text); err != nil {
+				text = personClockWritten(text, readerClock())
+			}
+		}
+		return parseNotionMentionMoment(text, zone)
 	}
 	from, ok := read(start)
 	var to notionMentionMoment

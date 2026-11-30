@@ -230,6 +230,8 @@ type mcpSuggestedEdit struct {
 	threads         []commentRecord
 	kinds           map[string]string
 	states          map[string]string
+	// settled are its settled threads' words as they settled (suggestionSettledWordsOf).
+	settled map[string][]suggestionSettledBlock
 }
 
 func readMCPSuggestedEdit(app core.App, authority mcpAuthority, raw string) (mcpSuggestedEdit, error) {
@@ -251,7 +253,7 @@ func readMCPSuggestedEdit(app core.App, authority mcpAuthority, raw string) (mcp
 	if err != nil {
 		return mcpSuggestedEdit{}, mcpCommentError(err)
 	}
-	edit := mcpSuggestedEdit{pageID: pageID, blockID: blockID, kinds: map[string]string{}, states: map[string]string{}}
+	edit := mcpSuggestedEdit{pageID: pageID, blockID: blockID, kinds: map[string]string{}, states: map[string]string{}, settled: map[string][]suggestionSettledBlock{}}
 	for _, id := range threads {
 		index := slices.IndexFunc(records, func(record commentRecord) bool { return record.ID == id && record.ParentID == "" })
 		body := suggestionThreadBody{}
@@ -259,7 +261,7 @@ func readMCPSuggestedEdit(app core.App, authority mcpAuthority, raw string) (mcp
 			return mcpSuggestedEdit{}, mcpDenied("no suggested edit has the address %s: notion-get-comments lists the page's", raw)
 		}
 		edit.threads = append(edit.threads, records[index])
-		edit.kinds[id], edit.states[id] = body.Suggestion.Kind, body.Suggestion.State
+		edit.kinds[id], edit.states[id], edit.settled[id] = body.Suggestion.Kind, body.Suggestion.State, body.Suggestion.Settled
 		if edit.blockID == "" {
 			edit.blockID = records[index].BlockID
 		}
@@ -280,9 +282,7 @@ func getMCPSuggestedEdit(ctx context.Context, app core.App, raw string) (*mcp.Ca
 	if id, err := notionCompatibleUserID(edit.threads[0].AuthorID); err == nil {
 		output.Author = "user://" + id
 	}
-	ids := []string{}
 	for _, thread := range edit.threads {
-		ids = append(ids, thread.ID)
 		if state := edit.states[thread.ID]; state != "" {
 			output.Status = state
 		}
@@ -291,43 +291,16 @@ func getMCPSuggestedEdit(ctx context.Context, app core.App, raw string) (*mcp.Ca
 	if err != nil {
 		return nil, notionMCPSuggestedEditOutput{}, failedBecause(errMCPToolFailed, err)
 	}
-	blocks, suggested, code, err := mcpSuggestedEditBlocks(app, document, edit)
-	if err != nil {
+	if output.Before, output.After, err = mcpSuggestedEditWordsOf(app, document, edit); err != nil {
 		return nil, notionMCPSuggestedEditOutput{}, err
 	}
-	// Before: its blocks' words as they stand, the blocks a break made one
-	// with the block before it; after: with this edit's insertions in and its
-	// deletions out, a line a block — each block's line breaks written as
-	// fetch writes them (mcpSuggestedEditWords).
-	before, after, inCode := strings.Builder{}, []string{}, false
-	for _, blockID := range blocks {
-		inCode = inCode || code[blockID]
-		line := strings.Builder{}
-		for _, span := range graphTextSpansFromYText(document.GetText(ygoBlockTextRootPrefix + blockID)) {
-			mine := slices.Contains(ids, span.SuggestionID)
-			switch span.Suggestion {
-			case textSuggestionInsert:
-				if mine {
-					line.WriteString(span.Text)
-				}
-			case textSuggestionDelete:
-				before.WriteString(span.Text)
-				if !mine {
-					line.WriteString(span.Text)
-				}
-			default:
-				if !suggested[blockID] {
-					before.WriteString(span.Text)
-				}
-				line.WriteString(span.Text)
-			}
-		}
-		after = append(after, mcpSuggestedEditWords(line.String(), code[blockID]))
-	}
-	output.Before, output.After = mcpSuggestedEditWords(before.String(), inCode), strings.Join(after, "\n")
-	// Settled, its blocks stand as they are.
+	// Settled, it reads its words as its threads settled (settledWords); one
+	// settled before they were kept, its blocks as they stand.
 	if output.Status != "pending" {
 		output.Before = output.After
+		if before, after, kept := edit.settledWords(output.Status == suggestionStateAccepted); kept {
+			output.Before, output.After = before, after
+		}
 	}
 	if output.Status == "pending" {
 		// dropped read: which actions are offered only; unread, accept and reject aren't, the narrower side

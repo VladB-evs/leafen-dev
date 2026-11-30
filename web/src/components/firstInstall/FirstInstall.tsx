@@ -16,7 +16,7 @@ import { QrCodeIcon } from "@/icons/leafen/deviceIcons";
 import { scanCode } from "@/lib/codeScanner";
 import { askBrowserSignIn, linkAsksBrowserSignIn } from "@/lib/openInApp";
 import { listenForPackagedLinks, packagedLinkTarget } from "@/lib/packagedLinks";
-import { firstRunLanguage } from "@/lib/firstRunLanguage";
+import { firstRunLanguage, keepFirstRunLanguage } from "@/lib/firstRunLanguage";
 import { FirstRunLanguageStep } from "@/components/auth/LanguageStep";
 import { pageMarkSource } from "@/lib/pageMark";
 import { coverDocumentChrome } from "@/lib/documentChrome";
@@ -52,6 +52,9 @@ export function FirstInstall({ onStartHere }: { onStartHere: () => void }) {
   const [other, setOther] = useState(takeFirstScreenSignIn);
   // The language, asked before anything (lib/firstRunLanguage.ts); kept through a reload.
   const [languageChosen, setLanguageChosen] = useState(() => firstRunLanguage() !== "");
+  // One picked in its step but not yet gone on with, which an agent's sign-in
+  // past the step takes as chosen (signInByAgent).
+  const picked = useRef("");
   const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -139,6 +142,10 @@ export function FirstInstall({ onStartHere }: { onStartHere: () => void }) {
     }
     try {
       const session = await signInWithAgentCode(found.origin, request.code, Boolean(request.signOutLeastUsed));
+      // The language step still showing stands for the person's choice: an
+      // account there without a language takes it without a step of its own
+      // (lib/agentCodeSignIn.ts), the one picked in it if one was.
+      if (!firstRunLanguage() && picked.current) keepFirstRunLanguage(picked.current);
       const profile = addServerProfile(found.origin);
       await answer(session.user.name || session.user.email || session.user.id, "");
       openProfile(profile?.id ?? found.origin, "", path);
@@ -152,6 +159,8 @@ export function FirstInstall({ onStartHere }: { onStartHere: () => void }) {
   async function startHere() {
     setBusy(true);
     setError("");
+    // An agent's start past the language step takes the one picked in it, as its sign-in does.
+    if (!firstRunLanguage() && picked.current) keepFirstRunLanguage(picked.current);
     // The app's other tabs follow the start awake, till the server answers (main.tsx).
     wakeTabsBehind();
     try {
@@ -192,7 +201,7 @@ export function FirstInstall({ onStartHere }: { onStartHere: () => void }) {
     },
   });
 
-  if (!languageChosen) return <FirstRunLanguageStep onChosen={() => setLanguageChosen(true)} />;
+  if (!languageChosen) return <FirstRunLanguageStep onChosen={() => setLanguageChosen(true)} onPick={(next) => { picked.current = next; }} />;
 
   // The first screen asks how to start, each way a button with who it is
   // for under it: on a computer

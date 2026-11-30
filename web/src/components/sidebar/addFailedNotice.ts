@@ -1,11 +1,14 @@
 import { i18next } from "@/i18n";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 import { isServerUnreachable } from "@/lib/serverReach";
 
 /**
  * What a "+" that adds a page or a row inside another — a sidebar row's, a
  * favorite's, a library row's — says when it couldn't: with the server out
  * of reach (isServerUnreachable), that it needs the server, as a note, not a
- * failure; else its own refusal (`refused`: no access, the change not
+ * failure; one where it goes is in the trash, why (productErrorHeldMeaning.ts
+ * — 2026-11-30: a "+" on a page put in the trash meanwhile said the person
+ * needed access); else its own refusal (`refused`: no access, the change not
  * saved). What it adds is made on this device and kept to go whenever it
  * can be — a page, a row of a database this device holds; only what needs
  * the server first can't be: a row of a database never opened on this
@@ -15,5 +18,5 @@ import { isServerUnreachable } from "@/lib/serverReach";
  * lacked (2026-11-25).
  */
 export function addFailedNotice(error: unknown, refused: string): readonly [message: string, tone: "default" | "error"] {
-  return isServerUnreachable(error) ? [i18next.t("pageTreeItem:addOffline"), "default"] : [refused, "error"];
+  return isServerUnreachable(error) ? [i18next.t("pageTreeItem:addOffline"), "default"] : [heldRefusalReason(error) || refused, "error"];
 }

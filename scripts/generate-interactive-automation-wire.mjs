@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
-import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { gofmt } from './gofmt.mjs'
 
 const scriptsRoot = dirname(fileURLToPath(import.meta.url))
 const productRoot = resolve(scriptsRoot, '..')
@@ -245,7 +245,7 @@ type interactiveAutomationExecuteResponse struct {
 \tUndone bool ` + '`json:"undone,omitempty"`' + `
 }
 `
-  const formatted = spawnSync('gofmt', [], { input: source, encoding: 'utf8' })
+  const formatted = gofmt(source)
   if (formatted.status !== 0) throw new Error(formatted.stderr || 'gofmt failed')
   return formatted.stdout
 }

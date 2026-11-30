@@ -176,11 +176,6 @@ func prepareFormReciprocalRows(
 		}
 		return nil, err
 	}
-	for _, pageID := range pageIDs {
-		if pageID != link.PageID {
-			return nil, errFormConflict
-		}
-	}
 	for _, relation := range relations {
 		for _, targetID := range relation.TargetIDs {
 			if rowByID[targetID].DataSourceID != relation.TargetSource {
@@ -188,6 +183,29 @@ func prepareFormReciprocalRows(
 			}
 		}
 	}
+	// A two-way relation's other side is written here, in the answer's own
+	// change on the form's page, for the related rows on that page; the rows
+	// of a database on another page get theirs from the pair work every row
+	// change records (planDatabaseRelationPairWork), and a one-way relation
+	// has none. Asking every related row to be on the form's page refused
+	// each answer naming a page of another database as a changed form.
+	local := []formRelationSelection{}
+	for _, relation := range relations {
+		if relation.ReciprocalID == "" {
+			continue
+		}
+		here := []string{}
+		for _, targetID := range relation.TargetIDs {
+			if rowByID[targetID].PageID == link.PageID {
+				here = append(here, targetID)
+			}
+		}
+		if len(here) > 0 {
+			relation.TargetIDs = here
+			local = append(local, relation)
+		}
+	}
+	relations = local
 
 	reciprocalIDs := []string{}
 	for _, relation := range relations {

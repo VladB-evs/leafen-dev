@@ -58,8 +58,11 @@ func createMCPConnectionCode(event *core.RequestEvent) error {
 		return apiError(event, http.StatusBadRequest, errorCodeMCPConnectionInvalid, "Check the MCP connection details.")
 	}
 	reached, err := agentConnectionWorkspaceIDs(event.App, user.Id)
-	if errors.Is(err, errAgentConnectNoWorkspace) {
-		return apiError(event, http.StatusBadRequest, errorCodeMCPConnectionInvalid, "You have no workspace for an agent to reach yet.")
+	if words, refused := agentConnectRefusalWords(err); refused {
+		// Named beside the code, so the screen says it in the reader's words.
+		cause, _ := mcpDeviceRefusalOf(err)
+		apiErrorBecause(event, "", cause)
+		return apiError(event, http.StatusBadRequest, errorCodeMCPConnectionInvalid, words)
 	}
 	if err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeMCPConnectionFailed, "Couldn't create the connection code.", err)

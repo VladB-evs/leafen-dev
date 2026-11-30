@@ -16,6 +16,7 @@ import { useNotionMigrationDraft } from "./useNotionMigrationDraft";
 import styles from "./ImportDialog.module.css";
 import toolWindow from "./ToolImportWindow.module.css";
 import { untitledPageDisplayTitle } from "../../lib/pageTitle";
+import { joinSentences } from "@/lib/sentenceGap";
 
 // The migration of a tool's bundle, once Leafen has it: its top page (or
 // the one chosen) handed to an agent that plans the move with the person,
@@ -158,7 +159,7 @@ function ToolMigrationAgain({ migration: initial, session, workspaceId, onDone }
           const job = current.importJobId ? await api.notionImportJob(sessionRef.current, workspaceId, current.importJobId).catch(() => null) : null;
           if (!stopped()) setReconnecting(false);
           const failure = notionImportFailure(t, job, current.source ?? "");
-          if (!stopped()) setError([t("importDialog:migration.stopped"), failure.text, failure.reference].filter(Boolean).join(" "));
+          if (!stopped()) setError(joinSentences([t("importDialog:migration.stopped"), failure.text, failure.reference]));
         }
       }
     })().catch((caught: unknown) => { if (!stopped()) setReconnecting(false); if (!stopped()) setError(userErrorText(caught, t("importDialog:migration.readFailed"))); });

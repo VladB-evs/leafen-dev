@@ -151,9 +151,7 @@ func admitBlockMoveOf(
 			if err != nil {
 				return err
 			}
-			if _, err := authorizeWorkspace(
-				txApp, actorID, job.WorkspaceID, permissionWorkspaceWrite,
-			); err != nil {
+			if err := authorizeBlockMoveActor(txApp, job); err != nil {
 				return err
 			}
 			result = blockMoveAdmission{Job: job, Duplicate: true}

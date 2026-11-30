@@ -2,9 +2,8 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { popoverPlacementStyle, usePopoverPlacement, type PopoverRect } from "@/lib/popoverPlacement";
 import { tipRequest } from "@/lib/tipPlacement";
-import { touchScreen } from "@/lib/screenKind";
 import { keysLedFocus } from "@/lib/lastPress";
-import { useTipPress } from "@/lib/tipTiming";
+import { mouseBringsTips, useTipPress } from "@/lib/tipTiming";
 import tipStyles from "../IconTipButton.module.css";
 
 /** How long the pointer rests on a view's tab before its tip shows. */
@@ -49,7 +48,7 @@ export function useViewTabTip(name: string, kind: string): { handlers: ViewTabTi
       // tip shown then stayed over the tab's menu (2026-11-13, iPad Safari
       // 834). A touch screen has no pointer to rest, and no tip, as Notion's
       // iPad (seen 2026-11-15: a tap on a tab acts at once, with no tip).
-      if (touchScreen()) return;
+      if (!mouseBringsTips()) return;
       const target = event.currentTarget;
       pointed.current = true;
       setPointedTab(target);

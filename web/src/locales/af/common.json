@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Dit is ’n tydelike adres: dit verander elke keer wanneer Leafen weer begin (ná ’n opdatering, of ’n herbegin van hierdie rekenaar of van Docker) en wanneer die tonnel af- en aangeskakel word, en dan hou agente, telefone en skakels wat dit gebruik op om te werk. Vir ’n adres wat bly, gebruik jou eie domein, jou eie Cloudflare-tonnel of Tailscale in Instellings → Bediener → Toegang van buite.",
   "serverBusy": "Die bediener was te besig om dit te doen. Probeer oor ’n oomblik weer.",
   "retry": "Probeer weer",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Jy het hierdie app nog nie bygevoeg nie. Jy kan dit self in die lys van apps byvoeg.",
       "notGrantedManager": "Jy is nog nie een van die mense wat hierdie app mag gebruik nie. Kies in Bediener → Apps wie dit mag gebruik.",
       "otherOrganization": "Hierdie app word in ’n ander een van jou organisasies gebruik, nie in dié van hierdie werkruimte nie.",
+      "guest": "Jy is hier ’n gas, daarom kan jy nie programme gebruik nie: dié is vir werkspasielede. ’n Administrateur kan jou eers as lid by ’n werkspasie voeg.",
       "openServerApps": "Open Bediener → Apps",
       "browseApps": "Blaai deur apps"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Kon nie die app-wagwoord skep nie",
       "revokeFailed": "Kon nie die app-wagwoord herroep nie.",
       "limit": "’n App kan tot 20 wagwoorde hê. Herroep een wat jy nie gebruik nie.",
-      "near": "Jy kan nog {{left}} wagwoorde vir hierdie app skep (tot {{limit}} per app). Herroep dié wat jy nie gebruik nie.",
+      "near_one": "Jy kan nog {{count}} wagwoord vir hierdie app skep (tot {{limit}} per app). Herroep diegene wat jy nie gebruik nie.",
+      "near_other": "Jy kan nog {{count}} wagwoorde vir hierdie app skep (tot {{limit}} per app). Herroep diegene wat jy nie gebruik nie.",
       "full": "Hierdie app het sy wagwoordlimiet bereik (tot {{limit}} per app). Herroep een wat jy nie gebruik nie voordat jy nog een skep.",
       "stored": "Lêers wat jy deur hierdie app bewaar: {{used}}",
       "storedOf": "Lêers wat jy deur hierdie app bewaar: {{used}} van {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "jou tydsone",
       "failed": "Die skedule kon nie verander word nie",
       "cron": {
-        "minutes": "elke {{count}} minute",
+        "minutes_one": "elke {{count}} minuut",
+        "minutes_other": "elke {{count}} minute",
         "hourly": "elke uur om :{{minute}}",
         "daily": "elke dag om {{time}}",
         "weekdays": "weeksdae om {{time}}",
@@ -322,6 +326,7 @@
     "busy": "Die bediener is besig, daarom het die app nie oopgemaak nie. Probeer oor 'n oomblik weer.",
     "mark": "App",
     "actionDone": "“{{name}}” is uitgevoer ({{app}})",
+    "actionGoesOn": "Gaan voort met “{{name}}” in {{app}}",
     "actionRunning": "“{{name}}” word uitgevoer…",
     "actionRunningDismiss": "Maak toe",
     "stopped": "Hierdie app is tans gestop. Net ’n administrateur kan dit weer aan die gang kry.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Die veranderinge wat hier gemaak is sedert die laaste stoor, sal verlore gaan.",
     "closeWithoutSaving": "Sluit sonder om te stoor",
     "editingEnded": "Jy kan hierdie bladsy nie meer wysig nie, so veranderinge hier sal nie gestoor word nie.",
+    "pageLocked": "Hierdie bladsy is gesluit, so veranderinge hier word nie gestoor nie. Om te redigeer, maak dit oop via “Gesluit” boaan die bladsy.",
+    "pageLockedKept": "Hierdie bladsy was gesluit, so jou veranderinge is nie gestoor nie. Maak dit oop via “Gesluit” boaan die bladsy en stoor weer, of laai af wat jy wou stoor.",
     "appGone": "Hierdie app is van die bediener verwyder, so veranderings hier kan nie gestoor word nie. Stoor in die app om dit as ’n lêer af te laai.",
     "appGoneKept": "Hierdie app is van die bediener verwyder, so veranderings hier kan nie gestoor word nie. Jy kan wat jy probeer stoor het, as ’n lêer aflaai.",
     "downloadEdits": "Laai as lêer af",
@@ -399,12 +406,14 @@
     "url": "Voer 'n volledige URL in wat met http:// of https:// begin.",
     "atLeast": "Voer {{min}} of meer in.",
     "atMost": "Voer {{max}} of minder in.",
-    "tooShort": "Voer ten minste {{count}} karakters in.",
+    "tooShort_one": "Voer ten minste {{count}} karakter in.",
+    "tooShort_other": "Voer ten minste {{count}} karakters in.",
     "check": "Kontroleer wat jy ingevoer het."
   },
   "dontAskAgain": "Nie weer vra nie",
   "listNames": {
     "two": "{{first}} en {{second}}",
-    "more": "{{first}} en {{others}} ander"
+    "more_one": "{{first}} en {{count}} ander",
+    "more_other": "{{first}} en {{count}} ander"
   }
 }

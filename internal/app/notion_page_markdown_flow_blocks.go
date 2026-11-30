@@ -127,7 +127,7 @@ func notionMarkdownFlowJoined(lines []string) []string {
 		// A line starting with a pipe is text, but for a table's row (seen
 		// 2026-11-14: "> |a|⏎> |b|" is the quote "|a|⏎|b|", "> |a|⏎> |---|"
 		// a table), which takes no text.
-		row := strings.HasPrefix(trimmed, "|") && (table || workspaceImportTableSeparatorPattern.MatchString(next))
+		row := strings.HasPrefix(trimmed, "|") && (table || notionMarkdownPipeTableColumns(trimmed, lines[index+1:]) > 0)
 		table = row
 		if takes && trimmed != "" && !row && !notionMarkdownFlowStarts(trimmed, next, item) {
 			out[len(out)-1] = notionMarkdownVersion2Break(out[len(out)-1]) + "<br>" + trimmed

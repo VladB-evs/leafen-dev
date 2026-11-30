@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Game da Leafen",
+      "preferences": "Zaɓuɓɓuka…",
+      "restartToUpdate": "Sake farawa don amfani da sabuntawa",
+      "checkForUpdates": "Duba sabuntawa…",
+      "downloadingUpdate": "Ana saukar da sabuntawa ({{percent}}%)",
+      "services": "Ayyuka",
+      "hide": "Ɓoye Leafen",
+      "hideOthers": "Ɓoye sauran",
+      "showAll": "Nuna duka",
+      "quitWithoutSavingTabs": "Fita ba tare da ajiye Tabs ba",
+      "quit": "Fita",
+      "exitWithoutSavingTabs": "Fita ba tare da ajiye Tabs ba",
+      "exit": "Fita"
+    },
+    "file": {
+      "title": "Fayil",
+      "newTab": "Sabon Tab",
+      "newWindow": "Sabuwar taga",
+      "reopenClosedTab": "Sake buɗe Tab na ƙarshe da aka rufe",
+      "closeTab": "Rufe Tab",
+      "print": "Buga…"
+    },
+    "edit": {
+      "title": "Gyara",
+      "undo": "Janye",
+      "redo": "Maimaita",
+      "cut": "Yanka",
+      "copy": "Kwafi",
+      "copyPageLink": "Kwafi hanyar haɗi zuwa shafin yanzu",
+      "copyPageName": "Kwafi sunan shafin yanzu",
+      "paste": "Manna",
+      "pasteAndMatchStyle": "Manna kuma daidaita salo",
+      "selectAll": "Zaɓi duka",
+      "speech": "Magana",
+      "startSpeaking": "Fara magana",
+      "stopSpeaking": "Tsayar da magana"
+    },
+    "view": {
+      "title": "Duba",
+      "reload": "Sake loda",
+      "forceReload": "Tilasta sake loda",
+      "developerTools": "Juya kayan aikin haɓakawa",
+      "sidebar": "Nuna/Ɓoye Sidebar",
+      "zoomIn": "Ƙara girma",
+      "zoomOut": "Rage girma",
+      "actualSize": "Girman ainihi",
+      "fullScreen": "Juya cikakken allo"
+    },
+    "history": {
+      "title": "Tarihi",
+      "back": "Baya",
+      "forward": "Gaba"
+    },
+    "window": {
+      "title": "Taga",
+      "minimize": "Ƙarama",
+      "zoom": "Zuƙa",
+      "maximize": "Faɗaɗa",
+      "previousTab": "Nuna tabul na baya",
+      "nextTab": "Nuna tabul na gaba",
+      "bringAllToFront": "Kawo duka gaba"
+    },
+    "help": {
+      "title": "Taimako",
+      "troubleshooting": "Magance matsala",
+      "showLogsInFinder": "Nuna logs a cikin Finder",
+      "showLogsInExplorer": "Nuna logs a cikin Explorer",
+      "openConsole": "Buɗe Console",
+      "documentation": "Buɗe taimako da takardun bayani",
+      "whatsNewMac": "Buɗe sabbin abubuwa a cikin Leafen don macOS",
+      "whatsNewWindows": "Buɗe Sabbin Abubuwa a cikin Leafen don Windows"
+    }
+  },
+  "update": {
+    "noConnection": "Ba a iya isa uwar garken sabuntawa ba. Duba haɗin Intanet, sannan ka sake ƙoƙari daga baya kaɗan.",
+    "latest": "Wannan kwafin Leafen shi ne sabuwar sigar.",
+    "downloading": "Ana zazzage sabon Leafen a baya. Idan ya shirya, menu na manhaja zai ba da zaɓin sake farawa da shi.",
+    "available": "Akwai sabuwar sigar Leafen. Sabunta ta daga Microsoft Store, ko kuma zazzage sabon zip ɗin.",
+    "openDownloadPage": "A buɗe shafin zazzagewa?"
+  },
+  "tray": {
+    "serving": "Ana hidimar wannan wurin aiki",
+    "toggleCommandSearch": "Juyar da Binciken Umarni",
+    "changeCommandSearchKey": "Canza Gajeriyar Hanyar Binciken Umarni",
+    "menuBarIcon": "Nuna Leafen a sandar menu",
+    "quit": "Fita daga Leafen",
+    "launch": "Buɗe Zaɓuɓɓuka",
+    "openAtLogin": "Buɗe Leafen lokacin shiga",
+    "quickSearch": "Kunna Bincike Mai Sauri",
+    "keepInBackground": "Ci gaba a baya",
+    "showImmediately": "Nuna Nan Take"
+  },
+  "tabs": {
+    "newTab": "Sabon Tab",
+    "back": "Baya",
+    "forward": "Gaba",
+    "openSidebar": "Buɗe Sidebar",
+    "closeSidebar": "Rufe Sidebar",
+    "closeTab": "Rufe Tab, {{title}}",
+    "untitled": "Tab",
+    "appMenu": "Menu na Manhaja",
+    "inbox": "Akwatin Saƙo",
+    "compose": "Sabuwa",
+    "untitledGroup": "Ƙungiya marar suna",
+    "groupHead_one": "{{name}}, tab {{count}}",
+    "groupHead_other": "{{name}}, tab {{count}}",
+    "expandGroup": "Faɗaɗa {{name}}",
+    "collapseGroup": "Naɗe {{name}}"
+  },
+  "caption": {
+    "minimize": "Rage",
+    "maximize": "Faɗaɗa",
+    "restore": "Maido",
+    "close": "Rufe"
+  },
+  "text": {
+    "addToDictionary": "Ƙara zuwa ƙamus",
+    "disableSpellCheck": "Kashe duba kalmomi",
+    "enableSpellCheck": "Kunna duba kalmomi",
+    "openLinkInNewTab": "Buɗe hanyar haɗi a sabon tab",
+    "openLinkInNewWindow": "Buɗe hanyar haɗi a sabuwar taga",
+    "openLinkInBrowser": "Buɗe hanyar haɗi a burauza",
+    "copyEmail": "Kwafi adireshin imel",
+    "copyLink": "Kwafi hanyar haɗi",
+    "copyImage": "Kwafi hoto",
+    "copyImageAddress": "Kwafi adireshin hoto",
+    "lookUp": "Nemo “{{text}}”",
+    "searchWithGoogle": "Bincika da Google"
+  },
+  "panel": {
+    "imageFiles": "Fayilolin Hotuna",
+    "audioFiles": "Fayilolin Sauti",
+    "videoFiles": "Fayilolin Bidiyo",
+    "customFiles": "Fayilolin Musamman",
+    "extensionFile": "Fayil ɗin {{kind}} (.{{extension}})",
+    "format": "Tsari:",
+    "allFiles": "Duk Fayiloli"
+  },
+  "fatal": {
+    "windowFailed": "Leafen ya kasa buɗe tagarsa: {{error}}",
+    "webviewMissing": "Leafen na buƙatar Microsoft Edge WebView2 Runtime domin buɗe tagarsa. Zaɓi OK domin buɗe shafin da ke bayar da shi, shigar da shi sannan ka sake buɗe Leafen."
+  }
+}

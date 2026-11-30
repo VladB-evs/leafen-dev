@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, type ComponentProps, memo, type ReactNode, type RefObject, useMemo, useState, useSyncExternalStore } from "react";
+import { Activity, type ComponentProps, memo, type ReactNode, type RefObject, useMemo, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { popoverRectOf, type PopoverRect } from "@/lib/popoverPlacement";
 import { useProductToast } from "@/lib/productToast";
@@ -32,6 +32,9 @@ import { rowMenuFoot, rowPageMenuFoot, viewRowMenuFoot } from "./rowMenuFoot";
 import { SelectedRowsPropertyEditor, selectionEditableProperties } from "./TableSelectionProperties";
 import type { RowContextMenuOptions, SelectedRowsMenu } from "./useRowContextMenu";
 import { useRowDisplayTitle } from "./untitledRowName";
+import { wordAndCharacterCounts } from "@/lib/wordAndCharacterCounts";
+import { usePageMoveTip } from "@/lib/dimmedRowTips";
+import { useAheadMenuKey } from "@/lib/aheadMenuKey";
 
 /** A row's menu as opened: by its row or card, by several rows, or by its open page's "…". */
 export type RowMenuState = {
@@ -118,7 +121,8 @@ export function rowElementOf(element: HTMLElement | null | undefined) {
 }
 
 // Put away, a menu drawn ahead keeps what it was drawn with: each new
-// drawing of the view or the page doesn't draw it again too.
+// drawing of the view or the page doesn't draw it again too (a new language
+// draws a new one, aheadMenuKey.ts).
 const HeldRowMenu = memo(function HeldRowMenu({ shown, ...props }: ComponentProps<typeof DatabaseRowMenu> & { shown: boolean }) {
   return <DatabaseRowMenu {...props} ahead={!shown} />;
 }, (_before, next) => !next.shown);
@@ -164,13 +168,11 @@ export function RowContextMenuSurface({ store, options, close, onAnalytics, sugg
       id: options.snapshot.row.id, title: options.rowTitle, workspaceId, session: footSession, dataSourceId: options.snapshot.row.dataSourceId,
     } } } : null;
   const menu = open ?? ahead;
-  const [round, setRound] = useState(0);
-  const [wasOpen, setWasOpen] = useState(false);
-  if (wasOpen !== Boolean(open)) {
-    setWasOpen(Boolean(open));
-    if (!open) setRound((count) => count + 1);
-  }
+  // A new one after each closing, and in the language the screen moved to while it was put away (aheadMenuKey.ts).
+  const round = useAheadMenuKey(Boolean(open));
   const rowSnapshot = rowPageReadOf(options, menu?.rowId);
+  // A row's "옮기기" in its view, several rows' by the one it opened on, needs its page's full access (usePageMoveTip).
+  const moveTip = usePageMoveTip(menu && !menu.rowPage ? [menu.rowId] : []);
   // A row's menu is called by the row it was opened on, as its view names it
   // ("새 페이지", a task tracker's "새 작업" when untitled), not by the row
   // open beside the view: every row's read "새 페이지의 데이터베이스 행 작업"
@@ -312,10 +314,11 @@ export function RowContextMenuSurface({ store, options, close, onAnalytics, sugg
       onCopyLink={async () => { close(); await (copyRowsLinks ? copyRowsLinks(rows.rowIds) : options.onCopyLink(menu.rowId)); }}
       onDuplicate={pages ? async () => { rows.onDuplicate(); close(); } : undefined}
       onMove={moveRows}
+      moveTip={moveTip}
       onPreviewMove={options.onPreviewMove ? (target) => options.onPreviewMove!(menu.rowId, target) : undefined}
       onTrash={pages ? async () => { rows.onTrash(); close(); } : undefined}
       lines={rowLines}
-      foot={rows.byKey ? undefined : { at: "", counts: t("blockHandle:footer.counts", { words: rowsCounts.words, chars: rowsCounts.characters }) }}
+      foot={rows.byKey ? undefined : { at: "", counts: wordAndCharacterCounts(rowsCounts.words, rowsCounts.characters, t) }}
     />
   ) : menu ? (
     <HeldRowMenu key={round} shown={Boolean(open)}
@@ -355,6 +358,7 @@ export function RowContextMenuSurface({ store, options, close, onAnalytics, sugg
       } : undefined}
       onFavorite={options.onFavorite ? (favorite) => options.onFavorite!(menu.rowId, favorite) : undefined}
       onMove={onMove ? async (target, accepted) => { close(); await onMove(menu.rowId, target, accepted); } : undefined}
+      moveTip={moveTip}
       onPreviewMove={options.onPreviewMove ? (target) => options.onPreviewMove!(menu.rowId, target) : undefined}
       // Read or not, "옮기기" opens the pages' move: until the row's page is read, with the row as its view holds it.
       moveSubject={rowSnapshot ? databaseRowMoveSubject(rowSnapshot, pressedRow ? pressedRow.title : options.rowTitle)
@@ -365,11 +369,11 @@ export function RowContextMenuSurface({ store, options, close, onAnalytics, sugg
       appTargetId={pages ? menu.rowId : undefined}
       lines={rowLines}
       foot={!rowSnapshot ? options.foot?.(menu.rowId) ?? (viewRow ? { ...viewRowMenuFoot(viewRow, menu.pageItem || menu.rowPage ? null
-        : (words, chars) => t("blockHandle:footer.counts", { words, chars }), footSession?.user.id ?? ""), via: rowVia } : undefined) : menu.pageItem
+        : (words, chars) => wordAndCharacterCounts(words, chars, t), footSession?.user.id ?? ""), via: rowVia } : undefined) : menu.pageItem
         // ⌘/'s names when and by whom it was last edited, with no counts (Notion's, seen 2026-11-12).
         ? { ...rowMenuFoot(rowSnapshot, () => "", footSession?.user.id ?? ""), counts: undefined, via: rowVia } : menu.rowPage ? { ...rowPageMenuFoot(rowSnapshot, (count) => t("rowMenu:meta.wordCount", { count }),
           footSession?.user.id ?? ""), via: rowVia }
-        : { ...rowMenuFoot(rowSnapshot, (words, chars) => t("blockHandle:footer.counts", { words, chars }), footSession?.user.id ?? ""), via: rowVia }}
+        : { ...rowMenuFoot(rowSnapshot, (words, chars) => wordAndCharacterCounts(words, chars, t), footSession?.user.id ?? ""), via: rowVia }}
     />
   ) : null;
   const menuSurface = drawn ? <Activity mode={open ? "visible" : "hidden"}>{drawn}</Activity> : null;

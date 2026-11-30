@@ -1,4 +1,4 @@
-import { blockChildrenDirection } from "@/lib/textDirection";
+import { blockChildrenDirection, ownWords } from "@/lib/textDirection";
 import { useEffect, useRef } from "react";
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { blockItemText } from "./blockItemLabels";
@@ -45,7 +45,9 @@ export function NativeTiptapCaptionView(props: NodeViewProps) {
   const offersAlt = captionOffersAlt(block, adapter, suggesting.active);
   return <NodeViewWrapper as="figcaption" className={offersAlt ? `${styles.caption} ${altStyles.host}` : styles.caption} data-native-caption="true" data-block-caption="true" data-block-control="block-caption"
     data-caret={inside ? "true" : undefined} contentEditable={suggesting.active ? false : undefined}>
-    <NodeViewContent className={styles.richMarks} data-rt-editable="true" data-empty={props.node.content.size === 0 ? "true" : "false"}
+    {/* Its words read their own way in any screen, as a text block's and Notion's caption
+        (seen 2026-11-29: a Hebrew caption from the right under a Korean screen). */}
+    <NodeViewContent className={styles.richMarks} data-rt-editable="true" dir="auto" data-empty={props.node.content.size === 0 ? "true" : "false"}
       data-placeholder={blockItemText("common.captionPlaceholder")} aria-label={blockItemText(captionLabelKey(block?.type))} />
     {offersAlt && block ? <ImageCaptionAlt block={block} adapter={adapter} onOpenChange={(open) => {
       altOpen.current = open;
@@ -97,7 +99,7 @@ export function NativeTiptapTableCellView(props: NodeViewProps) {
   const place = mergedCellPlace(merges ?? null, rows.map(candidate => candidate.id), row, index);
   if (place && "covered" in place) return <NodeViewWrapper ref={wrapper} className={engineStyles.cell} data-native-table-cell="true"
     data-table-cell={`${block?.id}:${index}`} data-table-covered={place.covered} aria-hidden="true">
-    <NodeViewContent className={`${styles.simpleTableCell} ${styles.richMarks}`} data-rt-editable="true" />
+    <NodeViewContent className={`${styles.simpleTableCell} ${styles.richMarks}`} data-rt-editable="true" {...ownWords()} />
   </NodeViewWrapper>;
   return <NodeViewWrapper ref={wrapper} className={engineStyles.cell} role={columnHeader ? "columnheader" : rowHeader ? "rowheader" : "cell"}
     contentEditable={suggesting.active ? false : undefined} data-header={columnHeader || rowHeader ? "true" : undefined}
@@ -105,7 +107,10 @@ export function NativeTiptapTableCellView(props: NodeViewProps) {
     data-table-rows={place && place.tall > 1 ? place.tall : undefined} aria-rowspan={place && place.tall > 1 ? place.tall : undefined}
     aria-colspan={place && place.wide > 1 ? place.wide : undefined}
     style={{ minWidth: `var(${simpleTableColumnFloor(index)}, 0px)`, ...place?.style, ...tableCellColorStyle(color) }}>
-    <NodeViewContent className={`${styles.simpleTableCell} ${styles.richMarks}`} data-rt-editable="true" data-empty={props.node.content.size === 0 ? "true" : "false"}
+    {/* Its words read their own way where the app reads from the right, the
+        row still laid from the frame's start (textDirection.ts ownWords). */}
+    <NodeViewContent className={`${styles.simpleTableCell} ${styles.richMarks}`} data-rt-editable="true" {...ownWords()}
+      data-empty={props.node.content.size === 0 ? "true" : "false"}
       aria-label={blockItemText(columnHeader || rowHeader ? "simpleTable.headerCellNumbered" : "simpleTable.cellNumbered", { row: row + 1, column: index + 1 })} />
   </NodeViewWrapper>;
 }

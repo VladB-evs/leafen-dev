@@ -19,6 +19,10 @@
       "caption": "Wayarku, mutanen da kuke aiki da su da manhajojin AI irin su Claude suna buɗe Leafen a wannan adireshin."
     }
   ],
+  "networkScene": {
+    "title": "Wannan cibiyar sadarwa kaɗai, a yau",
+    "caption": "A yanzu wayoyi da kwamfutoci da ke cikin wannan cibiyar sadarwa suna buɗe Leafen. A waje da ita, ba za su iya shiga ba."
+  },
   "mock": {
     "pageTitle": "Fara aiki",
     "unreachable": "Ba za a iya isa wannan shafi ba",

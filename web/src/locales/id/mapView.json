@@ -4,6 +4,6 @@
   "roleDescription": "Peta",
   "zoomIn": "Perbesar",
   "zoomOut": "Perkecil",
-  "pinLimit": "Menampilkan {{shown}} tempat pertama dari {{count}} tempat",
+  "pinLimit_other": "Menampilkan {{shown}} tempat pertama dari {{count}} tempat",
   "naturalEarth": "Natural Earth"
 }

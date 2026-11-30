@@ -243,7 +243,7 @@ func fetchAppCatalogPackage(app core.App, catalogID, appID, actorID string) (str
 		}
 		// A package from an address goes to disk as it comes, up to the
 		// server's limit, and is read from there.
-		spool, err := os.MkdirTemp("", "leafen-app-package-")
+		spool, err := serverSpoolDir(app.DataDir(), "app-package")
 		if err != nil {
 			return "", err
 		}

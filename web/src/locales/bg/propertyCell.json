@@ -26,6 +26,7 @@
   "editFiles": "Редактиране на файловете в {{name}}",
   "editFilesProperty": "Редактиране на свойство за файлове",
   "filesSheetTitle": "Свойство за файлове",
+  "notANumber": "Това не е число",
   "editMultiSelect": "Редактиране на множествения избор в {{name}}",
   "editMultiSelectProperty": "Редактиране на свойство за множествен избор",
   "editPeople": "Редактиране на хората в {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Изчистване",
   "endTime": "Краен час",
+  "invalidDate": "Невалидна дата",
+  "invalidTime": "Невалидно време",
   "now": "Сега",
   "dateFormat": {
     "label": "Формат на датата",
@@ -205,7 +208,8 @@
     "archived": "Само архивирани страници"
   },
   "pagesPick": "Избор на страница",
-  "pagesChosen": "{{count}} избрани",
+  "pagesChosen_one": "{{count}} избрана",
+  "pagesChosen_other": "{{count}} избрани",
   "pagesMore": "Избиране на още",
   "pagesChosenOne": "Избрано",
   "pagesChange": "Промяна на избора",

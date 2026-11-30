@@ -22,7 +22,10 @@
   },
   "gridAriaLabel": "Календарь «{{title}}»",
   "cell": {
-    "ariaLabel": "{{date}}, элементов: {{count}}",
+    "ariaLabel_one": "{{date}}, {{count}} элемент",
+    "ariaLabel_few": "{{date}}, {{count}} элемента",
+    "ariaLabel_many": "{{date}}, {{count}} элементов",
+    "ariaLabel_other": "{{date}}, {{count}} элемента",
     "newRowAriaLabel": "Новая строка на {{date}}"
   },
   "card": {

@@ -12,7 +12,7 @@ import { openPage } from "@/lib/pageLeft";
 import { usePagePresenceSnapshot } from "@/lib/pagePresenceStore";
 import { pagePresenceColor } from "@/lib/pagePresenceModel";
 import { pagePresenceAwarenessLabel, pagePresenceStatusLabel } from "@/lib/pagePresenceView";
-import { relativeAgoLabel } from "@/lib/relativeTime";
+import { relativeAgoLabel, sentenceWithTime } from "@/lib/relativeTime";
 import { useMinuteNow } from "@/lib/useMinuteNow";
 import type { Session } from "@/types";
 import styles from "./PageView.module.css";
@@ -186,7 +186,7 @@ function PresenceFaces({ pageId, containerPageId, database, session }: PagePrese
     })),
     ...past.map((viewer) => ({
       key: viewer.userId, userId: viewer.userId, label: viewer.label, color: undefined, kind: "past" as const,
-      note: t("presenceLastSeen", { time: relativeAgoLabel(viewer.lastViewedAt) }), at: viewer.lastViewedAt,
+      note: sentenceWithTime((time) => t("presenceLastSeen", { time }), relativeAgoLabel(viewer.lastViewedAt)), at: viewer.lastViewedAt,
     })),
   ];
   const visible = faces.slice(0, MAX_FACES);

@@ -6,6 +6,18 @@ import { placeAround, popoverPlacementStyle, popoverRectOf, usePopoverPlacement 
 import type { Workspace } from "@/types";
 import styles from "./MoveWorkspacePicker.module.css";
 import { NativeMenuItem, useNativeMenu } from "@/lib/nativeMenu";
+import { pageMenuGuestRows } from "@/lib/pageReaderChrome";
+
+/**
+ * The workspaces the picker offers for a page of `workspaceId`: all the
+ * reader's, or, to a guest there, that workspace alone — no picker — as their
+ * copy goes into no other (pageMenuGuestRows' copyElsewhere).
+ */
+export function moveWorkspaces(workspaces: readonly Workspace[] | undefined, workspaceId: string): readonly Workspace[] {
+  const all = workspaces ?? [];
+  const guest = all.some(({ id, guest }) => id === workspaceId && guest === true);
+  return pageMenuGuestRows(guest, false).copyElsewhere ? all : all.filter(({ id }) => id === workspaceId);
+}
 
 /**
  * The workspace "옮기기" sends a page to, at the foot of the popover as

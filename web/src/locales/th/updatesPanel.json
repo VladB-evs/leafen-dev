@@ -36,7 +36,8 @@
       "rowAdded": "<name>{{name}}</name> เพิ่มรายการแล้ว",
       "rowEdited": "<name>{{name}}</name> แก้ไขรายการ",
       "rowRemoved": "<name>{{name}}</name> ลบรายการออกแล้ว",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "ผ่าน {{connection}}"
     },
     "changesAria": "การเปลี่ยนแปลง",
     "closeHistory": "ปิดประวัติเวอร์ชัน",
@@ -67,6 +68,7 @@
     "renameVersionTitle": "เปลี่ยนชื่อเวอร์ชันนี้",
     "restoreDatabasesHint": "ฐานข้อมูลแบบอินไลน์จะได้มุมมองกลับคืน พร้อมทั้งพร็อพเพอร์ตี้และหน้าต่าง ๆ หากสร้างขึ้นบนหน้านี้ ส่วนฐานข้อมูลแบบเต็มหน้าจะเพียงกลับมาอยู่บนหน้านี้หรือออกไปจากหน้านี้เท่านั้น พร็อพเพอร์ตี้ มุมมอง และหน้าของฐานข้อมูลจะยังคงอยู่เหมือนเดิม",
     "databaseShowsCurrent": "คุณกำลังเห็นฐานข้อมูลนี้ในสภาพปัจจุบัน การคืนค่าเวอร์ชันนี้จะไม่ทำให้ฐานข้อมูลเปลี่ยนไป",
+    "linkedDatabaseNotKept": "ประวัติเวอร์ชันไม่บันทึกเนื้อหาของฐานข้อมูลที่เชื่อมโยงไว้",
     "restoreDatabases_other": "คืนค่าฐานข้อมูล {{count}} รายการบนหน้านี้ด้วยหรือไม่?",
     "restoreItems": {
       "comments": "ความคิดเห็นและรีแอ็คชัน",
@@ -95,6 +97,7 @@
     "restoreTo": "ไปยัง <time>{{time}}</time>",
     "restoredItems": "รายการที่จะคืนค่า",
     "restoredPrevious": "คืนค่าเวอร์ชันก่อนหน้าแล้ว",
+    "restoredKeptDatabases_other": "กู้คืนเวอร์ชันก่อนหน้าแล้ว ฐานข้อมูล {{count}} แห่งที่ย้ายไปยังฐานข้อมูลอื่นในระหว่างนั้นยังคงเนื้อหาปัจจุบันไว้: {{names}}",
     "restoring": "กำลังคืนค่า…",
     "showChanges": "ดูการเปลี่ยนแปลงทั้งหมดในเวอร์ชัน",
     "startRestore": "เริ่มคืนค่า",
@@ -112,14 +115,16 @@
     "removedContent": "เนื้อหาที่ลบออก",
     "removedCollapse": "ย่อเนื้อหาที่ลบออก",
     "removedExpand": "ขยายเนื้อหาที่ลบออก",
+    "movedContent": "เนื้อหาที่ย้ายออกจากที่นี่",
+    "movedShow": "ดูตำแหน่งใหม่",
     "byConnection": "{{name}} ผ่าน {{connection}}",
     "revertConnection": "เลิกทำการเปลี่ยนแปลงของ {{connection}}",
     "revertConnectionBy": "เลิกทำการเปลี่ยนแปลงของ {{name}} ผ่าน {{connection}}",
     "revertConnectionHint": "เลิกทำสิ่งที่เปลี่ยนแปลงผ่าน {{connection}} ตั้งแต่จุดนี้เป็นต้นไป การเปลี่ยนแปลงที่ผู้อื่นทำหลังจากนั้นจะยังคงอยู่",
     "revertedConnection_other": "เลิกทำการเปลี่ยนแปลง {{count}} รายการที่ทำผ่าน {{connection}} แล้ว",
     "revertedApp_other": "เลิกทำการเปลี่ยนแปลง {{count}} รายการที่ {{app}} ทำแล้ว",
-    "revertKept": "{{count}} รายการยังคงอยู่เพราะมีการเปลี่ยนแปลงในภายหลัง",
-    "revertKeptStructure": "{{count}} รายการยังคงอยู่เพราะเป็นหน้าหรือฐานข้อมูลเอง",
+    "revertKept_other": "{{count}} รายการยังคงอยู่เพราะมีการเปลี่ยนแปลงในภายหลัง",
+    "revertKeptStructure_other": "{{count}} รายการคงอยู่เพราะเป็นหน้าหรือตัวฐานข้อมูลเอง",
     "revertNothing": "ไม่มีอะไรให้ยกเลิก",
     "byApp": "{{name}} (แอพ)",
     "restoreDatabaseProperties": "คืนค่าพร็อพเพอร์ตี้ฐานข้อมูล",
@@ -130,6 +135,10 @@
     "removedItemsHint": "เพิ่มเข้ามาหลังเวอร์ชันนี้ — การคืนค่าจะนำฐานข้อมูลเหล่านี้ออกจากหน้า"
   },
   "rows": {
+    "addressCut": "ถูกตัดขาด: อุปกรณ์และมือถือที่เข้าสู่ระบบด้วยที่อยู่เดิม คำเชิญและลิงก์หน้าที่ส่งไปด้วยที่อยู่นั้น และเอเจนต์ภายนอก ส่งที่อยู่ใหม่ให้ผู้คน และส่งรหัสอุปกรณ์จากเซิร์ฟเวอร์ → ผู้ใช้ ให้ผู้ที่ไม่มีรหัสผ่าน ส่วนเอเจนต์เชื่อมต่อใหม่ได้",
+    "startAddressUnreached": "ลิงก์ คำเชิญ และ QR โค้ดสร้างจากที่อยู่ในตั้งค่าเริ่มต้นของเซิร์ฟเวอร์ (LEAFEN_PUBLIC_URL) เปลี่ยนเป็นที่อยู่ที่คุณเปิดอยู่ในขณะนี้ ณ ที่ที่เริ่มเซิร์ฟเวอร์ แล้วดีพลอยใหม่",
+    "startAddressUnreachedRailway": "ลิงก์ คำเชิญ และ QR โค้ดสร้างจากที่อยู่ในตั้งค่าเริ่มต้นของเซิร์ฟเวอร์ (LEAFEN_PUBLIC_URL) เปลี่ยนเป็นที่อยู่ที่คุณเปิดอยู่ในขณะนี้ใน Variables ของบริการ Railway แล้วดีพลอยการเปลี่ยนแปลง",
+    "addressFixesCut": "ที่อยู่เดิมเข้าถึง Leafen ไม่ได้แล้ว โปรดเข้าสู่ระบบใหม่ที่ที่อยู่ใหม่ สิ่งที่ต้องอัพเดทเป็นที่อยู่ใหม่: {{list}}",
     "bySelf": "โดยคุณ",
     "emptyLine": "ว่างเปล่า",
     "unreadDot": "ยังไม่ได้อ่าน",
@@ -138,7 +147,9 @@
     "requestedEditAccess": "สิทธิแก้ไขที่ร้องขอแล้ว",
     "externalWarning": "นี่คือบุคคลภายนอก — แชร์เฉพาะเมื่อคุณไว้วางใจเท่านั้น",
     "requestApprovedBy": "อนุมัติโดย {{name}} เมื่อ {{time}}",
+    "requestApprovedBy_self": "อนุมัติโดยคุณเมื่อ {{time}}",
     "requestDeclinedBy": "ปฏิเสธโดย {{name}} เมื่อ {{time}}",
+    "requestDeclinedBy_self": "ปฏิเสธโดยคุณเมื่อ {{time}}",
     "requestDecidedBySelf": "คุณ",
     "approve": "อนุมัติ",
     "viewPages_other": "ดู {{count}}",
@@ -149,6 +160,7 @@
     "deadlineAcknowledged": "รับทราบแล้ว",
     "acknowledgeFailed": "รับทราบไม่ได้ โปรดลองอีกครั้ง",
     "addressFixes": "คุณยังคงเข้าสู่ระบบอยู่ อัพเดทเป็นที่อยู่ใหม่: {{list}}",
+    "quickAddressCut": "ถูกตัดขาด: อุปกรณ์และมือถือที่เข้าสู่ระบบด้วยที่อยู่เดิม คำเชิญและลิงก์หน้าที่ส่งไปด้วยที่อยู่นั้น และเอเจนต์ภายนอก ส่งที่อยู่ใหม่ให้ผู้คน และส่งรหัสอุปกรณ์จากเซิร์ฟเวอร์ → ผู้ใช้ ให้ผู้ที่ไม่มีรหัสผ่าน ส่วนเอเจนต์เชื่อมต่อใหม่ได้ ที่อยู่ถาวรที่เลือกไว้ในเซิร์ฟเวอร์ → การเข้าถึงจากภายนอกจะคงเดิมแม้รีสตาร์ท",
     "permissionRoles": {
       "full_access": "สิทธิเข้าถึงเต็มรูปแบบ",
       "edit": "แก้ไขได้",
@@ -227,7 +239,10 @@
       "days_other": "{{count}} วัน"
     },
     "sentences": {
+      "addressCut": "ที่อยู่ของ Leafen เปลี่ยนเป็น <page>{{title}}</page> แล้ว และที่อยู่เดิมเข้าถึงไม่ได้อีกต่อไป",
+      "startAddressUnreached": "ลิงก์ยังออกไปที่ <page>{{title}}</page> ซึ่งเข้าถึงเซิร์ฟเวอร์นี้ไม่ได้แล้ว",
       "comment": "<name>{{name}}</name> แสดงความคิดเห็นใน <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> แนะนำการแก้ไขใน <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> กล่าวถึงคุณใน <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> ชวนคุณเข้าร่วม <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> ขอสิทธิเข้าถึง <page>{{title}}</page>",
@@ -237,6 +252,7 @@
       "wikiExpired": "การยืนยันวิกิสำหรับ <page>{{title}}</page> หมดอายุแล้ว",
       "automation": "<name>{{title}}</name> ส่งข้อความถึงคุณ",
       "agentReconnect": "ที่อยู่สาธารณะของ Leafen เปลี่ยนเป็น <page>{{title}}</page> แล้ว: เชื่อมต่อเอเจนต์ของคุณอีกครั้ง",
+      "quickAddressChanged": "ที่อยู่สาธารณะชั่วคราวของ Leafen เปลี่ยนเป็น <page>{{title}}</page> แล้ว: สิ่งที่เปิดหรือส่งไปที่ที่อยู่เดิมเข้าถึงไม่ได้อีกต่อไป",
       "addressMoveSoon": "ที่อยู่สาธารณะแบบเก่าของ Leafen จะหยุดส่งต่อในไม่ช้า: โปรดย้ายการเชื่อมต่อที่ยังใช้ที่อยู่ดังกล่าวไปยัง <page>{{title}}</page>",
       "addressMoveEnded": "ที่อยู่สาธารณะแบบเก่าของ Leafen หยุดส่งต่อแล้ว: โปรดย้ายการเชื่อมต่อที่เคยใช้ที่อยู่ดังกล่าวไปยัง <page>{{title}}</page>",
       "addressCertificate": "มีใบรับรองของ <page>{{title}}</page> ปรากฏขึ้นโดยที่เซิร์ฟเวอร์นี้ไม่ได้ร้องขอ: ที่อยู่สาธารณะจะปิดอยู่จนกว่าผู้ดูแลระบบจะยืนยันว่าเป็นของตน",
@@ -256,8 +272,11 @@
       "workspaceAdded": "<name>{{name}}</name> เพิ่มคุณไว้ใน <page>{{title}}</page>",
       "addressChanged": "ที่อยู่ของ Leafen เปลี่ยนเป็น <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> อัพเดทสิทธิสำหรับ <page>{{title}}</page>",
+      "permission_self": "คุณอัพเดทสิทธิสำหรับ <page>{{title}}</page>",
       "permissionRestricted": "<name>{{name}}</name> จำกัดสิทธิเข้าถึง <page>{{title}}</page>",
-      "permissionRestored": "<name>{{name}}</name> คืนค่าสิทธิเข้าถึงที่สืบทอดมาสำหรับ <page>{{title}}</page>"
+      "permissionRestricted_self": "คุณจำกัดสิทธิเข้าถึง <page>{{title}}</page>",
+      "permissionRestored": "<name>{{name}}</name> คืนค่าสิทธิเข้าถึงที่สืบทอดมาสำหรับ <page>{{title}}</page>",
+      "permissionRestored_self": "คุณคืนค่าสิทธิเข้าถึงที่สืบทอดมาสำหรับ <page>{{title}}</page>"
     },
     "resize": "ปรับขนาดด้วยแป้นลูกศรซ้ายและขวา",
     "edgeTip": {

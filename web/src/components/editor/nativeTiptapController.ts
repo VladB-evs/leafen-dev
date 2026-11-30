@@ -36,7 +36,7 @@ import { NativeTiptapEngineKeymap, NativeTiptapMergeKeys } from "./nativeTiptapM
 import { isEditorBlockDrag } from "./editorDragModel";
 import { externalDragHasFiles, FILE_DROP_BOUNDS } from "./fileDrop";
 import { PAGE_DRAG_TYPE } from "@/components/dndTypes";
-import { NativeTiptapClipboard, pasteAtDocStart } from "./nativeTiptapClipboard";
+import { NATIVE_PASTE_RULES, NativeTiptapClipboard, pasteAtDocStart } from "./nativeTiptapClipboard";
 import { NativeTiptapCopiedWords } from "./nativeTiptapCopiedWords";
 import type { PastedBlock } from "./markdownPaste";
 import type { TitleSplit } from "./pageBodyStart";
@@ -345,7 +345,7 @@ export function createNativeTiptapController(
       NativeTiptapClipboard.configure({ ...(options.onPasteRefused ? { onRefused: options.onPasteRefused } : {}), onBlocksPasted: choosePasted, onDatabasesPasted: pasteDatabases }),
       NativeTiptapCopiedWords.configure({ linesCopy: lines => copiedLines(getAdapter(), lines) }), access, suggestions.extension, nativeTiptapProductKeys({ adapter: getAdapter, selectBlocks: options.selectBlocks, chooseBlocks: options.chooseBlocks, choosePasted, run: heldRun, follow: (change, step) => canWrite() ? owner?.followOrRun(change, step) ?? null : null, rootId }),
       ...(binding ? [binding.extension] : []), ...(options.extensions ?? [])],
-    content: "", editable: canInput(), injectCSS: false, enableInputRules: ["nativeTypedRules"],
+    content: "", editable: canInput(), injectCSS: false, enableInputRules: ["nativeTypedRules"], enablePasteRules: NATIVE_PASTE_RULES,
     editorProps: {
       attributes: { role: "textbox", "aria-multiline": "true", "data-native-editor-content": "true", tabindex: "0" },
       // The caret keeps clear of the page's top and bottom edges, as Notion's:

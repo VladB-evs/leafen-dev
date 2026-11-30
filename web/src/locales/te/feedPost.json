@@ -15,6 +15,7 @@
   "edited": "(సవరించబడింది)",
   "replyCount_one": "{{count}} ప్రత్యుత్తరం",
   "replyCount_other": "{{count}} ప్రత్యుత్తరాలు",
-  "replyCountMore": "{{count}}+ ప్రత్యుత్తరాలు",
+  "replyCountMore_one": "{{count}}+ ప్రత్యుత్తరం",
+  "replyCountMore_other": "{{count}}+ ప్రత్యుత్తరాలు",
   "discussion": "చర్చ"
 }

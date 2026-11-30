@@ -34,6 +34,14 @@ var outboundFetches = &outboundFetchGate{
 	slots: make(chan struct{}, outboundFetchesAtOnce), perPerson: map[string]int{},
 }
 
+// What a published page's visitors make the server read (a linked PDF) has
+// its own room, so they never keep signed-in people waiting.
+const visitorFetchesAtOnce = 8
+
+var visitorFetches = &outboundFetchGate{
+	slots: make(chan struct{}, visitorFetchesAtOnce), perPerson: map[string]int{},
+}
+
 // acquire holds one of the person's reads and one of the server's, waiting
 // a little for the server's; ok is false when either stays full.
 func (gate *outboundFetchGate) acquire(ctx context.Context, personID string) (func(), bool) {
@@ -66,7 +74,17 @@ func (gate *outboundFetchGate) acquire(ctx context.Context, personID string) (fu
 // admitOutboundFetch holds a read for the signed-in person, or answers that
 // too many are in flight and when to try again.
 func admitOutboundFetch(event *core.RequestEvent, personID string) (func(), error, bool) {
-	release, ok := outboundFetches.acquire(event.Request.Context(), personID)
+	return outboundFetches.admit(event, personID)
+}
+
+// admitVisitorFetch is admitOutboundFetch for a published page's visitor,
+// counted as request limits count one (requestLimitHolder).
+func admitVisitorFetch(event *core.RequestEvent) (func(), error, bool) {
+	return visitorFetches.admit(event, requestLimitHolder(event))
+}
+
+func (gate *outboundFetchGate) admit(event *core.RequestEvent, personID string) (func(), error, bool) {
+	release, ok := gate.acquire(event.Request.Context(), personID)
 	if ok {
 		return release, nil, true
 	}

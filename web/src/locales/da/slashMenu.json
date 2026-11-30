@@ -18,7 +18,8 @@
     "Apps": "Apps"
   },
   "itemStatus": "{{label}}, {{position}} af {{total}}. Tryk på Enter for at indsætte.",
-  "listStatus": "{{total}} blokkommandoer tilgængelige",
+  "listStatus_one": "{{count}} blokkommando tilgængelig",
+  "listStatus_other": "{{count}} blokkommandoer tilgængelige",
   "noBlocks": "Ingen blokke fundet",
   "noBlocksFor": "Ingen blokke fundet for \"{{query}}\"",
   "inlineEmoji": "Emoji",

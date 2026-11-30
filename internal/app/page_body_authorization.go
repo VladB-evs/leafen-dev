@@ -41,6 +41,18 @@ func authorizePageBody(
 	return authorizePageBodyWithOwnedCopy(app, principalID, pageID, requirement, "")
 }
 
+// pageBodyRefused says why authorizePageBody refused a page's body to a
+// person for want of permission, as every write to a page's body or a file
+// in it says it (page_write_refusal.go): busy, viewing only, in the trash, or
+// not found.
+func pageBodyRefused(app core.App, principalID, pageID string) error {
+	refusal, err := pageWriteRefusalOf(app, principalID, pageID, permissionDenied(), false)
+	if err != nil {
+		return err
+	}
+	return refusal.webError()
+}
+
 type blockMoveFenceMemoKey struct{ principalID, pageID, ownedCopyJobID string }
 
 func authorizePageBodyWithOwnedCopy(

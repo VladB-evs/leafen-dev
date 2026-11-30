@@ -12,7 +12,8 @@
     "content": "Съдържание",
     "search": "Търсене"
   },
-  "activeMembersChart": "Активни членове всеки ден; днес: {{count}}",
+  "activeMembersChart_one": "Активни членове всеки ден; днес {{count}}",
+  "activeMembersChart_other": "Активни членове всеки ден; днес {{count}}",
   "activeMembersOverTime": "Активни членове във времето",
   "engagement": "Потребителска ангажираност",
   "activeMembersCount_one": "{{count}} активен член",

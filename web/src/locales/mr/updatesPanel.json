@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> यांनी नोंद जोडली",
       "rowEdited": "<name>{{name}}</name> यांनी नोंद संपादित केली",
       "rowRemoved": "<name>{{name}}</name> यांनी नोंद हटवली",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "{{connection}} द्वारे"
     },
     "changesAria": "बदल",
     "closeHistory": "आवृत्ती इतिहास बंद करा",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "या आवृत्तीचे नाव बदला",
     "restoreDatabasesHint": "इनलाइन डेटाबेसला त्याची दृश्ये परत मिळतात, आणि तो या पृष्ठावर तयार केला असल्यास त्याच्या प्रॉपर्टी व पृष्ठेही परत मिळतात. पूर्ण-पृष्ठ डेटाबेस फक्त या पृष्ठावर परत येतो किंवा या पृष्ठावरून निघून जातो; त्याच्या प्रॉपर्टी, दृश्ये व पृष्ठे जशी आहेत तशीच ठेवली जातात.",
     "databaseShowsCurrent": "तुम्ही हा डेटाबेस आता जसा आहे तसा पाहत आहात; ही आवृत्ती पुनर्संचयित केल्यास तो जसा आहे तसाच राहतो.",
+    "linkedDatabaseNotKept": "आवृत्ती इतिहास लिंक केलेल्या डेटाबेसमधील सामग्री जतन करत नाही.",
     "restoreDatabases_one": "या पृष्ठावरील {{count}} डेटाबेसही पुनर्संचयित करायचा?",
     "restoreDatabases_other": "या पृष्ठावरील {{count}} डेटाबेसही पुनर्संचयित करायचे?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "<time>{{time}}</time> पर्यंत",
     "restoredItems": "काय पुनर्संचयित केले जाईल",
     "restoredPrevious": "पूर्वीची आवृत्ती पुनर्संचयित केली.",
+    "restoredKeptDatabases_one": "पूर्वीची आवृत्ती पुनर्संचयित केली. तेव्हापासून दुसऱ्या डेटाबेसमध्ये गेलेला एक डेटाबेस त्याची सध्याची सामग्री कायम ठेवतो: {{names}}",
+    "restoredKeptDatabases_other": "पूर्वीची आवृत्ती पुनर्संचयित केली. तेव्हापासून इतर डेटाबेसांमध्ये गेलेले {{count}} डेटाबेस त्यांची सध्याची सामग्री कायम ठेवतात: {{names}}",
     "restoring": "पुनर्संचयित करत आहे...",
     "showChanges": "आवृत्तीतील सर्व बदल पहा",
     "startRestore": "पुनर्संचयन सुरू करा",
@@ -115,6 +119,8 @@
     "removedContent": "हटवलेली सामग्री",
     "removedCollapse": "हटवलेली सामग्री दुमडा",
     "removedExpand": "हटवलेली सामग्री उघडा",
+    "movedContent": "येथून सामग्री हलवली",
+    "movedShow": "त्याचे नवीन स्थान दाखवा",
     "byConnection": "{{connection}} द्वारे {{name}}",
     "revertConnection": "{{connection}} बदल पूर्ववत करा",
     "revertConnectionBy": "{{name}} यांचे {{connection}} बदल पूर्ववत करा",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{connection}} द्वारे केलेले {{count}} बदल पूर्ववत केले",
     "revertedApp_one": "{{app}} ने केलेला {{count}} बदल पूर्ववत केला",
     "revertedApp_other": "{{app}} ने केलेले {{count}} बदल पूर्ववत केले",
-    "revertKept": "{{count}} बदल त्यानंतर पुन्हा बदलल्यामुळे जसेच्या तसे ठेवले",
-    "revertKeptStructure": "{{count}} बदल हे पृष्ठे किंवा स्वतः डेटाबेस असल्यामुळे जसेच्या तसे ठेवले",
+    "revertKept_one": "{{count}} नंतर बदलल्यामुळे तसेच राहिले",
+    "revertKept_other": "{{count}} नंतरच्या बदलांमुळे तसेच राहिले",
+    "revertKeptStructure_one": "{{count}} पृष्ठ किंवा डेटाबेस असल्याने तसेच राहिले",
+    "revertKeptStructure_other": "{{count}} पृष्ठे किंवा डेटाबेस असल्याने तसेच राहिले",
     "revertNothing": "पूर्ववत करण्यासाठी काही नाही",
     "byApp": "{{name}} (ॲप)",
     "restoreDatabaseProperties": "डेटाबेस गुणधर्म पुनर्संचयित करा",
@@ -135,6 +143,10 @@
     "removedItemsHint": "या आवृत्तीनंतर जोडलेले — पुनर्संचयित केल्यास हे डेटाबेस पृष्ठावरून काढून टाकले जातात."
   },
   "rows": {
+    "addressCut": "कापले गेले: जुन्या पत्त्यावर लॉग इन केलेली डिव्हाइस आणि फोन, त्या पत्त्याने पाठवलेली आमंत्रणे व पेज लिंक, आणि बाहेरील एजंट. लोकांना नवीन पत्ता पाठवा, आणि ज्यांच्याकडे पासवर्ड नाही त्यांना सर्व्हर → वापरकर्ते येथून डिव्हाइस कोड द्या; एजंट पुन्हा कनेक्ट होतील.",
+    "startAddressUnreached": "लिंक, आमंत्रणे आणि QR कोड सर्व्हरच्या सुरुवातीच्या सेटिंग्जमधील पत्त्याने (LEAFEN_PUBLIC_URL) तयार होतात. सर्व्हर जिथून सुरू होतो तिथे तो आता तुम्ही उघडता त्या पत्त्यावर बदला आणि पुन्हा डिप्लॉय करा.",
+    "startAddressUnreachedRailway": "लिंक, आमंत्रणे आणि QR कोड सर्व्हरच्या सुरुवातीच्या सेटिंग्जमधील पत्त्याने (LEAFEN_PUBLIC_URL) तयार होतात. Railway सेवेच्या Variables मध्ये तो आता तुम्ही उघडता त्या पत्त्यावर बदला आणि बदल डिप्लॉय करा.",
+    "addressFixesCut": "जुन्या पत्त्यावरून आता Leafen गाठता येत नाही, त्यामुळे नवीन पत्त्यावर पुन्हा लॉग इन करा. नवीन पत्त्यावर हे अपडेट करा: {{list}}",
     "bySelf": "तुमच्याकडून",
     "emptyLine": "रिक्त",
     "unreadDot": "न वाचलेले",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "संपादन प्रवेशाची विनंती केली",
     "externalWarning": "ही बाह्य व्यक्ती आहे — त्यांच्यावर विश्वास असेल तरच शेअर करा.",
     "requestApprovedBy": "{{name}} यांनी {{time}} रोजी मंजूर केले",
+    "requestApprovedBy_self": "तुम्ही {{time}} रोजी मंजूर केले",
     "requestDeclinedBy": "{{name}} यांनी {{time}} रोजी नाकारले",
+    "requestDeclinedBy_self": "तुम्ही {{time}} रोजी नाकारले",
     "requestDecidedBySelf": "तुम्ही",
     "approve": "मंजूर करा",
     "viewPages_one": "{{count}} पहा",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "स्वीकारले",
     "acknowledgeFailed": "स्वीकारता आले नाही. पुन्हा प्रयत्न करा.",
     "addressFixes": "तुम्ही लॉग इन राहाल. नवीन पत्त्यावर अद्ययावत करा: {{list}}",
+    "quickAddressCut": "कापले गेले: जुन्या पत्त्यावर लॉग इन केलेली डिव्हाइस आणि फोन, त्या पत्त्याने पाठवलेली आमंत्रणे व पेज लिंक, आणि बाहेरील एजंट. लोकांना नवीन पत्ता पाठवा, आणि ज्यांच्याकडे पासवर्ड नाही त्यांना सर्व्हर → वापरकर्ते येथून डिव्हाइस कोड द्या; एजंट पुन्हा कनेक्ट होतील. सर्व्हर → बाहेरून प्रवेश मध्ये निवडलेला स्थिर पत्ता पुन्हा सुरू केल्यावरही तोच राहतो.",
     "permissionRoles": {
       "full_access": "पूर्ण प्रवेश",
       "edit": "संपादन करू शकता",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} दि"
     },
     "sentences": {
+      "addressCut": "Leafen चा पत्ता <page>{{title}}</page> वर बदलला, आणि जुना पत्ता आता त्याला गाठत नाही",
+      "startAddressUnreached": "लिंक अजूनही <page>{{title}}</page> वरून बाहेर जातात, पण या पत्त्यावरून आता हा सर्व्हर गाठता येत नाही",
       "comment": "<name>{{name}}</name> यांनी <page>{{title}}</page> मध्ये टिप्पणी केली",
+      "suggestion": "<name>{{name}}</name> यांनी <page>{{title}}</page> मध्ये संपादने सुचवली",
       "mention": "<name>{{name}}</name> यांनी <page>{{title}}</page> मध्ये तुमचा उल्लेख केला",
       "invite": "<name>{{name}}</name> यांनी तुम्हाला <page>{{title}}</page> मध्ये आमंत्रित केले",
       "accessRequest": "<name>{{name}}</name> यांनी <page>{{title}}</page> साठी प्रवेशाची विनंती केली",
@@ -247,6 +265,7 @@
       "wikiExpired": "<page>{{title}}</page> साठी विकी पडताळणी कालबाह्य झाली",
       "automation": "<name>{{title}}</name> ने संदेश पाठवला",
       "agentReconnect": "Leafen चा सार्वजनिक पत्ता <page>{{title}}</page> वर बदलला: तुमचे एजंट पुन्हा कनेक्ट करा",
+      "quickAddressChanged": "Leafen चा तात्पुरता सार्वजनिक पत्ता <page>{{title}}</page> वर बदलला: जुन्या पत्त्यावरून उघडलेल्या किंवा पाठवलेल्या गोष्टी आता पोहोचत नाहीत",
       "addressMoveSoon": "Leafen चा जुना सार्वजनिक पत्ता लवकरच फॉरवर्ड करणे थांबवेल: तो अजूनही वापरणारी कनेक्शन <page>{{title}}</page> वर हलवा.",
       "addressMoveEnded": "Leafen चा जुना सार्वजनिक पत्ता फॉरवर्ड करणे थांबवले आहे: तो वापरत असलेली कनेक्शन <page>{{title}}</page> वर हलवा.",
       "addressCertificate": "<page>{{title}}</page> साठी असे प्रमाणपत्र आढळले आहे ज्याची या सर्व्हरने विनंती केली नव्हती: प्रशासकाने ते आपले असल्याची पुष्टी करेपर्यंत तो सार्वजनिक पत्ता बंद आहे",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> यांनी तुम्हाला <page>{{title}}</page> मध्ये जोडले",
       "addressChanged": "Leafen चा पत्ता <page>{{title}}</page> असा बदलला",
       "permission": "<name>{{name}}</name> यांनी <page>{{title}}</page> साठी परवानगी अपडेट केली",
+      "permission_self": "तुम्ही <page>{{title}}</page>साठी परवानगी अपडेट केली",
       "permissionRestricted": "<name>{{name}}</name> यांनी <page>{{title}}</page> मधील प्रवेश मर्यादित केला",
-      "permissionRestored": "<name>{{name}}</name> यांनी <page>{{title}}</page> वरील वारसा प्रवेश पुनर्संचयित केला"
+      "permissionRestricted_self": "तुम्ही <page>{{title}}</page>चा प्रवेश मर्यादित केला",
+      "permissionRestored": "<name>{{name}}</name> यांनी <page>{{title}}</page> वरील वारसा प्रवेश पुनर्संचयित केला",
+      "permissionRestored_self": "तुम्ही <page>{{title}}</page>चा वारशाने मिळालेला प्रवेश पुनर्संचयित केला"
     },
     "resize": "डाव्या आणि उजव्या ॲरो की वापरून आकार बदला",
     "edgeTip": {

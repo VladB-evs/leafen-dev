@@ -146,11 +146,6 @@
   padding-inline-end: 30px;
 }
 
-.urlBox[data-state="wrong"] input {
-  border-color: var(--danger);
-  outline-color: var(--danger);
-}
-
 .urlFound {
   position: absolute;
   top: 50%;

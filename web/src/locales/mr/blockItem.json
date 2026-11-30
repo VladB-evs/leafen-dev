@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "येथे ब्लॉक हलवता येत नाही",
   "copyViewLink": "दृश्याची लिंक कॉपी करा",
   "deletedBlock": "1 ब्लॉक हटवला",
-  "deletedBlocks": "{{count}} ब्लॉक हटवले",
+  "deletedBlocks_one": "{{count}} ब्लॉक हटवला",
+  "deletedBlocks_other": "{{count}} ब्लॉक्स हटवले",
   "duplicateView": "दृश्य डुप्लिकेट करा",
   "editIcon": "आयकॉन संपादित करा",
   "editLayout": "लेआउट संपादित करा",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "प्रतिमा कॅप्शन",
     "closePreview": "प्रतिमा पूर्वावलोकन बंद करा",
+    "closeKey": "Esc",
     "editLink": "लिंक संपादित करा",
     "invalidLink": "वैध प्रतिमा लिंक पेस्ट करा.",
     "preview": "प्रतिमा पूर्वावलोकन",
@@ -164,7 +166,11 @@
     "cropFailed": "प्रतिमा क्रॉप करता आली नाही. सध्याची प्रतिमा ठेवली आहे.",
     "loadFailed": "प्रतिमा लोड करता आली नाही.",
     "notFound": "प्रतिमा फाइल आढळली नाही.",
-    "failedAt": "{{host}} (त्रुटी {{status}})"
+    "failedAt": "{{host}} (त्रुटी {{status}})",
+    "back": "मागे",
+    "next": "पुढे",
+    "place_one": "{{count}} पैकी {{position}}",
+    "place_other": "{{count}} पैकी {{position}}"
   },
   "media": {
     "audioCaption": "ऑडिओ कॅप्शन",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{app}} मध्ये {{fileName}} उघडा",
     "previewNamed": "{{fileName}} पूर्वावलोकन",
     "previewDownload": "डाउनलोड करा",
+    "previewDownloadDocument": "फाइल डाउनलोड करा",
     "previewFailed": "या दस्तऐवजाचे येथे पूर्वावलोकन करता येत नाही. तो उघडण्यासाठी डाउनलोड करा.",
     "previewUnavailable": "पूर्वावलोकन लोड करता आले नाही",
     "previewUnavailableReason": "त्रुटीमुळे ही फाइल लोड होऊ शकली नाही.",
@@ -228,6 +235,7 @@
     "previewAdded": "पृष्ठात जोडले गेले",
     "previewAddFailed": "ते त्या पृष्ठात जोडता आले नाही",
     "previewAddNoAccess": "ते जोडता आले नाही: तुम्ही त्या पृष्ठाचे संपादन करू शकत नाही",
+    "previewAddLocked": "ते जोडता आले नाही: ते पृष्ठ लॉक केलेले आहे. आधी पृष्ठाच्या वरच्या “लॉक केलेले” मधून ते अनलॉक करा.",
     "previewCurrentPage": "सध्याचे पृष्ठ",
     "previewNoPages": "निकाल नाहीत",
     "previewNewPrivatePage": "नवीन खाजगी पृष्ठ",

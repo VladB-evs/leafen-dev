@@ -355,7 +355,8 @@
   padding: 0;
 }
 /* A date reads as plain text, as Notion's table cell and property row
-   (seen 2026-10-25: 14px, 8px into the cell, no ground). */
+   (seen 2026-10-25: 14px, 8px into the cell, no ground); an empty one's
+   label is cut with "…", a set date's words run inline (DateValueLine). */
 .dateValue {
   display: block;
   max-width: 100%;
@@ -371,15 +372,6 @@
    keeps them 14px. */
 :global([data-phone="true"]) :global([data-table-row-id]) .dateValue {
   font-size: 16px;
-}
-/* A date with a reminder reads blue with its clock, red once it is due, as Notion's (seen 2026-11-02). */
-.dateValue[data-reminder="true"],
-.dateValue[data-reminder="true"] ~ [data-date-reminder] {
-  color: var(--accent-blue);
-}
-.dateValue[data-reminder-due="true"],
-.dateValue[data-reminder-due="true"] ~ [data-date-reminder] {
-  color: var(--c-accent-red);
 }
 /* The date editor, its fields and calendar 12px in, as Notion's (seen
    2026-10-05): 248px wide for its month, wider for a longer line
@@ -581,17 +573,4 @@
 .peopleList[data-group-add-list]:focus-visible .peopleOption[data-active="true"],
 :root[data-keys] .peopleList[data-group-add-list]:focus .peopleOption[data-active="true"] {
   box-shadow: var(--keyboard-focus-ring);
-}
-
-/* A row page's date runs onto the lines it needs, between any two
-   syllables, by Notion's property row's own rule (pre-wrap, break-word,
-   overflow visible; read 2026-11-14 at 1440, and seen on an iPad at 834
-   beside the sidebar: "2026년 11월 10일 → 2026" over "년 11월 20일"), not
-   only between words as the button holding it would; a table cell's stays
-   on its line. */
-:global([data-row-property-value]) .dateValue {
-  overflow: visible;
-  white-space: pre-wrap;
-  word-break: break-word;
-  overflow-wrap: break-word;
 }

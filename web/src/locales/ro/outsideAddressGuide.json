@@ -19,6 +19,10 @@
       "caption": "Telefonul tău, colegii cu care lucrezi și aplicații AI precum Claude deschid Leafen la acea adresă."
     }
   ],
+  "networkScene": {
+    "title": "Doar în această rețea, deocamdată",
+    "caption": "Acum, telefoanele și calculatoarele din aceeași rețea pot deschide Leafen. Din afara rețelei, nu pot intra."
+  },
   "mock": {
     "pageTitle": "Primii pași",
     "unreachable": "Acest site nu poate fi accesat",

@@ -3,6 +3,7 @@
   "requestFailed": "我们无法完成该请求。请再试一次。",
   "serverNotAnswering": "服务器未响应",
   "writeUncertain": "服务器未响应，因此无法确定是否已保存。连接后将重新读取。",
+  "writeUncertainTryAgain": "服务器未响应，因此无法确定此操作是否已完成。连接后请再试一次。",
   "serverUnreachable": "无法连接服务器。连接后再试一次。",
   "readUnanswered": "无法连接服务器。连接后将重新读取。",
   "unreachableOpenPage": "无法打开页面：无法连接服务器。",

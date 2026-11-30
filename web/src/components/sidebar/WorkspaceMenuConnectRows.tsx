@@ -18,9 +18,11 @@ type ConnectWindow = "device" | "agent";
  * 에이전트 연결" the one text an agent connects with, each in a window of
  * its own. The sign-in screen's hints name the first. The same rows stand
  * in the desktop menu, under "계정 추가하기", and in a phone's "계정과
- * 워크스페이스" sheet, over its foot; the settings keep theirs. A guest and
- * a restricted member have no agents' settings, and no agents' row
- * (settingsWindowModel).
+ * 워크스페이스" sheet, over its foot; the settings keep theirs. A restricted
+ * member has no agents' settings, and no agents' row (settingsWindowModel).
+ * A guest has the row, the one way in their screen has: their agent works
+ * on the pages shared with them, with the guest's own access, and where the
+ * host organization turned guests' agents off its text says why.
  */
 export function useWorkspaceMenuConnect({ session, workspace, mayConnectAgents }: {
   session: Session;
@@ -46,7 +48,8 @@ export function useWorkspaceMenuConnect({ session, workspace, mayConnectAgents }
     </>
   );
   const windows = open === "device" ? <DeviceSignInDialog session={session} onClose={() => setOpen(null)} />
-    : open === "agent" && workspace ? <AgentConnectDialog session={session} workspaceId={workspace.id} onClose={() => setOpen(null)} />
+    : open === "agent" && workspace ? <AgentConnectDialog session={session} workspaceId={workspace.id} guest={workspace.guest === true}
+      onClose={() => setOpen(null)} />
     : null;
   return { rows, windows };
 }

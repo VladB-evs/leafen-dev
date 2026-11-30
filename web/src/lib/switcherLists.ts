@@ -20,8 +20,10 @@ import {
   validListKey,
   type ServerProfile,
 } from "./profileRegistry";
-import { refreshOtherAccountLists } from "./serverAccounts";
+import { beginAddingAccount, refreshOtherAccountLists } from "./serverAccounts";
 import { serverIdentity } from "./serverOrigin";
+import { answerIsNotLeafen } from "./addressNotLeafen";
+import { noteServerAnsweredAt, noteServerAwayAt } from "./serverAwayMemory";
 
 // Other servers' workspace lists in the switcher. A page a server serves
 // holds a list key
@@ -37,6 +39,8 @@ const CONNECT_PENDING = "leafen:v2:switcher-connect";
 const CONNECT_REQUEST = "leafen:v2:switcher-request";
 const MAX_KEYS = 32;
 const ASK_EVERY_MS = 30_000;
+// A server that hasn't answered its list in this long is taken as not answering.
+const LIST_WAIT_MS = 15_000;
 // How long another server's request to see this list waits for its sign-in
 // here: one left unanswered isn't asked at a sign-in much later (2026-11-06:
 // a request left in a tab came up half an hour on, at a sign-in for nothing
@@ -136,12 +140,15 @@ export async function startServerConnect(signedIn: Session, target: string): Pro
   window.location.assign(url.toString());
 }
 
-/** The address that goes to another server's page with the keys this page knows, and whether it starts a new workspace there. */
-export function handOffUrl(target: string, path: string, workspaceId = "", create = false): string {
+/**
+ * The address that goes to another server's page with the keys this page
+ * knows, and whether it starts a new workspace or signs in another account there.
+ */
+export function handOffUrl(target: string, path: string, workspaceId = "", create = false, addAccount = false): string {
   const url = new URL(path || "/", target);
   // What the page's own address carries after "#" (a setup link's code) stays beside it.
   const kept = url.hash.replace(/^#/u, "");
-  url.hash = `${kept ? `${kept}&` : ""}${HAND_OFF}=${encode({ workspace: workspaceId, keys: knownListKeys(target), order: profileOrder(), ...(create ? { create: true } : {}) })}`;
+  url.hash = `${kept ? `${kept}&` : ""}${HAND_OFF}=${encode({ workspace: workspaceId, keys: knownListKeys(target), order: profileOrder(), ...(create ? { create: true } : {}), ...(addAccount ? { addAccount: true } : {}) })}`;
   return url.toString();
 }
 
@@ -184,10 +191,11 @@ export function absorbSwitcherAddress(): void {
     return;
   }
   if (fragment.has(HAND_OFF)) {
-    const handed = decode(fragment.get(HAND_OFF) ?? "") as { workspace?: unknown; keys?: unknown; create?: unknown } | null;
+    const handed = decode(fragment.get(HAND_OFF) ?? "") as { workspace?: unknown; keys?: unknown; create?: unknown; addAccount?: unknown } | null;
     absorbKeys(keysOf(handed?.keys));
     if (typeof handed?.workspace === "string" && handed.workspace) requestWorkspaceOpen(handed.workspace);
     if (handed?.create === true) requestWorkspaceCreate();
+    if (handed?.addAccount === true) beginAddingAccount();
     alignProfileOrder((handed as { order?: unknown } | null)?.order);
     window.history.replaceState(null, "", `${pathname}${search}`);
   }
@@ -252,7 +260,7 @@ async function packagedSignIn(profileId: string): Promise<string> {
  */
 async function readSwitcherList(profile: ServerProfile, bearer: string): Promise<Response> {
   const read = (at: string) => fetch(new URL("/api/leafen/v1/switcher/list", at), {
-    headers: { authorization: `Bearer ${bearer}` }, cache: "no-store",
+    headers: { authorization: `Bearer ${bearer}` }, cache: "no-store", signal: AbortSignal.timeout(LIST_WAIT_MS),
   });
   const at = reachedAt(profile);
   try {
@@ -265,9 +273,24 @@ async function readSwitcherList(profile: ServerProfile, bearer: string): Promise
 }
 
 /**
+ * Whether a list's answer says its server isn't there to answer: a proxy in
+ * front of it saying it is away, or something other than Leafen answering at
+ * its address (a tunnel's own page) — as the app's own requests take them
+ * (apiTransport.ts).
+ */
+async function answerSaysAway(response: Response): Promise<boolean> {
+  if (response.status === 502 || response.status === 503 || response.status === 504) {
+    return !/json/iu.test(response.headers.get("content-type") ?? "");
+  }
+  return answerIsNotLeafen(response.status, await response.text().catch(() => ""));
+}
+
+/**
  * Asks each other server for the person's list, at most every 30 seconds
  * unless forced; what each answers updates its group in the menu, and a
- * server that fails keeps what it showed.
+ * server that fails keeps what it showed. A server that doesn't answer, or
+ * isn't there to, is noted so (serverAwayMemory.ts): its group and its row in
+ * the server accounts say so, and opening it says so at once.
  */
 export async function refreshServerLists(force = false): Promise<void> {
   const now = Date.now();
@@ -280,8 +303,22 @@ export async function refreshServerLists(force = false): Promise<void> {
   await Promise.all(listProfiles().filter((profile) => profile.id !== self && profile.id !== LOCAL_PROFILE_ID).map(async (profile) => {
     const bearer = packaged ? await packagedSignIn(profile.id) : profile.listKey;
     if (!bearer) return;
+    let response: Response;
     try {
-      const response = await readSwitcherList(profile, bearer);
+      response = await readSwitcherList(profile, bearer);
+    } catch {
+      // No answer, or none in time.
+      noteServerAwayAt(profile.id);
+      markProfileList(profile.id, "failed");
+      return;
+    }
+    try {
+      if (!response.ok && await answerSaysAway(response)) {
+        noteServerAwayAt(profile.id);
+        markProfileList(profile.id, "failed");
+        return;
+      }
+      noteServerAnsweredAt(profile.id);
       if (response.ok) {
         const list = await response.json() as SwitcherList;
         applyProfileList(profile.id, {

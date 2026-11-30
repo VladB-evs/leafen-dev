@@ -19,6 +19,10 @@
       "caption": "휴대폰, 함께 쓰는 사람, Claude 같은 AI 앱도 그 주소로 리펜을 엽니다."
     }
   ],
+  "networkScene": {
+    "title": "지금은 같은 네트워크에서만",
+    "caption": "지금 리펜은 같은 네트워크의 휴대폰과 PC에서 열립니다. 밖에서는 들어올 수 없습니다."
+  },
   "mock": {
     "pageTitle": "시작하기",
     "unreachable": "이 사이트에 연결할 수 없음",

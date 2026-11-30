@@ -15,6 +15,7 @@
   "edited": "(ተርትዷል)",
   "replyCount_one": "{{count}} መልስ",
   "replyCount_other": "{{count}} መልሶች",
-  "replyCountMore": "{{count}}+ መልሶች",
+  "replyCountMore_one": "{{count}}+ ምላሾች",
+  "replyCountMore_other": "{{count}}+ ምላሾች",
   "discussion": "ውይይት"
 }

@@ -260,7 +260,7 @@
 }
 
 .body[data-drop="true"] {
-  padding: 4px 12px 12px;
+  padding: 12px;
 }
 
 .body[data-outlined="true"] {
@@ -361,7 +361,9 @@
   justify-items: center;
   gap: 4px;
   width: 100%;
-  padding: 64px 16px;
+  /* 130 high, its mark and title on a 22 row and its hint 4 under, as
+     Notion's HTML window (measured 2026-11-30 at 1440 dark). */
+  padding: 42px 16px;
   border: 0;
   border-radius: 10px;
   background: var(--bg-elevated);
@@ -393,10 +395,16 @@
 .dropTitle {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-height: 22px;
+  line-height: 20px;
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
+}
+
+.dropTitle > span {
+  display: inline-flex;
 }
 
 .dropTitle svg {
@@ -406,6 +414,7 @@
 .dropHint {
   color: var(--text-tertiary);
   font-size: 14px;
+  line-height: 20px;
 }
 
 .error {

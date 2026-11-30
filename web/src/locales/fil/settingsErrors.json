@@ -3,6 +3,7 @@
   "requestFailed": "Hindi namin nakumpleto ang kahilingang iyon. Pakisubukan muli.",
   "serverNotAnswering": "Hindi sumasagot ang server",
   "writeUncertain": "Hindi sumagot ang server, kaya hindi alam kung na-save ito. Babasahin muli ito kapag nakakonekta ka na.",
+  "writeUncertainTryAgain": "Hindi sumagot ang server, kaya hindi alam kung natuloy ito. Subukan muli kapag nakakonekta na.",
   "serverUnreachable": "Hindi maabot ang server. Subukan muli kapag nakakonekta na ito.",
   "readUnanswered": "Hindi maabot ang server. Babasahin muli ito kapag nakakonekta ka na.",
   "unreachableOpenPage": "Hindi mabuksan ang pahina: hindi maabot ang server.",

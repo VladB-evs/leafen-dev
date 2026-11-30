@@ -7,7 +7,7 @@ import { NativeMenuItem, useNativeMenu } from "@/lib/nativeMenu";
 import { placeInScrollBox } from "@/lib/scrollBoxPlace";
 import { useDragReorder } from "@/lib/useDragReorder";
 import { touchScreen } from "@/lib/screenKind";
-import { useHoverTip } from "../IconTipButton";
+import { dimmedRowTip } from "@/lib/dimmedRowTips";
 import { databaseViewLabels } from "./databaseViewLabels";
 import { ViewIcon, viewDisplayName } from "./databaseViewShared";
 import styles from "./DatabaseViewList.module.css";
@@ -65,7 +65,6 @@ export function DatabaseViewList({ views, activeId, label, open, readOnly, actio
   // "홈 ⌄" or from a view's own picker (seen 2026-11-16 at 1440: Home and
   // two views, Home and eleven).
   const searchable = !lead && views.length > 1;
-  const reason = useHoverTip({ delay: 180, placement: "left" });
   // Its search lights the first view it finds, never "새 보기" under them (searchLights).
   const menu = useNativeMenu({ items, open, menuRef: ref, label, quietOnPointer: true, disabledKeys: addRefusal ? [ADD, SOURCE] : [],
     searchLights: key => key !== ADD && key !== SOURCE,
@@ -131,8 +130,7 @@ export function DatabaseViewList({ views, activeId, label, open, readOnly, actio
       {/* "새 보기" offers its layouts beside it when chosen, not as the pointer passes (Notion's, seen 2026-11-05). */}
       <NativeMenuItem itemKey={item} state={menu.state} className={`${styles.item} ${styles.action}${item === ADD && touch ? ` ${styles.addRow}` : ""}`}
         data-view-list-add={item === ADD ? "" : undefined}
-        disabled={Boolean(addRefusal)} onPointerEnter={addRefusal ? (event) => reason.enter(event.currentTarget, addRefusal) : undefined}
-        onPointerLeave={addRefusal ? reason.leave : undefined}>
+        disabled={Boolean(addRefusal)} {...dimmedRowTip(addRefusal)}>
         {() => item === ADD && touch ? <>
           {/* A touch screen's is two lines under a blue round "+", as Notion's iPad (seen 2026-11-14 at 834) and its phone sheet. */}
           <AddCircleFillIcon size="regular" aria-hidden="true" className={styles.addCircle} />
@@ -150,6 +148,5 @@ export function DatabaseViewList({ views, activeId, label, open, readOnly, actio
         onKeyDown={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); onActions(item, event.currentTarget); }}>
         <DotsHorizontal size="small" aria-hidden="true" /></button>}
     </div>)}</div>
-    {reason.tip}
   </div>;
 }

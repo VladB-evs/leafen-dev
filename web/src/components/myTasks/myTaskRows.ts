@@ -1,6 +1,7 @@
 import type { GraphRow, GraphView } from "@/contentGraph";
 import type { DatabaseMyTask, DatabaseMyTaskSource, DatabaseMyTaskSourceProperty } from "@/databaseToolbarConfigWire.generated";
 import { currentUserFilterValue } from "@/shared/database/queryFilterPolicy";
+import { dueOf } from "./myTaskDue";
 
 // "내 작업"'s rows: each task of its sources as its own view draws it, and
 // what a change of its status writes to the task's own database
@@ -103,7 +104,8 @@ export const taskRow = (task: DatabaseMyTask, sourceId: string, position: string
     [TITLE]: { type: "title", value: task.title },
     [STATUS]: { type: "status", value: statusOptionOf(task) },
     [ASSIGNEE]: { type: "person", value: task.assignees ?? [] },
-    [DUE]: { type: "date", value: task.dueStart ? { start: task.dueStart, ...(task.dueEnd ? { end: task.dueEnd } : {}) } : null },
+    // The whole date — its zone, reminder and deadline with its days (myTaskDue.ts).
+    [DUE]: { type: "date", value: dueOf(task) },
     [SOURCE]: { type: "rich_text", value: task.databaseTitle },
     ...shown,
   },

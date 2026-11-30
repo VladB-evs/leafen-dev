@@ -26,6 +26,7 @@
   "editFiles": "Gyara fayilolin {{name}}",
   "editFilesProperty": "Gyara siffar fayiloli",
   "filesSheetTitle": "Siffar fayiloli",
+  "notANumber": "Wannan ba lamba ba ne",
   "editMultiSelect": "Gyara zaɓin da yawa na {{name}}",
   "editMultiSelectProperty": "Gyara siffar zaɓi da yawa",
   "editPeople": "Gyara mutanen {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Share",
   "endTime": "Lokacin ƙarewa",
+  "invalidDate": "Kwanan wata mara inganci",
+  "invalidTime": "Lokaci mara inganci",
   "now": "Yanzu",
   "dateFormat": {
     "label": "Tsarin kwanan wata",
@@ -205,7 +208,8 @@
     "archived": "Shafukan da aka ajiye kawai"
   },
   "pagesPick": "Zaɓi shafi",
-  "pagesChosen": "An zaɓi {{count}}",
+  "pagesChosen_one": "An zaɓi {{count}}",
+  "pagesChosen_other": "An zaɓi {{count}}",
   "pagesMore": "Zaɓi ƙari",
   "pagesChosenOne": "An zaɓa",
   "pagesChange": "Canza zaɓi",

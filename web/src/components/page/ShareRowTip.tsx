@@ -2,7 +2,7 @@ import { type MouseEvent, type ReactNode, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { placeRowTip, popoverPlacementStyle, usePopoverPlacement } from "@/lib/popoverPlacement";
-import { useTipPress } from "@/lib/tipTiming";
+import { mouseBringsTips, useTipPress } from "@/lib/tipTiming";
 import { publicMutationRoles, type PublicMutationRole } from "@/publicMutationWire.generated";
 import styles from "./ShareRowTip.module.css";
 
@@ -15,11 +15,14 @@ import styles from "./ShareRowTip.module.css";
 export function ShareRowTip({ text, className, children }: { text: ReactNode; className?: string; children: ReactNode }) {
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const tipRef = useRef<HTMLDivElement>(null), own = useRef<HTMLSpanElement>(null);
-  const show = (event: MouseEvent<HTMLElement>) =>
-    setAnchor((event.currentTarget.closest("[data-share-row]") ?? event.currentTarget).getBoundingClientRect());
+  const show = (event: MouseEvent<HTMLElement>) => {
+    // The row it stands beside: a person's, or a group's or general access's (data-share-tip-row).
+    if (mouseBringsTips()) setAnchor((event.currentTarget.closest("[data-share-row], [data-share-tip-row]") ?? event.currentTarget).getBoundingClientRect());
+  };
   const hide = () => setAnchor(null);
   useTipPress(anchor !== null, hide, () => own.current);
-  const place = usePopoverPlacement(tipRef, anchor ? (size, viewport) => placeRowTip(anchor, size, viewport) : null,
+  // 6px off the row, as Notion's share window rows' (seen 2026-11-29 at 1440, dpr 2, two tabs: a person's own row, a teamspace's and its groups').
+  const place = usePopoverPlacement(tipRef, anchor ? (size, viewport) => placeRowTip(anchor, size, viewport, 6) : null,
     [anchor], undefined, false);
   return <span ref={own} className={className} onMouseEnter={show} onMouseLeave={hide}>
     {children}

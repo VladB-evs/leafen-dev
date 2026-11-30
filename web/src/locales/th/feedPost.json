@@ -13,6 +13,6 @@
   "recentViewers": "ผู้ชมล่าสุด",
   "edited": "(แก้ไขแล้ว)",
   "replyCount_other": "การตอบกลับ {{count}} รายการ",
-  "replyCountMore": "การตอบกลับ {{count}}+ รายการ",
+  "replyCountMore_other": "การตอบกลับ {{count}}+ รายการ",
   "discussion": "การสนทนา"
 }

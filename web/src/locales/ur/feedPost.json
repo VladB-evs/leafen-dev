@@ -15,6 +15,7 @@
   "edited": "(ترمیم شدہ)",
   "replyCount_one": "{{count}} جواب",
   "replyCount_other": "{{count}} جوابات",
-  "replyCountMore": "{{count}}+ جوابات",
+  "replyCountMore_one": "{{count}}+ جواب",
+  "replyCountMore_other": "{{count}}+ جوابات",
   "discussion": "گفتگو"
 }

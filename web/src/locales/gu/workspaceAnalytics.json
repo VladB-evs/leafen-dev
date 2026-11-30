@@ -12,7 +12,8 @@
     "content": "સામગ્રી",
     "search": "શોધ"
   },
-  "activeMembersChart": "દરરોજના સક્રિય સભ્યો; આજે {{count}}",
+  "activeMembersChart_one": "દરરોજ સક્રિય સભ્યો; આજે {{count}}",
+  "activeMembersChart_other": "દરરોજ સક્રિય સભ્યો; આજે {{count}}",
   "activeMembersOverTime": "સમયાંતરે સક્રિય સભ્યો",
   "engagement": "વપરાશકર્તા જોડાણ",
   "activeMembersCount_one": "{{count}} સક્રિય સભ્ય",

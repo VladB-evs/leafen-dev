@@ -26,6 +26,8 @@ export type PageLinkTarget = {
   iconType?: string;
   /** A database without a name of several sources: their titles, which name it. */
   sourceTitles?: DatabaseSourceTitle[];
+  /** A page's body holds something, which its document icon shows by its lines. */
+  hasContent?: boolean;
 };
 
 type Pending = { resolve(target: PageLinkTarget | undefined): void; refuse(error: unknown): void; kind: PageLinkTargetKind; id: string };

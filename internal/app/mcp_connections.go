@@ -164,6 +164,9 @@ func mcpManualCompletionError(event *core.RequestEvent, err error) error {
 	if isPermissionDenied(err) {
 		return apiError(event, http.StatusNotFound, errorCodeWorkspaceNotFound, "Workspace not found.")
 	}
+	if words, refused := agentConnectRefusalWords(err); refused {
+		return apiError(event, http.StatusConflict, errorCodeMCPConnectionInvalid, words)
+	}
 	if errors.Is(err, errMCPClientNotApproved) {
 		return mcpGovernanceManagementError(event, errMCPClientNotApproved, "manual-admission")
 	}
@@ -189,7 +192,7 @@ func revokeMCPConnection(event *core.RequestEvent) error {
 		return apiError(event, http.StatusNotFound, errorCodeMCPConnectionMissing, "MCP connection not found.")
 	}
 	missing := false
-	err := event.App.RunInTransaction(func(txApp core.App) error {
+	revoke := func(txApp core.App) error {
 		_, found, err := revokeMCPConnectionsInTransaction(
 			txApp,
 			mcpConnectionRevocationFilter{ConnectionID: connectionID, OwnerID: user.Id},
@@ -198,11 +201,18 @@ func revokeMCPConnection(event *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		if !found {
-			missing = true
-		}
+		missing = !found
 		return nil
-	})
+	}
+	// The agent's key and what it made end, as the screen's confirmation says:
+	// a key's call asks its person once the connection is found (user_key_acting_ask.go).
+	err := rehearseBeforeAsking(event, revoke)
+	if err == nil && !missing {
+		if asked, askErr := askBeforeActing(event); asked {
+			return askErr
+		}
+		err = event.App.RunInTransaction(revoke)
+	}
 	if missing {
 		return apiError(event, http.StatusNotFound, errorCodeMCPConnectionMissing, "MCP connection not found.")
 	}
@@ -348,7 +358,7 @@ func authenticateMCPRequest(app core.App, request *http.Request) (mcpAuthority, 
 			ID: workspace.WorkspaceID, OrganizationID: workspace.OrganizationID, Name: workspace.Name,
 		})
 	}
-	if err := authorizeWorkspaceSet(app, connections[0].OwnerID, workspaceIDs, permissionWorkspaceRead); err != nil {
+	if err := authorizeGuestConnectionWorkspaces(app, connections[0].OwnerID, workspaceIDs); err != nil {
 		if isPermissionDenied(err) {
 			return mcpAuthority{}, false, nil
 		}

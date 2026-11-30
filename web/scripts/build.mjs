@@ -35,6 +35,7 @@ export const buildChecks = [
   ["scripts/check-korean-catalog.mjs"],
   ["scripts/check-korean-copy.mjs"],
   ["scripts/check-english-copy.mjs"],
+  ["scripts/check-number-plurals.mjs"],
   ["../scripts/check-server-english-copy.mjs"],
   // A server word holding a format verb is read as a fmt format.
   { command: "go", args: ["run", "./scripts/check-word-formats"], cwd: ".." },
@@ -84,7 +85,9 @@ export const buildChecks = [
   ["../scripts/generate-network-reach.mjs", "--check"],
   ["../scripts/generate-collaboration-storage-wire.mjs", "--check"],
   ["../scripts/generate-workspace-welcome.mjs", "--check"],
+  ["../scripts/generate-desktop-shell-words.mjs", "--check"],
   ["../scripts/generate-mcp-screen-names.mjs", "--check"],
+  ["../scripts/generate-builtin-app-words.mjs", "--check"],
   ["../scripts/generate-notion-import-steps.mjs", "--check"],
   ["../scripts/generate-export-property-icons.mjs", "--check"],
   ["../scripts/generate-schema-migration-impact.mjs", "--check"],
@@ -92,12 +95,14 @@ export const buildChecks = [
   ["../scripts/generate-cover-image-wire.mjs", "--check"],
   ["../scripts/generate-page-history-wire.mjs", "--check"],
   ["../scripts/generate-emoji-catalog.mjs", "--check"],
+  ["../scripts/generate-emoji-names.mjs", "--check"],
   ["../scripts/generate-zone-city-names.mjs", "--check"],
   ["../scripts/generate-native-icon-catalog.mjs", "--check"],
   ["../scripts/generate-avatar-icons.mjs", "--check"],
   ["../scripts/generate-database-property-conversion-wire.mjs", "--check"],
   ["../scripts/generate-database-data-source-wire.mjs", "--check"],
   ["../scripts/generate-page-backlinks-wire.mjs", "--check"],
+  ["../scripts/generate-enterprise-scim-wire.mjs", "--check"],
   ["../scripts/generate-mcp-oauth-wire.mjs", "--check"],
   ["../scripts/generate-mcp-connection-list-wire.mjs", "--check"],
   ["../scripts/generate-file-security-policy.mjs", "--check"],
@@ -157,7 +162,12 @@ export const buildChecks = [
   ["../scripts/generate-export-katex.mjs", "--check"],
 ];
 
-function run(check, { show = false } = {}) {
+// A check that hasn't ended by now is killed and fails the build, which says
+// so, rather than holding it without end (one waited nine minutes on a
+// child's input); the type check and the bundle have no limit.
+const checkLimitMs = 10 * 60_000;
+
+function run(check, { show = false, limitMs = 0 } = {}) {
   const { command, args, cwd } = Array.isArray(check)
     ? { command: process.execPath, args: check, cwd: web }
     : { ...check, cwd: resolve(web, check.cwd) };
@@ -167,8 +177,19 @@ function run(check, { show = false } = {}) {
     let output = "";
     child.stdout?.on("data", (chunk) => { output += chunk; });
     child.stderr?.on("data", (chunk) => { output += chunk; });
-    child.on("error", (error) => done({ label, code: 1, output: `${output}${error.message}\n` }));
-    child.on("close", (code, signal) => done({ label, code: code ?? (signal ? 1 : 0), output }));
+    const timer = limitMs ? setTimeout(() => {
+      child.kill("SIGKILL");
+      // A grandchild may still hold the pipes: let go of them.
+      child.stdout?.destroy();
+      child.stderr?.destroy();
+      done({ label, code: 1, output: `${output}did not end in ${limitMs / 60_000} minutes; killed\n` });
+    }, limitMs) : undefined;
+    const finish = (result) => {
+      clearTimeout(timer);
+      done(result);
+    };
+    child.on("error", (error) => finish({ label, code: 1, output: `${output}${error.message}\n` }));
+    child.on("close", (code, signal) => finish({ label, code: code ?? (signal ? 1 : 0), output }));
   });
 }
 
@@ -178,7 +199,7 @@ async function runAll(list, limit) {
   const lane = async () => {
     while (next < list.length) {
       const args = list[next++];
-      results.push(await run(args));
+      results.push(await run(args, { limitMs: checkLimitMs }));
     }
   };
   await Promise.all(Array.from({ length: Math.min(limit, list.length) }, lane));

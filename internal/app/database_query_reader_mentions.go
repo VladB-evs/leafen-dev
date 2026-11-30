@@ -8,6 +8,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -75,6 +76,10 @@ type databaseQueryMentions struct {
 	// and rollups, as a SQL query's snapshot does
 	// (database_sql_query_snapshot.go).
 	uncomputed bool
+	// clock reads a date's time kept on no clock of its own, as a Public
+	// API connection's reading does on its person's (onClock,
+	// database_query_reader_clock.go); nil, on the query's own time zone.
+	clock *time.Location
 }
 
 // reachesRelatedPage is whether the query reads the rows of a related page
@@ -155,7 +160,7 @@ func (mentions databaseQueryMentions) reading(app core.App, principalID string) 
 		opens = pageReader(principalID).opens
 	}
 	return &databaseQueryMentionReading{
-		app: app, open: map[string]bool{}, screen: mentions.screen, agentTrash: mentions.agentTrash,
+		app: app, open: map[string]bool{}, screen: mentions.screen, agentTrash: mentions.agentTrash, clock: mentions.clock,
 		opens: func(pageIDs []string) (map[string]bool, error) { return opens(app, pageIDs) },
 	}
 }
@@ -169,8 +174,9 @@ type databaseQueryMentionReading struct {
 	open   map[string]bool
 	closes searchMentionCloser
 	screen bool
-	// agentTrash: see databaseQueryMentions.
+	// agentTrash and clock: see databaseQueryMentions.
 	agentTrash bool
+	clock      *time.Location
 }
 
 // closer is how the mentions stand to the reading (memoMentionCloser).
@@ -263,12 +269,14 @@ func databaseQueryWindowCells(rows []storedDatabaseQueryRow, related map[string]
 }
 
 // rowAsRead is a row as the query reads it for whoever queries: in a title
-// or text cell, a page or database mention they can't open has the words
+// or text cell, a person mention reads by the person's name now and a page or
+// database mention they can't open has the words
 // they read it by, in the cell's value and its spans, and a relation to a
-// source their reading doesn't read is empty (ClosedRelations). The row
+// source their reading doesn't read is empty (ClosedRelations), and one
+// names no row now in another database (relationCellsAsRead). The row
 // given is left as it is.
 func (context databaseQueryContext) rowAsRead(row storedDatabaseQueryRow) storedDatabaseQueryRow {
-	var values map[string]graphRowValue
+	values := context.relationCellsAsRead(row.Values)
 	for propertyID := range context.ClosedRelations {
 		if _, held := row.Values[propertyID]; held {
 			if values == nil {
@@ -277,9 +285,21 @@ func (context databaseQueryContext) rowAsRead(row storedDatabaseQueryRow) stored
 			delete(values, propertyID)
 		}
 	}
+	// A person mention reads by the person's name now (mentionsNow).
+	for propertyID, value := range row.Values {
+		if read, named := context.People.mentionsNow(value); named {
+			if values == nil {
+				values = maps.Clone(row.Values)
+			}
+			values[propertyID] = read
+		}
+	}
 	for propertyID, value := range row.Values {
 		if context.Mentions == nil {
 			break
+		}
+		if latest, held := values[propertyID]; held {
+			value = latest
 		}
 		if len(value.Value) == 0 || value.Value[0] != '"' || !querySpansHoldMention(value.Spans) {
 			continue

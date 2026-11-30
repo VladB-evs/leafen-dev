@@ -15,6 +15,7 @@
   "edited": "(na-edit)",
   "replyCount_one": "{{count}} tugon",
   "replyCount_other": "{{count}} tugon",
-  "replyCountMore": "{{count}}+ na sagot",
+  "replyCountMore_one": "{{count}}+ sagot",
+  "replyCountMore_other": "{{count}}+ sagot",
   "discussion": "Diskusyon"
 }

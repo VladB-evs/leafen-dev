@@ -13,7 +13,8 @@ import { workspaceExportErrorCodes } from "@/workspaceExportWire.generated";
 import { workspaceImportErrorCodes } from "@/workspaceImportWire.generated";
 import { workspaceMembershipErrorCodes } from "@/workspaceMembershipWire.generated";
 import { isDiagnosticReference, messageWithDiagnosticReference } from "@/lib/diagnosticTrace";
-import { productErrorText } from "@/lib/productErrorText";
+import type { TFunction } from "i18next";
+import { productErrorText, productErrorWords, productErrorsIn } from "@/lib/productErrorText";
 import { limitWithWait } from "@/lib/retryWait";
 import { settingsNoAnswerText } from "@/lib/settingsErrors";
 import {
@@ -30,8 +31,10 @@ import {
 } from "@/lib/productErrorStorageMeaning";
 import { moveRefusalClass, type MoveRefusalClass } from "@/lib/productErrorMoveMeaning";
 import { optionRefusalClass, type OptionRefusalClass } from "@/lib/productErrorOptionMeaning";
+import { heldRefusalClass, type HeldRefusalClass } from "@/lib/productErrorHeldMeaning";
 import { meaningFor } from "@/lib/productErrorClassMeaning";
 import { isPageBusyRefusal } from "@/lib/pageBusy";
+import { ADDRESS_NOT_LEAFEN_CODE } from "@/lib/addressNotLeafen";
 import { logProductError } from "@/lib/safeErrorLog";
 
 export type ProductErrorContext = ProductErrorContextKey;
@@ -64,14 +67,11 @@ export type FailureClass =
   | "current-password-invalid"
   | "property-in-use"
   | "server-restored"
-  | "page-locked"
   // An operation holds the page for a while (lib/pageBusy.ts): it takes edits again once done.
   | "page-busy"
-  // A database's own lock (the server's lock_refusal.go): the reader may
-  // unlock it, or only someone who can edit the database may.
-  | "database-locked"
-  | "database-locked-not-unlockable"
-  | MoveRefusalClass | OptionRefusalClass
+  // In the trash or locked (productErrorHeldMeaning.ts): a page or a
+  // database item restored, a page or a database unlocked, takes it.
+  | MoveRefusalClass | OptionRefusalClass | HeldRefusalClass
   | "content-graph-database-busy"
   | "content-graph-structure-recovered"
   | "content-graph-change-too-large"
@@ -123,13 +123,13 @@ export type FailureClass =
   | "service-failure"
   | "source-changed"
   | "transport-unavailable"
+  // Something other than Leafen answered at this address (addressNotLeafen.ts).
+  | "address-not-leafen"
   | "workspace-export-database-busy"
   | "workspace-import-resumable-required"
   | "workspace-import-target-not-fresh"
   | "workspace-import-page-in-trash"
   | "workspace-import-page-deleted"
-  // A page in the trash, or under one, outside an import.
-  | "page-in-trash"
   | "workspace-import-file-refused"
   | "workspace-export-storage-unavailable"
   | "unknown";
@@ -185,6 +185,7 @@ function failureClass(
   status: number | null,
   contextKey: ProductErrorContext,
 ): FailureClass {
+  if (code === ADDRESS_NOT_LEAFEN_CODE) return "address-not-leafen";
   const persistentWriteClass = persistentWriteStorageFailureClass(code, contextKey);
   if (persistentWriteClass) return persistentWriteClass;
   if (code === databaseDataSourceErrorCodes.propertyInUse) return "property-in-use";
@@ -200,10 +201,11 @@ function failureClass(
   // (the server's workspace_import_target_gone.go).
   if (contextKey.startsWith("workspaceImport.") && code === "LEAFEN_PAGE_IN_TRASH") return "workspace-import-page-in-trash";
   if (contextKey.startsWith("workspaceImport.") && code === "LEAFEN_PAGE_NOT_FOUND") return "workspace-import-page-deleted";
-  // A page in the trash, or under one, takes no change, new page or copy
-  // until it is restored (the server's pageInTrashError): said so, not as a
-  // conflict to reload.
-  if (code === "LEAFEN_PAGE_IN_TRASH") return "page-in-trash";
+  // A page in the trash or under one, or a database item itself, takes no
+  // change until it is restored, a locked one until it is unlocked
+  // (productErrorHeldMeaning.ts): said so, not as a conflict to reload.
+  const held = heldRefusalClass(code);
+  if (held) return held;
   // A file an import can't read is the file's to fix, not the service's.
   if (code === workspaceImportErrorCodes.invalid && contextKey === "workspaceImport.job") return "workspace-import-file-refused";
   if (code === workspaceImportErrorCodes.archiveResumableRequired
@@ -319,11 +321,9 @@ function failureClass(
   if (code === "LEAFEN_TRANSPORT_UNAVAILABLE") return "transport-unavailable";
   if (status === 400 || status === 422) return "invalid-request";
   if (status === 404) return "not-found";
-  if (code === "LEAFEN_DATABASE_LOCKED") return "database-locked";
-  if (code === "LEAFEN_DATABASE_LOCKED_NOT_UNLOCKABLE") return "database-locked-not-unlockable";
   // A 423 is parted by its code in one place (isPageBusyRefusal): any other is a lock's.
   if (isPageBusyRefusal({ code, status })) return "page-busy";
-  if (code === "LEAFEN_PAGE_LOCKED" || status === 423) return "page-locked";
+  if (status === 423) return "page-locked";
   if (code === workspaceMembershipErrorCodes.dataEpochChanged) return "server-restored";
   if (status === 409) return "conflict";
   if (status !== null && status >= 500) return "service-failure";
@@ -340,7 +340,7 @@ function failureClass(
 // service failure, with a reference).
 const CORRECTABLE = new Set<FailureClass>([
   "organization-policy-blocked", "organization-dlp-blocked", "workspace-import-file-refused", "workspace-import-target-not-fresh",
-  "workspace-import-page-in-trash", "workspace-import-page-deleted", "page-in-trash", "server-disk-low",
+  "workspace-import-page-in-trash", "workspace-import-page-deleted", "page-in-trash", "database-item-in-trash", "server-disk-low", "address-not-leafen",
   "invalid-credentials", "current-password-invalid", "mfa-code-invalid", "recovery-code-invalid", "expired-auth", "account-deactivated", "sign-in-request-ended", "email-not-verified",
   "device-code-invalid", "setup-code-invalid", "setup-code-required", "organization-sso-required", "organization-password-two-step", "auth-session-capacity",
 ]);
@@ -364,8 +364,9 @@ function presentationWithReference(
   const spec = PRODUCT_ERROR_CONTEXTS[contextKey];
   // The settings say a request the server didn't answer one way in every
   // section, with nothing to reload by hand (settingsNoAnswerText): a change's
-  // is the settings window's to say, and the section shows nothing.
-  const noAnswer = SETTINGS_CONTEXT.test(contextKey) ? settingsNoAnswerText(error) : null;
+  // is the settings window's to say, and the section shows nothing. Outside
+  // the window, a change promises a read again only where its screen makes one.
+  const noAnswer = SETTINGS_CONTEXT.test(contextKey) ? settingsNoAnswerText(error, productErrorWords(), recovery.readsAgain === true) : null;
   if (noAnswer !== null) {
     const meaning = meaningFor("transport-unavailable", spec);
     return { ...meaning, message: noAnswer, reference, referenceShown: false, referenceLabel: local({ key: "labels.reference" }) };
@@ -380,7 +381,7 @@ function presentationWithReference(
   const found = administrator ?? meaningFor(classification, spec, recovery);
   // A limit says the wait its refusal named, not "a moment" (lib/retryWait.ts); the disk, too full or too small,
   // what the server said of it to whoever asked (lib/serverDiskRefusal.ts).
-  const limited = classification === "rate-limited" ? limitWithWait(errorField(error, "retryAfter")) : null;
+  const limited = classification === "rate-limited" ? limitWithWait(errorField(error, "retryAfter"), productErrorWords()) : null;
   const meaning = limited ? { ...found, cause: limited.cause, nextAction: limited.wait } : withServerDiskWords(found, error);
   // No screen shows the diagnosis: what went wrong and what to do, the
   // reference under it (the sign-in screen 2026-10-28, every screen 2026-11-04)
@@ -415,9 +416,9 @@ export function productErrorPresentation(
   return presentationWithReference(error, contextKey, reference, recovery);
 }
 
-/** A failure said again, in the language now, under the reference it was logged with — not logged again (lib/authLine.ts). */
-export function productErrorRetold(error: unknown, contextKey: ProductErrorContext, reference: string): string {
-  return presentationWithReference(error, contextKey, reference).message;
+/** A failure said again under the reference it was logged with, not logged again (lib/authLine.ts): in t's language where its screen reads in one of its own (the language step), else the page's now. */
+export function productErrorRetold(error: unknown, contextKey: ProductErrorContext, reference: string, t?: TFunction, recovery: ProductErrorRecovery = {}): string {
+  return productErrorsIn(t, () => presentationWithReference(error, contextKey, reference, recovery).message);
 }
 
 export function productErrorReceiptPresentation(
@@ -459,7 +460,7 @@ export function productErrorKnownCause(code: string, contextKey: ProductErrorCon
 // failure, it says these instead (a move's, 2026-11-10).
 const REFUSAL_REASONS = new Set<FailureClass>([
   "row-move-denied", "page-locked", "page-busy", "database-locked", "database-locked-not-unlockable", "denied",
-  "page-in-trash", "other-workspace", "option-name-comma", "option-name-taken", "options-in-use",
+  "page-in-trash", "database-item-in-trash", "other-workspace", "destination-read-only", "option-name-comma", "option-name-taken", "options-in-use",
 ]);
 
 /** Why the server refused, as its screens say it, or "" when it named no reason to act on. */

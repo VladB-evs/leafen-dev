@@ -13,6 +13,7 @@ import type { Session, Workspace } from "@/types";
 import styles from "./SettingsItemRows.module.css";
 import { AppSelect } from "@/components/AppSelect";
 import { ListNotice, RowNotice } from "./SettingsRowNotice";
+import { nameInitial } from "@/lib/nameInitial";
 
 function appPath(path: string, workspaceId: string, appId = "") {
   return path.replace("{workspaceId}", encodeURIComponent(workspaceId)).replace("{appId}", encodeURIComponent(appId));
@@ -75,7 +76,7 @@ export function WorkspaceAppAccounts({ session, workspace, canManage, onCount }:
       {apps.map((app) => (
         <Fragment key={app.appId}>
           <div className={styles.row} data-workspace-app={app.appId}>
-            <span className={styles.icon} aria-hidden="true">{app.name.slice(0, 1).toUpperCase()}</span>
+            <span className={styles.icon} aria-hidden="true">{nameInitial(app.name)}</span>
             <span className={styles.text}>
               <strong>{t("appAccountName", { name: app.name })}</strong>
               <span>{app.role === "member" ? t("appAccountMember") : t("appAccountGuest")}</span>

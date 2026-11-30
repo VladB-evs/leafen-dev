@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { PendingCheckbox } from "@/components/PendingCheckbox";
 import type { AppGrant } from "@/appPlatformWire.generated";
 import peopleStyles from "./AppGrantPeopleDialog.module.css";
 import styles from "./AppGrantRow.module.css";
@@ -24,15 +25,16 @@ export function AppGrantRow({ tenancyKey, tenancyName, grant, disabled, onEveryo
   return (
     <span className={styles.grant}>
       <span className={styles.check}>
-        <input id={id} type="checkbox" disabled={disabled} data-app-grant={tenancyKey}
-          checked={Boolean(grant?.everyone)} onChange={(event) => onEveryone(event.target.checked)} />
+        <PendingCheckbox id={id} className={styles.checkInput} busy={disabled} data-app-grant={tenancyKey}
+          checked={Boolean(grant?.everyone)} onChange={onEveryone} />
       </span>
       <span className={styles.text}>
         <label htmlFor={id}>{t("apps.everyoneIn", { tenancy: tenancyName })}</label>
         {grant?.everyone ? null : (
           <button type="button" className={peopleStyles.peopleButton} disabled={disabled} data-app-grant-people-open={tenancyKey} onClick={onChoose}>
             {grant?.groupIds?.length
-              ? t("apps.people.openGroups", { groups: grant.groupIds.length, count: grant.userIds.length })
+              ? t("apps.people.openGroups", { groups: grant.groupIds.length, count: grant.userIds.length,
+                groupsText: t("apps.people.groupsCount", { count: grant.groupIds.length }), peopleText: t("apps.people.peopleCount", { count: grant.userIds.length }) })
               : grant?.userIds.length ? t("apps.people.open", { count: grant.userIds.length }) : t("apps.people.choose")}
           </button>
         )}

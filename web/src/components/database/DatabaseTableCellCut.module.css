@@ -1,0 +1,33 @@
+/* A table cell's value runs on to the cell's line and is cut there, without
+   "…", whatever its kind: a text's, a date's with its clock (DateValueLine), a
+   formula's or rollup's, an email's, a phone number's, as Notion's (seen
+   2026-11-29 in two tabs at 120, 150 and 200px: one clip at the cell's edge,
+   the words 8px in); a title still ends in "…", chips, people and pages keep
+   their own. The box a value stands in reaches over the cell's 2px room to
+   its lines, its words where they were; a timeline's table cell is cut the
+   same way. */
+.cell > .cellEditor,
+.timelineTableCell[data-table-cell] > .cellEditor {
+  width: calc(100% + 4px);
+  margin-inline: -2px;
+  padding-inline: 2px;
+}
+:is(.cell, .timelineTableCell)[data-title="true"] > .cellEditor {
+  padding-inline: 6px 2px;
+}
+:is(.cell, .timelineTableCell) > .cellEditor:has(.cellInput:is(:focus, [data-field-held])) {
+  margin-inline: 0;
+}
+.cell > .cellEditor :is(.numberDisplay, .linkValue, .rollupValue, .richCellInput:not([data-table-title-input])),
+.timelineTableCell[data-table-cell] > .cellEditor :is(.numberDisplay, .linkValue, .rollupValue, .richCellInput:not([data-table-title-input])) {
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
+}
+/* A value shown without editing — a locked page's row, a reader's table —
+   is cut at the cell's line the same way, its title still in "…". */
+:is(.cell, .timelineTableCell[data-table-cell]):not([data-title="true"]) > .cellEditor [data-table-typed-value] .cardField {
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
+}

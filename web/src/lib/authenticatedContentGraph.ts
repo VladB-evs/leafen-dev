@@ -58,6 +58,31 @@ export function collectContentGraphStructure(session: Session, pageId: string, s
 }
 
 /**
+ * A page's graph with no more of its rows than up to one database's first at
+ * the top level, in the database's own order: its blocks and databases, for
+ * one that needs where that row stands and none after it (a sidebar
+ * shortcut's "새 페이지"; read whole, a page of 5,000 rows took its 51
+ * windows, some 7 seconds on a NAS-class server). Rows come database by
+ * database, so a page of several still reads those of the ones before it.
+ */
+export async function collectContentGraphToFirstRow(session: Session, pageId: string, dataSourceId: string, shouldContinue = () => true) {
+  const result = await collectContentGraphPages({
+    readPage: async (cursor) => {
+      const window = await api.contentGraph(session, pageId, cursor);
+      const reached = window.items.some((item) => {
+        if (item.kind !== "row") return false;
+        const row = item.value as GraphRow;
+        return row.dataSourceId > dataSourceId || row.dataSourceId === dataSourceId && !row.subitemParentId;
+      });
+      return reached ? { ...window, hasMore: false } : window;
+    },
+    onInvalidContinuation: throwInvalidContentGraphContinuation,
+    shouldContinue,
+  });
+  return result ? { graph: readGraph(result.items), canEdit: result.canEdit } : null;
+}
+
+/**
  * A page's graph without its databases' rows, its text blocks holding their
  * words: the page drawn read only without opening its collaborative
  * document, as the layout builder's "콘텐츠" shows it.

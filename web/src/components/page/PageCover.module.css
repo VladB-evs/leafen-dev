@@ -417,3 +417,60 @@
   background: var(--bg-app);
   box-shadow: 0 -1px 0 var(--border-subtle), 0 1px 0 var(--border-subtle);
 }
+
+/* A phone's card's "업로드" and "링크" tabs are the phone sheets' flat rows,
+   as Notion's iPhone (seen 2026-11-29 in Safari at 402, light): from 28 under
+   the tab row, the outlined "파일 업로드" across the screen, 32 high, 6 round,
+   14px/500, its hint 8 under it; the link's field a white 45px row between
+   lines of the faint border, its 16px words 16 in, the blue "제출" a row the
+   same 28 under it, its hint 7 under; hints 14px on a 19.2px line in the
+   second grey, 16 in from the start. An empty file block's screen draws the
+   same rows (BlockEmptyPhoneSheet). */
+:global([data-phone="true"]) .menu[data-touch-card="true"] .panel:has(> .uploadPane, > .linkPane) { padding: 0; }
+:global([data-phone="true"]) .menu[data-touch-card="true"] :is(.uploadPane, .linkPane) {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-block: 28px 0;
+  padding-inline: 0;
+}
+:global([data-phone="true"]) .menu[data-touch-card="true"] .uploadPane > button {
+  height: 32px;
+  padding-block: 0;
+  padding-inline: 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+:global([data-phone="true"]) .menu[data-touch-card="true"] :is(.uploadPane, .linkPane) > p {
+  margin-block: 8px 0;
+  margin-inline: calc(16px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px));
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 19.2px;
+  text-align: start;
+}
+:global([data-phone="true"]) .menu[data-touch-card="true"] .linkPane > p { margin-block-start: 7px; }
+:global([data-phone="true"]) .menu[data-touch-card="true"] :is(.uploadPane, .linkPane) > :is(.uploadProgress, .linkError) {
+  margin-inline: calc(16px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px));
+}
+:global([data-phone="true"]) .menu[data-touch-card="true"] .linkPane > :is(input, button) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 46px;
+  padding-block: 0;
+  padding-inline: calc(16px + var(--phone-safe-start, 0px)) calc(16px + var(--phone-safe-end, 0px));
+  border: 0;
+  border-block: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: var(--bg-app);
+  box-shadow: none;
+  font-size: 16px;
+}
+:global([data-phone="true"]) .menu[data-touch-card="true"] .linkPane > button {
+  justify-content: flex-start;
+  justify-self: stretch;
+  margin-block-start: 28px;
+  color: var(--accent-blue);
+  font-weight: 400;
+}
+:global([data-phone="true"]) .menu[data-touch-card="true"] .linkPane > button:active { background: var(--bg-hover); opacity: 1; }

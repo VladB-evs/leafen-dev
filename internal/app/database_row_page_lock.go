@@ -16,7 +16,8 @@ import (
 // for them again. A locked database page keeps its title, body, properties,
 // icon and cover in the app, its properties in every view of its database
 // too, while moving and ordering its row stay; the public API and MCP change
-// it by access alone.
+// it by access alone, but for its files, which an agent's file tools leave
+// as they are too (pageFileWrite).
 
 func registerDatabaseRowPageLockRoutes(event *core.ServeEvent, rooms workspaceRoomInvalidator) {
 	event.Router.PUT(apiRoot+databaseRowPageLockPath, func(request *core.RequestEvent) error {

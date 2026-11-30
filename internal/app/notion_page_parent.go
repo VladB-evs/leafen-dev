@@ -168,8 +168,9 @@ func refuseNotionMoveIntoItself(event *core.RequestEvent, pageID, parentID strin
 // database it names as a page's parent (parent.database_id, and a move's
 // parent.page_id that names one), as Notion's takes it (seen 2026-11-10): a
 // database of one data source of its own is that source; one of several is
-// refused; an ID that names a page the connection reaches is refused as one;
-// any other is a database not found, or unreached's answer when given. The
+// refused; an ID that names a page or a block the connection reaches is
+// refused saying which (notionNamedInstead.parentRefusal); any other is a
+// database not found, or unreached's answer when given. The
 // source's public ID comes back, or false once the request is answered.
 func notionDatabaseParentSource(
 	event *core.RequestEvent, identity notionOAuthBearerIdentity, publicID string, unreached func() error,
@@ -188,17 +189,12 @@ func notionDatabaseParentSource(
 	database, err := resolveNotionObjectIdentity(event.App, notionObjectIdentityDatabase, notionDatabaseIDForBlock(event.App, given))
 	if errors.Is(err, errInvalidNotionObjectIdentity) || errors.Is(err, sql.ErrNoRows) ||
 		err == nil && database.Workspace != identity.WorkspaceID {
-		if pageID, err := resolveNotionPageRecordID(event.App, given); err == nil {
-			page, err := authorizePage(event.App, identity.PrincipalID, pageID, permissionWorkspaceRead)
-			// dropped read: words of a refusal only; unread, the general one is told
-			if err == nil && page.Workspace.WorkspaceID == identity.WorkspaceID && notionOAuthIdentityAllowsPage(event.App, identity, page) {
-				shown, idErr := notionPagePublicID(event.App, pageID)
-				if idErr != nil {
-					return "", false, internalError(err)
-				}
-				return "", false, notionPageValidationError(event, "Provided database_id "+shown+
-					" is a page, not a database: use the pages API, or give the database's own ID.")
-			}
+		named, found, err := notionNamedInsteadOf(event.App, identity, given, true)
+		if err != nil {
+			return "", false, internalError(err)
+		}
+		if found {
+			return "", false, notionPageValidationError(event, named.parentRefusal())
 		}
 		return "", false, notFound()
 	}
@@ -224,7 +220,20 @@ func notionDatabaseParentSource(
 	case len(sources) == 0:
 		return "", false, notFound()
 	case len(sources) > 1:
-		return "", false, notionPageValidationError(event, "This API version can't work with a database of more than one data source.")
+		// Refused with its sources' IDs (notionSeveralSourcesRefused).
+		databaseID, err := ensureNotionObjectIdentity(event.App, notionObjectIdentityDatabase, container.WorkspaceID, container.ID)
+		if err != nil {
+			return "", false, internalError(err)
+		}
+		sourceIDs := make([]string, 0, len(sources))
+		for _, internalID := range sources {
+			sourceID, err := ensureNotionObjectIdentity(event.App, notionObjectIdentityDataSource, container.WorkspaceID, internalID)
+			if err != nil {
+				return "", false, internalError(err)
+			}
+			sourceIDs = append(sourceIDs, sourceID)
+		}
+		return "", false, notionSeveralSourcesRefused(event, databaseID, sourceIDs)
 	}
 	source, err := ensureNotionObjectIdentity(event.App, notionObjectIdentityDataSource, container.WorkspaceID, sources[0])
 	if err != nil {

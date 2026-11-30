@@ -13,6 +13,7 @@ import { PersonalAccessTokenDialog } from "./PersonalAccessTokenDialog";
 import { styles as settingsStyles } from "./workspaceSettingsOverviewStyles";
 import { ListNotice } from "./SettingsRowNotice";
 import { developerToolsHref, pushRoute } from "@/lib/router";
+import { sentenceGap } from "@/lib/sentenceGap";
 
 // How few working tokens left before the limit is said.
 const TOKENS_NOTICE_LEFT = 5;
@@ -106,7 +107,7 @@ export function DeveloperSettingsSection({ session, workspace, onNavigate }: {
         <div className={settingsStyles.securityRow}>
           <div className={settingsStyles.securityInstruction}>
             <strong>{t("personalAccessTokenCreateTitle")}</strong>
-            <span>{t("personalAccessTokenCreateDescription")}{" "}
+            <span>{t("personalAccessTokenCreateDescription")}{sentenceGap(t("personalAccessTokenCreateDescription"))}
               <a href={developerToolsHref("tokens")} className={styles.link} data-developer-tokens-link
                 onClick={(event) => { event.preventDefault(); (onNavigate ?? pushRoute)(developerToolsHref("tokens")); }}>
                 {t("developerTools.manageTokens")}</a>.</span>
@@ -120,7 +121,7 @@ export function DeveloperSettingsSection({ session, workspace, onNavigate }: {
           <p className={styles.note} data-personal-access-tokens-capacity={tokensFull ? "full" : "near"}>
             {tokensFull
               ? t("personalAccessTokenFull", { limit: activeLimit })
-              : t("personalAccessTokenNear", { left: activeLimit - active, limit: activeLimit })}
+              : t("personalAccessTokenNear", { count: activeLimit - active, left: activeLimit - active, limit: activeLimit })}
           </p>
         ) : null}
         {error ? <ListNotice role="alert" onRetry={() => { setError(""); setReadTurn((turn) => turn + 1); }} data-developer-read-failed>{error}</ListNotice> : null}

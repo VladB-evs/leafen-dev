@@ -4,7 +4,9 @@
   "cantMoveBlockHere": "Nu se poate muta blocul aici",
   "copyViewLink": "Copiază linkul către vizualizare",
   "deletedBlock": "1 bloc șters",
-  "deletedBlocks": "{{count}} blocuri șterse",
+  "deletedBlocks_one": "{{count}} bloc șters",
+  "deletedBlocks_few": "{{count}} blocuri șterse",
+  "deletedBlocks_other": "{{count}} de blocuri șterse",
   "duplicateView": "Duplică vizualizarea",
   "editIcon": "Editează pictograma",
   "editLayout": "Editează aspectul",
@@ -136,6 +138,7 @@
   "image": {
     "caption": "Legendă imagine",
     "closePreview": "Închide previzualizarea",
+    "closeKey": "esc",
     "editLink": "Editează linkul",
     "invalidLink": "Lipește un link valid către o imagine.",
     "preview": "Previzualizare",
@@ -168,7 +171,12 @@
     "cropFailed": "Imaginea nu a putut fi decupată. Imaginea actuală este păstrată.",
     "loadFailed": "Imaginea nu s-a putut încărca.",
     "notFound": "Fișierul imagine lipsește.",
-    "failedAt": "{{host}} (Eroare {{status}})"
+    "failedAt": "{{host}} (Eroare {{status}})",
+    "back": "Înapoi",
+    "next": "Înainte",
+    "place_one": "{{position}} din {{count}}",
+    "place_few": "{{position}} din {{count}}",
+    "place_other": "{{position}} din {{count}}"
   },
   "media": {
     "audioCaption": "Legendă audio",
@@ -223,6 +231,7 @@
     "openNamedInApp": "Deschide {{fileName}} în {{app}}",
     "previewNamed": "Previzualizează {{fileName}}",
     "previewDownload": "Descarcă",
+    "previewDownloadDocument": "Descărcați fișierul",
     "previewFailed": "Acest document nu poate fi previzualizat aici. Descarcă-l pentru a-l deschide.",
     "previewUnavailable": "Nu se poate încărca previzualizarea",
     "previewUnavailableReason": "Acest fișier nu s-a încărcat din cauza unei erori.",
@@ -232,6 +241,7 @@
     "previewAdded": "Adăugat în pagină",
     "previewAddFailed": "Nu s-a putut adăuga la pagina respectivă",
     "previewAddNoAccess": "Nu s-a putut adăuga: nu poți edita pagina respectivă",
+    "previewAddLocked": "Nu s-a putut adăuga: pagina aceea este blocată. Deblocați-o mai întâi din „Blocat” din partea de sus a paginii.",
     "previewCurrentPage": "Pagina curentă",
     "previewNoPages": "Niciun rezultat",
     "previewNewPrivatePage": "Pagină privată nouă",

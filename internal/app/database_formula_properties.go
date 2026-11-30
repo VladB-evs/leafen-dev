@@ -39,9 +39,15 @@ type databaseFormulaPeople struct {
 	workspaceID string
 	// emails holds the emails read so far; nil when the reader sees none.
 	emails map[string]string
+	// emailsOnlyOf is the one person whose email a restricted member reads:
+	// their own (showEmailsTo); "" for everyone's.
+	emailsOnlyOf string
 	// languages holds the languages read so far of whoever queries
 	// (database_query_search_dates.go).
 	languages map[string]string
+	// mentioned holds the names now of the people title and text cells
+	// mention, read so far (database_formula_mention_names.go, rowAsRead).
+	mentioned map[string]string
 	// request is the querying person's own request, where there is one.
 	request context.Context
 }
@@ -102,8 +108,26 @@ func (people *databaseFormulaPeople) showEmails() {
 	}
 }
 
+// showEmailsTo lets formulas read people's emails as the reader is shown
+// them (readerEmails): everyone's for the workspace's owner and full
+// members, a restricted member's own alone, a guest's none.
+func (people *databaseFormulaPeople) showEmailsTo(app core.App, readerID, workspaceID string) error {
+	authorization, err := authorizeWorkspace(app, readerID, workspaceID, permissionWorkspaceRead)
+	if isPermissionDenied(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	people.showEmails()
+	if people != nil && authorization.Restricted {
+		people.emailsOnlyOf = readerID
+	}
+	return nil
+}
+
 func (people *databaseFormulaPeople) email(id string) string {
-	if people == nil || people.emails == nil || people.app == nil {
+	if people == nil || people.emails == nil || people.app == nil || (people.emailsOnlyOf != "" && id != people.emailsOnlyOf) {
 		return ""
 	}
 	if email, ok := people.emails[id]; ok {

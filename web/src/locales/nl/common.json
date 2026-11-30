@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Dit is een tijdelijk adres: het verandert telkens wanneer Leafen opnieuw start (na een update of een herstart van deze computer of van Docker) en wanneer de tunnel wordt uit- en ingeschakeld; daarna werken agents, telefoons en links die het adres gebruiken niet meer. Voor een adres dat blijft, gebruik je je eigen domein, je eigen Cloudflare-tunnel of Tailscale in Instellingen → Server → Toegang van buiten.",
   "serverBusy": "De server had het te druk om dit te doen. Probeer het later opnieuw.",
   "retry": "Probeer het opnieuw",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Je hebt deze app nog niet toegevoegd. Je kunt hem zelf toevoegen in de lijst met apps.",
       "notGrantedManager": "Je behoort nog niet tot de mensen die deze app mogen gebruiken. Kies in Server → Apps wie hem mogen gebruiken.",
       "otherOrganization": "Deze app wordt gebruikt in een van je andere organisaties, niet in die van deze workspace.",
+      "guest": "Je bent hier een gast, dus je kunt geen apps gebruiken: die zijn voor leden van de workspace. Een beheerder kan je eerst als lid aan een workspace toevoegen.",
       "openServerApps": "Server → Apps openen",
       "browseApps": "Bladeren door apps"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Kon het app-wachtwoord niet aanmaken",
       "revokeFailed": "Kon het app-wachtwoord niet intrekken",
       "limit": "Een app kan maximaal 20 wachtwoorden hebben. Trek er een in dat je niet gebruikt.",
-      "near": "Je kunt nog {{left}} wachtwoorden voor deze app maken (maximaal {{limit}} per app). Trek de wachtwoorden in die je niet gebruikt.",
+      "near_one": "Je kunt nog {{count}} wachtwoord voor deze app maken (maximaal {{limit}} per app). Trek wachtwoorden die je niet gebruikt in.",
+      "near_other": "Je kunt nog {{count}} wachtwoorden voor deze app maken (maximaal {{limit}} per app). Trek wachtwoorden die je niet gebruikt in.",
       "full": "Deze app heeft de limiet voor wachtwoorden bereikt (maximaal {{limit}} per app). Trek er een in dat je niet gebruikt voordat je een nieuw wachtwoord maakt.",
       "stored": "Bestanden die je via deze app bewaart: {{used}}",
       "storedOf": "Bestanden die je via deze app bewaart: {{used}} van {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "je tijdzone",
       "failed": "Kon het schema niet wijzigen",
       "cron": {
-        "minutes": "elke {{count}} minuten",
+        "minutes_one": "elke {{count}} minuut",
+        "minutes_other": "elke {{count}} minuten",
         "hourly": "elk uur om :{{minute}}",
         "daily": "elke dag om {{time}}",
         "weekdays": "op werkdagen om {{time}}",
@@ -322,6 +326,7 @@
     "busy": "De server is bezet, dus de app is niet geopend. Probeer het later opnieuw.",
     "mark": "App",
     "actionDone": "“{{name}}” uitgevoerd ({{app}})",
+    "actionGoesOn": "Doorgaan met “{{name}}” in {{app}}",
     "actionRunning": "“{{name}}” uitvoeren…",
     "actionRunningDismiss": "Sluiten",
     "stopped": "Deze app is op dit moment gestopt. Alleen een beheerder kan de app weer aanzetten.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Wijzigingen die hier sinds de laatste opslag zijn aangebracht, gaan verloren.",
     "closeWithoutSaving": "Sluiten zonder opslaan",
     "editingEnded": "Je kunt deze pagina niet meer bewerken, dus wijzigingen hier worden niet opgeslagen.",
+    "pageLocked": "Deze pagina is vergrendeld, dus wijzigingen hier worden niet opgeslagen. Ontgrendel de pagina via ‘Vergrendeld’ bovenaan de pagina om te kunnen bewerken.",
+    "pageLockedKept": "Deze pagina was vergrendeld, dus je wijzigingen zijn niet opgeslagen. Ontgrendel de pagina via ‘Vergrendeld’ bovenaan en sla opnieuw op, of download wat je probeerde op te slaan.",
     "appGone": "Deze app is van de server verwijderd, dus wijzigingen hier kunnen niet worden opgeslagen. Sla op in de app om ze als bestand te downloaden.",
     "appGoneKept": "Deze app is van de server verwijderd, dus wijzigingen hier kunnen niet worden opgeslagen. Je kunt wat je probeerde op te slaan als bestand downloaden.",
     "downloadEdits": "Downloaden als bestand",
@@ -399,12 +406,14 @@
     "url": "Voer een volledige URL in die begint met http:// of https://.",
     "atLeast": "Voer {{min}} of meer in.",
     "atMost": "Voer {{max}} of minder in.",
-    "tooShort": "Voer ten minste {{count}} tekens in.",
+    "tooShort_one": "Voer ten minste {{count}} teken in.",
+    "tooShort_other": "Voer ten minste {{count}} tekens in.",
     "check": "Controleer wat je hebt ingevoerd."
   },
   "dontAskAgain": "Niet opnieuw vragen",
   "listNames": {
     "two": "{{first}} en {{second}}",
-    "more": "{{first}}, en {{others}} anderen"
+    "more_one": "{{first}}, en {{count}} andere",
+    "more_other": "{{first}}, en {{count}} anderen"
   }
 }

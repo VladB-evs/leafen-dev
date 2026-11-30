@@ -4,6 +4,7 @@
   "roleDescription": "Kaart",
   "zoomIn": "Inzoomen",
   "zoomOut": "Uitzoomen",
-  "pinLimit": "Eerste {{shown}} van {{count}} plaatsen weergegeven",
+  "pinLimit_one": "Eerste {{shown}} van {{count}} plaats weergegeven",
+  "pinLimit_other": "Eerste {{shown}} van {{count}} plaatsen weergegeven",
   "naturalEarth": "Natural Earth"
 }

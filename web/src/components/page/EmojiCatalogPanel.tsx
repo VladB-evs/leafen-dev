@@ -11,9 +11,10 @@ import { useOverlayLayer } from "@/lib/overlayLayer";
 import { GridCellTip, IconTipButton } from "@/components/IconTipButton";
 import { GROUP_BAR_TIP } from "@/lib/tipPlacement";
 import { foldNfcText } from "@/shared/database/natural-order.mjs";
+import { loadEmojiCatalog, loadedEmojiCatalog } from "./emojiCatalogLoad";
 import {
-  EMOJI_GROUPS, SKIN_TONE_STORAGE_KEY, emojiMatchRank, emojiName, emojiSearchText, emojiSections, loadEmojiCatalog, loadedEmojiCatalog,
-  skinToneFrom, type EmojiCatalog, type EmojiSection, type EmojiSectionKey,
+  EMOJI_GROUPS, SKIN_TONE_STORAGE_KEY, emojiMatchRank, emojiName, emojiSearchText, emojiSections, skinToneFrom,
+  type EmojiCatalog, type EmojiSection, type EmojiSectionKey,
 } from "./emojiCatalogModel";
 import { emojiUseBonus, frequentEmojis, readEmojiUse, recordEmojiUse } from "./emojiUse";
 import { CustomEmojiImage } from "./CustomEmojiImage";
@@ -76,7 +77,7 @@ export function EmojiCatalogPanel({ offerRandom = true, filter: lineFilter, sear
 }) {
   const { t, i18n } = useTranslation("emojiPicker");
   const panelId = useId();
-  const [catalog, setCatalog] = useState<EmojiCatalog | null>(loadedEmojiCatalog);
+  const [catalog, setCatalog] = useState<EmojiCatalog | null>(() => loadedEmojiCatalog(i18n.language));
   const [failed, setFailed] = useState(false);
   const [typedQuery, setQuery] = useState("");
   const inLine = lineFilter !== undefined;
@@ -93,11 +94,12 @@ export function EmojiCatalogPanel({ offerRandom = true, filter: lineFilter, sear
   const toneButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (loadedEmojiCatalog()) return undefined;
+    const ready = loadedEmojiCatalog(i18n.language);
+    if (ready) { setCatalog(ready); return undefined; }
     let current = true;
-    loadEmojiCatalog().then((loaded) => { if (current) setCatalog(loaded); }, () => { if (current) setFailed(true); });
+    loadEmojiCatalog(i18n.language).then((loaded) => { if (current) setCatalog(loaded); }, () => { if (current) setFailed(true); });
     return () => { current = false; };
-  }, []);
+  }, [i18n.language]);
 
   const knownRecent = useMemo(
     () => catalog ? recent.filter((emoji) => catalog.byEmoji.has(emoji)) : [],
@@ -145,11 +147,11 @@ export function EmojiCatalogPanel({ offerRandom = true, filter: lineFilter, sear
   const choices = useMemo(() => {
     const items = [
       ...drawnSections.flatMap(section => section.items.map((emoji, at) => ({ id: `${section.key}:${emoji}`, emoji,
-        rank: section.ranks?.[at] ?? 0, name: emojiName(catalog?.byEmoji.get(emoji), i18n.language) || emoji }))),
+        rank: section.ranks?.[at] ?? 0, name: emojiName(catalog?.byEmoji.get(emoji)) || emoji }))),
       ...(allDrawn ? customMatches : []).map(({ emoji, rank }) => ({ id: `custom:${emoji.id}`, custom: emoji, rank, name: emoji.name })),
     ];
     return together ? items.sort((left, right) => right.rank - left.rank) : items;
-  }, [drawnSections, allDrawn, customMatches, catalog, i18n.language, together]);
+  }, [drawnSections, allDrawn, customMatches, catalog, together]);
   const picker = useCaretPicker({ items: choices, query, id: `${panelId}-grid`, label: t("emoji.gridLabel"),
     listRef: scrollRef, ownerRef: inLine ? undefined : searchRef, layout: "grid", tab: "leave",
     keyOf: item => item.id, textOf: item => item.name,
@@ -253,7 +255,7 @@ export function EmojiCatalogPanel({ offerRandom = true, filter: lineFilter, sear
   let index = -1;
   const emojiOption = (key: string, emoji: string) => {
     index += 1;
-    const name = emojiName(catalog?.byEmoji.get(emoji), i18n.language);
+    const name = emojiName(catalog?.byEmoji.get(emoji));
     return (
       <CaretPickerCell key={key} {...picker.cell(key)} className={`${styles.emoji} ${phoneList.cell}`} data-emoji-index={index}
         aria-label={name || emoji}>{emoji}</CaretPickerCell>

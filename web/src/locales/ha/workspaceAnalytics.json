@@ -12,7 +12,8 @@
     "content": "Abun ciki",
     "search": "Bincike"
   },
-  "activeMembersChart": "Mambobi masu aiki kowace rana; {{count}} a yau",
+  "activeMembersChart_one": "Membobi masu aiki kowace rana; {{count}} a yau",
+  "activeMembersChart_other": "Membobi masu aiki kowace rana; {{count}} a yau",
   "activeMembersOverTime": "Mambobi masu aiki a tsawon lokaci",
   "engagement": "Mu'amalar masu amfani",
   "activeMembersCount_one": "{{count}} mamba mai aiki",

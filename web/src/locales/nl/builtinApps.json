@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Webclips",
+    "description": "Bewaart de webpagina's die je clipper verstuurt — MarkSnip of elk hulpprogramma dat naar een webhook post — als pagina's in je eigen Webclips-database.",
+    "endpoints": {
+      "clip": {
+        "name": "Waar clippers clips naartoe sturen"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Webclips zoeken",
+        "description": "De clips van de persoon, nieuwste eerst, op woorden in de titel, het adres of de samenvatting.",
+        "inputLabels": {
+          "query": "Woorden",
+          "limit": "Hoeveel"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF-documenten",
+    "description": "Opent PDF-bestanden op pagina's om ze te lezen, hun formulieren in te vullen en tekst, tekeningen en markeringen toe te voegen, en slaat ze weer op als PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF-documenten"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Hangul-documenten",
+    "description": "Opent Hangul-documenten (HWP en HWPX) op pagina's om ze te lezen en te bewerken zonder Hancom Office, en slaat ze op in hun eigen formaat.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Hangul-documenten",
+          "newFiles": {
+            "0": {
+              "name": "Hangul-document"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Importtoolbox",
+    "description": "Verplaatst spaces en notities uit andere tools naar Leafen via het migratieplan en -rapport: Confluence, Evernote, Logseq, SiYuan en Markdown-exports.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Een space uit je account of de HTML-export ervan"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Notitieblokken uit hun ENEX-export"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Een graphmap, als ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "De gegevensmap of de .sy.zip-export van een notitieblok"
+        },
+        "markdown": {
+          "name": "Markdown-tools",
+          "description": "Markdown-export van Bear, Joplin, Craft of Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence-account",
+        "help": "Het e-mailadres van je Atlassian-account en een API-token dat je aanmaakt bij id.atlassian.com › Beveiliging › API-tokens (een token met beperkte scope dat Confluence kan lezen, werkt ook) — niet je wachtwoord.",
+        "fields": {
+          "email": {
+            "name": "E-mailadres"
+          },
+          "token": {
+            "name": "API-token"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Goedkeuringen",
+    "description": "Vraag goedkeuring aan, beslis over wat op je wacht en zie waar elke aanvraag staat.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Goedkeuringen in één oogopslag"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Herinnering op weekdagen voor wachtende goedkeuringen"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Goedkeuring aanvragen",
+        "description": "Stuurt een aanvraag naar de persoon die het goedkeurt.",
+        "inputLabels": {
+          "requestId": "Aanvraag",
+          "title": "Titel",
+          "approver": "Goedkeurder",
+          "amount": "Bedrag",
+          "reason": "Reden",
+          "pageId": "Pagina"
+        }
+      },
+      "draft": {
+        "name": "Hier een aanvraag starten"
+      },
+      "discard": {
+        "name": "Concept verwijderen",
+        "description": "Verwijdert een eigen concept van de persoon dat niet is verzonden.",
+        "inputLabels": {
+          "requestId": "Aanvraag"
+        }
+      },
+      "approve": {
+        "name": "Goedkeuren",
+        "inputLabels": {
+          "requestId": "Aanvraag",
+          "note": "Notitie"
+        }
+      },
+      "reject": {
+        "name": "Afwijzen",
+        "inputLabels": {
+          "requestId": "Aanvraag",
+          "note": "Notitie"
+        }
+      },
+      "pending": {
+        "name": "Wat op mij wacht",
+        "description": "Aanvragen die op jouw beslissing wachten."
+      },
+      "overview": {
+        "name": "Overzicht"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Goedkeuringen in één oogopslag"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Goedkeuring aanvragen"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Dagelijkse briefing",
+    "description": "Je openstaande taken die over tijd zijn, vandaag of deze week vervallen, en ongelezen vermeldingen — met een ochtendmelding op het tijdstip dat je kiest.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Taken van vandaag"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Dagelijkse briefing op het tijdstip dat je kiest"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Briefing van vandaag",
+        "description": "De openstaande taken van de persoon op einddatum en hun ongelezen vermeldingen."
+      }
+    }
+  },
+  "mail": {
+    "name": "Mail",
+    "description": "Je mailbox op de mailserver van je organisatie of in Gmail: de inbox, elk bericht en de mail die je verstuurt nadat je die hebt goedgekeurd — met een melding wanneer er nieuwe mail binnenkomt.",
+    "settings": {
+      "imap": {
+        "name": "Inkomende mailserver (IMAP)",
+        "help": "Het TLS-adres, meestal poort 993."
+      },
+      "smtp": {
+        "name": "Uitgaande mailserver (SMTP)",
+        "help": "Het TLS-adres, meestal poort 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "E-mailaccount",
+        "help": "Je account op de mailserver van je organisatie. De gebruikersnaam is vaak je e-mailadres.",
+        "fields": {
+          "address": {
+            "name": "E-mailadres"
+          },
+          "user": {
+            "name": "Gebruikersnaam"
+          },
+          "password": {
+            "name": "Wachtwoord"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail met een app-wachtwoord",
+        "help": "Je Gmail-adres en een app-wachtwoord dat je in je Google-account aanmaakt (Beveiliging → 2-staps verificatie → App-wachtwoorden, op myaccount.google.com/apppasswords) — niet je Google-wachtwoord.",
+        "fields": {
+          "address": {
+            "name": "Gmail-adres"
+          },
+          "password": {
+            "name": "App-wachtwoord"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Nieuwe e-mailmelding"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Inbox",
+        "description": "De nieuwste berichten in de inbox van de persoon."
+      },
+      "read": {
+        "name": "Bericht lezen",
+        "description": "De tekst van één bericht, gemarkeerd als gelezen."
+      },
+      "send": {
+        "name": "E-mail sturen",
+        "description": "Verstuurt een bericht vanaf het mailaccount van de persoon.",
+        "inputLabels": {
+          "to": "Naar",
+          "cc": "Cc",
+          "subject": "Onderwerp",
+          "body": "Bericht",
+          "inReplyTo": "Antwoord op"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Office-editor",
+    "description": "Opent Word-, Excel- en PowerPoint-bestanden (docx, xlsx, pptx) op pagina's om ze in de browser met WordCraft, GridCraft en DeckCraft te bewerken en in hun eigen formaat op te slaan.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Office-editor",
+          "newFiles": {
+            "0": {
+              "name": "Word-document"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Office-editor",
+          "newFiles": {
+            "0": {
+              "name": "Excel-spreadsheet"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Office-editor",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint-presentatie"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Teamquiz",
+    "description": "Een quiz aan een tafel voor het team en zijn gasten, met vragen die het team toevoegt.",
+    "guests": {
+      "names": {
+        "table-1": "Tafel 1",
+        "table-2": "Tafel 2",
+        "table-3": "Tafel 3",
+        "table-4": "Tafel 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Kluis",
+    "description": "Een wachtwoordkluis die de apps van Bitwarden als hun server gebruiken: versleuteld op je apparaten, zodat zelfs Leafen die niet kan lezen. Gedeelde kluizen (bèta) volgen de groepen van je organisatie.",
+    "endpoints": {
+      "bw": {
+        "name": "Server voor Bitwarden-apps"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Nachtelijke opruiming van gesloten en ongebruikte kluizen"
+      },
+      "follow": {
+        "name": "Gedeelde kluizen volgen hun groepen"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Mijn kluis"
+      },
+      "prepare": {
+        "name": "Mijn kluis voorbereiden",
+        "inputLabels": {
+          "email": "E-mailadres voor Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Op elk apparaat uitloggen"
+      },
+      "reset": {
+        "name": "Mijn kluis wissen en opnieuw beginnen"
+      },
+      "shared": {
+        "name": "Mijn gedeelde kluizen"
+      },
+      "orgVaults": {
+        "name": "De gedeelde kluizen van de organisatie"
+      },
+      "link": {
+        "name": "Een groep aan een gedeelde kluis koppelen",
+        "inputLabels": {
+          "vault": "Gedeelde kluis",
+          "group": "Groep"
+        }
+      },
+      "unlink": {
+        "name": "Een groep van een gedeelde kluis ontkoppelen",
+        "inputLabels": {
+          "vault": "Gedeelde kluis",
+          "link": "Groep"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drive",
+    "description": "Opent de pagina's en bestanden van Leafen als mappen in Finder, Windows Verkenner en Office via WebDAV, met een plek voor je eigen en gedeelde bestanden.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Een kluis die met de drive is gesynchroniseerd, of de ZIP van een kluis"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV-drive"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian-kluizen",
+        "description": "De Obsidian-kluizen van de persoon, gesynchroniseerd in de mappen van de drive."
+      },
+      "notes": {
+        "name": "Notities zoeken",
+        "description": "Notities in een kluis, op woorden in hun naam of in hun tekst.",
+        "inputLabels": {
+          "vault": "Kluis",
+          "query": "Woorden in de naam",
+          "text": "Woorden in de tekst",
+          "limit": "Hoeveel"
+        }
+      },
+      "note": {
+        "name": "Notitie lezen",
+        "description": "Een notitie zoals geschreven, met de front matter, links en tags.",
+        "inputLabels": {
+          "path": "Pad"
+        }
+      }
+    }
+  }
+}

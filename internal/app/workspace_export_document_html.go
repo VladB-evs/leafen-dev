@@ -81,8 +81,10 @@ func (renderer *workspaceExportRenderer) exportedLink(targetID string) string {
 	return workspaceExportRelativeHref(renderer.from, path)
 }
 
-// fileHref places an included file and links to it. A printable export
-// embeds images instead, since it is a single document.
+// fileHref places a file and links to it. A ZIP that leaves the files out
+// links them the same way, pointing at nothing, as Notion's does (seen
+// 2026-11-29). A printable export embeds images instead, since it is a single
+// document, and none when files are left out.
 func (renderer *workspaceExportRenderer) fileHref(fileID, _ string) string {
 	return renderer.fileHrefIn(fileID, renderer.folder)
 }
@@ -91,11 +93,11 @@ func (renderer *workspaceExportRenderer) fileHref(fileID, _ string) string {
 // whose file it is wherever it is written (workspaceExportCellPart.FileFolder).
 func (renderer *workspaceExportRenderer) fileHrefIn(fileID, folder string) string {
 	file, exists := renderer.document.Files[fileID]
-	if !exists || !renderer.document.Payload.Options.IncludeFiles || renderer.files == nil {
+	if !exists || renderer.files == nil || renderer.files.namesOnly {
 		return ""
 	}
 	if renderer.mode == workspaceExportModePrint {
-		if renderer.embed == nil {
+		if renderer.embed == nil || !renderer.document.Payload.Options.IncludeFiles {
 			return ""
 		}
 		return renderer.embed(file)

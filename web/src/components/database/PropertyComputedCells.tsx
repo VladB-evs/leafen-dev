@@ -344,6 +344,7 @@ export function FormulaCell({ row, prop, snapshot, operations, context }: {
   const structureLocked = useDatabaseStructureLocked();
   const [editorAnchor, setEditorAnchor] = useState<PopoverRect | null>(null);
   const props = snapshot.propertiesByDataSourceId[prop.databaseId] ?? [];
+  usePeopleDirectoryRevision(); // A person a text cell mentions reads by their name now, drawn again as it changes.
   const display = formulaDisplay(row, prop, snapshot.formulaBounds, untitledPageDisplayTitle("page"), () => evaluateFormula({
     row,
     prop,
@@ -366,8 +367,7 @@ export function FormulaCell({ row, prop, snapshot, operations, context }: {
       if (!(event.target as HTMLElement).closest("a")) open(event.currentTarget);
     },
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-      if (!fieldEnter(event)) return;
-      event.preventDefault(); open(event.currentTarget);
+      if (fieldEnter(event)) { event.preventDefault(); open(event.currentTarget); }
     },
   } : {};
   const editor = editorAnchor ? (
@@ -438,13 +438,13 @@ export function RollupCell({ row, prop, onOpenPage, snapshot, operations, contex
   onOpenPage?: (pageId: string) => void;
 } & PropertyCellEnvironment) {
   const { t } = useTranslation(["propertyCell", "common", "propValue"]);
+  usePeopleDirectoryRevision(); // A person a related text cell mentions reads by their name now, drawn again as it changes.
   const sourceProps = snapshot.propertiesByDataSourceId[prop.databaseId] ?? [];
   const relationProp = sourceProps.find((item) => item.id === prop.config?.rollupRelationPropertyId);
   const missingRelation = Boolean(prop.config?.rollupRelationPropertyId && !relationProp);
   const targetDbId = relationProp?.config?.relationDatabaseId ?? relationProp?.databaseId;
   const targetProps = targetDbId ? snapshot.propertiesByDataSourceId[targetDbId] ?? [] : [];
-  // Every database a rollup of rollups reaches, each known once the one
-  // before it loads.
+  // Every database a rollup of rollups reaches, each known once the one before it loads.
   const hopDbIds = rollupHopDatabaseIds(
     prop,
     targetProps,

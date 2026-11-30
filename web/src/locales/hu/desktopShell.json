@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "A Leafen névjegye",
+      "preferences": "Beállítások…",
+      "restartToUpdate": "Újraindítás a frissítés alkalmazásához",
+      "checkForUpdates": "Frissítések keresése…",
+      "downloadingUpdate": "Frissítés letöltése ({{percent}}%)",
+      "services": "Szolgáltatások",
+      "hide": "Leafen elrejtése",
+      "hideOthers": "Többiek elrejtése",
+      "showAll": "Összes megjelenítése",
+      "quitWithoutSavingTabs": "Kilépés a lapok mentése nélkül",
+      "quit": "Kilépés",
+      "exitWithoutSavingTabs": "Kilépés a lapok mentése nélkül",
+      "exit": "Kilépés"
+    },
+    "file": {
+      "title": "Fájl",
+      "newTab": "Új lap",
+      "newWindow": "Új ablak",
+      "reopenClosedTab": "Utoljára bezárt lap újranyitása",
+      "closeTab": "Lap bezárása",
+      "print": "Nyomtatás…"
+    },
+    "edit": {
+      "title": "Szerkesztés",
+      "undo": "Visszavonás",
+      "redo": "Újra",
+      "cut": "Kivágás",
+      "copy": "Másolás",
+      "copyPageLink": "Hivatkozás másolása az aktuális oldalra",
+      "copyPageName": "Az aktuális oldal nevének másolása",
+      "paste": "Beillesztés",
+      "pasteAndMatchStyle": "Beillesztés és stílus egyeztetése",
+      "selectAll": "Összes kijelölése",
+      "speech": "Beszéd",
+      "startSpeaking": "Beszéd indítása",
+      "stopSpeaking": "Beszéd leállítása"
+    },
+    "view": {
+      "title": "Nézet",
+      "reload": "Újratöltés",
+      "forceReload": "Kényszerített újratöltés",
+      "developerTools": "Fejlesztői eszközök",
+      "sidebar": "Oldalsáv megjelenítése/elrejtése",
+      "zoomIn": "Nagyítás",
+      "zoomOut": "Kicsinyítés",
+      "actualSize": "Tényleges méret",
+      "fullScreen": "Teljes képernyő be/ki"
+    },
+    "history": {
+      "title": "Előzmények",
+      "back": "Vissza",
+      "forward": "Előre"
+    },
+    "window": {
+      "title": "Ablak",
+      "minimize": "Kis méret",
+      "zoom": "Nagyítás",
+      "maximize": "Nagy méret",
+      "previousTab": "Előző lap megjelenítése",
+      "nextTab": "Következő lap megjelenítése",
+      "bringAllToFront": "Összes előrehozása"
+    },
+    "help": {
+      "title": "Súgó",
+      "troubleshooting": "Hibaelhárítás",
+      "showLogsInFinder": "Naplók megjelenítése a Finderben",
+      "showLogsInExplorer": "Naplók megjelenítése az Intézőben",
+      "openConsole": "Konzol megnyitása",
+      "documentation": "Súgó és dokumentáció megnyitása",
+      "whatsNewMac": "A Leafen újdonságainak megnyitása macOS-en",
+      "whatsNewWindows": "A Leafen újdonságainak megnyitása Windows rendszeren"
+    }
+  },
+  "update": {
+    "noConnection": "Az frissítési kiszolgáló nem érhető el. Ellenőrizze az internetkapcsolatot, majd próbálja újra egy kicsit később.",
+    "latest": "A Leafen ezen példánya a legújabb verzió.",
+    "downloading": "Egy újabb Leafen verzió töltődik le a háttérben. Ha elkészül, az alkalmazás menüje felajánlja az újraindítást az új verzióba.",
+    "available": "Elérhető a Leafen új verziója. Frissítse a Microsoft Store-ból, vagy töltse le az új zip fájlt.",
+    "openDownloadPage": "Megnyitja a letöltési oldalt?"
+  },
+  "tray": {
+    "serving": "A munkaterület kiszolgálása",
+    "toggleCommandSearch": "Parancskeresés be- és kikapcsolása",
+    "changeCommandSearchKey": "Parancskeresés gyorsbillentyűjének módosítása",
+    "menuBarIcon": "Leafen megjelenítése a menüsorban",
+    "quit": "Leafen bezárása",
+    "launch": "Indítási beállítások",
+    "openAtLogin": "Leafen megnyitása bejelentkezéskor",
+    "quickSearch": "Gyorskeresés engedélyezése",
+    "keepInBackground": "Futás a háttérben",
+    "showImmediately": "Azonnali megjelenítés"
+  },
+  "tabs": {
+    "newTab": "Új lap",
+    "back": "Vissza",
+    "forward": "Előre",
+    "openSidebar": "Oldalsáv megnyitása",
+    "closeSidebar": "Oldalsáv bezárása",
+    "closeTab": "{{title}} lap bezárása",
+    "untitled": "Lap",
+    "appMenu": "Alkalmazásmenü",
+    "inbox": "Beérkezett",
+    "compose": "Új",
+    "untitledGroup": "Névtelen csoport",
+    "groupHead_one": "{{name}}, {{count}} lap",
+    "groupHead_other": "{{name}}, {{count}} lap",
+    "expandGroup": "{{name}} kibontása",
+    "collapseGroup": "{{name}} összecsukása"
+  },
+  "caption": {
+    "minimize": "Minimalizálás",
+    "maximize": "Maximalizálás",
+    "restore": "Visszaállítás",
+    "close": "Bezárás"
+  },
+  "text": {
+    "addToDictionary": "Hozzáadás a szótárhoz",
+    "disableSpellCheck": "Helyesírás-ellenőrzés kikapcsolása",
+    "enableSpellCheck": "Helyesírás-ellenőrzés bekapcsolása",
+    "openLinkInNewTab": "Hivatkozás megnyitása új lapon",
+    "openLinkInNewWindow": "Hivatkozás megnyitása új ablakban",
+    "openLinkInBrowser": "Hivatkozás megnyitása böngészőben",
+    "copyEmail": "E-mail-cím másolása",
+    "copyLink": "Hivatkozás másolása",
+    "copyImage": "Kép másolása",
+    "copyImageAddress": "Kép címének másolása",
+    "lookUp": "„{{text}}” keresése",
+    "searchWithGoogle": "Keresés a Google-on"
+  },
+  "panel": {
+    "imageFiles": "Képfájlok",
+    "audioFiles": "Hangfájlok",
+    "videoFiles": "Videófájlok",
+    "customFiles": "Egyéni fájlok",
+    "extensionFile": "{{kind}} fájl (.{{extension}})",
+    "format": "Formátum:",
+    "allFiles": "Minden fájl"
+  },
+  "fatal": {
+    "windowFailed": "A Leafen nem tudta megnyitni az ablakát: {{error}}",
+    "webviewMissing": "A Leafen ablakának megnyitásához a Microsoft Edge WebView2 Runtime szükséges. Válassza az OK gombot az ezt kínáló oldal megnyitásához, telepítse a futtatókörnyezetet, majd nyissa meg újra a Leafent."
+  }
+}

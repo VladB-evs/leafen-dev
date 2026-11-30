@@ -35,6 +35,8 @@
     "serviceToken": "Token de acces",
     "servicePassword": "Parolă",
     "serviceKeyValue": "Cheie API",
-    "temporaryPassword": "Parolă temporară"
+    "temporaryPassword": "Parolă temporară",
+    "firstLink": "Link pentru alegerea parolei",
+    "firstLinkCode": "Codul linkului"
   }
 }

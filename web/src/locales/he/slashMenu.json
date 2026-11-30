@@ -18,7 +18,9 @@
     "Apps": "אפליקציות"
   },
   "itemStatus": "{{label}}, {{position}} מתוך {{total}}. יש ללחוץ על Enter כדי להוסיף.",
-  "listStatus": "{{total}} פקודות בלוק זמינות",
+  "listStatus_one": "{{count}} פקודת בלוק זמינה",
+  "listStatus_two": "{{count}} פקודות בלוק זמינות",
+  "listStatus_other": "{{count}} פקודות בלוק זמינות",
   "noBlocks": "לא נמצאו בלוקים",
   "noBlocksFor": "לא נמצאו בלוקים עבור “{{query}}”",
   "inlineEmoji": "אמוג'י",

@@ -2,6 +2,7 @@ package app
 
 import (
 	"archive/zip"
+	"cmp"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -122,7 +123,7 @@ func (writer *workspaceExportDocumentWriter) decodePage(item workspaceExportInve
 		return err
 	}
 	for _, block := range blocks {
-		if runs := workspaceExportRunsFromYText(ydoc.GetText(ygoBlockTextRootPrefix+block.ID), writer.document.Language, writer.document.closes); len(runs) > 0 {
+		if runs := workspaceExportRunsFromYText(ydoc.GetText(ygoBlockTextRootPrefix+block.ID), writer.document.Language, writer.document.exportLocation(), writer.document.closes); len(runs) > 0 {
 			block.Runs = runs
 		}
 	}
@@ -299,7 +300,8 @@ func workspaceExportSortedKeys[T any](values map[string]T) []string {
 // starting on a new printed page. What a page's body shows prints in the
 // order the body shows it, depth first: a sub-page with its own sub-pages
 // and databases, a database with its rows, each row page followed by what
-// its body shows (printItems).
+// its body shows (printItems). Its sheets carry each printed page's title
+// at their foot (workspaceExportPrintSheetsCSS).
 func (writer *workspaceExportDocumentWriter) writePrint(output io.Writer) error {
 	document := writer.document
 	err := writer.renderPages(func(page *workspaceExportDocPage) error {
@@ -313,8 +315,13 @@ func (writer *workspaceExportDocumentWriter) writePrint(output io.Writer) error 
 	var body strings.Builder
 	title := document.untitled()
 	printed := map[string]bool{}
+	var sheets []workspaceExportPrintSheet
+	sheet := func(kind, id, named string) {
+		sheets = append(sheets, workspaceExportPrintSheet{kind + "-" + id, workspaceExportTitle(named, document.untitled())})
+	}
 	var printAll func(items []workspaceExportPrintItem)
 	printRow := func(row *workspaceExportDocRow) {
+		sheet("row", row.ID, row.Title)
 		body.WriteString(writer.renderer("", "").rowArticleHTML(row))
 		printAll(writer.rowPrintItems(row))
 	}
@@ -330,6 +337,7 @@ func (writer *workspaceExportDocumentWriter) writePrint(output io.Writer) error 
 		}
 	}
 	visit := func(page *workspaceExportDocPage) {
+		sheet("page", page.ID, page.Title)
 		body.WriteString(writer.articles[page.ID])
 		printAll(writer.printItems(page.ID, document.bodyItems(page), document.Blocks[page.ID], page.Children))
 	}
@@ -361,6 +369,7 @@ func (writer *workspaceExportDocumentWriter) writePrint(output io.Writer) error 
 	if document.Payload.Scope.Kind == workspaceExportScopeDatabase {
 		if source := document.DataSources[document.Payload.Scope.TargetID]; source != nil {
 			title = workspaceExportTitle(source.Title, document.untitled())
+			sheet("page", cmp.Or(source.PageID, source.ID), source.Title)
 			renderer := writer.renderer("", "")
 			icon := renderer.sourceIcon(source)
 			body.WriteString(renderer.databaseArticleOpen(source, icon) + renderer.headerHTML(source.Title, icon, document.sourceCover(source)) +
@@ -375,7 +384,7 @@ func (writer *workspaceExportDocumentWriter) writePrint(output io.Writer) error 
 			return err
 		}
 	}
-	_, err = io.WriteString(output, workspaceExportHTMLDocument(title, head, body.String()+tail))
+	_, err = io.WriteString(output, workspaceExportHTMLDocument(title, workspaceExportPrintSheetsCSS(title, sheets)+head, body.String()+tail))
 	return err
 }
 
@@ -424,7 +433,8 @@ func (writer *workspaceExportDocumentWriter) readFile(file workspaceExportFileSn
 }
 
 // writeFiles copies every file the pages link to into the archive, checking
-// each against the snapshot the export captured.
+// each against the snapshot the export captured. An export leaving the files
+// out holds only the pictures it draws itself.
 func (writer *workspaceExportDocumentWriter) writeFiles() error {
 	if len(writer.files.order) == 0 {
 		return nil
@@ -436,6 +446,9 @@ func (writer *workspaceExportDocumentWriter) writeFiles() error {
 	defer filesystem.Close()
 	buffer := make([]byte, workspaceExportReaderWindowBytes)
 	for _, recordID := range writer.files.order {
+		if writer.files.drawn[recordID] == nil && !writer.document.Payload.Options.IncludeFiles {
+			continue
+		}
 		file := writer.document.Files[recordID]
 		entry, err := writer.archive.CreateHeader(workspaceExportZipHeader(writer.files.byRecord[recordID], workspaceExportZipTime(writer.job)))
 		if err != nil {

@@ -51,6 +51,10 @@ type pageHistoryGraphCapture struct {
 	// placedIn are the parents a block is put in or taken from, apart from
 	// those of the blocks deleted.
 	placedIn map[string]struct{}
+	// reordered are the parents whose blocks changed order among themselves,
+	// which a batch's write tells only by the parent's order: finish reads
+	// them whole.
+	reordered map[string]struct{}
 	// reachesPastPage tells a change naming or taking away a block that
 	// holds a database or another page's synced copies, as the page stood
 	// before it (content_graph_changed_blocks.go).
@@ -162,9 +166,13 @@ func (capture *pageHistoryGraphCapture) finish(
 			}
 			continue
 		}
-		blocks, predecessor, suffix, err := capture.changedSuffix(app, pageID, parentID)
-		if err != nil {
-			return nil, err
+		var blocks []pageHistoryProjectionBlock
+		var predecessor string
+		suffix := false
+		if _, reordered := capture.reordered[parentID]; !reordered {
+			if blocks, predecessor, suffix, err = capture.changedSuffix(app, pageID, parentID); err != nil {
+				return nil, err
+			}
 		}
 		if !suffix {
 			blocks = []pageHistoryProjectionBlock{}
@@ -192,6 +200,9 @@ func (capture *pageHistoryGraphCapture) finish(
 			current[next.ID] = next
 			desiredAfter[next.ID] = predecessor
 		}
+	}
+	if err := capture.followGoneBlocks(app, pageID, current, desiredAfter); err != nil {
+		return nil, err
 	}
 	for id := range capture.changedIDs {
 		if _, exists := current[id]; exists {

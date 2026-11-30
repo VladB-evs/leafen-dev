@@ -1,5 +1,5 @@
 import { englishStem } from "@/lib/englishStem";
-import { canonicalTextRanges, foldSearchText, type CanonicalTextRange } from "@/lib/textMatch";
+import { canonicalTextRanges, foldSearchText, hangulRunRanges, SEARCH_HANGUL, type CanonicalTextRange } from "@/lib/textMatch";
 import { SEARCH_PAIRED, SEARCH_WORD } from "./searchModel";
 import { searchCommonWord, searchLeadRanges } from "./searchLead";
 
@@ -133,19 +133,24 @@ const WORD_CHARACTER = /[\p{L}\p{N}\p{M}]/u;
  * and for "11 23", "2026/11/23" for "2026-11-23"; "23/11" and "11/23" for
  * "2026-11-23" each word on its own; an agent's highlight the same,
  * mcp_search_highlight_marks.go). A word marked by its start stands on its
- * own ("[zz] [vexlo]rran").
+ * own ("[zz] [vexlo]rran"). A word of letters and digits typed alone runs by
+ * its parts ("13차" marks "[13 차]" as one, seen 2026-11-30).
  */
 export function searchMarkRuns(text: string, query: string, starts: SearchMarkStarts = {}): CanonicalTextRange[] {
   if (starts.lead) return searchLeadRanges(text, query);
   const found = wordRanges(text, query, starts).sort((a, b) => a.start - b.start || b.end - a.end);
-  const count = markWords(query).filter((word) => !word.part).length;
+  const words = markWords(query);
+  const count = words.filter((word) => !word.part).length;
+  // The query's words in order, or, one word typed, its parts (after it in markWords).
+  const [first, size] = count > 1 ? [0, count] : [1, words.length - 1];
+  const inRun = (at: number) => count > 1 ? !found[at].alone : Boolean(found[at].part);
   const runs: CanonicalTextRange[] = [];
   for (let index = 0; index < found.length;) {
     let end = index + 1;
-    if (count > 1 && found[index].word === 0 && !found[index].alone) {
-      while (end - index < count && end < found.length && found[end].word === end - index && !found[end].alone
+    if (size > 1 && found[index].word === first && inRun(index)) {
+      while (end - index < size && end < found.length && found[end].word === first + end - index && inRun(end)
         && found[end].start >= found[end - 1].end && !WORD_CHARACTER.test(text.slice(found[end - 1].end, found[end].start))) end++;
-      if (end - index < count) end = index + 1;
+      if (end - index < size) end = index + 1;
     }
     runs.push({ start: found[index].start, end: found[end - 1].end });
     index = end;
@@ -219,12 +224,23 @@ export function searchTypedStart(query: string, title: string, place = "") {
   return held ? undefined : word.typed;
 }
 
-/** A word of a script written without spaces where it stands; a letter alone, a word of one or two letters it starts. */
+/**
+ * A word of a script written without spaces where it stands — one of Hangul
+ * across the spaces of a run of it too ("주거 불평등" for "주거불평등"); a
+ * letter alone, a word of one or two letters it starts, or a part of a word
+ * of letters and digits that is it ("차" in "제13차", so "13차" marks
+ * "제[13차]" as Notion's search does, seen 2026-11-30).
+ */
 function pairedRanges(text: string, folded: string, tokens: MarkTokens) {
   const found = canonicalTextRanges(text, folded);
+  if ([...folded].length > 1 && SEARCH_HANGUL.test(folded)) {
+    const across = hangulRunRanges(text, folded).filter((range) => !found.some((held) => held.start === range.start));
+    return [...found, ...across].sort((left, right) => left.start - right.start);
+  }
   if ([...folded].length > 1) return found;
   return found.flatMap((range) => {
-    const token = tokens.find((candidate) => candidate.word && candidate.start === range.start && range.end <= candidate.end);
-    return token && [...token.text].length <= 2 ? [{ start: token.start, end: token.end }] : [];
+    const token = tokens.find((candidate) => candidate.start === range.start && range.end <= candidate.end
+      && (candidate.word ? [...candidate.text].length <= 2 : candidate.end === range.end));
+    return token ? [{ start: token.start, end: token.end }] : [];
   });
 }

@@ -166,6 +166,15 @@ func bootstrapPageChanges(app core.App, principalID, workspaceID string, since i
 	for _, favorite := range favorites {
 		response.PageFavorites, said[favorite.PageID] = append(response.PageFavorites, favorite), true
 	}
+	// One shared with the person on its own stays in their shared pages
+	// (bootstrap_shared_database_pages.go).
+	sharedRows, err := sharedDatabasePageIDs(app, principalID, unlisted)
+	if err != nil {
+		return nil, false, err
+	}
+	for _, id := range sharedRows {
+		response.SharedPageIDs, said[id] = append(response.SharedPageIDs, id), true
+	}
 	for _, id := range unlisted {
 		if !said[id] {
 			response.RemovedPageIDs = append(response.RemovedPageIDs, id)
@@ -175,7 +184,7 @@ func bootstrapPageChanges(app core.App, principalID, workspaceID string, since i
 	if response.DatabaseFavorites, err = bootstrapDatabaseFavorites(app, principalID, listed); err != nil {
 		return nil, false, err
 	}
-	if response.InlineDatabases, err = bootstrapInlineDatabases(app, principalID, listed); err != nil {
+	if response.InlineDatabases, response.PageLinks, err = bootstrapSidebarBodies(app, principalID, listed); err != nil {
 		return nil, false, err
 	}
 	return response, true, nil

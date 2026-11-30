@@ -14,6 +14,14 @@
         "stateCheckAction": "Refresh the email list and check for the verification message before trying again."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Save the account language",
+        "deniedEffect": "Your language was not saved.",
+        "uncertainEffect": "Leafen could not confirm whether your language was saved.",
+        "stateCheckAction": "Press “Continue” again."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Load notification settings",
@@ -677,6 +685,10 @@
     "reference": "Reference"
   },
   "meanings": {
+    "addressNotLeafen": "This address doesn’t reach Leafen now: something else answered in its place.",
+    "temporaryAddressAskNew": "It’s a temporary address that changes each time Leafen starts again. Ask an administrator for the new one.",
+    "askLeafenAddressNow": "Check the address, or ask an administrator whether Leafen’s address changed.",
+    "safeRetryAtLeafenAddress": "Nothing reached Leafen, so it’s safe to do it again at Leafen’s address.",
     "samlAccountCreationOff": "This organization doesn’t create new accounts at company login.",
     "samlAccountCreationOffNext": "Ask your organization’s administrator to invite you.",
     "samlRetryAfterInvite": "Log in again once you’ve been invited.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Move the data folder to a larger disk.",
     "railwayVolumeAlmostFull": "The server’s Railway volume is almost full.",
     "railwayVolumeTooSmall": "The server’s Railway volume is too small to hold this.",
-    "growRailwayVolume": "In Railway, open the Leafen service’s volume and choose Live Resize. Volumes grow on the Hobby and Pro plans; a Trial or Free plan’s volume stays at 0.5 GB.",
+    "growRailwayVolume": "In the Railway project, open the volume attached to the service and choose Live Resize. Volumes grow on the Hobby and Pro plans; a Trial or Free plan’s volume stays at 0.5 GB.",
     "readDoesNotChangeSavedData": "This read does not change saved data, so it is safe to retry.",
     "reloadCurrentBackupBeforeChoosingAnother": "Reload the current backup before choosing another action.",
     "reloadCurrentBackupStateBeforeContinuing": "Reload the current backup state before continuing.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Things can’t be moved or linked between workspaces.",
     "makeItAnewInThatWorkspace": "Create it in that workspace and copy its content over. A whole page moves or is copied there from Move to, by choosing the workspace.",
     "otherWorkspaceRefusedAgain": "Trying again is refused for the same reason.",
+    "destinationReadOnly": "The page it would go to only lets you view or comment, so it can’t be edited.",
+    "chooseEditablePlaceOrAskEdit": "Choose a place you can edit, or ask for edit access to that page.",
+    "destinationReadOnlyRefusedAgain": "Trying again is refused until you can edit that page.",
     "signInEndedForThisBrowser": "This browser’s login expired or was ended.",
     "signInEndedForThisApp": "This app’s login expired or was ended.",
     "signInAgainToContinue": "Log in again to continue.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "A page in Trash can’t be changed until it’s restored.",
     "restorePageThenTryAgain": "Restore the page from Trash, then try again.",
     "tryAgainOnceRestored": "Trying again won’t work until the page is restored.",
+    "databaseItemInTrashCantChange": "A database item in Trash can’t be changed until it’s restored.",
+    "restoreDatabaseItemThenTryAgain": "Restore the item from Trash, then try again.",
+    "tryAgainOnceDatabaseItemRestored": "Trying again won’t work until the item is restored.",
     "optionNameHasComma": "An option’s name can’t have a comma (,).",
     "takeCommaOutOrSplitOption": "Take the comma out, or make it two options.",
     "optionRefusedUntilRenamed": "Try again once the name is changed.",

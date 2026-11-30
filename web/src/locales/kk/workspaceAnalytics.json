@@ -12,7 +12,8 @@
     "content": "Мазмұн",
     "search": "Іздеу"
   },
-  "activeMembersChart": "Күн сайынғы белсенді мүшелер; бүгін {{count}} мүше",
+  "activeMembersChart_one": "Күн сайынғы белсенді мүшелер; бүгін {{count}} адам",
+  "activeMembersChart_other": "Күн сайынғы белсенді мүшелер; бүгін {{count}} адам",
   "activeMembersOverTime": "Уақыт бойынша белсенді мүшелер",
   "engagement": "Пайдаланушылар белсенділігі",
   "activeMembersCount_one": "{{count}} белсенді мүше",

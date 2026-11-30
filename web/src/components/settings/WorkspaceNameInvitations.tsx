@@ -10,6 +10,7 @@ import dialogCss from "./WorkspaceAddMembersDialog.module.css";
 import phoneCss from "./WorkspaceNameInvitationsPhone.module.css";
 import { useCopyNotice } from "@/lib/copyNotice";
 import { useAccessRevision } from "@/lib/workspaceChangeCheck";
+import { unitsLeft } from "@/lib/serverClock";
 
 type NameInvitation = { id: string; name: string; token: string; expiresAt: number; createdAt: number };
 
@@ -114,7 +115,8 @@ export function WorkspaceNameInvitations({ session, workspaceId, memberNames = [
       {error ? <p className={css.error} role="alert">{error}</p> : null}
       {waiting.length ? <div className={css.nameInviteList}>
         {waiting.map((invitation) => {
-          const days = Math.max(1, Math.ceil((invitation.expiresAt - Date.now()) / DAY));
+          // What is left on the server's clock, to the nearest day: a seven-day link reads 7, never 8 (lib/serverClock.ts).
+          const days = Math.max(1, unitsLeft(invitation.expiresAt, DAY));
           return (
             <div key={invitation.id} className={css.nameInviteRow} data-name-invitation={invitation.id}>
               <PersonAvatar userId={invitation.id} name={invitation.name} size={24} />

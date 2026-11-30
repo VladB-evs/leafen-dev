@@ -13,12 +13,12 @@
   "hoursAgo_other": "{{count}} jam lalu",
   "daysAgo_other": "{{count}} hari lalu",
   "now": "Baru sahaja",
-  "minutesShort": "{{count}}m",
-  "hoursShort": "{{count}}j",
-  "daysShort": "{{count}}h",
+  "minutesShort_other": "{{count}}m",
+  "hoursShort_other": "{{count}}j",
+  "daysShort_other": "{{count}}h",
   "createdAt": "Dicipta {{date}}",
-  "libraryMinutesAgo": "{{count}}m lalu",
-  "libraryHoursAgo": "{{count}}j lalu",
-  "libraryDaysAgo": "{{count}}h lalu",
-  "libraryWeeksAgo": "{{count}}mg lalu"
+  "libraryMinutesAgo_other": "{{count}}m lalu",
+  "libraryHoursAgo_other": "{{count}}j lalu",
+  "libraryDaysAgo_other": "{{count}}h lalu",
+  "libraryWeeksAgo_other": "{{count}}mg lalu"
 }

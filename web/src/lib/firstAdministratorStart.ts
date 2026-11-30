@@ -3,7 +3,7 @@ import { loadAuthenticatedSession } from "@/components/auth/authenticatedModules
 import { saveSession } from "@/lib/authSessionStore";
 import { wakeTabsBehind } from "@/lib/desktopTabs";
 import { markFreshAccount } from "@/lib/freshAccount";
-import { firstRunLanguage } from "@/lib/firstRunLanguage";
+import { languageChosenAhead } from "@/lib/firstRunLanguage";
 import { newId } from "@/lib/ids";
 import { prepareInitialWorkspace } from "@/lib/initialWorkspaceSetup";
 import { pageHref } from "@/lib/navigation";
@@ -26,18 +26,19 @@ export function ownClaim(): string {
 }
 
 /**
- * The first setup's claim: the language chosen on its first screen
- * (lib/firstRunLanguage.ts), and a new id the setup screen's asks name it by.
+ * The first setup's claim: the language chosen on its first screen, or the
+ * one carried to it from the person adding it (lib/firstRunLanguage.ts
+ * languageChosenAhead), and a new id the setup screen's asks name it by.
  */
 export function claimInput(): { language?: string; requestId: string } {
-  const language = firstRunLanguage();
+  const language = languageChosenAhead();
   latestClaim = newId();
   return { ...(language ? { language } : {}), requestId: latestClaim };
 }
 
 /**
  * A first administrator made here goes on as the screen hands them on
- * (`accept`). Made with the language chosen on the first screen, which the
+ * (`accept`). Made with the language chosen ahead (claimInput), which the
  * server gave the account as it made it, their first workspace is made in
  * it while the setup screen stays busy, and the account goes on as its
  * language step's "계속" would: neither that step nor a loading screen
@@ -56,7 +57,7 @@ export async function startFirstAdministrator(claimedSession: ClaimedSession, he
   // on: whatever comes between — a reload, the window closed — leaves the first
   // administrator signed in (their account has only a name, no other way in).
   if (claimed) await saveSession(session).catch(() => false);
-  const language = here ? firstRunLanguage() : "";
+  const language = here ? languageChosenAhead() : "";
   const settled = claimed && language ? await settleLanguage(session, language, firstPage ?? "") : null;
   if (here && !settled) markFreshAccount(session.user.id, language);
   if (await accept(session) && settled) openSettled(settled);

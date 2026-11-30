@@ -13,7 +13,7 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-var errNotionDatabaseRowPageProjectionInvalid = errors.New("invalid Notion database row-page projection")
+var errNotionDatabaseRowPageProjectionInvalid = errors.New("LEAFEN_NOTION_ROW_PAGE_PROJECTION_INVALID")
 
 type notionDatabaseRowPagePropertyTypeError struct {
 	Type string
@@ -120,54 +120,10 @@ func loadNotionDatabaseRowPagePropertyWith(
 	if err != nil {
 		return notionDatabaseRowPageProjectedProperty{}, false, err
 	}
-	// The property is named by its ID — Leafen's, or its public one as the
-	// schema gives it or decoded — or by its name, as Notion's endpoint takes
-	// it (seen 2026-11-09).
-	wanted, wantedType, key := "", "", notionPropertyIDKey(propertyID)
-	for _, row := range rows {
-		if row.ID == propertyID || notionPropertyIDKey(row.PublicID) == key {
-			wanted, wantedType = row.ID, row.Type
-			break
-		}
-	}
-	for _, row := range rows {
-		if wanted == "" && row.Name == propertyID {
-			wanted, wantedType = row.ID, row.Type
-		}
-	}
-	if wanted == "" {
-		return notionDatabaseRowPageProjectedProperty{}, false, nil
-	}
-	computed, computedUnsupported := map[string]databaseComputedValue{}, false
-	if wantedType == graphValueTypeFormula || wantedType == graphValueTypeRollup {
-		computed, computedUnsupported, err = loadNotionDatabaseRowPageComputedValuesWith(
-			app, authorization.Identity, authorization.Authority, rows, contexts,
-		)
-		if err != nil {
-			return notionDatabaseRowPageProjectedProperty{}, false, err
-		}
-	}
-	access, err := newNotionRowPropertyAccess(app, authorization.Identity.PrincipalID, authorization.Authority, rows)
-	if err != nil {
-		return notionDatabaseRowPageProjectedProperty{}, false, err
-	}
-	gone, empty, err := access.redact(rows, computed)
-	if err != nil {
-		return notionDatabaseRowPageProjectedProperty{}, false, err
-	}
-	for _, row := range rows {
-		if wanted == "" || row.ID != wanted {
-			continue
-		}
-		if !notionDatabaseRowPagePropertyVisible(row.Type) || gone[row.ID] {
-			return notionDatabaseRowPageProjectedProperty{}, false, nil
-		}
-		property, err := projectNotionRowProperty(
-			app, authorization, row, computed, computedUnsupported, fileIssuer, empty[row.ID],
-		)
-		return property, err == nil, err
-	}
-	return notionDatabaseRowPageProjectedProperty{}, false, nil
+	return projectNotionRowPagePropertyOf(app, authorization, rows, propertyID, fileIssuer, contexts,
+		func() (*notionRowPropertyAccess, error) {
+			return newNotionRowPropertyAccess(app, authorization.Identity.PrincipalID, authorization.Authority, rows)
+		})
 }
 
 func loadStoredNotionDatabaseRowPageProperties(
@@ -201,6 +157,15 @@ func loadStoredNotionDatabaseRowPageProperties(
 	if err != nil {
 		return nil, err
 	}
+	return storedNotionDatabaseRowPagePropertiesRead(app, authority, rows)
+}
+
+// storedNotionDatabaseRowPagePropertiesRead checks a row's properties as
+// read and names them: their public IDs, a template's own values, and the
+// kind of each formula's result.
+func storedNotionDatabaseRowPagePropertiesRead(
+	app core.App, authority databaseRowPageAuthority, rows []storedNotionDatabaseRowPageProperty,
+) ([]storedNotionDatabaseRowPageProperty, error) {
 	if len(rows) == 0 || len(rows) > maxDatabaseQueryProperties {
 		return nil, errNotionDatabaseRowPageProjectionInvalid
 	}
@@ -335,7 +300,7 @@ func projectNotionDatabaseRowPageProperty(
 			start, _ := date["start"].(string)
 			end, _ := date["end"].(string)
 			zone, _ := date["timeZone"].(string)
-			value = notionDatePropertyObject(start, end, zone)
+			value = notionDatePropertyObject(start, end, zone, notionReaderClock(app, authorization.Identity.PrincipalID))
 		}
 	case graphValueTypeSelect, graphValueTypeStatus:
 		optionID, err := notionDatabaseRowPageOptionValue(stored)

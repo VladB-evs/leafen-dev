@@ -130,6 +130,9 @@ type serverTunnelStatus struct {
 	// (server_tunnel_start_address.go).
 	Configured      string `json:"configured,omitempty"`
 	ConfiguredInUse bool   `json:"configuredInUse,omitzero"`
+	// ConfiguredUnreached: that address no longer reaches the server, so the
+	// links made with it lead nowhere (server_address_reaches_here.go).
+	ConfiguredUnreached bool `json:"configuredUnreached,omitzero"`
 	// The packaged app's own server, which takes only agents through the
 	// tunnel (local_owner_tunnel.go).
 	LocalOnly bool `json:"localOnly,omitzero"`
@@ -167,6 +170,9 @@ type serverTunnelStatus struct {
 	// While Leafen's own remote access is off, the outside addresses the
 	// server was opened at all the same (server_reached_outside.go).
 	ReachedFrom []serverReachedFrom `json:"reachedFrom,omitempty"`
+	// The hosting platform the server knows it runs on, which serves it from
+	// outside while Leafen's own way is off (setup_hosting_platform.go).
+	Platform string `json:"platform,omitempty"`
 }
 
 type serverTunnelInput struct {
@@ -201,8 +207,10 @@ type serverTunnel struct {
 	// changes another process makes (the command line's `leafen tailscale`).
 	appliedUpdated int64
 	followCancel   context.CancelFunc
-	// What the server found at its own address last (server_address_tls.go).
-	addressCheck *serverAddressCheck
+	// What the server found at its own address last, and which apply's check
+	// that is (server_address_tls.go).
+	addressCheck      *serverAddressCheck
+	addressCheckRound int
 	// Says the setting changed to the loop keeping earlier addresses
 	// reachable while they forward (server_address_forwarding.go).
 	forwardingChanged chan struct{}
@@ -222,10 +230,10 @@ func (tunnel *serverTunnel) status(settings serverTunnelSettings) serverTunnelSt
 	reached := tunnel.openedFromOutside(settings)
 	tunnel.mu.Lock()
 	defer tunnel.mu.Unlock()
-	return serverTunnelStatus{ReachedFrom: reached,
+	return serverTunnelStatus{ReachedFrom: reached, Platform: setupHostingPlatform(),
 		Mode: settings.Mode, Address: settings.Address, HasToken: settings.TokenCipher != "",
 		State: tunnel.state, URL: tunnel.url, Failure: tunnel.failure.text, FailureKind: tunnel.failure.kind, Since: tunnel.since, Stage: tunnel.stageLocked(settings),
-		Configured: configuredServerAddress(), ConfiguredInUse: startAddressStands(settings), LocalOnly: tunnel.app != nil && localOwnerOf(tunnel.app) != nil,
+		Configured: configuredServerAddress(), ConfiguredInUse: startAddressStands(settings), ConfiguredUnreached: tunnel.app != nil && startAddressUnreached(tunnel.app) != "", LocalOnly: tunnel.app != nil && localOwnerOf(tunnel.app) != nil,
 		CertificateAlert: tunnel.certificateAlert(settings), CertificateWatch: tunnel.certificateWatch(settings),
 		Door: tunnel.doorURL(), DoorMissed: !tunnel.doorMissed.IsZero() && time.Since(tunnel.doorMissed) < tunnelDoorMissedShown,
 		TailscaleAddress: settings.TailscaleAddress, TailscaleLogin: tunnel.tailscaleLogin, TailscaleAllow: tunnel.tailscaleAllow,
@@ -245,15 +253,25 @@ func (tunnel *serverTunnel) doorURL() string {
 
 func (tunnel *serverTunnel) set(state, address string, failure tunnelFailure) {
 	tunnel.mu.Lock()
-	defer tunnel.mu.Unlock()
-	if state != tunnel.state || address != tunnel.url {
+	was := tunnel.state
+	turned := state != tunnel.state || address != tunnel.url
+	if turned {
 		tunnel.since = time.Now().UnixMilli()
+	}
+	if turned || failure.kind != tunnel.failure.kind {
+		// An administrator's open remote access follows it (server_settings_follow.go).
+		noteServerSettingsChangedSoon(tunnel.app)
 	}
 	tunnel.state, tunnel.url, tunnel.failure = state, address, failure
 	if state == serverTunnelStateOn {
 		serverTunnelOrigin.Store(address)
 	} else {
 		serverTunnelOrigin.Store("")
+	}
+	tunnel.mu.Unlock()
+	// Opened, or down where it was open or opening (server_tunnel_retry.go).
+	if turned && (state != serverTunnelStateRetrying || was != serverTunnelStateRetrying) {
+		logTunnelTurn(tunnel.app, state, address, failure)
 	}
 }
 
@@ -317,29 +335,6 @@ func (tunnel *serverTunnel) apply(settings serverTunnelSettings) error {
 		tunnel.supervise(ctx, settings, token)
 	}()
 	return nil
-}
-
-// supervise keeps cloudflared running until the tunnel is ended, starting it
-// again after it stops, waiting longer each time it fails quickly.
-func (tunnel *serverTunnel) supervise(ctx context.Context, settings serverTunnelSettings, token string) {
-	wait := 2 * time.Second
-	for ctx.Err() == nil {
-		started := time.Now()
-		failure := tunnel.runOnce(ctx, settings, token)
-		if ctx.Err() != nil {
-			return
-		}
-		if time.Since(started) > time.Minute {
-			wait = 2 * time.Second
-		}
-		tunnel.set(serverTunnelStateRetrying, "", failure)
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(wait):
-		}
-		wait = min(wait*2, time.Minute)
-	}
 }
 
 // startServerTunnel opens the tunnel the server was left with, once it serves.

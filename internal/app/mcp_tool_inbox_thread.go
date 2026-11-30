@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -26,8 +27,13 @@ type storedMCPInboxThreadComment struct {
 }
 
 // readMCPInboxThread reads a notice's thread as the agent reads it: a
-// mention closed to it "Untitled" (mcp_reader_mentions.go).
-func readMCPInboxThread(app core.App, closed searchMentionCloser, notice mcpInboxNotice, output *leafenMCPInboxItemOutput) error {
+// mention closed to it "Untitled" (mcp_reader_mentions.go), and each
+// comment's time on the person's clock as the notice's own (personClockStamp;
+// 2026-11-29: a thread's times came as stored, in UTC to the microsecond,
+// beside the notice's at with the person's offset).
+// A suggested edit's thread begins with the words its card says, settled or
+// not (suggestion_thread_words.go), not an empty comment.
+func readMCPInboxThread(app core.App, closed searchMentionCloser, clock *time.Location, language string, notice mcpInboxNotice, output *leafenMCPInboxItemOutput) error {
 	about := struct {
 		ID      string `db:"id"`
 		Parent  string `db:"parent_id"`
@@ -103,7 +109,10 @@ func readMCPInboxThread(app core.App, closed searchMentionCloser, notice mcpInbo
 		for _, span := range body.Rich {
 			text.WriteString(searchMentionWords(closed, span.Mention, span.PageID, span.DatabaseID, span.Text))
 		}
-		output.Thread = append(output.Thread, leafenMCPInboxThreadComment{From: row.Author, Text: text.String(), At: row.Created})
+		if facts, suggested := suggestionThreadOf("", []byte(row.Body)); suggested && row.ID == root.ID && text.Len() == 0 {
+			text.WriteString(suggestionThreadLine(language, facts))
+		}
+		output.Thread = append(output.Thread, leafenMCPInboxThreadComment{From: row.Author, Text: text.String(), At: personClockRestamp(row.Created, clock)})
 	}
 	output.ThreadEarlier, output.ThreadLater = earlier, max(total-earlier-len(rows), 0)
 	if root.TargetID != "" {

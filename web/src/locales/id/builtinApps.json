@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Klip Web",
+    "description": "Menyimpan halaman web yang dikirim pengklip Anda — MarkSnip atau alat apa pun yang mengirim ke webhook — sebagai halaman di database Klip Web milik Anda sendiri.",
+    "endpoints": {
+      "clip": {
+        "name": "Tempat pengklip mengirim klip"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Cari klip web",
+        "description": "Klip orang tersebut, terbaru lebih dulu, berdasarkan kata di judul, alamat, atau ringkasannya.",
+        "inputLabels": {
+          "query": "Kata",
+          "limit": "Berapa banyak"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "Dokumen PDF",
+    "description": "Membuka file PDF di halaman untuk membacanya, mengisi formulirnya, dan menambahkan teks, gambar, serta sorotan, lalu menyimpannya kembali sebagai PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Dokumen PDF"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Dokumen Hangul",
+    "description": "Membuka dokumen Hangul (HWP dan HWPX) di halaman untuk membaca dan mengeditnya tanpa Hancom Office, lalu menyimpannya dalam format aslinya.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Dokumen Hangul",
+          "newFiles": {
+            "0": {
+              "name": "Dokumen Hangul"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Kotak Alat Impor",
+    "description": "Memindahkan ruang dan catatan dari alat lain ke Leafen melalui rencana dan laporan migrasi: ekspor Confluence, Evernote, Logseq, SiYuan, dan Markdown.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Ruang dari akun Anda atau ekspor HTML-nya"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Buku catatan dari ekspor ENEX-nya"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Folder grafik, sebagai ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "Folder data atau ekspor .sy.zip dari buku catatan"
+        },
+        "markdown": {
+          "name": "Alat Markdown",
+          "description": "Ekspor Markdown dari Bear, Joplin, Craft, atau Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Akun Confluence",
+        "help": "Email akun Atlassian Anda dan token API yang Anda buat di id.atlassian.com › Keamanan › Token API (token dengan cakupan yang bisa membaca Confluence juga boleh) — bukan kata sandi Anda.",
+        "fields": {
+          "email": {
+            "name": "Email"
+          },
+          "token": {
+            "name": "Token API"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Persetujuan",
+    "description": "Ajukan permintaan persetujuan, putuskan permintaan yang menunggu Anda, dan lihat status setiap permintaan.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Sekilas persetujuan"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Pengingat hari kerja untuk persetujuan yang menunggu"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Minta persetujuan",
+        "description": "Mengirim permintaan kepada pemberi persetujuan.",
+        "inputLabels": {
+          "requestId": "Permintaan",
+          "title": "Judul",
+          "approver": "Pemberi persetujuan",
+          "amount": "Jumlah",
+          "reason": "Alasan",
+          "pageId": "Halaman"
+        }
+      },
+      "draft": {
+        "name": "Mulai permintaan dari sini"
+      },
+      "discard": {
+        "name": "Hapus draf",
+        "description": "Menghapus salah satu draf milik pengguna sendiri yang belum dikirim.",
+        "inputLabels": {
+          "requestId": "Permintaan"
+        }
+      },
+      "approve": {
+        "name": "Setujui",
+        "inputLabels": {
+          "requestId": "Permintaan",
+          "note": "Catatan"
+        }
+      },
+      "reject": {
+        "name": "Tolak",
+        "inputLabels": {
+          "requestId": "Permintaan",
+          "note": "Catatan"
+        }
+      },
+      "pending": {
+        "name": "Yang menunggu saya",
+        "description": "Permintaan yang menunggu keputusan Anda."
+      },
+      "overview": {
+        "name": "Ikhtisar"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Sekilas persetujuan"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Minta persetujuan"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Pengarahan Harian",
+    "description": "Tugas Anda yang masih terbuka dan sudah lewat tenggat, yang jatuh tempo hari ini dan minggu ini, serta sebutan yang belum dibaca — dengan pemberitahuan pagi pada jam yang Anda pilih.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Tugas hari ini"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Pengarahan harian pada jam yang Anda pilih"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Pengarahan hari ini",
+        "description": "Tugas terbuka orang tersebut menurut tenggat waktu dan sebutan yang belum dibacanya."
+      }
+    }
+  },
+  "mail": {
+    "name": "Mail",
+    "description": "Kotak surat Anda di server surat organisasi atau di Gmail: kotak masuk, setiap pesan, dan surat yang Anda kirim setelah disetujui — dengan pemberitahuan saat ada surat baru.",
+    "settings": {
+      "imap": {
+        "name": "Server surat masuk (IMAP)",
+        "help": "Alamat TLS-nya, biasanya port 993."
+      },
+      "smtp": {
+        "name": "Server surat keluar (SMTP)",
+        "help": "Alamat TLS-nya, biasanya port 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Akun email",
+        "help": "Akun Anda di server surat organisasi. Nama pengguna biasanya adalah alamat email Anda.",
+        "fields": {
+          "address": {
+            "name": "Alamat email"
+          },
+          "user": {
+            "name": "Nama pengguna"
+          },
+          "password": {
+            "name": "Kata sandi"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail dengan kata sandi aplikasi",
+        "help": "Alamat Gmail Anda dan kata sandi aplikasi yang Anda buat di akun Google Anda (Keamanan → Verifikasi 2 Langkah → Kata sandi aplikasi, di myaccount.google.com/apppasswords) — bukan kata sandi Google Anda.",
+        "fields": {
+          "address": {
+            "name": "Alamat Gmail"
+          },
+          "password": {
+            "name": "Kata sandi aplikasi"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Notifikasi surat baru"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Kotak masuk",
+        "description": "Pesan terbaru di kotak masuk orang tersebut."
+      },
+      "read": {
+        "name": "Baca pesan",
+        "description": "Teks satu pesan, ditandai sudah dibaca."
+      },
+      "send": {
+        "name": "Kirim surat",
+        "description": "Mengirim pesan dari akun email orang tersebut.",
+        "inputLabels": {
+          "to": "Ke",
+          "cc": "Cc",
+          "subject": "Subjek",
+          "body": "Pesan",
+          "inReplyTo": "Balasan untuk"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Editor Office",
+    "description": "Membuka file Word, Excel, dan PowerPoint (docx, xlsx, pptx) di halaman untuk diedit di browser dengan WordCraft, GridCraft, dan DeckCraft, lalu menyimpannya dalam format aslinya.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Editor Office",
+          "newFiles": {
+            "0": {
+              "name": "Dokumen Word"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Editor Office",
+          "newFiles": {
+            "0": {
+              "name": "Spreadsheet Excel"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Editor Office",
+          "newFiles": {
+            "0": {
+              "name": "Presentasi PowerPoint"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Kuis Tim",
+    "description": "Kuis di satu meja untuk tim dan tamunya, dari pertanyaan yang ditambahkan tim.",
+    "guests": {
+      "names": {
+        "table-1": "Tabel 1",
+        "table-2": "Tabel 2",
+        "table-3": "Tabel 3",
+        "table-4": "Tabel 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Brankas",
+    "description": "Brankas kata sandi yang dipakai aplikasi Bitwarden sebagai servernya: dienkripsi di perangkat Anda, sehingga Leafen pun tidak dapat membacanya. Brankas bersama (beta) mengikuti grup organisasi Anda.",
+    "endpoints": {
+      "bw": {
+        "name": "Server untuk aplikasi Bitwarden"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Pembersihan brankas tertutup dan tidak terpakai setiap malam"
+      },
+      "follow": {
+        "name": "Brankas bersama mengikuti grupnya"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Brankas saya"
+      },
+      "prepare": {
+        "name": "Siapkan brankas saya",
+        "inputLabels": {
+          "email": "Email untuk Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Keluar dari semua perangkat"
+      },
+      "reset": {
+        "name": "Hapus brankas saya dan mulai dari awal"
+      },
+      "shared": {
+        "name": "Brankas bersama saya"
+      },
+      "orgVaults": {
+        "name": "Brankas bersama organisasi"
+      },
+      "link": {
+        "name": "Hubungkan grup ke brankas bersama",
+        "inputLabels": {
+          "vault": "Brankas bersama",
+          "group": "Grup"
+        }
+      },
+      "unlink": {
+        "name": "Batalkan tautan grup dari brankas bersama",
+        "inputLabels": {
+          "vault": "Brankas bersama",
+          "link": "Grup"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drive",
+    "description": "Membuka halaman dan file Leafen sebagai folder di Finder, Windows Explorer, dan Office melalui WebDAV, dengan tempat untuk file Anda sendiri dan file bersama.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Vault yang disinkronkan ke drive, atau ZIP vault"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "Drive WebDAV"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Vault Obsidian",
+        "description": "Vault Obsidian milik orang tersebut yang disinkronkan ke folder drive."
+      },
+      "notes": {
+        "name": "Temukan catatan",
+        "description": "Catatan di vault berdasarkan kata dalam nama atau teksnya.",
+        "inputLabels": {
+          "vault": "Vault",
+          "query": "Kata dalam nama",
+          "text": "Kata dalam teks",
+          "limit": "Berapa banyak"
+        }
+      },
+      "note": {
+        "name": "Baca catatan",
+        "description": "Catatan sebagaimana ditulis, dengan front matter, tautan, dan tag.",
+        "inputLabels": {
+          "path": "Jalur"
+        }
+      }
+    }
+  }
+}

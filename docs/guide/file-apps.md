@@ -1,9 +1,9 @@
 # File apps
 
 <!-- guide-sources:
-builtin-apps/webdav/worker/main.go
-builtin-apps/webdav/worker/tree.go
-catalog-apps/office/leafen-app.json
+catalog-apps/webdav/worker-source/main.go
+catalog-apps/webdav/worker-source/tree.go
+catalog-apps/office-editor/leafen-app.json
 web/src/components/apps/PersonAppPasswords.tsx
 web/src/components/apps/PersonAppsPage.tsx
 web/src/locales/en/common.json
@@ -22,24 +22,29 @@ on a server is for its administrators, as the
 
 Open **Apps**: the four squares at the foot of the sidebar (tip **Library,
 Trash, more…**) → **Apps**.
-These apps come with Leafen; an administrator installs them with **Install**,
-and the people they choose can use them at once:
+An administrator installs them with **Install**, and the people they choose
+can use them at once. These come with Leafen:
 
 | App | What it does |
 | --- | --- |
-| **Drive** | Opens Leafen's pages and files as folders in Finder, Windows Explorer and Office over WebDAV, with a place for your own and shared files. |
 | **PDF Documents** | Opens PDF files on pages to read them, fill their forms and add text, drawings and highlights, saving them back as PDF. |
 | **Hangul Documents** | Opens Hangul (HWP and HWPX) documents on pages to read and edit them without Hancom Office, saving them in their own format. |
 
-**Office Documents** opens Word, Excel and PowerPoint files (docx, xlsx, pptx)
-in the browser with ONLYOFFICE and saves them in their own format. At about
-240 MB it comes through an app catalog rather than inside Leafen; when your
-server's catalog offers it, it is installed the same way. Phones and small
-screens get a lighter view to read.
+These come through Leafen's app catalog rather than inside Leafen; when your
+server's catalog offers them, they are installed the same way:
+
+| App | What it does |
+| --- | --- |
+| **Office Editor** | Opens Word, Excel and PowerPoint files (docx, xlsx, pptx) on pages to read and edit them in the browser, saving them in their own format. Phones, and people who may only view the page, get a lighter view to read. |
+| **Drive** | Opens Leafen's pages and files as folders in Finder, Windows Explorer and Office over WebDAV, with a place for your own and shared files. |
 
 The library's **Documents** tab lists the Word, Excel, PowerPoint, PDF and
 Hangul files on the pages you can see, with their page, creator and last edit,
 and search through their text. Choosing one opens it in its document app.
+
+Without a document app, a Word, Excel, PowerPoint or PDF file opens in
+Leafen's own preview, to read; a Word, Excel or PowerPoint file's head names
+it, and **Download file** saves it.
 
 ## Open Leafen as a drive (WebDAV)
 

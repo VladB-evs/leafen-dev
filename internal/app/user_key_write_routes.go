@@ -27,6 +27,13 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/app-storage", userKeyScopeRead, userKeyPlacePerson, ""),
 	userKeyRoute("POST", "/apps/{installId}/rooms/{room}/ticket", userKeyScopeRead, userKeyPlacePerson, ""),
 	userKeyRoute("POST", "/apps/{installId}/guest-links", userKeyScopeRead, userKeyPlacePerson, ""),
+	// The person's own guest links to an app, by their key, as a page's are
+	// made and turned off (app_platform_person_guest_links.go).
+	userKeyRoute("POST", "/apps/{installId}/my-guest-links", userKeyScopeStructure, userKeyPlacePerson, "").persons().askedWhereItActs(),
+	userKeyRoute("DELETE", "/apps/{installId}/my-guest-links/{linkId}", userKeyScopeStructure, userKeyPlacePerson, "").persons(),
+	// A guest reported or blocked by their key, as at the app's screen
+	// (app_platform_person_guest_reports.go).
+	userKeyRoute("POST", "/apps/{installId}/my-guests/{guestId}/report", userKeyScopeStructure, userKeyPlacePerson, "").persons(),
 	userKeyRoute("POST", "/apps/{installId}/guests/{guestId}/report", userKeyScopeRead, userKeyPlacePerson, ""),
 	// Server administration.
 	userKeyRoute("POST", "/admin/accounts", userKeyScopeAdmin, userKeyPlacePerson, ""),
@@ -37,6 +44,7 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/admin/accounts/{accountId}/cleanup/{jobId}/retry", userKeyScopeAdmin, userKeyPlacePerson, ""),
 	userKeyRoute("POST", "/admin/accounts/{accountId}/sessions/revoke", userKeyScopeAdmin, userKeyPlacePerson, "").askedWhereItActs(),
 	userKeyRoute("PATCH", "/admin/accounts/{accountId}/state", userKeyScopeAdmin, userKeyPlacePerson, "").askedWhereItActs(),
+	userKeyRoute("DELETE", "/admin/accounts/{accountId}/two-step", userKeyScopeAdmin, userKeyPlacePerson, "").askedWhereItActs(),
 	userKeyRoute("POST", "/admin/backups", userKeyScopeAdmin, userKeyPlacePerson, ""),
 	userKeyRoute("PUT", "/admin/backups/schedule", userKeyScopeAdmin, userKeyPlacePerson, ""),
 	userKeyRoute("DELETE", "/admin/backups/schedule/restore", userKeyScopeAdmin, userKeyPlacePerson, "").askedWhereItActs(),
@@ -142,6 +150,7 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/pages/{pageId}/comments", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("DELETE", "/pages/{pageId}/comments/{commentId}", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("PATCH", "/pages/{pageId}/comments/{commentId}", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
+	userKeyRoute("POST", "/pages/{pageId}/comments/{commentId}/attachments/{fileId}/add-to-page", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("PUT", "/pages/{pageId}/comments/{commentId}/reactions", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("PUT", "/pages/{pageId}/comments/{commentId}/thread-state", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("POST", "/pages/{pageId}/data-sources/{dataSourceId}/move", userKeyScopeStructure, userKeyPlacePageParam, "pageId").reaching("databaseId", "pageId").reachingPath("dataSourceId"),
@@ -205,9 +214,12 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/pages/{pageId}/wiki-mutations", userKeyScopeStructure, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("POST", "/pages/{pageId}/wiki-page", userKeyScopeStructure, userKeyPlacePageParam, "pageId").reaching("parentId"),
 	userKeyRoute("POST", "/pages/{sourcePageId}/blocks/{blockId}/move", userKeyScopeContent, userKeyPlacePageParam, "sourcePageId").reaching("destinationPageId"),
-	// Saving a file an app opened, or keeping it as a copy when someone saved first (page_file_save.go).
+	// Saving a file an app opened, a block's or a files property's, or keeping it as a copy when someone saved first
+	// (page_file_save.go, page_row_file_save.go).
 	userKeyRoute("PUT", "/pages/{pageId}/blocks/{blockId}/file", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("POST", "/pages/{pageId}/blocks/{blockId}/file-copy", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
+	userKeyRoute("PUT", "/pages/{pageId}/properties/{propertyId}/files/{fileId}/file", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
+	userKeyRoute("POST", "/pages/{pageId}/properties/{propertyId}/files/{fileId}/file-copy", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	// Image-provider requests use the operator's key, never the caller's.
 	userKeyRoute("GET", "/cover-images/unsplash", userKeyScopeRead, userKeyPlacePerson, ""),
 	userKeyRoute("POST", "/cover-images/unsplash/{photoId}/selection", userKeyScopeContent, userKeyPlacePerson, ""),
@@ -294,7 +306,8 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/workspaces/{workspaceId}/teamspace-mutations", userKeyScopeStructure, userKeyPlaceWorkspaceParam, "workspaceId").reaching("teamspaceId", "defaultTeamspaceId", "replacementDefaultTeamspaceId"),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/trash/empty", userKeyScopeContent, userKeyPlaceWorkspaceParam, "workspaceId").askedWhereItActs(),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/webhooks", userKeyScopeStructure, userKeyPlaceWorkspaceParam, "workspaceId"),
-	userKeyRoute("DELETE", "/workspaces/{workspaceId}/webhooks/{webhookId}", userKeyScopeStructure, userKeyPlaceWorkspaceParam, "workspaceId"),
+	// A webhook deleted hears nothing more and comes back only with a new secret, as the screen confirms it.
+	userKeyRoute("DELETE", "/workspaces/{workspaceId}/webhooks/{webhookId}", userKeyScopeStructure, userKeyPlaceWorkspaceParam, "workspaceId").askedWhereItActs(),
 	userKeyRoute("PATCH", "/workspaces/{workspaceId}/webhooks/{webhookId}", userKeyScopeStructure, userKeyPlaceWorkspaceParam, "workspaceId"),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/webhooks/{webhookId}/deliveries/{deliveryId}/retry", userKeyScopeStructure, userKeyPlaceWorkspaceParam, "workspaceId"),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/webhooks/{webhookId}/test", userKeyScopeStructure, userKeyPlaceWorkspaceParam, "workspaceId"),
@@ -307,6 +320,8 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("POST", "/pages/{pageId}/blocks/{blockId}/add-to-page", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("PUT", "/pages/{pageId}/blocks/{blockId}/file-open", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("DELETE", "/pages/{pageId}/blocks/{blockId}/file-open", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
+	userKeyRoute("PUT", "/pages/{pageId}/properties/{propertyId}/files/{fileId}/file-open", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
+	userKeyRoute("DELETE", "/pages/{pageId}/properties/{propertyId}/files/{fileId}/file-open", userKeyScopeContent, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("POST", "/pages/{pageId}/data-sources/{dataSourceId}/restore", userKeyScopeStructure, userKeyPlacePageParam, "pageId").reachingPath("dataSourceId"),
 	userKeyRoute("POST", "/pages/{pageId}/places/search", userKeyScopeRead, userKeyPlacePageParam, "pageId"),
 	userKeyRoute("POST", "/pages/{pageId}/places/reverse", userKeyScopeRead, userKeyPlacePageParam, "pageId"),
@@ -348,11 +363,12 @@ var userKeyWriteRules = []userKeyRule{
 	userKeyRoute("DELETE", "/workspaces/{workspaceId}/internal-connections/{connectionId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons().askedWhereItActs(),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/internal-connections/{connectionId}/owners", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
 	userKeyRoute("DELETE", "/workspaces/{workspaceId}/internal-connections/{connectionId}/owners/{userId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
-	userKeyRoute("POST", "/workspaces/{workspaceId}/internal-connections/{connectionId}/token", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
+	// A token made again stops the one before, as the screen confirms it.
+	userKeyRoute("POST", "/workspaces/{workspaceId}/internal-connections/{connectionId}/token", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons().askedWhereItActs(),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/internal-connections/{connectionId}/token/reveal", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/internal-connections/{connectionId}/webhooks", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
 	userKeyRoute("PATCH", "/workspaces/{workspaceId}/internal-connections/{connectionId}/webhooks/{webhookId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
-	userKeyRoute("DELETE", "/workspaces/{workspaceId}/internal-connections/{connectionId}/webhooks/{webhookId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
+	userKeyRoute("DELETE", "/workspaces/{workspaceId}/internal-connections/{connectionId}/webhooks/{webhookId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons().askedWhereItActs(),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/internal-connections/{connectionId}/webhooks/{webhookId}/resend", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
 	userKeyRoute("POST", "/workspaces/{workspaceId}/internal-connections/{connectionId}/webhooks/{webhookId}/verify", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
 	// Moving the workspace between servers, by its owner: the code another

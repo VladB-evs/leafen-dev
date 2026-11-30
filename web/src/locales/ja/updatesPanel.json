@@ -36,7 +36,8 @@
       "rowAdded": "<name>{{name}}</name>がエントリーを追加しました",
       "rowEdited": "<name>{{name}}</name>がエントリーを編集しました",
       "rowRemoved": "<name>{{name}}</name>がエントリーを削除しました",
-      "rowValue": "{{property}}：{{from}} → {{to}}"
+      "rowValue": "{{property}}：{{from}} → {{to}}",
+      "through": "{{connection}}経由"
     },
     "changesAria": "変更",
     "closeHistory": "バージョン履歴を閉じる",
@@ -67,6 +68,7 @@
     "renameVersionTitle": "このバージョンの名前を変更する",
     "restoreDatabasesHint": "インラインデータベースはビューが復元され、このページで作成されたものであればプロパティとページも復元されます。全ページデータベースは、このページに表示されるか、このページから外れるかだけが復元され、プロパティ、ビュー、ページはそのまま残ります。",
     "databaseShowsCurrent": "このデータベースは現在の状態で表示されています。このバージョンを復元しても、データベースは変更されません。",
+    "linkedDatabaseNotKept": "バージョン履歴には、リンクドデータベースのコンテンツは記録されません。",
     "restoreDatabases_other": "このページの{{count}}件のデータベースも一緒に復元しますか？",
     "restoreItems": {
       "comments": "コメントとリアクション",
@@ -95,6 +97,7 @@
     "restoreTo": "<time>{{time}}</time>に復元",
     "restoredItems": "復元されるもの",
     "restoredPrevious": "以前のバージョンを復元しました。",
+    "restoredKeptDatabases_other": "以前のバージョンを復元しました。その後で別のデータベースに移動した{{count}}件のデータベースは、現在の内容のままになっています：{{names}}",
     "restoring": "復元中...",
     "showChanges": "バージョンのすべての変更を表示します",
     "startRestore": "復元を開始",
@@ -112,14 +115,16 @@
     "removedContent": "削除されたコンテンツ",
     "removedCollapse": "削除されたコンテンツを折りたたむ",
     "removedExpand": "削除されたコンテンツを展開する",
+    "movedContent": "ここから移動されたコンテンツ",
+    "movedShow": "新しい場所を表示",
     "byConnection": "{{name}}（{{connection}}経由）",
     "revertConnection": "{{connection}}による変更を元に戻す",
     "revertConnectionBy": "{{name}}の{{connection}}による変更を元に戻す",
     "revertConnectionHint": "この時点以降に{{connection}}経由で変更された内容を元に戻します。その後で他のユーザーが行った変更はそのまま残ります。",
     "revertedConnection_other": "{{connection}}経由で行われた{{count}}件の変更を元に戻しました",
     "revertedApp_other": "{{app}}が行った{{count}}件の変更を元に戻しました",
-    "revertKept": "{{count}}件は後から変更されたため、そのままにしました",
-    "revertKeptStructure": "{{count}}件はページまたはデータベース自体のため、そのままにしました",
+    "revertKept_other": "{{count}}件はその後に変更されたため、そのままにしました",
+    "revertKeptStructure_other": "{{count}}件はページまたはデータベース自体であるため、そのままにしました",
     "revertNothing": "元に戻すものがありません",
     "byApp": "{{name}}（アプリ）",
     "restoreDatabaseProperties": "データベースプロパティを復元",
@@ -130,6 +135,10 @@
     "removedItemsHint": "このバージョンの後に追加されたデータベースです。復元するとページから削除されます。"
   },
   "rows": {
+    "addressCut": "切断されたもの：古いアドレスでログインしたデバイスやスマートフォン、そのアドレスで送った招待やページリンク、外部エージェント。新しいアドレスを関係者に送り、パスワードのない人にはサーバー → ユーザーでデバイスコードを発行してください。エージェントは再接続します。",
+    "startAddressUnreached": "リンク、招待、QRコードは、サーバーの起動設定のアドレス（LEAFEN_PUBLIC_URL）で作成されます。サーバーを起動する場所で、現在開いているアドレスに変更し、もう一度デプロイしてください。",
+    "startAddressUnreachedRailway": "リンク、招待、QRコードは、サーバーの起動設定のアドレス（LEAFEN_PUBLIC_URL）で作成されます。RailwayサービスのVariablesで、現在開いているアドレスに変更してデプロイしてください。",
+    "addressFixesCut": "古いアドレスではLeafenに届かなくなったため、新しいアドレスでログインし直してください。新しいアドレスへの更新：{{list}}",
     "bySelf": "あなた",
     "emptyLine": "空",
     "unreadDot": "未読",
@@ -138,7 +147,9 @@
     "requestedEditAccess": "編集権限をリクエストしました",
     "externalWarning": "ワークスペース外のユーザーです。信頼できる場合のみ共有してください",
     "requestApprovedBy": "{{name}}が{{time}}に承認",
+    "requestApprovedBy_self": "{{time}}にあなたが承認しました",
     "requestDeclinedBy": "{{name}}が{{time}}に却下",
+    "requestDeclinedBy_self": "{{time}}にあなたが却下しました",
     "requestDecidedBySelf": "あなた",
     "approve": "承認",
     "viewPages_other": "{{count}}件を表示",
@@ -149,6 +160,7 @@
     "deadlineAcknowledged": "確認済み",
     "acknowledgeFailed": "確認できませんでした。もう一度お試しください。",
     "addressFixes": "ログイン状態は維持されます。新しいアドレスに更新してください：{{list}}",
+    "quickAddressCut": "切断されたもの：古いアドレスでログインしたデバイスやスマートフォン、そのアドレスで送った招待やページリンク、外部エージェント。新しいアドレスを関係者に送り、パスワードのない人にはサーバー → ユーザーでデバイスコードを発行してください。エージェントは再接続します。サーバー → 外部からのアクセスで選択した固定アドレスは、再起動しても変わりません。",
     "permissionRoles": {
       "full_access": "フルアクセス権限",
       "edit": "編集権限",
@@ -227,7 +239,10 @@
       "days_other": "{{count}}日"
     },
     "sentences": {
+      "addressCut": "Leafenのアドレスが<page>{{title}}</page>に変わり、古いアドレスでは届かなくなりました",
+      "startAddressUnreached": "リンクはまだ<page>{{title}}</page>で発行されていますが、このアドレスではこのサーバーに届きません",
       "comment": "<name>{{name}}</name>が<page>{{title}}</page>にコメントしました",
+      "suggestion": "<name>{{name}}</name>が<page>{{title}}</page>で編集をサジェストしました",
       "mention": "<name>{{name}}</name>が<page>{{title}}</page>であなたをメンションしました",
       "invite": "<name>{{name}}</name>が<page>{{title}}</page>にあなたを招待しました",
       "accessRequest": "<name>{{name}}</name>が<page>{{title}}</page>へのアクセスをリクエストしました",
@@ -237,6 +252,7 @@
       "wikiExpired": "<page>{{title}}</page>のWiki認証の有効期限が切れています",
       "automation": "<name>{{title}}</name>がメッセージを送信しました",
       "agentReconnect": "Leafenの公開アドレスが<page>{{title}}</page>に変更されました。エージェントを再接続してください",
+      "quickAddressChanged": "Leafenの一時的な公開アドレスが<page>{{title}}</page>に変わりました：古いアドレスで開いたものや送ったものは、もう届きません",
       "addressMoveSoon": "Leafenの以前の公開アドレスはまもなく転送を停止します。まだそれを使っている接続を<page>{{title}}</page>に移動してください。",
       "addressMoveEnded": "Leafenの以前の公開アドレスは転送を停止しました。それを使っていた接続を<page>{{title}}</page>に移動してください。",
       "addressCertificate": "このサーバーがリクエストしていない<page>{{title}}</page>の証明書が検出されました。管理者が本人のものと確認するまで、この公開アドレスはオフになります",
@@ -256,8 +272,11 @@
       "workspaceAdded": "<name>{{name}}</name>が<page>{{title}}</page>にあなたを追加しました",
       "addressChanged": "Leafenのアドレスが<page>{{title}}</page>に変更されました",
       "permission": "<name>{{name}}</name>が<page>{{title}}</page>の権限を更新しました",
+      "permission_self": "<page>{{title}}</page>の権限を更新しました",
       "permissionRestricted": "<name>{{name}}</name>が<page>{{title}}</page>へのアクセスを制限しました",
-      "permissionRestored": "<name>{{name}}</name>が<page>{{title}}</page>に対する継承されたアクセス権を復元しました"
+      "permissionRestricted_self": "<page>{{title}}</page>へのアクセスを制限しました",
+      "permissionRestored": "<name>{{name}}</name>が<page>{{title}}</page>に対する継承されたアクセス権を復元しました",
+      "permissionRestored_self": "継承された<page>{{title}}</page>へのアクセス権を復元しました"
     },
     "resize": "左右の矢印キーでサイズ変更",
     "edgeTip": {

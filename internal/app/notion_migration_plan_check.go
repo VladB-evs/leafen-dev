@@ -134,12 +134,8 @@ func checkNotionMigrationPlan(
 	if plan.Files != "copy" && plan.Files != "skip" {
 		c.problem(notionMigrationProblemValueInvalid, "", "", "files")
 	}
-	if destination := strings.TrimSpace(plan.DestinationPageID); destination != "" {
-		if code, err := notionMigrationDestinationProblem(app, stored.Owner, stored.WorkspaceID, destination); err != nil {
-			return notionMigrationPlanCheck{}, err
-		} else if code != "" {
-			c.problem(code, destination, "", "")
-		}
+	if err := c.checkDestination(app, stored, strings.TrimSpace(plan.DestinationPageID)); err != nil {
+		return notionMigrationPlanCheck{}, err
 	}
 	for _, page := range summary.Pages {
 		key := notionMigrationSourceKey(page.ID)

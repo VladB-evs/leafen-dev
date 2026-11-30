@@ -46,9 +46,11 @@ func saveProfileCover(event *core.RequestEvent, authorization workspaceAuthoriza
 			return err
 		}
 		// An uploaded cover is a picture (look_picture_files.go).
-		if err := checkGivenLookFiles(txApp, authorization.WorkspaceID, givenCover("cover", cover, saved.Cover)); err != nil {
+		giver := fileGiver{PrincipalID: actorID, WorkspaceID: authorization.WorkspaceID}
+		if err := checkGivenLookFiles(txApp, giver, givenCover("cover", cover, saved.Cover)); err != nil {
 			return err
 		}
+		shown := saved.Cover
 		if cover != nil {
 			saved.Cover = *cover
 		}
@@ -62,7 +64,10 @@ func saveProfileCover(event *core.RequestEvent, authorization workspaceAuthoriza
 				[[cover_position]] = excluded.[[cover_position]], [[updated_at]] = excluded.[[updated_at]]
 		`).Bind(dbx.Params{"workspaceId": authorization.WorkspaceID, "personId": personID, "cover": saved.Cover,
 			"position": saved.CoverPosition, "now": time.Now().UnixMilli()}).Execute()
-		return err
+		if err != nil || shown == saved.Cover {
+			return err
+		}
+		return settlePersonCoverFiles(txApp, authorization.WorkspaceID, shown, saved.Cover)
 	})
 	if err != nil {
 		return personProfileError(event, err, "cover-save")

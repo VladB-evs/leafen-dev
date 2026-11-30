@@ -5,11 +5,13 @@ import { lazyScreen } from "@/lib/lazyScreen";
 import { api } from "@/api";
 import { AddAccountWindow } from "@/components/auth/AddAccountWindow";
 import { AuthGate } from "@/components/auth/AuthGate";
+import { useSignedOutPageGone } from "@/components/auth/usePageLoginWall";
+import { PublicNotFound } from "@/components/PublicNotFound";
 import {
   authAddressSpent, authLinkWaitsWhileSignedIn, linkLeftWhileSignedIn, settleLinkLeftWhileSignedIn, signedInAuthAddress, type LinkLeftWhileSignedIn,
 } from "@/components/auth/initialAuthEntry";
 import { SignedInLinkNotice } from "@/components/auth/SignedInLinkNotice";
-import { loadAuthenticatedSession } from "@/components/auth/authenticatedModules";
+import { loadAuthenticatedSession, SignedInCodeAhead } from "@/components/auth/authenticatedModules";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ProductLoadingScreen } from "@/components/loading/ProductLoadingScreen";
 import { SharedPageLoading } from "@/components/SharedPageLoading";
@@ -78,6 +80,8 @@ function ProductApp({ initialSession }: { initialSession: Session | null }) {
   useEffect(() => { if (session) setFormSignIn(false); }, [session]);
   const pathname = usePathname();
   const route = routeInfoFromPath(pathname);
+  // A page's address no page answers to, opened signed out: "찾지 못함", not the sign-in (usePageLoginWall.ts).
+  const pageGone = useSignedOutPageGone(!session && !hadSession.current && route.kind === "page");
   // An auth link opened while signed in (AuthGate.tsx): its step shows here
   // until it's done or left; reached inside the app, the page starts again to
   // read its link, and a device code or setup link goes home.
@@ -228,6 +232,7 @@ function ProductApp({ initialSession }: { initialSession: Session | null }) {
   // transition: the sign-in or setup screen stays up until the signed-in app's
   // code is there, instead of the loading screen's blank moment between a
   // first run's steps (2026-11-06, the name step to the language step).
+  if (!session && pageGone) return <PublicNotFound />;
   if (!session) {
     return (
       <Suspense fallback={<ProductLoadingScreen source="workspace" />}>
@@ -237,6 +242,7 @@ function ProductApp({ initialSession }: { initialSession: Session | null }) {
           forgetOwnServerSignOut();
           startTransition(() => setSession(next));
         }} />
+        <SignedInCodeAhead />
       </Suspense>
     );
   }

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { errorField } from "./errorField";
+import { followAcrossTabs } from "./followAcrossTabs";
 
 // A page an operation holds for a while — copied, its blocks moved, turned
 // into a wiki, deleted for good — takes no edits until it is done. The page
@@ -12,8 +13,110 @@ const follow = (listener: () => void) => {
   return () => { listeners.delete(listener); };
 };
 
+// Pages an operation of the person's from this tab holds while it runs — a
+// move or copy of blocks (lib/blockMoveService.ts) — by how many; and pages
+// whose hold, heard while one ran, is that operation's own till the page
+// shows no hold. The person's own hold is not said (usePageBodyEditing), as
+// Notion says nothing while it moves a line: said, a line sent to another
+// page and taken back with ⌘Z at once, or then ⌘⇧Z, said "이 페이지의 블록을
+// 옮기는 중이라…" a second on, its move over by then (seen 2026-11-30, NAS,
+// CPU ×2, in 7 of 24 tries; the hold's next look was due 3 s on).
+const ownOperations = new Map<string, number>();
+const ownHolds = new Set<string>();
+
+/**
+ * An operation of the person's from this tab holds these pages till the
+ * returned call, which a page shown held here then asks after at once
+ * (followPageHold): it knew its hold was over only at its next look, up to
+ * three seconds on, its marks staying till then (seen 2026-11-30).
+ */
+export function holdingHere(pageIds: Iterable<string>): () => void {
+  const ids = [...new Set(pageIds)].filter(Boolean);
+  for (const id of ids) ownOperations.set(id, (ownOperations.get(id) ?? 0) + 1);
+  let holding = true;
+  return () => {
+    if (!holding) return;
+    holding = false;
+    for (const id of ids) {
+      const left = (ownOperations.get(id) ?? 1) - 1;
+      if (left > 0) ownOperations.set(id, left);
+      else { ownOperations.delete(id); void holdLooks.get(id)?.(); }
+    }
+  };
+}
+
+// How often a page an operation holds asks whether it is done: soon at first, as most holds last a moment, then
+// every second — a copy's top fills in as soon as its own body is made — or every minute for a workspace moved to
+// another server, which takes edits again only if the move failed. Asked every three seconds from the start, a hold
+// over within the first second was known over only at the next look, its notice said after it and the page's marks
+// staying till then (2026-11-30, NAS condition: a hold over at 2.36 s, said at 2.99 s, looked at again at 5.11 s).
+const HOLD_FIRST_LOOK_MS = 500;
+const HOLD_LOOK_MS = 1_000;
+const WORKSPACE_MOVED_LOOK_MS = 60_000;
+// A hold is said once it has lasted this long, and only if a look then finds it held still.
+const HOLD_SAID_AFTER_MS = 1_000;
+
+// For each page shown held, a look at once whether it is held still (followPageHold): its hold, or null.
+const holdLooks = new Map<string, () => Promise<string | null>>();
+
+/**
+ * Follows a page's hold for the reason it is held by (followAcrossTabs, one
+ * of the person's tabs asking for all, `read` asking the server and telling
+ * the tabs, `heard` hearing each answer), till the returned stop: half a
+ * second, then a second between looks (WORKSPACE_MOVED_LOOK_MS for a
+ * workspace moved away); a hold of a kind not told is looked at at once. The
+ * page asks at once as this tab's own operation holding it ends
+ * (holdingHere), and before it says the hold (sayWhenHeldLong).
+ */
+export function followPageHold(pageId: string, reason: string, topic: string, read: () => Promise<unknown>,
+  heard: (value: unknown, here: boolean) => void): () => void {
+  const every = reason === "workspaceMoved" || reason === "workspaceSending" ? WORKSPACE_MOVED_LOOK_MS : HOLD_LOOK_MS;
+  let wait = Math.min(every, HOLD_FIRST_LOOK_MS), live = true, held: string | null = reason;
+  let stopFollowing = () => {};
+  const follow = (now: boolean) => {
+    stopFollowing();
+    stopFollowing = followAcrossTabs(topic, wait, read, hear, { now });
+  };
+  // Held still, the looks that follow come a while apart, up to the reason's own wait.
+  const hear = (value: unknown, here: boolean) => {
+    held = (value as { busy?: string | null } | null)?.busy || null;
+    heard(value, here);
+    if (!live || !held || wait >= every) return;
+    wait = Math.min(every, wait * 2);
+    queueMicrotask(() => { if (live) follow(false); });
+  };
+  const look = () => read().then(() => held, () => held);
+  holdLooks.set(pageId, look);
+  follow(reason === "other");
+  return () => {
+    live = false;
+    stopFollowing();
+    if (holdLooks.get(pageId) === look) holdLooks.delete(pageId);
+  };
+}
+
+/**
+ * Says a page's hold (`say`) once it has lasted a second, if a look then finds
+ * it held still (followPageHold): a hold over within it, told only at a later
+ * look, was said after it was over. Answers the timer, cleared as the hold is.
+ */
+export function sayWhenHeldLong(pageId: string, say: () => void): number {
+  return window.setTimeout(() => {
+    const look = holdLooks.get(pageId);
+    if (!look) say();
+    else void look().then((still) => { if (still && busy?.pageId === pageId) say(); });
+  }, HOLD_SAID_AFTER_MS);
+}
+
+/** Whether the page's hold is the person's own: heard while an operation of theirs from this tab held it (holdingHere). */
+export function pageHeldByOwnOperation(pageId: string): boolean {
+  return ownHolds.has(pageId);
+}
+
 /** Says the page is held by an operation (a reason), or no longer (null). */
 export function setPageBusy(pageId: string, reason: string | null) {
+  if (!reason) ownHolds.delete(pageId);
+  else if (ownOperations.has(pageId)) ownHolds.add(pageId);
   const next = reason ? { pageId, reason } : busy?.pageId === pageId ? null : busy;
   if (next?.pageId === busy?.pageId && next?.reason === busy?.reason) return;
   busy = next;
@@ -66,24 +169,27 @@ export function heldRead(pageId: string, error: unknown): null {
 }
 
 /**
- * A read whose refusal for a hold is kept while it opens the page (`opening`):
- * a read the page's writes settle first (readSettled) turns that refusal into
- * nothing (heldRead), and a page opening read so would say it couldn't open,
- * its server unknown, rather than wait for the hold as it opens (2026-11-23: a
- * page whose blocks were being moved said "열지 못했습니다. 연결이 돌아오면
- * 엽니다." beside a red "원인을 확인할 수 없습니다"). A page already shown, read
- * again, keeps none: it comes to nothing there, and the page, told it is held,
- * stays as it is — its text as writable as it was — and is read again once
- * the hold ends; kept, the refusal took the page's writing away while the
- * hold lasted (2026-11-23: a line sent to another page with "/페이지 위치:",
- * then ⌘Z and a letter at once — the title, read-only as the caret came back
- * to it, lost the letter and the caret). `kept()` is the refusal met, or null.
+ * A read whose refusal for a hold is kept: a read the page's writes settle
+ * first (readSettled) turns that refusal into nothing (heldRead), and a page
+ * opening read so would say it couldn't open, its server unknown, rather than
+ * wait for the hold as it opens (2026-11-23: a page whose blocks were being
+ * moved said "열지 못했습니다. 연결이 돌아오면 엽니다." beside a red "원인을
+ * 확인할 수 없습니다"); a page already shown, read again so, said the same red
+ * line with its reference beside the hold's own notice, logged as an error
+ * (seen 2026-11-30: a line moved to another page by ⌘⇧P, then ⌘Z and ⌘⇧Z at
+ * once), its hold no new one to follow to its end. Kept, the page waits the
+ * hold out (useLocalFirstContentGraph): one opening as it opens, one read
+ * again as it is — its text as writable as it was; its writing taken away
+ * while the hold lasted, the title, read-only as the caret came back to it,
+ * lost the letter typed and the caret (2026-11-23: a line sent to another
+ * page with "/페이지 위치:", then ⌘Z and a letter at once). `kept()` is the
+ * refusal met, or null.
  */
-export function keepingHeldRefusal<Value>(read: () => Promise<Value>, opening: boolean): { read: () => Promise<Value>; kept: () => unknown } {
+export function keepingHeldRefusal<Value>(read: () => Promise<Value>): { read: () => Promise<Value>; kept: () => unknown } {
   let refused: unknown = null;
   return {
     read: () => read().catch((error: unknown) => {
-      if (opening && isPageBusyRefusal(error)) refused = error;
+      if (isPageBusyRefusal(error)) refused = error;
       throw error;
     }),
     kept: () => refused,

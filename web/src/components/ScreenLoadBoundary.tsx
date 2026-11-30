@@ -4,6 +4,7 @@ import { createErrorReference } from "@/lib/errorReport";
 import { reloadWhenAtRest } from "@/lib/reloadAtRest";
 import { logProductError } from "@/lib/safeErrorLog";
 import { isScreenLoadFailure, screenCodeStillComing, withLoadDeadline } from "@/lib/screenLoad";
+import { loadScreenCodeAgain } from "@/lib/appFileAgain";
 import { retryWhenServerMayAnswer } from "@/lib/serverReach";
 import { buildAssetGone, failedBuildAsset } from "@/lib/staleBuild";
 import { ConfirmCard } from "./ConfirmActionDialog";
@@ -31,6 +32,8 @@ type ScreenLoadBoundaryState = {
   reference: string;
   /** The file belongs to a build the server replaced: the boundary above moves the app to the new one. */
   handOver: boolean;
+  /** "다시 시도" was pressed and asks whether the server answers, to load the page again. */
+  pressed: boolean;
 };
 
 /**
@@ -42,14 +45,14 @@ type ScreenLoadBoundaryState = {
  * to the new build (ErrorBoundary); any other failure of the screen too.
  */
 export class ScreenLoadBoundary extends Component<ScreenLoadBoundaryProps, ScreenLoadBoundaryState> {
-  state: ScreenLoadBoundaryState = { failure: null, reference: "", handOver: false };
+  state: ScreenLoadBoundaryState = { failure: null, reference: "", handOver: false, pressed: false };
 
   // Gone, or handed its place to a new drawing: it waits for nothing more.
   private over = false;
   private stopWaiting = () => {};
 
   static getDerivedStateFromError(error: Error): Partial<ScreenLoadBoundaryState> {
-    return { failure: error, reference: createErrorReference(), handOver: false };
+    return { failure: error, reference: createErrorReference(), handOver: false, pressed: false };
   }
 
   componentDidCatch(error: Error) {
@@ -76,6 +79,16 @@ export class ScreenLoadBoundary extends Component<ScreenLoadBoundaryProps, Scree
     this.over = true;
     this.stopWaiting();
   }
+
+  // "다시 시도" loads the page again as a reload does (appFileAgain.ts):
+  // the screen's code asked for again in this page fails again.
+  private press = () => {
+    if (this.over || this.state.pressed) return;
+    this.setState({ pressed: true });
+    void loadScreenCodeAgain().then((reloading) => {
+      if (!reloading && !this.over) this.setState({ pressed: false });
+    });
+  };
 
   private retry(serverHadIt: boolean) {
     if (this.over) return;
@@ -122,7 +135,7 @@ export class ScreenLoadBoundary extends Component<ScreenLoadBoundaryProps, Scree
   }
 
   render() {
-    const { failure, handOver, reference } = this.state;
+    const { failure, handOver, reference, pressed } = this.state;
     if (!failure) return this.props.children;
     if (handOver || !(isScreenLoadFailure(failure) || failedBuildAsset(failure))) throw failure;
     if (this.props.standIn !== undefined) return this.props.standIn;
@@ -133,8 +146,8 @@ export class ScreenLoadBoundary extends Component<ScreenLoadBoundaryProps, Scree
     if (onClose) {
       return (
         <ConfirmCard message={title} detail={detail} confirmLabel={retry} cancelLabel={i18next.t("common:actions.close")}
-          markers={{ dialog: { "data-screen-load-failed": "window" } }}
-          onAnswer={(answer) => { if (answer === null) onClose(); else this.retry(false); }} />
+          markers={{ dialog: { "data-screen-load-failed": "window" } }} busy={pressed}
+          onAnswer={(answer) => { if (answer === null) onClose(); else this.press(); }} />
       );
     }
     return (
@@ -142,7 +155,7 @@ export class ScreenLoadBoundary extends Component<ScreenLoadBoundaryProps, Scree
         <div className={styles.title}>{title}</div>
         <div className={styles.detail}>{detail}</div>
         <div className={styles.reference}>{i18next.t("errorBoundary:reference", { reference })}</div>
-        <button type="button" className={styles.retry} onClick={() => this.retry(false)}>{retry}</button>
+        <button type="button" className={styles.retry} disabled={pressed} onClick={this.press}>{retry}</button>
       </div>
     );
   }

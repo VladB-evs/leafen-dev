@@ -190,7 +190,8 @@ func scheduleOrganizationManagedUserDeletion(event *core.RequestEvent) error {
 			return err
 		}
 		if !suspended {
-			if _, err := leafen.RevokeAllBrowserSessionsCount(txApp, userID); err != nil {
+			// Every way in ends, its AI connections too.
+			if _, err := leafen.EndAccountAccess(txApp, userID); err != nil {
 				return err
 			}
 		}

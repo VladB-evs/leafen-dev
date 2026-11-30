@@ -4,6 +4,7 @@
   "roleDescription": "Карта",
   "zoomIn": "Үлкейту",
   "zoomOut": "Кішірейту",
-  "pinLimit": "{{count}} орынның алғашқы {{shown}} көрсетілуде",
+  "pinLimit_one": "{{count}} орынның алғашқы {{shown}} көрсетілуде",
+  "pinLimit_other": "{{count}} орынның алғашқы {{shown}} көрсетілуде",
   "naturalEarth": "Табиғи Жер"
 }

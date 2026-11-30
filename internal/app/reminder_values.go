@@ -59,7 +59,12 @@ func dateMentionReminderDue(date, timeZone, reminder string) (time.Time, bool) {
 		}
 		anchor = day.Add(allDayReminderHour * time.Hour)
 	} else if parsed, err := time.Parse(time.RFC3339Nano, date); err == nil {
+		// A time written with its zone's offset there (as the screen writes one, dateTextOnZone)
+		// reminds on that zone's clock, its 9:00 too on a day across a summer-time switch.
 		anchor = parsed
+		if _, written := parsed.Zone(); written == zoneOffsetAt(parsed, location) {
+			anchor = parsed.In(location)
+		}
 	} else {
 		parsed, err := time.ParseInLocation("2006-01-02T15:04:05.999", date, location)
 		if err != nil {
@@ -76,4 +81,10 @@ func dateMentionReminderDue(date, timeZone, reminder string) (time.Time, bool) {
 		anchor = time.Date(anchor.Year(), anchor.Month(), anchor.Day(), allDayReminderHour, 0, 0, 0, anchor.Location())
 	}
 	return anchor.Add(-time.Duration(minutes) * time.Minute), true
+}
+
+// zoneOffsetAt is a zone's offset from UTC at a moment, in seconds.
+func zoneOffsetAt(at time.Time, location *time.Location) int {
+	_, offset := at.In(location).Zone()
+	return offset
 }

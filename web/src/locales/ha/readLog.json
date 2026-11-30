@@ -1,6 +1,7 @@
 {
   "title": "Rikodin karatu",
-  "keeping": "Ana rikodin kowane dubawa a nan · ana adana shi na kwanaki {{days}}",
+  "keeping_one": "Ana rubuta kowane kallo a nan · ana ajiye shi na tsawon kwana {{count}}",
+  "keeping_other": "Ana rubuta kowane kallo a nan · ana ajiye shi na tsawon kwanaki {{count}}",
   "keepingAlways": "Ana rikodin kowane dubawa a nan kuma ana adana shi",
   "serverOff": "Masu gudanar da wannan uwar garken sun kashe rikodin karatu; abin da aka riga aka rikoda ne kawai ake nunawa.",
   "readers": "Masu karanta wannan rikodin",

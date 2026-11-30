@@ -26,6 +26,7 @@
   "editFiles": "{{name}} dosyalarını düzenle",
   "editFilesProperty": "Dosyalar özelliğini düzenle",
   "filesSheetTitle": "Dosyalar özelliği",
+  "notANumber": "Bu bir sayı değil",
   "editMultiSelect": "{{name}} çoklu seçimini düzenle",
   "editMultiSelectProperty": "Çoklu seçim özelliğini düzenle",
   "editPeople": "{{name}} kişilerini düzenle",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Temizle",
   "endTime": "Bitiş saati",
+  "invalidDate": "Geçersiz tarih",
+  "invalidTime": "Geçersiz saat",
   "now": "Şimdi",
   "dateFormat": {
     "label": "Tarih biçimi",
@@ -205,7 +208,8 @@
     "archived": "Yalnızca arşivlenmiş sayfalar"
   },
   "pagesPick": "Bir sayfa seç",
-  "pagesChosen": "{{count}} seçildi",
+  "pagesChosen_one": "{{count}} seçili",
+  "pagesChosen_other": "{{count}} seçili",
   "pagesMore": "Daha fazla seç",
   "pagesChosenOne": "Seçildi",
   "pagesChange": "Seçimi değiştir",

@@ -74,6 +74,8 @@ func takeOverAdministratorWorkspacePage(event *core.RequestEvent) error {
 		}).Execute(); err != nil {
 			return err
 		}
+		// The owner's own act, as the record below names it.
+		recordPagePermissionsWebhookEvent(txApp, page.Id, workspace.PersonID)
 		return recordAdministratorContentEvent(txApp, workspace.ID, actorID, administratorContentTakeOverPage,
 			"page", page.Id, workspace.titleAsRead(txApp, page.Id, page.GetString("title")))
 	}

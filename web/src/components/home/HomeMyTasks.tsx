@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { readMyTasksToTheEnd, saveMyTaskSources } from "@/databaseToolbarConfigApi";
 import type { DatabaseMyTask } from "@/databaseToolbarConfigWire.generated";
 import { displayDate } from "@/lib/displayDate";
+import { dateKey, shownDate, shownEndDate } from "@/components/database/dateUtils";
+import { dueOf } from "@/components/myTasks/myTaskDue";
 import { lazyScreen } from "@/lib/lazyScreen";
 import { isServerUnreachable, retryWhenServerMayAnswer } from "@/lib/serverReach";
 import type { Session } from "@/types";
@@ -23,9 +25,29 @@ type Load = { state: "loading" } | { state: "failed" } | { state: "offline" } | 
 // doesn't answer.
 const lastRead = new Map<string, Ready>();
 
+/**
+ * The day and time a task is due on for the reader, as "YYYY-MM-DD[THH:MM]"
+ * on their clock: a time kept on another zone falls on the reader's day, as
+ * its date cell in "내 작업" beside it shows it (shownDate) — read as the
+ * first letters of what was stored, a task due in New York on the evening of
+ * December 1 read "December 1" here and "December 2, 10:00" there for a
+ * reader in Seoul (2026-11-29). A day is the day written.
+ */
+function dueKey(task: DatabaseMyTask) {
+  const shown = shownDate(dueOf(task));
+  return shown ? `${dateKey(shown.date)}${shown.time ? `T${shown.time}` : ""}` : "";
+}
+
+/**
+ * A task's due day as the screen writes a day (displayDate), "December 1,
+ * 2026" as "내 작업" beside it writes it, a range "… → …": written as stored
+ * ("2026-12-01") it read a third way on one screen (2026-11-29). The days are
+ * the reader's (dueKey).
+ */
 function dueText(task: DatabaseMyTask) {
-  if (!task.dueStart) return "";
-  return task.dueEnd && task.dueEnd !== task.dueStart ? `${task.dueStart} → ${task.dueEnd}` : task.dueStart;
+  const due = dueOf(task), start = shownDate(due)?.date, end = shownEndDate(due)?.date;
+  if (!start) return "";
+  return end && dateKey(end) !== dateKey(start) ? `${displayDate(start)} → ${displayDate(end)}` : displayDate(start);
 }
 
 /**
@@ -92,12 +114,13 @@ export function HomeUpcoming({ load }: { load: Load }) {
   const todayKey = localDay(today);
   const tomorrowKey = localDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
   const upcoming = load.state === "ready" ? load.tasks
-    .filter((task) => !task.done && task.dueStart && task.dueStart.slice(0, 10) >= todayKey)
-    .sort((left, right) => left.dueStart.localeCompare(right.dueStart))
+    .map((task) => ({ task, key: dueKey(task) }))
+    .filter(({ task, key }) => !task.done && key && key.slice(0, 10) >= todayKey)
+    .sort((left, right) => left.key.localeCompare(right.key))
     .slice(0, 8) : [];
-  const day = (task: DatabaseMyTask) => {
-    const key = task.dueStart.slice(0, 10);
-    return key === todayKey ? t("today") : key === tomorrowKey ? t("tomorrow") : dueText(task);
+  const day = ({ task, key }: { task: DatabaseMyTask; key: string }) => {
+    const shownKey = key.slice(0, 10);
+    return shownKey === todayKey ? t("today") : shownKey === tomorrowKey ? t("tomorrow") : dueText(task);
   };
   return (
     <section className={styles.homeSection} aria-labelledby="home-upcoming-title" data-home-upcoming>
@@ -105,12 +128,12 @@ export function HomeUpcoming({ load }: { load: Load }) {
       {load.state === "ready" && upcoming.length === 0 ? <p className={styles.myTasksNote}>{t("upcomingEmpty")}</p> : null}
       {upcoming.length > 0 ? (
         <ul className={styles.myTasksList}>
-          {upcoming.map((task) => (
+          {upcoming.map(({ task, key }) => (
             <li key={task.rowId}>
               <a className={styles.homeRow} href={taskHref(task)} data-my-task={task.rowId}>
                 <span className={styles.myTaskIcon} aria-hidden="true"><PageIconGlyph page={{ icon: task.icon, iconType: task.icon ? task.iconType : "none" }} size={16} /></span>
                 <span className={styles.myTaskTitle}>{task.title || task.untitledName || untitledPageDisplayTitle("page")}</span>
-                <span className={styles.homeRowNote}>{day(task)}</span>
+                <span className={styles.homeRowNote}>{day({ task, key })}</span>
               </a>
             </li>
           ))}
@@ -187,7 +210,7 @@ function HomeMyTasksStart({ workspaceName, onAddSources }: { workspaceName: stri
   const today = new Date();
   const day = (days: number) => displayDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + days));
   return (
-    <div className={widgets.card} data-home-my-tasks-start>
+    <div className={widgets.frame}><div className={widgets.card} data-home-my-tasks-start>
       <div className={widgets.text}>
         <span className={widgets.mark} aria-hidden="true"><TaskPileIcon size="empty" /></span>
         <p>{t("myTasksStartHint", { workspace: workspaceName })}</p>
@@ -204,6 +227,6 @@ function HomeMyTasksStart({ workspaceName, onAddSources }: { workspaceName: stri
         ))}
         <div className={widgets.taskSampleRow} data-new><Plus size="regular" className={widgets.sampleIcon} /><span>{t("sampleNewTask")}</span></div>
       </div>
-    </div>
+    </div></div>
   );
 }

@@ -31,7 +31,8 @@
     "donut": "Fánk",
     "number": "Szám"
   },
-  "dateRangeDays": "{{count}} nap",
+  "dateRangeDays_one": "{{count}} nap",
+  "dateRangeDays_other": "{{count}} nap",
   "empty": "Üres",
   "legend": "Jelmagyarázat",
   "missingProperty": "a mentett tulajdonság",

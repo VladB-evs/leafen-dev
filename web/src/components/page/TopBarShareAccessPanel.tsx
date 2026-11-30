@@ -30,6 +30,7 @@ import inherited from "./TopBarShareInherited.module.css";
 import { useCopyNotice } from "@/lib/copyNotice";
 import { ShareErrorLine } from "./ShareErrorLine";
 import { SelfMark } from "@/components/people/SelfMark";
+import { nameInitial } from "@/lib/nameInitial";
 
 /** Sharing presentation has no transport or authority of its own. */
 export function TopBarShareAccessPanel({ state, currentUser, disabled, busy, visible, focusRequest, inputRef, dialogRef, draft, onDraft, addressRows, invalidInvites,
@@ -43,7 +44,7 @@ export function TopBarShareAccessPanel({ state, currentUser, disabled, busy, vis
   policyRefused?: boolean;
   /** The page is in the trash, or under a page in it: its sharing reads as it is until it is restored. */
   inTrash?: boolean;
-  state: PublicMutationState | null; currentUser: { id: string; email?: string | null }; disabled: boolean; busy: boolean; visible: boolean; focusRequest: number;
+  state: PublicMutationState | null; currentUser: { id: string; email?: string | null; name?: string }; disabled: boolean; busy: boolean; visible: boolean; focusRequest: number;
   inputRef: RefObject<HTMLInputElement | null>; dialogRef: RefObject<HTMLDivElement | null>;
   draft: string; onDraft(next: string): void; chips: SelectedPrincipal[]; onRemoveChip(chip: SelectedPrincipal): void;
   candidates: PublicMutationPrincipalOption[]; onToggle(option: PublicMutationPrincipalOption): void;
@@ -119,6 +120,17 @@ export function TopBarShareAccessPanel({ state, currentUser, disabled, busy, vis
   // Their own line first, as Notion's (seen 2026-11-05).
   const ownFirst = { mine: (state?.permissions ?? []).filter(item => shareIsYou(item, currentUser)),
     others: (state?.permissions ?? []).filter(item => !shareIsYou(item, currentUser)) };
+  // Their own line even where only a group gives them the page — its
+  // teamspace, everyone in the workspace, a page above — with the role they
+  // hold here as words, as Notion's (seen 2026-11-29 in Chrome at 1440, a
+  // member given edit by a teamspace page's groups, two tabs at different
+  // times; a guest given edit by a page above, the same day); its tip says
+  // only that they have access (seen once). None where a line of the window
+  // is already theirs: a share of their own, or the owner's row.
+  const viewerRole = state && !ownFirst.mine.length && !owner?.isCurrent && state.viewerRole ? state.viewerRole : null;
+  const viewerName = currentUser.name || currentUser.email || "";
+  const viewerText = <SharePhonePersonText name={viewerName} you guest={<SharePersonMark guest={state?.viewerGuest} />}
+    role={viewerRole ? sharePermissionLabel(viewerRole, t) : ""} />;
   // Every person's menu heads with where their role comes from, as Notion's
   // (seen 2026-10-28). The full access row's is held — a private page's
   // owner's on their page, else the workspace owner's on every page — which
@@ -141,7 +153,7 @@ export function TopBarShareAccessPanel({ state, currentUser, disabled, busy, vis
   if (phone) {
     const face = (userId: string | undefined, name: string, principalType = "user") => principalType === "user"
       ? <PersonAvatar className={phoneCss.avatar} userId={userId} name={name} size={40} />
-      : <span className={`${phoneCss.avatar} ${styles.shareAvatar}`}>{name.trim().slice(0, 1).toUpperCase() || "?"}</span>;
+      : <span className={`${phoneCss.avatar} ${styles.shareAvatar}`}>{nameInitial(name)}</span>;
     const ownerText = <SharePhonePersonText name={owner?.label ?? ""} you={Boolean(owner?.isCurrent)} role={t("fullAccess")} />;
     const phonePermission = (permission: PublicMutationPermission) => {
         const ruled = Boolean(permission.rule || permission.ruleCreator);
@@ -181,6 +193,7 @@ export function TopBarShareAccessPanel({ state, currentUser, disabled, busy, vis
         disabled={disabled || !shares} onDefaults={() => onParentDefaults(shareUnlinkDefaultsHref(state.shareUnlink!))} onRestore={onRelink} /> : null}
       {differsNote}
       {ownFirst.mine.map(phoneRow)}
+      {viewerRole ? <SharePhonePerson face={face(currentUser.id, viewerName)} data={{ "data-share-viewer-row": "" }}>{viewerText}</SharePhonePerson> : null}
       {!state && loading ? <SharePhonePerson face={<span className={phoneCss.avatar} />} data={{ "data-share-loading": "" }}><span /></SharePhonePerson> : null}
       {state && !ownLineOnly ? <SharePhonePerson face={face(owner?.principalId, owner?.label ?? "")} data={{ "data-share-access-owner": "" }}>
         {ownerText}
@@ -189,7 +202,7 @@ export function TopBarShareAccessPanel({ state, currentUser, disabled, busy, vis
       {ownFirst.others.map(phoneRow)}
       <TopBarShareInheritedGroups groups={state?.inheritedGroups ?? []} disabled={disabled} readOnly={!shares || guestManager} pageIcon={pageIcon}
         onChange={onInheritedChange} loadPeople={loadInheritedPeople} />
-      {teamspace && !ownLineOnly ? <TopBarShareTeamspace teamspace={teamspace} disabled={disabled} readOnly={!shares} onChange={onTeamspaceRole} /> : null}
+      {teamspace && !ownLineOnly ? <TopBarShareTeamspace teamspace={teamspace} disabled={disabled} readOnly={!shares} linked={!state?.shareUnlink} onChange={onTeamspaceRole} /> : null}
       <div className={phoneCss.foot}>
         {!state && loading ? <div aria-hidden="true" data-share-loading><div className={phoneCss.sectionLabel}>{t("generalAccess")}</div><div className={phoneCss.general} /></div> : null}
         {state ? <TopBarShareGeneralAccess state={state} disabled={disabled} readOnly={!shares || guestManager} onAccess={onGeneralAccess} note={writeNote?.at === "general" ? writeNote.text : ""} onRole={onWorkspaceRole} onHideFromSearch={onHideFromSearch} onWebRole={onWebRole}
@@ -232,7 +245,7 @@ export function TopBarShareAccessPanel({ state, currentUser, disabled, busy, vis
         {/* An address someone joined by is that person, with their face, as Notion's (seen 2026-11-15). */}
         {permission.principalType === "user" || permission.principalUserId
           ? <PersonAvatar className={styles.shareAvatar} userId={permission.principalUserId || permission.principalId} name={permission.principalLabel} size={32} />
-          : <span className={styles.shareAvatar}>{permission.principalLabel.trim().slice(0, 1).toUpperCase() || "?"}</span>}
+          : <span className={styles.shareAvatar}>{nameInitial(permission.principalLabel)}</span>}
         <ShareRowTip className={styles.shareText} text={roleTip(permission.principalLabel, permission.role)}>
           <span className={inherited.name}><span>{permission.principalLabel}{shareIsYou(permission, currentUser)
             ? <SelfMark className={styles.shareYou} text={t("youMark")} /> : null}</span>
@@ -250,11 +263,12 @@ export function TopBarShareAccessPanel({ state, currentUser, disabled, busy, vis
       <button type="button" aria-label={t("backToSharing")} onClick={onBack}><ChevronLeft size="regular" aria-hidden="true" /></button>
       <span>{t("inviteStep")}</span>
     </div> : null}
-    {/* One who can edit but not share, and a restricted member, see the field greyed, as Notion's (seen 2026-11-05, 2026-11-07). */}
+    {/* One who can edit but not share, and a restricted member, see the field greyed, as Notion's (seen 2026-11-05, 2026-11-07),
+        its tip saying sharing takes full access and to ask for it, the window's way to more access (lockedReason). */}
     {manages || state?.viewerRole === publicMutationRoles.edit || restrictedReader ? <TopBarShareInviteField inputRef={inputRef} dialogRef={dialogRef} query={draft} onQuery={onDraft} chips={chips} onRemoveChip={onRemoveChip}
       candidates={candidates} onToggle={onToggle} addressRows={addressRows} invalidInvites={invalidInvites} alreadyShared={alreadyShared} alreadySharedRole={alreadySharedRole} inviting={inviting}
       disabled={disabled || !shares} busy={busy} visible={visible} focusRequest={focusRequest} role={role} onRole={onRole} onSubmit={onInvite} onOpen={onOpenInvite}
-      message={message} onMessage={onMessage}
+      message={message} onMessage={onMessage} lockedReason={manages ? undefined : t("inviteNeedsFullAccess")}
       hasMore={inviting && Boolean(state?.principalOptionsNextCursor)} onMore={onMore} /> : null}
     {shares && (state?.guestsAllowed === false || state?.externalEmailAllowed === false) ? <p className={`${styles.shareSecurityNote} ${policyRefused ? styles.shareSecurityNoteRefused : ""}`} role={policyRefused ? "alert" : undefined} data-share-invites-limited>
       {t(state?.guestsAllowed === false ? "guestsTurnedOff" : "externalEmailTurnedOff")}
@@ -265,6 +279,14 @@ export function TopBarShareAccessPanel({ state, currentUser, disabled, busy, vis
         disabled={disabled || !shares} onDefaults={() => onParentDefaults(shareUnlinkDefaultsHref(state.shareUnlink!))} onRestore={onRelink} /> : null}
       {differsNote}
       {ownFirst.mine.map(permissionRow)}
+      {viewerRole ? <div className={styles.shareRow} data-share-row data-share-viewer-row>
+        <PersonAvatar className={styles.shareAvatar} userId={currentUser.id} name={viewerName} size={32} />
+        <ShareRowTip className={styles.shareText} text={t("rowTipHasAccess", { name: viewerName })}>
+          <span className={inherited.name}><span>{viewerName}<SelfMark className={styles.shareYou} text={t("youMark")} /></span>
+            <SharePersonMark guest={state?.viewerGuest} /></span>
+          {currentUser.email ? <span>{currentUser.email}</span> : null}</ShareRowTip>
+        <TopBarSharePermissionPicker value={viewerRole} readOnly disabled onChange={() => undefined} />
+      </div> : null}
       {!state && loading ? <div className={styles.shareRow} aria-hidden="true" data-share-loading /> : null}
       {state && !ownLineOnly ? <div className={styles.shareRow} data-share-row data-share-access-owner>
         <PersonAvatar className={styles.shareAvatar} userId={owner?.principalId} name={owner?.label} size={32} />
@@ -276,7 +298,7 @@ export function TopBarShareAccessPanel({ state, currentUser, disabled, busy, vis
       {ownFirst.others.map(permissionRow)}
       <TopBarShareInheritedGroups groups={state?.inheritedGroups ?? []} disabled={disabled} readOnly={!shares || guestManager} pageIcon={pageIcon}
         onChange={onInheritedChange} loadPeople={loadInheritedPeople} />
-      {teamspace && !ownLineOnly ? <TopBarShareTeamspace teamspace={teamspace} disabled={disabled} readOnly={!shares} onChange={onTeamspaceRole} /> : null}
+      {teamspace && !ownLineOnly ? <TopBarShareTeamspace teamspace={teamspace} disabled={disabled} readOnly={!shares} linked={!state?.shareUnlink} onChange={onTeamspaceRole} /> : null}
       {!state && loading ? <div aria-hidden="true" data-share-loading><div className={access.generalLabel}>{t("generalAccess")}</div><div className={access.generalRow} /></div> : null}
       {state ? <TopBarShareGeneralAccess state={state} disabled={disabled} readOnly={!shares || guestManager} onAccess={onGeneralAccess} note={writeNote?.at === "general" ? writeNote.text : ""} onRole={onWorkspaceRole} onHideFromSearch={onHideFromSearch} onWebRole={onWebRole}
         expiresAt={expiresAt} onExpiry={onExpiry} /> : null}

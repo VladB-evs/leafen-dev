@@ -4,6 +4,8 @@
   "roleDescription": "karta",
   "zoomIn": "Povećaj",
   "zoomOut": "Smanji",
-  "pinLimit": "Prikazano je prvih {{shown}} od {{count}} mjesta",
+  "pinLimit_one": "Prikazuje se prvih {{shown}} od {{count}} mjesta",
+  "pinLimit_few": "Prikazuje se prvih {{shown}} od {{count}} mjesta",
+  "pinLimit_other": "Prikazuje se prvih {{shown}} od {{count}} mjesta",
   "naturalEarth": "Natural Earth"
 }

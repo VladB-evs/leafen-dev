@@ -15,10 +15,13 @@ import { createNativeSuggestedDraft } from "./nativeTiptapSuggestedDraft";
 import { drawSuggestedBreak } from "./nativeTiptapSuggestedBreak";
 import { BLOCK_TEXT_ROOT_PREFIX } from "@/lib/blockTextEditing";
 import { SuggestingInputQueue } from "./suggestingInputQueue";
+import { SuggestingHistory } from "./suggestingHistory";
+import { onlyStruckRemoved, struckCrossing } from "./suggestedStruckText";
 import { SUGGESTING_BLOCK_TYPES, suggestedBreakTaken, suggestedNextBlock, suggestedSplitBlock, suggestingTextRuns } from "./suggestingInputModel";
 import type { SuggestingMode } from "./suggestingMode";
 import { chordLetter, primaryModifier } from "@/lib/keyboardShortcuts";
 import { compositionEnds, fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { takeDomSelection } from "@/lib/tiptapDomSelection";
 
 // The list blocks whose empty item Enter ends (unlist).
 const LIST_KINDS: ReadonlySet<string> = new Set(["bulleted_list_item", "numbered_list_item", "to_do"]);
@@ -31,6 +34,8 @@ export function createNativeTiptapSuggestions(options: {
   settled(blockId: string, caret: number | null, moved: boolean): void;
 }) {
   const queues = new Map<string, SuggestingInputQueue>();
+  // What was suggested here, as ⌘Z and ⌘⇧Z take it back and make it again.
+  const history = new SuggestingHistory((blockId, ops) => active() ? queue(blockId).replay(ops) : Promise.resolve(null));
   const drafts = new Map<string, ReturnType<typeof createNativeSuggestedDraft>>();
   // Lines a break drew before the page holds their blocks (drawSuggestedBreak), by
   // their blocks' ids, with whether each came: until then the page is not drawn again over them.
@@ -72,6 +77,9 @@ export function createNativeTiptapSuggestions(options: {
     if (value) return value;
     const document = options.adapter().collaborationDocument!;
     value = new SuggestingInputQueue({ document, blockId, after: drawn.get(blockId),
+      record: (ops, kind, askedAt) => history.record(blockId, ops, kind, askedAt), barrier: () => history.barrier(),
+      takeBack: id => options.mode()?.takeBack?.(id) ?? Promise.resolve(false),
+      graphChanged: () => { void options.adapter().graphSync?.reread(); },
       suggest: async edit => {
         if (!active() || options.adapter().collaborationDocument !== document) throw new Error("Suggestion scope ended.");
         return await options.mode()!.suggest(edit);
@@ -173,7 +181,7 @@ export function createNativeTiptapSuggestions(options: {
     const blockId = selected.block.nativeId, at = selected.contentFrom - 2, node = view.state.doc.nodeAt(at);
     if (node?.type.name === "nativeBlock") view.dispatch(view.state.tr.setNodeMarkup(at, undefined, { ...node.attrs, kind: "paragraph", props: {} })
       .setMeta(nativeProjectionMeta, true).setMeta("addToHistory", false));
-    void queue(blockId).turn("paragraph", true).then(came => {
+    void queue(blockId).turn("paragraph", true, selected.block.container.attrs.kind).then(came => {
       const here = came || !active() ? null : target(view.state);
       if (here?.block.nativeId === blockId) refused(here);
     });
@@ -232,7 +240,7 @@ export function createNativeTiptapSuggestions(options: {
       moved = false;
       // Someone else's suggested line is refused the turn and gets the block after it. A
       // block a menu picked turns within its suggestion, its card staying "추가: 블록" (seen 2026-11-18).
-      if (line.text === "" && suggested) void queue(blockId).turn(blockType, pickedLines.has(blockId) || graphed?.suggestionAlone === true)
+      if (line.text === "" && suggested) void queue(blockId).turn(blockType, pickedLines.has(blockId) || graphed?.suggestionAlone === true, line.block.container.attrs.kind)
         .then(came => { if (!came) after(); });
       else after();
     });
@@ -263,6 +271,16 @@ export function createNativeTiptapSuggestions(options: {
     let value = drafts.get(blockId);
     if (!value) { value = createNativeSuggestedDraft(options.adapter().collaborationDocument!.getText(BLOCK_TEXT_ROOT_PREFIX + blockId)); drafts.set(blockId, value); }
     return value;
+  }
+
+  /**
+   * Backspace or Delete passes over a struck character (suggestedStruckText.ts);
+   * with suggestions still on their way, the caret is left there once they land.
+   */
+  function crossStruck(view: EditorView, blockId: string, at: number) {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, at)).scrollIntoView());
+    const here = target(view.state), waiting = queues.get(blockId);
+    if (here?.block.nativeId === blockId && waiting?.busy) { waiting.place(draft(blockId).select(here.start, here.start)); moved = false; }
   }
 
   function format(marks: Record<string, boolean | string>) {
@@ -311,6 +329,8 @@ export function createNativeTiptapSuggestions(options: {
           if (composition || imeComposing(editor.view)) {
             return true;
           }
+          // Taking only struck text away changes nothing (suggestedStruckText.ts).
+          if (onlyStruckRemoved(tr)) return false;
           if (!handled.has(tr)) {
             handled.add(tr);
             if (first.text !== last.text) {
@@ -327,9 +347,18 @@ export function createNativeTiptapSuggestions(options: {
             if (!active()) return false;
             if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key)) moved = true;
             if (imeComposing(view) || imeComposing(event)) return false;
-            if (event.key === "Tab" || primaryModifier(event) && ["z", "y"].includes(chordLetter(event))) return true;
+            // A key on the heels of a caret move acts where the caret shows (Enter or a mark key just after an
+            // arrow or End): these keys come before the page's own, which take it there, so they take it first.
+            takeDomSelection(view);
+            if (primaryModifier(event) && ["z", "y"].includes(chordLetter(event))) {
+              if (chordLetter(event) === "y" || event.shiftKey) history.redo(); else history.undo();
+              moved = false; return true;
+            }
+            if (event.key === "Tab") return true;
             const selected = target(view.state);
             if (!selected) return false;
+            const crossed = struckCrossing(view.state, event);
+            if (crossed !== null) { crossStruck(view, selected.block.nativeId, crossed); return true; }
             const intent = queue(selected.block.nativeId), selection = draft(selected.block.nativeId).select(selected.start, selected.end);
             const mark = shortcutTextMark(event);
             if (mark) { intent.format(selection, mark); moved = false; return true; }
@@ -381,7 +410,7 @@ export function createNativeTiptapSuggestions(options: {
   return { extension, active, format, mention, slash, remove, lineBelow, deferProjection: () => active() && (!!composition || compositionPending || proposals > 0 || drawn.size > 0 || [...queues.values()].some(queue => queue.busy)),
     syncMode() {
       if (active()) return;
-      composition = null; ended = null; compositionPending = false; drafts.clear(); drawn.clear(); pickedLines.clear();
+      composition = null; ended = null; compositionPending = false; drafts.clear(); drawn.clear(); pickedLines.clear(); history.clear();
       if (frame) cancelAnimationFrame(frame);
       frame = 0; compositionEnd.stop();
     },

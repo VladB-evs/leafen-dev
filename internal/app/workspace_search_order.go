@@ -18,8 +18,8 @@ type workspaceSearchMatch struct {
 	Exact    string
 	Loose    string
 	Ordered  []string
-	// Any is Loose's terms each on its own, and the parts of the words of
-	// letters and digits, which a result's passage is picked around.
+	// Any is Loose's terms each on its own, which a result's passage is
+	// picked around.
 	Any string
 	// Some is the pages holding every phrase and some of the other words,
 	// with those holding all; none when a page can't match only some. A
@@ -87,6 +87,11 @@ func workspaceSearchMatchFor(query string) workspaceSearchMatch {
 	}
 	for index, word := range keywords.Words {
 		term, looseTerm := searchWordTerm(word), searchWordLooseTerm(word)
+		// A part before its word's last is held whole (partWhole).
+		if keywords.partWhole(index) {
+			term = searchWordWholeTerm(word)
+			looseTerm = term
+		}
 		exact, words = append(exact, term), append(words, looseTerm)
 		if looseTerm != term {
 			ordered = append(ordered, term)
@@ -102,12 +107,7 @@ func workspaceSearchMatchFor(query string) workspaceSearchMatch {
 			someTitle, someLoose = append(someTitle, exact[len(exact)-1]), append(someLoose, looseTerm)
 		}
 	}
-	parts := []string{}
-	for _, part := range keywords.wordParts() {
-		parts = append(parts, `"`+part+`"`)
-	}
 	loose := append(append([]string{}, phrases...), words...)
-	anyWord := append(append([]string{}, words...), parts...)
 	match.Exact, match.Loose, match.Ordered = strings.Join(exact, " AND "), strings.Join(loose, " AND "), ordered
 	match.Every = match.Loose
 	if keywords.TitleStart != "" {
@@ -115,14 +115,13 @@ func workspaceSearchMatchFor(query string) workspaceSearchMatch {
 	}
 	match.TitleTerms, match.Phrases = exact, len(phrases)
 	match.Joined = keywords.joinedPhrases()
-	match.Any, match.LooseTerms = strings.Join(append(append([]string{}, phrases...), anyWord...), " OR "), loose
+	match.Any, match.LooseTerms = strings.Join(loose, " OR "), loose
 	if keywords.matchesSome() {
 		match.SomeTitleTerms, match.SomeLooseTerms = someTitle, someLoose
-		match.Some = "(" + strings.Join(append(append([]string{}, someLoose[len(phrases):]...), parts...), " OR ") + ")"
+		match.Some = "(" + strings.Join(someLoose[len(phrases):], " OR ") + ")"
 		// A title is matched as the title tier matches it, its words whole
 		// or as their start, a word before the last typed whole.
-		titleWords := append(append([]string{}, someTitle[len(phrases):]...), parts...)
-		match.SomeTitle = "(" + strings.Join(titleWords, " OR ") + ")"
+		match.SomeTitle = "(" + strings.Join(someTitle[len(phrases):], " OR ") + ")"
 		if len(phrases) > 0 {
 			match.Some = strings.Join(phrases, " AND ") + " AND " + match.Some
 			match.SomeTitle = strings.Join(exact[:len(phrases)], " AND ") + " AND " + match.SomeTitle

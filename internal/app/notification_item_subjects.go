@@ -134,8 +134,6 @@ func notificationInboxItemsOnClosedPages(
 		INDEXED BY [[idx_leafen_notifications_user_activity]]
 		WHERE [[workspace_id]]={:workspaceId} AND [[user_id]]={:userId}
 			AND [[page_id]] IN (SELECT [[value]] FROM json_each({:pages}))
-			AND ` + notificationShownSQL("") + `
-			AND ({:personalOnly} = 0 OR [[personal]] = 1)
 			AND ` + notificationInboxStateCondition(state) + `
 			AND ` + notificationGroupedAwaySQL() + `
 		GROUP BY [[page_id]], [[target]]
@@ -173,8 +171,6 @@ func notificationInboxCount(
 		FROM {{leafen_notifications}}
 		INDEXED BY [[idx_leafen_notifications_user_activity]]
 		WHERE [[workspace_id]]={:workspaceId} AND [[user_id]]={:userId}
-			AND ` + notificationShownSQL("") + `
-			AND ({:personalOnly} = 0 OR [[personal]] = 1)
 			AND ` + notificationInboxStateCondition(state) + `
 			AND ` + notificationGroupedAwaySQL() + `
 		GROUP BY [[page_id]]

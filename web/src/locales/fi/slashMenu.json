@@ -18,7 +18,8 @@
     "Apps": "Sovellukset"
   },
   "itemStatus": "{{label}}, {{position}}/{{total}}. Lisää painamalla Enter.",
-  "listStatus": "{{total}} lohkokomentoa käytettävissä",
+  "listStatus_one": "{{count}} lohkokomento käytettävissä",
+  "listStatus_other": "{{count}} lohkokomentoa käytettävissä",
   "noBlocks": "Lohkoja ei löytynyt",
   "noBlocksFor": "Lohkoja ei löytynyt haulle ”{{query}}”",
   "inlineEmoji": "Emoji",

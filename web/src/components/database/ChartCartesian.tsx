@@ -197,7 +197,10 @@ export function ChartCartesian({ data, kind, settings, height, width: fixedWidth
   // With no group named beside them, where a range holds none of the values, sideways bars start 10 in (Notion's, seen 2026-11-12).
   const left = !horizontal ? flatLeft
     : (holdsNone ? 10 : !sideLabels.length ? 150 : Math.round(18 + Math.max(...sideLabels.map(chartTextWidth)))) + (showY ? 30 : 0);
-  const right = width - 10;
+  // Sideways bars' values named past their ends keep room for the longest at the right, so the longest bar's isn't cut
+  // at the chart's edge ("₩394,000" showed as "₩", 2026-11-29).
+  const labelRoom = horizontal && settings.showDataLabels ? Math.max(0, ...categories.map((category) => chartTextWidth(category.formatted ?? "") + 6)) : 0;
+  const right = width - 10 - labelRoom;
   const { ticks, min, max } = horizontal ? valueAxisAlong(right - left) : namesTaller ? valueAxisAlong(plotBottom - top) : flatAxis;
   // A line down the plot's far edge falls just past it, as one at its near edge does (Notion's, seen 2026-11-12: 25.5 and 952.5 for 26 and 952).
   const lineX = (x: number) => x >= right ? Math.round(right) + 0.5 : crispX(x);
@@ -210,8 +213,14 @@ export function ChartCartesian({ data, kind, settings, height, width: fixedWidth
   const along = (value: number) => place(clamp(value));
   // Under sideways bars each value is named under its tick, a name that would run past the chart's 10 at either
   // end pushed in to end there (Notion's, seen 2026-11-12: "100" 20.69 wide at 941.66, "4" at 948.22 by 952).
-  const valueNames = horizontal
-    ? chartTickNames(ticks.map((tick) => ({ at: along(tick), text: tickText(tick) })), { length: right - left, start: 10, end: width - 10 }) : null;
+  // Where the room kept for the values beside the bars leaves each tick's share narrower than the widest name and 10,
+  // every step-th tick is named whole — as group names thin out — rather than each cut ("600… 120…" at a phone's 411).
+  const share = (right - left) / Math.max(ticks.length - 1, 1);
+  const nameStep = horizontal ? Math.max(1, Math.ceil((Math.max(0, ...ticks.map((tick) => chartLabelWidth(tickText(tick)))) + 10) / Math.max(share, 1))) : 1;
+  const named = ticks.flatMap((tick, index) => index % nameStep === 0 ? [{ index, at: along(tick), text: tickText(tick) }] : []);
+  const placedNames = horizontal
+    ? chartTickNames(named, { length: share * nameStep * Math.max(named.length - 1, 1), start: 10, end: width - 10 }) : [];
+  const valueNames = horizontal ? ticks.map((_, index) => index % nameStep === 0 ? placedNames[index / nameStep] : { x: 0, text: "" }) : null;
   const zero = along(includeZero || min > 0 ? Math.max(min, Math.min(0, max)) : min);
   const categoryAxis = horizontal ? sideAxis : continuousAxis(right - left);
   const categoryAt = (value: number) => horizontal ? top + categoryAxis!.position(value) * (plotBottom - top) : left + categoryAxis!.position(value) * (right - left);

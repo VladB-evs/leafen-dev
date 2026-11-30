@@ -388,7 +388,9 @@ reads the plan back, just what it changes with `changes_only`. Format 1:
 ```
 
 - `destinationPageId`: a Leafen page the import goes under; empty puts it at
-  the top of the person's private pages. A page in the trash, or under one,
+  the top of the person's private pages, which is a `plan_destination_required`
+  where their organization keeps them from making private pages: name a page
+  they edit. A page in the trash, or under one,
   is a `plan_destination_in_trash`: ask the person to restore it or to choose
   another place.
 - Pages you don't list come as they are, under their parent. A skipped page

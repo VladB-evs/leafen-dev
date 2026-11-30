@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Ez egy ideiglenes cím: minden alkalommal megváltozik, amikor a Leafen újraindul (frissítés után, vagy amikor újraindítja ezt a számítógépet vagy a Dockert), valamint amikor az alagutat kikapcsolja és újra bekapcsolja, és ilyenkor az ezt használó ügynökök, telefonok és hivatkozások leállnak. Állandó címhez használja a saját tartományát, a saját Cloudflare-alagútját vagy a Tailscale-t a Beállítások → Szerver → Külső elérés alatt.",
   "serverBusy": "A szerver túl elfoglalt volt a művelet végrehajtásához. Próbálja újra egy pillanat múlva.",
   "retry": "Újrapróbálás",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Még nem adta hozzá ezt az alkalmazást. Az alkalmazások listájában saját maga is hozzáadhatja.",
       "notGrantedManager": "Még nincs azok között, akik használhatják ezt az alkalmazást. A Szerver → Alkalmazások menüben válassza ki, ki használhatja.",
       "otherOrganization": "Ez az alkalmazás egy másik szervezetében van használatban, nem ebben a munkaterületben.",
+      "guest": "Itt vendég, ezért nem használhatja az alkalmazásokat: azok a munkaterület tagjainak szólnak. Egy rendszergazda előbb tagként felveheti Önt egy munkaterületre.",
       "openServerApps": "Szerver → Alkalmazások megnyitása",
       "browseApps": "Alkalmazások böngészése"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Nem sikerült létrehozni az alkalmazásjelszót",
       "revokeFailed": "Nem sikerült visszavonni az alkalmazásjelszót.",
       "limit": "Egy alkalmazásnak legfeljebb 20 jelszava lehet. Vonjon vissza egyet, amelyet nem használ.",
-      "near": "Ehhez az alkalmazáshoz még {{left}} jelszót hozhat létre (alkalmazásonként legfeljebb {{limit}}). A nem használtakat vonja vissza.",
+      "near_one": "Még {{count}} jelszót hozhat létre ehhez az alkalmazáshoz (alkalmazásonként legfeljebb {{limit}}). A nem használt jelszavakat vonja vissza.",
+      "near_other": "Még {{count}} jelszót hozhat létre ehhez az alkalmazáshoz (alkalmazásonként legfeljebb {{limit}}). A nem használt jelszavakat vonja vissza.",
       "full": "Ez az alkalmazás elérte a jelszókorlátot (alkalmazásonként legfeljebb {{limit}}). Új jelszó létrehozása előtt vonjon vissza egyet, amelyet nem használ.",
       "stored": "Az ezzel az alkalmazással tárolt fájlok: {{used}}",
       "storedOf": "Az ezzel az alkalmazással tárolt fájlok: {{used}} / {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "az Ön időzónája",
       "failed": "Nem sikerült módosítani az ütemezést.",
       "cron": {
-        "minutes": "{{count}} percenként",
+        "minutes_one": "{{count}} percenként",
+        "minutes_other": "{{count}} percenként",
         "hourly": "óránként :{{minute}}",
         "daily": "naponta {{time}}",
         "weekdays": "hétköznap {{time}}",
@@ -322,6 +326,7 @@
     "busy": "A szerver elfoglalt, ezért az alkalmazás nem nyílt meg. Próbálja újra egy pillanat múlva.",
     "mark": "Alkalmazás",
     "actionDone": "„{{name}}” futtatása befejeződött ({{app}})",
+    "actionGoesOn": "„{{name}}” folytatása ({{app}})",
     "actionRunning": "„{{name}}” futtatása…",
     "actionRunningDismiss": "Elvetés",
     "stopped": "Ez az alkalmazás jelenleg le van állítva. Csak rendszergazda tudja újra elindítani.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Az utolsó mentés óta itt végzett módosítások elvesznek.",
     "closeWithoutSaving": "Bezárás mentés nélkül",
     "editingEnded": "Ezt az oldalt már nem szerkesztheti, ezért az itt végzett módosítások nem lesznek mentve.",
+    "pageLocked": "Ez az oldal zárolva van, ezért az itteni módosítások nem lesznek mentve. A szerkesztéshez oldja fel a zárolást az oldal tetején lévő „Zárolt” elemmel.",
+    "pageLockedKept": "Ez az oldal zárolva volt, ezért a módosításai nem lettek elmentve. Oldja fel a zárolást az oldal tetején lévő „Zárolt” elemmel, majd mentse el újra, vagy töltse le, amit menteni próbált.",
     "appGone": "Ezt az alkalmazást eltávolították a kiszolgálóról, ezért az itteni módosításokat nem lehet menteni. Mentse el az alkalmazásban, hogy fájlként letölthesse őket.",
     "appGoneKept": "Ezt az alkalmazást eltávolították a kiszolgálóról, ezért az itteni módosításokat nem lehet menteni. A menteni próbált tartalmat fájlként letöltheti.",
     "downloadEdits": "Letöltés fájlként",
@@ -399,12 +406,14 @@
     "url": "Adjon meg egy teljes URL-t, amely http:// vagy https:// előtaggal kezdődik.",
     "atLeast": "Adjon meg {{min}} vagy annál nagyobb értéket.",
     "atMost": "Adjon meg {{max}} vagy annál kisebb értéket.",
-    "tooShort": "Adjon meg legalább {{count}} karaktert.",
+    "tooShort_one": "Adjon meg legalább {{count}} karaktert.",
+    "tooShort_other": "Adjon meg legalább {{count}} karaktert.",
     "check": "Ellenőrizze a megadott értéket."
   },
   "dontAskAgain": "Ne kérdezze újra",
   "listNames": {
     "two": "{{first}} és {{second}}",
-    "more": "{{first}} és {{others}} további"
+    "more_one": "{{first}} és {{count}} további",
+    "more_other": "{{first}} és {{count}} további"
   }
 }

@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Este é um endereço temporário: ele muda cada vez que o Leafen é iniciado novamente (depois de uma atualização ou de reiniciar este computador ou o Docker) e quando o túnel é desligado e ligado; com isso, agentes, celulares e links que o usam param de funcionar. Para um endereço que permaneça, use seu próprio domínio, seu próprio túnel Cloudflare ou Tailscale em Configurações → Servidor → Acesso externo.",
   "serverBusy": "O servidor estava ocupado demais para fazer isso. Tente novamente em instantes.",
   "retry": "Tente novamente",
   "actions": {
@@ -134,6 +135,7 @@
       "notGrantedAdd": "Você ainda não adicionou este app. Pode adicioná-lo na lista de apps.",
       "notGrantedManager": "Você ainda não está entre as pessoas que podem usar este app. Escolha quem pode usá-lo em Servidor → Apps.",
       "otherOrganization": "Este app é usado em outra de suas organizações, não na deste espaço de trabalho.",
+      "guest": "Você é um convidado aqui, então não pode usar apps: eles são para membros do espaço de trabalho. Um administrador pode primeiro adicionar você a um espaço de trabalho como membro.",
       "openServerApps": "Abrir Servidor → Apps",
       "browseApps": "Explorar aplicativos"
     },
@@ -294,7 +296,9 @@
       "createFailed": "Não foi possível criar a senha de app",
       "revokeFailed": "Não foi possível revogar a senha de app",
       "limit": "Um app pode ter até 20 senhas. Revogue uma que você não usa.",
-      "near": "Você ainda pode criar {{left}} senhas para este app (até {{limit}} por app). Revogue as que você não usa.",
+      "near_one": "Você pode criar {{count}} senha a mais para este aplicativo (até {{limit}} por aplicativo). Revogue as que não usa.",
+      "near_many": "Você pode criar {{count}} senhas a mais para este aplicativo (até {{limit}} por aplicativo). Revogue as que não usa.",
+      "near_other": "Você pode criar {{count}} senhas a mais para este aplicativo (até {{limit}} por aplicativo). Revogue as que não usa.",
       "full": "Este app atingiu o limite de senhas (até {{limit}} por app). Revogue uma que você não usa antes de criar outra.",
       "stored": "Arquivos que você mantém por meio deste app: {{used}}",
       "storedOf": "Arquivos que você mantém por meio deste app: {{used}} de {{limit}}"
@@ -306,7 +310,9 @@
       "myZone": "seu fuso horário",
       "failed": "Não foi possível alterar o agendamento",
       "cron": {
-        "minutes": "a cada {{count}} minutos",
+        "minutes_one": "a cada {{count}} minuto",
+        "minutes_many": "a cada {{count}} minutos",
+        "minutes_other": "a cada {{count}} minutos",
         "hourly": "a cada hora, no minuto :{{minute}}",
         "daily": "todo dia às {{time}}",
         "weekdays": "dias úteis às {{time}}",
@@ -325,6 +331,7 @@
     "busy": "O servidor está ocupado, então o aplicativo não abriu. Tente novamente em instantes.",
     "mark": "Aplicativo",
     "actionDone": "Executou “{{name}}” ({{app}})",
+    "actionGoesOn": "Continuar “{{name}}” no {{app}}",
     "actionRunning": "Executando “{{name}}”…",
     "actionRunningDismiss": "Ignorar",
     "stopped": "Este app está interrompido no momento. Só um administrador pode reativá-lo.",
@@ -342,6 +349,8 @@
     "closeUnsavedDetail": "As alterações feitas aqui desde o último salvamento serão perdidas.",
     "closeWithoutSaving": "Fechar sem salvar",
     "editingEnded": "Você não pode mais editar esta página, então as alterações feitas aqui não serão salvas.",
+    "pageLocked": "Esta página está bloqueada, então as alterações feitas aqui não serão salvas. Para editar, desbloqueie-a em “Bloqueada”, no topo da página.",
+    "pageLockedKept": "Esta página estava bloqueada, então suas alterações não foram salvas. Desbloqueie-a em “Bloqueada”, no topo da página, e salve novamente, ou baixe o que você tentou salvar.",
     "appGone": "Este aplicativo foi removido do servidor, então as alterações aqui não podem ser salvas. Salve no aplicativo para baixá-las como arquivo.",
     "appGoneKept": "Este aplicativo foi removido do servidor, então as alterações aqui não podem ser salvas. Você pode baixar como arquivo o que tentou salvar.",
     "downloadEdits": "Baixar como arquivo",
@@ -403,12 +412,16 @@
     "url": "Insira um URL completo que comece com http:// ou https://.",
     "atLeast": "Insira {{min}} ou mais.",
     "atMost": "Insira {{max}} ou menos.",
-    "tooShort": "Insira pelo menos {{count}} caracteres.",
+    "tooShort_one": "Insira pelo menos {{count}} caractere.",
+    "tooShort_many": "Insira pelo menos {{count}} caracteres.",
+    "tooShort_other": "Insira pelo menos {{count}} caracteres.",
     "check": "Verifique o que você inseriu."
   },
   "dontAskAgain": "Não perguntar novamente",
   "listNames": {
     "two": "{{first}} e {{second}}",
-    "more": "{{first}} e outros {{others}}"
+    "more_one": "{{first}} e mais {{count}} outro",
+    "more_many": "{{first}} e mais {{count}} outros",
+    "more_other": "{{first}} e mais {{count}} outros"
   }
 }

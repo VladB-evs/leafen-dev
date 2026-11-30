@@ -1,8 +1,8 @@
 import { SEARCH_PAIRED } from "@/lib/textMatch";
 
 /**
- * How well a page answers a search by its title, both already folded, lower
- * first: its name, a name starting so, a name holding it, then all its words
+ * How well a page answers a search by its title, both already folded as
+ * search folds them (foldSearchText), lower first: its name, a name starting so, a name holding it, then all its words
  * apart, then some of them — more of them first: a word that fits nothing
  * only lowers a page, as Notion's (seen 2026-11-05: "s8 DB" finds "AB02 s8
  * DB" first, then what holds either word; 2026-11-12: "[[s213 b2 가나" keeps
@@ -18,15 +18,21 @@ export function pageSearchRank(title: string, query: string) {
   if (title === query) return 0;
   if (title.startsWith(query)) return 1;
   if (titleHolds(title, query, true)) return 2;
-  const count = tokens.length;
-  const held = tokens.filter((token, index) => titleHolds(title, token, index === count - 1)).length;
+  // A word of letters and digits is its parts, a word each: "48271퀩" finds
+  // "퀩 48271" and "48271 퀩" with the names holding it whole, before "48271"
+  // and "48271뷁", as Notion's "@" menu lists them (seen 2026-11-30), and as
+  // search reads it (the server's mentionQueryPieces). So ab06 finds AB02,
+  // s214 finds s213 (seen 2026-11-05, 2026-11-11), the last part typed as a
+  // start: "zzqb kv7q" finds "… qxomel", "7q zzqb" only "… q" (seen
+  // 2026-11-24 in a test workspace).
+  const pieces = tokens.flatMap((token) => token.split(/(?<=[\p{L}\p{M}])(?=\p{N})|(?<=\p{N})(?=\p{L})/u));
+  const count = pieces.length;
+  const held = pieces.filter((piece, index) => titleHolds(title, piece, index === count - 1)).length;
   if (count > 1 && held === count) return 4;
   // Steps below one, so each rank keeps its place.
   if (held) return 5 + (count - held) / (count + 1);
-  // A word of letters and digits is words of its own there: ab06 finds AB02,
-  // s214 finds s213 (seen 2026-11-05, 2026-11-11), the last of them typed as
-  // a start too: "zzqb kv7q" finds "… qxomel", "7q zzqb" only "… q" (seen
-  // 2026-11-24 in a test workspace).
+  // A word joined of others by a mark ("11/23") is words of its own here,
+  // the last of them typed as a start too.
   const parts = wordParts(query);
   if (parts.length > tokens.length) {
     const words = wordParts(title);

@@ -1,6 +1,8 @@
 {
   "title": "Evidencija čitanja",
-  "keeping": "Svaki pregled ovdje se bilježi · čuva se {{days}} dana",
+  "keeping_one": "Svaki pregled ovdje se bilježi · čuva se {{count}} dan",
+  "keeping_few": "Svaki pregled ovdje se bilježi · čuva se {{count}} dana",
+  "keeping_other": "Svaki pregled ovdje se bilježi · čuva se {{count}} dana",
   "keepingAlways": "Svaki pregled ovdje se bilježi i čuva",
   "serverOff": "Administratori ovog poslužitelja isključili su evidenciju čitanja; prikazuje se samo ono što je prethodno zabilježeno.",
   "readers": "Tko čita ovu evidenciju",

@@ -37,9 +37,9 @@
   "searchPages": "Tìm kiếm trang",
   "noPagesFound": "Không có kết quả",
   "noPages": "Các trang {{name}} tạo sẽ được liệt kê ở đây.",
-  "agoMinutes": "{{count}} phút",
-  "agoHours": "{{count}} giờ",
-  "agoDays": "{{count}} ngày",
+  "agoMinutes_other": "{{count}} phút",
+  "agoHours_other": "{{count}} giờ",
+  "agoDays_other": "{{count}} ngày",
   "membership": {
     "owner": "Chủ sở hữu không gian làm việc",
     "member": "Thành viên",

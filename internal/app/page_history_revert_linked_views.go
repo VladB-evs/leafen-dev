@@ -156,7 +156,7 @@ func planPageHistoryRevertLinkedBlocks(app core.App, pageID string, plan *pageHi
 			if err != nil {
 				continue
 			}
-			if stands, err := databaseBlockCanReturn(app, page.Owner, page.WorkspaceID, pageID, id, content); err != nil {
+			if stands, err := databaseBlockCanReturn(app, page.Owner, page.WorkspaceID, pageID, id, content, databasesRewritten{}); err != nil {
 				return err
 			} else if !stands {
 				continue

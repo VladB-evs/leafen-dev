@@ -1,0 +1,148 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "אודות Leafen",
+      "preferences": "העדפות…",
+      "restartToUpdate": "הפעלה מחדש להחלת העדכון",
+      "checkForUpdates": "בדיקת עדכונים…",
+      "downloadingUpdate": "מתבצעת הורדה של העדכון ({{percent}}%)",
+      "services": "שירותים",
+      "hide": "הסתרת Leafen",
+      "hideOthers": "הסתרת אחרים",
+      "showAll": "הצגת הכול",
+      "quitWithoutSavingTabs": "יציאה ללא שמירת כרטיסיות",
+      "quit": "יציאה",
+      "exitWithoutSavingTabs": "יציאה ללא שמירת כרטיסיות",
+      "exit": "יציאה"
+    },
+    "file": {
+      "title": "קובץ",
+      "newTab": "כרטיסייה חדשה",
+      "newWindow": "חלון חדש",
+      "reopenClosedTab": "פתיחה מחדש של הכרטיסייה האחרונה שנסגרה",
+      "closeTab": "סגירת כרטיסייה",
+      "print": "הדפסה…"
+    },
+    "edit": {
+      "title": "עריכה",
+      "undo": "ביטול הפעולה",
+      "redo": "ביצוע חוזר",
+      "cut": "גזירה",
+      "copy": "העתקה",
+      "copyPageLink": "העתקת קישור לדף הנוכחי",
+      "copyPageName": "העתקת שם הדף הנוכחי",
+      "paste": "הדבקה",
+      "pasteAndMatchStyle": "הדבקה והתאמת סגנון",
+      "selectAll": "בחירת הכול",
+      "speech": "דיבור",
+      "startSpeaking": "התחלת דיבור",
+      "stopSpeaking": "עצירת דיבור"
+    },
+    "view": {
+      "title": "תצוגה",
+      "reload": "טעינה מחדש",
+      "forceReload": "טעינה מחדש מאולצת",
+      "developerTools": "החלפת מצב כלי הפיתוח",
+      "sidebar": "הצגת/הסתרת סרגל הצד",
+      "zoomIn": "הגדלה",
+      "zoomOut": "הקטנה",
+      "actualSize": "גודל מקורי",
+      "fullScreen": "החלפת מצב מסך מלא"
+    },
+    "history": {
+      "title": "היסטוריה",
+      "back": "חזרה",
+      "forward": "הבא"
+    },
+    "window": {
+      "title": "חלון",
+      "minimize": "מזעור",
+      "zoom": "זום",
+      "maximize": "הגדלה",
+      "previousTab": "הצגת הכרטיסייה הקודמת",
+      "nextTab": "הצגת הכרטיסייה הבאה",
+      "bringAllToFront": "הבאת הכול לחזית"
+    },
+    "help": {
+      "title": "עזרה",
+      "troubleshooting": "פתרון בעיות",
+      "showLogsInFinder": "הצגת היומנים ב-Finder",
+      "showLogsInExplorer": "הצגת היומנים בסייר הקבצים",
+      "openConsole": "פתיחת קונסול",
+      "documentation": "פתיחת עזרה ותיעוד",
+      "whatsNewMac": "פתיחת מה חדש ב-Leafen ל-macOS",
+      "whatsNewWindows": "פתיחת מה חדש ב-Leafen ל-Windows"
+    }
+  },
+  "update": {
+    "noConnection": "לא הייתה אפשרות להגיע לשרת העדכונים. יש לבדוק את חיבור האינטרנט ולנסות שוב מאוחר יותר.",
+    "latest": "העותק הזה של Leafen הוא הגרסה החדשה ביותר.",
+    "downloading": "גרסה חדשה יותר של Leafen יורדת ברקע. כשהיא תהיה מוכנה, תפריט האפליקציה יציע להפעיל מחדש את האפליקציה כדי לעבור אליה.",
+    "available": "גרסה חדשה של Leafen זמינה. יש לעדכן אותה דרך Microsoft Store, או להוריד את קובץ ה-zip החדש.",
+    "openDownloadPage": "לפתוח את דף ההורדה?"
+  },
+  "tray": {
+    "serving": "סביבת עבודה זו מוגשת",
+    "toggleCommandSearch": "החלפת חיפוש פקודה",
+    "changeCommandSearchKey": "שינוי קיצור הדרך לחיפוש פקודה",
+    "menuBarIcon": "הצגת Leafen בסרגל התפריטים",
+    "quit": "יציאה מ-Leafen",
+    "launch": "פתיחת ההעדפות",
+    "openAtLogin": "פתיחת Leafen בעת הכניסה",
+    "quickSearch": "הפעלת חיפוש מהיר",
+    "keepInBackground": "השארה ברקע",
+    "showImmediately": "הצגה מיידית"
+  },
+  "tabs": {
+    "newTab": "כרטיסייה חדשה",
+    "back": "חזרה",
+    "forward": "קדימה",
+    "openSidebar": "פתיחת סרגל הצד",
+    "closeSidebar": "סגירת סרגל הצד",
+    "closeTab": "סגירת כרטיסייה, {{title}}",
+    "untitled": "כרטיסייה",
+    "appMenu": "תפריט האפליקציה",
+    "inbox": "תיבת דואר נכנס",
+    "compose": "חדש",
+    "untitledGroup": "קבוצה ללא שם",
+    "groupHead_one": "{{name}}, {{count}} כרטיסייה",
+    "groupHead_two": "{{name}}, {{count}} כרטיסיות",
+    "groupHead_other": "{{name}}, {{count}} כרטיסיות",
+    "expandGroup": "הרחבת {{name}}",
+    "collapseGroup": "כיווץ {{name}}"
+  },
+  "caption": {
+    "minimize": "מזעור",
+    "maximize": "הגדלה",
+    "restore": "שחזור",
+    "close": "סגירה"
+  },
+  "text": {
+    "addToDictionary": "הוספה למילון",
+    "disableSpellCheck": "השבתת בדיקת איות",
+    "enableSpellCheck": "הפעלת בדיקת איות",
+    "openLinkInNewTab": "פתיחת הקישור בכרטיסייה חדשה",
+    "openLinkInNewWindow": "פתיחת הקישור בחלון חדש",
+    "openLinkInBrowser": "פתיחת הקישור בדפדפן",
+    "copyEmail": "העתקת כתובת אימייל",
+    "copyLink": "העתקת הקישור",
+    "copyImage": "העתקת תמונה",
+    "copyImageAddress": "העתקת כתובת התמונה",
+    "lookUp": "חיפוש מידע על \"{{text}}\"",
+    "searchWithGoogle": "חיפוש באמצעות Google"
+  },
+  "panel": {
+    "imageFiles": "קובצי תמונה",
+    "audioFiles": "קובצי אודיו",
+    "videoFiles": "קובצי וידאו",
+    "customFiles": "קובצים מותאמים",
+    "extensionFile": "קובץ {{kind}} (.{{extension}})",
+    "format": "פורמט:",
+    "allFiles": "כל הקבצים"
+  },
+  "fatal": {
+    "windowFailed": "לא ניתן היה לפתוח את החלון של Leafen: {{error}}",
+    "webviewMissing": "כדי לפתוח את החלון של Leafen דרוש Microsoft Edge WebView2 Runtime. יש לבחור באישור כדי לפתוח את הדף שמציע אותו, להתקין אותו ולפתוח את Leafen שוב."
+  }
+}

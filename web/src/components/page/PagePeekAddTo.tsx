@@ -1,6 +1,7 @@
-import { Suspense, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { api } from "@/api";
 import { ChevronDown } from "@/icons/leafen";
 import { movePopoverAnchorOf } from "@/components/movePopoverPlacement";
 import { lazyScreen } from "@/lib/lazyScreen";
@@ -30,14 +31,14 @@ export function PagePeekAddTo({ page, pages, session, onPageChange, onStatus }: 
   const { t } = useTranslation("sidebar");
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const parent = pages.find((candidate) => candidate.id === page.parentId);
+  const parent = useParentPage(session, pages, page.parentId);
   return (
     <span className={styles.addTo}>
       <button ref={buttonRef} type="button" className={styles.addToButton} data-page-peek-add-to data-press-keeps-focus
         aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
         <span className={styles.addToLabel}>{t("addWindow.addTo")}</span>
         {parent ? <PageIconGlyph page={parent} size={18} /> : null}
-        <span className={styles.addToTitle}>{parent ? <PageTitleText page={parent} /> : t("privatePages")}</span>
+        <span className={styles.addToTitle}>{parent ? <PageTitleText page={parent} /> : page.parentId ? null : t("privatePages")}</span>
         <ChevronDown size="tiny" className={styles.addToChevron} aria-hidden="true" />
       </button>
       {/* Drawn outside the peek's bar, whose buttons' look its rows would take. */}
@@ -50,4 +51,20 @@ export function PagePeekAddTo({ page, pages, session, onPageChange, onStatus }: 
       ) : null}
     </span>
   );
+}
+
+/**
+ * The page a page went into, from the list, or read for its name where the
+ * list doesn't hold it: a database's page a sidebar link's "+" adds into.
+ */
+function useParentPage(session: Session, pages: Page[], parentId: string | null | undefined) {
+  const listed = pages.find((candidate) => candidate.id === parentId);
+  const [read, setRead] = useState<Page>();
+  useEffect(() => {
+    if (listed || !parentId) return undefined;
+    let current = true;
+    void api.readPage(session, parentId).then((page) => { if (current) setRead(page); }, () => undefined);
+    return () => { current = false; };
+  }, [listed, parentId, session]);
+  return listed ?? (read && read.id === parentId ? read : undefined);
 }

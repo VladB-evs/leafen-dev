@@ -1,9 +1,9 @@
-import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { wireOptionalTag } from './wire-field-tag.mjs'
+import { gofmt } from './gofmt.mjs'
 
 const scriptsRoot = dirname(fileURLToPath(import.meta.url))
 const productRoot = resolve(scriptsRoot, '..')
@@ -58,7 +58,7 @@ function renderGo(contract, digest) {
     lines.push(`\t${field.goName} ${field.goType} \`json:"${field.jsonName}${wireOptionalTag(field)}"\``)
   }
   lines.push('}', '')
-  const formatted = spawnSync('gofmt', [], { input: `${lines.join('\n')}\n`, encoding: 'utf8' })
+  const formatted = gofmt(`${lines.join('\n')}\n`)
   if (formatted.status !== 0) throw new Error(formatted.stderr || 'gofmt failed')
   return formatted.stdout
 }

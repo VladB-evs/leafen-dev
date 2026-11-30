@@ -335,7 +335,7 @@ func (walk *databaseSQLWalk) source(scope *databaseSQLScope) (databaseSQLCount, 
 	case token.Kind == databaseSQLTokenWord:
 		common, ok := scope.table(databaseSQLTableName(token))
 		if !ok {
-			return databaseSQLCount{}, databaseSQLQueryInvalid("FROM and JOIN read only data_source_urls, as \"collection://…\" in double quotes, a WITH table, a SELECT in parentheses, or json_each(…) or json_tree(…) of a column; %s isn't one", databaseSQLTokenWritten(token))
+			return databaseSQLCount{}, databaseSQLQueryInvalid("FROM and JOIN read only data_source_urls, as \"collection://…\" in double quotes, a WITH table, a SELECT in parentheses, or json_each(…) or json_tree(…) of a column; %s isn't one%s", databaseSQLTokenWritten(token), walk.declaredList())
 		}
 		rows = common
 	default:
@@ -369,7 +369,7 @@ func (walk *databaseSQLWalk) checkWord() error {
 		return databaseSQLQueryInvalid("%s isn't taken here", token.Text)
 	}
 	if callsFunction && !allowedFunction && !databaseSQLWordIsSyntax(token.Text) {
-		return databaseSQLQueryInvalid("%s() isn't a function Leafen's SQL takes: it takes %s, and json_each and json_tree in FROM", token.Text, databaseSQLFunctionList())
+		return databaseSQLQueryInvalid("%s() isn't a function Leafen's SQL takes%s: it takes %s, and json_each and json_tree in FROM", token.Text, databaseSQLNearestFunction(token.Text), databaseSQLFunctionList())
 	}
 	return nil
 }

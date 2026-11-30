@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Web Clips",
+    "description": "Keeps the web pages your clipper sends — MarkSnip or any tool that posts to a webhook — as pages in your own Web Clips database.",
+    "endpoints": {
+      "clip": {
+        "name": "Where clippers send clips"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Find web clips",
+        "description": "The person's clips, newest first, by words in their title, address or summary.",
+        "inputLabels": {
+          "query": "Words",
+          "limit": "How many"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF Documents",
+    "description": "Opens PDF files on pages to read them, fill their forms and add text, drawings and highlights, saving them back as PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF Documents"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Hangul Documents",
+    "description": "Opens Hangul (HWP and HWPX) documents on pages to read and edit them without Hancom Office, saving them in their own format.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Hangul Documents",
+          "newFiles": {
+            "0": {
+              "name": "Hangul document"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Import Toolbox",
+    "description": "Moves spaces and notes from other tools into Leafen through the migration's plan and report: Confluence, Evernote, Logseq, SiYuan and Markdown exports.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "A space from your account or its HTML export"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Notebooks from their ENEX export"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "A graph folder, as a ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "The data folder or a notebook's .sy.zip export"
+        },
+        "markdown": {
+          "name": "Markdown tools",
+          "description": "Bear, Joplin, Craft or Roam's Markdown export"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence account",
+        "help": "Your Atlassian account's email and an API token you make at id.atlassian.com › Security › API tokens (a scoped token that can read Confluence works too) — not your password.",
+        "fields": {
+          "email": {
+            "name": "Email"
+          },
+          "token": {
+            "name": "API token"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Approvals",
+    "description": "Ask for approval, decide what waits for you and see where every request stands.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Approvals at a glance"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Weekday reminder of waiting approvals"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Ask for approval",
+        "description": "Sends a request to the person who approves it.",
+        "inputLabels": {
+          "requestId": "Request",
+          "title": "Title",
+          "approver": "Approver",
+          "amount": "Amount",
+          "reason": "Reason",
+          "pageId": "Page"
+        }
+      },
+      "draft": {
+        "name": "Start a request from here"
+      },
+      "discard": {
+        "name": "Delete draft",
+        "description": "Deletes one of the person's own drafts that wasn't sent.",
+        "inputLabels": {
+          "requestId": "Request"
+        }
+      },
+      "approve": {
+        "name": "Approve",
+        "inputLabels": {
+          "requestId": "Request",
+          "note": "Note"
+        }
+      },
+      "reject": {
+        "name": "Reject",
+        "inputLabels": {
+          "requestId": "Request",
+          "note": "Note"
+        }
+      },
+      "pending": {
+        "name": "What waits for me",
+        "description": "Requests waiting for the person to decide."
+      },
+      "overview": {
+        "name": "Overview"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Approvals at a glance"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Ask for approval"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Daily Briefing",
+    "description": "Your open tasks overdue, due today and this week, and unread mentions — with a morning notice at the hour you choose.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Today's tasks"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Daily briefing at your chosen hour"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Today's briefing",
+        "description": "The person's open tasks by due date and their unread mentions."
+      }
+    }
+  },
+  "mail": {
+    "name": "Mail",
+    "description": "Your mailbox on your organization's mail server or in Gmail: the inbox, each message, and mail you send after approving it — with a notice when new mail comes.",
+    "settings": {
+      "imap": {
+        "name": "Incoming mail server (IMAP)",
+        "help": "Its TLS address, usually port 993."
+      },
+      "smtp": {
+        "name": "Outgoing mail server (SMTP)",
+        "help": "Its TLS address, usually port 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Mail account",
+        "help": "Your account on the organization's mail server. The user name is often your email address.",
+        "fields": {
+          "address": {
+            "name": "Email address"
+          },
+          "user": {
+            "name": "User name"
+          },
+          "password": {
+            "name": "Password"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail with an app password",
+        "help": "Your Gmail address and an app password you make in your Google account (Security → 2-Step Verification → App passwords, at myaccount.google.com/apppasswords) — not your Google password.",
+        "fields": {
+          "address": {
+            "name": "Gmail address"
+          },
+          "password": {
+            "name": "App password"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "New mail notice"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Inbox",
+        "description": "The newest messages in the person's inbox."
+      },
+      "read": {
+        "name": "Read a message",
+        "description": "One message's text, marked read."
+      },
+      "send": {
+        "name": "Send mail",
+        "description": "Sends a message from the person's mail account.",
+        "inputLabels": {
+          "to": "To",
+          "cc": "Cc",
+          "subject": "Subject",
+          "body": "Message",
+          "inReplyTo": "In reply to"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Office Editor",
+    "description": "Opens Word, Excel and PowerPoint (docx, xlsx, pptx) files on pages to edit them in the browser with WordCraft, GridCraft and DeckCraft, saving them in their own format.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Office Editor",
+          "newFiles": {
+            "0": {
+              "name": "Word document"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Office Editor",
+          "newFiles": {
+            "0": {
+              "name": "Excel spreadsheet"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Office Editor",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint presentation"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Team Quiz",
+    "description": "A quiz at a table for the team and its guests, from questions the team adds.",
+    "guests": {
+      "names": {
+        "table-1": "Table 1",
+        "table-2": "Table 2",
+        "table-3": "Table 3",
+        "table-4": "Table 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Vault",
+    "description": "A password vault Bitwarden's apps use as their server: encrypted on your devices, so not even Leafen can read it. Shared vaults (beta) follow your organization's groups.",
+    "endpoints": {
+      "bw": {
+        "name": "Server for Bitwarden apps"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Nightly tidy of closed and unused vaults"
+      },
+      "follow": {
+        "name": "Shared vaults follow their groups"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "My vault"
+      },
+      "prepare": {
+        "name": "Prepare my vault",
+        "inputLabels": {
+          "email": "Email for Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Log out every device"
+      },
+      "reset": {
+        "name": "Delete my vault and start over"
+      },
+      "shared": {
+        "name": "My shared vaults"
+      },
+      "orgVaults": {
+        "name": "The organization's shared vaults"
+      },
+      "link": {
+        "name": "Link a group to a shared vault",
+        "inputLabels": {
+          "vault": "Shared vault",
+          "group": "Group"
+        }
+      },
+      "unlink": {
+        "name": "Unlink a group from a shared vault",
+        "inputLabels": {
+          "vault": "Shared vault",
+          "link": "Group"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drive",
+    "description": "Opens Leafen's pages and files as folders in Finder, Windows Explorer and Office over WebDAV, with a place for your own and shared files.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "A vault synced to the drive, or a vault's ZIP"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV drive"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian vaults",
+        "description": "The person's Obsidian vaults synced into the drive's folders."
+      },
+      "notes": {
+        "name": "Find notes",
+        "description": "Notes in a vault by words in their names, or in their text.",
+        "inputLabels": {
+          "vault": "Vault",
+          "query": "Words in the name",
+          "text": "Words in the text",
+          "limit": "How many"
+        }
+      },
+      "note": {
+        "name": "Read a note",
+        "description": "A note as written, with its front matter, links and tags.",
+        "inputLabels": {
+          "path": "Path"
+        }
+      }
+    }
+  }
+}

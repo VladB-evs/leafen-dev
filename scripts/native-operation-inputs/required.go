@@ -130,11 +130,14 @@ func (code source) required(body *ast.BlockStmt, variable string, fields []field
 		}
 	}
 	validators := refusedUnless(steps, flags) // required_refused_unless.go
+	refused := refusingBranches(steps, flags)
 	ast.Inspect(body, func(node ast.Node) bool {
 		switch node := node.(type) {
 		case *ast.FuncLit:
 			// A closure taking the app runs as a transaction's steps.
 			return takesApp(node)
+		case *ast.BlockStmt:
+			return !refused[node]
 		case *ast.CallExpr:
 			if depth >= 2 {
 				return true

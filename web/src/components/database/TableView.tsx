@@ -512,7 +512,7 @@ function NativeTableView({ snapshot, operations, readOnly = false, staticReadOnl
   function paste(targetRows: readonly GraphRow[], columns: readonly GraphProperty[], pasted: TablePaste) {
     if (readOnly) return;
     const lines = pastedLines(pasted, columns, snapshot.propertyValueContext?.pagesById ?? {});
-    const changes = targetRows.flatMap((row, offset) => rowValuesLocked(row) ? [] : [{ ...row, values: { ...row.values, ...lines[offset] } }]);
+    const changes = targetRows.flatMap((row, offset) => rowValuesLocked(row) || !Object.keys(lines[offset] ?? {}).length ? [] : [{ ...row, values: { ...row.values, ...lines[offset] } }]);
     const rows = lines.length > targetRows.length && pasted.after && operations.pasteRows ? pastedRowsMade({ view: snapshot.view, groupProperty,
       filterSeeds: (omit) => graphViewFilterSeeds(snapshot.properties, snapshot.view, { currentUserId: snapshot.currentUserId, currentPageId: snapshot.contextPageId, omitPropertyIds: omit }, nativeBoardQueryBounds),
       row: (id) => allRows.find((row) => row.id === id), shownIds: () => allRows.map(({ id }) => id) }, lines.slice(targetRows.length), pasted.after) : null;

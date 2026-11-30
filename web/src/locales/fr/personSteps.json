@@ -35,6 +35,8 @@
     "serviceToken": "Jeton d’accès",
     "servicePassword": "Mot de passe",
     "serviceKeyValue": "Clé API",
-    "temporaryPassword": "Mot de passe temporaire"
+    "temporaryPassword": "Mot de passe temporaire",
+    "firstLink": "Lien pour choisir un mot de passe",
+    "firstLinkCode": "Code du lien"
   }
 }

@@ -35,6 +35,8 @@
     "serviceToken": "એક્સેસ ટોકન",
     "servicePassword": "પાસવર્ડ",
     "serviceKeyValue": "API કી",
-    "temporaryPassword": "કામચલાઉ પાસવર્ડ"
+    "temporaryPassword": "કામચલાઉ પાસવર્ડ",
+    "firstLink": "પાસવર્ડ નક્કી કરવા માટેની લિંક",
+    "firstLinkCode": "લિંકનો કોડ"
   }
 }

@@ -16,8 +16,11 @@ import (
 // person (mcp_tool_native_call.go), its sub-items with it (an agent asked to
 // move a row into another database was
 // refused — "not already a database's item" — and had to look the row move
-// up). Its values for properties the other database has stay. As the screen
-// asks only when a move would leave values behind, such a move is refused,
+// up). Its values go with it as the screen's move takes them, the other
+// database taking on a property for each it has none of its type for
+// (database_row_page_move.go). As the screen asks only when a move would
+// leave values behind, those the other database has nowhere to hold — a
+// status option it lacks, a relation the move ends — such a move is refused,
 // naming them, and nothing moves — unless the call says drop_values, which
 // Leafen's endpoint takes; it then moves without them, the answer's warning
 // naming them.
@@ -53,8 +56,8 @@ func admitMCPRowMove(
 	if len(move.dropped) == 0 || dropValues {
 		return nil
 	}
-	return mcpInvalid("%s isn't moved, nor is anything else: its values for %s would be left behind, the other database having no such properties. "+
-		"Give that database those properties first, or call again with drop_values true to move it without them", cmp.Or(move.title, move.rowID), mcpRowMoveDroppedNames(move.dropped))
+	return mcpInvalid("%s isn't moved, nor is anything else: its values for %s would be left behind, the other database having nowhere to hold them. "+
+		"Give that database room for them first (a status option it lacks, say), or call again with drop_values true to move it without them", cmp.Or(move.title, move.rowID), mcpRowMoveDroppedNames(move.dropped))
 }
 
 // moveMCPRow moves the admitted row into the data source.
@@ -72,7 +75,7 @@ func moveMCPRow(ctx context.Context, authority mcpAuthority, move mcpRowMove, da
 		Parent: notionMCPMovedPageParent{Type: "data_source_id", DataSourceID: dataSourceID}, Duplicate: moved.Duplicate,
 	}
 	if len(move.dropped) > 0 {
-		page.Warning = fmt.Sprintf("%s moved without its values for %s, which the other database has no properties for.",
+		page.Warning = fmt.Sprintf("%s moved without its values for %s, which the other database had nowhere to hold.",
 			cmp.Or(move.title, move.rowID), mcpRowMoveDroppedNames(move.dropped))
 	}
 	return page, nil

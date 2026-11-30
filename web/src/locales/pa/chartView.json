@@ -31,7 +31,8 @@
     "donut": "ਡੋਨਟ",
     "number": "ਸੰਖਿਆ"
   },
-  "dateRangeDays": "{{count}} ਦਿਨ",
+  "dateRangeDays_one": "{{count}} ਦਿਨ",
+  "dateRangeDays_other": "{{count}} ਦਿਨ",
   "empty": "ਖਾਲੀ",
   "legend": "ਚਾਰਟ ਲੈਜੈਂਡ",
   "missingProperty": "ਸੰਭਾਲੀ ਵਿਸ਼ੇਸ਼ਤਾ",

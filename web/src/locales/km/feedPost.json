@@ -13,6 +13,6 @@
   "recentViewers": "អ្នកមើលថ្មីៗ",
   "edited": "(បានកែសម្រួល)",
   "replyCount_other": "{{count}} ការឆ្លើយតប",
-  "replyCountMore": "ការឆ្លើយតប {{count}}+",
+  "replyCountMore_other": "ចម្លើយ {{count}}+",
   "discussion": "ការពិភាក្សា"
 }

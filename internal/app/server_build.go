@@ -200,6 +200,18 @@ func noteServerBuildStart(app core.App) {
 	}
 }
 
+// serverFirstStarted is when this server first started on its data folder:
+// its earliest build kept, else this process's start.
+func serverFirstStarted(app core.App) time.Time {
+	first := serverBuildState.startedAt
+	for _, seen := range readServerBuildsSeen(app) {
+		if started := time.UnixMilli(seen.FirstStartedAt); seen.FirstStartedAt > 0 && started.Before(first) {
+			first = started
+		}
+	}
+	return first
+}
+
 // previousServerBuild is the build the server ran before this one.
 func previousServerBuild(app core.App, current string) (serverBuildSeen, bool) {
 	for _, seen := range readServerBuildsSeen(app) {

@@ -8,13 +8,14 @@ import { FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react
 import { useTranslation } from "react-i18next";
 import { SuspendedPersonGlyph } from "@/components/SuspendedPersonGlyph";
 import { DotsHorizontal, Search } from "@/icons/leafen";
-import { SidebarActionMenu, type SidebarMenuRow } from "@/components/sidebar/SidebarActionMenu";
-import { SettingField } from "./AdministratorSettingRows";
+import { SidebarActionMenu } from "@/components/sidebar/SidebarActionMenu";
+import { administratorUserMenuRows } from "./administratorUserMenuRows";
 import { api } from "../../api";
 import { LeafenApiError } from "../../apiTransport";
 import { LocalizedError } from "@/lib/settingsErrors";
 import type {
   AdministratorAccountCleanup,
+  AdministratorAccountMutation,
   AdministratorAccountTransferAssignment,
   AdministratorManagedAccount,
 } from "../../administratorWire.generated";
@@ -24,17 +25,16 @@ import styles from "./AdministratorSettingsPage.module.css";
 import { administratorUserStyles as userStyles } from "./administratorUserManagementStyles";
 import { confirmAction } from "../ConfirmActionDialog";
 import { useProductToast } from "@/lib/productToast";
-import { passwordAcceptable } from "@/lib/passwordRule";
-import { authBounds, type AccountDeviceCode } from "@/authWire.generated";
+import type { AccountDeviceCode } from "@/authWire.generated";
 import { SettingsSectionTitle } from "@/components/settings/SettingsSectionTitle";
 import { AppSelect } from "@/components/AppSelect";
 import { EmptyLineReadFailed } from "@/components/settings/SettingsRowNotice";
 import { administratorErrorCodes } from "../../administratorWire.generated";
 import { AdministratorAccountDevices } from "./AdministratorAccountDevices";
 import { AdministratorDeviceCode } from "./AdministratorDeviceCode";
+import { AdministratorAccountCreate } from "./AdministratorAccountCreate";
 import { accountPlaces } from "./administratorAccountPlaces";
 import { accountChangedMeanwhile, accountError } from "./administratorAccountFailures";
-import { useCopyNotice } from "@/lib/copyNotice";
 import { useAccessRevision } from "@/lib/workspaceChangeCheck";
 
 type DirectoryLoad = {
@@ -83,7 +83,6 @@ async function listAccountsSingleFlight(
 export function AdministratorUserManagement({ session }: { session: Session }) {
   const { t } = useTranslation("workspaceSettingsDialog");
   const { t: tc } = useTranslation("serverConsole");
-  const copy = useCopyNotice();
   const [accounts, setAccounts] = useState<AdministratorManagedAccount[]>([]);
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
@@ -100,10 +99,6 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
   const { notify } = useProductToast();
   const [newEmail, setNewEmail] = useState("");
   const [newName, setNewName] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  // A password the server's rule won't take is told under its field before
-  // anything is sent: the server answers only "check the details" (2026-11-05).
-  const [passwordRefused, setPasswordRefused] = useState(false);
   const [creating, setCreating] = useState(false);
   const [menuFor, setMenuFor] = useState<AdministratorManagedAccount | null>(null);
   const menuButton = useRef<HTMLButtonElement | null>(null);
@@ -113,14 +108,15 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
     setCreating(false);
     window.setTimeout(() => newButton.current?.focus());
   };
-  const [error, setError] = useAttemptNotice<string>(newEmail, newName, newPassword), [readFailed, setReadFailed] = useState({ text: "", query: "" });
+  const [error, setError] = useAttemptNotice<string>(newEmail, newName), [readFailed, setReadFailed] = useState({ text: "", query: "" });
   useEffect(() => { if (notice) notify(notice); }, [notice, notify]);
   // A new account's email already in use: that field is marked with the line (rejected-entry focus).
   const [emailTaken, setEmailTaken] = useState(false);
   useEffect(() => { if (error && !emailTaken) notify(error, "error"); }, [emailTaken, error, notify]);
-  // Whose a temporary password is, said with it (2026-10-27: under another account's device code it read as that one's).
-  const [temporaryPassword, setTemporaryPassword] = useState<{ label: string; password: string } | null>(null);
-  const [deviceCode, setDeviceCode] = useState<{ accountId: string; label: string; code: AccountDeviceCode } | null>(null);
+  // A device code, or an account's link to choose its password (an
+  // administrator never sets or sees one: administrator_account_links.go),
+  // said with whose it is.
+  const [deviceCode, setDeviceCode] = useState<{ accountId: string; label: string; code: AccountDeviceCode; link?: boolean; mailed?: boolean } | null>(null);
   const [cleanup, setCleanup] = useState<AdministratorAccountCleanup | null>(null);
   const [successors, setSuccessors] = useState<Record<string, string>>({});
   const generationRef = useRef(0);
@@ -216,13 +212,9 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
   async function createAccount(event: FormEvent) {
     event.preventDefault();
     if (!newEmail.trim() || !newName.trim()) return;
-    if (newPassword && !passwordAcceptable(newPassword)) {
-      setPasswordRefused(true);
-      return;
-    }
     await runAction("new", async (signal) => {
       const result = await api.createAdministratorAccount(session, {
-        email: newEmail.trim(), name: newName.trim(), password: newPassword || null,
+        email: newEmail.trim(), name: newName.trim(), password: null,
       }, signal).catch((cause: unknown) => {
         setEmailTaken(cause instanceof LeafenApiError && cause.code === administratorErrorCodes.administratorAccountExists);
         throw cause;
@@ -230,10 +222,9 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
       setAccounts((current) => mergeAccounts([result.account], current));
       setNewEmail("");
       setNewName("");
-      setNewPassword("");
       closeCreate();
       const label = result.account.name || result.account.email;
-      setTemporaryPassword(result.temporaryPassword ? { label, password: result.temporaryPassword } : null);
+      showAccountLink(result.account, result);
       setNotice(tc("users.created", { name: label }));
     });
   }
@@ -283,19 +274,25 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
 
   async function resetPassword(account: AdministratorManagedAccount) {
     // The reset ends every browser session and asks for a new password (2026-10-16: the confirm said neither).
-    if (!await confirmAction({ message: tc("users.confirmReset", { email: account.email || account.name }), detail: tc("users.confirmResetDetail"),
+    if (!await confirmAction({ message: tc("users.confirmReset", { email: account.email || account.name }), detail: tc("users.confirmResetLinkDetail"),
       confirmLabel: tc("users.resetPassword"), danger: true })) return;
-    // The server makes the temporary password and answers it this once, as
-    // it does for a new account and an agent's reset (administrator_accounts.go).
+    // The server answers the account's link to choose a new password this
+    // once, as it does for a new account (administrator_account_links.go).
     await runAction(account.id, async (signal) => {
       const result = await api.resetAdministratorAccountPassword(session, account.id, {
         requestId: newId(), expectedRevision: account.revision, password: null,
       }, signal);
       applyAccount(result.account);
-      const label = account.email || account.name;
-      setTemporaryPassword(result.temporaryPassword ? { label, password: result.temporaryPassword } : null);
-      setNotice(tc("users.passwordReset", { name: label }));
+      showAccountLink(result.account, result);
+      setNotice(tc("users.passwordResetLink", { name: account.email || account.name }));
     });
+  }
+
+  // The account's link to choose its password, shown once to hand over.
+  function showAccountLink(account: AdministratorManagedAccount, result: AdministratorAccountMutation) {
+    if (!result.firstLink || !result.firstLinkCode) { setDeviceCode(null); return; }
+    setDeviceCode({ accountId: account.id, label: account.email || account.name, link: true, mailed: result.linkMailed === true,
+      code: { id: `link-${account.id}-${result.firstLinkExpiresAt ?? 0}`, code: result.firstLinkCode, url: result.firstLink, expiresAt: result.firstLinkExpiresAt ?? 0 } });
   }
 
   // A member who lost every device joins one with a code.
@@ -412,7 +409,6 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
     setNotice("");
     // A new action puts away what the last one said of an account, so one account's result shows at a time.
     setDeviceCode(null);
-    setTemporaryPassword(null);
     try {
       await operation(controller.signal);
     } catch (cause) {
@@ -432,25 +428,16 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
     setAccounts((current) => current.map((item) => item.id === account.id ? account : item));
   }
 
-  function userMenuRows(account: AdministratorManagedAccount): SidebarMenuRow[] {
-    const mutable = account.status === "active" || account.status === "disabled";
-    const act = (run: (account: AdministratorManagedAccount) => unknown) => () => { setMenuFor(null); void run(account); };
-    return [
-      { key: "admin", label: account.administrator ? t("removeAdmin") : t("makeAdmin"), disabled: account.administrator ? !mutable : account.status !== "active",
-        data: { "data-administrator-user-action": "admin" }, run: act(setAdministrator) },
-      { key: "devices", label: tc("users.devices"), disabled: account.status === "deleted", data: { "data-administrator-user-action": "devices" },
-        run: () => { setMenuFor(null); setDevicesFor((current) => current === account.id ? "" : account.id); } },
-      { key: "sessions", label: tc("users.revokeSessions"), disabled: !mutable, data: { "data-administrator-user-action": "sessions" }, run: act(revokeSessions) },
-      // A password signs in with an email only, so one with none gets a device code instead (2026-10-26:
-      // its reset gave a password it couldn't use and signed it out).
-      ...(account.email ? [{ key: "password", label: tc("users.resetPassword"), disabled: !mutable, data: { "data-administrator-user-action": "password" }, run: act(resetPassword) }] : []),
-      { key: "code", label: tc("users.deviceCode"), disabled: account.status !== "active", data: { "data-administrator-user-action": "code" }, run: act(makeDeviceCode) },
-      { key: "disable", label: account.status === "disabled" ? tc("users.restore") : tc("users.disable"), disabled: !mutable, separatorBefore: true,
-        data: { "data-administrator-user-action": "disable" }, run: act(setAccountDisabled) },
-      { key: "delete", label: account.status === "deleting" ? tc("users.continueDeletion") : tc("users.delete"),
-        data: { "data-administrator-user-action": "delete" }, run: act(startCleanup) },
-    ];
+  // Its person lost the authenticator; the account's audit log and a mail to them say who turned it off.
+  async function turnOffTwoStep(account: AdministratorManagedAccount) {
+    await runAction(account.id, async (signal) => {
+      applyAccount((await api.turnOffAdministratorAccountTwoStep(session, account.id, { requestId: newId(), expectedRevision: account.revision }, signal)).account);
+      setNotice(tc("users.twoStepTurnedOff", { name: account.name || account.email }));
+    });
   }
+  const userMenuRows = (account: AdministratorManagedAccount) => administratorUserMenuRows(account, { t, tc, close: () => setMenuFor(null),
+    toggleDevices: (target) => setDevicesFor((current) => current === target.id ? "" : target.id),
+    actions: { setAdministrator, revokeSessions, resetPassword, turnOffTwoStep, makeDeviceCode, setAccountDisabled, startCleanup } });
 
   return (
     <section className={styles.section} aria-labelledby="administrator-users-title">
@@ -461,38 +448,11 @@ export function AdministratorUserManagement({ session }: { session: Session }) {
         {creating ? null : <button ref={newButton} type="button" className={styles.primaryButton} aria-expanded={false} onClick={() => setCreating(true)} data-administrator-user-new>{tc("users.create")}</button>}
       </form>
 
-      {creating ? (
-        <form className={`${styles.settingRows} ${userStyles.accountCreate}`} onSubmit={(event) => void createAccount(event)} data-administrator-user-create>
-          <SettingField title={tc("users.email")} error={error && emailTaken ? error : ""}>
-            <input value={newEmail} type="email" autoComplete="off" autoFocus aria-label={tc("users.newEmail")} onChange={(event) => setNewEmail(event.target.value)} disabled={Boolean(busyAccount)} />
-          </SettingField>
-          <SettingField title={tc("users.name")}>
-            <input value={newName} autoComplete="off" aria-label={tc("users.newName")} onChange={(event) => setNewName(event.target.value)} disabled={Boolean(busyAccount)} />
-          </SettingField>
-          <SettingField title={tc("users.passwordField")} description={tc("users.passwordFieldBody")}
-            error={passwordRefused ? t("authGate:passwordRequirements", { count: authBounds.minimumPasswordLength }) : ""}>
-            <input value={newPassword} type="password" autoComplete="new-password" aria-label={tc("users.newPassword")}
-              onChange={(event) => { setNewPassword(event.target.value); setPasswordRefused(false); }} disabled={Boolean(busyAccount)} />
-          </SettingField>
-          <div className={styles.settingEnd}>
-            <button type="button" className={styles.secondaryButton} onClick={closeCreate}>{t("common:actions.cancel")}</button>
-            <button type="submit" className={styles.primaryButton} disabled={Boolean(busyAccount) || !newEmail.trim() || !newName.trim()}>{tc("users.create")}</button>
-          </div>
-        </form>
-      ) : null}
+      {creating ? <AdministratorAccountCreate email={newEmail} name={newName} onEmail={setNewEmail} onName={setNewName} busy={Boolean(busyAccount)}
+        emailError={error && emailTaken ? error : ""} onCancel={closeCreate} onSubmit={(event) => void createAccount(event)} /> : null}
 
       {deviceCode ? <AdministratorDeviceCode key={deviceCode.code.id} session={session} accountId={deviceCode.accountId}
-        label={deviceCode.label} code={deviceCode.code} /> : null}
-      {/* Shown once to pass on, as the backup's recovery code is, on a line of its own (2026-10-27: inline in a sentence, it broke at its hyphen). */}
-      {temporaryPassword ? (
-        <div className={styles.tunnelFields} data-temporary-password>
-          <p className={styles.emailProviderMeta}>{tc("users.temporaryPassword", { name: temporaryPassword.label })}</p>
-          <div className={userStyles.temporaryPasswordRow}>
-            <code className={userStyles.temporaryPassword}>{temporaryPassword.password}</code>
-            <button type="button" className={styles.secondaryButton} onClick={() => void copy(temporaryPassword.password)}>{tc("users.copy")}</button>
-          </div>
-        </div>
-      ) : null}
+        label={deviceCode.label} code={deviceCode.code} link={deviceCode.link} mailed={deviceCode.mailed} /> : null}
 
       {cleanup && cleanup.status !== "completed" ? <CleanupPanel cleanup={cleanup} label={accountLabel(cleanup.targetUserId)} accounts={activeSuccessors} successors={successors} busy={Boolean(busyAccount)} onSuccessor={(key, value) => setSuccessors((current) => ({ ...current, [key]: value }))} onLoadMore={() => void loadMoreCleanupAssignments()} onCommit={() => void commitCleanup()} onRetry={() => void retryCleanup()} /> : null}
 

@@ -15,6 +15,7 @@
   "edited": "(an gyara)",
   "replyCount_one": "{{count}} amsa",
   "replyCount_other": "{{count}} amsoshi",
-  "replyCountMore": "{{count}}+ amsoshi",
+  "replyCountMore_one": "amsa {{count}}+",
+  "replyCountMore_other": "amsoshi {{count}}+",
   "discussion": "Tattaunawa"
 }

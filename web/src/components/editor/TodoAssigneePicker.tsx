@@ -16,6 +16,7 @@ import { NativePickerOption, useNativeAutocomplete } from "@/lib/nativeAutocompl
 import { SelfMark } from "@/components/people/SelfMark";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 import { focusOpenedField } from "./openedFieldCaret";
+import { peopleAnsweredFor, personTextHolds } from "@/lib/peopleSearchAnswer";
 
 /**
  * A to-do's "담당자 추가" list, as Notion's (seen 2026-11-09): the people
@@ -66,12 +67,13 @@ export function TodoAssigneePicker({ triggerRef, assignees, snapshot, session, p
 
   const candidates = useMemo(() => {
     const seen = new Set<string>();
+    const answered = peopleAnsweredFor(searched, key);
     const list: Array<{ id: string; label: string }> = [];
     const add = (id: string | null | undefined, label: string) => {
       const trimmed = id?.trim();
       if (!trimmed || seen.has(trimmed)) return;
       seen.add(trimmed);
-      if (key && !`${label} ${trimmed}`.toLowerCase().includes(key)) return;
+      if (key && !answered.has(trimmed) && !personTextHolds(`${label} ${trimmed}`, key)) return;
       list.push({ id: trimmed, label });
     };
     add(me, personLabel(me, snapshot.currentUserId || undefined, false));

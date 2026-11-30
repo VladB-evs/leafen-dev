@@ -101,7 +101,7 @@ export function ReadOnlyBlockHandle({ adapter, block, row, onSelect }: {
         }}>
         <DragHandleIcon size="regular" aria-hidden="true" /></IconTipButton>
       {open ? (
-        <BlockActionMenu readOnly searchable={editor && suggesting.active} anchor={anchor} returnFocusRef={button} activeColor="" activeType={block.type} selectionCount={1}
+        <BlockActionMenu readOnly pressed searchable={editor && suggesting.active} anchor={anchor} returnFocusRef={button} activeColor="" activeType={block.type} selectionCount={1}
           footer={editor ? <BlockMenuFooter session={adapter.session ?? null} pageId={adapter.pageId} blockIds={[block.id]}
             texts={blockMenuCountedTexts(adapter.graph, [block.id], (item) => blockMenuOwnTexts(adapter, item,
               (page) => adapter.moveContext?.pages.find((entry) => entry.id === childPageBlockPageId(page))))} /> : undefined}

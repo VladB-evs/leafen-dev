@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "ਇੱਥੇ ਬਲਾਕ ਨਹੀਂ ਲਿਜਾਇਆ ਜਾ ਸਕਦਾ",
   "copyViewLink": "ਵਿਊ ਦਾ ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
   "deletedBlock": "1 ਬਲਾਕ ਮਿਟਾਇਆ ਗਿਆ",
-  "deletedBlocks": "{{count}} ਬਲਾਕ ਮਿਟਾਏ ਗਏ",
+  "deletedBlocks_one": "{{count}} ਬਲਾਕ ਮਿਟਾਇਆ ਗਿਆ",
+  "deletedBlocks_other": "{{count}} ਬਲਾਕ ਮਿਟਾਏ ਗਏ",
   "duplicateView": "ਵਿਊ ਡੁਪਲੀਕੇਟ ਕਰੋ",
   "editIcon": "ਆਈਕਨ ਸੋਧੋ",
   "editLayout": "ਲੇਆਉਟ ਸੋਧੋ",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "ਤਸਵੀਰ ਕੈਪਸ਼ਨ",
     "closePreview": "ਤਸਵੀਰ ਪੂਰਵਦਰਸ਼ਨ ਬੰਦ ਕਰੋ",
+    "closeKey": "Esc",
     "editLink": "ਲਿੰਕ ਸੋਧੋ",
     "invalidLink": "ਵੈਧ ਤਸਵੀਰ ਲਿੰਕ ਪੇਸਟ ਕਰੋ।",
     "preview": "ਤਸਵੀਰ ਪੂਰਵਦਰਸ਼ਨ",
@@ -164,7 +166,11 @@
     "cropFailed": "ਚਿੱਤਰ ਕੱਟਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਮੌਜੂਦਾ ਚਿੱਤਰ ਰੱਖਿਆ ਗਿਆ ਹੈ।",
     "loadFailed": "ਚਿੱਤਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
     "notFound": "ਚਿੱਤਰ ਫਾਈਲ ਮੌਜੂਦ ਨਹੀਂ ਹੈ।",
-    "failedAt": "{{host}} (ਗਲਤੀ {{status}})"
+    "failedAt": "{{host}} (ਗਲਤੀ {{status}})",
+    "back": "ਪਿੱਛੇ",
+    "next": "ਅੱਗੇ",
+    "place_one": "{{count}} ਵਿੱਚੋਂ {{position}}",
+    "place_other": "{{count}} ਵਿੱਚੋਂ {{position}}"
   },
   "media": {
     "audioCaption": "ਆਡੀਓ ਕੈਪਸ਼ਨ",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{fileName}} ਨੂੰ {{app}} ਵਿੱਚ ਖੋਲ੍ਹੋ",
     "previewNamed": "{{fileName}} ਦੀ ਝਲਕ",
     "previewDownload": "ਡਾਊਨਲੋਡ",
+    "previewDownloadDocument": "ਫਾਈਲ ਡਾਊਨਲੋਡ ਕਰੋ",
     "previewFailed": "ਇਸ ਦਸਤਾਵੇਜ਼ ਦੀ ਇੱਥੇ ਝਲਕ ਨਹੀਂ ਲਈ ਜਾ ਸਕਦੀ। ਇਸਨੂੰ ਖੋਲ੍ਹਣ ਲਈ ਡਾਊਨਲੋਡ ਕਰੋ।",
     "previewUnavailable": "ਝਲਕ ਲੋਡ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕੀ",
     "previewUnavailableReason": "ਇਹ ਫਾਈਲ ਇੱਕ ਗਲਤੀ ਕਾਰਨ ਲੋਡ ਨਹੀਂ ਹੋਈ।",
@@ -228,6 +235,7 @@
     "previewAdded": "ਪੰਨੇ ਵਿੱਚ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ",
     "previewAddFailed": "ਇਸਨੂੰ ਉਸ ਪੰਨੇ ਵਿੱਚ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ",
     "previewAddNoAccess": "ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ: ਤੁਸੀਂ ਉਸ ਪੰਨੇ ਨੂੰ ਸੰਪਾਦਿਤ ਨਹੀਂ ਕਰ ਸਕਦੇ",
+    "previewAddLocked": "ਇਸ ਨੂੰ ਜੋੜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ: ਉਹ ਪੰਨਾ ਲਾਕ ਹੈ। ਪਹਿਲਾਂ ਪੰਨੇ ਦੇ ਉੱਪਰ “ਲਾਕ” ਤੋਂ ਇਸ ਨੂੰ ਅਣਲਾਕ ਕਰੋ।",
     "previewCurrentPage": "ਮੌਜੂਦਾ ਪੇਜ",
     "previewNoPages": "ਕੋਈ ਨਤੀਜਾ ਨਹੀਂ",
     "previewNewPrivatePage": "ਨਵਾਂ ਨਿੱਜੀ ਪੰਨਾ",

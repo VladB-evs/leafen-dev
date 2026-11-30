@@ -14,6 +14,7 @@ import { dropTargetAt, fileDropMode, holderStyle, indicatorStyle, type DropTarge
 import { dropOnFileBlock, takesDroppedFile, useEditorFileInsertion, type FileInsertionHistory } from "./mediaBlockUpload";
 import { droppedFiles, externalDragHasFiles, FILE_DROP_BOUNDS } from "./fileDrop";
 import { editorBlockDragPayload } from "./editorDragModel";
+import { draggedBlockIds, useSidebarPageDrop } from "./sidebarPageDrop";
 import { editorBlockChildren } from "./editorGraphModel";
 import { holdingTyping, OPENED_PAGE_FRAME, PAGE_BODY_PRESS_EVENT, pressedWhileOpening } from "@/lib/pageTitleFocus";
 import { afterSoftKeyboard } from "@/lib/softKeyboard";
@@ -84,7 +85,7 @@ export function EditorDropLayer({
   const rootRef = useRef<HTMLDivElement>(null);
   const marqueeCleanup = useRef<(() => void) | null>(null);
   useEffect(() => () => { marqueeCleanup.current?.(); }, [adapter.readOnly, adapter.generation, adapter.signal]);
-  const insertFiles = useEditorFileInsertion(adapter, history, setSelection);
+  const insertFiles = useEditorFileInsertion(adapter, history, setSelection), sidebarPage = useSidebarPageDrop(adapter, setSelection);
   const toast = useOptionalProductToast();
 
   function notify(message: string, tone: "default" | "success" | "error" = "default", action?: { label: string; onClick: () => void }) {
@@ -144,11 +145,11 @@ export function EditorDropLayer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adapter, placing]);
 
-  // The drags over this layer: blocks dragged in the page, by the pointer (pointerDrag) or the browser, and files from outside;
+  // The drags over this layer: blocks dragged in the page and pages dragged from the sidebar (sidebarPageDrop.ts), by the pointer (pointerDrag) or the browser, and files;
   // blocks held by the pane's top or foot scroll it as Notion's (lib/edgeAutoScroll.ts). The layer keeps where blocks
   // land and what a drop does. An editor inside one of these blocks takes what is dropped over it.
-  const latest = useRef({ adapter, moveBlocks, copyBlocks, insertFiles });
-  latest.current = { adapter, moveBlocks, copyBlocks, insertFiles };
+  const latest = useRef({ adapter, moveBlocks, copyBlocks, insertFiles, sidebarPage });
+  latest.current = { adapter, moveBlocks, copyBlocks, insertFiles, sidebarPage };
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
@@ -165,15 +166,17 @@ export function EditorDropLayer({
     // margins beside them, which for a synced block is never inside one
     // (editorDropTarget.ts).
     const blockTarget = (args: Pick<ElementDropTargetEventBasePayload, "location" | "source">) => innermost(args) || inPane(args)
-      ? dropTargetAt(root, latest.current.adapter.graph, pointed(args), args.location.current.input.clientX, args.location.current.input.clientY,
-        editorBlockDragPayload(args.source.data)?.blockIds ?? []) : null;
+      ? dropTargetAt(root, latest.current.adapter.graph, pointed(args), args.location.current.input.clientX, args.location.current.input.clientY, draggedBlockIds(args.source.data)) : null;
+    // Whether a drag of blocks or of a sidebar page, as it is now (⌥ copying), may be dropped.
+    const takes = (args: { source: Pick<ElementDropTargetEventBasePayload["source"], "data">; input: Parameters<typeof dragCopies>[0] }) => !latest.current.adapter.readOnly && latest.current.sidebarPage.takes(args.source.data, dragCopies(args.input));
     // Dropped blocks move, or copy when Alt is held as they are let go (dragCopyKey).
     const dropBlocks = (args: Pick<ElementDropTargetEventBasePayload, "location" | "source">) => {
       setDropTarget(null);
-      const { adapter: current, copyBlocks: copy, moveBlocks: move } = latest.current;
-      const payload = editorBlockDragPayload(args.source.data), target = blockTarget(args);
+      const { adapter: current, copyBlocks: copy, moveBlocks: move, sidebarPage: page } = latest.current;
+      const payload = editorBlockDragPayload(args.source.data), target = blockTarget(args), copies = dragCopies(args.location.current.input);
+      if (target && page.drop(args.source.data, target, copies, copies ? copy : move)) return;
       if (current.readOnly || !payload || !target || payload.pageId !== current.pageId || payload.generation !== current.generation) return;
-      (dragCopies(args.location.current.input) ? copy : move)(payload.blockIds, target);
+      (copies ? copy : move)(payload.blockIds, target);
     };
     // Dropped files become blocks before or after the block they land on (fileDropMode), or the file of one holding a file (dropOnFileBlock).
     const fileTarget = (args: Pick<ElementDropTargetEventBasePayload, "location">): DropTarget | null => {
@@ -212,10 +215,8 @@ export function EditorDropLayer({
     };
     const unbind = combine(
       ...(!scrolls ? [] : [monitorByPointer({
-        canMonitor: ({ source }) => editorBlockDragPayload(source.data) !== null,
-        onGenerateDragPreview: cover,
-        onDragStart: cover,
-        onDrop: uncover,
+        canMonitor: ({ source }) => draggedBlockIds(source.data).length > 0,
+        onGenerateDragPreview: cover, onDragStart: cover, onDrop: uncover,
       }), uncover]),
       ...(!pane ? [] : [dropTargetForFiles({
         element: pane,
@@ -235,16 +236,15 @@ export function EditorDropLayer({
       // there: columns, or as over the block near its left edge.
       ...(!pane ? [] : [dropTargetByPointer({
         element: pane,
-        canDrop: ({ source }) => !latest.current.adapter.readOnly && editorBlockDragPayload(source.data) !== null,
-        getDropEffect: ({ input }) => dragCopies(input) ? "copy" : "move",
-        onDropTargetChange: (args) => { if (inPane(args)) setDropTarget(blockTarget(args)); },
+        canDrop: takes,
+        getDropEffect: ({ input }) => dragCopies(input) ? "copy" : "move", onDropTargetChange: (args) => { if (inPane(args)) setDropTarget(blockTarget(args)); },
         onDrag: (args) => { if (inPane(args)) setDropTarget(blockTarget(args)); },
         onDragLeave: () => setDropTarget(null),
         onDrop: (args) => { if (inPane(args)) dropBlocks(args); },
       })]),
       dropTargetByPointer({
         element: root,
-        canDrop: ({ source }) => !latest.current.adapter.readOnly && editorBlockDragPayload(source.data) !== null,
+        canDrop: takes,
         getDropEffect: ({ input }) => dragCopies(input) ? "copy" : "move",
         onDragEnter: (args) => setDropTarget(blockTarget(args)),
         onDrag: (args) => setDropTarget(blockTarget(args)),

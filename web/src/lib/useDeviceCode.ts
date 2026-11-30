@@ -4,6 +4,7 @@ import type { AccountDeviceCode } from "@/authWire.generated";
 import { onServerAnswersAgain } from "@/lib/serverAnswers";
 import type { Session } from "@/types";
 import { errorField } from "@/lib/errorField";
+import { leftOnServer } from "@/lib/serverClock";
 
 // A code another device joins this account with (account_device_codes.go),
 // held while it is shown: a new one before the last runs out, and the one
@@ -41,7 +42,7 @@ export function useDeviceCode(session: Session, showing: boolean): {
         setCode(made);
         setFailed(null);
         retryIn = RETRY_FIRST_MS;
-        timer = setTimeout(make, Math.max(5_000, made.expiresAt - Date.now() - RENEW_BEFORE_MS));
+        timer = setTimeout(make, Math.max(5_000, leftOnServer(made.expiresAt) - RENEW_BEFORE_MS));
       }, (error: unknown) => {
         if (!current) return;
         setFailed(error);

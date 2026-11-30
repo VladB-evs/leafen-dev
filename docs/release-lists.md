@@ -92,6 +92,10 @@ developer.
 
 The release step uploads each system's file to the release, puts each macOS
 `app-zip`'s SHA-256 and size into the list, and signs it with the release key.
+The same step signs every app in `catalog-apps/` and the official app catalog
+listing them, each package a file of that release, so the latest release's
+`catalog.json` lists all of Leafen's catalog apps and features those
+`catalog-apps/featured.json` names ([Apps](apps.md#distribution)).
 
 ## Publishing a new format
 

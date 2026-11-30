@@ -2,13 +2,15 @@ import { positionBetween } from "@/lib/ids";
 import { pagePlace, placeText, type Place } from "@/lib/pagePath";
 import { pageNamesNow } from "@/lib/pageNames";
 import type { Page } from "@/types";
-import { foldNfcText } from "@/shared/database/natural-order.mjs";
+import { foldSearchText } from "@/lib/textMatch";
 import { pageTrashRoot } from "@/lib/pageTrash";
 import { pageSearchRank } from "@/lib/pageSearchRank";
 import { bodyOrderedChildren, childTreePages, privateRootPages, rootTreePages } from "./sidebar/pageTreeModel";
 import { untitledDatabaseSourcesName } from "./editor/databaseTitles";
 import type { InlineDatabaseProjection } from "@/workspaceMembershipWire.generated";
 import { pageMapOf, pagesByIdOf } from "@/lib/pageIndex";
+import { databaseRefused, lockRefused, parentLockHolds } from "./moveRefusedDestinations";
+export { lockRefused, parentLockHolds };
 
 /** The top of a teamspace, or with teamspaceId "" of the reader's private pages. */
 export type MovePlace = { teamspaceId: string; label: string; path: string; icon?: string };
@@ -94,16 +96,6 @@ export function isInSubtree(
   return false;
 }
 
-/**
- * Whether a page is no choice because a database moves: a database — one a
- * page's body holds, opened alone or among favorites, a full-page one's page
- * or its block — goes into no database. Notion's every "옮기기" dims them in
- * a search and leaves them out of its suggestions and tree (seen 2026-11-11).
- */
-export function databaseRefused(page: Page, databaseMoving: boolean | undefined) {
-  return Boolean(databaseMoving) && page.kind === "database";
-}
-
 export function siblingsFor(
   pagesById: Record<string, Page>,
   parentId: string,
@@ -139,10 +131,10 @@ function bySearchAnswer(recentPageIds: readonly string[] | undefined) {
     left.score - right.score || visit(left) - visit(right) || left.label.localeCompare(right.label);
 }
 
-/** How well a place answers a search, by its name alone (pageSearchRank). */
+/** How well a place answers a search, by its name alone (pageSearchRank), folded as search folds it (foldSearchText). */
 export function scoreDestination(label: string, query: string, base: number) {
   if (!query) return base;
-  return pageSearchRank(foldNfcText(label), query);
+  return pageSearchRank(foldSearchText(label), query);
 }
 
 export function moveDestinations(input: MoveTreeInput & MoveSuggestionInput & {
@@ -151,7 +143,7 @@ export function moveDestinations(input: MoveTreeInput & MoveSuggestionInput & {
 }) {
   const { lockedParentLabel, movingPage, pagesById, places, query } = input;
   const workspaceId = moveWorkspace(input);
-  const normalizedQuery = foldNfcText(query.trim());
+  const normalizedQuery = foldSearchText(query.trim());
   const sourceParentLocked = movingSourceParentLocked(input);
   // A page moves to the top of the reader's private pages or of a teamspace,
   // or under a page anywhere in the workspace. As Notion's list does, its
@@ -160,7 +152,7 @@ export function moveDestinations(input: MoveTreeInput & MoveSuggestionInput & {
   // for a private page at the top) — but as a place it was just moved into
   // (suggestedPages); a search shows it, the pages under it, a locked page
   // and a database a database can't go into dimmed, which the suggestions
-  // leave out.
+  // leave out; a locked database is a choice (lockRefused).
   const tops: MoveDestination[] = places.filter((place) => !movingPlace(input, place)).map((place, index) => ({
     type: "place" as const,
     id: `place:${place.teamspaceId}`,
@@ -175,7 +167,7 @@ export function moveDestinations(input: MoveTreeInput & MoveSuggestionInput & {
     && page.workspaceId === workspaceId && page.id !== movingPage.parentId;
   if (!normalizedQuery) {
     const moving = [movingPage.id, ...(input.alsoMovingIds ?? [])];
-    const movable = (page: Page) => !pageTrashRoot(page, (id) => pagesById[id]) && page.workspaceId === workspaceId && !page.isLocked
+    const movable = (page: Page) => !pageTrashRoot(page, (id) => pagesById[id]) && page.workspaceId === workspaceId && !lockRefused(page, sameWorkspace(input))
       && !databaseRefused(page, movingPage.kind === "database") && !moving.some((id) => isInSubtree(pagesById, id, page.id));
     const recent = suggestedPages(pagesById, input, movable, (page) => movable(page) && offered(page))
       .map((page, index) => pageDestination(page, input, places.length + index));
@@ -241,6 +233,11 @@ function moveWorkspace(input: { movingPage: Page; workspaceId?: string }) {
   return input.workspaceId || input.movingPage.workspaceId;
 }
 
+/** Whether the list shows the page's own workspace, where it goes into a database as its item; a copy doesn't. */
+function sameWorkspace(input: { movingPage: Page; workspaceId?: string }) {
+  return moveWorkspace(input) === input.movingPage.workspaceId;
+}
+
 /**
  * Whether a place is where the moving page is now: the private pages or the
  * teamspace whose top it is at, in its own workspace (a copy to another
@@ -260,13 +257,13 @@ function movingPlace(input: MoveTreeInput, place: MovePlace) {
  */
 function movingSourceParentLocked(input: MoveTreeInput) {
   const { movingPage, pagesById } = input;
-  if (moveWorkspace(input) !== movingPage.workspaceId) return false;
-  return Boolean(movingPage.parentId && pagesById[movingPage.parentId]?.isLocked);
+  if (!sameWorkspace(input)) return false;
+  return parentLockHolds(movingPage, (id) => pagesById[id]);
 }
 
 /**
  * A page as a place to move to: dimmed when it is the moving page, under it,
- * locked, or a database the moving database can't go into (databaseRefused),
+ * locked (lockRefused), or a database the moving database can't go into (databaseRefused),
  * with no word of why, as Notion's search shows them (seen 2026-11-10); every
  * page is when the moving page's parent is locked.
  */
@@ -283,7 +280,7 @@ function pageDestination(page: Page, input: MoveTreeInput, score: number): MoveD
     path: placeText(where),
     where,
     score,
-    disabled: inside || sourceParentLocked || page.isLocked || databaseRefused(page, movingPage.kind === "database"),
+    disabled: inside || sourceParentLocked || lockRefused(page, sameWorkspace(input)) || databaseRefused(page, movingPage.kind === "database"),
     disabledReason: sourceParentLocked ? lockedParentLabel : undefined,
     inside,
   };
@@ -300,7 +297,7 @@ function pageDestination(page: Page, input: MoveTreeInput, score: number): MoveD
 export function moveTreeChildren(parent: MoveDestination, input: MoveTreeInput): MoveDestination[] {
   const moving = new Set([input.movingPage.id, ...(input.alsoMovingIds ?? [])]);
   return treePagesUnder(parent, input.pagesById, moveWorkspace(input), input.sharedPageIds)
-    .filter((page) => !moving.has(page.id) && !page.isLocked && !databaseRefused(page, input.movingPage.kind === "database"))
+    .filter((page) => !moving.has(page.id) && !lockRefused(page, sameWorkspace(input)) && !databaseRefused(page, input.movingPage.kind === "database"))
     .map((page) => pageDestination(page, input, 0));
 }
 
@@ -373,10 +370,12 @@ type BlockMoveInput = {
    * 2026-11-22 in two Chrome tabs); chosen, the block goes last on it.
    */
   sourcePage?: "always" | "browsing" | "never";
-  /** Why a page can't be chosen for this choice, if it can't. */
-  unavailable: (page: Page) => string | undefined;
+  /** Why a page can't be chosen for this choice, if it can't; true dims it with no word of why. */
+  unavailable: (page: Page) => string | true | undefined;
   /** Whether what moves is or holds a database, which no database takes (databaseRefused). */
   databaseMoving?: boolean;
+  /** Whether a database chosen takes them as its items, which its lock leaves (lockRefused). */
+  intoItems?: boolean;
   /**
    * The pages moving with the blocks, the sub-pages among them or in them:
    * as a page's own move (pageDestination), they and the pages under them
@@ -410,17 +409,18 @@ export function inlineDatabaseChoice(database: InlineDatabaseProjection): Page {
 }
 
 /**
- * A page to choose; a locked one, a database a database can't go into, or one
- * moving with the blocks (movingWithBlocks) is dimmed with no word of why, as
- * Notion's search shows it (seen 2026-11-10, 2026-11-11, 2026-11-19).
+ * A page to choose; a locked one, a database a database can't go into, one
+ * moving with the blocks (movingWithBlocks) or one the person can't edit is
+ * dimmed with no word of why, its place still said, as Notion's search shows
+ * it (seen 2026-11-10, 2026-11-11, 2026-11-19, 2026-11-29).
  */
 function blockPageDestination(page: Page, input: BlockMoveInput, score: number): MoveDestination {
-  const reason = input.unavailable(page);
+  const unavailable = input.unavailable(page), reason = unavailable === true ? undefined : unavailable;
   const where = input.location(page);
   const inside = movingWithBlocks(page, input);
   return {
     type: "page", id: page.id, page, label: pageNamesNow.title(page), path: placeText(where), where, score, inside,
-    disabled: inside || Boolean(reason) || Boolean(page.isLocked) || databaseRefused(page, input.databaseMoving), disabledReason: reason,
+    disabled: inside || Boolean(unavailable) || lockRefused(page, input.intoItems) || databaseRefused(page, input.databaseMoving), disabledReason: reason,
   };
 }
 
@@ -436,12 +436,12 @@ function blockMoveChoice(page: Page, input: BlockMoveInput, searching: boolean) 
 }
 
 /**
- * A page the suggestions and the tree may show: a choice, not locked, not a
+ * A page the suggestions and the tree may show: a choice, not locked (lockRefused), not a
  * database a database can't go into, and not moving with the blocks, which
  * Notion's leave out (seen 2026-11-10, 2026-11-11, 2026-11-19).
  */
 function blockMoveBrowsable(page: Page, input: BlockMoveInput) {
-  return blockMoveChoice(page, input, false) && !page.isLocked && !databaseRefused(page, input.databaseMoving)
+  return blockMoveChoice(page, input, false) && !lockRefused(page, input.intoItems) && !databaseRefused(page, input.databaseMoving)
     && !movingWithBlocks(page, input);
 }
 
@@ -455,7 +455,7 @@ export function blockMoveDestinations(input: BlockMoveInput & MoveSuggestionInpu
   places: readonly MovePlace[]; query: string; sourceFirst?: boolean;
 }) {
   const { pagesById, places, query, sourcePageId } = input;
-  const normalizedQuery = foldNfcText(query.trim());
+  const normalizedQuery = foldSearchText(query.trim());
   if (!normalizedQuery) {
     const tops: MoveDestination[] = places.map((place, index) => ({
       type: "place" as const, id: `place:${place.teamspaceId}`, place, label: place.label, path: place.path, score: index,

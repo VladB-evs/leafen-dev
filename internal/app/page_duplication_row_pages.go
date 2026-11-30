@@ -73,6 +73,7 @@ func duplicatePageDuplicationRowPages(
 	for _, row := range rows {
 		if err := duplicateDatabaseRowPagePresentationAndBodyFrom(
 			app, row.SourceID, job.sourceWorkspace(), row.TargetID, job.WorkspaceID, job.ActorID, files,
+			pageDuplicationBodyAsShown(job),
 			pageDuplicationBodyCustomEmoji(app, jobID), syncedCopies, pageDuplicationBodyRewrite(app, job),
 		); err != nil {
 			return err
@@ -191,8 +192,8 @@ func pageDuplicationLinkedViewCopy(
 	}
 	view.DataSourceID = sources[view.DataSourceID]
 	config := view.Config
-	// A copy into another workspace has no property it left out.
-	if job.crossWorkspace() {
+	// A copy into another workspace, or of a site, has no property it left out.
+	if job.crossWorkspace() || !pageDuplicationReadsAsActor(job) {
 		if config, err = pageDuplicationViewConfigWithout(app, job.ID, config); err != nil {
 			return view, err
 		}

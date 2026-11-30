@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} takvimi",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} öğe",
+    "ariaLabel_one": "{{date}}, {{count}} öğe",
+    "ariaLabel_other": "{{date}}, {{count}} öğe",
     "newRowAriaLabel": "{{date}} için yeni satır"
   },
   "card": {

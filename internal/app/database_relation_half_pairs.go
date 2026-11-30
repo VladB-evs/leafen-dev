@@ -78,14 +78,18 @@ func databaseRelationPairTakenElsewhere(app core.App, ownerID, propertyID, pairI
 
 // databaseRelationPairNamesBack reports whether the other side the pair work
 // writes still names the relation the work is for, on that relation's data
-// source; a side naming another relation is not this one's to write.
+// source; a side naming another relation is not this one's to write. Work
+// naming no relation — a row deleted for good leaving the values that name
+// it (admitGoneRelationTargetWork) — writes a one-way relation, which names
+// none back.
 func databaseRelationPairNamesBack(app core.App, ownerID string, payload databaseRelationPairPayload) (bool, error) {
 	pair, config, exists, err := loadDatabaseRelationPairTargetProperty(app, ownerID, payload.PairPropertyID)
 	if err != nil || !exists {
 		return false, err
 	}
+	namedBack, _ := config["relatedPropertyId"].(string)
 	return pair.Type == graphValueTypeRelation && pair.DataSourceID == payload.TargetDataSourceID &&
-		config["relatedPropertyId"] == payload.PropertyID &&
+		namedBack == payload.PropertyID &&
 		config["relationDatabaseId"] == payload.SourceDataSourceID, nil
 }
 

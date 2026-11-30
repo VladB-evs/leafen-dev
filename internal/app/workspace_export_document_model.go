@@ -317,7 +317,7 @@ func (document *workspaceExportDocument) add(item workspaceExportInventoryItem) 
 		graphBlockAsRead(map[string]any{"type": block.Type, "pageId": block.PageID, "content": block.Content}, document.closes)
 		// Imported and row page blocks carry their text in the block content;
 		// a page's Ygo document replaces it when the text is decoded.
-		block.Runs = workspaceExportRowBlockRuns(block.Content, document.Language)
+		block.Runs = workspaceExportRowBlockRuns(block.Content, document.Language, document.exportLocation())
 		if item.Kind == workspaceExportItemRowPageBlock {
 			rowID := mapString(value, "rowId")
 			document.RowBlocks[rowID] = append(document.RowBlocks[rowID], block)

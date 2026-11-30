@@ -13,6 +13,7 @@ import {
   type ImportAssetUploader,
   type ImportReference,
 } from "./importReferences";
+import { exportedFileAt, exportedFileName, exportedPageFile } from "./csvExportFiles";
 import { exportedFileNames } from "./pageMarkdownImportModel";
 import type { ZipFileEntry } from "./zipArchiveReader";
 
@@ -186,8 +187,8 @@ export function archiveConversionContext({
   uploadAsset: ImportAssetUploader;
   /** For a database's row page: the database's property names. */
   rowProperties?: readonly string[];
-  /** Told the path of each file the document uses that couldn't be uploaded, to send again. */
-  onMissing?: (path: string) => void;
+  /** Told each file the document uses that couldn't be uploaded, its path and name, to send again. */
+  onMissing?: (path: string, name: string) => void;
 }): FileImportConversionContext {
   const byPath = new Map(entries.map((entry) => [entry.name, entry]));
   // An export brought back keeps its pages as they were (2026-11-05: its
@@ -199,6 +200,15 @@ export function archiveConversionContext({
   const folders = new Set(archiveLayout(entries.map((entry) => entry.name), []).folders);
   const owns = (folder: string) => folder === documentPath.replace(DOCUMENT_EXTENSION, "")
     || exported && exportFolderOf(documentPath, folders) === folder;
+  // Each file goes up once, however many documents use it.
+  const uploaded = (path: string, name: string) => {
+    let upload = uploads.get(path);
+    if (!upload) {
+      upload = byPath.get(path)!.blob().then((file) => uploadAsset(name, file)).catch(() => null);
+      uploads.set(path, upload);
+    }
+    return upload;
+  };
   const databasePath = (id: string) => {
     const compact = id.replaceAll("-", "").toLowerCase();
     if (!/^(?:[0-9a-f]{32}|[a-z0-9]{15})$/.test(compact)) return undefined;
@@ -228,6 +238,18 @@ export function archiveConversionContext({
         if (pageId || !directory) return pageId;
       }
     },
+    // An export's CSV names a files property's files (csvExportFiles.ts).
+    ...(exported ? {
+      csvFiles: {
+        at: (href: string) => exportedFileAt(documentPath, href, (path) => byPath.has(path)),
+        async upload(path: string, leftOut?: Set<string>) {
+          const name = exportedFileName(path, (other) => byPath.has(other));
+          const reference = await uploaded(path, name);
+          if (!reference) leftOut?.add(name);
+          return { reference, name };
+        },
+      },
+    } : {}),
     async references(hrefs, leftOut) {
       const references = new Map<string, ImportReference>();
       for (const href of hrefs) {
@@ -241,20 +263,26 @@ export function archiveConversionContext({
           continue;
         }
         const entry = byPath.get(path);
-        if (!entry) continue;
-        let upload = uploads.get(path);
-        if (!upload) {
-          upload = entry.blob().then((file) => uploadAsset(path.split("/").pop() ?? path, file)).catch(() => null);
-          uploads.set(path, upload);
+        if (!entry) {
+          // An export without its files links each where it stood, in the
+          // page's own folder or "files/": its place stays, named.
+          const directory = directoryOf(path);
+          if (exported && EXTENSION.test(path) && !exportedPageFile(path)
+            && (owns(directory) || exportFolderOf(documentPath, new Set([directory])) === directory || /(^|\/)files$/.test(directory))) {
+            const name = path.split("/").pop()!;
+            leftOut?.add(name);
+            references.set(href, missingFileReference(name));
+          }
+          continue;
         }
-        const reference = await upload;
+        const name = path.split("/").pop() ?? path;
+        const reference = await uploaded(path, name);
         if (reference) references.set(href, reference);
         else {
           // Refused, it keeps its place on the page, named, and is reported.
-          const name = path.split("/").pop() ?? path;
           leftOut?.add(name);
           references.set(href, missingFileReference(name));
-          onMissing?.(path);
+          onMissing?.(path, name);
         }
       }
       return references;

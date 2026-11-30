@@ -18,9 +18,11 @@ import (
 // 2-step verification rather than by a registered device (the organization's
 // policy comes first). Its members
 // then can't join a device with a code, and the devices they joined so are
-// signed out when the owner turns it on. Owners and guests are not asked, as
-// single sign-on's enforcement leaves them, so no owner is locked out. Single
-// sign-on only is the SAML provider's own enforcement.
+// signed out when the owner turns it on; a member without 2-step
+// verification turns it on right after signing in with a password, before
+// the workspace opens. Owners and guests are not asked, as single sign-on's
+// enforcement leaves them, so no owner is locked out. Single sign-on only is
+// the SAML provider's own enforcement.
 
 const (
 	organizationSignInPolicyPath         = "/organizations/{organizationId}/sign-in-policy"
@@ -140,19 +142,29 @@ func updateOrganizationSignInPolicy(event *core.RequestEvent) error {
 	return event.JSON(http.StatusOK, input)
 }
 
-// deviceSignInAllowed refuses a registered device's sign-in to a member of
-// an organization that asks for a password and 2-step verification.
-func deviceSignInAllowed(app core.App, userID string) error {
-	blocked := 0
+// passwordTwoStepAsked says whether an organization the person is an active
+// member of — not its owner or a guest — asks for a password and 2-step
+// verification. It keeps them from joining a device with a code
+// (deviceSignInAllowed) and, without 2-step verification, has them turn it
+// on right after a password's sign-in (internal/app/account_two_step_enrolment.go).
+func passwordTwoStepAsked(app core.App, userID string) (bool, error) {
+	asked := 0
 	err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_organization_memberships}} [[membership]]
 		JOIN {{leafen_organization_sign_in_policies}} [[policy]] ON [[policy]].[[organization_id]] = [[membership]].[[organization]]
 		WHERE [[membership]].[[user]] = {:userId} AND [[membership]].[[status]] = 'active'
 			AND [[membership]].[[role]] NOT IN ('owner', 'guest') AND [[policy]].[[policy]] = {:policy}`).
-		Bind(dbx.Params{"userId": userID, "policy": organizationSignInPasswordTwoStep}).Row(&blocked)
+		Bind(dbx.Params{"userId": userID, "policy": organizationSignInPasswordTwoStep}).Row(&asked)
+	return asked > 0, err
+}
+
+// deviceSignInAllowed refuses a registered device's sign-in to a member of
+// an organization that asks for a password and 2-step verification.
+func deviceSignInAllowed(app core.App, userID string) error {
+	asked, err := passwordTwoStepAsked(app, userID)
 	if err != nil {
 		return err
 	}
-	if blocked > 0 {
+	if asked {
 		return leafen.ErrDeviceSignInRestricted
 	}
 	return nil

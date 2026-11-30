@@ -35,6 +35,8 @@
     "serviceToken": "Pristupni token",
     "servicePassword": "Lozinka",
     "serviceKeyValue": "API ključ",
-    "temporaryPassword": "Privremena lozinka"
+    "temporaryPassword": "Privremena lozinka",
+    "firstLink": "Poveznica za odabir lozinke",
+    "firstLinkCode": "Kod poveznice"
   }
 }

@@ -421,10 +421,11 @@ func loadNotionMarkdownDatabase(
 }
 
 // notionIdentityMarkdownReader is a Public API connection as a page's
-// Markdown reader: its links open pages on this server, it opens the
-// sub-pages its connection may read, it reads the people its connection may
-// (notionIdentityReadsPeople), and it reads the Markdown version its request
-// names (notionMarkdownVersion2).
+// Markdown reader: its links open pages on this server, its files' links last
+// an hour as Notion's Markdown links to them do (seen 2026-11-29:
+// X-Amz-Expires=3600), it opens the sub-pages its connection may read, it
+// reads the people its connection may (notionIdentityReadsPeople), and it
+// reads the Markdown version its request names (notionMarkdownVersion2).
 func notionIdentityMarkdownReader(
 	event *core.RequestEvent, identity notionOAuthBearerIdentity, markdownVersion string,
 ) (notionMarkdownReader, error) {
@@ -443,7 +444,7 @@ func notionIdentityMarkdownReaderAt(
 	version2 := markdownVersion == notionMarkdownVersion2
 	people, emails := notionIdentityReadsPeople(app, identity)
 	return notionMarkdownReader{Origin: origin, APIForm: !version2, Version2: version2, PrincipalID: identity.PrincipalID,
-		PeopleEmails: emails, NoPeople: !people, Readable: func(app core.App, pageID string) (bool, error) {
+		FileLifetime: notionHostedFileLifetime, PeopleEmails: emails, NoPeople: !people, Readable: func(app core.App, pageID string) (bool, error) {
 			current, err := authorizePage(app, identity.PrincipalID, pageID, permissionWorkspaceRead)
 			if isPermissionDenied(err) {
 				return false, nil

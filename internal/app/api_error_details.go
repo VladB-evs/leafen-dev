@@ -54,6 +54,9 @@ const apiErrorNamedKey = "leafenAPIErrorNamed"
 type apiErrorNamed struct {
 	target *apiErrorTarget
 	fields []apiErrorField
+	// only is a refusal of what its fields held, not of the request's shape,
+	// whose answer names them alone (apiErrorAboutOnly).
+	only bool
 }
 
 // apiErrorAbout says, for the error a route answers next, what wasn't found
@@ -61,6 +64,22 @@ type apiErrorNamed struct {
 // body show (a key's place named in the body, say).
 func apiErrorAbout(event *core.RequestEvent, target *apiErrorTarget, fields ...apiErrorField) {
 	event.Set(apiErrorNamedKey, apiErrorNamed{target: target, fields: fields})
+}
+
+// apiErrorAboutOnly says the error a route answers next refuses what these
+// fields held (none, for a refusal that names none), not how the request is
+// shaped: its answer names them alone, none read from the body, and its words
+// stay its own (apiErrorSaysMissing) — a body lacking what its operation
+// needs isn't why it was refused.
+func apiErrorAboutOnly(event *core.RequestEvent, target *apiErrorTarget, fields ...apiErrorField) {
+	event.Set(apiErrorNamedKey, apiErrorNamed{target: target, fields: fields, only: true})
+}
+
+// apiErrorNamesOnly tells whether the error a route answers next names its
+// fields alone (apiErrorAboutOnly).
+func apiErrorNamesOnly(event *core.RequestEvent) bool {
+	named, _ := event.Get(apiErrorNamedKey).(apiErrorNamed)
+	return named.only
 }
 
 // apiErrorDetails are an error's target and fields.
@@ -75,7 +94,7 @@ func apiErrorDetails(event *core.RequestEvent, status int, code, message string)
 		target = apiNotFoundTarget(event, code, message)
 	}
 	// What the body shows beside what the route named.
-	if status == http.StatusBadRequest || status == http.StatusNotFound || status == http.StatusUnprocessableEntity {
+	if !named.only && (status == http.StatusBadRequest || status == http.StatusNotFound || status == http.StatusUnprocessableEntity) {
 		for _, field := range apiErrorFields(event) {
 			if !slices.ContainsFunc(fields, func(given apiErrorField) bool { return given.Name == field.Name }) {
 				fields = append(fields, field)

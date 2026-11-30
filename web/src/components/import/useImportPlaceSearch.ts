@@ -16,10 +16,11 @@ const SEARCH_PAUSE_MS = 150;
  * holding the sub-pages so named among them —, each once; with none of them
  * visited, those five alone. `visited` is the reader's visits, newest first,
  * and `listed` which pages the list may offer. While a search is read the
- * pages visited show, the found joining once it answers.
+ * pages visited show, the found joining once it answers, `read` then true
+ * (and true with no words searched).
  */
 export function useImportPlaceSearch(reader: ImportPlaceDatabaseSource, query: string, visited: readonly Page[],
-  listed: (page: Page | undefined) => page is Page, limit: number): Page[] {
+  listed: (page: Page | undefined) => page is Page, limit: number): { pages: Page[]; read: boolean } {
   const pageNames = usePageNames();
   const needle = query.trim().toLocaleLowerCase();
   const recent = needle ? visited.filter((page) => pageNames.title(page).toLocaleLowerCase().includes(needle)).slice(0, limit) : [];
@@ -40,8 +41,9 @@ export function useImportPlaceSearch(reader: ImportPlaceDatabaseSource, query: s
       read.abort();
     };
   }, [asked, query, session, workspaceId]);
-  if (!needle) return [];
+  if (!needle) return { pages: [], read: true };
+  const read = answer.query === query.trim();
   const shown = new Set(recent.map(({ id }) => id));
-  const found = answer.query === query.trim() ? answer.pages.filter((page) => listed(page) && !shown.has(page.id)).slice(0, limit) : [];
-  return [...recent, ...found];
+  const found = read ? answer.pages.filter((page) => listed(page) && !shown.has(page.id)).slice(0, limit) : [];
+  return { pages: [...recent, ...found], read };
 }

@@ -18,7 +18,10 @@
     "Apps": "Aplikacje"
   },
   "itemStatus": "{{label}}, {{position}} z {{total}}. Naciśnij Enter, aby wstawić.",
-  "listStatus": "Dostępne polecenia bloków: {{total}}",
+  "listStatus_one": "{{count}} dostępne polecenie bloku",
+  "listStatus_few": "{{count}} dostępne polecenia bloków",
+  "listStatus_many": "{{count}} dostępnych poleceń bloków",
+  "listStatus_other": "{{count}} dostępnego polecenia bloku",
   "noBlocks": "Nie znaleziono bloków",
   "noBlocksFor": "Nie znaleziono bloków dla „{{query}}”",
   "inlineEmoji": "Emoji",

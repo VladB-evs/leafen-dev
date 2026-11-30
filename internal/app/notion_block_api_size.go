@@ -17,10 +17,12 @@ import "encoding/json"
 type notionBlockSize struct {
 	Width       float64 `json:"width,omitempty"`
 	SizedWidth  float64 `json:"sizedWidth,omitempty"`
+	FullWidth   bool    `json:"fullWidth,omitempty"`
 	Height      float64 `json:"height,omitempty"`
 	Align       string  `json:"align,omitempty"`
 	NaturalSize bool    `json:"naturalSize,omitempty"`
 	ColumnWide  bool    `json:"columnWide,omitempty"`
+	BlockWidth  float64 `json:"blockWidth,omitempty"`
 }
 
 // notionAPIPDFHeight is how high Notion draws the pages of a PDF its block
@@ -60,13 +62,17 @@ func (size notionBlockSize) onto(blockType string, content *graphFileBlockConten
 	kept := graphFileBlockSizesOf(blockType, content.ContentType)
 	content.NaturalSize = size.NaturalSize && kept.Natural
 	content.ColumnWide = size.ColumnWide && kept.Column
+	content.BlockWidth = 0
+	if kept.Box {
+		content.BlockWidth = size.BlockWidth
+	}
 	content.Height = 0
 	if kept.Height {
 		content.Height = size.Height
 	}
-	content.Width, content.SizedWidth, content.Align = 0, 0, ""
+	content.Width, content.SizedWidth, content.FullWidth, content.Align = 0, 0, false, ""
 	if kept.Width {
-		content.Width, content.SizedWidth, content.Align = size.Width, size.SizedWidth, size.Align
+		content.Width, content.SizedWidth, content.FullWidth, content.Align = size.Width, size.SizedWidth, size.FullWidth, size.Align
 	}
 }
 

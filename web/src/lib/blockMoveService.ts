@@ -10,6 +10,7 @@ import {
 import { createDurableJobMemory } from "@/lib/durableJobMemory";
 import { waitForDurableJob } from "@/lib/durableJobPolling";
 import { newId } from "@/lib/ids";
+import { holdingHere } from "@/lib/pageBusy";
 import { pageTextStored } from "@/lib/pageTextStored";
 import type { Session } from "@/types";
 
@@ -307,8 +308,11 @@ export function createBlockMoveService(
       );
     };
 
+    // The pages it goes between are held by the person's own move while it runs (lib/pageBusy.ts holdingHere).
+    const letGo = holdingHere([request.sourcePageId, request.destinationPageId]);
     let promise: Promise<BlockMoveResponse>;
     promise = run().finally(() => {
+      letGo();
       request.signal?.removeEventListener("abort", abort);
       if (active.get(key)?.promise === promise) active.delete(key);
     });

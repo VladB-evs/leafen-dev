@@ -3,6 +3,7 @@
   "requestFailed": "Kami tidak dapat menyelesaikan permintaan tersebut. Coba lagi.",
   "serverNotAnswering": "Server tidak merespons",
   "writeUncertain": "Server tidak merespons, sehingga tidak diketahui apakah perubahan ini tersimpan. Data akan dibaca ulang setelah Anda terhubung.",
+  "writeUncertainTryAgain": "Server tidak merespons, jadi tidak diketahui apakah tindakan ini berhasil. Coba lagi setelah terhubung.",
   "serverUnreachable": "Tidak dapat menghubungi server. Coba lagi setelah terhubung.",
   "readUnanswered": "Tidak dapat menghubungi server. Data akan dibaca ulang setelah Anda terhubung.",
   "unreachableOpenPage": "Tidak dapat membuka halaman: server tidak dapat dihubungi.",

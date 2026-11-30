@@ -159,8 +159,9 @@ func dataSourceMoveBackOriginOperations(
 }
 
 // planDataSourceMoveBack takes the source back within one page: the database
-// holding it lets it go first, then the original database takes it, then the
-// databases here that linked it where it went follow it back.
+// holding it lets it go first, then the original database takes it; the
+// databases that linked it where it went follow it back with the change
+// (database_source_membership.go).
 func planDataSourceMoveBack(
 	app core.App, doc *crdt.Doc, current notionDatabaseRowPageAuthorization,
 	origin notionDataSourceMoveTarget, back dataSourceMoveBack,
@@ -169,8 +170,7 @@ func planDataSourceMoveBack(
 	if origin.PageID != pageID {
 		return nil, false, errDatabaseRowPageConflict
 	}
-	linkers, err := dataSourceMoveLinkers(app, holderID, sourceID, origin.ContainerID)
-	if err != nil {
+	if _, err := dataSourceMoveLinkers(app, holderID, sourceID, origin.ContainerID); err != nil {
 		return nil, false, err
 	}
 	holder, removed, err := dataSourceMoveBackHolderOperations(
@@ -185,11 +185,7 @@ func planDataSourceMoveBack(
 	if err != nil {
 		return nil, false, err
 	}
-	followers, err := dataSourceMoveLinkerOperations(app, doc, pageID, origin.OwnerID, linkers, sourceID, origin.ContainerID)
-	if err != nil {
-		return nil, false, err
-	}
-	return append(append(holder, taken...), followers...), removed, nil
+	return append(holder, taken...), removed, nil
 }
 
 // forgetDataSourceMoveDatabase leaves no deleted database behind for the
@@ -317,9 +313,6 @@ func moveDatabaseDataSourceBack(event *core.RequestEvent, ygo *pocketBaseYgoPers
 				return false, forgetDataSourceMoveDatabase(txApp, current.Container.ContainerID)
 			},
 		)
-		if err == nil {
-			err = followDataSourceMoveLinkersElsewhere(event.App, current, current.Container.ContainerID, origin.ContainerID)
-		}
 		if err != nil {
 			return databaseDataSourceError(event, err, "move")
 		}

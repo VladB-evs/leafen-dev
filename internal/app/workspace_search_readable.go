@@ -10,7 +10,9 @@ import (
 // readablePageIDs keeps, of the pages, those the person may read now: a
 // database item is read through the page that holds its database, or by
 // its own sharing where that is unlinked from the database's
-// (database_row_unlinked_access.go), a database held in a page's body and a
+// (database_row_unlinked_access.go) or where the person can't read the
+// database (a guest given one row finds it, as they open it), a database
+// held in a page's body and a
 // database template through the page holding the database, and a page in
 // the trash, or under a trashed page, is left out — a database item sent
 // there itself or with its database too, as a link to it reads it
@@ -121,7 +123,66 @@ func pagesReadableBy(app core.App, principalID string, pageIDs []string, forSear
 			readable[pageID] = true
 		}
 	}
+	// A row read through its database the person can't read is theirs by its
+	// own shares, where it has any (authorizeRowPageRecord).
+	sharedRows, err := searchRowsSharedOnTheirOwn(app, rows, unlinked, readable)
+	if err != nil {
+		return nil, err
+	}
+	for index, pageID := range pageIDs {
+		if !sharedRows[pageID] {
+			continue
+		}
+		if _, inTrash := trashed[trashThrough[index]]; inTrash && forSearch {
+			continue
+		}
+		_, err := pageAccessDespiteHold(authorizePageAccessRole(app, principalID, pageID, pageAccessRoleView))
+		if err != nil && !isPermissionDenied(err) {
+			return nil, err
+		}
+		allowed := err == nil
+		if allowed && forSearch {
+			kept, err := hiddenGrants.keepsFromSearch(app, principalID, pageID)
+			if err != nil {
+				return nil, err
+			}
+			allowed = !kept
+		}
+		readable[pageID] = allowed
+	}
 	return readable, nil
+}
+
+// searchRowsSharedOnTheirOwn keeps, of the database items not read yet that
+// were read through their database, those with shares of their own.
+func searchRowsSharedOnTheirOwn(
+	app core.App, rows map[string]databaseRowSearchSource, unlinked map[string]bool, readable map[string]bool,
+) (map[string]bool, error) {
+	ids := []string{}
+	for rowID := range rows {
+		if !readable[rowID] && !unlinked[rowID] {
+			ids = append(ids, rowID)
+		}
+	}
+	shared := map[string]bool{}
+	if len(ids) == 0 {
+		return shared, nil
+	}
+	encoded, err := json.Marshal(ids)
+	if err != nil {
+		return nil, err
+	}
+	found := []string{}
+	if err := app.DB().NewQuery(`
+		SELECT DISTINCT [[page_id]] FROM {{leafen_page_permissions}}
+		WHERE [[page_id]] IN (SELECT [[value]] FROM json_each({:ids}))
+	`).Bind(dbx.Params{"ids": string(encoded)}).Column(&found); err != nil {
+		return nil, err
+	}
+	for _, id := range found {
+		shared[id] = true
+	}
+	return shared, nil
 }
 
 // trashedDatabaseContainerIDs keeps, of databases held in pages' bodies,

@@ -35,6 +35,8 @@
     "serviceToken": "Қатынау токені",
     "servicePassword": "Құпия сөз",
     "serviceKeyValue": "API кілті",
-    "temporaryPassword": "Уақытша құпия сөз"
+    "temporaryPassword": "Уақытша құпия сөз",
+    "firstLink": "Құпия сөз таңдауға арналған сілтеме",
+    "firstLinkCode": "Сілтеме коды"
   }
 }

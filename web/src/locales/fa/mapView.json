@@ -4,6 +4,7 @@
   "roleDescription": "نقشه",
   "zoomIn": "بزرگ‌نمایی",
   "zoomOut": "کوچک‌نمایی",
-  "pinLimit": "نمایش {{shown}} مکان نخست از {{count}} مکان",
+  "pinLimit_one": "نمایش {{shown}} از {{count}} مکان",
+  "pinLimit_other": "نمایش {{shown}} از {{count}} مکان",
   "naturalEarth": "Natural Earth"
 }

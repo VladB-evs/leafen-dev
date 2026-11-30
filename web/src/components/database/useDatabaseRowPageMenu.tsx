@@ -35,6 +35,7 @@ import { menuKeyHint } from "@/lib/menuKeyHint";
 import { pageMenuRows } from "../lockedPageMenu";
 import { noteUnlockedInThisTab } from "@/lib/pageUnlockSession";
 import { pageMenuGuestRows, pageMenuOffers, type PageMenuRowKey } from "@/lib/pageReaderChrome";
+import { usePageMenuDimmedTips } from "@/lib/dimmedRowTips";
 import { usePageFullAccess } from "@/lib/pageActionAccessContext";
 
 /** The open row page the menu acts on. */
@@ -149,6 +150,8 @@ export function useDatabaseRowPageMenu({
   // Moving it, a guest's read log, contents and export take full access, as a page's "⋯" asks (pageMenuGuestRows).
   const fullAccess = usePageFullAccess(page?.id ?? "", Boolean(page) && !readOnly);
   const guestRows = pageMenuGuestRows(guest, !readOnly && (fullAccess ?? true));
+  // Its rows dimmed for want of full access say why beside them, as a page's (usePageMenuDimmedTips, dimmedRowTips.ts).
+  const dimmedTips = usePageMenuDimmedTips();
   // A template keeps no shares of its own: its connections are read as a page's, all from its database page.
   const shares = useMemo(() => (page && !page.template ? rowPageShares(page.session, page.id) : undefined), [page?.id, page?.session, page?.template]);
   // Read as it changes, so "페이지 사용자 지정" shows a change at its press, made here or on another of the database's pages.
@@ -252,7 +255,7 @@ export function useDatabaseRowPageMenu({
           onImport && lockRows.import && offers("import") ? item(show, "import", t("rowMenu:actions.import"), <ImportIcon size="regular" aria-hidden="true" />, () => { onClose(); onImport(); },
             { disabled: readOnly, data: { "data-row-page-import": "" } }) : null,
           onExport ? item(show, "export", t("rowMenu:actions.export"), <ExportIcon size="regular" aria-hidden="true" />, () => { onExport(); onClose(); },
-            { disabled: !guestRows.contents, data: { "data-page-export-action": "" } }) : null,
+            { disabled: !guestRows.contents, data: { "data-page-export-action": "", ...(guestRows.contents ? {} : dimmedTips.export) } }) : null,
           // Leafen's read log follows the export, as in a page's menu (RowMenuActions).
           !page.template && !readOnly && guestRows.readLog ? item(show, "read-log", t("rowMenu:actions.readLog"), <EyeIcon size="regular" aria-hidden="true" />,
             () => { onClose(); requestReadLogDialog({ workspaceId: page.workspaceId, scope: `page:${page.id}` }); },
@@ -277,12 +280,13 @@ export function useDatabaseRowPageMenu({
       sendable ? item(visible, "send", t("rowMenu:actions.send"), <SendIcon size="regular" aria-hidden="true" />,
         () => { onClose(); requestSendItemDialog({ rowId: page.id, title: page.title, workspaceId: page.workspaceId, dataSourceId: page.dataSourceId ?? "" }); }, { data: { "data-row-page-send": "" } }) : null,
       item(visible, "contents", t("rowMenu:actions.copyContents"), <ClipboardIcon size="regular" aria-hidden="true" />, () => void copyContents(),
-        { disabled: !guestRows.contents, data: { "data-page-copy-contents": "" } }),
+        { disabled: !guestRows.contents, data: { "data-page-copy-contents": "", ...(guestRows.contents ? {} : dimmedTips.contents) } }),
       onDuplicate && lockRows.duplicate && offers("duplicate") ? item(visible, "duplicate", t("rowMenu:actions.duplicate"), <Copy size="regular" aria-hidden="true" />, () => void onDuplicate(),
         { hint: menuKeyHint("⌘D"), disabled: readOnly }) : null,
       // A locked page can't move, nor go back to an earlier version, as a page's menu (lockedPageMenu.ts).
       onMove && lockRows.move && offers("move") ? (
         <DatabaseRowMoveSubmenu key="move" data-menu-label={t("rowMenu:actions.moveTo")} busy={busy} disabled={readOnly || !guestRows.move} hint={menuKeyHint("⌘⇧P")} moveTargets={moveTargets}
+          tip={readOnly || guestRows.move ? undefined : dimmedTips.move}
           searchMoveTargets={searchMoveTargets} onMove={onMove} onPreviewMove={onPreviewMove} onOpen={onOpenMove} />
       ) : null,
       // The history and the updates are found by their own words too (pageMenuSearchWords: "2.0", "수정").

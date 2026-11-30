@@ -4,7 +4,9 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"maps"
 	"math"
+	"slices"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -69,7 +71,14 @@ func pageHistoryVersionDatabases(
 			_, held := now[id]
 			if ok && !database.FullPage {
 				sourceID, _ := entry.Content["dataSourceId"].(string)
+				database.DataSourceID = sourceID
 				if err := fillPageHistoryDatabaseTable(app, &database, sourceID, state.Databases[sourceID], at); err != nil {
+					return err
+				}
+				if database.Sources, err = pageHistoryDatabaseSources(app, id, entry); err != nil {
+					return err
+				}
+				if err := fillPageHistoryDatabaseSourceTables(app, pageID, &database, state.Databases, at); err != nil {
 					return err
 				}
 				if database.Views, err = pageHistoryDatabaseViews(app, id); err != nil {
@@ -90,6 +99,14 @@ func pageHistoryVersionDatabases(
 						app, database, sourceID, state.Databases[sourceID], nowStates[sourceID],
 					); err != nil {
 						return err
+					}
+					database.Unchanged = database.Unchanged && pageHistoryDatabaseMembersUnchanged(entry, now[id])
+					if database.Unchanged {
+						if database.Unchanged, err = pageHistoryDatabaseOtherSourcesUnchanged(
+							app, entry, database, state.Databases, nowStates, at,
+						); err != nil {
+							return err
+						}
 					}
 				}
 			}
@@ -117,9 +134,10 @@ func pageHistoryVersionDatabases(
 	return append(databases, later...), nil
 }
 
-// pageHistoryDatabaseUnchanged is whether an inline database reads now as
-// a version left it: its name, properties and views as the page keeps them,
-// and its rows with their values, so restoring it would change nothing.
+// pageHistoryDatabaseUnchanged is whether an inline database's source reads
+// now as a version left it: its name, properties and views as the restore
+// reads them (pageHistoryDatabaseStatesSame), and its rows with their
+// values, so restoring it would change nothing.
 // Notion's restore asks about a page's databases only then (seen
 // 2026-11-07: no option for a version whose table is the one now, the
 // option for one whose rows read otherwise). A table with more rows than a
@@ -132,12 +150,7 @@ func pageHistoryDatabaseUnchanged(
 	if then.HasMoreRows {
 		return false, nil
 	}
-	left, leftErr := json.Marshal(thenState)
-	right, rightErr := json.Marshal(nowState)
-	if leftErr != nil || rightErr != nil {
-		return false, errors.Join(leftErr, rightErr)
-	}
-	if string(left) != string(right) {
+	if !pageHistoryDatabaseStatesSame(thenState, nowState) {
 		return false, nil
 	}
 	now := pageHistoryDatabaseWire{}
@@ -147,12 +160,72 @@ func pageHistoryDatabaseUnchanged(
 	if now.HasMoreRows {
 		return false, nil
 	}
-	left, leftErr = json.Marshal(then.Rows)
-	right, rightErr = json.Marshal(now.Rows)
+	left, leftErr := json.Marshal(then.Rows)
+	right, rightErr := json.Marshal(now.Rows)
 	if leftErr != nil || rightErr != nil {
 		return false, errors.Join(leftErr, rightErr)
 	}
 	return string(left) == string(right), nil
+}
+
+// pageHistoryDatabaseMembersUnchanged is whether a database holds the sources
+// it held then, as its own and as linked tabs. One that owned a source then
+// that another database owns now reads as changed, as Notion's restore counts
+// it (seen 2026-11-30): restored, it shows that source's tabs of then again
+// (page_history_linked_source_views.go).
+func pageHistoryDatabaseMembersUnchanged(then, now structuralBlockMetadata) bool {
+	before, readBefore := pageHistoryDatabaseContent(then)
+	after, readAfter := pageHistoryDatabaseContent(now)
+	return readBefore && readAfter && slices.Equal(before.ownDataSourceIDs(), after.ownDataSourceIDs()) &&
+		maps.Equal(before.linkedSourceContainers(), after.linkedSourceContainers())
+}
+
+// pageHistoryDatabaseOtherSourcesUnchanged is whether each source a database
+// owned then past its first reads now as the version left it, as the first
+// is read (pageHistoryDatabaseUnchanged): its name, properties and views, and
+// its rows with their values, from its table then (Sources). A restore with
+// the databases takes every source's rows back, and Notion's restore counts a
+// database whose second source alone had a row renamed since among those it
+// restores (seen 2026-11-30).
+func pageHistoryDatabaseOtherSourcesUnchanged(
+	app core.App, entry structuralBlockMetadata, database pageHistoryDatabaseWire,
+	thenStates, nowStates map[string]pageHistoryDatabaseState, at int64,
+) (bool, error) {
+	content, read := pageHistoryDatabaseContent(entry)
+	if !read {
+		return false, nil
+	}
+	own := content.ownDataSourceIDs()
+	others := own[min(1, len(own)):]
+	// Their names, properties and views first, which read no rows.
+	for _, sourceID := range others {
+		if !pageHistoryDatabaseStatesSame(thenStates[sourceID], nowStates[sourceID]) {
+			return false, nil
+		}
+	}
+	for _, sourceID := range others {
+		index := slices.IndexFunc(database.Sources, func(source pageHistoryDatabaseWire) bool { return source.DataSourceID == sourceID })
+		then := pageHistoryDatabaseWire{}
+		if index >= 0 {
+			then = database.Sources[index]
+		} else if err := fillPageHistoryDatabaseTable(app, &then, sourceID, thenStates[sourceID], at); err != nil {
+			return false, err
+		}
+		unchanged, err := pageHistoryDatabaseUnchanged(app, then, sourceID, thenStates[sourceID], nowStates[sourceID])
+		if err != nil || !unchanged {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+func pageHistoryDatabaseContent(entry structuralBlockMetadata) (databaseContainerBlockContent, bool) {
+	encoded, err := json.Marshal(entry.Content)
+	if err != nil {
+		return databaseContainerBlockContent{}, false
+	}
+	content, err := parseDatabaseContainerBlockContent(encoded)
+	return content, err == nil
 }
 
 func pageHistoryLaterDatabases(
@@ -170,6 +243,11 @@ func pageHistoryLaterDatabases(
 		database, ok, err := pageHistoryDatabaseOf(app, id, now[id])
 		if err != nil {
 			return nil, err
+		}
+		if ok && !database.FullPage {
+			if database.Sources, err = pageHistoryDatabaseSources(app, id, now[id]); err != nil {
+				return nil, err
+			}
 		}
 		if ok {
 			database.Later = true
@@ -211,17 +289,22 @@ func pageHistoryDatabaseOf(
 }
 
 // pageHistoryDatabaseViews names a database block's view tabs in their
-// order, which a full-page database's preview shows over its table as
-// Notion's does (seen 2026-11-05). They are its views now: the history keeps
-// rows and properties, not views.
+// order, each with the source it shows, which a full-page database's preview
+// shows over its table as Notion's does (seen 2026-11-05), and an inline one
+// of several sources or views over the table of the tab chosen (seen
+// 2026-11-30). They are its views now, by their IDs, as a tab chosen there is
+// the person's view of the database: the history keeps rows and properties,
+// not views.
 func pageHistoryDatabaseViews(app core.App, blockID string) ([]pageHistoryDatabaseViewWire, error) {
 	stored := []struct {
-		Name   string `db:"name"`
-		Type   string `db:"type"`
-		Config string `db:"config"`
+		ID       string `db:"id"`
+		Name     string `db:"name"`
+		Type     string `db:"type"`
+		Config   string `db:"config"`
+		SourceID string `db:"data_source_id"`
 	}{}
 	if err := app.DB().NewQuery(`
-		SELECT [[view]].[[name]], [[view]].[[type]], [[view]].[[config]]
+		SELECT [[view]].[[id]], [[view]].[[name]], [[view]].[[type]], [[view]].[[config]], [[view]].[[data_source_id]]
 		FROM {{leafen_database_container_views}} AS [[membership]]
 		JOIN {{leafen_database_views}} AS [[view]] ON [[view]].[[id]] = [[membership]].[[view_id]]
 		WHERE [[membership]].[[container_id]] = {:containerId}
@@ -236,7 +319,8 @@ func pageHistoryDatabaseViews(app core.App, blockID string) ([]pageHistoryDataba
 			continue
 		}
 		views = append(views, pageHistoryDatabaseViewWire{
-			Name: view.Name, Type: view.Type, PropertyWidths: pageHistoryViewPropertyWidths(view.Config),
+			ID: view.ID, Name: view.Name, Type: view.Type, PropertyWidths: pageHistoryViewPropertyWidths(view.Config),
+			DataSourceID: view.SourceID, Display: pageHistoryViewDisplay(view.Config),
 		})
 	}
 	return views, nil
@@ -261,4 +345,32 @@ func pageHistoryViewPropertyWidths(config string) map[string]float64 {
 		return nil
 	}
 	return widths
+}
+
+// pageHistoryViewDisplayKeys are the settings of a view that say how it lays
+// its rows out, which a version's preview draws it by as the view draws it:
+// a list's, a board's and a gallery's shown properties and their order, a
+// board's grouping, its cards' size and its columns' colors. What it filters
+// or sorts, and anything else it keeps, stay out.
+var pageHistoryViewDisplayKeys = []string{
+	"visibleProperties", "hiddenProperties", "propertyOrder", "notionViewId", "notionPropertySettings",
+	"groupBy", "groupByMode", "hiddenGroups", "boardColumnColors", "cardSize", "cardLayout", "showPageIcons", "wrap",
+}
+
+// pageHistoryViewDisplay reads a view's layout settings (pageHistoryViewDisplayKeys).
+func pageHistoryViewDisplay(config string) map[string]any {
+	parsed := map[string]any{}
+	if json.Unmarshal([]byte(config), &parsed) != nil {
+		return nil
+	}
+	display := map[string]any{}
+	for _, key := range pageHistoryViewDisplayKeys {
+		if value, ok := parsed[key]; ok && value != nil {
+			display[key] = value
+		}
+	}
+	if len(display) == 0 {
+		return nil
+	}
+	return display
 }

@@ -13,7 +13,9 @@
     "content": "תוכן",
     "search": "חיפוש"
   },
-  "activeMembersChart": "חברים פעילים בכל יום; {{count}} היום",
+  "activeMembersChart_one": "חברים פעילים בכל יום; {{count}} היום",
+  "activeMembersChart_two": "חברים פעילים בכל יום; {{count}} היום",
+  "activeMembersChart_other": "חברים פעילים בכל יום; {{count}} היום",
   "activeMembersOverTime": "חברים פעילים לאורך זמן",
   "engagement": "מעורבות משתמשים",
   "activeMembersCount_one": "{{count}} חבר/ה פעיל/ה",

@@ -19,6 +19,10 @@
       "caption": "Din telefon, personer du arbetar med och AI-appar som Claude öppnar Leafen på den adressen."
     }
   ],
+  "networkScene": {
+    "title": "Bara det här nätverket, just nu",
+    "caption": "Just nu öppnar telefoner och datorer i samma nätverk Leafen. Utanför nätverket kommer de inte in."
+  },
   "mock": {
     "pageTitle": "Komma igång",
     "unreachable": "Webbplatsen kan inte nås",

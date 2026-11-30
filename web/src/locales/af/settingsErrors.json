@@ -3,6 +3,7 @@
   "requestFailed": "Ons kon nie daardie versoek voltooi nie. Probeer asseblief weer.",
   "serverNotAnswering": "Die bediener antwoord nie",
   "writeUncertain": "Die bediener het nie geantwoord nie, so dit is onbekend of dit gestoor is. Dit word weer gelees sodra jy verbind is.",
+  "writeUncertainTryAgain": "Die bediener het nie geantwoord nie, so dit is nie bekend of dit deurgegaan het nie. Probeer weer sodra dit gekoppel is.",
   "serverUnreachable": "Kan nie die bediener bereik nie. Probeer weer sodra daar verbinding is.",
   "readUnanswered": "Kan nie die bediener bereik nie. Dit word weer gelees sodra jy verbind is.",
   "unreachableOpenPage": "Kon nie die bladsy oopmaak nie: die bediener kan nie bereik word nie.",

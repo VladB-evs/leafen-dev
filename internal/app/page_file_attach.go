@@ -48,6 +48,9 @@ func attachPageBlockFileRoute(event *core.RequestEvent) error {
 	}
 	pageID, blockID := strings.TrimSpace(event.Request.PathValue("pageId")), strings.TrimSpace(event.Request.PathValue("blockId"))
 	if _, err := authorizePageBody(event.App, user.Id, pageID, permissionWorkspaceWrite); err != nil {
+		if answered, answer := answerPageWrite(event, user.Id, pageID, err, false, "page-file-attach"); answered {
+			return answer
+		}
 		return refusalUnlessStorage(err, func() error { return apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.") })
 	}
 	input := pageFileAttachInput{}
@@ -61,7 +64,7 @@ func attachPageBlockFileRoute(event *core.RequestEvent) error {
 	if _, managed := graphManagedFileBlockTypes[block.Type]; !found || block.PageID != pageID || !managed {
 		return apiError(event, http.StatusNotFound, errorCodePageFileSaveInvalid, "No file block there.")
 	}
-	record, ok, err := pageFileUploaded(event, user.Id, block, input.FileID)
+	record, ok, err := pageFileUploaded(event, user.Id, block.WorkspaceID, input.FileID)
 	if !ok {
 		return err
 	}
@@ -73,7 +76,7 @@ func attachPageBlockFileRoute(event *core.RequestEvent) error {
 	_, err = persistence.applyContentGraphMutationContext(
 		event.Request.Context(), user.Id, block.PageID,
 		graphMutationInput{MutationID: "file-attach:" + security.RandomString(20)},
-		contentGraphMutationHooks{
+		pageFileWrite(contentGraphMutationHooks{
 			Authorize: func(txApp core.App) (pageAuthorization, error) {
 				return authorizePageBody(txApp, user.Id, block.PageID, permissionWorkspaceWrite)
 			},
@@ -103,10 +106,13 @@ func attachPageBlockFileRoute(event *core.RequestEvent) error {
 					Block: &graphBlock{ID: current.ID, ParentID: parent, Position: current.Position, Type: current.Type, Content: encoded},
 				}}}, nil
 			},
-		},
+		}),
 	)
 	if errors.Is(err, errPageFileAttachTaken) {
 		return apiError(event, http.StatusConflict, errorCodePageFileSaveInvalid, "The block holds another file or link now.")
+	}
+	if answered, answer := answerPageWrite(event, user.Id, block.PageID, err, false, "page-file-attach"); answered {
+		return answer
 	}
 	if err != nil {
 		return apiError(event, http.StatusBadRequest, errorCodePageFileSaveInvalid, "The file couldn't be put in the block.")

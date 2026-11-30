@@ -93,12 +93,18 @@ func mcpSQLiteColumns(property notionMCPDataSourceProperty) []mcpSQLiteColumn {
 		return []mcpSQLiteColumn{{Name: name, SQLType: "TEXT", Comment: comment}}
 	}
 	switch property.Type {
-	case graphValueTypeTitle, graphValueTypeRichText, graphValueTypeURL, graphValueTypeEmail, graphValueTypePhone,
-		graphValueTypeCreatedBy, graphValueTypeLastEditedBy:
+	case graphValueTypeTitle, graphValueTypeRichText, graphValueTypeURL, graphValueTypeEmail, graphValueTypePhone:
 		return text("")
+	case graphValueTypeCreatedBy, graphValueTypeLastEditedBy:
+		return text(mcpSQLitePersonNote)
 	case graphValueTypeNumber:
 		return []mcpSQLiteColumn{{Name: name, SQLType: "FLOAT"}}
 	case graphValueTypeUniqueID:
+		// One with a prefix reads as its text, "BUG-6" (mcpDatabasePropertyParts):
+		// declared INTEGER, = 6 found none and it sorted as text (2026-11-29).
+		if prefix, _ := property.Config["idPrefix"].(string); strings.TrimSpace(prefix) != "" {
+			return text(mcpSQLitePrefixedIDNote(strings.TrimSpace(prefix)))
+		}
 		return []mcpSQLiteColumn{{Name: name, SQLType: "INTEGER"}}
 	case graphValueTypeSelect:
 		return text("one of " + mcpSQLiteList(mcpOptionNames(mcpPropertyOptions(property.Config))))

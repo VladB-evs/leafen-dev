@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Dette er en midlertidig adresse: den endres hver gang Leafen starter på nytt (etter en oppdatering, eller en omstart av denne datamaskinen eller av Docker) og når tunnelen slås av og på, og da slutter agenter, telefoner og lenker som bruker den å virke. For en adresse som blir værende, bruk ditt eget domene, din egen Cloudflare-tunnel eller Tailscale i Innstillinger → Server → Tilgang utenfra.",
   "serverBusy": "Serveren var for opptatt til å utføre dette. Prøv på nytt om et øyeblikk.",
   "retry": "Prøv på nytt",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Du har ikke lagt til denne appen ennå. Du kan legge den til selv i applisten.",
       "notGrantedManager": "Du er ikke blant personene som kan bruke denne appen ennå. Velg hvem som kan bruke den i Server → Apper.",
       "otherOrganization": "Denne appen brukes i en annen av organisasjonene dine, ikke i dette arbeidsområdet.",
+      "guest": "Du er gjest her, så du kan ikke bruke apper: de er for medlemmer av arbeidsområdet. En administrator kan først legge deg til i et arbeidsområde som medlem.",
       "openServerApps": "Åpne Server → Apper",
       "browseApps": "Bla gjennom apper"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Kunne ikke opprette app-passordet",
       "revokeFailed": "Kunne ikke trekke tilbake app-passordet",
       "limit": "En app kan ha opptil 20 passord. Trekk tilbake ett du ikke bruker.",
-      "near": "Du kan opprette {{left}} passord til for denne appen (opptil {{limit}} per app). Trekk tilbake dem du ikke bruker.",
+      "near_one": "Du kan opprette {{count}} passord til for denne appen (opptil {{limit}} per app). Tilbakekall dem du ikke bruker.",
+      "near_other": "Du kan opprette {{count}} passord til for denne appen (opptil {{limit}} per app). Tilbakekall dem du ikke bruker.",
       "full": "Denne appen har nådd passordgrensen (opptil {{limit}} per app). Trekk tilbake ett du ikke bruker før du oppretter et nytt.",
       "stored": "Filer du beholder via denne appen: {{used}}",
       "storedOf": "Filer du beholder via denne appen: {{used}} av {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "din tidssone",
       "failed": "Kunne ikke endre tidsplanen",
       "cron": {
-        "minutes": "hvert {{count}}. minutt",
+        "minutes_one": "hvert {{count}}. minutt",
+        "minutes_other": "hvert {{count}}. minutt",
         "hourly": "hver time ved :{{minute}}",
         "daily": "hver dag kl. {{time}}",
         "weekdays": "hverdager kl. {{time}}",
@@ -322,6 +326,7 @@
     "busy": "Serveren er opptatt, så appen ble ikke åpnet. Prøv på nytt om et øyeblikk.",
     "mark": "App",
     "actionDone": "Kjørte «{{name}}» ({{app}})",
+    "actionGoesOn": "Fortsett «{{name}}» i {{app}}",
     "actionRunning": "Kjører «{{name}}» …",
     "actionRunningDismiss": "Avvis",
     "stopped": "Denne appen er stoppet nå. Bare en administrator kan starte den igjen.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Endringene som er gjort her siden siste lagring, vil gå tapt.",
     "closeWithoutSaving": "Lukk uten å lagre",
     "editingEnded": "Du kan ikke lenger redigere denne siden, så endringer her blir ikke lagret.",
+    "pageLocked": "Denne siden er låst, så endringer her blir ikke lagret. Hvis du vil redigere, låser du den opp fra «Låst» øverst på siden.",
+    "pageLockedKept": "Denne siden var låst, så endringene dine ble ikke lagret. Lås den opp fra «Låst» øverst på siden og lagre på nytt, eller last ned det du prøvde å lagre.",
     "appGone": "Denne appen er fjernet fra serveren, så endringer her kan ikke lagres. Lagre i appen for å laste dem ned som en fil.",
     "appGoneKept": "Denne appen er fjernet fra serveren, så endringer her kan ikke lagres. Du kan laste ned det du prøvde å lagre, som en fil.",
     "downloadEdits": "Last ned som fil",
@@ -399,12 +406,14 @@
     "url": "Skriv inn en fullstendig nettadresse som begynner med http:// eller https://.",
     "atLeast": "Skriv inn {{min}} eller mer.",
     "atMost": "Skriv inn {{max}} eller mindre.",
-    "tooShort": "Skriv inn minst {{count}} tegn.",
+    "tooShort_one": "Skriv inn minst {{count}} tegn.",
+    "tooShort_other": "Skriv inn minst {{count}} tegn.",
     "check": "Kontroller det du skrev inn."
   },
   "dontAskAgain": "Ikke spør meg på nytt",
   "listNames": {
     "two": "{{first}} og {{second}}",
-    "more": "{{first}} og {{others}} andre"
+    "more_one": "{{first}} og {{count}} annen",
+    "more_other": "{{first}} og {{count}} andre"
   }
 }

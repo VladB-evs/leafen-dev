@@ -3,12 +3,16 @@
 // bundle and hands it to Leafen.
 import { connect } from "./leafen-app-sdk.js";
 import { markdownToolBundle } from "./markdown-tools.js";
-import { fill, strings } from "./strings.js";
+import { countsLine, say, strings } from "./strings.js";
+import { nameScreen } from "./screen-words.js";
 import { ZipError } from "./zip.js";
 
 const app = await connect();
-const text = strings(app.context.locale);
+const text = strings(app.context);
+nameScreen(app.context);
 const $ = (id) => document.getElementById(id);
+// The tool an export came from, by its own name in every language.
+const TOOL_NAMES = { bear: "Bear", joplin: "Joplin", roam: "Roam", markdown: "Markdown" };
 document.documentElement.dataset.theme = app.context.theme;
 app.onTheme((theme) => { document.documentElement.dataset.theme = theme; });
 $("pick-label").textContent = text.markdownPick;
@@ -32,9 +36,9 @@ $("file").addEventListener("change", async () => {
   $("summary").hidden = true;
   $("choose").textContent = file.name;
   try {
-    made = await markdownToolBundle(file, { labels: text, progress: (done, total) => state(fill(text.markdownReading, { done, total })) });
-    $("summary-title").textContent = `${made.name} · ${text.markdownTool[made.tool]}`;
-    $("summary-counts").textContent = fill(text.counts, made.counts);
+    made = await markdownToolBundle(file, { labels: text, progress: (done, total) => state(say(app.context, "markdownReading", { done, total })) });
+    $("summary-title").textContent = `${made.name} · ${TOOL_NAMES[made.tool]}`;
+    $("summary-counts").textContent = countsLine(app.context, [["countPages", made.counts.pages], ["countFiles", made.counts.files]]);
     $("summary-again").textContent = text.markdownAgain;
     $("summary-again").hidden = !(app.context.importSource?.earlier ?? []).includes(made.sourceId);
     $("summary-losses").replaceChildren(...made.losses.map((loss) => {
@@ -47,7 +51,7 @@ $("file").addEventListener("change", async () => {
     state("");
   } catch (error) {
     const reason = error instanceof ZipError ? (error.message === "not-zip" ? text.notZip : error.message) : error.message;
-    state(fill(text.failed, { reason }), "error");
+    state(say(app.context, "failed", { reason }), "error");
   }
 });
 $("go").addEventListener("click", async () => {
@@ -59,7 +63,7 @@ $("go").addEventListener("click", async () => {
     await app.importBundle(made.blob);
     state(text.taken);
   } catch (error) {
-    state(fill(text.failed, { reason: error.message }), "error");
+    state(say(app.context, "failed", { reason: error.message }), "error");
     $("go").disabled = false;
     $("choose").disabled = false;
   }

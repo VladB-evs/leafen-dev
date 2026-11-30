@@ -115,7 +115,7 @@ func uploadAppPackageRoute(event *core.RequestEvent) error {
 	// The package goes to disk as it arrives, up to the server's limit, and
 	// is read from there, its files spooled beside it.
 	limit := appPackageLimit(event.App)
-	spool, err := os.MkdirTemp("", "leafen-app-package-")
+	spool, err := serverSpoolDir(event.App.DataDir(), "app-package")
 	if err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeAppPackageInvalid, "The package couldn't be kept.", err)
 	}
@@ -168,7 +168,7 @@ func respondAppPackageReview(event *core.RequestEvent, hash string) error {
 		PackageHash: stored.Hash, AppID: manifest.ID, Slug: manifest.Slug, Version: manifest.Version, IconURL: appPackageIcon(event.App, stored.Hash, manifest),
 		Name: manifest.Name, Description: appTextOrEmpty(manifest.Description), Developer: appDeveloper(manifest),
 		Trust: stored.Trust, Size: stored.Size, FileCount: stored.FileCount, Permissions: appPackagePermissions(event.App, stored.Hash, manifest),
-		PermissionsHash: appPermissionsHash(manifest), NeedsLeafen: appNeedsLeafen(manifest), NameLooksLike: appNameLooksLike(manifest, stored.Trust),
+		PermissionsHash: appPermissionsHash(manifest), NeedsLeafen: appNeedsLeafen(manifest), NameLooksLike: appNameLooksLike(event.App, manifest, stored.Trust),
 	}
 	// A version a trusted catalog revoked says so as soon as it is uploaded.
 	revocations, err := appCatalogRevocations(event.App)
@@ -398,9 +398,7 @@ func restoreAppRoute(event *core.RequestEvent) error {
 // behind. The returned shutdown stops all of it.
 func startAppPlatformUpkeep(app core.App) func(context.Context) error {
 	background := newAppPlatformBackground(app)
-	startAppWorkerExecutor(app, background)
-	startAppUsageSaving(app, background)
-	startAppLongRunner(app, background)
+	startAppPlatformWorkers(app, background)
 	background.run(func(ctx context.Context) {
 		ticker := time.NewTicker(time.Hour)
 		defer ticker.Stop()
@@ -475,7 +473,7 @@ func projectAppInstall(app core.App, install storedAppInstall) (appInstallWire, 
 	if err := showAppInstallStopReason(app, install, &wire); err != nil {
 		return appInstallWire{}, err
 	}
-	showAppDataFailures(app, install, &wire)
+	showAppInstallNotes(app, install, &wire)
 	return wire, nil
 }
 

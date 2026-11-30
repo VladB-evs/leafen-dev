@@ -108,6 +108,17 @@ func suggestionCreateProblem(input suggestionCreateInput, units []uint16, validM
 		case utf8.RuneCountInString(input.Text) > maxGraphTextCharacters:
 			return fmt.Sprintf("text is over %d characters", maxGraphTextCharacters)
 		}
+	case textSuggestionWithdraw:
+		switch {
+		case input.Text != "" || len(input.Marks) != 0 || input.BlockType != "" || input.FirstChild:
+			return "a withdraw sends no text, marks, blockType or firstChild: it covers offset and length, or names newBlockId"
+		case input.NewBlockID != "" && (input.Offset != 0 || input.Length != 0):
+			return "a withdraw of a suggested block names newBlockId alone: no offset or length"
+		case input.NewBlockID != "" && commentIdentifierProblem("newBlockId", input.NewBlockID) != "":
+			return commentIdentifierProblem("newBlockId", input.NewBlockID) + ": your own suggested block the withdraw removes"
+		case input.NewBlockID == "" && input.Length == 0:
+			return "a withdraw covers length 1 or more units from offset, or names your own suggested block as newBlockId"
+		}
 	case textSuggestionDelete, textSuggestionFormat:
 		switch {
 		case input.Length == 0:
@@ -148,10 +159,10 @@ func suggestionCreateProblem(input suggestionCreateInput, units []uint16, validM
 	case textSuggestionRemove:
 		return suggestionRemovalProblem(input)
 	default:
-		return fmt.Sprintf("kind %q isn't insert, delete, replace, format, block, split, turn or remove", input.Kind)
+		return fmt.Sprintf("kind %q isn't insert, delete, replace, format, withdraw, block, split, turn or remove", input.Kind)
 	}
 	if input.Kind != textSuggestionBlock && input.Kind != textSuggestionSplit && input.Kind != textSuggestionTurn &&
-		(input.NewBlockID != "" || input.BlockType != "" || input.FirstChild) {
+		input.Kind != textSuggestionWithdraw && (input.NewBlockID != "" || input.BlockType != "" || input.FirstChild) {
 		return "newBlockId, blockType and firstChild go with a block or split suggestion, blockType with kind \"turn\" too"
 	}
 	if len(input.BlockIDs) != 0 {

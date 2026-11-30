@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "This is a temporary address: it changes each time Leafen starts again (after an update, or a restart of this computer or of Docker) and when the tunnel is turned off and on, and then agents, phones and links that use it stop working. For an address that stays, use your own domain, your own Cloudflare tunnel or Tailscale in Settings → Server → Access from outside.",
   "serverBusy": "The server was too busy to do this. Try again in a moment.",
   "retry": "Try again",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "You haven’t added this app yet. You can add it yourself in the apps list.",
       "notGrantedManager": "You aren’t among the people who may use this app yet. Choose who may use it in Server → Apps.",
       "otherOrganization": "This app is used in another of your organizations, not in this workspace’s.",
+      "guest": "You’re a guest here, so you can’t use apps: they’re for workspace members. An administrator can add you to a workspace as a member first.",
       "openServerApps": "Open Server → Apps",
       "browseApps": "Browse apps"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Couldn’t make the app password",
       "revokeFailed": "Couldn’t revoke the app password",
       "limit": "An app can have up to 20 passwords. Revoke one you don’t use.",
-      "near": "You can create {{left}} more passwords for this app (up to {{limit}} per app). Revoke ones you don’t use.",
+      "near_one": "You can create {{count}} more password for this app (up to {{limit}} per app). Revoke ones you don’t use.",
+      "near_other": "You can create {{count}} more passwords for this app (up to {{limit}} per app). Revoke ones you don’t use.",
       "full": "This app has reached its password limit (up to {{limit}} per app). Revoke one you don’t use before creating another.",
       "stored": "Files you keep through this app: {{used}}",
       "storedOf": "Files you keep through this app: {{used}} of {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "your time zone",
       "failed": "The schedule couldn’t be changed",
       "cron": {
-        "minutes": "every {{count}} minutes",
+        "minutes_one": "every {{count}} minute",
+        "minutes_other": "every {{count}} minutes",
         "hourly": "every hour at :{{minute}}",
         "daily": "every day at {{time}}",
         "weekdays": "weekdays at {{time}}",
@@ -322,6 +326,7 @@
     "busy": "The server is busy, so the app didn’t open. Try again in a moment.",
     "mark": "App",
     "actionDone": "Ran “{{name}}” ({{app}})",
+    "actionGoesOn": "Continue “{{name}}” in {{app}}",
     "actionRunning": "Running “{{name}}”…",
     "actionRunningDismiss": "Dismiss",
     "stopped": "This app is stopped right now. Only an administrator can bring it back.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "The changes made here since the last save will be lost.",
     "closeWithoutSaving": "Close without saving",
     "editingEnded": "You can no longer edit this page, so changes here won’t be saved.",
+    "pageLocked": "This page is locked, so changes here won’t be saved. To edit, unlock it from “Locked” at the top of the page.",
+    "pageLockedKept": "This page was locked, so your changes weren’t saved. Unlock it from “Locked” at the top of the page and save again, or download what you tried to save.",
     "appGone": "This app was removed from the server, so changes here can’t be saved. Save in the app to download them as a file.",
     "appGoneKept": "This app was removed from the server, so changes here can’t be saved. You can download what you tried to save as a file.",
     "downloadEdits": "Download as a file",
@@ -399,12 +406,14 @@
     "url": "Enter a full URL starting with http:// or https://.",
     "atLeast": "Enter {{min}} or more.",
     "atMost": "Enter {{max}} or less.",
-    "tooShort": "Enter at least {{count}} characters.",
+    "tooShort_one": "Enter at least {{count}} character.",
+    "tooShort_other": "Enter at least {{count}} characters.",
     "check": "Check what you entered."
   },
   "dontAskAgain": "Don’t ask again",
   "listNames": {
     "two": "{{first}} and {{second}}",
-    "more": "{{first}}, and {{others}} others"
+    "more_one": "{{first}}, and {{count}} other",
+    "more_other": "{{first}}, and {{count}} others"
   }
 }

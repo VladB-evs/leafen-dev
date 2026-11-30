@@ -35,6 +35,8 @@
     "serviceToken": "Token ɗin shiga",
     "servicePassword": "Kalmar sirri",
     "serviceKeyValue": "Maɓallin API",
-    "temporaryPassword": "Kalmar sirri ta wucin gadi"
+    "temporaryPassword": "Kalmar sirri ta wucin gadi",
+    "firstLink": "Hanyar haɗi don zaɓar kalmar sirri",
+    "firstLinkCode": "Lambar hanyar haɗin"
   }
 }

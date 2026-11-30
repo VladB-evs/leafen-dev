@@ -175,12 +175,11 @@ function AgentGrantPicker({ value, disabled, phone, onChange }: { value: AgentGr
   // 268px across of 45px rows, the 17px choice 16px in and its ✓ 16px from
   // the end (TopBarShareAdvanced.module.css).
   if (phone) return <>
-    <button type="button" className={phoneCss.advancedRow} disabled={disabled} data-share-agent-grant={value} aria-haspopup="dialog"
+    <button type="button" className={`${phoneCss.advancedRow} ${advanced.grantRow}`} disabled={disabled} data-share-agent-grant={value} aria-haspopup="dialog"
       aria-expanded={choosing} onClick={() => setChoosing(true)}>
       <span className={phoneCss.generalTile}><ConnectionsIcon size="regular" aria-hidden="true" /></span>
-      <span>{t("whoCanGrantAgents")}</span>
-      <span className={phoneCss.advancedValue}>{label(value)}</span>
-      {disabled ? null : <ChevronRight size="small" aria-hidden="true" />}
+      <span className={advanced.grantName}>{t("whoCanGrantAgents")}</span>
+      <span className={`${phoneCss.advancedValue} ${advanced.grantValue}`}>{label(value)}{disabled ? null : <ChevronRight size="small" aria-hidden="true" />}</span>
     </button>
     {choosing ? <PhoneSheet title={null} label={t("whoCanGrantAgents")} bodyClassName={advanced.agentGrantSheet}
       onClose={() => setChoosing(false)} data={{ "data-share-agent-grant-sheet": "" }}>
@@ -192,10 +191,10 @@ function AgentGrantPicker({ value, disabled, phone, onChange }: { value: AgentGr
     </PhoneSheet> : null}
   </>;
   return <>
-    <button {...buttonProps} ref={trigger} className={advanced.advancedRow} data-share-agent-grant={value}>
+    <button {...buttonProps} ref={trigger} className={`${advanced.advancedRow} ${advanced.grantRow}`} data-share-agent-grant={value}>
       <span className={advanced.advancedTile}><ConnectionsIcon size="regular" aria-hidden="true" /></span>
-      <span>{t("whoCanGrantAgents")}</span>
-      <span className={advanced.advancedValue}>{label(value)}{disabled ? null : <ChevronRight size="small" aria-hidden="true" />}</span>
+      <span className={advanced.grantName}>{t("whoCanGrantAgents")}</span>
+      <span className={`${advanced.advancedValue} ${advanced.grantValue}`}>{label(value)}{disabled ? null : <ChevronRight size="small" aria-hidden="true" />}</span>
     </button>
     {state.isOpen ? createPortal(<div ref={menu} className={`${styles.sharePermissionMenu} ${advanced.agentGrantMenu}`}
       style={{ ...popoverPlacementStyle(placement), position: "fixed", right: "auto", bottom: "auto" }}>

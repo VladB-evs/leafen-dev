@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> hat einen Eintrag hinzugefügt",
       "rowEdited": "<name>{{name}}</name> hat einen Eintrag bearbeitet",
       "rowRemoved": "<name>{{name}}</name> hat einen Eintrag entfernt",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Über {{connection}}"
     },
     "changesAria": "Änderungen",
     "closeHistory": "Versionsverlauf schließen",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Diese Version umbenennen",
     "restoreDatabasesHint": "Eine Inline-Datenbank erhält ihre Ansichten zurück, dazu ihre Eigenschaften und Seiten, wenn sie auf dieser Seite erstellt wurde. Eine Datenbank als eigene Seite wird nur wieder auf diese Seite geholt oder von ihr entfernt; ihre Eigenschaften, Ansichten und Seiten bleiben unverändert.",
     "databaseShowsCurrent": "Du siehst diese Datenbank in ihrem aktuellen Zustand; beim Wiederherstellen dieser Version bleibt sie unverändert.",
+    "linkedDatabaseNotKept": "Der Versionsverlauf erfasst nicht, was eine verknüpfte Datenbank enthält.",
     "restoreDatabases_one": "Die {{count}} Datenbank auf dieser Seite ebenfalls wiederherstellen?",
     "restoreDatabases_other": "Die {{count}} Datenbanken auf dieser Seite ebenfalls wiederherstellen?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "Zum Stand von <time>{{time}}</time>",
     "restoredItems": "Was wiederhergestellt wird",
     "restoredPrevious": "Frühere Version wiederhergestellt.",
+    "restoredKeptDatabases_one": "Frühere Version wiederhergestellt. Eine Datenbank, die seither in eine andere Datenbank verschoben wurde, behält ihren aktuellen Inhalt: {{names}}",
+    "restoredKeptDatabases_other": "Frühere Version wiederhergestellt. {{count}} Datenbanken, die seither in andere Datenbanken verschoben wurden, behalten ihren aktuellen Inhalt: {{names}}",
     "restoring": "Wiederherstellen…",
     "showChanges": "Alle Änderungen in der Version anzeigen",
     "startRestore": "Wiederherstellung starten",
@@ -115,6 +119,8 @@
     "removedContent": "Gelöschter Inhalt",
     "removedCollapse": "Gelöschten Inhalt einklappen",
     "removedExpand": "Gelöschten Inhalt ausklappen",
+    "movedContent": "Inhalt wurde von hier verschoben",
+    "movedShow": "Neuen Ort anzeigen",
     "byConnection": "{{name}} über {{connection}}",
     "revertConnection": "Änderungen durch {{connection}} rückgängig machen",
     "revertConnectionBy": "Änderungen von {{name}} über {{connection}} rückgängig machen",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{count}} über {{connection}} vorgenommene Änderungen rückgängig gemacht",
     "revertedApp_one": "{{count}} Änderung von {{app}} rückgängig gemacht",
     "revertedApp_other": "{{count}} Änderungen von {{app}} rückgängig gemacht",
-    "revertKept": "{{count}} blieben, weil sie danach geändert wurden",
-    "revertKeptStructure": "{{count}} blieben, weil sie Seiten oder die Datenbank selbst sind",
+    "revertKept_one": "{{count}} blieb erhalten, weil danach Änderungen vorgenommen wurden",
+    "revertKept_other": "{{count}} blieben erhalten, weil danach Änderungen vorgenommen wurden",
+    "revertKeptStructure_one": "{{count}} blieb, weil es eine Seite oder die Datenbank selbst ist",
+    "revertKeptStructure_other": "{{count}} blieben, weil sie Seiten oder die Datenbank selbst sind",
     "revertNothing": "Nichts rückgängig zu machen",
     "byApp": "{{name}} (App)",
     "restoreDatabaseProperties": "Datenbankeigenschaften wiederherstellen",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Nach dieser Version hinzugefügt – beim Wiederherstellen werden diese Datenbanken von der Seite entfernt."
   },
   "rows": {
+    "addressCut": "Getrennt: Geräte und Telefone, die unter der alten Adresse angemeldet waren, mit ihr versendete Einladungen und Seitenlinks sowie externe Agents. Schicke den Leuten die neue Adresse und denen ohne Passwort einen Gerätecode aus Server → Benutzer; Agents verbinden sich erneut.",
+    "startAddressUnreached": "Links, Einladungen und QR-Codes werden mit der Adresse aus den Starteinstellungen des Servers (LEAFEN_PUBLIC_URL) erstellt. Ändere sie an der Stelle, an der der Server gestartet wird, auf die Adresse, die du jetzt öffnest, und deploye erneut.",
+    "startAddressUnreachedRailway": "Links, Einladungen und QR-Codes werden mit der Adresse aus den Starteinstellungen des Servers (LEAFEN_PUBLIC_URL) erstellt. Ändere sie in den Variables des Railway-Dienstes auf die Adresse, die du jetzt öffnest, und deploye die Änderung.",
+    "addressFixesCut": "Die alte Adresse erreicht Leafen nicht mehr, daher melde dich unter der neuen wieder an. Auf die neue Adresse umstellen: {{list}}",
     "bySelf": "von dir",
     "emptyLine": "Leer",
     "unreadDot": "Ungelesen",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Hat Bearbeitungszugriff angefordert",
     "externalWarning": "Diese Person ist extern – teile nur, wenn du ihr vertraust",
     "requestApprovedBy": "Genehmigt von {{name}} am {{time}}",
+    "requestApprovedBy_self": "Von dir am {{time}} genehmigt",
     "requestDeclinedBy": "Abgelehnt von {{name}} am {{time}}",
+    "requestDeclinedBy_self": "Von dir am {{time}} abgelehnt",
     "requestDecidedBySelf": "dir",
     "approve": "Genehmigen",
     "viewPages_one": "{{count}} ansehen",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Bestätigt",
     "acknowledgeFailed": "Bestätigung fehlgeschlagen. Versuche es erneut.",
     "addressFixes": "Du bleibst angemeldet. Auf die neue Adresse aktualisieren: {{list}}",
+    "quickAddressCut": "Getrennt: Geräte und Telefone, die unter der alten Adresse angemeldet waren, mit ihr versendete Einladungen und Seitenlinks sowie externe Agents. Schicke den Leuten die neue Adresse und denen ohne Passwort einen Gerätecode aus Server → Benutzer; Agents verbinden sich erneut. Eine feste Adresse, die du unter Server → Zugriff von außen wählst, bleibt über Neustarts hinweg gleich.",
     "permissionRoles": {
       "full_access": "Vollzugriff",
       "edit": "Kann bearbeiten",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} T."
     },
     "sentences": {
+      "addressCut": "Leafens Adresse wurde zu <page>{{title}}</page> geändert, und die alte erreicht sie nicht mehr",
+      "startAddressUnreached": "Links werden weiterhin mit <page>{{title}}</page> erstellt, das diesen Server nicht mehr erreicht",
       "comment": "<name>{{name}}</name> hat in <page>{{title}}</page> kommentiert",
+      "suggestion": "<name>{{name}}</name> hat Änderungen in <page>{{title}}</page> vorgeschlagen",
       "mention": "<name>{{name}}</name> hat dich in <page>{{title}}</page> erwähnt",
       "invite": "<name>{{name}}</name> hat dich zu <page>{{title}}</page> eingeladen",
       "accessRequest": "<name>{{name}}</name> hat Zugriff auf <page>{{title}}</page> angefordert",
@@ -247,6 +265,7 @@
       "wikiExpired": "Wiki-Verifizierung abgelaufen für <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> hat eine Nachricht gesendet",
       "agentReconnect": "Die öffentliche Adresse von Leafen hat sich zu <page>{{title}}</page> geändert: Verbinde deine Agents neu",
+      "quickAddressChanged": "Leafens temporäre öffentliche Adresse wurde zu <page>{{title}}</page> geändert: Was unter der alten geöffnet oder gesendet wurde, erreicht sie nicht mehr",
       "addressMoveSoon": "Leafens alte öffentliche Adresse leitet bald nicht mehr weiter: Verschiebe die Verbindungen, die sie noch nutzen, nach <page>{{title}}</page>",
       "addressMoveEnded": "Leafens alte öffentliche Adresse leitet nicht mehr weiter: Verschiebe die Verbindungen, die sie genutzt haben, nach <page>{{title}}</page>",
       "addressCertificate": "Ein Zertifikat für <page>{{title}}</page> ist aufgetaucht, das dieser Server nicht angefordert hat: Die öffentliche Adresse bleibt deaktiviert, bis ein Admin bestätigt, dass das Zertifikat von ihm stammt",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> hat dich zu <page>{{title}}</page> hinzugefügt",
       "addressChanged": "Die Adresse von Leafen wurde in <page>{{title}}</page> geändert",
       "permission": "<name>{{name}}</name> hat die Berechtigung für <page>{{title}}</page> aktualisiert",
+      "permission_self": "Du hast die Berechtigung für <page>{{title}}</page> aktualisiert",
       "permissionRestricted": "<name>{{name}}</name> hat den Zugriff auf <page>{{title}}</page> eingeschränkt",
-      "permissionRestored": "<name>{{name}}</name> hat den vererbten Zugriff auf <page>{{title}}</page> wiederhergestellt"
+      "permissionRestricted_self": "Du hast den Zugriff auf <page>{{title}}</page> eingeschränkt",
+      "permissionRestored": "<name>{{name}}</name> hat den vererbten Zugriff auf <page>{{title}}</page> wiederhergestellt",
+      "permissionRestored_self": "Du hast den vererbten Zugriff auf <page>{{title}}</page> wiederhergestellt"
     },
     "resize": "Größe mit den Pfeiltasten nach links und rechts anpassen",
     "edgeTip": {

@@ -51,5 +51,6 @@ func deleteProductFileDataSourceIconReference(
 	for _, row := range rows {
 		fileIDs = append(fileIDs, row.FileID)
 	}
+	noteReleasedFiles(app, pageID, fileIDs...)
 	return reconcileProductFileReferenceLifecycle(app, workspaceID, fileIDs)
 }

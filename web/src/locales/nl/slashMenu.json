@@ -18,7 +18,8 @@
     "Apps": "Apps"
   },
   "itemStatus": "{{label}}, {{position}} van {{total}}. Druk op Enter om in te voegen.",
-  "listStatus": "{{total}} blokopdrachten beschikbaar",
+  "listStatus_one": "{{count}} blokopdracht beschikbaar",
+  "listStatus_other": "{{count}} blokopdrachten beschikbaar",
   "noBlocks": "Geen blokken gevonden",
   "noBlocksFor": "Geen blokken gevonden voor '{{query}}'",
   "inlineEmoji": "Emoji",

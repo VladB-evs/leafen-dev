@@ -14,6 +14,14 @@
         "stateCheckAction": "Қайта әрекет жасамас бұрын электрондық пошта тізімін жаңартып, растау хатын тексеріңіз."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Аккаунт тілін сақтау",
+        "deniedEffect": "Тіліңіз сақталмады.",
+        "uncertainEffect": "Leafen тіліңіздің сақталғанын растай алмады.",
+        "stateCheckAction": "“Жалғастыруды” қайта басыңыз."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Хабарлама параметрлерін жүктеу",
@@ -677,6 +685,10 @@
     "reference": "Анықтама"
   },
   "meanings": {
+    "addressNotLeafen": "Бұл мекенжай қазір Leafen-ге жетпейді: оның орнына басқа бірдеңе жауап берді.",
+    "temporaryAddressAskNew": "Бұл — Leafen әр қайта іске қосылғанда өзгеретін уақытша мекенжай. Жаңасын әкімшіден сұраңыз.",
+    "askLeafenAddressNow": "Мекенжайды тексеріңіз немесе әкімшіден Leafen мекенжайы өзгерген-өзгермегенін сұраңыз.",
+    "safeRetryAtLeafenAddress": "Leafen-ге ештеңе жетпегендіктен, оны Leafen мекенжайында қайталау қауіпсіз.",
     "samlAccountCreationOff": "Бұл ұйым компаниялық кіру кезінде жаңа тіркелгілер құрмайды.",
     "samlAccountCreationOffNext": "Ұйымыңыздың әкімшісінен сізді шақыруын сұраңыз.",
     "samlRetryAfterInvite": "Шақырту алғаннан кейін қайта кіріңіз.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Деректер қалтасын үлкенірек дискке көшіріңіз.",
     "railwayVolumeAlmostFull": "Сервердің Railway томы толуға жақын.",
     "railwayVolumeTooSmall": "Сервердің Railway томы мұны сақтауға тым кішкентай.",
-    "growRailwayVolume": "Railway-де Leafen қызметінің томын ашып, Live Resize таңдаңыз. Томдар Hobby және Pro жоспарларында үлкейеді; Trial немесе Free жоспарының томы 0.5 GB күйінде қалады.",
+    "growRailwayVolume": "Railway жобасында сервиске тіркелген томды ашып, Live Resize таңдаңыз. Томдар Hobby және Pro жоспарларында ұлғаяды; Trial немесе Free жоспарының томы 0.5 GB болып қалады.",
     "readDoesNotChangeSavedData": "Бұл оқу әрекеті сақталған деректерді өзгертпейді, сондықтан қайталау қауіпсіз.",
     "reloadCurrentBackupBeforeChoosingAnother": "Басқа әрекетті таңдамас бұрын ағымдағы сақтық көшірмені қайта жүктеңіз.",
     "reloadCurrentBackupStateBeforeContinuing": "Жалғастырмас бұрын ағымдағы сақтық көшірме күйін қайта жүктеңіз.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Жұмыс кеңістіктері арасында жылжыту немесе байланыстыру мүмкін емес.",
     "makeItAnewInThatWorkspace": "Оны сол жұмыс кеңістігінде жасап, мазмұнын көшіріңіз. Бүкіл бетті «Жылжыту» терезесінде жұмыс кеңістігін таңдап, сол жерге жылжытуға немесе көшіруге болады.",
     "otherWorkspaceRefusedAgain": "Қайталап көруге сол себептен бас тартылады.",
+    "destinationReadOnly": "Баратын бет тек қарауға немесе пікір қалдыруға мүмкіндік береді, сондықтан оны өңдеу мүмкін емес.",
+    "chooseEditablePlaceOrAskEdit": "Өңдей алатын орынды таңдаңыз немесе сол бетті өңдеуге рұқсат сұраңыз.",
+    "destinationReadOnlyRefusedAgain": "Сол бетті өңдей алмайынша, қайталап көруге рұқсат етілмейді.",
     "signInEndedForThisBrowser": "Бұл браузердегі кіру мерзімі бітті немесе тоқтатылды.",
     "signInEndedForThisApp": "Бұл қолданбадағы кіру мерзімі бітті немесе тоқтатылды.",
     "signInAgainToContinue": "Жалғастыру үшін қайта кіріңіз.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "Себеттегі бет қалпына келтірілмейінше өзгертілмейді.",
     "restorePageThenTryAgain": "Бетті себеттен қалпына келтіріп, қайталап көріңіз.",
     "tryAgainOnceRestored": "Бет қалпына келтірілмейінше, қайталап көру жұмыс істемейді.",
+    "databaseItemInTrashCantChange": "Қоқыс жәшігіндегі дерекқор элементін қалпына келтірмейінше өзгерту мүмкін емес.",
+    "restoreDatabaseItemThenTryAgain": "Элементті қоқыс жәшігінен қалпына келтіріп, содан кейін қайталап көріңіз.",
+    "tryAgainOnceDatabaseItemRestored": "Элемент қалпына келтірілмейінше қайталау нәтиже бермейді.",
     "optionNameHasComma": "Опция атауында үтір (,) болуы мүмкін емес.",
     "takeCommaOutOrSplitOption": "Үтірді алып тастаңыз немесе одан екі опция жасаңыз.",
     "optionRefusedUntilRenamed": "Атауы өзгертілген соң қайталап көріңіз.",

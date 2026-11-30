@@ -110,6 +110,25 @@ export function databasePageHref(page: LinkPage, userId: string | undefined) {
 }
 
 /**
+ * An inline database's address opening it alone (`href`, the view it names
+ * that its block shows), as a path's piece opens it: at the view this person
+ * last chose there, else that one, as a full-page database's piece does
+ * (databasePageHref) and Notion's inline one's (seen twice 2026-11-30 in
+ * Chrome, two tabs: a page under a database of two sources, its piece's
+ * address and its press going to the view last chosen on the database —
+ * its first source's, then the other source's once that was chosen, then
+ * the first again).
+ */
+export function inlineDatabaseChosenViewHref(href: string, blockId: string, userId: string | undefined) {
+  const viewId = readDatabaseViewChoice(userId, blockId);
+  if (!viewId) return href;
+  const [path, query = ""] = href.split("?");
+  const search = new URLSearchParams(query);
+  search.set("v", viewId);
+  return `${path}?${search}`;
+}
+
+/**
  * Opens a page in a new tab at its own address — a full-page database's
  * naming the view it opens at (databasePageHref) — and nothing else the
  * address holds now, as Notion's "새 탭에서 열기" does wherever it is pressed

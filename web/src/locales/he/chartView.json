@@ -31,7 +31,9 @@
     "donut": "טבעת",
     "number": "מספר"
   },
-  "dateRangeDays": "{{count}} ימים",
+  "dateRangeDays_one": "{{count}} יום",
+  "dateRangeDays_two": "{{count}} ימים",
+  "dateRangeDays_other": "{{count}} ימים",
   "empty": "ריק",
   "legend": "מקרא התרשים",
   "missingProperty": "המאפיין השמור",

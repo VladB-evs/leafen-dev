@@ -49,10 +49,10 @@ type userKeyAuthority struct {
 	// LastUsedAt is when the key's use was last recorded (mcp_connection_last_used.go).
 	LastUsedAt int64
 	// AppInstallID names the installed app whose screen holds the key, for a
-	// person's app token (app_platform_delegation.go), and TenancyKey the
-	// organization it was opened for.
-	AppInstallID string
-	TenancyKey   string
+	// person's app token (app_platform_delegation.go), TenancyKey the
+	// organization it was opened for, and AppOpenedBy the connection whose
+	// key opened it, "" for the screen (app_platform_session_opener.go).
+	AppInstallID, TenancyKey, AppOpenedBy string
 	// AppAccount marks the app's own account acting in its app workspace,
 	// rather than a person through the app.
 	AppAccount bool

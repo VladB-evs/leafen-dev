@@ -21,6 +21,8 @@
     "accept": "Sprejmi novi ključ"
   },
   "serverMoved": {
+    "addressNotLeafen": "Ta naslov zdaj ne vodi do Leafna: na njem se je odzvalo nekaj drugega. Preverite naslov ali vprašajte skrbnika, ali se je Leafenov naslov spremenil.",
+    "addressNotLeafenQuick": "Ta začasni naslov ne vodi več do Leafna: spremeni se vsakič, ko se Leafen znova zažene. Za nov naslov vprašajte skrbnika.",
     "text": "Podatki tega strežnika so se preselili na drug strežnik. Spremembe, narejene tukaj, se ne shranijo.",
     "textNoAddress": "Podatki tega strežnika so se preselili na drug strežnik. Spremembe, narejene tukaj, se ne shranijo. Odprite Leafen na naslovu strežnika, ki je prevzel podatke.",
     "open": "Odpri novi strežnik",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Ta strežnik ima zdaj stalni naslov {{address}}. Ta naslov tukaj še vedno deluje; nadaljujte tam, če ga želite uporabljati od koder koli.",
     "goOn": "Nadaljuj na stalnem naslovu",
+    "temporaryOffer": "Ta strežnik ima zdaj začasen naslov {{address}}. Ta se spremeni vsakič, ko se Leafen znova zažene, medtem ko ta naslov tukaj še naprej deluje. Za zdaj nadaljujte tam, da ga boste lahko uporabljali od koder koli.",
+    "temporaryGoOn": "Nadaljuj na začasnem naslovu",
     "dismiss": "Zapri",
     "failed": "Prijave ni bilo mogoče prenesti. Poskusite znova ali se prijavite tam s kodo."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Dodaj na začetni zaslon"
   },
   "localReach": {
-    "loopbackOnly": "Ta naslov lahko odpre samo ta računalnik",
+    "unreached": "Povezave se ustvarjajo z naslovom {{address}}, ki ne vodi več do tega strežnika: dokler skrbnik ne spremeni začetnega naslova strežnika (LEAFEN_PUBLIC_URL), se ne bodo odprle.",
+    "fixAddress": "Spremenite naslov",
+    "loopbackOnly": "Ta naslov lahko odpre samo ta računalnik.",
     "homeOnly": "Ta naslov lahko odprejo samo naprave v istem omrežju.",
-    "turnOn": "Vklopi zunanji dostop"
+    "turnOn": "Vklopi zunanji dostop",
+    "keepAddress": "Nastavite trajni naslov"
   },
   "startupRecovery": {
     "slowTitle": "Leafen se zažene počasneje kot običajno",

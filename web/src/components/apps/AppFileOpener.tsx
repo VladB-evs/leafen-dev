@@ -13,7 +13,7 @@ import { useOverlayLayer } from "@/lib/overlayLayer";
 import { touchScreen } from "@/lib/screenKind";
 import { followVisualViewport } from "@/lib/visualViewportPlace";
 import type { Session } from "@/types";
-import type { AppFileConflict, AppFileConflictChoice, AppFileEdits, AppFileSaveTarget } from "./appFileSave";
+import { appFilePlacePath, type AppFileConflict, type AppFileConflictChoice, type AppFileEdits, type AppFileSaveTarget } from "./appFileSave";
 import { AppPlaceFrame } from "./AppPlaceFrame";
 import { announceAppFileSaved } from "./appFileOpening";
 import { confirmAction } from "../ConfirmActionDialog";
@@ -21,20 +21,26 @@ import styles from "./AppFileOpener.module.css";
 import { appBridgeRefusal } from "./appFrameBridge";
 import { useNoteUnderHead } from "./useNoteUnderHead";
 
-// A file opened with an app from its block's menu: the app's screen over the
-// page, as Notion's media
-// full screen, closed by its button or Escape. The app learns the file — its
-// block, page, id, name, type and size — and whether the person may change
-// the page; it reads the file through the native API as the person. Nobody
-// holds the file: Leafen shows who else has it open, and when a save meets a
-// newer version, asks here, outside the app, how to keep it.
+// A file opened with an app — a block's file, or one of a database page's
+// files property (fileOpenRule.ts): the app's screen over the page, as
+// Notion's media full screen, closed by its button or Escape. The app learns
+// the file — its block or property, page, id, name, type and size — and
+// whether the person may change the page; it reads the file through the
+// native API as the person. Nobody holds the file: Leafen shows who else has
+// it open, and when a save meets a newer version, asks here, outside the
+// app, how to keep it.
 
 export type AppOpenedFile = {
   workspaceId: string; pageId: string; blockId: string; fileId: string; name: string; contentType: string; size: number;
+  /** A database page's files property holding the file, where it is one of its files ("" blockId). */
+  propertyId?: string;
   canEdit: boolean;
+  /** Opened away from its page (the library): whether the page's lock keeps the file as it is for the person, who then only reads it. */
+  locked?: boolean;
   /** The version opened, as saving names it. */
   version: string;
 };
+
 
 const OPEN_RENEW_MS = 15_000;
 
@@ -62,17 +68,19 @@ export function fileOpenersFor(apps: readonly UsableApp[], name: string, content
   return [...found.values()];
 }
 
-export function AppFileOpener({ session, app, opener, file, canEditNow = true, onClose }: {
+export function AppFileOpener({ session, app, opener, file, canEditNow = true, lockedNow = false, onClose }: {
   session: Session;
   app: UsableApp;
   opener: UsableAppFileOpener;
   file: AppOpenedFile;
   /** Whether the page can still be edited by the person; when it no longer can, saving stops and the window says so. */
   canEditNow?: boolean;
+  /** Only the page's lock keeps the person from editing it: the window says where to unlock it. */
+  lockedNow?: boolean;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation("common");
-  const backdrop = useRef<HTMLDivElement>(null), root = useRef<HTMLDivElement>(null), close = useRef<HTMLButtonElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null), root = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLElement>(null), othersLine = useRef<HTMLSpanElement>(null);
   const port = useRef<MessagePort | null>(null);
   // The file in view: the one opened, then a copy this person kept or the
@@ -82,8 +90,12 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
   const [others, setOthers] = useState<string[]>([]);
   const [conflict, setConflict] = useState<{ found: AppFileConflict; settle: (choice: AppFileConflictChoice) => void } | null>(null);
   const version = useRef(file.version);
+  const held = useRef(file.fileId);
+  held.current = shown.fileId;
   const edits = Boolean(opener.edit) && shown.canEdit && canEditNow;
-  const editingEnded = Boolean(opener.edit) && shown.canEdit && !canEditNow;
+  // The page's lock keeps the file as it is, wherever it was opened: read only, and where to unlock it said.
+  const lockKeeps = Boolean(opener.edit) && !canEditNow && lockedNow;
+  const editingEnded = Boolean(opener.edit) && shown.canEdit && !canEditNow && !lockedNow;
   // Whether the app has changes not saved yet, as it told (setUnsaved), and
   // whether it tells at all: one that never does saves whatever it sends.
   const unsaved = useRef(false);
@@ -92,13 +104,18 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
   // frame's changes went with it, and the new one only tells when it changes
   // (2026-11-07: after "최신본 열기" closing asked about changes long gone).
   const restart = () => {
+    // The window holds the focus the old frame had until the new one shows (giveFrameFocus).
+    if (document.activeElement instanceof HTMLIFrameElement && root.current?.contains(document.activeElement)) root.current.focus({ preventScroll: true });
     unsaved.current = false;
     setGeneration((count) => count + 1);
   };
-  // Changes not saved yet go only once the person says so.
+  const appFrame = () => root.current?.querySelector<HTMLIFrameElement>("iframe[data-app-place-frame]");
+  // Changes not saved yet go only once the person says so. Kept, the app's frame has the focus again,
+  // not the button that asked, and the app gives its editor the caret back, so the next key goes into
+  // the document.
   const mayClose = async () => !unsaved.current || await confirmAction({
     message: t("appPlace.closeUnsaved"), detail: t("appPlace.closeUnsavedDetail"),
-    confirmLabel: t("appPlace.closeWithoutSaving"), danger: true,
+    confirmLabel: t("appPlace.closeWithoutSaving"), danger: true, opener: appFrame(),
   });
   const requestClose = async () => { if (await mayClose()) onClose(); };
   // Out of sight while the file goes to a page (AddFileToPageButton), the page behind it free.
@@ -118,10 +135,17 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
   // can't save, and gives what the app last tried to save as a file.
   const [appGone, setAppGone] = useState(false);
   const [notSaved, setNotSaved] = useState<AppFileEdits | null>(null);
+  // A save the page's lock refused, the page locked since the file opened: said with where to unlock it.
+  const [lockRefused, setLockRefused] = useState(false);
   const downloadNotSaved = () => {
     if (notSaved) void triggerBrowserFileDownload(new Blob([notSaved.bytes], { type: notSaved.contentType }), notSaved.name, { revokeAfterMs: 60_000 });
   };
   const extra = async (method: string, params: Record<string, unknown>) => {
+    // The screen closes its own window, as its Escape does while it has the focus; changes not saved are asked about.
+    if (method === "closeEditor") {
+      void requestClose();
+      return null;
+    }
     if (method !== "setUnsaved") throw appBridgeRefusal("unknownCall");
     tells.current = true;
     unsaved.current = params.unsaved === true;
@@ -129,9 +153,12 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
   };
   const fileSave = useRef<AppFileSaveTarget | null>(null);
   fileSave.current = edits ? {
-    workspaceId: shown.workspaceId, pageId: shown.pageId, blockId: shown.blockId, name: shown.name, contentType: shown.contentType,
+    workspaceId: shown.workspaceId, pageId: shown.pageId, blockId: shown.blockId, propertyId: shown.propertyId, name: shown.name, contentType: shown.contentType,
     get baseVersion() { return version.current; },
     set baseVersion(next: string) { version.current = next; },
+    // A files property's file is named by the file it holds, which a save replaces before this draws again.
+    get fileId() { return held.current; },
+    set fileId(next: string) { held.current = next; },
     get nothingToSave() { return tells.current && !unsaved.current; },
     copyName: copyNameOf(shown.name, (base) => t("appPlace.copyName", { name: base })),
     // When that name is taken on the page, the server numbers it: "{n}" is 2, 3…
@@ -139,6 +166,7 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
     choose: (found) => new Promise((settle) => setConflict({ found, settle })),
     kept: (copy) => {
       version.current = copy.version;
+      held.current = copy.fileId;
       setShown((before) => ({ ...before, blockId: copy.blockId, fileId: copy.fileId, name: copy.name, size: copy.size, version: copy.version }));
     },
     renamed: (name) => setShown((before) => ({ ...before, name })),
@@ -149,6 +177,7 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
       setShown((before) => ({ ...before, fileId: file.fileId, size: file.size, version: version.current }));
       setNotSaved(null);
       setAppGone(false);
+      setLockRefused(false);
       announceAppFileSaved(shown.pageId);
     },
     reopen: (latest) => {
@@ -157,6 +186,7 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
       restart();
     },
     notSaved: setNotSaved,
+    locked: (edits) => { setNotSaved(edits); setLockRefused(true); },
     appGone: () => setAppGone(true),
   } : null;
 
@@ -166,7 +196,7 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
   const checkedLatest = useRef(false);
   useEffect(() => {
     let live = true;
-    const path = `/pages/${encodeURIComponent(shown.pageId)}/blocks/${encodeURIComponent(shown.blockId)}/file-open`;
+    const path = `${appFilePlacePath(shown)}/file-open`;
     const say = () => request<{ others: { name: string }[]; current?: AppFileConflict }>(path, { method: "PUT" }, session)
       .then((answer) => {
         if (!live) return;
@@ -187,20 +217,21 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
       window.clearInterval(timer);
       void request(path, { method: "DELETE" }, session).catch(() => undefined);
     };
-  }, [session, shown.pageId, shown.blockId]);
+  }, [session, shown.pageId, shown.blockId, shown.propertyId, shown.propertyId ? shown.fileId : ""]);
 
   // The question about a newer version takes the focus as it shows, so keys go to it, not to the
   // app's editor under it (2026-11-19: a finger's Save leaves the editor its focus and iPad Safari
   // its keyboard, and letters went on into the document behind the question). Answered, the app's
   // frame has the focus again and the app gives its editor the caret back, so the next key lands
   // there as after any save (2026-11-19: it went to the window's close button); "최신본 열기" opens
-  // the app again in a new frame.
+  // the app again in a new frame, which takes the focus from the window as it shows.
   const conflictBox = useRef<HTMLDivElement>(null);
   useEffect(() => { if (conflict) conflictBox.current?.focus({ preventScroll: true }); }, [conflict]);
   const settle = (choice: AppFileConflictChoice) => {
     conflict?.settle(choice);
     setConflict(null);
-    if (choice !== "latest") root.current?.querySelector<HTMLIFrameElement>("iframe[data-app-place-frame]")?.focus({ preventScroll: true });
+    const frame = choice !== "latest" ? appFrame() : root.current;
+    frame?.focus({ preventScroll: true });
   };
   // The page area's edge, so the sidebar stays in sight as Notion's preview
   // leaves it; a phone's page area starts at the window's edge.
@@ -219,8 +250,14 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
   const [touch] = useState(touchScreen);
   useEffect(() => (touch ? followVisualViewport(backdrop.current) : undefined), [touch]);
   const { zIndex } = useOverlayLayer(!leaving, { kind: "dialog", ref: root, modalOwned: () => [root.current], restoreFocus: true,
-    onEscape: () => (conflict ? settle("cancel") : void requestClose()) });
-  useEffect(() => { close.current?.focus(); }, []);
+    initialFocus: root, onEscape: () => (conflict ? settle("cancel") : void requestClose()) });
+  // The window takes the focus as it opens, as Notion's file preview does
+  // (2026-11-30: no button has it, Enter and Space do nothing), and an app
+  // that edits the file takes it on as it shows, unless the person has moved
+  // it, so what is typed goes into the document.
+  const giveFrameFocus = (frame: HTMLIFrameElement) => {
+    if (edits && (document.activeElement === root.current || document.activeElement === document.body)) frame.focus({ preventScroll: true });
+  };
   const name = appText(opener.name, i18n.language) || appText(app.name, i18n.language);
   // The file in view as saved last, read through its own download capability.
   const downloadShown = async () => {
@@ -234,7 +271,7 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
   const othersUnder = useNoteUnderHead(head, othersLine, othersText);
   return createPortal(
     <div ref={backdrop} className={styles.backdrop} style={{ zIndex, left, visibility: leaving ? "hidden" : undefined }} data-visual-viewport={touch ? "" : undefined}>
-      <div ref={root} className={styles.dialog} role="dialog" aria-modal="true" aria-label={`${shown.name} — ${name}`} data-app-file-opener={opener.key}>
+      <div ref={root} className={styles.dialog} role="dialog" aria-modal="true" aria-label={`${shown.name} — ${name}`} tabIndex={-1} data-app-file-opener={opener.key}>
         <header ref={head} className={styles.header}>
           {/* As Notion's file preview, the head names nothing (2026-11-06); the window's label does. */}
           <span className={styles.spacer} />
@@ -243,28 +280,36 @@ export function AppFileOpener({ session, app, opener, file, canEditNow = true, o
           {/* Notion's file preview head: "다운로드하기" and "페이지에 추가" before close (2026-11-06). */}
           <button type="button" className={styles.download} onClick={() => void downloadShown()} data-app-file-download>
             <Download aria-hidden="true" />{t("blockItem:file.previewDownload")}</button>
-          <AddFileToPageButton pageId={shown.pageId} blockId={shown.blockId} workspaceId={shown.workspaceId}
+          {/* A files property's file stays where it is: "페이지에 추가" adds a block's. */}
+          {shown.blockId ? <AddFileToPageButton pageId={shown.pageId} blockId={shown.blockId} workspaceId={shown.workspaceId}
             onLeave={async () => { if (!await mayClose()) return false; setLeaving(true); return true; }}
-            onAdded={onClose} onRefused={() => setLeaving(false)} />
-          <button ref={close} type="button" className={styles.close} aria-label={t("actions.close")} onClick={() => void requestClose()}><X aria-hidden="true" /></button>
+            onAdded={onClose} onRefused={() => setLeaving(false)} /> : null}
+          <button type="button" className={styles.close} aria-label={t("actions.close")} onClick={() => void requestClose()}><X aria-hidden="true" /></button>
         </header>
         {othersText && othersUnder ? <p className={styles.othersUnder} data-app-file-others>{othersText}</p> : null}
         {editingEnded ? <p className={styles.editingEnded} role="status" data-app-file-editing-ended>{t("appPlace.editingEnded")}</p> : null}
+        {lockKeeps || lockRefused ? <p className={`${styles.editingEnded} ${styles.appGone}`} role="status" data-app-file-page-locked>
+          <span>{t(lockRefused && notSaved ? "appPlace.pageLockedKept" : "appPlace.pageLocked")}</span>
+          {lockRefused && notSaved ? <button type="button" className={styles.download} onClick={downloadNotSaved} data-app-file-download-edits>
+            <Download aria-hidden="true" />{t("appPlace.downloadEdits")}</button> : null}
+        </p> : null}
         {appGone && edits ? <p className={`${styles.editingEnded} ${styles.appGone}`} role="status" data-app-file-app-gone>
           <span>{t(notSaved ? "appPlace.appGoneKept" : "appPlace.appGone")}</span>
           {notSaved ? <button type="button" className={styles.download} onClick={downloadNotSaved} data-app-file-download-edits>
             <Download aria-hidden="true" />{t("appPlace.downloadEdits")}</button> : null}
         </p> : null}
         <AppPlaceFrame key={generation} session={session} usable={app} place="fileOpener"
-          opens={{ surface: "fileOpener", opener: opener.key, pageId: shown.pageId, fileBlockId: shown.blockId }} title={name} style={{ flex: "1 1 auto", minHeight: 0, width: "100%", border: 0 }}
-          context={() => ({ file: { ...shown } })} port={port} fileSave={fileSave} extra={extra} />
+          opens={shown.propertyId ? { surface: "fileOpener", opener: opener.key, pageId: shown.pageId, fileProperty: shown.propertyId, fileId: shown.fileId }
+            : { surface: "fileOpener", opener: opener.key, pageId: shown.pageId, fileBlockId: shown.blockId }} title={name} style={{ flex: "1 1 auto", minHeight: 0, width: "100%", border: 0 }}
+          context={() => ({ file: { ...shown } })} port={port} fileSave={fileSave} extra={extra} onShown={giveFrameFocus} />
         {conflict ? <div ref={conflictBox} className={styles.conflict} role="alertdialog" aria-modal="true" aria-labelledby="app-file-conflict-title"
           tabIndex={-1} data-app-file-conflict>
           <div className={styles.conflictBox}>
             <h2 id="app-file-conflict-title" className={styles.conflictTitle}>
               {conflict.found.savedBy ? t("appPlace.saveConflictTitle", { name: conflict.found.savedBy }) : t("appPlace.saveConflictTitleUnknown")}</h2>
             <p className={styles.conflictBody}>{t("appPlace.saveConflictBody")}</p>
-            {(["overwrite", "copy", "latest"] as const).map((choice) => (
+            {/* A files property's file someone replaced or took out has no newer version to save over or open: kept as a copy. */}
+            {(conflict.found.version ? ["overwrite", "copy", "latest"] as const : ["copy"] as const).map((choice) => (
               <button key={choice} type="button" className={styles.choice} data-app-file-choice={choice} onClick={() => settle(choice)}>
                 <span className={styles.choiceName}>{t(`appPlace.saveChoice.${choice}`)}</span>
                 <span className={styles.choiceHint}>{t(`appPlace.saveChoice.${choice}Hint`)}</span>

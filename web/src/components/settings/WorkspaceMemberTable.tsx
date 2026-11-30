@@ -20,6 +20,7 @@ import { useCopyNotice } from "@/lib/copyNotice";
 import { KeptIconGlyph } from "@/components/teamspace/KeptIconGlyph";
 import { useSidebarLayout } from "@/components/shell/AppShell";
 import { SettingsChevron } from "./SettingsChevron";
+import { nameInitial } from "@/lib/nameInitial";
 
 function workspaceMemberLabel(member: WorkspaceMemberDirectoryItem) {
   return member.displayName.trim() || member.email.trim() || member.userId;
@@ -153,7 +154,7 @@ export function WorkspaceMemberTable({ members, invitations, emptyText, session,
         .filter((entry) => !filtering || entry.name.toLocaleLowerCase(i18n.language).includes(wanted))
         .map((entry) => ({
           key: entry.id, label: entry.name,
-          icon: <span className={tableStyles.teamspaceIcon} aria-hidden="true"><KeptIconGlyph icon={entry.icon} fallback={entry.name.trim().slice(0, 1).toUpperCase() || "T"} /></span>,
+          icon: <span className={tableStyles.teamspaceIcon} aria-hidden="true"><KeptIconGlyph icon={entry.icon} fallback={nameInitial(entry.name)} /></span>,
           note: entry.memberCount === undefined ? undefined : t("memberTeamspaceMembers", { count: entry.memberCount }),
           run: () => { setOpen(null); setTeamspace(entry.id); },
         }))

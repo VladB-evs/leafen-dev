@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Webové klipy",
+    "description": "Uchovává webové stránky, které váš clipper pošle – MarkSnip nebo jakýkoli nástroj odesílající na webhook – jako stránky ve vaší vlastní databázi Webových klipů.",
+    "endpoints": {
+      "clip": {
+        "name": "Kam clippery posílají klipy"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Najít webové klipy",
+        "description": "Klipy dané osoby od nejnovějších, podle slov v názvu, adrese nebo shrnutí.",
+        "inputLabels": {
+          "query": "Slova",
+          "limit": "Kolik"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "Dokumenty PDF",
+    "description": "Otevírá soubory PDF na stránkách, aby je šlo číst, vyplňovat formuláře a přidávat text, kresby a zvýraznění; ukládá je zpět jako PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Dokumenty PDF"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Dokumenty Hangul",
+    "description": "Otevírá dokumenty Hangul (HWP a HWPX) na stránkách ke čtení a úpravám bez Hancom Office a ukládá je v jejich vlastním formátu.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Dokumenty Hangul",
+          "newFiles": {
+            "0": {
+              "name": "Dokument Hangul"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Nástroje importu",
+    "description": "Přesouvá prostory a poznámky z jiných nástrojů do Leafenu pomocí plánu a zprávy o migraci: exporty z Confluence, Evernote, Logseq, SiYuan a Markdown.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Prostor z vašeho účtu nebo jeho exportu HTML"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Poznámkové bloky z jejich exportu ENEX"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Složka grafu jako ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "Složka data nebo export sešitu .sy.zip"
+        },
+        "markdown": {
+          "name": "Nástroje Markdown",
+          "description": "Export Markdown z aplikací Bear, Joplin, Craft nebo Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Účet Confluence",
+        "help": "E-mail vašeho účtu Atlassian a API token, který vytvoříte na id.atlassian.com › Zabezpečení › API tokeny (funguje i token s omezeným rozsahem, který umí číst Confluence) – nikoli vaše heslo.",
+        "fields": {
+          "email": {
+            "name": "E-mail"
+          },
+          "token": {
+            "name": "API token"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Schvalování",
+    "description": "Požádejte o schválení, rozhodněte o tom, co čeká na vás, a sledujte stav každé žádosti.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Přehled schvalování"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Připomínka čekajících schválení ve všední dny"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Požádat o schválení",
+        "description": "Odešle žádost schvalovateli.",
+        "inputLabels": {
+          "requestId": "Žádost",
+          "title": "Název",
+          "approver": "Schvalovatel",
+          "amount": "Částka",
+          "reason": "Důvod",
+          "pageId": "Stránka"
+        }
+      },
+      "draft": {
+        "name": "Vytvořit žádost odsud"
+      },
+      "discard": {
+        "name": "Smazat koncept",
+        "description": "Smaže některý z neodeslaných konceptů dané osoby.",
+        "inputLabels": {
+          "requestId": "Žádost"
+        }
+      },
+      "approve": {
+        "name": "Schválit",
+        "inputLabels": {
+          "requestId": "Žádost",
+          "note": "Poznámka"
+        }
+      },
+      "reject": {
+        "name": "Zamítnout",
+        "inputLabels": {
+          "requestId": "Žádost",
+          "note": "Poznámka"
+        }
+      },
+      "pending": {
+        "name": "Čeká na mě",
+        "description": "Žádosti, které čekají na vaše rozhodnutí."
+      },
+      "overview": {
+        "name": "Přehled"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Přehled schvalování"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Požádat o schválení"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Denní přehled",
+    "description": "Vaše otevřené úkoly po termínu, s termínem dnes a v tomto týdnu a nepřečtené zmínky – s ranním upozorněním v hodinu, kterou si zvolíte.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Dnešní úkoly"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Denní přehled ve vámi zvolenou hodinu"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Dnešní přehled",
+        "description": "Vaše otevřené úkoly podle data splatnosti a vaše nepřečtené zmínky."
+      }
+    }
+  },
+  "mail": {
+    "name": "Pošta",
+    "description": "Vaše schránka na poštovním serveru organizace nebo v Gmailu: doručená pošta, jednotlivé zprávy a pošta, kterou odešlete po schválení – s upozorněním, když přijde nová pošta.",
+    "settings": {
+      "imap": {
+        "name": "Server příchozí pošty (IMAP)",
+        "help": "Adresa TLS, obvykle port 993."
+      },
+      "smtp": {
+        "name": "Server odchozí pošty (SMTP)",
+        "help": "Adresa TLS, obvykle port 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Poštovní účet",
+        "help": "Váš účet na poštovním serveru organizace. Uživatelské jméno je často vaše e-mailová adresa.",
+        "fields": {
+          "address": {
+            "name": "E-mailová adresa"
+          },
+          "user": {
+            "name": "Uživatelské jméno"
+          },
+          "password": {
+            "name": "Heslo"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail s heslem aplikace",
+        "help": "Vaše e-mailová adresa Gmail a heslo aplikace, které si vytvoříte ve svém účtu Google (Zabezpečení → Ověření ve dvou krocích → Hesla aplikací, na adrese myaccount.google.com/apppasswords) – nikoli vaše heslo Google.",
+        "fields": {
+          "address": {
+            "name": "Adresa Gmail"
+          },
+          "password": {
+            "name": "Heslo aplikace"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Upozornění na novou poštu"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Doručená pošta",
+        "description": "Nejnovější zprávy v doručené poště uživatele."
+      },
+      "read": {
+        "name": "Přečíst zprávu",
+        "description": "Text jedné zprávy označený jako přečtený."
+      },
+      "send": {
+        "name": "Odeslat e-mail",
+        "description": "Odešle zprávu z e-mailového účtu uživatele.",
+        "inputLabels": {
+          "to": "Komu",
+          "cc": "Kopie",
+          "subject": "Předmět",
+          "body": "Zpráva",
+          "inReplyTo": "Odpověď na"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Kancelářský editor",
+    "description": "Otevírá soubory Word, Excel a PowerPoint (docx, xlsx, pptx) na stránkách a umožňuje je v prohlížeči upravovat pomocí WordCraft, GridCraft a DeckCraft a ukládat je v jejich vlastním formátu.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Kancelářský editor",
+          "newFiles": {
+            "0": {
+              "name": "Dokument Wordu"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Kancelářský editor",
+          "newFiles": {
+            "0": {
+              "name": "Tabulka aplikace Excel"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Kancelářský editor",
+          "newFiles": {
+            "0": {
+              "name": "Prezentace aplikace PowerPoint"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Týmový kvíz",
+    "description": "Kvíz u stolu pro tým a jeho hosty z otázek, které tým přidá.",
+    "guests": {
+      "names": {
+        "table-1": "Stůl 1",
+        "table-2": "Stůl 2",
+        "table-3": "Stůl 3",
+        "table-4": "Stůl 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Trezor",
+    "description": "Trezor hesel, který aplikace Bitwarden používají jako svůj server: šifrovaný na vašich zařízeních, takže jej nedokáže přečíst ani Leafen. Sdílené trezory (beta) sledují skupiny vaší organizace.",
+    "endpoints": {
+      "bw": {
+        "name": "Server pro aplikace Bitwarden"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Noční úklid zavřených a nepoužívaných trezorů"
+      },
+      "follow": {
+        "name": "Sdílené trezory sledují své skupiny"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Můj trezor"
+      },
+      "prepare": {
+        "name": "Připravit můj trezor",
+        "inputLabels": {
+          "email": "E-mail pro Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Odhlásit všechna zařízení"
+      },
+      "reset": {
+        "name": "Smazat můj trezor a začít znovu"
+      },
+      "shared": {
+        "name": "Moje sdílené trezory"
+      },
+      "orgVaults": {
+        "name": "Sdílené trezory organizace"
+      },
+      "link": {
+        "name": "Propojit skupinu se sdíleným trezorem",
+        "inputLabels": {
+          "vault": "Sdílený trezor",
+          "group": "Skupina"
+        }
+      },
+      "unlink": {
+        "name": "Odpojit skupinu od sdíleného trezoru",
+        "inputLabels": {
+          "vault": "Sdílený trezor",
+          "link": "Skupina"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Disk",
+    "description": "Otevírá stránky a soubory Leafenu jako složky ve Finderu, Průzkumníku Windows a Office přes WebDAV, s místem pro vaše vlastní i sdílené soubory.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Trezor synchronizovaný s diskem nebo ZIP trezoru"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV disk"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Trezory Obsidianu",
+        "description": "Trezory Obsidianu dané osoby synchronizované do složek disku."
+      },
+      "notes": {
+        "name": "Najít poznámky",
+        "description": "Poznámky v trezoru podle slov v názvu nebo v textu.",
+        "inputLabels": {
+          "vault": "Trezor",
+          "query": "Slova v názvu",
+          "text": "Slova v textu",
+          "limit": "Kolik"
+        }
+      },
+      "note": {
+        "name": "Přečíst poznámku",
+        "description": "Poznámka tak, jak je napsaná, s front matter, odkazy a značkami.",
+        "inputLabels": {
+          "path": "Cesta"
+        }
+      }
+    }
+  }
+}

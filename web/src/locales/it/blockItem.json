@@ -4,7 +4,9 @@
   "cantMoveBlockHere": "Impossibile spostare il blocco qui",
   "copyViewLink": "Copia il link alla vista",
   "deletedBlock": "1 blocco eliminato",
-  "deletedBlocks": "{{count}} blocchi eliminati",
+  "deletedBlocks_one": "{{count}} blocco eliminato",
+  "deletedBlocks_many": "{{count}} blocchi eliminati",
+  "deletedBlocks_other": "{{count}} blocchi eliminati",
   "duplicateView": "Duplica vista",
   "editIcon": "Modifica icona",
   "editLayout": "Modifica layout",
@@ -136,6 +138,7 @@
   "image": {
     "caption": "Didascalia immagine",
     "closePreview": "Chiudi anteprima immagine",
+    "closeKey": "esc",
     "editLink": "Modifica link",
     "invalidLink": "Incolla un link immagine valido.",
     "preview": "Anteprima immagine",
@@ -168,7 +171,12 @@
     "cropFailed": "Impossibile ritagliare l'immagine. Viene mantenuta l'immagine corrente.",
     "loadFailed": "Impossibile caricare l'immagine.",
     "notFound": "Manca il file immagine.",
-    "failedAt": "{{host}} (Errore {{status}})"
+    "failedAt": "{{host}} (Errore {{status}})",
+    "back": "Indietro",
+    "next": "Avanti",
+    "place_one": "{{position}} di {{count}}",
+    "place_many": "{{position}} di {{count}}",
+    "place_other": "{{position}} di {{count}}"
   },
   "media": {
     "audioCaption": "Didascalia audio",
@@ -223,6 +231,7 @@
     "openNamedInApp": "Apri {{fileName}} in {{app}}",
     "previewNamed": "Anteprima di {{fileName}}",
     "previewDownload": "Scarica",
+    "previewDownloadDocument": "Scarica file",
     "previewFailed": "Questo documento non può essere visualizzato in anteprima qui. Scaricalo per aprirlo.",
     "previewUnavailable": "Impossibile caricare l'anteprima",
     "previewUnavailableReason": "Impossibile caricare il file a causa di un errore.",
@@ -232,6 +241,7 @@
     "previewAdded": "Aggiunto alla pagina",
     "previewAddFailed": "Impossibile aggiungerlo a quella pagina",
     "previewAddNoAccess": "Impossibile aggiungerlo: non puoi modificare quella pagina",
+    "previewAddLocked": "Impossibile aggiungerlo: la pagina è bloccata. Sbloccala prima da \"Bloccata\" in cima alla pagina.",
     "previewCurrentPage": "Pagina attuale",
     "previewNoPages": "Nessun risultato",
     "previewNewPrivatePage": "Nuova pagina privata",

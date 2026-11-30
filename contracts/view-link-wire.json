@@ -67,6 +67,7 @@
         { "goName": "At", "jsonName": "at", "goType": "int64", "tsType": "number" },
         { "goName": "Outcome", "jsonName": "outcome", "goType": "string", "tsType": "\"opened\" | \"secret_wrong\" | \"closed\"" },
         { "goName": "IP", "jsonName": "ip", "goType": "string", "tsType": "string" },
+        { "goName": "AddressHidden", "jsonName": "addressHidden", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "UserAgent", "jsonName": "userAgent", "goType": "string", "tsType": "string" }
       ]
     },

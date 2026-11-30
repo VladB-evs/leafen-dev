@@ -26,6 +26,7 @@
   "editFiles": "{{name}} ફાઇલો સંપાદિત કરો",
   "editFilesProperty": "ફાઇલ પ્રોપર્ટી સંપાદિત કરો",
   "filesSheetTitle": "ફાઇલ પ્રોપર્ટી",
+  "notANumber": "આ સંખ્યા નથી",
   "editMultiSelect": "{{name}} મલ્ટી-સિલેક્ટ સંપાદિત કરો",
   "editMultiSelectProperty": "મલ્ટી-સિલેક્ટ પ્રોપર્ટી સંપાદિત કરો",
   "editPeople": "{{name}} લોકો સંપાદિત કરો",
@@ -101,6 +102,8 @@
   },
   "clearDate": "સાફ કરો",
   "endTime": "સમાપ્તિ સમય",
+  "invalidDate": "અમાન્ય તારીખ",
+  "invalidTime": "અમાન્ય સમય",
   "now": "હમણાં",
   "dateFormat": {
     "label": "તારીખ ફોર્મેટ",
@@ -205,7 +208,8 @@
     "archived": "ફક્ત આર્કાઇવ કરેલા પેજ"
   },
   "pagesPick": "પેજ પસંદ કરો",
-  "pagesChosen": "{{count}} પસંદ કરેલા",
+  "pagesChosen_one": "{{count}} પસંદ કરેલું",
+  "pagesChosen_other": "{{count}} પસંદ કરેલાં",
   "pagesMore": "વધુ પસંદ કરો",
   "pagesChosenOne": "પસંદ કરેલ",
   "pagesChange": "પસંદગી બદલો",

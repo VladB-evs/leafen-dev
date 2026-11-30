@@ -4,6 +4,7 @@
   "roleDescription": "Kartta",
   "zoomIn": "Zoomaa sisään",
   "zoomOut": "Zoomaa ulos",
-  "pinLimit": "Näytetään {{count}} paikasta ensimmäiset {{shown}}",
+  "pinLimit_one": "Näytetään {{count}} paikasta ensimmäiset {{shown}}",
+  "pinLimit_other": "Näytetään {{count}} paikasta ensimmäiset {{shown}}",
   "naturalEarth": "Natural Earth"
 }

@@ -15,9 +15,8 @@ import (
 // rows it doesn't hold. So does People's own database page, which is in no
 // one's page list (people_database.go) and which Notion's library lists
 // among the favorites of whoever stars it (seen 2026-11-16). Only pages the
-// person can still read are listed.
-
-const maxBootstrapDatabasePageFavorites = 200
+// person can still read are listed, every one of them: one they no longer
+// read is left out before any is counted, so it takes no place of another.
 
 type storedDatabasePageFavorite struct {
 	PageID   string `db:"page_id"`
@@ -49,7 +48,7 @@ func changedDatabasePageFavorites(app core.App, principalID string, ids []string
 // databasePageFavoritesWhere are the person's favorite database pages where
 // an SQL condition on [[page]] holds.
 func databasePageFavoritesWhere(app core.App, principalID, where string, params dbx.Params) ([]pageFavoriteProjection, error) {
-	params["principalId"], params["limit"] = principalID, maxBootstrapDatabasePageFavorites
+	params["principalId"] = principalID
 	rows := []storedDatabasePageFavorite{}
 	if err := app.DB().NewQuery(`
 		SELECT [[favorite_state]].[[page_id]], [[favorite_state]].[[revision]]
@@ -59,10 +58,11 @@ func databasePageFavoritesWhere(app core.App, principalID, where string, params 
 			AND [[page]].[[in_trash]] = FALSE AND (NOT ` + bootstrapSidebarKindSQL("[[page]]") + `
 				OR [[page]].[[id]] IN (SELECT [[page_id]] FROM {{leafen_workspace_people_databases}})) AND (` + where + `)
 		ORDER BY [[favorite_state]].[[updated]], [[favorite_state]].[[page_id]]
-		LIMIT {:limit}
 	`).Bind(params).All(&rows); err != nil {
 		return nil, err
 	}
+	// One read scope for them all: a database's page is read once.
+	app = withAccessMemo(app)
 	favorites := []pageFavoriteProjection{}
 	for _, row := range rows {
 		reads, err := databasePageFavoriteReads(app, principalID, row.PageID)

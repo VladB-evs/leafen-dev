@@ -26,6 +26,7 @@
   "editFiles": "Hariri faili za {{name}}",
   "editFilesProperty": "Hariri sifa ya faili",
   "filesSheetTitle": "Sifa ya faili",
+  "notANumber": "Hiyo si nambari",
   "editMultiSelect": "Hariri uteuzi mwingi wa {{name}}",
   "editMultiSelectProperty": "Hariri sifa ya uteuzi mwingi",
   "editPeople": "Hariri watu wa {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Futa",
   "endTime": "Saa ya mwisho",
+  "invalidDate": "Tarehe si sahihi",
+  "invalidTime": "Muda si sahihi",
   "now": "Sasa",
   "dateFormat": {
     "label": "Muundo wa tarehe",
@@ -205,7 +208,8 @@
     "archived": "Kurasa za kumbukumbu pekee"
   },
   "pagesPick": "Chagua ukurasa",
-  "pagesChosen": "{{count}} zimechaguliwa",
+  "pagesChosen_one": "{{count}} imechaguliwa",
+  "pagesChosen_other": "{{count}} zimechaguliwa",
   "pagesMore": "Chagua zaidi",
   "pagesChosenOne": "Imechaguliwa",
   "pagesChange": "Badilisha uteuzi",

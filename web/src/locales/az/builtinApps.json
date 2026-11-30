@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Veb kliplər",
+    "description": "Klip alətinizin — MarkSnip və ya webhook-a göndərən hər hansı alətin — göndərdiyi veb səhifələri öz Veb kliplər verilənlər bazanızda səhifə kimi saxlayır.",
+    "endpoints": {
+      "clip": {
+        "name": "Kliplərin göndərildiyi ünvan"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Veb klipləri tap",
+        "description": "İstifadəçinin klipləri, başlığındakı, ünvanındakı və ya xülasəsindəki sözlərə görə, ən yenilər əvvəldə.",
+        "inputLabels": {
+          "query": "Sözlər",
+          "limit": "Neçə"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF sənədləri",
+    "description": "Səhifələrdəki PDF fayllarını oxumaq, formalarını doldurmaq və mətn, rəsmlər və vurğulamalar əlavə etmək üçün açır; onları yenidən PDF kimi saxlayır.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF sənədləri"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Hangul sənədləri",
+    "description": "Səhifələrdəki Hangul (HWP və HWPX) sənədlərini Hancom Office olmadan oxumaq və redaktə etmək üçün açır, onları öz formatında saxlayır.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Hangul sənədləri",
+          "newFiles": {
+            "0": {
+              "name": "Hangul sənədi"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "İdxal alət qutusu",
+    "description": "Digər alətlərdən məkanları və qeydləri miqrasiya planı və hesabatı vasitəsilə Leafen-ə köçürür: Confluence, Evernote, Logseq, SiYuan və Markdown ixracı.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Hesabınızdakı məkan və ya onun HTML ixracı"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "ENEX ixracından notbuklar"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "ZIP formatında qraf qovluğu"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "data qovluğu və ya notbukun .sy.zip ixracı"
+        },
+        "markdown": {
+          "name": "Markdown alətləri",
+          "description": "Bear, Joplin, Craft və ya Roam-ın Markdown ixracı"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence hesabı",
+        "help": "Atlassian hesabınızın e-poçt ünvanı və id.atlassian.com › Təhlükəsizlik › API tokenləri bölməsində yaratdığınız API tokeni (Confluence-i oxuya bilən məhdud əhatəli token də olar) — parolunuz deyil.",
+        "fields": {
+          "email": {
+            "name": "E-poçt"
+          },
+          "token": {
+            "name": "API tokeni"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Təsdiqlər",
+    "description": "Təsdiq istəyin, sizi gözləyən müraciətləri qərara alın və hər sorğunun hansı mərhələdə olduğunu görün.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Təsdiqlərə qısa baxış"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Gözləyən təsdiqlər üçün iş günü xatırlatması"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Təsdiq istəyin",
+        "description": "Təsdiqləyən şəxsə sorğu göndərir.",
+        "inputLabels": {
+          "requestId": "Sorğu",
+          "title": "Başlıq",
+          "approver": "Təsdiqləyən",
+          "amount": "Məbləğ",
+          "reason": "Səbəb",
+          "pageId": "Səhifə"
+        }
+      },
+      "draft": {
+        "name": "Buradan sorğuya başlayın"
+      },
+      "discard": {
+        "name": "Qaralamanı sil",
+        "description": "İstifadəçinin göndərilməmiş öz qaralamalarından birini silir.",
+        "inputLabels": {
+          "requestId": "Sorğu"
+        }
+      },
+      "approve": {
+        "name": "Təsdiqlə",
+        "inputLabels": {
+          "requestId": "Sorğu",
+          "note": "Qeyd"
+        }
+      },
+      "reject": {
+        "name": "Rədd et",
+        "inputLabels": {
+          "requestId": "Sorğu",
+          "note": "Qeyd"
+        }
+      },
+      "pending": {
+        "name": "Məni nə gözləyir",
+        "description": "Qərar verməyinizi gözləyən sorğular."
+      },
+      "overview": {
+        "name": "İcmal"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Təsdiqlərin icmalı"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Təsdiq istə"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Gündəlik brifinq",
+    "description": "Vaxtı keçmiş, bu gün və bu həftə sona çatan açıq tapşırıqlarınız, oxunmamış qeyd etmələriniz — seçdiyiniz saatda səhər bildirişi ilə.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Bugünkü tapşırıqlar"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Seçdiyiniz saatda gündəlik brifinq"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Bugünkü brifinq",
+        "description": "İstifadəçinin son tarixə görə açıq tapşırıqları və oxunmamış qeyd etmələri."
+      }
+    }
+  },
+  "mail": {
+    "name": "Poçt",
+    "description": "Təşkilatınızın poçt serverində və ya Gmail-də poçt qutunuz: gələnlər qutusu, hər mesaj və təsdiqlədikdən sonra göndərdiyiniz məktublar — yeni məktub gələndə bildirişlə.",
+    "settings": {
+      "imap": {
+        "name": "Gələn poçt serveri (IMAP)",
+        "help": "TLS ünvanı, adətən 993 portu."
+      },
+      "smtp": {
+        "name": "Gedən poçt serveri (SMTP)",
+        "help": "TLS ünvanı, adətən 465 portu."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Poçt hesabı",
+        "help": "Təşkilatın poçt serverindəki hesabınız. İstifadəçi adı çox vaxt e-poçt ünvanınızdır.",
+        "fields": {
+          "address": {
+            "name": "E-poçt ünvanı"
+          },
+          "user": {
+            "name": "İstifadəçi adı"
+          },
+          "password": {
+            "name": "Şifrə"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Tətbiq şifrəsi ilə Gmail",
+        "help": "Gmail ünvanınız və Google hesabınızda yaratdığınız tətbiq şifrəsi (Təhlükəsizlik → İki addımlı doğrulama → Tətbiq şifrələri, myaccount.google.com/apppasswords) — Google şifrəniz deyil.",
+        "fields": {
+          "address": {
+            "name": "Gmail ünvanı"
+          },
+          "password": {
+            "name": "Tətbiq parolu"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Yeni məktub bildirişi"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Gələnlər",
+        "description": "Gələnlər qutumdakı ən yeni mesajlar."
+      },
+      "read": {
+        "name": "Mesaj oxu",
+        "description": "Bir mesajın mətnini oxuyur və oxunmuş kimi işarələyir."
+      },
+      "send": {
+        "name": "Məktub göndər",
+        "description": "Mesajı poçt hesabımdan göndərir.",
+        "inputLabels": {
+          "to": "Kimə",
+          "cc": "Cc",
+          "subject": "Mövzu",
+          "body": "Mesaj",
+          "inReplyTo": "Cavab olaraq"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Ofis redaktoru",
+    "description": "Səhifələrdəki Word, Excel və PowerPoint (docx, xlsx, pptx) fayllarını brauzerdə WordCraft, GridCraft və DeckCraft ilə redaktə etmək üçün açır və öz formatında saxlayır.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Ofis redaktoru",
+          "newFiles": {
+            "0": {
+              "name": "Word sənədi"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Ofis redaktoru",
+          "newFiles": {
+            "0": {
+              "name": "Excel cədvəli"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Ofis redaktoru",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint təqdimatı"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Komanda viktorinası",
+    "description": "Komandanın və qonaqlarının bir masada, komandanın əlavə etdiyi suallarla oynadığı viktorina.",
+    "guests": {
+      "names": {
+        "table-1": "Masa 1",
+        "table-2": "Masa 2",
+        "table-3": "Masa 3",
+        "table-4": "Masa 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Seyf",
+    "description": "Bitwarden tətbiqlərinin server kimi istifadə etdiyi parol seyfi: cihazlarınızda şifrələnir, ona görə Leafen belə onu oxuya bilmir. Paylaşılan seyflər (beta) təşkilatınızın qruplarını izləyir.",
+    "endpoints": {
+      "bw": {
+        "name": "Bitwarden tətbiqləri üçün server"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Bağlanmış və istifadə olunmayan seyflərin gecə təmizliyi"
+      },
+      "follow": {
+        "name": "Paylaşılan seyflər qruplarını izləyir"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Seyfim"
+      },
+      "prepare": {
+        "name": "Seyfimi hazırla",
+        "inputLabels": {
+          "email": "Bitwarden üçün e-poçt"
+        }
+      },
+      "signout": {
+        "name": "Bütün cihazlardan çıxış et"
+      },
+      "reset": {
+        "name": "Seyfimi sil və yenidən başla"
+      },
+      "shared": {
+        "name": "Paylaşılan seyflərim"
+      },
+      "orgVaults": {
+        "name": "Təşkilatın paylaşılan seyfləri"
+      },
+      "link": {
+        "name": "Qrupu paylaşılan seyfə bağla",
+        "inputLabels": {
+          "vault": "Paylaşılan seyf",
+          "group": "Qrup"
+        }
+      },
+      "unlink": {
+        "name": "Qrupun paylaşılan seyflə bağlantısını kəs",
+        "inputLabels": {
+          "vault": "Paylaşılan anbar",
+          "link": "Qrup"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Disk",
+    "description": "Leafen səhifələrini və fayllarını WebDAV üzərindən Finder, Windows Explorer və Office-də qovluq kimi açır; öz fayllarınız və paylaşılan fayllar üçün yer var.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Disklə sinxronlaşdırılmış anbar və ya anbarın ZIP-i"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV diski"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian anbarları",
+        "description": "İstifadəçinin diskin qovluqlarına sinxronlaşdırılmış Obsidian anbarları."
+      },
+      "notes": {
+        "name": "Qeydləri tap",
+        "description": "Anbardakı qeydləri adlarındakı və ya mətnlərindəki sözlərə görə tapır.",
+        "inputLabels": {
+          "vault": "Anbar",
+          "query": "Addakı sözlər",
+          "text": "Mətndəki sözlər",
+          "limit": "Neçə"
+        }
+      },
+      "note": {
+        "name": "Qeydi oxu",
+        "description": "Qeyd yazıldığı kimi, ön məlumatı, keçidləri və teqləri ilə.",
+        "inputLabels": {
+          "path": "Yol"
+        }
+      }
+    }
+  }
+}

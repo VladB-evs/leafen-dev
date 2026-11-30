@@ -7,6 +7,7 @@ import { NumberValueDisplay } from "./NumberValueDisplay";
 import styles from "./databaseSheet";
 import { readOnlyStop, useCellReadOnly } from "./cellReadOnly";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { useOptionalProductToast } from "@/lib/productToast";
 
 /**
  * A number's cell, its editor writing the value as it is typed, as Notion's
@@ -38,6 +39,7 @@ export function PropertyNumberCell({
   const pending = useRef<(() => void) | null>(null);
   const composing = useRef(false);
   const display = formatNumberForProperty(value, property);
+  const toast = useOptionalProductToast();
 
   // The editor opens over its cell where it is, the table not scrolled to
   // it, as Notion's (seen 2026-11-07: a cell cut by the window's edge), the
@@ -70,9 +72,17 @@ export function PropertyNumberCell({
     });
   }
 
+  // Words with no number in them, left so, empty the cell and say so, as Notion's cell does (seen 2026-11-29: "abc"
+  // cleared it with "not a valid number"); what is still being typed waits (write).
   function close() {
     composing.current = false;
-    write(inputRef.current?.value ?? text);
+    const left = inputRef.current?.value ?? text;
+    if (parseNumberInput(left, property) === undefined) {
+      pending.current?.();
+      pending.current = null;
+      toast?.notify(t("propertyCell:notANumber"));
+      if (written.current !== null) { written.current = null; onCommit(null); }
+    } else write(left);
     setEditing(false);
   }
 

@@ -1,6 +1,9 @@
 {
   "title": "Rejestr wyświetleń",
-  "keeping": "Każde wyświetlenie jest rejestrowane · przechowywane przez {{days}} dni",
+  "keeping_one": "Każde wyświetlenie jest rejestrowane · przechowywane przez {{count}} dzień",
+  "keeping_few": "Każde wyświetlenie jest rejestrowane · przechowywane przez {{count}} dni",
+  "keeping_many": "Każde wyświetlenie jest rejestrowane · przechowywane przez {{count}} dni",
+  "keeping_other": "Każde wyświetlenie jest rejestrowane · przechowywane przez {{count}} dnia",
   "keepingAlways": "Każde wyświetlenie jest rejestrowane i przechowywane",
   "serverOff": "Administratorzy tego serwera wyłączyli rejestr wyświetleń; widoczne są tylko wcześniej zapisane wpisy.",
   "readers": "Kto może czytać ten rejestr",

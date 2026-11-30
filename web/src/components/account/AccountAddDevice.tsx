@@ -10,6 +10,7 @@ import { styles } from "./accountSettingsStyles";
 import devices from "./AccountDevices.module.css";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
 import { errorField } from "@/lib/errorField";
+import { unitsLeft } from "@/lib/serverClock";
 
 /**
  * "새 기기 로그인" above the account's devices (account_device_codes.go): a QR
@@ -68,7 +69,8 @@ export function AccountAddDevice({ session, sessions, onToggle, standing = false
     }
   }, [joinedAs, sessions]);
 
-  const minutes = code ? Math.max(0, Math.ceil((code.expiresAt - now) / 60_000)) : 0;
+  // What is left on the server's clock, to the nearest minute: a ten-minute code reads 10, never 11 (lib/serverClock.ts).
+  const minutes = code ? unitsLeft(code.expiresAt, 60_000, now) : 0;
   // Escape in the open panel or on its button puts the panel away first and
   // gives its button the keys. Notion has no such panel; its nearest, a
   // settings dropdown, closes alone under Escape, its button ringed (2026-11-15,

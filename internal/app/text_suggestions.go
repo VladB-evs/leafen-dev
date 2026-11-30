@@ -22,6 +22,10 @@ const (
 	textSuggestionInsert = "insert"
 	textSuggestionDelete = "delete"
 	textSuggestionFormat = "format"
+	// A request to take back the person's own suggested deletion and
+	// formatting over a range of a block's text, as their undo in suggesting
+	// mode does (page_suggestion_text.go).
+	textSuggestionWithdraw = "withdraw"
 	// A request, and the suggestion it makes, to suggest text in place of a
 	// range of a block's text: the range suggested away and the text
 	// suggested in before it, one suggestion (page_suggestion_text.go).

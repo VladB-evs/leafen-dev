@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"errors"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -24,6 +25,28 @@ func guestInviteRefusal(policy storedOrganizationSharingSecurityPolicy) error {
 		return errOrganizationSharingSecurityBlocked
 	}
 	return errGuestInviteRequiresApproval
+}
+
+// errGuestRequestNeedsFullAccess refuses asking for a guest on a page by
+// someone who may open it but not share it: only someone with full access
+// shares a page or asks for a guest on it, as Notion's share window keeps
+// its invite field shut for anyone else and points them to asking for full
+// access (seen 2026-11-29 with a guest who may edit). It said there was no
+// such request before.
+var errGuestRequestNeedsFullAccess = errors.New("guest request needs full access")
+
+// authorizeGuestInviteRequester is the page as someone asking for a guest on
+// it may share it; one they may open without sharing is
+// errGuestRequestNeedsFullAccess, and one they may not open stays unknown.
+func authorizeGuestInviteRequester(app core.App, requesterID, pageID string) (pageAuthorization, error) {
+	authorization, err := authorizeRequestedPageRole(app, requesterID, pageID, pageAccessRoleFullAccess)
+	if !isPermissionDenied(err) {
+		return authorization, err
+	}
+	if role, roleErr := pageAccessRoleOf(app, requesterID, pageID); roleErr != nil || role != pageAccessRoleNone {
+		return pageAuthorization{}, cmp.Or(roleErr, errGuestRequestNeedsFullAccess)
+	}
+	return pageAuthorization{}, err
 }
 
 // guestInviteRequestAllowed refuses asking an owner to invite a guest the

@@ -1,6 +1,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "@/lib/router";
+import { softKeyboardShown } from "@/lib/softKeyboard";
 import styles from "./PhoneFoot.module.css";
 
 /**
@@ -18,11 +19,17 @@ export function PhoneFoot({ place, children }: { place: "inbox" | "page"; childr
  * Whether a field takes typing now: a page's text, a title, an input; not a
  * table cell whose keyboard its strip put away, its box kept open
  * (data-keyboard-away, CellPhoneStrip), as the app's foot came back then.
+ * Or the keyboard is still up: a press on a button over it — a comment's
+ * send — takes the focus from the field as the finger comes down, and the
+ * foot coming back then stood under that finger, its new page taking the
+ * press from the send (2026-11-29 in Android Chrome: the reply unsent, the
+ * keyboard put away). The foot comes back as the keyboard goes, as the app's
+ * does.
  */
 function editingNow() {
   const active = typeof document === "undefined" ? null : document.activeElement;
   return active instanceof HTMLElement && (active.isContentEditable || active.matches("input, textarea, select"))
-    && !active.hasAttribute("data-keyboard-away");
+    && !active.hasAttribute("data-keyboard-away") || typeof window !== "undefined" && softKeyboardShown();
 }
 // The keyboard going or coming resizes what shows: a field's keyboard put away is heard so.
 function watchFocus(changed: () => void) {

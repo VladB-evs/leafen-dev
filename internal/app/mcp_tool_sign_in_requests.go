@@ -39,7 +39,10 @@ type leafenSignInRequestDevice struct {
 	// ("macOS · Leafen app"), in the person's language (clientDeviceSummary).
 	Browser string `json:"browser"`
 	Address string `json:"address"`
-	Country string `json:"country,omitempty"`
+	// The address is a container network's gateway: the person's own was
+	// hidden from the server (container_gateway_address.go).
+	AddressHidden bool   `json:"addressHidden,omitempty"`
+	Country       string `json:"country,omitempty"`
 	// When it asked and until when it waits, on the person's clock (person_clock.go),
 	// with that clock's zone and the whole minutes left, to tell the person.
 	AskedAt     string `json:"askedAt"`
@@ -83,10 +86,7 @@ func mcpSignInAsk(app core.App, request agentSignInRequest, ownerID string) pers
 	if minutes := int(time.Since(time.UnixMilli(request.CreatedAt)).Minutes()); minutes >= 1 {
 		when = fmt.Sprintf(mcpDeviceAskMinutes.in(language), minutes)
 	}
-	place := firstNonempty(request.RequestIP, "?")
-	if country := deviceCountry(request.RequestIP); country != "" {
-		place += " (" + country + ")"
-	}
+	place := writtenAddressPlace(request.RequestIP, language)
 	question, effect := mcpSignInAskQuestion, mcpSignInAskEffect
 	if isPackagedClientOrigin(request.Origin) {
 		question, effect = mcpSignInAskAppQuestion, mcpSignInAskAppEffect
@@ -110,7 +110,8 @@ func mcpSignInDevice(app core.App, request agentSignInRequest, ownerID string) *
 		language = accountLanguageEn
 	}
 	return &leafenSignInRequestDevice{
-		Browser: agentSignInRequestDevice(request, language), Address: request.RequestIP, Country: deviceCountry(request.RequestIP),
+		Browser: agentSignInRequestDevice(request, language), Address: request.RequestIP, AddressHidden: clientAddressHidden(request.RequestIP),
+		Country: deviceCountry(request.RequestIP),
 		AskedAt: personClockStamp(asked, location), ExpiresAt: personClockStamp(ends, location),
 		TimeZone: personClockZone(location, ends), MinutesLeft: max(0, int(time.Until(ends).Minutes())),
 	}

@@ -14,6 +14,14 @@
         "stateCheckAction": "Segarkan daftar email dan periksa pesan verifikasi sebelum mencoba lagi."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Simpan bahasa akun",
+        "deniedEffect": "Bahasa Anda tidak disimpan.",
+        "uncertainEffect": "Leafen tidak dapat memastikan apakah bahasa Anda telah disimpan.",
+        "stateCheckAction": "Tekan “Lanjutkan” lagi."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Muat pengaturan notifikasi",
@@ -677,6 +685,10 @@
     "reference": "Referensi"
   },
   "meanings": {
+    "addressNotLeafen": "Alamat ini tidak menjangkau Leafen saat ini: ada hal lain yang menjawab menggantikannya.",
+    "temporaryAddressAskNew": "Ini alamat sementara yang berubah setiap kali Leafen dijalankan kembali. Mintalah alamat baru kepada administrator.",
+    "askLeafenAddressNow": "Periksa alamatnya, atau tanyakan kepada administrator apakah alamat Leafen berubah.",
+    "safeRetryAtLeafenAddress": "Tidak ada yang sampai ke Leafen, jadi aman untuk melakukannya lagi di alamat Leafen.",
     "samlAccountCreationOff": "Organisasi ini tidak membuat akun baru saat login perusahaan.",
     "samlAccountCreationOffNext": "Minta administrator organisasi Anda untuk mengundang Anda.",
     "samlRetryAfterInvite": "Masuk lagi setelah Anda diundang.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Pindahkan folder data ke disk yang lebih besar.",
     "railwayVolumeAlmostFull": "Volume Railway server hampir penuh.",
     "railwayVolumeTooSmall": "Volume Railway server terlalu kecil untuk menyimpan ini.",
-    "growRailwayVolume": "Di Railway, buka volume layanan Leafen dan pilih Live Resize. Volume dapat diperbesar pada paket Hobby dan Pro; volume paket Trial atau Free tetap 0,5 GB.",
+    "growRailwayVolume": "Di proyek Railway, buka volume yang terpasang pada layanan dan pilih Live Resize. Volume dapat diperbesar pada paket Hobby dan Pro; volume paket Trial atau Free tetap 0,5 GB.",
     "readDoesNotChangeSavedData": "Pembacaan ini tidak mengubah data yang tersimpan, sehingga aman untuk mencoba lagi.",
     "reloadCurrentBackupBeforeChoosingAnother": "Muat ulang cadangan saat ini sebelum memilih tindakan lain.",
     "reloadCurrentBackupStateBeforeContinuing": "Muat ulang status cadangan saat ini sebelum melanjutkan.",
@@ -881,6 +893,9 @@
     "otherWorkspaceCantMoveOrLink": "Konten tidak dapat dipindahkan atau ditautkan antar ruang kerja.",
     "makeItAnewInThatWorkspace": "Buat di ruang kerja itu lalu salin kontennya. Halaman utuh dipindahkan atau disalin ke sana dari menu Pindahkan ke, dengan memilih ruang kerja.",
     "otherWorkspaceRefusedAgain": "Mencoba lagi akan ditolak dengan alasan yang sama.",
+    "destinationReadOnly": "Halaman tujuan hanya mengizinkan Anda melihat atau berkomentar, sehingga tidak dapat diedit.",
+    "chooseEditablePlaceOrAskEdit": "Pilih tempat yang dapat Anda edit, atau minta akses edit ke halaman tersebut.",
+    "destinationReadOnlyRefusedAgain": "Percobaan ulang akan ditolak hingga Anda dapat mengedit halaman tersebut.",
     "signInEndedForThisBrowser": "Login di browser ini sudah kedaluwarsa atau diakhiri.",
     "signInEndedForThisApp": "Login di aplikasi ini sudah kedaluwarsa atau diakhiri.",
     "signInAgainToContinue": "Masuk lagi untuk melanjutkan.",
@@ -908,6 +923,9 @@
     "pageInTrashCantChange": "Halaman di Tempat Sampah tidak dapat diubah sampai dipulihkan.",
     "restorePageThenTryAgain": "Pulihkan halaman dari Tempat Sampah, lalu coba lagi.",
     "tryAgainOnceRestored": "Mencoba lagi tidak akan berhasil sampai halaman dipulihkan.",
+    "databaseItemInTrashCantChange": "Item database di Tempat Sampah tidak dapat diubah sampai dipulihkan.",
+    "restoreDatabaseItemThenTryAgain": "Pulihkan item dari Tempat Sampah, lalu coba lagi.",
+    "tryAgainOnceDatabaseItemRestored": "Mencoba lagi tidak akan berhasil sampai item dipulihkan.",
     "optionNameHasComma": "Nama opsi tidak boleh mengandung koma (,).",
     "takeCommaOutOrSplitOption": "Hapus komanya, atau jadikan dua opsi.",
     "optionRefusedUntilRenamed": "Coba lagi setelah namanya diubah.",

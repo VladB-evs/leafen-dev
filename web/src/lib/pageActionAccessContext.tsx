@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Session } from "@/types";
 import { createPageActionAccess, type PageActionAccessReader } from "./pageActionAccess";
+import { movesFromPage } from "./pageReaderChrome";
 
 const PageActionAccessContext = createContext<PageActionAccessReader | null>(null);
 
@@ -83,6 +84,11 @@ export function usePageActionAccessReader() {
   const access = useContext(PageActionAccessContext);
   if (!access) throw new Error("Page actions require their current account's access owner.");
   return access;
+}
+
+/** The account's page access, or null on a screen outside the product. */
+export function useOptionalPageActionAccessReader() {
+  return useContext(PageActionAccessContext);
 }
 
 export function usePageActionAccess(pageId: string, active = false) {
@@ -174,6 +180,23 @@ export function usePageAccessHold(pageId: string | undefined): boolean {
  * Outside the product (no access owner) nothing is refused.
  */
 export function usePageEditRefused(readPageIds: readonly string[]): (pageId: string) => boolean {
+  return usePageAccessRefused(readPageIds, editRefused);
+}
+
+/**
+ * Whether the person surely can't move a page, or blocks out of it to
+ * another page: its access was read and gives no full access
+ * (movesFromPage). The pages are read as usePageEditRefused reads them; one
+ * not read yet may move until its answer comes, so no row dims for a moment.
+ */
+export function usePageMoveRefused(readPageIds: readonly string[]): (pageId: string) => boolean {
+  return usePageAccessRefused(readPageIds, moveRefused);
+}
+
+const editRefused = (access: PageActionAccessReader, pageId: string) => !access.canEdit(pageId);
+const moveRefused = (access: PageActionAccessReader, pageId: string) => !movesFromPage(access.canManage(pageId));
+
+function usePageAccessRefused(readPageIds: readonly string[], refused: (access: PageActionAccessReader, pageId: string) => boolean) {
   const access = useContext(PageActionAccessContext);
   const version = useSyncExternalStore(access?.subscribe ?? noSubscribe, () => access?.snapshot() ?? 0, () => 0);
   // Each answer that comes in gives a new judge, which those who use it draw again with.
@@ -185,5 +208,5 @@ export function usePageEditRefused(readPageIds: readonly string[]): (pageId: str
     for (const pageId of key.split(" ")) if (pageId) void access.read(pageId).catch(() => undefined);
   }, [access, key, version]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new answer is a new judge
-  return useMemo(() => (pageId: string) => Boolean(access?.knows(pageId) && !access.canEdit(pageId)), [access, answers, version]);
+  return useMemo(() => (pageId: string) => Boolean(access?.knows(pageId) && refused(access, pageId)), [access, answers, version, refused]);
 }

@@ -4,6 +4,9 @@
   "roleDescription": "Zemljevid",
   "zoomIn": "Povečaj",
   "zoomOut": "Pomanjšaj",
-  "pinLimit": "Prikazujemo prvih {{shown}} od {{count}} lokacij",
+  "pinLimit_one": "Prikazujemo prvih {{shown}} od {{count}} mesta.",
+  "pinLimit_two": "Prikazujemo prvih {{shown}} od {{count}} mest.",
+  "pinLimit_few": "Prikazujemo prvih {{shown}} od {{count}} mest.",
+  "pinLimit_other": "Prikazujemo prvih {{shown}} od {{count}} mest.",
   "naturalEarth": "Naravna Zemlja"
 }

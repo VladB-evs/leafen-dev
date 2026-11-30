@@ -35,6 +35,8 @@
     "serviceToken": "តូខេនចូលប្រើ",
     "servicePassword": "ពាក្យសម្ងាត់",
     "serviceKeyValue": "កូនសោ API",
-    "temporaryPassword": "ពាក្យសម្ងាត់បណ្ដោះអាសន្ន"
+    "temporaryPassword": "ពាក្យសម្ងាត់បណ្ដោះអាសន្ន",
+    "firstLink": "តំណដើម្បីជ្រើសរើសពាក្យសម្ងាត់",
+    "firstLinkCode": "កូដរបស់តំណ"
   }
 }

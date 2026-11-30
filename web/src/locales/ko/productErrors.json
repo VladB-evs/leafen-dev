@@ -14,6 +14,14 @@
         "stateCheckAction": "다시 시도하기 전에 이메일 목록을 새로고침하고 인증 메일을 확인하세요."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "계정 언어 저장",
+        "deniedEffect": "언어가 저장되지 않았습니다.",
+        "uncertainEffect": "언어가 저장되었는지 확인할 수 없습니다.",
+        "stateCheckAction": "“계속”을 다시 눌러 주세요."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "알림 설정 불러오기",
@@ -677,6 +685,10 @@
     "reference": "참조"
   },
   "meanings": {
+    "addressNotLeafen": "이 주소로는 지금 리펜에 닿지 않습니다. 다른 곳이 대신 답했습니다.",
+    "temporaryAddressAskNew": "리펜이 다시 켜질 때마다 바뀌는 임시 주소입니다. 관리자에게 새 주소를 받으세요.",
+    "askLeafenAddressNow": "주소를 확인하거나, 리펜 주소가 바뀌었는지 관리자에게 물어보세요.",
+    "safeRetryAtLeafenAddress": "리펜에 아무것도 닿지 않았으니 리펜 주소에서 다시 해도 됩니다.",
     "samlAccountCreationOff": "이 조직은 회사 계정 로그인으로 새 계정을 만들지 않습니다.",
     "samlAccountCreationOffNext": "조직 관리자에게 초대를 요청하세요.",
     "samlRetryAfterInvite": "초대를 받은 뒤 다시 로그인하세요.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "데이터 폴더를 더 큰 디스크로 옮기세요.",
     "railwayVolumeAlmostFull": "서버의 Railway 볼륨이 거의 가득 찼습니다.",
     "railwayVolumeTooSmall": "서버의 Railway 볼륨이 작아 이것을 저장할 자리가 없습니다.",
-    "growRailwayVolume": "Railway에서 리펜 서비스의 볼륨을 눌러 Live Resize로 크기를 늘리세요. Hobby·Pro 요금제에서 늘릴 수 있고, Trial·Free 요금제의 볼륨은 0.5GB입니다.",
+    "growRailwayVolume": "Railway 프로젝트에서 서비스에 붙은 볼륨을 눌러 Live Resize로 크기를 늘리세요. Hobby·Pro 요금제에서 늘릴 수 있고, Trial·Free 요금제의 볼륨은 0.5GB입니다.",
     "readDoesNotChangeSavedData": "이 읽기는 저장 데이터를 바꾸지 않으므로 안전하게 다시 시도할 수 있습니다.",
     "reloadCurrentBackupBeforeChoosingAnother": "다른 작업을 선택하기 전에 현재 백업을 다시 불러오세요.",
     "reloadCurrentBackupStateBeforeContinuing": "계속하기 전에 현재 백업 상태를 다시 불러오세요.",
@@ -881,6 +893,9 @@
     "otherWorkspaceCantMoveOrLink": "다른 워크스페이스로는 옮기거나 연결할 수 없습니다.",
     "makeItAnewInThatWorkspace": "그 워크스페이스에 새로 만들고 내용을 복사하세요. 페이지는 옮기기 창에서 워크스페이스를 선택해 통째로 옮기거나 복제할 수 있습니다.",
     "otherWorkspaceRefusedAgain": "다시 해도 같은 이유로 거부됩니다.",
+    "destinationReadOnly": "옮기거나 복사할 곳은 읽기나 댓글만 허용된 페이지라 편집할 수 없습니다.",
+    "chooseEditablePlaceOrAskEdit": "편집할 수 있는 곳을 선택하거나, 그 페이지의 편집 허용 권한을 요청하세요.",
+    "destinationReadOnlyRefusedAgain": "편집 허용 권한이 생기기 전에는 다시 해도 거부됩니다.",
     "signInEndedForThisBrowser": "이 브라우저의 로그인이 만료되었거나 해제되었습니다.",
     "signInEndedForThisApp": "이 앱의 로그인이 만료되었거나 해제되었습니다.",
     "signInAgainToContinue": "다시 로그인한 뒤 계속하세요.",
@@ -908,6 +923,9 @@
     "pageInTrashCantChange": "휴지통에 있는 페이지는 복원하기 전까지 바꿀 수 없습니다.",
     "restorePageThenTryAgain": "페이지를 휴지통에서 복원한 뒤 다시 하세요.",
     "tryAgainOnceRestored": "페이지를 복원하기 전에는 다시 해도 되지 않습니다.",
+    "databaseItemInTrashCantChange": "휴지통에 있는 데이터베이스 항목은 복원하기 전까지 바꿀 수 없습니다.",
+    "restoreDatabaseItemThenTryAgain": "항목을 휴지통에서 복원한 뒤 다시 하세요.",
+    "tryAgainOnceDatabaseItemRestored": "항목을 복원하기 전에는 다시 해도 되지 않습니다.",
     "optionNameHasComma": "선택지 이름에는 쉼표(,)를 쓸 수 없습니다.",
     "takeCommaOutOrSplitOption": "쉼표를 빼거나 선택지를 둘로 나누세요.",
     "optionRefusedUntilRenamed": "이름을 바꾼 뒤에 다시 하세요.",

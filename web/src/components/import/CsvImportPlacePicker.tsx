@@ -56,6 +56,9 @@ export function importDatabaseLabel(title: string) {
 /** The key of the row that makes a new teamspace. */
 const NEW_TEAMSPACE = "new-teamspace";
 
+/** The group of a place row, for the lit row's place: its key's kind, the "+ 새 팀스페이스" row among the teamspaces. */
+const placeGroup = (key: string | number) => key === NEW_TEAMSPACE ? "teamspace" : String(key).split(":")[0];
+
 /**
  * The pages the list may offer: not a database's, not in the trash, itself
  * or under a page that is (pageTrashRoot) — an import refuses a place in
@@ -153,7 +156,7 @@ function ChosenMark({ place, current }: { place: CsvImportPlace; current?: CsvIm
  * teamspace made from "+ 새 팀스페이스", which becomes the place.
  */
 export function CsvLocationPicker({ pages, reader, teamspaces = [], databases: databaseSource, current, field, query, onQuery,
-  onChoose, onNewTeamspace, onClose }: {
+  onChoose, onNewTeamspace, onClose, privatePlace = true }: {
   pages: readonly Page[];
   /** Whose visits order the pages before a search. */
   reader: ImportPlaceDatabaseSource;
@@ -171,6 +174,8 @@ export function CsvLocationPicker({ pages, reader, teamspaces = [], databases: d
   /** Opens the window that makes a teamspace, for a reader who may make one. */
   onNewTeamspace?(): void;
   onClose(): void;
+  /** Whether "개인 페이지" is offered: not to one who may put nothing there. */
+  privatePlace?: boolean;
 }) {
   const pageNames = usePageNames();
   const { t } = useTranslation(["importDialog", "moveToDialog", "common"]);
@@ -181,15 +186,18 @@ export function CsvLocationPicker({ pages, reader, teamspaces = [], databases: d
   const visits = usePageVisits(reader.session, reader.workspaceId);
   const visited = visits.map((visit) => pagesById[visit.pageId]).filter(listed);
   const searched = useImportPlaceSearch(reader, query, visited, listed, GROUP_LIMIT);
-  const found = searched.length ? searched : visited.slice(0, GROUP_LIMIT);
-  const databases = useImportPlaceDatabases(databaseSource, query).databases.slice(0, GROUP_LIMIT);
+  const found = searched.pages.length ? searched.pages : visited.slice(0, GROUP_LIMIT);
+  const databaseList = useImportPlaceDatabases(databaseSource, query);
+  const databases = databaseList.databases.slice(0, GROUP_LIMIT);
+  // The groups whose rows wait for a search's answer; the teamspaces are filtered here, read as they show.
+  const reading = [...(searched.read ? [] : ["page"]), ...(databaseList.read ? [] : ["database"])];
   usePathsAboveShown(found, pagesById);
   const foundTeamspaces = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     return teamspaces.filter((teamspace) => !needle || teamspace.label.toLocaleLowerCase().includes(needle));
   }, [query, teamspaces]);
   const choices: Array<{ id: string; label: string; place?: CsvImportPlace }> = [
-    { id: "private", label: t("importDialog:csvWindow.privatePage"), place: { kind: "private" } as const },
+    ...(privatePlace ? [{ id: "private", label: t("importDialog:csvWindow.privatePage"), place: { kind: "private" } as const }] : []),
     ...found.map(page => ({ id: `page:${page.id}`, label: pageNames.title(page), place: { kind: "page", pageId: page.id } as const })),
     ...databases.map(source => ({ id: `database:${source.dataSourceId}`, label: importDatabaseLabel(source.title),
       place: { kind: "database", dataSourceId: source.dataSourceId, label: importDatabaseLabel(source.title) } as const })),
@@ -205,8 +213,9 @@ export function CsvLocationPicker({ pages, reader, teamspaces = [], databases: d
     keyOf: item => item.id, textOf: item => item.label, onPick: item => item.place ? choose(item.place) : onNewTeamspace?.(), onClose,
     label: search, commitTab: false,
     // Opened, no place is lit until the arrows light one, as Notion's (seen
-    // 2026-11-14); Enter with none lit chooses nothing.
-    highlightFirst: false, onEnterNone: (event) => event.preventDefault() });
+    // 2026-11-14), which keeps its place in its group through a search; Enter
+    // with none lit chooses nothing.
+    highlightFirst: false, onEnterNone: (event) => event.preventDefault(), rowGroup: placeGroup, rowsReading: reading });
   return (
     <FieldPicker popoverRef={ref} field={field} gap={6} height={400} label={t("importDialog:csvWindow.location")}
       data={{ "data-csv-location-picker": "true" }} onClose={onClose}>
@@ -217,13 +226,13 @@ export function CsvLocationPicker({ pages, reader, teamspaces = [], databases: d
       </label>
       <div {...picker.listBoxProps} ref={listRef} className={styles.popoverList}>
         {/* "개인 페이지" stays first while searching, as Notion's (seen 2026-11-19 in two Chrome tabs). */}
-        <NativePickerOption state={picker.state} itemKey="private" className={styles.popoverItem}>
+        {privatePlace ? <NativePickerOption state={picker.state} itemKey="private" className={styles.popoverItem}>
           {({ labelProps }) => <>
           <LockIcon size="regular" aria-hidden="true" />
           <span><span {...labelProps}>{t("importDialog:csvWindow.privatePage")}</span></span>
           <ChosenMark place={{ kind: "private" }} current={current} />
           </>}
-        </NativePickerOption>
+        </NativePickerOption> : null}
         <div className={styles.popoverGroup}>{t("importDialog:csvWindow.pages")}</div>
         {found.map((page) => {
           const location = pagePlace(page, pagesById);

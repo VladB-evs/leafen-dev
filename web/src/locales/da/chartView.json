@@ -31,7 +31,8 @@
     "donut": "Donut",
     "number": "Tal"
   },
-  "dateRangeDays": "{{count}} dage",
+  "dateRangeDays_one": "{{count}} dag",
+  "dateRangeDays_other": "{{count}} dage",
   "empty": "Tom",
   "legend": "Forklaring",
   "missingProperty": "den gemte egenskab",

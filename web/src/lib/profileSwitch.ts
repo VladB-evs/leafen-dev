@@ -13,7 +13,7 @@ import {
   requestWorkspaceOpen,
   setActiveProfileId,
 } from "./profileRegistry";
-import { endSignIn } from "./serverAccounts";
+import { beginAddingAccount, endSignIn } from "./serverAccounts";
 import { serverIdentity } from "./serverOrigin";
 import { handOffUrl } from "./switcherLists";
 
@@ -24,8 +24,11 @@ import { handOffUrl } from "./switcherLists";
  * active profile and starts its page over, which ends everything of the
  * profile before it (requests, files, realtime, documents and the outbox);
  * a page a server serves goes to the other server, which signs in there.
+ * `addAccount` opens it at signing in another account there, as its own
+ * "계정 추가하기" does (serverAccounts.ts): the tab keeps that across its start
+ * over, and another server's page takes it with the hand-over.
  */
-export function openProfile(profileId: string, workspaceId = "", at = "", create = false): void {
+export function openProfile(profileId: string, workspaceId = "", at = "", create = false, addAccount = false): void {
   if (typeof window === "undefined") return;
   rememberLastPath(serverIdentity(), window.location.pathname);
   const target = listProfiles().find((profile) => profile.id === profileId);
@@ -34,11 +37,12 @@ export function openProfile(profileId: string, workspaceId = "", at = "", create
     setActiveProfileId(profileId);
     requestWorkspaceOpen(workspaceId);
     if (create) requestWorkspaceCreate();
+    if (addAccount) beginAddingAccount();
     startPageOverAt(path);
     return;
   }
   // The other server's page, where it is reached now, takes the workspace and the list keys this page knows.
-  window.location.assign(handOffUrl(profileAddress(profileId), path, workspaceId, create));
+  window.location.assign(handOffUrl(profileAddress(profileId), path, workspaceId, create, addAccount));
 }
 
 /**

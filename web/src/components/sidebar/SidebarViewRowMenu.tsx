@@ -15,6 +15,7 @@ import { NativeActionMenu, NativeActionMenuItem } from "@/lib/nativeActionMenu";
 import { accessHeldStyle } from "@/lib/pageActionAccessContext";
 import { Separator } from "react-aria-components";
 import { menuKeyHint } from "@/lib/menuKeyHint";
+import type { DimmedRowTip } from "@/lib/dimmedRowTips";
 
 /**
  * A view section's row's "삭제, 복제 등…", as Notion's (seen 2026-10-03):
@@ -45,6 +46,7 @@ export function SidebarViewRowMenu({
   onMoved,
   onRename,
   onTrash,
+  moveTip,
 }: {
   anchor: { x: number; y: number };
   busy: boolean;
@@ -71,6 +73,8 @@ export function SidebarViewRowMenu({
   onMoved?: () => void;
   onRename: () => void;
   onTrash: () => void;
+  /** "옮기기" dimmed without the row page's full access, its reason beside it (usePageMoveTip). */
+  moveTip?: DimmedRowTip;
 }) {
   const { t } = useTranslation("rowMenu");
   const menuRef = useRef<HTMLDivElement>(null);
@@ -111,7 +115,7 @@ export function SidebarViewRowMenu({
           <>
             {item("duplicate", <Copy size="regular" aria-hidden="true" />, t("actions.duplicate"), onDuplicate, menuKeyHint("⌘D"))}
             {item("rename", <ComposeIcon size="regular" aria-hidden="true" />, t("actions.rename"), onRename, menuKeyHint("⌘⇧R"))}
-            <DatabaseRowMoveSubmenu busy={busy} disabled={false} hint={menuKeyHint("⌘⇧P")} moveTargets={moveTargets}
+            <DatabaseRowMoveSubmenu busy={busy} disabled={Boolean(moveTip)} tip={moveTip} hint={menuKeyHint("⌘⇧P")} moveTargets={moveTargets}
               searchMoveTargets={searchMoveTargets} onMove={onMove} onPreviewMove={onPreviewMove}
               onOpen={moveSubject ? () => setMoveAt(databaseRowMoveAnchor(menuRef.current)) : undefined} />
             {item("trash", <Trash size="regular" aria-hidden="true" />, t("actions.moveToTrash"), onTrash)}

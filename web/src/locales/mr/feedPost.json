@@ -15,6 +15,7 @@
   "edited": "(संपादित)",
   "replyCount_one": "{{count}} उत्तर",
   "replyCount_other": "{{count}} उत्तरे",
-  "replyCountMore": "{{count}}+ उत्तरे",
+  "replyCountMore_one": "{{count}}+ उत्तरे",
+  "replyCountMore_other": "{{count}}+ उत्तरे",
   "discussion": "चर्चा"
 }

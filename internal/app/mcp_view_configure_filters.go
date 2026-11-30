@@ -282,11 +282,13 @@ func (change *mcpViewConfigure) addDateCondition(condition mcpViewExpression, ad
 	if condition.operator == "=" {
 		switch word {
 		case "today":
-			return add("relative_to_today", map[string]any{"direction": "this", "unit": "day", "count": 1})
+			// "This" names no count, as the screen's own filter keeps it: one
+			// written with a count read as this week there.
+			return add("relative_to_today", map[string]any{"direction": "this", "unit": "day"})
 		case "this_week", "past_week", "past_month", "past_year", "next_week", "next_month", "next_year":
 			return add(word, nil)
 		case "this_month", "this_year":
-			return add("relative_to_today", map[string]any{"direction": "this", "unit": strings.TrimPrefix(word, "this_"), "count": 1})
+			return add("relative_to_today", map[string]any{"direction": "this", "unit": strings.TrimPrefix(word, "this_")})
 		}
 		if match := mcpViewRelativeWindow.FindStringSubmatch(word); match != nil {
 			count, err := strconv.Atoi(match[2])

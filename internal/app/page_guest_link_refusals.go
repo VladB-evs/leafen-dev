@@ -20,10 +20,11 @@ import (
 // body too), the owners inviting guests — they say as those routes do.
 
 // pageGuestLinkMissing is what a guest invite link route couldn't find, or
-// isn't the person's: its kind and ID.
+// isn't the person's: its kind and ID, and said, where it is said otherwise
+// than as not found (page_guest_link_page_refusal.go).
 type pageGuestLinkMissing struct {
-	kind, id string
-	cause    error
+	kind, id, said string
+	cause          error
 }
 
 func (missing pageGuestLinkMissing) Error() string {
@@ -64,7 +65,11 @@ func pageGuestLinkRouteError(event *core.RequestEvent, err error, failed string)
 		return answerPageHeld(event, pageID, busy)
 	}
 	var missing pageGuestLinkMissing
+	var refused pageGuestLinkRefused
 	switch {
+	case errors.As(err, &refused):
+		apiErrorAbout(event, &apiErrorTarget{Kind: refused.kind, ID: refused.id})
+		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, refused.said)
 	case errors.As(err, &missing):
 		apiErrorAbout(event, &apiErrorTarget{Kind: missing.kind, ID: missing.id})
 		return apiError(event, http.StatusNotFound, pageGuestLinkMissingCode(missing.kind), pageGuestLinkMissingSaid(missing))
@@ -80,6 +85,18 @@ func pageGuestLinkRouteError(event *core.RequestEvent, err error, failed string)
 	return apiErrorFrom(event, http.StatusInternalServerError, errorCodePageGuestLinkFailed, failed, err)
 }
 
+// pageGuestLinkRefused is a page or workspace the person reaches that a
+// guest invite link route won't act on for them, with why
+// (page_guest_link_page_refusal.go).
+type pageGuestLinkRefused struct {
+	kind, id, said string
+	cause          error
+}
+
+func (refused pageGuestLinkRefused) Error() string { return refused.said }
+
+func (refused pageGuestLinkRefused) Unwrap() error { return refused.cause }
+
 func pageGuestLinkMissingCode(kind string) string {
 	switch kind {
 	case pageGuestLinkPageKind:
@@ -91,9 +108,13 @@ func pageGuestLinkMissingCode(kind string) string {
 }
 
 func pageGuestLinkMissingSaid(missing pageGuestLinkMissing) string {
+	if missing.said != "" {
+		return missing.said
+	}
 	switch missing.kind {
 	case pageGuestLinkPageKind:
-		return fmt.Sprintf("Page %s isn't one you can give a guest invite link to: it isn't there, or you haven't full access to it.", missing.id)
+		return fmt.Sprintf("Page %s isn't there, or isn't one you can open: a guest invite link takes a page, a full-page database or a "+
+			"database's row by its ID or the one in its address.", missing.id)
 	case pageGuestLinkWorkspaceKind:
 		return fmt.Sprintf("Workspace %s isn't one of yours, or isn't there.", missing.id)
 	}

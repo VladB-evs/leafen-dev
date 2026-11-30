@@ -4,7 +4,7 @@ import { markDashboardMade } from "./dashboardJustMade";
 import { NativeDatabaseViewTab, useSprintTabName } from "./DatabaseViewTab";
 import { useCommittedOperationScope } from "../product/useCommittedOperationScope";
 import { usePageLayoutTabMode } from "./pageLayoutTabEnvironment";
-
+import { arrowAlongRow } from "@/lib/readingDirection";
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { holdMeasure } from "./heldStyleWrites";
 import { focusOpenedField } from "@/components/editor/openedFieldCaret";
@@ -38,8 +38,7 @@ import { PhoneViewMenus } from "./DatabaseViewPhoneSheets";
 import { useProductPages } from "@/components/product/productPagesContext";
 import { sidebarRefusalLabel, sidebarViewRefusal, useViewToSidebar } from "@/components/sidebar/useViewToSidebar";
 import { DatabaseDataSourcesContext, surfaceDataSourceName, viewSourceSwitchable } from "./databaseDataSourcesContext";
-import { visibleDatabaseViewTabs } from "./databaseViewModel";
-import { textWidth, useTextWidthsVersion } from "@/lib/textWidth";
+import { reckonedViewTabWidth, VIEW_TAB_ROOM, visibleDatabaseViewTabs } from "./databaseViewModel";
 import type {
   DatabaseViewOperationContext,
   DatabaseViewOperations,
@@ -124,8 +123,6 @@ export function DatabaseViewTabs({
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
   const createdViewFocusRef = useRef<string | null>(null);
   const [availableWidth, setAvailableWidth] = useState(900);
-  // The tabs' type, read as the room is (textWidth).
-  const [typeFamily, setTypeFamily] = useState<string | null>(null);
   const [menu, setMenu] = useState<MenuState>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   // How this person shows this database's tabs, and the row whose choices of it are open.
@@ -148,7 +145,6 @@ export function DatabaseViewTabs({
     const gap = parseFloat(getComputedStyle(root.parentElement ?? root).columnGap) || 0;
     const room = toolsLeft > left ? toolsLeft - left - gap : root.clientWidth;
     setAvailableWidth((current) => Math.abs(current - room) > 0.5 ? room : current);
-    setTypeFamily(getComputedStyle(root).fontFamily);
   };
   // As they resize, with the page's other measures, before their writes
   // (pageSizeWatch): with an observer of its own it measured after them, as
@@ -178,7 +174,7 @@ export function DatabaseViewTabs({
     if (drawn === measuredTabs.current) return;
     const first = measuredTabs.current === null;
     measuredTabs.current = drawn;
-    const measure = () => { measureRoom(); measureOverflow(); };
+    const measure = measureRoom;
     cancelAnimationFrame(nextFrame.current);
     if (!first && performance.now() - resizedAt.current < RESIZE_DRAWN_MS) {
       nextFrame.current = requestAnimationFrame(() => flushSync(measure));
@@ -213,17 +209,10 @@ export function DatabaseViewTabs({
     snapshotIdentity: snapshot.snapshotIdentity,
     viewId: snapshot.activeView.id,
   });
-  // A tab as Notion draws it: its name at 14px/500, 12px in at each side,
-  // the icon 20 and 6 before the name; 45 as an icon alone; 220 at most.
-  // A view being made is reckoned by its own name, not "새 보기": Notion's
-  // row folds no more tabs while one is made (seen 2026-11-06: 줄 stayed).
-  // Reckoned again once the product's fonts load (textWidth.ts).
-  useTextWidthsVersion();
-  const tabWidth = (view: GraphView) => {
-    if (tabDisplay === "icon") return 45;
-    const text = typeFamily ? textWidth(sprintTabName(view, viewDisplayName(view)), "500 14px", typeFamily) : null;
-    return text === null ? undefined : Math.min(220, (tabDisplay === "text" ? 24 : 50) + text);
-  };
+  // A tab as Notion reckons it (reckonedViewTabWidth). A view being made is
+  // reckoned by its own name, not "새 보기": Notion's row folds no more tabs
+  // while one is made (seen 2026-11-06: 줄 stayed).
+  const tabWidth = (view: GraphView) => reckonedViewTabWidth(sprintTabName(view, viewDisplayName(view)), tabDisplay);
   // On a phone the row is Notion's view picker alone (seen 2026-10-17, 390px);
   // a touch screen wider than one keeps the tabs and takes the title's "⌄",
   // as Notion's iPad (seen 2026-11-14 at 834): the "⌄" and its "새 보기 추가"
@@ -231,20 +220,12 @@ export function DatabaseViewTabs({
   const { phone: mobile, touch } = useSidebarLayout(true);
   // Its tabs' "+" shows on a tablet once the row is pressed, as under the pointer (CSS).
   usePressShowsWithin(rootRef, touch && !mobile);
-  // "N개 더 보기" keeps all of its room past Notion's 80, a longer count
-  // folding one more tab rather than running under the tools. Where it is not
-  // drawn the width last measured stays, or a line folded to its picker would
-  // lose the room, unfold and fold again without end.
-  const overflowRef = useRef<HTMLDivElement>(null);
-  const [overflowWidth, setOverflowWidth] = useState(0);
-  // Measured with the room (above).
-  const measureOverflow = () => {
-    const width = overflowRef.current?.getBoundingClientRect().width ?? 0;
-    if (width > 0) setOverflowWidth((current) => Math.abs(width - current) > 0.5 ? width : current);
-  };
+  // Whether every tab showed when last drawn: once some fold, they all show again only with more room (VIEW_TAB_ROOM).
+  const allShown = useRef(true);
   // A wiki's views are its picker alone, on the toolbar's row (Notion's, seen 2026-11-11).
   const projected = mobile || wiki ? { visible: [], overflow: snapshot.views.map(({ id }) => id), collapsed: true }
-    : visibleDatabaseViewTabs(snapshot.views, snapshot.activeView.id, availableWidth, Math.max(0, overflowWidth + 1 - 80), tabDisplay, tabWidth);
+    : visibleDatabaseViewTabs(snapshot.views, snapshot.activeView.id, availableWidth, VIEW_TAB_ROOM, tabDisplay, tabWidth, allShown.current);
+  useLayoutEffect(() => { allShown.current = !projected.collapsed && projected.overflow.length === 0; });
   const visible = projected.visible.flatMap((id) => snapshot.views.find((view) => view.id === id) ?? []);
   const overflow = projected.overflow.flatMap((id) => snapshot.views.find((view) => view.id === id) ?? []);
 
@@ -518,7 +499,7 @@ export function DatabaseViewTabs({
         onKeyDownCapture={event => {
           if (viewsReadOnly || !event.altKey || event.metaKey || event.ctrlKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
           event.preventDefault(); event.stopPropagation();
-          void moveView(view, event.key === "ArrowLeft" ? -1 : 1);
+          void moveView(view, arrowAlongRow(event.key, event.currentTarget) === "ArrowLeft" ? -1 : 1);
         }}>
         <NativeDatabaseViewTab view={view} state={tabsState} panelId={panelId} active={active} display={tabDisplay} movable={!viewsReadOnly}
           menuOpen={menu?.kind === "view" && menu.viewId === view.id}
@@ -669,6 +650,7 @@ export function DatabaseViewTabs({
   return (
     <>
       <div {...tabListProps} ref={rootRef} className={styles.viewTabs} data-view-tabs
+        data-making-view={snapshot.views.some((view) => view.id === creating) ? "true" : undefined}
         onFocus={event => {
           if ((event.target as Element).closest("[data-view-tab]")) tabListProps.onFocus?.(event);
           else tabsState.selectionManager.setFocused(false);
@@ -686,7 +668,7 @@ export function DatabaseViewTabs({
             </button>
           </div>
         ) : overflow.length > 0 && (
-          <div ref={overflowRef} className={`${styles.viewTabWrap}`} data-view-overflow-wrap>
+          <div className={`${styles.viewTabWrap}`} data-view-overflow-wrap>
             <button type="button" className={`${styles.viewTab} ${styles.viewOverflowButton}`} aria-haspopup="menu" aria-expanded={menu?.kind === "overflow"}
               data-press-keeps-focus onClick={(event) => openMenu("overflow", event.currentTarget)}>
               <span>{labels.moreViews(overflow.length)}</span>

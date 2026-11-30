@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { CalendarIcon } from "@/icons/leafen";
 import { placeAround, popoverPlacementStyle, usePopoverPlacement } from "@/lib/popoverPlacement";
 import { createdAtLabel, shortAgoLabel } from "@/lib/relativeTime";
-import { useTipPress } from "@/lib/tipTiming";
+import { mouseBringsTips, useTipPress } from "@/lib/tipTiming";
 import { useMinuteNow } from "@/lib/useMinuteNow";
 import styles from "./CreatedTime.module.css";
 
@@ -26,7 +26,7 @@ export function CreatedTime({ value, className, suffix }: { value?: string; clas
   return (
     <>
       <time ref={own} className={className} dateTime={value} data-created-time
-        onMouseEnter={exact ? (event) => setAnchor(event.currentTarget.getBoundingClientRect()) : undefined}
+        onMouseEnter={exact ? (event) => { if (mouseBringsTips()) setAnchor(event.currentTarget.getBoundingClientRect()); } : undefined}
         onMouseLeave={() => setAnchor(null)}>
         {shortAgoLabel(value, now)}{suffix}
       </time>

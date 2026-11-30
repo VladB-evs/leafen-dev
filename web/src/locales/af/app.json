@@ -21,6 +21,8 @@
     "accept": "Aanvaar die nuwe sleutel"
   },
   "serverMoved": {
+    "addressNotLeafen": "Hierdie adres bereik nie nou vir Leafen nie: iets anders het in sy plek geantwoord. Gaan die adres na, of vra ’n administrateur of Leafen se adres verander het.",
+    "addressNotLeafenQuick": "Hierdie tydelike adres bereik nie meer vir Leafen nie: dit verander elke keer wanneer Leafen weer begin. Vra ’n administrateur vir die nuwe adres.",
     "text": "Hierdie bediener se data het na 'n ander bediener geskuif. Veranderinge wat hier gemaak word, word nie bewaar nie.",
     "textNoAddress": "Hierdie bediener se data het na 'n ander bediener geskuif. Veranderinge wat hier gemaak word, word nie bewaar nie. Maak Leafen oop by die adres van die bediener wat die data oorgeneem het.",
     "open": "Open die nuwe bediener",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Hierdie bediener het nou 'n permanente adres, {{address}}. Hierdie adres werk steeds hier; gaan daar voort om dit van enige plek te gebruik.",
     "goOn": "Gaan voort by die permanente adres",
+    "temporaryOffer": "Hierdie bediener het nou 'n tydelike adres, {{address}}. Dit verander elke keer wanneer Leafen weer begin, terwyl hierdie adres hier aanhou werk; gaan daar voort om dit vir eers van enige plek te gebruik.",
+    "temporaryGoOn": "Gaan voort by tydelike adres",
     "dismiss": "Sluit",
     "failed": "Kon nie die aanmelding oordra nie. Probeer weer, of meld daar met 'n kode aan."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Voeg by tuisskerm"
   },
   "localReach": {
-    "loopbackOnly": "Net hierdie rekenaar kan hierdie adres oopmaak",
+    "unreached": "Skakels word met {{address}} gemaak, wat nie meer hierdie bediener bereik nie: totdat ’n administrateur die bediener se beginadres (LEAFEN_PUBLIC_URL) verander, sal hulle nie oopmaak nie.",
+    "fixAddress": "Verander die adres",
+    "loopbackOnly": "Slegs hierdie rekenaar kan hierdie adres oopmaak.",
     "homeOnly": "Slegs toestelle op dieselfde netwerk kan hierdie adres oopmaak.",
-    "turnOn": "Skakel buitetoegang aan"
+    "turnOn": "Skakel buitetoegang aan",
+    "keepAddress": "Stel ’n adres wat bly"
   },
   "startupRecovery": {
     "slowTitle": "Leafen neem langer as gewoonlik om te begin",

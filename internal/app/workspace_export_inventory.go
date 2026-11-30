@@ -286,9 +286,10 @@ func snapshotWorkspaceExportFiles(
 			addWorkspaceExportPresentationFileReference(references, item.Value["cover"], "covers")
 		}
 		// A template's icon has no kind of its own: an uploaded picture is
-		// the one naming a file.
+		// the one naming a file. Its page's cover goes with it.
 		if item.Kind == workspaceExportItemTemplate {
 			addWorkspaceExportPresentationFileReference(references, item.Value["icon"], "icons")
+			addWorkspaceExportPresentationFileReference(references, item.Value["cover"], "covers")
 		}
 		// A workspace emoji icon's picture, in a page's archive.
 		if picture, ok := item.Value["customEmoji"].(map[string]any); ok {
@@ -347,7 +348,7 @@ func dropWorkspaceExportOmittedFiles(value any, field string, omitted map[string
 	switch typed := value.(type) {
 	case string:
 		id := strings.TrimSpace(typed)
-		if field == "icon" || field == "cover" {
+		if field == "icon" || field == "cover" || databaseIconField(field) {
 			id, _ = productFilePresentationID(typed)
 		} else if field != "fileId" && field != "uploadId" && field != "fileUploadId" && field != "attachmentIds" {
 			return value
@@ -370,8 +371,10 @@ func dropWorkspaceExportOmittedFiles(value any, field string, omitted map[string
 		for key, child := range typed {
 			typed[key] = dropWorkspaceExportOmittedFiles(child, key, omitted)
 		}
-		if typed["iconType"] == "image" && typed["icon"] == "" {
-			typed["iconType"] = "none"
+		for _, keys := range append([][2]string{{"icon", "iconType"}}, graphDatabaseIconKeys...) {
+			if typed[keys[1]] == "image" && typed[keys[0]] == "" {
+				typed[keys[1]] = "none"
+			}
 		}
 		// A block whose file stays out keeps its caption and is an empty one.
 		if namedFile && typed["fileId"] == "" {
@@ -429,6 +432,12 @@ func collectWorkspaceExportFileReferences(value any, field string, references ma
 			if content, ok := typed["content"].(map[string]any); ok &&
 				(content["iconType"] == graphCalloutIconTypeImage || content["iconType"] == "custom_emoji") {
 				addWorkspaceExportPresentationFileReference(references, content["icon"], "icons")
+			}
+		}
+		// A database block's uploaded icons, the same way.
+		if content, ok := typed["content"].(map[string]any); ok && typed["type"] == graphBlockTypeInlineDatabase {
+			for _, fileID := range graphDatabaseBlockIconFiles(graphBlockTypeInlineDatabase, content) {
+				addWorkspaceExportFileReference(references, fileID, "icons")
 			}
 		}
 		for key, child := range typed {

@@ -26,6 +26,7 @@
   "editFiles": "የ{{name}} ፋይሎችን አርትዕ",
   "editFilesProperty": "የፋይል ንብረት አርትዕ",
   "filesSheetTitle": "የፋይል ንብረት",
+  "notANumber": "ይህ ቁጥር አይደለም",
   "editMultiSelect": "የ{{name}} ብዙ ምርጫን አርትዕ",
   "editMultiSelectProperty": "የብዙ ምርጫ ንብረት አርትዕ",
   "editPeople": "የ{{name}} ሰዎችን አርትዕ",
@@ -101,6 +102,8 @@
   },
   "clearDate": "አጽዳ",
   "endTime": "የመጨረሻ ሰዓት",
+  "invalidDate": "ልክ ያልሆነ ቀን",
+  "invalidTime": "ልክ ያልሆነ ሰዓት",
   "now": "አሁን",
   "dateFormat": {
     "label": "የቀን ቅርጸት",
@@ -205,7 +208,8 @@
     "archived": "በማህደር ያሉ ገጾች ብቻ"
   },
   "pagesPick": "ገጽ ይምረጡ",
-  "pagesChosen": "{{count}} ተመርጠዋል",
+  "pagesChosen_one": "{{count}} ተመርጧል",
+  "pagesChosen_other": "{{count}} ተመርጠዋል",
   "pagesMore": "ተጨማሪ ይምረጡ",
   "pagesChosenOne": "ተመርጧል",
   "pagesChange": "ምርጫን ይቀይሩ",

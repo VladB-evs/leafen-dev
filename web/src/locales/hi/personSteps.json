@@ -35,6 +35,8 @@
     "serviceToken": "एक्सेस टोकन",
     "servicePassword": "पासवर्ड",
     "serviceKeyValue": "API कुंजी",
-    "temporaryPassword": "अस्थायी पासवर्ड"
+    "temporaryPassword": "अस्थायी पासवर्ड",
+    "firstLink": "पासवर्ड चुनने का लिंक",
+    "firstLinkCode": "लिंक का कोड"
   }
 }

@@ -51,7 +51,8 @@ const pagePermissionNoticePrefix = "page-permission:"
 // test workspace); its earlier changes and takings away were there too, and
 // the owner who changed it saw "본인 〈page〉의 권한을 업데이트했습니다." in
 // their own, as Leafen's lists it. notificationInInboxSQL keeps either out
-// of every inbox tab, its counts and an agent's inbox;
+// of every inbox tab, its counts, an agent's inbox and the push, mail and
+// Slack messages a notice becomes (notification_person_inbox.go);
 // workspace_activity_permission_notices.go lists them among the updates.
 func notificationInInboxSQL(notification string) string {
 	return notification + "[[page_id]] NOT LIKE '" + pagePermissionNoticePrefix + "%'"
@@ -76,12 +77,6 @@ func pageShareRoleRank(role string) int {
 		return 4
 	}
 	return 0
-}
-
-// pagePermissionNotice is a page's permission line, which no activity email
-// tells: a share given emails its invitation.
-func pagePermissionNotice(activityKey string) bool {
-	return strings.HasPrefix(activityKey, pagePermissionNoticePrefix)
 }
 
 // updateSharedPermissionTelling changes a share's role and tells its person
@@ -199,6 +194,8 @@ func upsertPagePermissionNotice(app core.App, workspaceID string, page *core.Rec
 // whose line of another share of the page changed just before takes it
 // (page_share_permission_groups.go).
 func upsertPagePermissionLine(app core.App, workspaceID string, page *core.Record, actorID, holderID, person, key, from, to string, now time.Time) error {
+	// A panel open on the page's updates reads its line (page_updates_room_word.go).
+	announcePageUpdatesAfterCommit(app, page.Id)
 	restricted := to == pagePermissionRestricted
 	if !restricted {
 		if merged, err := mergePagePermissionNotice(app, workspaceID, page.Id, actorID, holderID, person, to, now); err != nil || merged {

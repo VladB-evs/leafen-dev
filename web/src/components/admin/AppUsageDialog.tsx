@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { AppUsage } from "@/appPlatformWire.generated";
 import { triggerBrowserFileDownload } from "@/lib/browserFileDownload";
 import { formatFileSize } from "@/components/database/files";
+import { countText } from "@/lib/i18n";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
@@ -67,7 +68,7 @@ export function AppUsageDialog({ session, installId, name, slug, onClose }: {
 
   const sum = (pick: (hour: AppUsage["hours"][number]) => number) => usage?.hours.reduce((total, hour) => total + pick(hour), 0) ?? 0;
   const busiest = Math.max(1, ...(usage?.hours.map((hour) => hour.reads + hour.writes) ?? [1]));
-  const number = (value: number) => value.toLocaleString();
+  const number = countText;
   return createPortal(
     <div ref={overlayRef} className={styles.overlay} style={{ zIndex }} data-app-usage>
       <button type="button" className={styles.backdrop} tabIndex={-1} aria-label={t("common:actions.close")} disabled={busy} onClick={onClose} />
@@ -90,7 +91,8 @@ export function AppUsageDialog({ session, installId, name, slug, onClose }: {
               <dt>{t("apps.usage.delayed")}</dt><dd>{number(sum((hour) => hour.delayed))}</dd>
               <dt>{t("apps.usage.refused")}</dt><dd>{number(sum((hour) => hour.refused))}</dd>
               <dt>{t("apps.usage.limit")}</dt>
-              <dd>{t("apps.usage.limitValue", { calls: usage.callsPerMinute, writes: usage.writesPerMinute })}</dd>
+              <dd>{t("apps.usage.limitValue", { calls: number(usage.callsPerMinute), writes: number(usage.writesPerMinute),
+                callsText: t("apps.usage.callsCount", { count: usage.callsPerMinute }), writesText: t("apps.usage.writesCount", { count: usage.writesPerMinute }) })}</dd>
             </dl>
             <h3 className={styles.permissionsTitle}>{t("apps.usage.workers")}</h3>
             <dl className={usageStyles.facts} data-app-usage-workers>
@@ -98,7 +100,7 @@ export function AppUsageDialog({ session, installId, name, slug, onClose }: {
               <dt>{t("apps.usage.runTime")}</dt><dd>{t("apps.usage.seconds", { seconds: (usage.runMs / 1000).toFixed(1) })}</dd>
               <dt>{t("apps.usage.hostCalls")}</dt><dd>{number(usage.hostCalls)}</dd>
               <dt>{t("apps.usage.limit")}</dt>
-              <dd>{t("apps.usage.workerLimit", { memory: usage.workerMemoryMb, seconds: usage.workerSeconds })}</dd>
+              <dd>{t("apps.usage.workerLimit", { memory: number(usage.workerMemoryMb), seconds: number(usage.workerSeconds) })}</dd>
             </dl>
             <h3 className={styles.permissionsTitle}>{t("apps.usage.outside")}</h3>
             <dl className={usageStyles.facts} data-app-usage-relay>
@@ -109,7 +111,8 @@ export function AppUsageDialog({ session, installId, name, slug, onClose }: {
             {usage.endpoints ? <AppEndpointUsage session={session} installId={installId} usage={usage.endpoints} /> : null}
             <h3 className={styles.permissionsTitle}>{t("apps.usage.now")}</h3>
             <dl className={usageStyles.facts} data-app-usage-now>
-              <dt>{t("apps.usage.rooms")}</dt><dd>{t("apps.usage.roomsValue", { people: usage.roomPeople, guests: usage.roomGuests })}</dd>
+              <dt>{t("apps.usage.rooms")}</dt><dd>{t("apps.usage.roomsValue", { people: number(usage.roomPeople), guests: number(usage.roomGuests),
+                peopleText: t("apps.usage.roomPeopleCount", { count: usage.roomPeople }), guestsText: t("apps.usage.roomGuestsCount", { count: usage.roomGuests }) })}</dd>
               {usage.stores.map((store) => (
                 <span key={store.tenancyKey} className={usageStyles.factRow}>
                   {/* The organization in the value, so the name column stays short (2026-11-06). */}

@@ -38,7 +38,9 @@ func apiErrorSaysMissing(event *core.RequestEvent, status int, code, message str
 	if event == nil || event.Request == nil || !strings.HasPrefix(event.Request.URL.Path, apiRoot+"/") {
 		return status, code, message
 	}
-	if !apiErrorAgentRequest(event) {
+	// A refusal of what a field held, not of the request's shape, keeps its
+	// words (apiErrorAboutOnly).
+	if !apiErrorAgentRequest(event) || apiErrorNamesOnly(event) {
 		return status, code, message
 	}
 	input, known := apiOperationInputOf(event.Request)

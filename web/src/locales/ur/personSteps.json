@@ -35,6 +35,8 @@
     "serviceToken": "رسائی ٹوکن",
     "servicePassword": "پاس ورڈ",
     "serviceKeyValue": "API کلید",
-    "temporaryPassword": "عارضی پاس ورڈ"
+    "temporaryPassword": "عارضی پاس ورڈ",
+    "firstLink": "پاس ورڈ منتخب کرنے کا لنک",
+    "firstLinkCode": "لنک کا کوڈ"
   }
 }

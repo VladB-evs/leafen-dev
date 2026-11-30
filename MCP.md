@@ -23,7 +23,19 @@ everything they may do there. To give a program less, give it an MCP token
 instead: one workspace, with the pages and tools chosen on its page (Settings
 › Features › Agents › MCP address and keys › **Create key**, then the token's
 page under the developer tools' **MCP tokens**). [Connection lifecycle](#connection-lifecycle)
-compares the two.
+compares the two. A guest's agent connects too, unlike Notion's MCP, which
+turns guests away: it works as the guest, reading and changing only the pages
+shared with them and their comments as the guest may, and never a
+workspace's list of people, its groups, teamspaces or other pages. It reads a
+person as the guest's screen shows them, one at a time: a comment's author or
+a mentioned person by the ID it is named by, which notion-get-users' `user_id`
+reads as a name and picture, without the email a member's agent reads. The
+host organization's agent policy holds it as it holds a member's — approved
+programs, the connection limit, the key policy and the
+person asked before risky work — and its administrator may turn guests'
+agents off (Settings › Features › Agents, the organization key policy's
+**Guests' agents**); every way to
+connect (the consent screen, a code, `leafen connect`) then says why.
 
 ## Calling it by hand
 
@@ -199,7 +211,10 @@ entry is removed or overwritten and no code is spent on one Claude Code
 refuses; with every name taken nothing is traded, and a refused trade keeps
 the code. Before that, the script keeps an entry at this Leafen's address,
 whatever its name, that already works here — a key Leafen still takes for
-all the person's workspaces, as that person — and trades nothing. The
+all the person's workspaces, as that person — and trades nothing. An entry
+under this Leafen's own name that holds an earlier address — a temporary
+link's, gone when the server started again — is checked with its key at the
+address of the text, and, working, keeps its key and gets the new address. The
 PowerShell scripts hand no program JSON in an argument, which Windows
 PowerShell 5.1's quoting breaks — Claude Code
 gets `claude mcp add --transport http --scope user <name> <address> --header
@@ -849,13 +864,16 @@ an MCP token, made by hand for one workspace (`workspaceIds` names exactly one: 
 request naming several is refused, one token for each), does what its person
 may there with the tools its page leaves on — turning a tool off on its page
 holds its key on the API to what the tools left on need. No key has a grade
-of its own to choose. A token never expires, as Notion's MCP tokens don't, unless an
+of its own to choose. A key lasts as long as chosen when it is made — 7, 30,
+90 or 180 days or a year, a year unless chosen — or less where an
 organization of its workspaces holds keys to a shorter life (below); its
-person ends it by refreshing or deleting it. Its page's "Content access" has
+person hears before it ends, and ends it sooner by refreshing or deleting
+it (making it again on its page gives the new key the same life from then). Its page's "Content access" has
 "All pages" on at first — every page its person reads, later ones too;
 turned off, it reaches only the pages chosen there and those under them (none
-chosen: no page), and tools and API calls that can't be held to pages are
-closed. Send the `lmc_…`
+chosen: no page), the rows of a database under them too — notion-query-data-sources
+reads such a database, each source checked —, and tools and API calls that can't
+be held to pages are closed. Send the `lmc_…`
 value from the connection URI as `Authorization: Bearer lmc_…` to
 `/api/leafen/v1/…`, and the call acts as the person who made the key:
 
@@ -926,7 +944,8 @@ value from the connection URI as `Authorization: Bearer lmc_…` to
   (`/api/leafen/v1/collaboration/{pageId}?token=lmc_…`) within its workspaces,
   read-only below `content`; its edits name its connection in the version
   history.
-- A call that can't be undone — permanent deletion, sharing and permission
+- A call the person can't simply take back — permanent deletion (only the
+  workspace owner brings a page back, within 30 days), sharing and permission
   changes, member and owner changes, restores — waits for the token's
   person once Leafen checked it would go through (one it would refuse —
   what it names isn't there, a page not in the trash, a body that isn't one
@@ -1264,7 +1283,10 @@ pages shared with that connection only, each signed
 `X-Notion-Signature: sha256=<hex HMAC-SHA256 of the body under the token>`.
 The server's configuration stands for Notion's "Verify" step. Ordering,
 retries and access checks are those above; a connection removed stops its
-subscription.
+subscription. Beyond those, `page.permissions_updated` — a page's sharing or
+access settings changed, with nothing of what changed — is sent only where
+`webhookEvents` names it, as Notion's is off until chosen; an internal
+connection offers it on its Webhooks tab, unchosen.
 
 ## View links
 
@@ -1337,7 +1359,14 @@ work; called by name, each still answers. Listed, the refusals come last,
 each in one line naming what to use instead ("Not in Leafen; use
 notion-search instead.") with no title and an empty object input schema, so
 an agent that knows Notion's tools reads where to go without reading them as
-tools it can use.
+tools it can use. The four refusals whose names run past 34 characters
+(`notion-calendar-list-calendar-resources`,
+`notion-calendar-list-coworkers-events`,
+`notion-convert-to-meetings-database`,
+`notion-link-meeting-note-to-calendar-event`) stay out of the list even
+then: an agent names a tool `mcp__<entry>__<tool>` in at most 64
+characters, and Leafen's entry name takes the room 34 leaves. They still
+answer when called by name.
 
 Each answer's text keeps its keys in Notion's order (fetch's `metadata`,
 `title`, `url`, `text`…; view-version's `type`, `url`, `configuration`,
@@ -1374,7 +1403,7 @@ answers do; the structured content holds the same values.
 | `notion-create-suggested-edit` | implemented | Proposes one change to a page's text without making it, as suggesting mode does; the old text must be found once, within one block. |
 | `notion-get-suggested-edit` | implemented | Reads a suggested edit's block text before and after it, whether it is pending, accepted, rejected or withdrawn, and the actions the person may take on it now. |
 | `notion-resolve-suggested-edit` | implemented | Accepts or rejects one pending suggested edit: someone who can edit the page accepts or rejects, and the one who suggested it may reject it. |
-| `notion-create-pages` | implemented | Atomically creates 1–100 titled pages with optional Markdown under one authorized page, database, data source or teamspace, or as private pages at the workspace's top, through the ordinary page transaction and durable receipts; content opening with its only first-level heading takes that line as the title, as Notion's does. |
+| `notion-create-pages` | implemented | Creates 1–100 titled pages with optional Markdown under one authorized page, database, data source or teamspace, or as private pages at the workspace's top, through the ordinary page transaction and durable receipts; content opening with its only first-level heading takes that line as the title, as Notion's does. Pages under a page are made together or not at all; a database's are made one by one, in order, and a call the server's stop cuts part way answers which were made, the last one without its body if that was where it stopped, and which to send in another call. |
 | `notion-update-page` | implemented | Applies one durable page update through the ordinary page transaction and mutation receipt: `replace_content`, `insert_content`, `update_content`, `update_properties`, `apply_template` or `update_verification`, with the icon and cover alongside any; `is_skill: true` returns `unsupported_feature`. |
 | `notion-move-pages` | implemented | Atomically moves 1–100 authorized pages under one authorized page, into one database's data source, or to the top of the person's private pages, through the ordinary metadata transaction and durable receipts; a database's item moved into another data source moves as a row into another database, as the row move operation does, and one that would leave values behind is refused naming them unless the native call gives `drop_values`; database objects are not moved by it. |
 | `notion-duplicate-page` | implemented | Starts the ordinary durable page-duplication job at the source page's current parent and returns an honest asynchronous task plus preallocated target ID; a database page is copied at once as the app's duplicate copies it. |
@@ -1501,7 +1530,11 @@ get it again and bring its change over, replace it anyway naming the new
 `base_version`, or keep its upload beside it with `as_copy` (a new file
 block right after it). The file a replace puts aside stays in the page's
 history, which brings it back. Nobody holds a file, so people editing it in
-an app don't hold a replace up.
+an app don't hold a replace up. A locked page's files, and a locked database
+page's, stay as they are, as they do for its people's apps: a replace, or a
+copy beside it, answers `LEAFEN_PAGE_LOCKED` until someone who can edit the
+page unlocks it there (for everyone, or only for themselves). The
+Notion-compatible API writes them by access alone, as Notion's does.
 Getting needs the read scope; replacing needs content. Uploading as a new file
 stays as it is.
 
@@ -1868,8 +1901,8 @@ services it may use (above 20, that there are more), so the agent uses them thro
 instead of asking the person to set up a separate connector; with none, they
 say where the person connects them.
 
-The built-in Mail app's inbox, read and send are agents' tools too (send waits
-for the person's approval). `leafen_gmail_guide` (read scope), also the
+Once installed, Leafen's Mail app (from its app catalog) gives agents its
+inbox, read and send as tools too (send waits for the person's approval). `leafen_gmail_guide` (read scope), also the
 resource `leafen://guides/gmail`, is the guide an agent follows to help the
 person connect Gmail: an app password first, with no setup on the server, and
 only if needed a Google client the administrator makes, step by step — never

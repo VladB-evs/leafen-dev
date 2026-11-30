@@ -28,6 +28,8 @@ import { WorkspaceIconGlyph, workspaceIconKind } from "@/components/page/PageIco
 import { useEnteredFromSwitcher } from "./switcherEntry";
 import { useWorkspaceMenuConnect } from "./WorkspaceMenuConnectRows";
 import { SidebarOfflineMark } from "./SidebarOfflineMark";
+import { signOutAsks } from "@/lib/signOutWayBack";
+import { ownWords } from "@/lib/textDirection"; import { nameInitial } from "@/lib/nameInitial";
 
 /**
  * The workspace switcher and its menu, at the foot of the sidebar as Notion's
@@ -150,8 +152,17 @@ export function SidebarHeader({
   const restricted = workspace?.restricted === true;
   const memberCount = workspace && !guest && !restricted ? workspace.memberCount : undefined;
   const enteredFromSwitcher = useEnteredFromSwitcher(workspace?.id);
-  // "새 기기 로그인" and "AI 에이전트 연결" one press from the menu (WorkspaceMenuConnectRows).
-  const connect = useWorkspaceMenuConnect({ session, workspace, mayConnectAgents: !guest && !restricted });
+  // "새 기기 로그인" and "AI 에이전트 연결" one press from the menu (WorkspaceMenuConnectRows);
+  // a guest's agent works on the pages shared with them, as they do.
+  const connect = useWorkspaceMenuConnect({ session, workspace, mayConnectAgents: !restricted });
+  // Signing out asks first only where the account has no way back without this browser (lib/signOutWayBack.ts).
+  const [noWayBack, setNoWayBack] = useState(false);
+  const signOutAsking = () => {
+    void signOutAsks(session, profiles.active.accountEmail).then((ask) => {
+      setNoWayBack(ask);
+      onSignOut(undefined, ask);
+    });
+  };
   // With other accounts signed in, a phone names the account under the
   // workspace, as Notion's phone sidebar does (seen 2026-10-27).
   const accountLine = profiles.others.some((profile) => !profile.local && profile.email) ? profiles.active.email : "";
@@ -196,9 +207,9 @@ export function SidebarHeader({
             role="menuitem"
             onClick={() => {
               closeWorkspaceMenu(false);
-              // An account with no email has no way back from a browser alone:
-              // it says so, in the one question that also names what is unsent.
-              onSignOut(undefined, !profiles.active.accountEmail);
+              // An account with no way back without this browser says so, in
+              // the one question that also names what is unsent (signOutAsks).
+              signOutAsking();
             }}
           >
             <span>{t("logOut")}</span>
@@ -223,11 +234,11 @@ export function SidebarHeader({
       >
         <span className={styles.wsIcon} aria-hidden="true" data-unread={otherUnread.size > 0 ? "true" : undefined}
           data-workspace-icon={iconKind}>
-          {iconKind === "letter" ? workspaceName.slice(0, 1) : <WorkspaceIconGlyph icon={workspace?.icon} size={21} fallback="" />}
+          {iconKind === "letter" ? nameInitial(workspaceName, { asWritten: true }) : <WorkspaceIconGlyph icon={workspace?.icon} size={21} fallback="" />}
           {otherUnread.size > 0 ? <span className={styles.workspaceUnreadDot} /> : null}
         </span>
         <span className={styles.wsNameStack}>
-          <span className={styles.wsName}>{workspaceName}</span>
+          <span className={styles.wsName} {...ownWords()}>{workspaceName}</span>
           {accountLine ? <span className={styles.wsAccount} data-sidebar-account-line>{accountLine}</span> : null}
         </span>
         <SidebarOfflineMark />
@@ -265,7 +276,7 @@ export function SidebarHeader({
               onCreateWorkspace={onCreateWorkspace}
               onOpenProfile={profiles.open}
               onSelectWorkspace={onSelectWorkspace}
-              onSignOut={onSignOut}
+              onSignOut={signOutAsking}
               onSignOutProfile={profiles.signOut}
             />
             <NativeMenuSeparator className={styles.workspaceMenuDivider} />
@@ -311,7 +322,7 @@ export function SidebarHeader({
           >
             <div className={styles.workspaceMenuAccount}>
               <span className={styles.workspaceMenuIcon} aria-hidden="true" data-workspace-icon={iconKind}>
-                {iconKind === "letter" ? workspaceName.slice(0, 1) : <WorkspaceIconGlyph icon={workspace?.icon} size={36} fallback="" />}
+                {iconKind === "letter" ? nameInitial(workspaceName, { asWritten: true }) : <WorkspaceIconGlyph icon={workspace?.icon} size={36} fallback="" />}
               </span>
               <span>
                 <strong>{workspaceName}</strong>
@@ -385,7 +396,7 @@ export function SidebarHeader({
                 onCreateWorkspace={onCreateWorkspace}
                 onOpenProfile={profiles.open}
                 onSelectWorkspace={onSelectWorkspace}
-                onSignOut={onSignOut}
+                onSignOut={signOutAsking}
                 onSignOutProfile={profiles.signOut}
               />
             {signOutRows}
@@ -394,7 +405,7 @@ export function SidebarHeader({
         </>
       )}
       {pendingSignOut && (
-        <SidebarPendingSignOut pending={pendingSignOut} noEmail={!profiles.active.accountEmail} returnFocusRef={workspaceButtonRef} />
+        <SidebarPendingSignOut pending={pendingSignOut} noEmail={noWayBack} returnFocusRef={workspaceButtonRef} />
       )}
       {connect.windows}
       {addAccountOpen && (

@@ -144,8 +144,13 @@ func mcpDateMentionShown(span graphTextSpan, language string) string {
 // that day where its time is — a day alone in UTC (2026-11-21 "@오늘" when it
 // was already 2026-11-22 in Seoul, where the reader is), a time in its zone
 // (2026-11-21 23:30 in Asia/Seoul "@어제 오후 11:30 (GMT+9)" at that moment).
-// After a time, its zone's offset: its zone's, or the offset other than
-// UTC's it was written with, which Notion keeps as a zone of that offset
+// After each time, its zone's offset, and a range's end on its start's day
+// its time alone, with no zone after it ("… 오후 2:00 (GMT+9) → 오후 4:30"),
+// as Notion's server writes a title's and an export's dates (seen 2026-11-29:
+// its public API names a mentioned page "@November 22, 2026 2:00 PM (GMT+9)
+// → 4:30 PM", another day "… → November 24, 2026 4:30 PM (GMT+9)"). The
+// zone is its zone's, or the offset other than UTC's it was written with,
+// which Notion keeps as a zone of that offset
 // (seen 2026-11-22 on two pages: 2026-11-22T09:30:00+09:00 reads
 // "@2026년 11월 22일 오전 9:30 (GMT+9)", time-zone="Etc/GMT-9" in its
 // Markdown; a time written in UTC, "…Z", "@2026년 11월 22일 오전 12:30",
@@ -168,14 +173,28 @@ func mcpDateMentionWords(span graphTextSpan, language string, now time.Time) str
 		}
 		return moment.at.Format("2006-01-02T15:04")
 	}
-	words := dateMentionLabelWords(clock(from), format, span.DateTimeFormat, language, location, now)
-	if to != nil {
-		words += " → " + dateMentionLabelWords(clock(*to), format, span.DateTimeFormat, language, location, now)
+	named := from.timed && (span.DateTimeZone != "" || mcpDateWrittenOffAt(span.Date))
+	end := func(moment notionMentionMoment) string {
+		words := dateMentionLabelWords(clock(moment), format, span.DateTimeFormat, language, location, now)
+		if !named || !moment.timed {
+			return words
+		}
+		return words + " (" + mcpClockOffset(moment.at) + ")"
 	}
-	if !from.timed || span.DateTimeZone == "" && !mcpDateWrittenOffAt(span.Date) {
-		return words
+	words := end(from)
+	switch {
+	case to == nil:
+	case dateRangeEndSaysTimeAlone(clock(from)[:len(time.DateOnly)], clock(*to)[:len(time.DateOnly)], from.timed && to.timed, span.DateTimeFormat):
+		words += " → " + dateMentionClockWords(to.at, span.DateTimeFormat, language)
+	default:
+		words += " → " + end(*to)
 	}
-	_, offset := from.at.Zone()
+	return words
+}
+
+// mcpClockOffset is a time's offset as a title's date names it: "GMT+9".
+func mcpClockOffset(at time.Time) string {
+	_, offset := at.Zone()
 	zone := "GMT"
 	if offset != 0 {
 		sign := "+"
@@ -187,7 +206,7 @@ func mcpDateMentionWords(span graphTextSpan, language string, now time.Time) str
 			zone += fmt.Sprintf(":%02d", minutes)
 		}
 	}
-	return words + " (" + zone + ")"
+	return zone
 }
 
 // mcpDateWrittenOffAt is whether a date mention's time was written with an

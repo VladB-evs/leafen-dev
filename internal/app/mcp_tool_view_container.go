@@ -41,7 +41,7 @@ func authorizeMCPViewSource(
 		page.Workspace.OwnerID != location.OwnerID {
 		return workspaceAuthorization{}, mcpRefusedUnlessStorage(errMCPCantRead, err)
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: location.WorkspaceID,
 	}, permissionWorkspaceWrite)
 	if err != nil || workspace.WorkspaceID != location.WorkspaceID {

@@ -2,11 +2,17 @@
 // 2026-11-24 in Chrome: redTexAccPri, redIcoAccPri and redBacAccPri #e56458 in
 // both themes, redTexSec #cf5148, redIcoSec #cf5148 light and #d0988d dark):
 //
-// - A failure — its words, a wrong field's ring, an error box, a required mark,
-//   a lost connection's dot — takes --danger (#e56458 in both themes, as
-//   Notion writes a formula's problem and an automation's refusal). Its soft
-//   ground is a mix of it (--danger-wash, color-mix(… var(--danger) …)) or
-//   Notion's soft red tint where Notion was seen drawing one.
+// - A failure — its words, an error box, a required mark, a lost connection's
+//   dot — takes --danger (#e56458 in both themes, as Notion writes a formula's
+//   problem and an automation's refusal). Its soft ground is a mix of it
+//   (--danger-wash, color-mix(… var(--danger) …)) or Notion's soft red tint
+//   where Notion was seen drawing one. A text field refusing its words rings
+//   1px in and 1px out in --field-red-ring instead: Notion's inpRedFocRin,
+//   #cd3c3a set once for both themes, its text field's error outline, its
+//   typed confirmation's field and a form's unanswered answer (read in its
+//   code; seen 2026-11-29 on a form's preview and a date filter's day), drawn
+//   for every refused field by app/fieldRefusal.css alone. So no ring 1px
+//   inside reads --danger, and no screen's sheet reads --field-red-ring.
 // - A dangerous action takes the danger tokens: a menu row --menu-danger, a
 //   filled answer --danger-fill under --danger-fill-text, an outlined one
 //   --danger-outline-text, a soft red button --danger-soft-*; never the
@@ -49,6 +55,10 @@ const FAILURE_ELSEWHERE = [
   ['components/automation/AutomationWebhookVariables.module.css', '.error', "a webhook address's note, in Notion's pale redIcoSec (seen 2026-10-24)"],
   ['components/database/DatabaseTaskConvertDialog.module.css', '.required', "the task conversion window's required mark, in the older red Notion writes out there (seen 2026-11-18)"],
   ['components/database/DatabaseTaskDatabaseScreen.module.css', '.required', 'the task database screen asks as the conversion window does'],
+  ['components/teamspace/TeamspaceSettings.module.css', '.confirm input[aria-invalid="true"]', "a typed confirmation's refused line, in Notion's redBorStr (its confirmDialogInput, read in its code 2026-11-29)"],
+  ['components/forms/FormSurface.module.css', '.question[data-missing] .required', "a required question's mark left unanswered, in Notion's palRed500 (seen 2026-11-29)"],
+  ['components/database/PropertyDateEditor.module.css', '.input[aria-invalid="true"]', "a date window's field it cannot read, ringed in the older red Notion writes out inline there (seen 2026-11-29)"],
+  ['components/editor/DateMentionEditor.module.css', '.inputRow:has(input[aria-invalid="true"])', "a date mention's field it cannot read, as the date window's"],
 ]
 
 const FAILURE = /error|invalid|fail|wrong|required|missing|refus|problem|warn|gone/iu
@@ -117,7 +127,7 @@ export function redRoleFailures(src) {
       grew = true
     }
   }
-  const failureFamily = (name) => name === '--danger' || (values.get(name) ?? []).some((v) => reads(v).includes('--danger'))
+  const failureFamily = (name) => name === '--danger' || name === '--field-red-ring' || (values.get(name) ?? []).some((v) => reads(v).includes('--danger'))
   const defined = new Set(values.keys())
   for (const [, text] of sheets) for (const m of text.matchAll(/(?<![\w-])(--[\w-]+)\s*:/gu)) defined.add(m[1])
 
@@ -139,6 +149,12 @@ export function redRoleFailures(src) {
           if (/red|danger/u.test(name) && !defined.has(name)) failures.push(`${where} ${selector}: reads ${name}, a red nothing sets`)
         }
         if (tokenSheet) continue
+        if (reads(value).includes('--field-red-ring')) {
+          failures.push(`${where} ${selector}: ${property} reads --field-red-ring (a refused field is ringed by app/fieldRefusal.css alone)`)
+        }
+        if (property === 'box-shadow' && /inset\s+0(?:px)?\s+0(?:px)?\s+0(?:px)?\s+1px\s+var\(--danger\)/u.test(value)) {
+          failures.push(`${where} ${selector}: a refused field's ring in --danger (a field refusing its words rings in --field-red-ring, Notion's inpRedFocRin)`)
+        }
         const redReads = reads(value).filter((name) => red.has(name))
         if (failure && LINES.test(property) && redReads.some((name) => !failureFamily(name)) && !kept(FAILURE_ELSEWHERE, where, selector)) {
           failures.push(`${where} ${selector}: a failure's ${property} in ${redReads.find((name) => !failureFamily(name))} (failures take --danger)`)

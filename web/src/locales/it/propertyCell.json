@@ -26,6 +26,7 @@
   "editFiles": "Modifica i file di {{name}}",
   "editFilesProperty": "Modifica proprietà file",
   "filesSheetTitle": "Proprietà file",
+  "notANumber": "Non è un numero",
   "editMultiSelect": "Modifica la selezione multipla di {{name}}",
   "editMultiSelectProperty": "Modifica proprietà selezione multipla",
   "editPeople": "Modifica le persone di {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Cancella",
   "endTime": "Ora di fine",
+  "invalidDate": "Data non valida",
+  "invalidTime": "Orario non valido",
   "now": "Ora",
   "dateFormat": {
     "label": "Formato della data",
@@ -213,7 +216,9 @@
     "archived": "Solo le pagine archiviate"
   },
   "pagesPick": "Seleziona una pagina",
-  "pagesChosen": "{{count}} selezionata/e",
+  "pagesChosen_one": "{{count}} selezionata/e",
+  "pagesChosen_many": "{{count}} selezionata/e",
+  "pagesChosen_other": "{{count}} selezionata/e",
   "pagesMore": "Seleziona altro",
   "pagesChosenOne": "Selezionate",
   "pagesChange": "Modifica selezione",

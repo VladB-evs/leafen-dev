@@ -20,21 +20,11 @@ func recordBlockMoveHistory(app core.App, job storedBlockMoveJob) error {
 }
 
 // blockMoveMustGoBack says whether a move goes back instead of on: its maker can no
-// longer write where it goes, or read a copy's source in another workspace,
+// longer write where it goes or read what a copy reads (authorizeBlockMoveActor),
 // or one of its pages is no longer where it was.
 func blockMoveMustGoBack(app core.App, job storedBlockMoveJob) (bool, error) {
-	if _, err := authorizeWorkspace(
-		app, job.ActorID, job.WorkspaceID, permissionWorkspaceWrite,
-	); err != nil {
+	if err := authorizeBlockMoveActor(app, job); err != nil {
 		return isPermissionDenied(err), ignorePermissionDenied(err)
-	}
-	// A copy from another workspace still reads its source there.
-	if job.crossWorkspace() {
-		if _, err := authorizeWorkspace(
-			app, job.ActorID, job.sourceWorkspace(), permissionWorkspaceRead,
-		); err != nil {
-			return isPermissionDenied(err), ignorePermissionDenied(err)
-		}
 	}
 	current, err := blockMovePagesCurrent(app, job)
 	return err == nil && !current, err

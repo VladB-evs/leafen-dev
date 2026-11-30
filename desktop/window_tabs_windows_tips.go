@@ -3,7 +3,6 @@
 package main
 
 import (
-	"strings"
 	"unsafe"
 
 	"github.com/wailsapp/wails/v3/pkg/w32"
@@ -137,23 +136,15 @@ func captionToolInfo(hwnd w32.HWND, text string) toolInfo {
 // captionTipText is a button's name in the window's language, as
 // Chromium's title bar buttons say it.
 func captionTipText(hwnd w32.HWND, hit uintptr) string {
-	desktopBackground.mu.Lock()
-	korean := strings.HasPrefix(desktopBackground.language, "ko")
-	desktopBackground.mu.Unlock()
-	say := func(english, hangul string) string {
-		if korean {
-			return hangul
-		}
-		return english
-	}
+	words := currentWords()
 	switch hit {
 	case w32.HTMINBUTTON:
-		return say("Minimize", "최소화")
+		return words.say("caption.minimize")
 	case w32.HTMAXBUTTON:
 		if w32.IsZoomed(hwnd) {
-			return say("Restore", "복원")
+			return words.say("caption.restore")
 		}
-		return say("Maximize", "최대화")
+		return words.say("caption.maximize")
 	}
-	return say("Close", "닫기")
+	return words.say("caption.close")
 }

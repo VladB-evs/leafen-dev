@@ -22,13 +22,18 @@ export type ServerSettingsSection = typeof SERVER_SETTINGS_SECTIONS[number];
  */
 export const LEAFEN_OWN_SETTINGS_SECTIONS: ReadonlySet<string> = new Set([...SERVER_SETTINGS_SECTIONS, "servers", "enterprise"]);
 
-export type SettingsSection =
-  | "account" | "preferences" | "notifications" | "servers"
-  | "general" | "people" | "sidebar" | "import" | "analytics" | "usage"
-  | "integrations" | "connections" | "verified-pages" | "public-pages" | "emoji" | "developer"
-  | "teamspaces" | "sharing-security" | "identity" | "enterprise" | "organization"
-  | "requests"
-  | ServerSettingsSection;
+const ACCOUNT_AND_WORKSPACE_SECTIONS = [
+  "account", "preferences", "notifications", "servers",
+  "general", "people", "sidebar", "import", "analytics", "usage",
+  "integrations", "connections", "verified-pages", "public-pages", "emoji", "developer",
+  "teamspaces", "sharing-security", "identity", "enterprise", "organization",
+  "requests",
+] as const;
+
+export type SettingsSection = typeof ACCOUNT_AND_WORKSPACE_SECTIONS[number] | ServerSettingsSection;
+
+/** Every section, by the name an address may give it. */
+const SETTINGS_SECTIONS: ReadonlySet<string> = new Set<string>([...ACCOUNT_AND_WORKSPACE_SECTIONS, ...SERVER_SETTINGS_SECTIONS]);
 
 export type SettingsGroupId = "account" | "workspace" | "features" | "admin" | "server";
 
@@ -77,6 +82,10 @@ export type SettingsAccess = {
    * "/가져오기"'s import open, the tablet's only way in.
    */
   touchList?: boolean;
+  /** The person's workspaces are still being read: an address opened the window as the product started. */
+  workspacePending?: boolean;
+  /** Whether the person administers the server is still being read, as above. */
+  serverPending?: boolean;
 };
 
 export type SettingsGroup = { id: SettingsGroupId; sections: SettingsSection[] };
@@ -127,19 +136,23 @@ const ACCOUNT_SECTIONS: readonly SettingsSection[] = ["account", "preferences", 
 
 /**
  * The section the window shows: the one asked for when the person may see
- * it, the one asked for while that is still being read, or else the
+ * it, the one asked for while that is still being read — a workspace's while
+ * the workspaces are, the server's while whether the person administers it
+ * is, so an address opens at its section from the window's first frame, as
+ * Notion's does, never the account first —, or else the
  * workspace's general settings for a workspace's section, and the account
  * for the rest.
  */
 export function visibleSettingsSection(section: SettingsSection, access: SettingsAccess): SettingsSection {
   if (section === "requests" && access.touchList && access.canManage) return visibleSettingsSection("people", access);
   if (settingsGroups(access).some((group) => group.sections.includes(section))) return section;
-  const pending = access.workspace && (
-    (access.canViewEnterprise === null && (section === "sharing-security" || section === "identity" || section === "enterprise"))
-    || (access.canReadOrganization === null && section === "organization")
-  );
-  if (pending) return section;
   const workspaceSection = !ACCOUNT_SECTIONS.includes(section) && !section.startsWith("server-");
+  const pending = (access.workspacePending === true && workspaceSection) || (access.serverPending === true && section.startsWith("server-"))
+    || (access.workspace && (
+      (access.canViewEnterprise === null && (section === "sharing-security" || section === "identity" || section === "enterprise"))
+      || (access.canReadOrganization === null && section === "organization")
+    ));
+  if (pending) return section;
   return access.workspace && workspaceSection ? "general" : "account";
 }
 
@@ -154,10 +167,25 @@ const ACCOUNT_ADDRESS_SECTIONS: Record<string, SettingsSection> = {
   notifications: "notifications", servers: "servers",
 };
 
+/** A name's section in one of the maps above, never a name every object has ("constructor"). */
+function namedIn(names: Record<string, SettingsSection>, name: string): SettingsSection | undefined {
+  return Object.hasOwn(names, name) ? names[name] : undefined;
+}
+
+/** The section an address's name stands for: the window's own name for it, or a name the former consoles gave it. */
+function addressSection(name: string): SettingsSection | undefined {
+  return namedIn(WORKSPACE_ADDRESS_SECTIONS, name) ?? namedIn(ACCOUNT_ADDRESS_SECTIONS, name)
+    ?? (SETTINGS_SECTIONS.has(name) ? name as SettingsSection : undefined);
+}
+
 /**
  * The window an address of the former consoles opens, and the place it
  * goes back to: /settings (the workspace console), /account and
- * /admin/settings keep working as links.
+ * /admin/settings keep working as links. A section is named after
+ * /settings/ or by ?section=, by any section's own name (server-tunnel,
+ * notifications …) as well as the consoles' names: an address a person or an
+ * agent writes from the window's names opens the window, not "page not
+ * found". One the person may not see opens where visibleSettingsSection says.
  */
 export function legacySettingsAddress(pathname: string, search: string): {
   state: SettingsWindowState;
@@ -169,9 +197,9 @@ export function legacySettingsAddress(pathname: string, search: string): {
     // A notice opens the server section it names (an app's the apps, the
     // address certificate alert remote access, a sign-in return change the
     // sign-in providers); the console's own address, the mail settings.
-    const named = SERVER_SETTINGS_SECTIONS.find((section) => section === `server-${requested}`);
+    const named = SERVER_SETTINGS_SECTIONS.find((section) => section === `server-${requested}` || section === requested);
     // One that names the workspace's or the account's opens that, not the mail settings.
-    const other = named ? undefined : WORKSPACE_ADDRESS_SECTIONS[requested] ?? ACCOUNT_ADDRESS_SECTIONS[requested];
+    const other = named ? undefined : addressSection(requested);
     if (other) return { state: { section: other, ...settingsPart(params) }, returnTo: returnAddress(params.get("from")) };
     const section: ServerSettingsSection = named ?? "server-email";
     // An app that can't open sends its administrator here and back, and the
@@ -183,7 +211,8 @@ export function legacySettingsAddress(pathname: string, search: string): {
   }
   const route = routeInfoFromPath(pathname);
   if (route.kind === "settings") {
-    const section = WORKSPACE_ADDRESS_SECTIONS[requested] ?? ACCOUNT_ADDRESS_SECTIONS[requested] ?? "general";
+    const named = /^\/settings\/([a-z-]+)\/?$/u.exec(pathname)?.[1];
+    const section = addressSection(named ?? requested) ?? "general";
     // The people's address shows the people; its form opens only when asked
     // for. The import's opens Notion's window when asked (`leafen setup notion`).
     const importSource = section === "import" && params.get("source") === "notion"
@@ -192,7 +221,7 @@ export function legacySettingsAddress(pathname: string, search: string): {
       returnTo: returnAddress(params.get("from")) };
   }
   if (route.kind === "account") {
-    return { state: { section: ACCOUNT_ADDRESS_SECTIONS[requested] ?? "account", ...settingsPart(params) }, returnTo: returnAddress(params.get("from")) };
+    return { state: { section: namedIn(ACCOUNT_ADDRESS_SECTIONS, requested) ?? "account", ...settingsPart(params) }, returnTo: returnAddress(params.get("from")) };
   }
   return null;
 }

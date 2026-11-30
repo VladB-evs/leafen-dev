@@ -31,7 +31,8 @@
     "donut": "Поничка",
     "number": "Число"
   },
-  "dateRangeDays": "{{count}} дни",
+  "dateRangeDays_one": "{{count}} ден",
+  "dateRangeDays_other": "{{count}} дни",
   "empty": "Празно",
   "legend": "Легенда",
   "missingProperty": "запазеното свойство",

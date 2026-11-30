@@ -308,6 +308,8 @@ func cleanPagePermanentDeleteItem(
 			app, page.GetString("workspace"), page.Id, "", "none", "",
 		); err != nil {
 			return err
+		} else if err := forgetDatabaseRowPageValues(app, page.Id); err != nil {
+			return err
 		}
 		if err := app.Delete(page); err != nil {
 			return err

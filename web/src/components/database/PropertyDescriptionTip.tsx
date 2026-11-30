@@ -1,7 +1,7 @@
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { placeAround, placeBeside, popoverPlacementStyle, usePopoverPlacement } from "@/lib/popoverPlacement";
-import { useTipPress } from "@/lib/tipTiming";
+import { mouseBringsTips, useTipPress } from "@/lib/tipTiming";
 import { propertyDescription } from "./propertyDescription";
 import styles from "./PropertyDescriptionTip.module.css";
 
@@ -29,6 +29,7 @@ export function usePropertyDescriptionTip(
   const timer = useRef(0), control = useRef<HTMLElement | null>(null);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const show = (event: MouseEvent<HTMLElement>) => {
+    if (!mouseBringsTips()) return;
     const target = event.currentTarget;
     window.clearTimeout(timer.current);
     control.current = target;

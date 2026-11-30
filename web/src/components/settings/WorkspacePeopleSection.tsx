@@ -323,7 +323,7 @@ export function WorkspacePeopleSection({
         <p className={styles.organizationMeta} data-member-invitations-capacity={
           invitations.length >= workspaceMembershipBounds.memberInvitations ? "full" : "near"}>
           {t(invitations.length >= workspaceMembershipBounds.memberInvitations ? "invitationsFull" : "invitationsNear",
-            { count: invitations.length, limit: workspaceMembershipBounds.memberInvitations })}
+            { count: Math.min(invitations.length, workspaceMembershipBounds.memberInvitations), limit: workspaceMembershipBounds.memberInvitations })}
         </p>
       ) : null}
       {/* A failed read is said where the people show, with a way to read again — never as no members. */}

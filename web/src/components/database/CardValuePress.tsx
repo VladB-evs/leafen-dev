@@ -137,7 +137,7 @@ export function CardValuePress({ property, page, environment, line = false, clas
   const close = () => setOpen(null);
   return (
     <span {...marks} className={className} data-card-value-press={press ? property.id : undefined}
-      data-card-button={button ? "" : undefined}
+      data-card-button={button ? "" : undefined} data-value-type={property.type}
       role={press && !line ? "button" : undefined} tabIndex={press && !line ? -1 : undefined} onClick={onClick}>
       {button ? <DatabaseButtonCell row={page} prop={property} {...environment} />
         // People show as a card's or, in a list's row, as faces alone.

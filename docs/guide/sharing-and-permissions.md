@@ -88,7 +88,7 @@ here** and logs in instead.
 
 The link is made with the server's own address. While the server has only a
 local address, the share menu's foot says "Only this computer can open this
-address" (or "Only devices on the same network can open this address."), and
+address." (or "Only devices on the same network can open this address."), and
 a guest elsewhere cannot open the link; a server administrator sees **Turn on
 outside access** beside it ([Outside address](outside-address.md)).
 

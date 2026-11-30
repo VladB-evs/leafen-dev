@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent, type RefObject }
 import { useCollaborativeText } from "@/collaboration";
 import { motionSafeScrollBehavior } from "@/lib/motion";
 import { blockAnchorId } from "./blockHandleModel";
+import { ownWords } from "@/lib/textDirection";
 import { blockItemText } from "./blockItemLabels";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { pageOutlineHeadings, type PageOutlineHeading } from "./pageOutlineModel";
@@ -60,5 +61,5 @@ export function PageOutlineLink({ adapter, heading, active, onJump, className }:
   const text = adapter.collaborationDocument ? live : adapter.text(heading.block);
   return <a className={className} data-level={heading.level} data-active={active || undefined}
     aria-current={active ? "location" : undefined} href={`#${blockAnchorId(heading.block.id)}`}
-    onClick={event => onJump(heading.block.id,event)}><span>{text.trim() || blockItemText("common.untitled")}</span></a>;
+    onClick={event => onJump(heading.block.id,event)}><span {...ownWords()}>{text.trim() || blockItemText("common.untitled")}</span></a>;
 }

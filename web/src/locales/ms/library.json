@@ -115,10 +115,10 @@
   "viewOptions": "Pilihan paparan {{name}}",
   "moveView": "Alihkan paparan {{name}}",
   "selection": {
-    "count": "{{count}} dipilih",
-    "clear": "Kosongkan {{count}} pilihan",
+    "count_other": "{{count}} dipilih",
+    "clear_other": "Kosongkan {{count}} pilihan",
     "more": "Lagi tindakan untuk pilihan",
-    "actions": "Tindakan untuk {{count}} dipilih",
+    "actions_other": "Tindakan untuk {{count}} dipilih",
     "removeRecent": "Alih keluar daripada Terkini",
     "copyLinks": "Salin pautan ke semua",
     "couldntRemoveRecent": "Tidak dapat mengalih keluar daripada Terkini",
@@ -166,6 +166,7 @@
     "choosePage": "Cari halaman…",
     "createFailed": "Tidak dapat memulakan dokumen",
     "pageConflict": "Dokumen tidak boleh dimulakan dalam halaman itu",
+    "pageLocked": "Halaman itu dikunci, jadi dokumen tidak boleh dimulakan di dalamnya. Buka kuncinya dari “Dikunci” di bahagian atas halaman terlebih dahulu.",
     "untitled": {
       "docx": "Dokumen tanpa tajuk",
       "xlsx": "Hamparan tanpa tajuk",

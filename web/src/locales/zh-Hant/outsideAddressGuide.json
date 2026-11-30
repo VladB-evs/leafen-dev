@@ -19,6 +19,10 @@
       "caption": "你的手機、一起工作的人，以及 Claude 等 AI 應用程式，都能透過該網址開啟 Leafen。"
     }
   ],
+  "networkScene": {
+    "title": "目前僅限此網路",
+    "caption": "目前只有同一個網路上的手機和電腦可以開啟 Leafen。離開這個網路就無法進入。"
+  },
   "mock": {
     "pageTitle": "立即開始",
     "unreachable": "無法連上這個網站",

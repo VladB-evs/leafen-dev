@@ -75,8 +75,21 @@ func hostNamedInNetwork(hostPort string) (string, bool) {
 }
 
 // remoteAccessOffInstructions says what "off" means: Leafen opens nothing
-// itself, and whether the server is reached from outside all the same.
-func remoteAccessOffInstructions(reached []serverReachedFrom) string {
+// itself, and whether the server is reached from outside all the same — on a
+// hosting platform it knows, by that platform, at the start settings'
+// address or the one an administrator opened it at.
+func remoteAccessOffInstructions(reached []serverReachedFrom, platform, configured string) string {
+	if platform == setupPlatformRailway {
+		at := configured
+		if at == "" && len(reached) > 0 {
+			at = reached[0].Origin
+		}
+		if at != "" {
+			at = " at " + at
+		}
+		return "Off means only that Leafen itself opens no way in from outside (no Tailscale address, no address of its own). The server runs on Railway, which serves it from outside" +
+			at + ": nothing more to set up for people and agents outside; another way here takes over from Railway's address."
+	}
 	if len(reached) == 0 {
 		return "Off means Leafen itself opens no way in from outside (no Tailscale address, no address of its own), and no administrator has opened it from outside: " +
 			"as far as the server knows, it answers this computer and its network only."

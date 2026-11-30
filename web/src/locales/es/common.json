@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Esta es una dirección temporal: cambia cada vez que Leafen se vuelve a iniciar (tras una actualización o al reiniciar este equipo o Docker) y cuando se apaga y se enciende el túnel; entonces, los agentes, teléfonos y enlaces que la usan dejan de funcionar. Para una dirección que se mantenga, usa tu propio dominio, tu propio túnel de Cloudflare o Tailscale en Configuración → Servidor → Acceso desde fuera.",
   "serverBusy": "El servidor estaba demasiado ocupado para hacer esto. Inténtalo de nuevo en unos segundos.",
   "retry": "Reintentar",
   "actions": {
@@ -134,6 +135,7 @@
       "notGrantedAdd": "Aún no has agregado esta app. Puedes agregarla por tu cuenta en la lista de apps.",
       "notGrantedManager": "Aún no formas parte de las personas que pueden usar esta app. Elige quién puede usarla en Servidor → Apps.",
       "otherOrganization": "Esta app se usa en otra de tus organizaciones, no en la de este espacio de trabajo.",
+      "guest": "Eres un invitado aquí, así que no puedes usar las apps: son para los miembros del espacio de trabajo. Un administrador puede agregarte primero a un espacio de trabajo como miembro.",
       "openServerApps": "Abrir Servidor → Apps",
       "browseApps": "Explorar apps"
     },
@@ -294,7 +296,9 @@
       "createFailed": "No se pudo crear la contraseña de la app",
       "revokeFailed": "No se pudo revocar la contraseña de la app",
       "limit": "Cada app puede tener hasta 20 contraseñas. Revoca la que no uses.",
-      "near": "Puedes crear {{left}} contraseñas más para esta app (hasta {{limit}} por app). Revoca las que no uses.",
+      "near_one": "Puedes crear {{count}} contraseña más para esta app (hasta {{limit}} por app). Revoca las que no uses.",
+      "near_many": "Puedes crear {{count}} contraseñas más para esta app (hasta {{limit}} por app). Revoca las que no uses.",
+      "near_other": "Puedes crear {{count}} contraseñas más para esta app (hasta {{limit}} por app). Revoca las que no uses.",
       "full": "Esta app alcanzó su límite de contraseñas (hasta {{limit}} por app). Revoca una que no uses antes de crear otra.",
       "stored": "Archivos que guardas con esta app: {{used}}",
       "storedOf": "Archivos que guardas con esta app: {{used}} de {{limit}}"
@@ -306,7 +310,9 @@
       "myZone": "tu zona horaria",
       "failed": "No se pudo cambiar la programación",
       "cron": {
-        "minutes": "cada {{count}} minutos",
+        "minutes_one": "cada {{count}} minuto",
+        "minutes_many": "cada {{count}} minutos",
+        "minutes_other": "cada {{count}} minutos",
         "hourly": "cada hora a las :{{minute}}",
         "daily": "cada día a las {{time}}",
         "weekdays": "de lunes a viernes a las {{time}}",
@@ -325,6 +331,7 @@
     "busy": "El servidor está ocupado, así que la app no se abrió. Inténtalo de nuevo en unos segundos.",
     "mark": "App",
     "actionDone": "Se ejecutó “{{name}}” ({{app}})",
+    "actionGoesOn": "Continuar “{{name}}” en {{app}}",
     "actionRunning": "Ejecutando “{{name}}”…",
     "actionRunningDismiss": "Descartar",
     "stopped": "Esta app está detenida en este momento. Solo un administrador puede volver a activarla.",
@@ -342,6 +349,8 @@
     "closeUnsavedDetail": "Se perderán los cambios realizados aquí desde el último guardado.",
     "closeWithoutSaving": "Cerrar sin guardar",
     "editingEnded": "Ya no puedes editar esta página, así que los cambios hechos aquí no se guardarán.",
+    "pageLocked": "Esta página está bloqueada, así que los cambios que hagas aquí no se guardarán. Para editar, desbloquéala desde “Bloqueada” en la parte superior de la página.",
+    "pageLockedKept": "La página estaba bloqueada, así que tus cambios no se guardaron. Desbloquéala desde “Bloqueada” en la parte superior de la página y vuelve a guardar, o descarga lo que intentaste guardar.",
     "appGone": "Esta app se eliminó del servidor, así que los cambios hechos aquí no se pueden guardar. Guarda en la app para descargarlos como archivo.",
     "appGoneKept": "Esta app se eliminó del servidor, así que los cambios hechos aquí no se pueden guardar. Puedes descargar como archivo lo que intentaste guardar.",
     "downloadEdits": "Descargar como archivo",
@@ -403,12 +412,16 @@
     "url": "Ingresa una URL completa que comience por http:// o https://.",
     "atLeast": "Ingresa {{min}} o más.",
     "atMost": "Ingresa {{max}} o menos.",
-    "tooShort": "Ingresa al menos {{count}} caracteres.",
+    "tooShort_one": "Ingresa al menos {{count}} carácter.",
+    "tooShort_many": "Ingresa al menos {{count}} caracteres.",
+    "tooShort_other": "Ingresa al menos {{count}} caracteres.",
     "check": "Revisa lo que ingresaste."
   },
   "dontAskAgain": "No volver a preguntar",
   "listNames": {
     "two": "{{first}} y {{second}}",
-    "more": "{{first}} y {{others}} más"
+    "more_one": "{{first}} y {{count}} más",
+    "more_many": "{{first}} y {{count}} más",
+    "more_other": "{{first}} y {{count}} más"
   }
 }

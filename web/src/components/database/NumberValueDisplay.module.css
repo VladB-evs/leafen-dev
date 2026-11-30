@@ -1,6 +1,9 @@
 /* A number shown as a bar or a ring, as Notion's table cell draws it (seen
    2026-09-30): the number first, then a 4px rounded bar filling the rest of
-   the cell, or the number set against a 21px ring at the cell's end. */
+   the cell, or the number set against a 21px ring at the cell's end. The bar
+   keeps 48px where its room is less, as a list row's value, which is its
+   number, 8px and the bar (Notion's table, list and gallery, seen 2026-11-30
+   at 1440 dpr 1: "40" and its bar 89.53 in a list). */
 .display {
   display: flex;
   align-items: center;
@@ -30,7 +33,7 @@
 .bar {
   position: relative;
   flex: 1 1 auto;
-  min-width: 24px;
+  min-width: 48px;
   height: 4px;
   overflow: hidden;
   border-radius: 1000px;

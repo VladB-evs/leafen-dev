@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { DatabaseSprintSettings, DatabaseSprintSummary } from "@/databaseToolbarConfigWire.generated";
 import { ReplaceIcon, X } from "@/icons/leafen";
+import { countText } from "@/lib/i18n";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { DatabaseSprintDates, sprintDay } from "./DatabaseSprintDates";
 import { NotionSelect } from "./NotionSelect";
@@ -40,7 +41,7 @@ export function DatabaseSprintCompleteDialog({ current, next, done, total, autom
         <div className={styles.summaryLine}>
           {current.start ? <span>{sprintDay(current.start)} → {sprintDay(current.end || current.start)}</span> : null}
           {current.start ? <span className={styles.summaryDot} aria-hidden="true" /> : null}
-          <span>{t("sprintSummaryTasks", { done, total })}</span>
+          <span>{t("sprintSummaryTasks", { count: total, done: countText(done), total: countText(total) })}</span>
         </div>
         {hint ? (
           <div className={styles.hint} data-sprint-auto-hint>

@@ -35,7 +35,7 @@ func claudeCodeConnectScript(facts agentConnectScriptFacts) string {
 	return agentScriptASCII(claudeCodeConnectHead(facts, "#") + "{\n" +
 		"same_conversation() {\n" + claudeCodeSameConversationScript(facts, shSay, false) + "}\n" +
 		`C="${CLAUDE_CODE_EXECPATH:-claude}"; S=` + facts.Scope + `; W=""; R=""` + "\n" +
-		claudeCodeHeldLine(facts.Reach) + "\n" +
+		claudeCodeHeldLine(facts.Reach) + "\n" + claudeCodeMoveLine(facts.Reach) + "\n" +
 		`if [ -n "$W" ]; then` + "\n" +
 		shKeptCodeCall(facts.Code) + "\n" +
 		`printf '%s\n' "Claude Code is connected to this Leafen already as $W, which works: nothing was traded, and the code stays unused"` + "\n" +
@@ -46,8 +46,8 @@ func claudeCodeConnectScript(facts agentConnectScriptFacts) string {
 		`if [ -z "$N" ]; then` + "\n" +
 		shSay("Claude Code has "+names+" already: nothing was traded. "+agentEntryTidyAsk) + "\nexit 1\nfi\n" +
 		agentListNameComputer + `D=""; [ "$S" = user ] || ` + agentListNameFolder + "\n" +
-		`E="$(curl -sSf ` + shellQuoted(facts.Origin+apiRoot+mcpConnectionCodeExchangePath) + ` -H 'Content-Type: application/json' ` +
-		`-d '{"code": "` + facts.Code + `", "name": "Claude Code'"` + agentListNameWordsEscaped + `"'", "answer": "claude-code"}')" || {` + "\n" +
+		`E="$(` + shLeafenAnswer(shellQuoted(facts.Origin+apiRoot+mcpConnectionCodeExchangePath)+` -H 'Content-Type: application/json' `+
+		`-d '{"code": "`+facts.Code+`", "name": "Claude Code'"`+agentListNameWordsEscaped+`"'", "answer": "claude-code"}'`) + `)" || {` + "\n" +
 		shSay(agentConnectTradeRefused) + "\nexit 1\n}\n" +
 		`"$C" mcp add-json --scope "$S" "$N" "$E" || {` + "\n" + shSay(claudeCodeAddFailed) + "\nexit 1\n}\n" +
 		`[ -z "$R" ] || printf '%s\n' "Leafen refuses the key of:$R"` + "\n" +
@@ -73,7 +73,7 @@ func claudeCodeConnectScriptPowerShell(facts agentConnectScriptFacts) string {
 		"function Show-LeafenSameConversation {\n" + claudeCodeSameConversationScript(facts, psSay, true) + "}\n" +
 		"$S = " + psQuoted(facts.Scope) + "; $W = ''; $R = ''\n" +
 		"if (-not $C) { 'Claude Code''s program (claude) is not found here: nothing was traded, and the code stays unused' } else {\n" +
-		psClaudeCodeHeldLine(facts.Reach) + "\n" +
+		psClaudeCodeHeldLine(facts.Reach) + "\n" + psClaudeCodeMoveLine(facts.Reach) + "\n" +
 		"if ($W) {\n" +
 		psKeptCodeCall(facts.Code) + "\n" +
 		`"Claude Code is connected to this Leafen already as $($W), which works: nothing was traded, and the code stays unused"` + "\n" +

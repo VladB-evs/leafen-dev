@@ -31,7 +31,7 @@
     "donut": "โดนัท",
     "number": "ตัวเลข"
   },
-  "dateRangeDays": "{{count}} วัน",
+  "dateRangeDays_other": "{{count}} วัน",
   "empty": "ว่างเปล่า",
   "legend": "คำอธิบายแผนภูมิ",
   "missingProperty": "พร็อพเพอร์ตี้ที่บันทึกไว้",

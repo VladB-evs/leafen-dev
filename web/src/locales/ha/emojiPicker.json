@@ -78,6 +78,12 @@
     "added": "An ƙara {{name}} zuwa wurin aikinku",
     "addToLibrary": "Ƙara zuwa ɗakin karatun emoji na wurin aiki",
     "back": "Koma baya",
+    "link": {
+      "or": "ko",
+      "placeholder": "Manna hanyar haɗin hoto…",
+      "next": "Na gaba",
+      "noImage": "Ba a sami hoto a wannan hanyar haɗin ba."
+    },
     "pasteHint": "ko {{mod}}+V don liƙa hoto ko hanyar haɗi",
     "pasteLinkHint": "Liƙa hanyar haɗin hoto da {{mod}}+V",
     "add": {

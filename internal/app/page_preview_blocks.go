@@ -245,6 +245,14 @@ func (walk *pagePreviewWalk) visit(pageID string, doc, orderDoc *crdt.Doc, paren
 			if preview.IconType == "custom_emoji" {
 				preview.Icon = pagePreviewString(content, "customEmojiId")
 			}
+			// What is written in a callout stands in the paragraphs it holds;
+			// its first is the callout's line, as Notion's callout draws its
+			// words beside its icon.
+			if preview.Text == "" && len(preview.Spans) == 0 {
+				if err := walk.calloutLine(pageID, doc, orderDoc, id, &preview); err != nil {
+					return err
+				}
+			}
 		case "image":
 			preview.FileID, preview.URL = pagePreviewString(content, "fileId"), pagePreviewString(content, "url")
 		case graphBlockTypeTable:
@@ -268,6 +276,26 @@ func (walk *pagePreviewWalk) visit(pageID string, doc, orderDoc *crdt.Doc, paren
 			}
 		}
 	}
+	return nil
+}
+
+// calloutLine gives a callout with no words of its own the words of the
+// paragraph it holds first.
+func (walk *pagePreviewWalk) calloutLine(pageID string, doc, orderDoc *crdt.Doc, calloutID string, preview *pagePreviewBlock) error {
+	ids, ok, err := walk.children(pageID, orderDoc, calloutID)
+	if err != nil || !ok || len(ids) == 0 {
+		return err
+	}
+	stored, err := pagePreviewStoredBlocks(walk.app, pageID, ids[:1])
+	if err != nil {
+		return err
+	}
+	if first, found := stored[ids[0]]; !found || first.Type != "paragraph" {
+		return nil
+	}
+	text := doc.GetText(ygoBlockTextRootPrefix + ids[0])
+	preview.Text = walk.line(walk.read(text))
+	preview.Spans, preview.BlockID = pagePreviewSpans(graphTextSpansAsTheyStand(graphTextSpansFromYText(text), false), walk.closes), ids[0]
 	return nil
 }
 

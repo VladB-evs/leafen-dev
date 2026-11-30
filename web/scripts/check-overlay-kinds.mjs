@@ -82,7 +82,7 @@ const ALLOWED = [
   ['components/editor/DateMentionEditor.tsx', 'restoreFocus', "gives it back itself through its holder: the date takes it, ringed after Escape, unringed after a press beside it, as Notion's (2026-11-15, 11-26)"],
   ['components/editor/LinkMentionPreview.tsx', 'restoreFocus', "gives none back: a link card's ⋯ list, which goes with the card"],
   ['components/editor/MentionCard.tsx', 'restoreFocus', "gives none back: it takes no focus from the text, its keys coming through the caret's"],
-  ['components/editor/MermaidBlockTools.tsx', 'restoreFocus', "gives none back, kept as before the kinds (Notion not measured)"],
+  ['components/editor/MermaidBlockTools.tsx', 'restoreFocus', "gives none back: the format picker as before the kinds (Notion not measured), the diagram's large view as Notion's (the focus on the body once it closes)"],
   ['components/editor/NativeTiptapLinkPill.tsx', 'restoreFocus', "gives it back itself to the text, its words chosen"],
   ['components/editor/PageLinkPicker.tsx', 'restoreFocus', "gives none back, kept as before the kinds (Notion not measured)"],
   ['components/forms/FormDropdown.tsx', 'restoreFocus', "gives it back itself to its field"],

@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -13,10 +14,14 @@ import (
 // read before something was made says. The tags, keys, addresses and values
 // around them keep the form Notion's MCP gives them.
 
-// mcpFetchPageHead opens a page's fetch: the page's address and the moment
-// it was read.
+// mcpFetchPageHead opens a page's or a block's fetch: its address and the
+// time of its last edit, as Notion's fetch head gives that moment ("as of":
+// seen 2026-11-22, it moved with an edit and stayed between reads). Its
+// words had said fetch read it at that time, which an agent saw was the
+// page's last edit and not its read (2026-11-29); the time stays, as it
+// tells an agent whether a page changed since it last read it.
 func mcpFetchPageHead(address, at string) string {
-	return "Page " + address + ", as notion-fetch read it at " + at + ":\n"
+	return "Page " + address + ", as notion-fetch read it, last edited at " + at + ":\n"
 }
 
 // mcpFetchViewHead opens a view's fetch.
@@ -72,10 +77,12 @@ const (
 	mcpSQLiteEditedComment  = "The page's own last edit time, an ISO-8601 date and time that Leafen sets, in the person's time zone."
 	mcpSQLiteCheckboxNote   = `"__YES__" when checked; "__NO__" or NULL when not`
 	mcpSQLitePeopleNote     = "JSON array of zero or more user URLs"
-	mcpSQLiteFilesNote      = `JSON array of uploaded files' IDs and of files linked from elsewhere as {"type":"external","name":…,"external":{"url":…}}, empty for none`
-	mcpSQLiteDateStartNote  = "ISO-8601 date, or date and time in the person's time zone, so date() gives their day; set it as date:<column_name>:start, a time without an offset read in their zone."
-	mcpSQLiteDateEndNote    = "ISO-8601 date, or date and time in the person's time zone, or empty: NULL for a single date, set for a range; set it as date:<column_name>:end."
-	mcpSQLiteDateTimeNote   = "1 when the date has a time, 0 or NULL when it doesn't; set it as date:<column_name>:is_datetime."
+	// A page's creator and last editor read as Notion's SQL rows give them (notionPersonSQLPrefix).
+	mcpSQLitePersonNote    = `"notion_user-<UUID>": the UUID of the person's user:// URL after "notion_user-"`
+	mcpSQLiteFilesNote     = `JSON array of uploaded files' IDs and of files linked from elsewhere as {"type":"external","name":…,"external":{"url":…}}, empty for none`
+	mcpSQLiteDateStartNote = "ISO-8601 date, or date and time in the person's time zone, so date() gives their day; set it as date:<column_name>:start, a time without an offset read in their zone."
+	mcpSQLiteDateEndNote   = "ISO-8601 date, or date and time in the person's time zone, or empty: NULL for a single date, set for a range; set it as date:<column_name>:end."
+	mcpSQLiteDateTimeNote  = "1 when the date has a time, 0 or NULL when it doesn't; set it as date:<column_name>:is_datetime."
 )
 
 // The notes a database page's short table gives a date's and a relation's
@@ -107,8 +114,8 @@ const mcpQueryDataSourcesDescription = "Read rows from one authorized Leafen dat
 func mcpTimesOnClock(clock *time.Location) string {
 	now := time.Now()
 	return "Its times are on " + mcpClockZoneNamed(clock, now) + ", the time zone of the person this connection works as: notion-fetch and rows give them " +
-		"with that offset, SQL as its wall-clock time without it, so date() and bounds such as >= '" + now.In(clock).Format(time.DateOnly) +
-		"' (their today; SQLite's 'now' is UTC) go by their day; a time set with another offset or Z is the moment it names."
+		"with that offset, SQL as its wall-clock time without it, as SQL's 'now' is, so date() and bounds such as >= '" + now.In(clock).Format(time.DateOnly) +
+		"' (their today) go by their day; a time set with another offset or Z is the moment it names."
 }
 
 // mcpTimesOnClockShort is mcpTimesOnClock as a database page's short table
@@ -150,4 +157,11 @@ const mcpConfirmFirst = "Show this to the person first, and call this tool again
 // database (kind) was made.
 func mcpVersionBeforeMade(kind string) error {
 	return mcpInvalid("The %s was made after that time.", kind)
+}
+
+// mcpSQLitePrefixedIDNote is a prefixed unique ID's column note: its text,
+// and how to compare and order it by its number.
+func mcpSQLitePrefixedIDNote(prefix string) string {
+	at := strconv.Itoa(len(prefix) + 2)
+	return `"` + prefix + `-<number>" as text; by number: CAST(substr(<column>, ` + at + `) AS INTEGER)`
 }

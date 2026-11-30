@@ -183,12 +183,21 @@ separate Go modules; check them with `go vet ./...` there, also with
 `GOOS=wasip1 GOARCH=wasm`.
 
 The built-in apps' package files are in `internal/app/builtinapps/` and their
-workers' sources in `builtin-apps/<app>/worker/` (each its own Go module).
-After changing a worker run `node scripts/build-builtin-apps.mjs` (`--check`
-fails when the committed `workers/main.wasm` differs; the wasm matches only
-from the same Go release). The app SDK's screen module isn't copied into the
-apps' folders: the executable keeps `sdk/app/dist/index.js` once and each
-built-in app with a screen holds it in its package as `ui/leafen-app-sdk.js`.
+workers' sources in `builtin-apps/<app>/worker/` (each its own Go module); a
+catalog app's folder, `catalog-apps/<app>/`, holds both, its worker's source
+in `worker-source/` (`leafen app build` packs the folder as it is; the Office
+Editor, which takes files from elsewhere in the source, packs with its
+`build-package.mjs`). After changing a worker run `node scripts/build-builtin-apps.mjs`
+(`--check` fails when the committed `workers/main.wasm` differs, and the
+public CI runs it). The wasm matches only from the same Go release, so each worker is built
+with the release its `go.mod` names — its `toolchain` line, else its `go`
+line's release — which Go fetches when the machine has another — and that
+release may not be older than the server's own (`go.mod`): the script fails
+on a worker left behind, whose app then needs a new `version`. The app
+SDK's screen module isn't copied into the built-in apps' folders: the
+executable keeps `sdk/app/dist/index.js` once and each built-in app with a
+screen holds it in its package as `ui/leafen-app-sdk.js`. A catalog app's
+package comes from its folder alone, so the script copies it there.
 An installed version is fixed by its fingerprint, so a changed app — the SDK
 changed included — needs a new `version`.
 
@@ -306,7 +315,7 @@ and the disk image people download (`dmg`). Windows gets the program folder
 zipped (`zip`), which people download; it is not in the update list, as
 Windows updates only through the Microsoft Store. The package is a release build
 (`leafen_release`) of web/package.json's version; `--development` packages a
-development build (version `0.2.1-dev`) instead, which starts without the
+development build (version `0.7.0-dev`) instead, which starts without the
 production keys, to try the steps.
 
 The server inside says which commit it was built from and what changed since
@@ -463,14 +472,14 @@ To check a release image, with cosign 3 (from 0.2.1; earlier images aren't
 signed), on the GitHub Container Registry, which holds the signature:
 
 ```sh
-cosign verify ghcr.io/leafen-org/leafen:0.2.1 --certificate-identity https://github.com/leafen-org/leafen/.github/workflows/release-image.yml@refs/tags/v0.2.1 --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify ghcr.io/leafen-org/leafen:0.7.0 --certificate-identity https://github.com/leafen-org/leafen/.github/workflows/release-image.yml@refs/tags/v0.7.0 --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 An image pulled from Docker Hub is checked there by its digest:
-`docker buildx imagetools inspect docker.io/leafenorg/leafen:0.2.1` shows it,
+`docker buildx imagetools inspect docker.io/leafenorg/leafen:0.7.0` shows it,
 and `cosign verify ghcr.io/leafen-org/leafen@<that digest>` with the same two
 options checks it. `--certificate-github-workflow-sha <commit>` also checks
-the commit the tag names. `docker buildx imagetools inspect ghcr.io/leafen-org/leafen:0.2.1
+the commit the tag names. `docker buildx imagetools inspect ghcr.io/leafen-org/leafen:0.7.0
 --format '{{json .Provenance}}'` shows the provenance, and `--format '{{json
 .SBOM}}'` the SBOM.
 
@@ -516,5 +525,5 @@ registry of your own and run it from there:
 ```sh
 docker run -d --name registry -p 127.0.0.1:5000:5000 registry:2
 scripts/publish-image.sh --development --image 127.0.0.1:5000/leafen
-LEAFEN_IMAGE=127.0.0.1:5000/leafen:0.2.1-dev docker compose up -d
+LEAFEN_IMAGE=127.0.0.1:5000/leafen:0.7.0-dev docker compose up -d
 ```

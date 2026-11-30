@@ -167,7 +167,7 @@ func (renderer *workspaceExportRenderer) tableHTML(block *workspaceExportDocBloc
 			if columnHeader && rowIndex == 0 || rowHeader && cellIndex == 0 {
 				open, closing = `<th id="`+column+`" class="simple-table-header-color simple-table-header">`, "</th>"
 			}
-			builder.WriteString(open + renderer.runsHTML(workspaceExportRunsFromSpans(cell, renderer.document.Language)) + closing)
+			builder.WriteString(open + renderer.runsHTML(workspaceExportRunsFromSpans(cell, renderer.document.Language, renderer.document.exportLocation())) + closing)
 		}
 		builder.WriteString("</tr>")
 		if rowIndex == 0 && columnHeader {

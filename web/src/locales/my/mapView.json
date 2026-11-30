@@ -4,6 +4,6 @@
   "roleDescription": "မြေပုံ",
   "zoomIn": "ချဲ့ရန်",
   "zoomOut": "ချုံ့ရန်",
-  "pinLimit": "နေရာ {{count}} ခုအနက် ပထမ {{shown}} ခုကို ပြသနေပါသည်",
+  "pinLimit_other": "နေရာ {{count}} ခုအနက် ပထမ {{shown}} ခုကို ပြသနေသည်",
   "naturalEarth": "Natural Earth"
 }

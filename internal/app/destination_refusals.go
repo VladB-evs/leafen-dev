@@ -56,12 +56,17 @@ func destinationPrivatePagesRefused(field string) error {
 // destinationParentRefused is why a page there doesn't take the page that
 // goes under it, or nil: one of that workspace the person may add pages to —
 // for a page moved over (moved), outside the trash and no database's item
-// (a copy's place says those itself, pageDuplicationPlacementFailure).
-func destinationParentRefused(parent pageAuthorization, err error, workspaceID, code string, moved bool) error {
+// (a copy's place says those itself, pageDuplicationPlacementFailure). One
+// the person may only view or comment on says that, as every way of sending
+// something there does (destinationViewOnlyOr).
+func destinationParentRefused(
+	app core.App, actorID, parentID string, parent pageAuthorization, err error, workspaceID, code string, moved bool,
+) error {
 	field := apiErrorField{Name: "destinationParentId", Problem: "not a page this can go under"}
 	switch {
 	case isPermissionDenied(err):
-		return refusedFor(http.StatusForbidden, errorCodePermissionDenied, "Check destinationParentId: you can't add pages under that page.", field)
+		return destinationViewOnlyOr(app, actorID, parentID, "destinationParentId", "that page",
+			refusedFor(http.StatusForbidden, errorCodePermissionDenied, "Check destinationParentId: you can't add pages under that page.", field))
 	case err != nil:
 		return err
 	case parent.Workspace.WorkspaceID != workspaceID:
@@ -85,12 +90,12 @@ func destinationRefused(err error) bool {
 }
 
 // rowUnderPageRefused refuses a database's item moved out under a page that
-// takes no page now: a locked one, until it is unlocked, or a full-page
-// database, which holds only its database (2026-11-26: both were 409 "The
-// page can't be moved there.").
-func rowUnderPageRefused(parentID string, parent *core.Record) error {
+// takes no page now: one locked for the mover, until it is unlocked, or a
+// full-page database, which holds only its database (2026-11-26: both were
+// 409 "The page can't be moved there.").
+func rowUnderPageRefused(parentID string, locked bool) error {
 	field := apiErrorField{Name: "targetPageId", Problem: "not a page this can go under"}
-	if parent.GetBool("is_locked") {
+	if locked {
 		return refusedFor(http.StatusLocked, errorCodePageLocked, "Check targetPageId: the page "+parentID+" is locked; "+
 			"unlock it first, or name another.", field)
 	}

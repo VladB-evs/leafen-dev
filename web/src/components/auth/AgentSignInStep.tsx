@@ -10,6 +10,7 @@ import styles from "../AuthGate.module.css";
 import agent from "./AgentSignInStep.module.css";
 import { isSessionCapacity } from "./authGateRounds";
 import { errorField } from "@/lib/errorField";
+import { unitsLeft } from "@/lib/serverClock";
 
 type Phase = "asking" | "waiting" | "declined" | "expired" | "capacity" | "failed";
 
@@ -129,7 +130,8 @@ export function AgentSignInStep({ busy, onSession, back }: {
   }, [copied]);
 
   const sentence = start ? t("authGate:agentSignInSentence", { code: start.code }) : "";
-  const minutes = start ? Math.max(1, Math.ceil((start.expiresAt - now) / 60_000)) : 0;
+  // What is left on the server's clock: the five-minute code reads 5, never 6 (lib/serverClock.ts).
+  const minutes = start ? Math.max(1, unitsLeft(start.expiresAt, 60_000, now)) : 0;
   const over = phase === "declined" || phase === "expired" || phase === "failed";
   const shown = start && !over ? start.code : "";
   // The sentence as it is sent, its code drawn whole: a marker stands for it.

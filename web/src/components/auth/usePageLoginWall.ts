@@ -59,3 +59,38 @@ export function usePageLoginWall(enabled = true): PageWorkspace | null {
   }, [enabled]);
   return enabled ? workspace : null;
 }
+
+// A page's id, as page addresses carry it (with its dashes or without).
+const PAGE_ID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/iu;
+
+/**
+ * Whether the page at this address is one the server doesn't have — never
+ * made, deleted, or on its way out (page_login_wall.go answers such a page
+ * as missing) — for the screen signed out to say so, as Notion's does
+ * (seen 2026-11-29 in a signed-out browser, twice at different times: "페이지
+ * 찾지 못함" and its line, no sign-in), rather than ask to sign in to a page
+ * there is none of. A page's address that carries an invitation is left to
+ * the invitation, and any other answer — the server unreachable, an address
+ * that isn't a page's — keeps the sign-in.
+ */
+export function useSignedOutPageGone(enabled: boolean): boolean {
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    setGone(false);
+    if (!enabled || /(^|[#&])invitation=/u.test(window.location.hash.slice(1))) return undefined;
+    const route = routeInfoFromPath(window.location.pathname);
+    // An address that isn't a page's id at all keeps the sign-in, as Notion's sends it to its sign-in (seen 2026-11-29).
+    if (route.kind !== "page" || !PAGE_ID.test(route.pageId)) return undefined;
+    const controller = new AbortController();
+    void afterPageMade(route.pageId, controller.signal)
+      .then(() => fetch(serverPath(`/api/leafen/v1/page-login-wall/${encodeURIComponent(route.pageId)}`), { signal: controller.signal }))
+      .then(async (response) => {
+        if (response.status !== 404) return;
+        const answer = await response.json().catch(() => null) as { error?: { code?: string } } | null;
+        if (answer?.error?.code === "LEAFEN_PAGE_NOT_FOUND") setGone(true);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [enabled]);
+  return enabled && gone;
+}

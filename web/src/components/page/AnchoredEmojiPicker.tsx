@@ -64,8 +64,8 @@ export function AnchoredIconPicker({ anchor, marker, rise = false, gap = PICKER_
 }) {
   const layerRef = useRef<HTMLDivElement>(null);
   const [zIndex, setZIndex] = useState<number>();
-  // The layer is a point; the picker in it is what is placed, over the menu
-  // or dialog it opened from.
+  // The layer is the picker's size; the picker in it is what is measured and
+  // placed, over the menu or dialog it opened from.
   const place = usePopoverPlacement(layerRef, (size, viewport) => anchor.right === undefined
     ? { ...placeAround(popoverRectAt(anchor), size, viewport, { gap, rise, appear: "fade" }), corner: true }
     : placeAround({ top: anchor.top, bottom: anchor.bottom, left: anchor.left, right: anchor.right, contextElement: anchor.contextElement }, size, viewport, { gap, rise, appear: "fade" }),

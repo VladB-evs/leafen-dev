@@ -22,7 +22,7 @@
   },
   "gridAriaLabel": "ปฏิทิน {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} รายการ",
+    "ariaLabel_other": "{{date}}, {{count}} รายการ",
     "newRowAriaLabel": "แถวใหม่ใน {{date}}"
   },
   "card": {

@@ -415,6 +415,30 @@ export function usePageConnections(page: Pick<Page, "id" | "workspaceId">, sessi
     }
   }
 
+  /**
+   * Takes off a connection just added from these lists — its notice's undo,
+   * which may come after the lists have closed; true once taken off. It
+   * reads the page's connections again first, so the change goes against
+   * the page's sharing as it is now rather than as the lists last saw it.
+   */
+  async function removeAdded(added: { app?: ConnectableApp; notion?: PublicMutationNotionConnection }) {
+    try {
+      const read = await shares.read(new AbortController().signal);
+      if (added.app) {
+        const share = read?.shares.find((entry) => entry.principalId === added.app!.userId);
+        if (!share) return false;
+        setState(await shares.remove(share.id));
+        return true;
+      }
+      if (!added.notion || !shares.changeNotion) return false;
+      setNotion(await shares.changeNotion(added.notion.grantId, false));
+      return true;
+    } catch (failure) {
+      setMessage(settingsErrorMessage(failure, t("connections.failed")));
+      return false;
+    }
+  }
+
   const loaded = apps !== null && state !== null;
   const connected = loaded
     ? apps.filter((app) => connectedTo(app)).length + notion.filter((connection) => connection.reach !== "none").length : 0;
@@ -422,6 +446,6 @@ export function usePageConnections(page: Pick<Page, "id" | "workspaceId">, sessi
   const value = loaded ? (connected > 0 ? String(connected) : t("connections.none")) : "";
   return {
     apps, notion, loaded, manageable, value, changing, message,
-    connected: (app: ConnectableApp) => Boolean(connectedTo(app)), toggle, toggleNotion,
+    connected: (app: ConnectableApp) => Boolean(connectedTo(app)), toggle, toggleNotion, removeAdded,
   };
 }

@@ -4,6 +4,7 @@ import { Settings, StartSamplesIcon, StartTourIcon, X } from "@/icons/leafen";
 import { createDatabaseRowPageService } from "@/lib/databaseRowPageService";
 import type { DatabaseStarterBand } from "@/lib/databaseStarterBand";
 import { useOptionalProductToast } from "@/lib/productToast";
+import { phoneScreen } from "@/lib/screenKind";
 import type { Session } from "@/types";
 import { DatabaseStartTour, databaseTourKnown } from "./DatabaseStartTour";
 import styles from "./DatabaseStartBand.module.css";
@@ -12,6 +13,10 @@ import styles from "./DatabaseStartBand.module.css";
 // database with a few rows doesn't scroll (seen 2026-11-06, 696px tall); a
 // longer one keeps it under its rows.
 const FOOT = 122, GAP = 24;
+// A phone's foot holds its round search and new-page buttons, 48px 4px over
+// the window's foot (PhoneFoot.module.css): the band ends 12px over them,
+// however many lines its pills take at a phone's width.
+const PHONE_FOOT = 4 + 48 + 12;
 
 /**
  * Where the view's own content ends, in the window: a box that reaches the
@@ -57,7 +62,8 @@ function usePlacedNearFoot(ref: RefObject<HTMLDivElement | null>) {
       const before = band!.previousElementSibling;
       const after = before ? contentBottom(before, view.bottom, watch) : band!.getBoundingClientRect().top - current;
       const natural = (Number.isFinite(after) ? after : band!.getBoundingClientRect().top - current) - view.top + scroller.scrollTop;
-      const room = scroller.clientHeight - FOOT - natural, pinned = room >= GAP, top = pinned ? room : GAP;
+      const foot = phoneScreen() ? Math.max(FOOT, band!.offsetHeight + PHONE_FOOT) : FOOT;
+      const room = scroller.clientHeight - foot - natural, pinned = room >= GAP, top = pinned ? room : GAP;
       // Its place under the content, the room between them given as its top margin.
       const flow = band!.getBoundingClientRect().top - current - view.top + scroller.scrollTop;
       band!.style.marginTop = `${top + natural - flow}px`;

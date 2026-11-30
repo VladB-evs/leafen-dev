@@ -41,6 +41,10 @@ const agentEntryCheckWait = 10 * time.Second
 type agentEntryReach struct {
 	Addresses []string
 	Query     string
+	// Names are this server's entry names, which an entry holds at any
+	// address, and Here the address the check goes to (agent_connect_moved_entry.go).
+	Names []string
+	Here  string
 }
 
 // agentEntryReachFor is the reach of an agent connection for the person
@@ -79,11 +83,10 @@ func agentEntryReachHere(app core.App, ownerID string, also ...string) agentEntr
 // "$M" whose header header prints: kept in W when Leafen takes its key for
 // the reach and kept holds, its name added to R when Leafen refuses it.
 func agentEntryCheckLine(reach agentEntryReach, header, kept string) string {
-	patterns := []string{}
-	for _, address := range reach.Addresses {
-		patterns = append(patterns, shellQuoted(address))
-	}
 	check := `"${A%` + nativeMCPPath + `}` + apiRoot + mcpOwnConnectionPath
+	if here := reach.hereOrigin(); here != "" {
+		check = `"` + here + apiRoot + mcpOwnConnectionPath
+	}
 	if reach.Query != "" {
 		check += "?" + reach.Query
 	}
@@ -91,9 +94,11 @@ func agentEntryCheckLine(reach agentEntryReach, header, kept string) string {
 	if kept != "" {
 		condition += " && " + kept
 	}
-	return `case "$A" in ` + strings.Join(patterns, "|") + `) K="$(` + header + `)"; if [ -n "$K" ]; then ` +
+	// An entry found by its name alone ($O 2) is moved once it works (WA, WK)
+	// and isn't named refused (agent_connect_moved_entry.go).
+	return shAgentEntryOurs(reach) + `if [ -n "$O" ]; then K="$(` + header + `)"; if [ -n "$K" ]; then ` +
 		`H="$(printf '%s\n' "$K" | curl -s -o /dev/null -w '%{http_code}' ` + check + `" -H @-)"; if ` + condition +
-		`; then W="$M"; break; fi; [ "$H" != 401 ] || R="$R $M"; fi;; esac; `
+		`; then W="$M"; WA=""; [ "$O" = 1 ] || { WA="$A"; WK="$K"; }; break; fi; [ "$H" != 401 ] || [ "$O" != 1 ] || R="$R $M"; fi; fi; `
 }
 
 // claudeCodeHeldLine is the shell that checks each entry Claude Code lists
@@ -108,6 +113,9 @@ func claudeCodeHeldLine(reach agentEntryReach) string {
 	listed := []string{}
 	for _, address := range reach.Addresses {
 		listed = append(listed, "-e "+shellQuoted(": "+address+" (HTTP)"))
+	}
+	for _, name := range reach.Names {
+		listed = append(listed, "-e "+shellQuoted(name+": "))
 	}
 	return `for M in $("$C" mcp list 2>/dev/null | grep -F ` + strings.Join(listed, " ") + ` | sed -n -E 's/^ *(.*): [^ ]+ \(HTTP\).*$/\1/p'); ` +
 		`do G="$("$C" mcp get "$M" 2>/dev/null)" || continue; A="$(printf '%s\n' "$G" | sed -n 's/^ *URL: *//p')"; ` +

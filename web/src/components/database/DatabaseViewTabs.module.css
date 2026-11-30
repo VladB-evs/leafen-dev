@@ -109,14 +109,14 @@
 /* ── View tabs ─────────────────────────────────────────────── */
 /* Notion's tab line (seen 2026-10-11): pills side by side, the chosen one
    filled, no line under them; a second press on the chosen one opens its
-   menu. */
+   menu. Its end cuts what runs past it, "N개 더 보기" wider than the room
+   kept for it (VIEW_TAB_ROOM), and doesn't scroll (seen 2026-11-30). */
 .viewTabs {
   display: flex;
   align-items: center;
   gap: 1px;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;
   margin-bottom: 2px;
   scrollbar-width: none;
 }
@@ -275,14 +275,14 @@
   font-weight: 400;
   color: var(--text-secondary);
 }
-/* A view being made draws "새 보기", wider than the name it was reckoned by:
-   the pill gives up its sides first, its words whole in the middle, as
-   Notion's (seen 2026-11-06: 80 → 63 wide); a phone's picker gives way too. */
-.viewTabWrap[data-view-overflow-wrap]:not([data-active]), .viewTabWrap[data-view-overflow-wrap][data-phone="true"] {
+/* While a view is made it draws "새 보기", wider than the name it was reckoned
+   by: the pill gives up its sides first, its words whole in the middle, as
+   Notion's (seen 2026-11-06: 80 → 63); else the line's end cuts it (seen 2026-11-30). A phone's picker gives way too. */
+[data-making-view] > .viewTabWrap[data-view-overflow-wrap]:not([data-active]), .viewTabWrap[data-view-overflow-wrap][data-phone="true"] {
   flex: 0 1 auto;
   min-width: 0;
 }
-.viewTabWrap[data-view-overflow-wrap]:not([data-active]) > .viewOverflowButton {
+[data-making-view] > .viewTabWrap[data-view-overflow-wrap]:not([data-active]) > .viewOverflowButton {
   width: 100%;
   justify-content: center;
 }

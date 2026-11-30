@@ -26,6 +26,7 @@
   "editFiles": "Изменить файлы {{name}}",
   "editFilesProperty": "Изменить свойство файлов",
   "filesSheetTitle": "Свойство файлов",
+  "notANumber": "Это не число",
   "editMultiSelect": "Изменить множественный выбор {{name}}",
   "editMultiSelectProperty": "Изменить свойство множественного выбора",
   "editPeople": "Изменить людей: {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Очистить",
   "endTime": "Время окончания",
+  "invalidDate": "Неверная дата",
+  "invalidTime": "Неверное время",
   "now": "Сейчас",
   "dateFormat": {
     "label": "Формат даты",
@@ -221,7 +224,10 @@
     "archived": "Только архивные страницы"
   },
   "pagesPick": "Выберите страницу",
-  "pagesChosen": "Выбрано: {{count}}",
+  "pagesChosen_one": "Выбрано: {{count}}",
+  "pagesChosen_few": "Выбрано: {{count}}",
+  "pagesChosen_many": "Выбрано: {{count}}",
+  "pagesChosen_other": "Выбрано: {{count}}",
   "pagesMore": "Выбрать ещё",
   "pagesChosenOne": "Выбрано",
   "pagesChange": "Изменить выбор",

@@ -18,7 +18,10 @@
     "Apps": "Aplikace"
   },
   "itemStatus": "{{label}}, {{position}} z {{total}}. Pro vložení stiskněte Enter.",
-  "listStatus": "Dostupné příkazy bloků: {{total}}",
+  "listStatus_one": "{{count}} blokový příkaz k dispozici",
+  "listStatus_few": "{{count}} blokové příkazy k dispozici",
+  "listStatus_many": "{{count}} blokového příkazu k dispozici",
+  "listStatus_other": "{{count}} blokových příkazů k dispozici",
   "noBlocks": "Nenalezeny žádné bloky",
   "noBlocksFor": "Pro „{{query}}“ nebyly nalezeny žádné bloky",
   "inlineEmoji": "Emoji",

@@ -10,14 +10,25 @@ import (
 const maxNotionDatabaseRowPagePeople = 100
 
 // notionPersonInWorkspaceSQL holds for a person in a workspace as Notion's API
-// names them: its owner, a member, or a guest of its organization (seen
-// 2026-11-05: a guest reads as a whole user and can be written).
-const notionPersonInWorkspaceSQL = `([[user]].[[id]]=[[workspace]].[[workspace_owner]]
+// names them: its owner, a member, a guest of its organization (seen
+// 2026-11-05: a guest reads as a whole user and can be written), or someone
+// else of the organization a page of the workspace is shared with — by
+// their account or an address they proved — as its guest list names them
+// (workspace_guest_directory.go): someone removed from the workspace who
+// keeps a page shared with them was named "@Anonymous" in a mention written
+// to that very page (2026-11-29).
+var notionPersonInWorkspaceSQL = `([[user]].[[id]]=[[workspace]].[[workspace_owner]]
 	OR EXISTS (SELECT 1 FROM {{leafen_workspace_memberships}} [[member]]
 		WHERE [[member]].[[workspace_id]]=[[workspace]].[[id]] AND [[member]].[[user_id]]=[[user]].[[id]] AND [[member]].[[role]]='member')
 	OR EXISTS (SELECT 1 FROM {{` + organizationMembershipsCollection + `}} [[guest]]
 		WHERE [[guest]].[[organization]]=[[workspace]].[[organization]] AND [[guest]].[[user]]=[[user]].[[id]]
-			AND [[guest]].[[status]]='` + organizationMemberStatusActive + `' AND [[guest]].[[role]]='` + organizationRoleGuest + `'))`
+			AND [[guest]].[[status]]='` + organizationMemberStatusActive + `' AND [[guest]].[[role]]='` + organizationRoleGuest + `')
+	OR EXISTS (SELECT 1 FROM {{leafen_page_permissions}} [[share]]
+		JOIN {{` + organizationMembershipsCollection + `}} [[standing]] ON [[standing]].[[organization]]=[[workspace]].[[organization]]
+			AND [[standing]].[[user]]=[[user]].[[id]] AND [[standing]].[[status]]='` + organizationMemberStatusActive + `'
+		WHERE [[share]].[[workspace_id]]=[[workspace]].[[id]] AND ([[share]].[[principal_type]]='user' AND [[share]].[[principal_id]]=[[user]].[[id]]
+			OR [[share]].[[principal_type]]='email' AND lower(trim([[share]].[[principal_id]])) IN (SELECT +[[share_email]].[[email]]
+				FROM {{leafen_account_emails}} [[share_email]] WHERE [[share_email]].[[user_id]]=[[user]].[[id]] AND ` + provenAccountEmailSQL("[[share_email]].") + `))))`
 
 // notionPeopleInWorkspace reads the people of these IDs who are in the workspace.
 func notionPeopleInWorkspace(app core.App, workspaceID string, internalIDs []string) (map[string]storedNotionDirectoryUser, error) {
@@ -82,6 +93,7 @@ func notionDatabaseRowPagePeople(
 	}
 	seen := make(map[string]struct{}, len(internalIDs))
 	_, emails := notionIdentityReadsPeople(app, identity)
+	emailed := readerEmails(app, emails, identity.PrincipalID, identity.WorkspaceID, nil)
 	for _, internalID := range internalIDs {
 		if invitee, found := invitees[internalID]; found {
 			if invitee.AccountID == "" {
@@ -114,7 +126,7 @@ func notionDatabaseRowPagePeople(
 		if err != nil {
 			return nil, err
 		}
-		person, err := notionPersonObject(identity, emails, user, inWorkspace, publicID)
+		person, err := notionPersonObject(identity, emailed, user, inWorkspace, publicID)
 		if err != nil {
 			return nil, err
 		}
@@ -125,17 +137,17 @@ func notionDatabaseRowPagePeople(
 
 // notionPersonObject is a person as a token reads them, in a person value
 // and a person mention alike (seen 2026-11-11): a whole user for a token
-// that may read users — with their email for one that may read it
-// (notionIdentityReadsPeople) — and the ID alone, publicID, for one that may
+// that may read users — with their email for one that reads it
+// (notionIdentityEmailed) — and the ID alone, publicID, for one that may
 // not or for someone not in the workspace.
 func notionPersonObject(
-	identity notionOAuthBearerIdentity, emails bool, user storedNotionDirectoryUser, inWorkspace bool, publicID string,
+	identity notionOAuthBearerIdentity, emailed func(string) bool, user storedNotionDirectoryUser, inWorkspace bool, publicID string,
 ) (map[string]any, error) {
 	if !inWorkspace || !notionOAuthHasScope(identity, "workspace:read") {
 		return map[string]any{"object": "user", "id": publicID}, nil
 	}
 	email := user.Email
-	if !emails {
+	if !emailed(user.ID) {
 		email = ""
 	}
 	return notionUserObjectFromFields(user.ID, user.Name, user.Avatar, email, user.EmailVerified, identity.Origin)

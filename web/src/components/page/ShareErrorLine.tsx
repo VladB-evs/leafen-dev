@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { useTranslation } from "react-i18next";
 import { LeafenApiError } from "@/apiTransport";
 import { accessRequestErrorCodes } from "@/accessRequestWire.generated";
+import { countText } from "@/lib/i18n";
 import { userErrorText, writeUncertainMark } from "@/lib/settingsErrors";
 import { organizationErrorCodes } from "@/organizationWire.generated";
 import { publicMutationActions, publicMutationBounds, publicMutationErrorCodes, publicMutationFields } from "@/publicMutationWire.generated";
@@ -29,14 +30,14 @@ export function shareFieldErrors(error: unknown, t: ReturnType<typeof useTransla
   if (!(error instanceof LeafenApiError)) return {};
   if (error.code === publicMutationErrorCodes.siteAddressTaken) return { slug: t("siteBuilder:addressTaken") };
   if (error.code !== publicMutationErrorCodes.invalid) return {};
-  const most = publicMutationBounds.textRunes.toLocaleString();
+  const most = countText(publicMutationBounds.textRunes);
   const words: Record<ShareSiteField, () => string> = {
     slug: () => t("siteBuilder:addressInvalid"),
     googleAnalyticsId: () => t("siteBuilder:googleAnalyticsInvalid"),
     previewImageFileId: () => t("siteBuilder:previewImageInvalid"),
     faviconFileId: () => t("siteBuilder:faviconInvalid"),
-    title: () => t("siteBuilder:linkTitleTooLong", { most }),
-    description: () => t("siteBuilder:descriptionTooLong", { most }),
+    title: () => t("siteBuilder:linkTitleTooLong", { count: publicMutationBounds.textRunes, most }),
+    description: () => t("siteBuilder:descriptionTooLong", { count: publicMutationBounds.textRunes, most }),
   };
   const said: ShareFieldErrors = {};
   for (const field of SITE_FIELDS) if (error.fields?.includes(field)) said[field] = words[field]();
@@ -49,8 +50,9 @@ export function shareFieldErrors(error: unknown, t: ReturnType<typeof useTransla
  * a guest only owners invite, another site's address, an address the site
  * can't have, the first site field a refusal names (shareFieldErrors), the
  * sharing changed elsewhere since it was read, the page
- * gone out of reach, or the page in the trash; else what any refusal says
- * (userErrorText — a page held for a while, the server busy or unanswered),
+ * gone out of reach; else what any refusal says (userErrorText — the page
+ * or database item in the trash, a page held for a while, the server busy or
+ * unanswered),
  * else that the site or the sharing couldn't be changed. A person's page,
  * which doesn't unlink, goes back with no word, as Notion's
  * (people_page_linked.go).
@@ -65,14 +67,14 @@ export function shareErrorText(error: unknown, t: ReturnType<typeof useTranslati
     case publicMutationErrorCodes.personPageLinked: return "";
     case publicMutationErrorCodes.revisionConflict: return t("topBar:shareChangedElsewhere");
     case publicMutationErrorCodes.notFound: return t("topBar:shareOutOfReach");
-    case "LEAFEN_PAGE_IN_TRASH": return t("productErrors:meanings.pageInTrashCantChange");
     case publicMutationErrorCodes.invalid: {
       if (change.address) return t("siteBuilder:addressInvalid");
       const named = Object.values(shareFieldErrors(error, t))[0];
       if (named) return named;
     }
   }
-  return userErrorText(error, t(site ? "siteBuilder:changeFailed" : "topBar:shareFailed"));
+  // The share window reads the sharing again once the server answers (useShareReadAgain).
+  return userErrorText(error, t(site ? "siteBuilder:changeFailed" : "topBar:shareFailed"), true);
 }
 
 /**

@@ -47,8 +47,6 @@
     "duplicateWithContent": "שכפול עם תוכן",
     "duplicateWithoutContent": "שכפול ללא תוכן",
     "duplicateToPrivate": "שכפול לפרטי",
-    "duplicateToWorkspace": "שכפול אל",
-    "duplicateTo": "שכפול אל",
     "unlockForMe": "ביטול הנעילה עבורי",
     "lockForMeAgain": "נעילה מחדש עבורי",
     "suggestEdits": "הצעת פעולות עריכה",
@@ -64,6 +62,12 @@
     "beta": "בטא",
     "readLog": "יומן צפיות",
     "send": "שליחה"
+  },
+  "dimmed": {
+    "copyContents": "אורח/ת ללא גישה מלאה לא יכול/ה להעתיק את תוכן הדף הזה.",
+    "export": "אורח/ת ללא גישה מלאה לא יכול/ה לייצא את הדף הזה.",
+    "move": "העברת הדף הזה דורשת גישה מלאה אליו.",
+    "trash": "העברת הדף הזה לפח האשפה מחייבת הרשאת עריכה לדף שמעליו."
   },
   "customize": {
     "pageComments": "דיונים בדף",
@@ -92,6 +96,8 @@
     "subscribedRepliesAndMentions": "בוצעה הרשמה לתשובות ול-@אזכורים",
     "copiedLink": "הקישור לדף הועתק ללוח",
     "couldntChangeIcon": "לא ניתן היה לשנות את הסמל",
+    "couldntChangeCover": "לא ניתן היה לשנות את תמונת הנושא",
+    "couldntChangePageStyle": "לא ניתן היה לשנות את סגנון הדף",
     "couldntCopyLink": "לא ניתן היה להעתיק את הקישור",
     "couldntUpdateFavorites": "לא ניתן היה לעדכן את המועדפים",
     "couldntDuplicatePage": "לא ניתן היה לשכפל את הדף",
@@ -162,6 +168,7 @@
     "removeTitle": "הסרת {{name}}",
     "removeDetail": "החיבור ל-{{name}} ינותק מהדף הזה. להמשיך?",
     "removeConfirm": "אישור",
+    "added": "כעת יש ל-{{name}} גישה לדף הזה ולדפים שתחתיו.",
     "unlinkInheritedTitle": "לנתק את {{name}} ולהפסיק לפעול לפי הגדרות השיתוף של הדף הראשי?",
     "unlinkInheritedDetail": "הדף הזה יפסיק לפעול לפי הגדרות השיתוף של הדף הראשי וישמור על הגדרות משלו. מנהל/ת מערכת עדיין יכול/ה להחזיר את הגדרות הדף הראשי מאוחר יותר.",
     "unlinkInheritedConfirm": "ניתוק וביטול הקישור",

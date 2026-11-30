@@ -9,6 +9,7 @@ import { positionBetween } from "@/lib/ids";
 import { confirmAction } from "../ConfirmActionDialog";
 import { confirmMovePrivate } from "../movePrivateConfirm";
 import { usePageNames } from "@/lib/pageNames";
+import { moveRefusalWords } from "@/lib/moveRefusalWords";
 import { usePageTreeRowContext } from "./pageTreeContext";
 import { sectionTopDropPlan, type PageDropPlan } from "./pageTreeModel";
 import { usePageSectionDrop } from "./usePageTreeRowDrag";
@@ -74,9 +75,12 @@ export function shownOrderPositions(shown: readonly Page[]): Map<string, number>
 }
 
 /**
- * The shown pages a turn to "수동" puts in the order shown: all but a locked
- * page and one whose access was read and refuses edits, which keep their
- * places. A page whose access isn't read yet moves too — the list shows it at
+ * The shown pages a turn to "수동" by hand puts in the order shown: all but one whose
+ * access was read and refuses edits, which keeps its place. A lock doesn't
+ * hold a page's place among the section's pages: Notion's turn puts a locked
+ * page, and one unlocked for the reader alone, where it showed with the rest
+ * (seen 2026-11-30 in Chrome), and the server takes a top page's new place
+ * whatever its lock. A page whose access isn't read yet moves too — the list shows it at
  * once and the server, judging last, puts back one it refuses — as
  * usePageEditRefused counts such a page (2026-11-16: a sidebar just loaded,
  * whose databases no pointer had come near, kept them in place, and the
@@ -84,16 +88,20 @@ export function shownOrderPositions(shown: readonly Page[]): Map<string, number>
  * "시작하기·w1385 db·새 데이터베이스"; Notion keeps the order shown).
  */
 export function movableShownPages(shown: readonly Page[], access: Pick<PageActionAccessReader, "knows" | "canEdit">) {
-  return shown.filter((page) => !page.isLocked && !(access.knows(page.id) && !access.canEdit(page.id)));
+  return shown.filter((page) => !(access.knows(page.id) && !access.canEdit(page.id)));
 }
 
 /**
  * Puts a section's top pages in the order they show by their positions, as
- * Notion's turn to "수동" keeps the order a sorted section showed (seen
- * 2026-11-14: "…수동 정렬한 내용이 삭제됩니다"): only the pages that move are
- * saved, the list showing them at once, each keeping who edited it last and
- * when, as Notion's do (keepLastEdit). Which pages move: movableShownPages.
- * The positions all the pages then have.
+ * Notion's turn to "수동" by a page put in a sorted section by hand keeps the
+ * order it showed (seen 2026-11-14: "…수동 정렬한 내용이 삭제됩니다"): only
+ * the pages that move are saved, the list showing them at once, each keeping
+ * who edited it last and when, as Notion's do (keepLastEdit). Which pages
+ * move: movableShownPages. The positions all the pages then have. The
+ * section menu's "정렬 › 수동" doesn't: Notion's shows, without a question,
+ * the order by hand the section had before — pages made meanwhile in it as
+ * they were placed — not the order by last edit it showed (seen 2026-11-30
+ * in Chrome, two tabs at two times), so it only sets the sort.
  */
 export function useKeepShownOrder() {
   const { store, pageAccess, onPageMetadataChange, onPageChange } = usePageTreeRowContext();
@@ -184,7 +192,7 @@ export function useMovePageToTop() {
       if (result === false) return;
       onPageChange(typeof result === "object" ? result : { ...dragged, ...placed });
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) notify(t("couldntMovePage"), "error");
+      if (!(error instanceof DOMException && error.name === "AbortError")) notify(moveRefusalWords(error, t("couldntMovePage")), "error");
     }
   }, [notify, onPageChange, onPageMetadataChange, store, t, pageNames]);
 }
@@ -202,14 +210,14 @@ export function useMovePageToTop() {
  */
 export function useSectionHeadDrop(section: "private" | "shared", sectionName: string, sort: SidebarSectionSort,
   setManual: () => void, sharedPageIds: ReadonlySet<string>, shown: () => readonly Page[]) {
-  const { store, pageAccess, canCreateRoot } = usePageTreeRowContext();
+  const { store, pageAccess, canCreateRoot, privateRootClosed } = usePageTreeRowContext();
   const moveToTop = useMovePageToTop();
   const toManual = useSectionOrderValue(sort, sectionName, setManual, shown).toManual;
   const order = useMemo<SectionOrder>(() => ({ sort, toManual }), [sort, toManual]);
   const [element, setElement] = useState<HTMLElement | null>(null);
   const [over, setOver] = useState(false);
   const planFor = (pageId: string) => sectionTopDropPlan({
-    section, pages: store.get().pages, draggedPageId: pageId, sharedPageIds, canEditPage: pageAccess.canEdit, canCreateRoot,
+    section, pages: store.get().pages, draggedPageId: pageId, sharedPageIds, canEditPage: pageAccess.canEdit, canCreateRoot, privateRootClosed,
   });
   usePageSectionDrop(element, {
     accepts: (pageId) => planFor(pageId) !== null,

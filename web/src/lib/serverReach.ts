@@ -4,6 +4,7 @@ import { offlineShown, onOfflineShownChange } from "./offlinePill";
 import { createRetryPacing } from "./retryPacing";
 import { answerWaitMs, onServerAnswersAgain, onServerAway, serverAway } from "./serverAnswers";
 import { isRefusedForNow } from "./serverBusy";
+import { ADDRESS_NOT_LEAFEN_CODE } from "./addressNotLeafen";
 
 /**
  * Whether a read failed because the server didn't answer: the request never
@@ -19,7 +20,9 @@ import { isRefusedForNow } from "./serverBusy";
 export function isServerUnreachable(error: unknown): boolean {
   if (error instanceof LeafenTransportError) return true;
   return error instanceof LeafenApiError
-    && (statusSaysServerAway(error.status, error.code !== REMOTE_ERROR_CODE) || isRefusedForNow(error));
+    && (statusSaysServerAway(error.status, error.code !== REMOTE_ERROR_CODE) || isRefusedForNow(error)
+      // Something other than Leafen answered at this address (addressNotLeafen.ts).
+      || error.code === ADDRESS_NOT_LEAFEN_CODE);
 }
 
 /** A read's failure as nothing read (null) when the server just couldn't be reached; any other failure goes on. */

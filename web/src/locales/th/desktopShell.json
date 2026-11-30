@@ -1,0 +1,146 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "เกี่ยวกับ Leafen",
+      "preferences": "การตั้งค่า…",
+      "restartToUpdate": "รีสตาร์ทเพื่อใช้การอัปเดต",
+      "checkForUpdates": "ตรวจสอบอัปเดต…",
+      "downloadingUpdate": "กำลังดาวน์โหลดการอัปเดต ({{percent}}%)",
+      "services": "บริการ",
+      "hide": "ซ่อน Leafen",
+      "hideOthers": "ซ่อนแอปอื่น",
+      "showAll": "แสดงทั้งหมด",
+      "quitWithoutSavingTabs": "ออกโดยไม่บันทึกแท็บ",
+      "quit": "ออก",
+      "exitWithoutSavingTabs": "ออกโดยไม่บันทึกแท็บ",
+      "exit": "ออก"
+    },
+    "file": {
+      "title": "ไฟล์",
+      "newTab": "แท็บใหม่",
+      "newWindow": "หน้าต่างใหม่",
+      "reopenClosedTab": "เปิดแท็บที่ปิดล่าสุดอีกครั้ง",
+      "closeTab": "ปิดแท็บ",
+      "print": "พิมพ์…"
+    },
+    "edit": {
+      "title": "แก้ไข",
+      "undo": "เลิกทำ",
+      "redo": "ทำใหม่",
+      "cut": "ตัด",
+      "copy": "คัดลอก",
+      "copyPageLink": "คัดลอกลิงก์ไปยังหน้าปัจจุบัน",
+      "copyPageName": "คัดลอกชื่อของหน้าปัจจุบัน",
+      "paste": "วาง",
+      "pasteAndMatchStyle": "วางและจับคู่สไตล์",
+      "selectAll": "เลือกทั้งหมด",
+      "speech": "คำพูด",
+      "startSpeaking": "เริ่มพูด",
+      "stopSpeaking": "หยุดพูด"
+    },
+    "view": {
+      "title": "มุมมอง",
+      "reload": "โหลดใหม่",
+      "forceReload": "บังคับโหลดใหม่",
+      "developerTools": "เปิด/ปิดเครื่องมือสำหรับนักพัฒนา",
+      "sidebar": "แสดง/ซ่อนแถบด้านข้าง",
+      "zoomIn": "ซูมเข้า",
+      "zoomOut": "ซูมออก",
+      "actualSize": "ขนาดจริง",
+      "fullScreen": "เปิด/ปิดเต็มหน้าจอ"
+    },
+    "history": {
+      "title": "ประวัติ",
+      "back": "ย้อนกลับ",
+      "forward": "ไปข้างหน้า"
+    },
+    "window": {
+      "title": "หน้าต่าง",
+      "minimize": "ย่อเล็กสุด",
+      "zoom": "ขยาย",
+      "maximize": "ขยายใหญ่สุด",
+      "previousTab": "แสดงแท็บก่อนหน้า",
+      "nextTab": "แสดงแท็บถัดไป",
+      "bringAllToFront": "นำทั้งหมดมาไว้ข้างหน้า"
+    },
+    "help": {
+      "title": "ช่วยเหลือ",
+      "troubleshooting": "การแก้ไขปัญหา",
+      "showLogsInFinder": "แสดงบันทึกใน Finder",
+      "showLogsInExplorer": "แสดงบันทึกใน Explorer",
+      "openConsole": "เปิดคอนโซล",
+      "documentation": "เปิดความช่วยเหลือและเอกสาร",
+      "whatsNewMac": "เปิดมีอะไรใหม่ใน Leafen สำหรับ macOS",
+      "whatsNewWindows": "เปิดมีอะไรใหม่ใน Leafen สำหรับ Windows"
+    }
+  },
+  "update": {
+    "noConnection": "ไม่สามารถเข้าถึงเซิร์ฟเวอร์อัพเดทได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้งในภายหลัง",
+    "latest": "Leafen ที่ใช้อยู่นี้เป็นเวอร์ชันใหม่ล่าสุดแล้ว",
+    "downloading": "กำลังดาวน์โหลด Leafen เวอร์ชันใหม่กว่าในเบื้องหลัง เมื่อพร้อมแล้ว เมนูแอพจะมีตัวเลือกให้รีสตาร์ทเพื่อเข้าใช้งานเวอร์ชันใหม่",
+    "available": "มี Leafen เวอร์ชันใหม่พร้อมใช้งานแล้ว อัพเดทได้จาก Microsoft Store หรือดาวน์โหลดไฟล์ zip ใหม่",
+    "openDownloadPage": "เปิดหน้าดาวน์โหลดไหม?"
+  },
+  "tray": {
+    "serving": "กำลังให้บริการพื้นที่ทำงานนี้",
+    "toggleCommandSearch": "เปิด/ปิดค้นหาด้วยคำสั่ง",
+    "changeCommandSearchKey": "เปลี่ยนทางลัดการค้นหาด้วยคำสั่ง",
+    "menuBarIcon": "แสดง Leafen ในแถบเมนู",
+    "quit": "ออกจาก Leafen",
+    "launch": "เปิดการตั้งค่าที่ต้องการ",
+    "openAtLogin": "เปิด Leafen เมื่อเข้าสู่ระบบ",
+    "quickSearch": "เปิดการค้นหาด่วน",
+    "keepInBackground": "ทำงานในเบื้องหลัง",
+    "showImmediately": "แสดงทันที"
+  },
+  "tabs": {
+    "newTab": "แท็บใหม่",
+    "back": "ย้อนกลับ",
+    "forward": "ไปข้างหน้า",
+    "openSidebar": "เปิดแถบด้านข้าง",
+    "closeSidebar": "ปิดแถบด้านข้าง",
+    "closeTab": "ปิดแท็บ {{title}}",
+    "untitled": "แท็บ",
+    "appMenu": "เมนูแอพ",
+    "inbox": "กล่องข้อความ",
+    "compose": "ใหม่",
+    "untitledGroup": "กลุ่มที่ไม่มีชื่อ",
+    "groupHead_other": "{{name}}, {{count}} แท็บ",
+    "expandGroup": "ขยาย {{name}}",
+    "collapseGroup": "ยุบ {{name}}"
+  },
+  "caption": {
+    "minimize": "ย่อ",
+    "maximize": "ขยาย",
+    "restore": "คืนค่า",
+    "close": "ปิด"
+  },
+  "text": {
+    "addToDictionary": "เพิ่มไปยังพจนานุกรม",
+    "disableSpellCheck": "ปิดใช้งานการตรวจสอบการสะกด",
+    "enableSpellCheck": "เปิดใช้งานการตรวจสอบการสะกด",
+    "openLinkInNewTab": "เปิดลิงค์ในแท็บใหม่",
+    "openLinkInNewWindow": "เปิดลิงค์ในหน้าต่างใหม่",
+    "openLinkInBrowser": "เปิดลิงค์ในเบราว์เซอร์",
+    "copyEmail": "คัดลอกอีเมล",
+    "copyLink": "คัดลอกลิงค์",
+    "copyImage": "คัดลอกภาพ",
+    "copyImageAddress": "คัดลอกที่อยู่ภาพ",
+    "lookUp": "ค้นหา “{{text}}”",
+    "searchWithGoogle": "ค้นหาด้วย Google"
+  },
+  "panel": {
+    "imageFiles": "ไฟล์ภาพ",
+    "audioFiles": "ไฟล์เสียง",
+    "videoFiles": "ไฟล์วิดีโอ",
+    "customFiles": "ไฟล์ที่กำหนดเอง",
+    "extensionFile": "ไฟล์ {{kind}} (.{{extension}})",
+    "format": "รูปแบบ:",
+    "allFiles": "ไฟล์ทั้งหมด"
+  },
+  "fatal": {
+    "windowFailed": "Leafen เปิดหน้าต่างไม่ได้: {{error}}",
+    "webviewMissing": "Leafen ต้องใช้ Microsoft Edge WebView2 Runtime เพื่อเปิดหน้าต่าง เลือกตกลงเพื่อเปิดหน้าเว็บที่มีให้ดาวน์โหลด ติดตั้งแล้วเปิด Leafen อีกครั้ง"
+  }
+}

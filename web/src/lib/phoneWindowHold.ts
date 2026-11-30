@@ -1,5 +1,6 @@
+import { writtenFoot } from "@/lib/commentBoxInSight";
 import { PHONE_TOOLS_FOOT_GAP } from "@/lib/phoneTools";
-import { bringLineOver, caretLineBottom, pageScrollOf } from "@/lib/phoneLineInSight";
+import { bringLineOver, pageScrollOf } from "@/lib/phoneLineInSight";
 
 /**
  * A phone's window stays at the top: the page scrolls under its top bar, the
@@ -13,10 +14,11 @@ import { bringLineOver, caretLineBottom, pageScrollOf } from "@/lib/phoneLineInS
  * on a low line, 259px as the keyboard opened on one).
  *
  * So whenever the window has scrolled while a field in the page has focus,
- * it is put back at once, and if the caret is then under the foot of what
- * shows, the page's scroll that holds the field brings it up over that foot
- * (8px, where the phone's tools stand at the lowest): it is shown in the
- * page, the top bar where it was. A field in a layer over the page (a sheet,
+ * it is put back at once, and if the caret — in a comment's box, the box with
+ * its tools (commentBoxInSight.ts) — is then under the foot of what shows,
+ * the page's scroll that holds the field brings it up over that foot (8px,
+ * where the phone's tools stand at the lowest): it is shown in the page, the
+ * top bar where it was. A field in a layer over the page (a sheet,
  * a window) is left as the browser shows it, as what holds it doesn't scroll
  * with the page. A page zoomed in by a pinch is panned as the person moves it.
  */
@@ -33,7 +35,8 @@ export function holdPhoneWindow(page: HTMLElement) {
     const field = fieldInPage();
     if (!field || !pageScrollOf(field, page)) return;
     window.scrollTo(window.scrollX, 0);
-    bringLineOver(field, caretLineBottom(field), (viewport?.height ?? window.innerHeight) - PHONE_TOOLS_FOOT_GAP, { gap: 0, page });
+    const { element, bottom, top } = writtenFoot(field);
+    bringLineOver(element, bottom, (viewport?.height ?? window.innerHeight) - PHONE_TOOLS_FOOT_GAP, { gap: 0, top, page });
   };
   // A finger dragging what doesn't scroll (the top bar, the tools) drags the
   // window while the keyboard is up: it is let follow, then brought back

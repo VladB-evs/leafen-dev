@@ -1,0 +1,57 @@
+/* The sign-in step that turns on 2-step verification (TwoStepEnrolmentStep). */
+
+/* As Settings › Account's card: white under the code in either theme, so an app scans it. */
+.qr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 156px;
+  min-block-size: 156px;
+  margin-inline: auto;
+  padding: 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.qr img {
+  display: block;
+  inline-size: 140px;
+  block-size: 140px;
+}
+
+.qr span {
+  color: #787774;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.keyRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-block-start: 6px;
+}
+
+.keyRow button {
+  padding-inline: 12px;
+}
+
+.codes {
+  display: block;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--bg-hover);
+  color: var(--text-default);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.codeActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

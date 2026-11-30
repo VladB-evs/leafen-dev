@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Clipuri web",
+    "description": "Păstrează paginile web pe care le trimite clipperul dvs. — MarkSnip sau orice instrument care trimite la un webhook — ca pagini în propria bază de date Clipuri web.",
+    "endpoints": {
+      "clip": {
+        "name": "Unde trimit clipperii clipuri"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Căutați clipuri web",
+        "description": "Clipurile persoanei, cele mai noi primele, după cuvintele din titlu, adresă sau rezumat.",
+        "inputLabels": {
+          "query": "Cuvinte",
+          "limit": "Număr"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "Documente PDF",
+    "description": "Deschide fișierele PDF de pe pagini pentru a le citi, a le completa formularele și a adăuga text, desene și evidențieri, apoi le salvează înapoi ca PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Documente PDF"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Documente Hangul",
+    "description": "Deschide documentele Hangul (HWP și HWPX) de pe pagini pentru a le citi și edita fără Hancom Office, salvându-le în formatul lor original.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Documente Hangul",
+          "newFiles": {
+            "0": {
+              "name": "Document Hangul"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Trusă de import",
+    "description": "Mută spații și note din alte instrumente în Leafen prin planul și raportul migrării: exporturi Confluence, Evernote, Logseq, SiYuan și Markdown.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Un spațiu din contul tău sau exportul HTML al acestuia."
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Caiete din exportul ENEX al acestora"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Un folder de graf, ca fișier ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "Folderul de date sau exportul .sy.zip al unui caiet"
+        },
+        "markdown": {
+          "name": "Instrumente Markdown",
+          "description": "Exportul Markdown din Bear, Joplin, Craft sau Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Cont Confluence",
+        "help": "Adresa de e-mail a contului tău Atlassian și un token API pe care îl creezi la id.atlassian.com › Securitate › Tokenuri API (merge și un token cu permisiuni restrânse care poate citi Confluence) — nu parola ta.",
+        "fields": {
+          "email": {
+            "name": "E-mail"
+          },
+          "token": {
+            "name": "Token API"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Aprobări",
+    "description": "Cereți aprobări, decideți asupra celor care așteaptă răspunsul dumneavoastră și vedeți în ce stadiu se află fiecare solicitare.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Aprobări pe scurt"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Memento în zilele lucrătoare pentru aprobările în așteptare"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Cereți aprobare",
+        "description": "Trimite o solicitare persoanei care o aprobă.",
+        "inputLabels": {
+          "requestId": "Solicitare",
+          "title": "Titlu",
+          "approver": "Aprobator",
+          "amount": "Sumă",
+          "reason": "Motiv",
+          "pageId": "Pagină"
+        }
+      },
+      "draft": {
+        "name": "Începeți o solicitare de aici"
+      },
+      "discard": {
+        "name": "Șterge ciorna",
+        "description": "Șterge una dintre ciornele netrimise ale utilizatorului.",
+        "inputLabels": {
+          "requestId": "Cerere"
+        }
+      },
+      "approve": {
+        "name": "Aprobă",
+        "inputLabels": {
+          "requestId": "Cerere",
+          "note": "Notă"
+        }
+      },
+      "reject": {
+        "name": "Respinge",
+        "inputLabels": {
+          "requestId": "Cerere",
+          "note": "Notă"
+        }
+      },
+      "pending": {
+        "name": "Ce așteaptă decizia mea",
+        "description": "Solicitări care așteaptă decizia dumneavoastră."
+      },
+      "overview": {
+        "name": "Sumar"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Sumarul aprobărilor"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Cere aprobare"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Briefing zilnic",
+    "description": "Sarcinile deschise restante, cele cu scadență azi și săptămâna aceasta, plus mențiunile necitite — cu o notificare dimineața, la ora pe care o alegeți.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Sarcinile de azi"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Briefing zilnic la ora aleasă"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Briefingul de azi",
+        "description": "Sarcinile deschise, grupate după scadență, și mențiunile necitite."
+      }
+    }
+  },
+  "mail": {
+    "name": "E-mail",
+    "description": "Căsuța poștală de pe serverul de e-mail al organizației sau din Gmail: mesajele primite, fiecare mesaj în parte și e-mailurile pe care le trimiteți după ce le aprobați — cu o notificare la fiecare e-mail nou.",
+    "settings": {
+      "imap": {
+        "name": "Server de e-mail pentru mesaje primite (IMAP)",
+        "help": "Adresa TLS a serverului, de obicei portul 993."
+      },
+      "smtp": {
+        "name": "Server de e-mail pentru mesaje trimise (SMTP)",
+        "help": "Adresa TLS a serverului, de obicei portul 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Cont de e-mail",
+        "help": "Contul dumneavoastră pe serverul de e-mail al organizației. Numele de utilizator este de obicei adresa dumneavoastră de e-mail.",
+        "fields": {
+          "address": {
+            "name": "Adresă de e-mail"
+          },
+          "user": {
+            "name": "Nume utilizator"
+          },
+          "password": {
+            "name": "Parolă"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail cu o parolă de aplicație",
+        "help": "Adresa dumneavoastră Gmail și o parolă de aplicație creată în contul Google (Securitate → Verificare în doi pași → Parole de aplicație, la myaccount.google.com/apppasswords) — nu parola Google.",
+        "fields": {
+          "address": {
+            "name": "Adresă Gmail"
+          },
+          "password": {
+            "name": "Parolă de aplicație"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Notificare e-mail nou"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Primite",
+        "description": "Cele mai recente mesaje din căsuța poștală a persoanei."
+      },
+      "read": {
+        "name": "Citește un mesaj",
+        "description": "Textul unui mesaj, marcat ca citit."
+      },
+      "send": {
+        "name": "Trimite e-mail",
+        "description": "Trimite un mesaj din contul de e-mail al persoanei.",
+        "inputLabels": {
+          "to": "Către",
+          "cc": "Cc",
+          "subject": "Subiect",
+          "body": "Mesaj",
+          "inReplyTo": "Ca răspuns la"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Editor Office",
+    "description": "Deschide fișiere Word, Excel și PowerPoint (docx, xlsx, pptx) de pe pagini pentru a le edita în browser cu WordCraft, GridCraft și DeckCraft, salvându-le în formatul lor original.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Editor Office",
+          "newFiles": {
+            "0": {
+              "name": "Document Word"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Editor Office",
+          "newFiles": {
+            "0": {
+              "name": "Foaie de calcul Excel"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Editor Office",
+          "newFiles": {
+            "0": {
+              "name": "Prezentare PowerPoint"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Quiz de echipă",
+    "description": "Un quiz la o masă pentru echipă și invitații ei, cu întrebările adăugate de echipă.",
+    "guests": {
+      "names": {
+        "table-1": "Masa 1",
+        "table-2": "Masa 2",
+        "table-3": "Masa 3",
+        "table-4": "Masa 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Seif",
+    "description": "Un seif de parole pe care aplicațiile Bitwarden îl folosesc drept server: criptat pe dispozitivele tale, astfel încât nici măcar Leafen nu îl poate citi. Seifurile partajate (beta) urmează grupurile organizației tale.",
+    "endpoints": {
+      "bw": {
+        "name": "Server pentru aplicațiile Bitwarden"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Curățare nocturnă a seifurilor închise și nefolosite"
+      },
+      "follow": {
+        "name": "Seifurile partajate urmează grupurile lor"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Seiful meu"
+      },
+      "prepare": {
+        "name": "Pregătește-mi seiful",
+        "inputLabels": {
+          "email": "E-mail pentru Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Deconectează toate dispozitivele"
+      },
+      "reset": {
+        "name": "Șterge-mi seiful și începe din nou"
+      },
+      "shared": {
+        "name": "Seifurile mele partajate"
+      },
+      "orgVaults": {
+        "name": "Seifurile partajate ale organizației"
+      },
+      "link": {
+        "name": "Asociază un grup unui seif partajat",
+        "inputLabels": {
+          "vault": "Seif partajat",
+          "group": "Grup"
+        }
+      },
+      "unlink": {
+        "name": "Disociază un grup de un seif partajat",
+        "inputLabels": {
+          "vault": "Seif partajat",
+          "link": "Grup"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drive",
+    "description": "Deschide paginile și fișierele Leafen ca dosare în Finder, Windows Explorer și Office prin WebDAV, cu un loc pentru fișierele dvs. și cele partajate.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Un seif sincronizat cu drive-ul sau ZIP-ul unui seif"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "Drive WebDAV"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Seifuri Obsidian",
+        "description": "Seifurile Obsidian ale persoanei, sincronizate în dosarele drive-ului."
+      },
+      "notes": {
+        "name": "Căutați note",
+        "description": "Notele dintr-un seif după cuvintele din numele lor sau din text.",
+        "inputLabels": {
+          "vault": "Seif",
+          "query": "Cuvinte din nume",
+          "text": "Cuvinte din text",
+          "limit": "Număr"
+        }
+      },
+      "note": {
+        "name": "Citiți o notă",
+        "description": "O notă așa cum a fost scrisă, cu metadatele din antet, linkurile și etichetele ei.",
+        "inputLabels": {
+          "path": "Cale"
+        }
+      }
+    }
+  }
+}

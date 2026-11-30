@@ -14,6 +14,14 @@
         "stateCheckAction": "Qayta urinishdan oldin elektron pochta ro‘yxatini yangilang va tasdiqlash xabarini tekshiring."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Hisob tilini saqlash",
+        "deniedEffect": "Tilingiz saqlanmadi.",
+        "uncertainEffect": "Leafen tilingiz saqlanganini tasdiqlay olmadi.",
+        "stateCheckAction": "“Davom etish”ni yana bosing."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Bildirishnoma sozlamalarini yuklash",
@@ -677,6 +685,10 @@
     "reference": "Referens"
   },
   "meanings": {
+    "addressNotLeafen": "Bu manzil hozir Leafen’ga yetib bormaydi: uning oʻrniga boshqa narsa javob berdi.",
+    "temporaryAddressAskNew": "Bu vaqtinchalik manzil boʻlib, har safar Leafen qayta ishga tushganda oʻzgaradi. Yangi manzilni administratordan soʻrang.",
+    "askLeafenAddressNow": "Manzilni tekshiring yoki administratordan Leafen manzili oʻzgarganini soʻrang.",
+    "safeRetryAtLeafenAddress": "Leafen’ga hech narsa yetib bormadi, shuning uchun buni Leafen manzilida yana qilish xavfsiz.",
     "samlAccountCreationOff": "Bu tashkilot kompaniya hisobi orqali kirishda yangi hisob yaratmaydi.",
     "samlAccountCreationOffNext": "Tashkilotingiz administratoridan sizni taklif qilishni so'rang.",
     "samlRetryAfterInvite": "Taklif olganingizdan so'ng qaytadan tizimga kiring.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Maʼlumotlar papkasini kattaroq diskka koʻchiring.",
     "railwayVolumeAlmostFull": "Serverning Railway volume’i deyarli toʻlgan.",
     "railwayVolumeTooSmall": "Serverning Railway volume’i buni saqlash uchun juda kichik.",
-    "growRailwayVolume": "Railway’da Leafen xizmatining volume’ini oching va Live Resize’ni tanlang. Volume’lar Hobby va Pro tariflarida kattalashadi; Trial yoki Free tarifining volume’i 0,5 GB boʻlib qoladi.",
+    "growRailwayVolume": "Railway loyihasida xizmatga ulangan volume’ni oching va Live Resize’ni tanlang. Volume’lar Hobby va Pro tariflarida oʻsadi; Trial yoki Free tarifidagi volume esa 0.5 GB boʻlib qoladi.",
     "readDoesNotChangeSavedData": "Bu o‘qish saqlangan ma’lumotlarni o‘zgartirmaydi, shuning uchun qayta urinib ko‘rish xavfsiz.",
     "reloadCurrentBackupBeforeChoosingAnother": "Boshqa amalni tanlashdan oldin joriy zaxira nusxasini qayta yuklang.",
     "reloadCurrentBackupStateBeforeContinuing": "Davom etishdan oldin joriy zaxira holatini qayta yuklang.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Elementlarni ish maydonlari o'rtasida ko'chirish yoki bog'lash mumkin emas.",
     "makeItAnewInThatWorkspace": "Uni o'sha ish maydonida yarating va mazmunini ko'chirib o'tkazing. Butun sahifa «Ko'chirish» oynasida ish maydonini tanlab, u yerga ko'chiriladi yoki nusxalanadi.",
     "otherWorkspaceRefusedAgain": "Qayta urinish xuddi shu sabab bilan rad etiladi.",
+    "destinationReadOnly": "U joylashtiriladigan sahifa faqat koʻrish yoki izoh qoldirishga ruxsat beradi, shuning uchun uni tahrirlab boʻlmaydi.",
+    "chooseEditablePlaceOrAskEdit": "Tahrirlashingiz mumkin boʻlgan joyni tanlang yoki oʻsha sahifaga tahrirlash ruxsatini soʻrang.",
+    "destinationReadOnlyRefusedAgain": "Oʻsha sahifani tahrirlay olmaguningizcha qayta urinish rad etiladi.",
     "signInEndedForThisBrowser": "Bu brauzerdagi kirish muddati tugagan yoki u tugatilgan.",
     "signInEndedForThisApp": "Bu ilovadagi kirish muddati tugagan yoki u tugatilgan.",
     "signInAgainToContinue": "Davom etish uchun qayta tizimga kiring.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "Savatdagi sahifani tiklamaguncha o‘zgartirib bo‘lmaydi.",
     "restorePageThenTryAgain": "Sahifani savatdan tiklang, so‘ng qayta urinib ko‘ring.",
     "tryAgainOnceRestored": "Sahifa tiklanmaguncha qayta urinish natija bermaydi.",
+    "databaseItemInTrashCantChange": "Savatdagi ma’lumotlar bazasi elementi tiklanganga qadar o‘zgartirilmaydi.",
+    "restoreDatabaseItemThenTryAgain": "Elementni Savatdan tiklang, so‘ng qayta urinib ko‘ring.",
+    "tryAgainOnceDatabaseItemRestored": "Element tiklanmaguncha qayta urinish ish bermaydi.",
     "optionNameHasComma": "Variant nomida vergul (,) bo'lishi mumkin emas.",
     "takeCommaOutOrSplitOption": "Vergulni olib tashlang yoki uni ikkita variantga ajrating.",
     "optionRefusedUntilRenamed": "Nom o'zgartirilgandan so'ng qayta urinib ko'ring.",

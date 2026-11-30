@@ -6,6 +6,7 @@ import { i18next } from "@/i18n";
 import { screenCodeStillComing, withLoadDeadline } from "@/lib/screenLoad";
 import { reloadWhenAtRest } from "@/lib/reloadAtRest";
 import { buildAssetGone, failedBuildAsset } from "@/lib/staleBuild";
+import { loadScreenCodeAgain } from "@/lib/appFileAgain";
 import englishLabels from "@/locales/en/errorBoundary.json";
 
 // The boundary also shows when the catalogs could not load; it then reads
@@ -43,6 +44,8 @@ interface ErrorBoundaryState {
   recovering: boolean;
   /** The screen's code failed to load and the server doesn't answer: the page loads again once it does. */
   awaitingServer?: boolean;
+  /** "다시 시도" was pressed for code that didn't come, and asks whether the server answers. */
+  pressed?: boolean;
 }
 
 const ASSET_RECOVERY_STORAGE_KEY = "leafen:chunk-recovery:v1";
@@ -160,6 +163,17 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.setState({ recovering: false });
   }
 
+  // Code that didn't come is asked for anew only by a new load of the page,
+  // which the press makes once the server answers (appFileAgain.ts): drawn
+  // again in this page, the screen's code failed again.
+  private pressForCode() {
+    if (this.state.pressed) return;
+    this.setState({ pressed: true });
+    void loadScreenCodeAgain().then((reloading) => {
+      if (!reloading && !this.unmounted) this.setState({ pressed: false });
+    });
+  }
+
   // Loading a module again inside this page can't help: the page remembers
   // the failure of every module the file brings with it, while a new load
   // works. So once the server still answers for the file, or has a newer
@@ -269,9 +283,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         >
           <button
             type="button"
+            disabled={this.state.pressed === true}
             onClick={() => {
               if (this.props.reloadOnRetry) {
                 this.reloadApplication();
+                return;
+              }
+              if (late || failedBuildAsset(this.state.error)) {
+                this.pressForCode();
                 return;
               }
               this.setState({ error: null, reference: "", recovering: false, awaitingServer: false });

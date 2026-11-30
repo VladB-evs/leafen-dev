@@ -35,6 +35,8 @@
     "serviceToken": "Prístupový token",
     "servicePassword": "Heslo",
     "serviceKeyValue": "API kľúč",
-    "temporaryPassword": "Dočasné heslo"
+    "temporaryPassword": "Dočasné heslo",
+    "firstLink": "Odkaz na zvolenie hesla",
+    "firstLinkCode": "Kód odkazu"
   }
 }

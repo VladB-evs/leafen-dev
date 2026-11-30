@@ -18,7 +18,8 @@
     "Apps": "ആപ്പുകൾ"
   },
   "itemStatus": "{{label}}, {{total}}-ൽ {{position}}. ചേർക്കാൻ Enter അമർത്തുക.",
-  "listStatus": "{{total}} ബ്ലോക്ക് കമാൻഡുകൾ ലഭ്യമാണ്",
+  "listStatus_one": "{{count}} ബ്ലോക്ക് കമാൻഡ് ലഭ്യമാണ്",
+  "listStatus_other": "{{count}} ബ്ലോക്ക് കമാൻഡുകൾ ലഭ്യമാണ്",
   "noBlocks": "ബ്ലോക്കുകളൊന്നും കണ്ടെത്തിയില്ല",
   "noBlocksFor": "“{{query}}” എന്നതിനായി ബ്ലോക്കുകളൊന്നും കണ്ടെത്തിയില്ല",
   "inlineEmoji": "ഇമോജി",

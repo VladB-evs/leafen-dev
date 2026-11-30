@@ -579,9 +579,10 @@
   gap: 6px;
   min-width: 0;
 }
-/* A person the page doesn't open to: at the row's end a person with a plus
-   while they may be invited, a crossed bell once they won't be told, in the
-   icons' grey (Notion's 17px, seen 2026-11-07). */
+/* A person the page doesn't open to: at the chosen row's end a person with a
+   plus while they may be invited, a crossed bell once they won't be told, in
+   the icons' grey, without a tip (Notion's 17px, seen 2026-11-07; the chosen
+   row alone, seen 2026-11-29). */
 .mentionReach {
   display: flex;
   flex: 0 0 auto;

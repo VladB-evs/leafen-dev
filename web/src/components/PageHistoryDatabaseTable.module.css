@@ -2,10 +2,13 @@
    it (measured 2026-11-07): columns at the view's widths and an empty one on
    to the preview's edge; a 36px head with a line under it and no lines
    between its columns, each property's icon 9px in and its name 7px past it;
-   36px rows with a line under each cell and after it, none before the first. */
+   36px rows with a line under each cell and after it, none before the first.
+   An inline database's scrolls on past its row as Notion's
+   (--history-database-past, PageHistoryDatabaseRow.module.css). */
 .scroll {
-  max-width: 100%;
-  margin: 0 0 12px;
+  max-width: calc(100% + var(--history-database-past, 0px));
+  margin-block: 0 12px;
+  margin-inline: 0 calc(-1 * var(--history-database-past, 0px));
   overflow-x: auto;
 }
 

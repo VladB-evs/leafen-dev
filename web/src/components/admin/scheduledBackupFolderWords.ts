@@ -23,12 +23,16 @@ function inContainerFolder(folder: string, containerFolder: string) {
  * folder is picked, not typed: its help says where to pick one, and a
  * refused one was there but took no file (2026-11-21).
  */
-export function scheduledBackupFolderWords(t: Translate, containerFolder: string) {
+export function scheduledBackupFolderWords(t: Translate, containerFolder: string, noKeptFolder = false) {
   if (pickedFoldersOnly()) {
     const refusal = t("schedule.folderInvalidDevice");
     return { placeholder: "", help: t("schedule.helpDevice"), refusals: [refusal], refusal: () => refusal };
   }
   const plainRefusal = t("schedule.folderInvalid");
+  // A container with no volume for backups: a folder there goes with the next deploy (backupFolderKept).
+  if (!containerFolder && noKeptFolder) {
+    return { placeholder: "", help: t("schedule.helpNoKeptFolder"), refusals: [plainRefusal], refusal: () => plainRefusal };
+  }
   if (!containerFolder) {
     return { placeholder: t("schedule.folderPlaceholder"), help: t("schedule.help"),
       refusals: [plainRefusal], refusal: () => plainRefusal };

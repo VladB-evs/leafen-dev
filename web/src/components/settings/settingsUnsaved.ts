@@ -12,7 +12,16 @@ import { confirmAction } from "@/components/ConfirmActionDialog";
  * 삭제할까요?", its discard in solid red over "계속 편집").
  */
 export type SettingsUnsavedWords = { message: string; detail: string; discard: string; keep: string };
-type Unsaved = { stays?: (section: string) => boolean; words?: SettingsUnsavedWords };
+/**
+ * A field saved from its own button asks instead whether to save it, as
+ * Notion's settings ask of a workspace name typed and not saved (seen
+ * 2026-11-29 in Chrome at 1440, two tabs: closing by its "×" or Escape, its
+ * yes in solid red over its no): yes saves and then goes, no — or Escape —
+ * goes without it.
+ */
+export type SettingsSaveWords = { message: string; save: string; discard: string };
+type Unsaved = { stays?: (section: string) => boolean; words?: SettingsUnsavedWords;
+  save?: { words: SettingsSaveWords; run: () => Promise<boolean> } };
 const unsaved = new Map<string, Unsaved>();
 
 /**
@@ -20,15 +29,19 @@ const unsaved = new Map<string, Unsaved>();
  * sections it stays open across (the server's settings are one form);
  * `words` is its own question, the shared one otherwise.
  */
-export function useSettingsUnsaved(dirty: boolean, stays?: (section: string) => boolean, words?: SettingsUnsavedWords) {
+export function useSettingsUnsaved(dirty: boolean, stays?: (section: string) => boolean, words?: SettingsUnsavedWords,
+  save?: { words: SettingsSaveWords; run: () => Promise<boolean> }) {
   const key = useId();
   const staysRef = useRef(stays);
   staysRef.current = stays;
   const wordsRef = useRef(words);
   wordsRef.current = words;
+  const saveRef = useRef(save);
+  saveRef.current = save;
   useEffect(() => {
     if (!dirty) return;
-    unsaved.set(key, { stays: (section) => staysRef.current?.(section) === true, words: wordsRef.current });
+    unsaved.set(key, { stays: (section) => staysRef.current?.(section) === true, words: wordsRef.current,
+      save: saveRef.current && { words: saveRef.current.words, run: () => saveRef.current?.run() ?? Promise.resolve(true) } });
     const ask = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
@@ -61,7 +74,19 @@ export async function mayLeaveSettings(section?: string): Promise<boolean> {
   }
 }
 
-function askLeave(lost: Unsaved[]): Promise<boolean> {
+async function askLeave(lost: Unsaved[]): Promise<boolean> {
+  // One field saved from its own button asks whether to save it; saved, the
+  // window goes, and stays where saving failed, to say why.
+  const saving = lost.length === 1 ? lost[0].save : undefined;
+  if (saving) {
+    const yes = await confirmAction({
+      message: i18next.t(saving.words.message),
+      confirmLabel: i18next.t(saving.words.save),
+      cancelLabel: i18next.t(saving.words.discard),
+      danger: "filled",
+    });
+    return yes ? saving.run() : true;
+  }
   // One section's changes go with its own question, if it has one.
   const own = lost.length === 1 ? lost[0].words : undefined;
   if (own) {

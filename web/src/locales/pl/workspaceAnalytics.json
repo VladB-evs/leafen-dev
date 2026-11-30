@@ -14,7 +14,10 @@
     "content": "Treść",
     "search": "Szukaj"
   },
-  "activeMembersChart": "Aktywni członkowie każdego dnia; dziś: {{count}}",
+  "activeMembersChart_one": "Aktywni członkowie każdego dnia; dziś {{count}} osoba",
+  "activeMembersChart_few": "Aktywni członkowie każdego dnia; dziś {{count}} osoby",
+  "activeMembersChart_many": "Aktywni członkowie każdego dnia; dziś {{count}} osób",
+  "activeMembersChart_other": "Aktywni członkowie każdego dnia; dziś {{count}} osoby",
   "activeMembersOverTime": "Aktywni członkowie w czasie",
   "engagement": "Zaangażowanie użytkowników",
   "activeMembersCount_one": "{{count}} aktywny członek",

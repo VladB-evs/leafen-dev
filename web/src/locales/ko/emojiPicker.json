@@ -78,6 +78,12 @@
     "added": "이제 워크스페이스에서 {{name}} 이모지를 쓸 수 있습니다.",
     "addToLibrary": "워크스페이스 이모지 라이브러리에 추가",
     "back": "뒤로",
+    "link": {
+      "or": "또는",
+      "placeholder": "이미지 링크 붙여넣기…",
+      "next": "다음",
+      "noImage": "이 링크에서 이미지를 찾지 못했습니다."
+    },
     "pasteHint": "또는 이미지나 링크를 {{mod}}+V로 붙여넣기",
     "pasteLinkHint": "이미지 링크는 {{mod}}+V로 붙여넣습니다.",
     "add": {

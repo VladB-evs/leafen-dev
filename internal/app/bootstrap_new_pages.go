@@ -90,7 +90,7 @@ func bootstrapNewPages(event *core.RequestEvent, user *core.Record, workspaceID,
 		if response.DatabaseFavorites, err = bootstrapDatabaseFavorites(txApp, user.Id, pageIDs); err != nil {
 			return err
 		}
-		response.InlineDatabases, err = bootstrapInlineDatabases(txApp, user.Id, pageIDs)
+		response.InlineDatabases, response.PageLinks, err = bootstrapSidebarBodies(txApp, user.Id, pageIDs)
 		return err
 	})
 	if err != nil {

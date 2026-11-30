@@ -26,7 +26,9 @@ package app
 // trevo" before "jumping x jumping", for "run zzqq" "running x running x
 // running" before "run alone"; for "jump" and "run" alone the stems' lines
 // first; for "grindle line" and "walk plonk" "grindle line one" and "walk
-// plonk one" before "grindles line three" and "walks plonk three").
+// plonk one" before "grindles line three" and "walks plonk three"). A
+// keyword held as a part of a word of Latin letters and digits weighs as
+// workspace_search_weight_latin.go says.
 type workspaceSearchWeight struct {
 	// marks is the worth of its marks (workspaceSearchMarkWritten).
 	marks, keywords, whole int
@@ -49,24 +51,39 @@ const (
 )
 
 // workspaceSearchWeigh weighs a line by the query's words it holds, in the
-// line's order, of a query of `words` words.
-func workspaceSearchWeigh(shown []rune, found []workspaceSearchKeywordAt, words int) workspaceSearchWeight {
+// line's order.
+func workspaceSearchWeigh(shown []rune, found []workspaceSearchKeywordAt, terms workspaceSearchTerms) workspaceSearchWeight {
+	words := len(terms.words)
+	parts, joined := workspaceSearchLatinParts(shown, found, terms)
 	weight := workspaceSearchWeight{keywords: len(found)}
-	for _, at := range found {
-		if !at.loose {
+	for index, at := range found {
+		if !at.loose && parts[index] == workspaceSearchNotLatinPart {
 			weight.whole++
 		}
 	}
 	for index := 0; index < len(found); {
-		run := 1
+		run, worth := 1, 0
 		if words > 1 && workspaceSearchWholeQueryAt(shown, found[index:], words) {
 			run = words
 		}
-		worth := workspaceSearchMarkForm
-		for _, at := range found[index : index+run] {
-			if !at.loose || words == 1 {
-				worth = workspaceSearchMarkWritten
+		switch {
+		case run > 1:
+			worth = workspaceSearchMarkForm
+			for offset, at := range found[index : index+run] {
+				if !at.loose && parts[index+offset] == workspaceSearchNotLatinPart {
+					worth = workspaceSearchMarkWritten
+				}
 			}
+			if terms.joined && workspaceSearchStandApart(found[index:index+run]) {
+				worth = workspaceSearchMarkForm
+			}
+		case joined[index] > 0:
+			run, worth = joined[index], workspaceSearchMarkWritten
+		case parts[index] != workspaceSearchNotLatinPart:
+		case !found[index].loose || words == 1:
+			worth = workspaceSearchMarkWritten
+		default:
+			worth = workspaceSearchMarkForm
 		}
 		weight.marks += worth
 		index += run
@@ -78,7 +95,13 @@ func workspaceSearchWeigh(shown []rune, found []workspaceSearchKeywordAt, words 
 // start of `found` in their order, each after the one before with only
 // spaces or marks between them — "11 23", "11/23", "2026-11-23" — as Notion
 // marks them one (seen 2026-11-24 for "11 23", "11/23" and "2026-11-23"; an
-// agent's highlight the same, mcp_search_highlight_marks.go).
+// agent's highlight the same, mcp_search_highlight_marks.go), or with
+// nothing between them, a word's parts written joined: "13차" and "제13차"
+// hold the parts of "13차" or the words of "13 차" as one mark, as "13 차"
+// does, so "차 13" and "차13", holding them out of order, weigh two and
+// show before them (seen 2026-11-30 twice, on sub-page titles and on
+// paragraphs). Words found in the same place, as a word and another's
+// stem, are none.
 func workspaceSearchWholeQueryAt(shown []rune, found []workspaceSearchKeywordAt, words int) bool {
 	if len(found) < words {
 		return false
@@ -90,10 +113,10 @@ func workspaceSearchWholeQueryAt(shown []rune, found []workspaceSearchKeywordAt,
 		if index == 0 {
 			continue
 		}
-		between := shown[min(found[index-1].place[1], found[index].place[0]):found[index].place[0]]
-		if len(between) == 0 {
+		if found[index-1].place[1] > found[index].place[0] {
 			return false
 		}
+		between := shown[found[index-1].place[1]:found[index].place[0]]
 		for _, r := range between {
 			if workspaceSearchWordRune(r) {
 				return false

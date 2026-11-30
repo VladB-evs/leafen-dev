@@ -18,7 +18,7 @@
     "Apps": "Aplikasi"
   },
   "itemStatus": "{{label}}, {{position}} dari {{total}}. Tekan Enter untuk menyisipkan.",
-  "listStatus": "{{total}} perintah blok tersedia",
+  "listStatus_other": "{{count}} perintah blok tersedia",
   "noBlocks": "Tidak ada blok yang ditemukan",
   "noBlocksFor": "Tidak ada blok yang ditemukan untuk “{{query}}”",
   "inlineEmoji": "Emoji",

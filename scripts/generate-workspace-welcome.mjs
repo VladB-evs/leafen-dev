@@ -3,10 +3,10 @@
 // the workspace is made (the web app, the API, a CLI); and the name a first
 // workspace takes after its person, which the server gives one it makes
 // itself (a first run done in an agent's conversation, workspace_initial.go).
-import { spawnSync } from 'node:child_process'
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gofmt } from './gofmt.mjs'
 
 const productRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const locales = resolve(productRoot, 'web/src/locales')
@@ -68,7 +68,7 @@ ${names.map(([language, name]) => `\t${JSON.stringify(language)}: ${JSON.stringi
 `
 // gofmt lines the names up by the longest language key (zh-Hans), so the
 // file is what gofmt makes of it, whichever languages the catalog has.
-const formatted = spawnSync('gofmt', [], { input: source, encoding: 'utf8' })
+const formatted = gofmt(source)
 if (formatted.status !== 0) throw new Error(formatted.stderr || 'gofmt failed')
 const generated = formatted.stdout
 if (check) {

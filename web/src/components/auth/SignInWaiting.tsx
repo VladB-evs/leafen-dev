@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { ProductLoadingScreen } from "@/components/loading/ProductLoadingScreen";
 import { desktopFirstRun } from "@/lib/desktopFirstRun";
 import { coverDocumentChrome } from "@/lib/documentChrome";
-import { wakeTabsBehind } from "@/lib/desktopTabs";
 import { isPackagedClient } from "@/lib/packagedClient";
+import { mayStartOwnSpace, openOwnSpaceHere } from "@/lib/ownSpaceHere";
 import { activeProfileId, LOCAL_PROFILE_ID } from "@/lib/profileRegistry";
 import { returnToFirstScreenSignIn, returnToLocalProfile } from "@/lib/profileSwitch";
 import { answerWaitMs, serverHealthNow, type ServerHealth } from "@/lib/serverAnswers";
@@ -116,11 +116,8 @@ function ServerAwayCard({ inWindow, tryAgain }: { inWindow: boolean; tryAgain: (
   const startHere = async () => {
     setTrying(true);
     setStartFailed(false);
-    // The app's other tabs follow the start awake, as the first screen's (FirstInstall).
-    wakeTabsBehind();
     try {
-      await desktopFirstRun.startHere();
-      returnToLocalProfile();
+      await openOwnSpaceHere();
     } catch {
       setTrying(false);
       setStartFailed(true);
@@ -180,13 +177,12 @@ function useWaysFromHere(): Ways | null {
     let current = true;
     void desktopFirstRun.state().then((state) => {
       if (!current) return;
-      const own = state.ownServer !== false;
-      const managed = Boolean(state.managed?.serverUrl);
+      const startable = mayStartOwnSpace(state);
       setWays({
         phone: state.phone,
-        connectOther: !own && !managed,
-        startHere: !own && !managed,
-        backToDevice: own,
+        connectOther: startable,
+        startHere: startable,
+        backToDevice: state.ownServer !== false,
       });
     }, () => undefined);
     return () => { current = false; };

@@ -9,11 +9,15 @@ import (
 
 // workspaceSearchHighlightWords are the words of the keywords a highlight
 // looks for: every word, a phrase's too, as the keywords split them
-// (workspace_search_keywords.go).
+// (workspace_search_keywords.go), a word of letters and digits as its parts,
+// marked side by side as one where they stand so (workspaceSearchPassageOf):
+// "13차" marks "[13차] 회의록", "[13 차]" and "[13]일에", as Notion's search
+// marks them (seen 2026-11-30).
 func workspaceSearchHighlightWords(plainQuery string) []string {
 	words := []string{}
 	for _, field := range strings.Fields(plainQuery) {
-		for _, word := range workspaceSearchWords(field) {
+		parts, _ := workspaceSearchKeywordWords(workspaceSearchWords(field))
+		for _, word := range parts {
 			if !slices.Contains(words, word) {
 				words = append(words, word)
 			}
@@ -68,6 +72,35 @@ func workspaceSearchKeywordsFound(shown []rune, words []string) []workspaceSearc
 			}
 		}
 	})
+	// A word of Hangul written across the spaces of a run of it ("주거불평등"
+	// in "주거 불평등"), marked from its first letter to its last; within one
+	// word it was found above.
+	var runs []searchHangulRun
+	for index, keyword := range words {
+		if !searchHangulWord(keyword) {
+			continue
+		}
+		if runs == nil {
+			runs = searchHangulRunsIn(folded)
+		}
+		letters := []rune(keyword)
+		for _, run := range runs {
+			for at := 0; at+len(letters) <= len(run.text); at++ {
+				if !slices.Equal(run.text[at:at+len(letters)], letters) {
+					continue
+				}
+				from, to := run.at[at], run.at[at+len(letters)-1]+1
+				if to-from == len(letters) {
+					continue
+				}
+				place := [2]int{of[from], len(shown)}
+				if to < len(folded) {
+					place[1] = of[to]
+				}
+				found = append(found, workspaceSearchKeywordAt{place: place, word: index})
+			}
+		}
+	}
 	slices.SortStableFunc(found, func(a, b workspaceSearchKeywordAt) int { return a.place[0] - b.place[0] })
 	return found
 }

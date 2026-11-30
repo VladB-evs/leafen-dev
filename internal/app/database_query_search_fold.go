@@ -1,26 +1,18 @@
 package app
 
-import (
-	"strings"
+import "strings"
 
-	"golang.org/x/text/unicode/norm"
-)
-
-// foldDatabaseViewSearchText is text as a database view's search compares
-// it, as Notion's view search (seen 2026-11-16 in two tabs) and the screen's
-// (foldViewSearchText in web/src/lib/viewSearchText.ts): decomposed, lower
-// case and without the combining diacritical marks U+0300–U+036F, either
-// side — "cafe" finds "café", "nang" "Nẵng", "иод" "йод". A letter that
-// doesn't decompose keeps its form ("da" doesn't find "Đà", nor "strasse"
-// "Straße"), as do marks outside that block and compatibility forms, and a
-// Hangul syllable finds the syllables it begins ("해" finds "행"). Search
-// across the workspace folds otherwise (foldSearchText).
+// foldDatabaseViewSearchText is text as a database view's search and its
+// filters' "contains" compare it, as the screen's (foldViewSearchText in
+// web/src/lib/viewSearchText.ts): as search across the workspace folds it
+// (foldSearchLetters — "cafe" finds "café", "line" "ＬＩＮＥ", "مورد"
+// "مُورِّد", "strasse" "Straße"), either side, its letters left decomposed, so a
+// Hangul syllable finds the syllables it begins ("해" finds "행").
 func foldDatabaseViewSearchText(value string) string {
-	lowered := strings.ToLower(norm.NFD.String(value))
-	return strings.Map(func(r rune) rune {
-		if r >= 0x0300 && r <= 0x036F {
-			return -1
+	for index := 0; index < len(value); index++ {
+		if value[index] >= 0x80 {
+			return foldSearchLetters(value)
 		}
-		return r
-	}, lowered)
+	}
+	return strings.ToLower(value)
 }

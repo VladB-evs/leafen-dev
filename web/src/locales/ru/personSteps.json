@@ -35,6 +35,8 @@
     "serviceToken": "Токен доступа",
     "servicePassword": "Пароль",
     "serviceKeyValue": "Ключ API",
-    "temporaryPassword": "Временный пароль"
+    "temporaryPassword": "Временный пароль",
+    "firstLink": "Ссылка для выбора пароля",
+    "firstLinkCode": "Код ссылки"
   }
 }

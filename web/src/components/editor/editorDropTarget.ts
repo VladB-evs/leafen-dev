@@ -220,10 +220,12 @@ function frameDropTarget(
  * after it; over the middle of a closed toggle goes in it last; over a PDF's
  * or an embed's frame, as its frame takes it (frameDropTarget); anywhere else
  * goes before or after the block, by which half it is over, its middle
- * before. Inside a block that takes blocks, that block tints faintly.
+ * before. Inside a block that takes blocks, that block tints faintly. A
+ * drawing pointed at — an icon, a database row's page mark — is pointed at
+ * as the block it is in: before, a drag let go over one landed nowhere.
  */
 function pointedDropTarget(root: HTMLElement, graph: ContentGraph, target: EventTarget | null, x: number, y: number): DropTarget | null {
-  if (!(target instanceof HTMLElement)) return null;
+  if (!(target instanceof Element)) return null;
   // Left of the block pointed at, in its gutter, the pointer is as out in the margin.
   const side = sides(root);
   const pointed = target.closest<HTMLElement>("[data-block-id]");

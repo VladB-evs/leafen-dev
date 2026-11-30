@@ -138,7 +138,7 @@ func cutSearchChunks(units []searchChunkUnit, start int, before string, midLine 
 		if before != "" {
 			indexed = before + joiner + folded
 		}
-		digest := sha256.Sum256([]byte(text.String() + "\x00" + indexed))
+		digest := sha256.Sum256([]byte(text.String() + "\x00" + indexed + "\x00" + searchChunkGramsRule))
 		hash := hex.EncodeToString(digest[:12])
 		midLine := !units[end-1].lineEnd
 		before, joiner = searchChunkTail(folded), "\n"
@@ -186,6 +186,12 @@ func searchChunkTail(folded string) string {
 	}
 	return string(tail)
 }
+
+// searchChunkGramsRule is the rule a chunk's grams are made by
+// (searchTextGrams), part of what a chunk is known by: a chunk made by an
+// earlier rule is written again when its page is indexed next, as one whose
+// text changed (a run of Hangul going on across its spaces, migration 874).
+const searchChunkGramsRule = "hangul-runs"
 
 // searchChunkGramsKept keeps the pairs of chunks made lately, by their
 // hash: a long page changed again makes those of its changed chunks alone.

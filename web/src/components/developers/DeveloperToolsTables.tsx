@@ -25,13 +25,14 @@ import { DeveloperConnectionDialog } from "./DeveloperConnectionDialog";
 import { DeveloperMcpTokenDialog } from "./DeveloperMcpTokenDialog";
 import styles from "./DeveloperTools.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { nameInitial } from "@/lib/nameInitial";
 
 const date = (value: number) => new Intl.DateTimeFormat(activeDateLocale(), { dateStyle: "long" }).format(new Date(value));
 
 /** A workspace's icon in a small grey square, as Notion's beside its name. */
 export function WorkspaceMark({ workspace }: { workspace: Pick<Workspace, "name" | "icon"> }) {
   return <span className={styles.workspaceMark} aria-hidden="true">
-    <WorkspaceIconGlyph icon={workspace.icon} size={12} fallback={workspace.name.trim().slice(0, 1).toUpperCase() || "W"} /></span>;
+    <WorkspaceIconGlyph icon={workspace.icon} size={12} fallback={nameInitial(workspace.name)} /></span>;
 }
 
 /** The bar over a list, as Notion's: its filter, search, then the tab's blue "+" button. */

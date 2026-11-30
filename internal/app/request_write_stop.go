@@ -166,11 +166,28 @@ func endRequestWrites(ctx context.Context, app core.App) {
 	}
 }
 
-// requestWriteNote is how a request's transactions went.
+// requestWriteNote is how a request's transactions went: its own, and the
+// collaboration's writes made for it (noteRequestWriteKept), which run on the
+// collaboration's own app — counted only as its own, an MCP call whose rows
+// the collaboration had made was told busy when the stop ended its next
+// write, and its agent made them twice (2026-11-29).
 type requestWriteNote struct {
 	answered  atomic.Bool // its handler returned
 	committed atomic.Bool // one of its transactions ended having changed a row
 	stopped   atomic.Bool // the server stopped one, or the request before it answered
+}
+
+type requestWriteNoteContextKey struct{}
+
+// noteRequestWriteKept notes a write kept for the request whose context
+// ctx is, or derives from, while it hasn't answered.
+func noteRequestWriteKept(ctx context.Context) {
+	if ctx == nil {
+		return
+	}
+	if note, ok := ctx.Value(requestWriteNoteContextKey{}).(*requestWriteNote); ok && !note.answered.Load() {
+		note.committed.Store(true)
+	}
 }
 
 // requestWriteApp is the app a request that may write runs against.
@@ -271,6 +288,7 @@ func registerRequestWriteStop(event *core.ServeEvent) {
 			note := &requestWriteNote{}
 			defer note.answered.Store(true)
 			request.Set(requestWriteNoteKey, note)
+			request.Request = request.Request.WithContext(context.WithValue(request.Request.Context(), requestWriteNoteContextKey{}, note))
 			request.App = requestWriteApp{App: request.App, writes: requestWritesOf(request.App), note: note}
 			err := request.Next()
 			if !request.Written() && requestWriteStopped(request) {

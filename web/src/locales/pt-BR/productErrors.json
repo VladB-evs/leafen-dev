@@ -14,6 +14,14 @@
         "stateCheckAction": "Atualize a lista de e-mails e verifique a mensagem de verificação antes de tentar novamente."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Salvar o idioma da conta",
+        "deniedEffect": "Seu idioma não foi salvo.",
+        "uncertainEffect": "O Leafen não pôde confirmar se seu idioma foi salvo.",
+        "stateCheckAction": "Pressione “Continuar” novamente."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Carregar configurações de notificação",
@@ -677,6 +685,10 @@
     "reference": "Referência"
   },
   "meanings": {
+    "addressNotLeafen": "Este endereço não chega ao Leafen agora: outra coisa respondeu no lugar dele.",
+    "temporaryAddressAskNew": "É um endereço temporário que muda cada vez que o Leafen é iniciado novamente. Peça o novo endereço a um administrador.",
+    "askLeafenAddressNow": "Verifique o endereço ou pergunte a um administrador se o endereço do Leafen mudou.",
+    "safeRetryAtLeafenAddress": "Nada chegou ao Leafen, então é seguro fazer isso de novo no endereço do Leafen.",
     "samlAccountCreationOff": "Esta organização não cria novas contas no login da empresa.",
     "samlAccountCreationOffNext": "Peça ao administrador da sua organização para convidar você.",
     "samlRetryAfterInvite": "Faça login de novo depois de receber o convite.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Mova a pasta de dados para um disco maior.",
     "railwayVolumeAlmostFull": "O volume Railway do servidor está quase cheio.",
     "railwayVolumeTooSmall": "O volume Railway do servidor é pequeno demais para armazenar isto.",
-    "growRailwayVolume": "No Railway, abra o volume do serviço Leafen e escolha Live Resize. Os volumes crescem nos planos Hobby e Pro; o volume de um plano Trial ou Free permanece em 0,5 GB.",
+    "growRailwayVolume": "No projeto do Railway, abra o volume anexado ao serviço e escolha Live Resize. Os volumes aumentam nos planos Hobby e Pro; o volume de um plano Trial ou Free fica em 0,5 GB.",
     "readDoesNotChangeSavedData": "Esta leitura não altera os dados salvos, então é seguro tentar novamente.",
     "reloadCurrentBackupBeforeChoosingAnother": "Recarregue o backup atual antes de escolher outra ação.",
     "reloadCurrentBackupStateBeforeContinuing": "Recarregue o estado atual do backup antes de continuar.",
@@ -887,6 +899,9 @@
     "otherWorkspaceCantMoveOrLink": "Não é possível mover ou vincular itens entre espaços de trabalho.",
     "makeItAnewInThatWorkspace": "Crie-o nesse espaço de trabalho e copie o conteúdo para lá. Uma página inteira é movida ou copiada para lá em Mover para, escolhendo o espaço de trabalho.",
     "otherWorkspaceRefusedAgain": "Tentar novamente é recusado pelo mesmo motivo.",
+    "destinationReadOnly": "A página de destino só permite visualizar ou comentar, por isso não pode ser editada.",
+    "chooseEditablePlaceOrAskEdit": "Escolha um local que você possa editar ou solicite acesso de edição a essa página.",
+    "destinationReadOnlyRefusedAgain": "Tentar novamente será recusado até que você possa editar essa página.",
     "signInEndedForThisBrowser": "O login deste navegador expirou ou foi encerrado.",
     "signInEndedForThisApp": "O login deste aplicativo expirou ou foi encerrado.",
     "signInAgainToContinue": "Faça login de novo para continuar.",
@@ -914,6 +929,9 @@
     "pageInTrashCantChange": "Não é possível alterar uma página na lixeira até que ela seja restaurada.",
     "restorePageThenTryAgain": "Restaure a página da lixeira e tente novamente.",
     "tryAgainOnceRestored": "Tentar novamente não vai funcionar até que a página seja restaurada.",
+    "databaseItemInTrashCantChange": "Um item de base de dados na lixeira não pode ser alterado até ser restaurado.",
+    "restoreDatabaseItemThenTryAgain": "Restaure o item da lixeira e tente novamente.",
+    "tryAgainOnceDatabaseItemRestored": "Tentar novamente não funcionará até que o item seja restaurado.",
     "optionNameHasComma": "O nome de uma opção não pode ter vírgula (,).",
     "takeCommaOutOrSplitOption": "Remova a vírgula ou transforme em duas opções.",
     "optionRefusedUntilRenamed": "Tente novamente depois de alterar o nome.",

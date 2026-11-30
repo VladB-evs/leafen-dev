@@ -1,11 +1,11 @@
 import { useLayoutEffect, useReducer, useRef } from "react";
 import type { Page } from "@/types";
-import type { DatabaseFavoriteProjection, InlineDatabaseProjection } from "@/workspaceMembershipWire.generated";
+import type { DatabaseFavoriteProjection, InlineDatabaseProjection, SidebarPageLinkProjection } from "@/workspaceMembershipWire.generated";
 import { childTreePages } from "./pageTreeModel";
 
 /**
  * What changes under the sidebar's rows: the open page, the rows opened, the
- * page list, the favorites and the databases pages hold. It is kept apart
+ * page list, the favorites, and the databases and page links pages hold. It is kept apart
  * from the tree's context, which every row would draw again for, so each row
  * reads its own part and draws again only when that part changes: opening a
  * page draws the row closed and the row opened, a rename the renamed row.
@@ -17,6 +17,7 @@ export type PageTreeState = {
   expandedPageIds: ReadonlySet<string>;
   favoritePageIds: ReadonlySet<string>;
   inlineDatabases: readonly InlineDatabaseProjection[];
+  pageLinks: readonly SidebarPageLinkProjection[];
   databaseFavorites: readonly DatabaseFavoriteProjection[];
 };
 
@@ -67,7 +68,7 @@ function sameFields<T extends object>(left: T | undefined, right: T | undefined)
  * its layout effect, which runs before the tree's own: a change committed
  * with the row's drawing reaches it before the screen is painted.
  */
-function usePageTreeSelection<T>(store: PageTreeStore, select: (state: PageTreeState) => T, same: (a: T, b: T) => boolean): T {
+export function usePageTreeSelection<T>(store: PageTreeStore, select: (state: PageTreeState) => T, same: (a: T, b: T) => boolean): T {
   const [, redraw] = useReducer((count: number) => count + 1, 0);
   const drawn = useRef<{ value: T } | null>(null);
   const next = select(store.get());
@@ -88,6 +89,9 @@ function usePageTreeSelection<T>(store: PageTreeStore, select: (state: PageTreeS
   return value;
 }
 
+/** A link to a page or a database under its page's row, with the page it goes to as the list has it, none for a database's page. */
+export type PageTreeRowLink = SidebarPageLinkProjection & { target: Page | undefined };
+
 /** An inline database under its page's row, with whether it is a favorite. */
 export type PageTreeRowDatabase = InlineDatabaseProjection & { favorite: boolean; revision: number };
 
@@ -96,6 +100,7 @@ export type PageTreeRowView = {
   /** The pages under it, in the tree's order. */
   childIds: readonly string[];
   databases: readonly PageTreeRowDatabase[];
+  links: readonly PageTreeRowLink[];
   active: boolean;
   expanded: boolean;
   favorite: boolean;
@@ -105,20 +110,21 @@ export type PageTreeRowView = {
 
 const NO_IDS: readonly string[] = [];
 const NO_DATABASES: readonly PageTreeRowDatabase[] = [];
-const databasesOfList = new WeakMap<readonly InlineDatabaseProjection[], ReadonlyMap<string, readonly InlineDatabaseProjection[]>>();
+const NO_LINKS: readonly PageTreeRowLink[] = [];
+const heldOfList = new WeakMap<readonly { pageId: string }[], ReadonlyMap<string, readonly { pageId: string }[]>>();
 
-// The databases each page holds in its body, made once per list.
-function pageDatabases(databases: readonly InlineDatabaseProjection[], pageId: string) {
-  let byPage = databasesOfList.get(databases);
+// What each page holds in its body of a list, grouped once per list.
+function heldOnPage<Held extends { pageId: string }>(list: readonly Held[], pageId: string): readonly Held[] | undefined {
+  let byPage = heldOfList.get(list) as ReadonlyMap<string, readonly Held[]> | undefined;
   if (!byPage) {
-    const grouped = new Map<string, InlineDatabaseProjection[]>();
-    for (const database of databases) {
-      const held = grouped.get(database.pageId);
-      if (held) held.push(database);
-      else grouped.set(database.pageId, [database]);
+    const grouped = new Map<string, Held[]>();
+    for (const item of list) {
+      const held = grouped.get(item.pageId);
+      if (held) held.push(item);
+      else grouped.set(item.pageId, [item]);
     }
     byPage = grouped;
-    databasesOfList.set(databases, byPage);
+    heldOfList.set(list, byPage);
   }
   return byPage.get(pageId);
 }
@@ -127,7 +133,7 @@ function sameRowView(left: PageTreeRowView, right: PageTreeRowView) {
   return left.active === right.active && left.expanded === right.expanded
     && left.favorite === right.favorite && left.menuPages === right.menuPages
     && sameFields(left.page, right.page) && sameItems(left.childIds, right.childIds)
-    && sameItems(left.databases, right.databases, sameFields);
+    && sameItems(left.databases, right.databases, sameFields) && sameItems(left.links, right.links, sameFields);
 }
 
 /** What one sidebar row draws from the tree's state. */
@@ -141,7 +147,12 @@ export function usePageTreeRow(store: PageTreeStore, input: {
     const page = state.pagesById[pageId];
     const children = page ? childTreePages(state.pages, pageId) : [];
     const childIds = children.length === 0 ? NO_IDS : children.map(({ id }) => id);
-    const held = pageDatabases(state.inlineDatabases, pageId);
+    const held = heldOnPage(state.inlineDatabases, pageId);
+    // A link to a page the list doesn't hold, one the reader can't open, draws no row; a database's carries what it shows.
+    const links = heldOnPage(state.pageLinks, pageId)?.flatMap((link) => {
+      const target = state.pagesById[link.targetPageId];
+      return target || link.row || link.databaseId ? [{ ...link, target }] : [];
+    }) ?? NO_LINKS;
     const databases = held ? held.map((database) => ({
       ...database,
       favorite: state.databaseFavorites.some((item) => item.containerId === database.containerId && item.favorite),
@@ -152,6 +163,7 @@ export function usePageTreeRow(store: PageTreeStore, input: {
       page,
       childIds,
       databases,
+      links,
       active,
       expanded: state.expandedPageIds.has(expansionKey),
       favorite: state.favoritePageIds.has(pageId),

@@ -23,13 +23,25 @@ import (
 // `"zorvek kravnid" vandrel` finds only the page holding both; `zorvek
 // vandrel` finds a page holding either; `"zorvek kravnid" "kravnid of"` finds
 // a page holding both phrases only) — a word before the last typed held
-// whole, there alone (someWhole).
+// whole, there alone (someWhole). A word of letters and digits is its parts
+// written joined, a word each ("13차" is 13 and 차, "kravo77" kravo and 77),
+// a part before its last held whole: Notion's search lists for "13차" what
+// it lists for "13 차" — the pages holding 13 and 차 side by side in that
+// order ("13 차", "13차 회의", "제13차"), then those holding both otherwise
+// ("차 13"), then those holding one ("13일", "113차") — and for "kravo77"
+// what it lists for "kravo 77" (seen 2026-11-30 under a test page, two
+// tabs), as it lists a run written joined (workspace_search_joined.go).
 
 type workspaceSearchKeywords struct {
 	// Phrases are the quoted phrases' words, each phrase's in order.
 	Phrases [][]string
-	// Words are the other words.
+	// Words are the other words, a word of letters and digits as its parts.
 	Words []string
+	// PartBefore is whether the word at an index of Words is a part of a
+	// word of letters and digits before its last part, which a page holds
+	// whole (holdsWordWhole), as Notion's search holds "kravo" of "kravo77"
+	// whole; one of a script written without spaces as ever (partWhole).
+	PartBefore []bool
 	// Joined are the runs of the other words written joined, with no space
 	// between them ("11/23", "2026-11-23"), each run's words in order: a
 	// page holding a run as written comes first (workspace_search_joined.go).
@@ -54,7 +66,9 @@ func readWorkspaceSearchKeywords(query string) workspaceSearchKeywords {
 			keywords.Phrases = append(keywords.Phrases, words)
 			keywords.TitleStart, keywords.EndsInWord = "", false
 		default:
+			words, before := workspaceSearchKeywordWords(words)
 			keywords.Words = append(keywords.Words, words...)
+			keywords.PartBefore = append(keywords.PartBefore, before...)
 			keywords.Joined = append(keywords.Joined, workspaceSearchJoinedRuns(part.text)...)
 			keywords.TitleStart, keywords.EndsInWord = "", true
 			if last := words[len(words)-1]; searchNumberWord(last) {
@@ -63,6 +77,30 @@ func readWorkspaceSearchKeywords(query string) workspaceSearchKeywords {
 		}
 	}
 	return keywords
+}
+
+// workspaceSearchKeywordWords are words as keywords, a word of letters and
+// digits as its parts (searchWordParts), and whether each is a part before
+// its word's last.
+func workspaceSearchKeywordWords(words []string) ([]string, []bool) {
+	keywords, before := make([]string, 0, len(words)), make([]bool, 0, len(words))
+	for _, word := range words {
+		parts := searchWordParts(word)
+		if len(parts) == 0 {
+			parts = []string{word}
+		}
+		for index, part := range parts {
+			keywords, before = append(keywords, part), append(before, index < len(parts)-1)
+		}
+	}
+	return keywords, before
+}
+
+// partWhole is whether the word at an index of Words is held whole as a
+// part before its word's last (PartBefore); one of a script written without
+// spaces is held anywhere in a run of it, as ever.
+func (keywords workspaceSearchKeywords) partWhole(index int) bool {
+	return index < len(keywords.PartBefore) && keywords.PartBefore[index] && !searchPairedWord(keywords.Words[index])
 }
 
 // titleStarts is whether the word at an index of Words is TitleStart.
@@ -87,20 +125,11 @@ func (keywords workspaceSearchKeywords) empty() bool {
 	return len(keywords.Phrases) == 0 && len(keywords.Words) == 0
 }
 
-// wordParts are the parts of the words of letters and digits (searchWordParts),
-// each a word some of the words find a page by.
-func (keywords workspaceSearchKeywords) wordParts() []string {
-	parts := []string{}
-	for _, word := range keywords.Words {
-		parts = append(parts, searchWordParts(word)...)
-	}
-	return parts
-}
-
 // matchesSome is whether a page matching some of the words, not all, is
-// one too: with more than one word, or a word of letters and digits.
+// one too: with more than one word, the parts of a word of letters and
+// digits among them.
 func (keywords workspaceSearchKeywords) matchesSome() bool {
-	return len(keywords.Words) > 1 || len(keywords.wordParts()) > 0
+	return len(keywords.Words) > 1
 }
 
 type workspaceSearchQueryPart struct {
@@ -156,16 +185,34 @@ func workspaceSearchPlainText(query string) string {
 
 // workspaceSearchText is a text's words as the keywords are judged against
 // them: its words in order, for a phrase, and the words a word may start —
-// its words, their stems and their parts; and whether it is a title, whose
-// words the last number typed may start (TitleStart).
+// its words, their stems and their parts; its runs of Hangul joined across
+// their spaces (searchHangulJoined), read when a word of Hangul asks; and
+// whether it is a title, whose words the last number typed may start
+// (TitleStart).
 type workspaceSearchText struct {
 	words  []string
 	starts []string
+	hangul *workspaceSearchHangul
 	title  bool
 }
 
+// workspaceSearchHangul is a text's runs of Hangul, read once.
+type workspaceSearchHangul struct {
+	folded string
+	runs   []string
+	read   bool
+}
+
+func (hangul *workspaceSearchHangul) joined() []string {
+	if !hangul.read {
+		hangul.runs, hangul.read = searchHangulJoined(hangul.folded), true
+	}
+	return hangul.runs
+}
+
 func readWorkspaceSearchText(text string, title bool) workspaceSearchText {
-	read := workspaceSearchText{words: workspaceSearchWords(foldSearchText(text)), title: title}
+	folded := foldSearchText(text)
+	read := workspaceSearchText{words: workspaceSearchWords(folded), hangul: &workspaceSearchHangul{folded: folded}, title: title}
 	for _, word := range read.words {
 		read.starts = append(read.starts, word)
 		read.starts = append(read.starts, searchWordStems(word)...)
@@ -184,13 +231,39 @@ func (text workspaceSearchText) holdsPhrase(phrase []string) bool {
 	return false
 }
 
+// holdsRun is whether the text has a joined run's words in that order, each
+// whole, or its parts, a word of letters and digits read as its parts as the
+// keywords read them ("13차 회의" and "제13차" hold 13 and 차;
+// workspaceSearchJoinedRuns).
+func (text workspaceSearchText) holdsRun(run []string) bool {
+	if text.holdsPhrase(run) {
+		return true
+	}
+	pieces, _ := workspaceSearchKeywordWords(text.words)
+	for start := 0; start+len(run) <= len(pieces); start++ {
+		if slices.Equal(pieces[start:start+len(run)], run) {
+			return true
+		}
+	}
+	return false
+}
+
 // holdsWord is whether the text has a word starting with the keyword or, an
 // English one, a word of its stem (search_english_stem.go); one of a script
-// written without spaces anywhere in a word; a number's word or part whole,
-// or, the title start in a title, its start.
+// written without spaces anywhere in a word, one of Hangul anywhere in a run
+// of it joined across its spaces; a number's word or part whole, or, the
+// title start in a title, its start.
 func (text workspaceSearchText) holdsWord(word string, titleStart bool) bool {
 	if searchNumberWord(word) && !(titleStart && text.title) {
 		return text.holdsPart(word)
+	}
+	if searchHangulWord(word) && text.hangul != nil {
+		for _, run := range text.hangul.joined() {
+			if strings.Contains(run, word) {
+				return true
+			}
+		}
+		return false
 	}
 	if searchPairedWord(word) {
 		for _, held := range text.words {
@@ -279,21 +352,26 @@ func (keywords workspaceSearchKeywords) matchTexts(read []workspaceSearchText) (
 	for index, word := range keywords.Words {
 		held, whole := false, keywords.someWhole(index)
 		for _, text := range read {
-			held = held || text.holdsWord(word, keywords.titleStarts(index))
+			held = held || keywords.heldIn(text, index)
 			some = some || whole && text.holdsWordWhole(word)
 		}
 		all, some = all && held, some || held && !whole
 	}
-	for _, part := range keywords.wordParts() {
-		for _, text := range read {
-			some = some || text.holdsPart(part)
-		}
-	}
 	return all, some || all
 }
 
+// heldIn is whether a text holds the word at an index of Words as every
+// keyword is held: a part before its word's last whole (partWhole), the
+// title start its start in a title.
+func (keywords workspaceSearchKeywords) heldIn(text workspaceSearchText, index int) bool {
+	if keywords.partWhole(index) {
+		return text.holdsWordWhole(keywords.Words[index])
+	}
+	return text.holdsWord(keywords.Words[index], keywords.titleStarts(index))
+}
+
 // holdsAny is whether a line of a body holds any of the keywords: a phrase
-// whole, one of the words, or a part of one, judged as matchPage judges them.
+// whole or one of the words, judged as matchPage judges them.
 func (keywords workspaceSearchKeywords) holdsAny(text string) bool {
 	if keywords.empty() || strings.TrimSpace(text) == "" {
 		return false
@@ -304,13 +382,9 @@ func (keywords workspaceSearchKeywords) holdsAny(text string) bool {
 			return true
 		}
 	}
-	for _, word := range keywords.Words {
-		if read.holdsWord(word, false) {
-			return true
-		}
-	}
-	for _, part := range keywords.wordParts() {
-		if read.holdsPart(part) {
+	for index := range keywords.Words {
+		if keywords.partWhole(index) && read.holdsWordWhole(keywords.Words[index]) ||
+			!keywords.partWhole(index) && read.holdsWord(keywords.Words[index], false) {
 			return true
 		}
 	}

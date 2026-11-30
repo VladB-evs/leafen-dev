@@ -42,6 +42,10 @@ type agentSecretFields struct {
 // makes up; the one Leafen makes is its own operation's.
 var backupPasswordMadeBy = map[string]string{"password": "POST /admin/backups/protection/code"}
 
+// An account's one-time link to choose its password, which an administrator
+// hands its person (administrator_account_links.go).
+var administratorAccountLinkFields = []string{"firstLink", "firstLinkCode"}
+
 // A person's new password, as both its fields are left out.
 var ownPasswordMade = map[string]string{"newPassword": "password", "newPasswordConfirm": "password"}
 
@@ -55,8 +59,8 @@ var agentSecretOperations = map[string]agentSecretFields{
 	"PATCH /admin/settings":                                     {In: []string{"smtp.password", "providers.google.clientSecret", "providers.oidc.clientSecret", "placeSearch.apiKey"}, Held: true},
 	"PUT /admin/network-proxy":                                  {In: []string{"password"}, Held: true},
 	"PUT /admin/tunnel":                                         {In: []string{"token"}, Held: true},
-	"POST /admin/accounts":                                      {In: []string{"password"}, Out: []string{"temporaryPassword"}, Made: map[string]string{"password": "temporaryPassword"}, Held: true},
-	"PUT /admin/accounts/{accountId}/password":                  {In: []string{"password"}, Out: []string{"temporaryPassword"}, Made: map[string]string{"password": "temporaryPassword"}, Held: true},
+	"POST /admin/accounts":                                      {Out: administratorAccountLinkFields, Held: true},
+	"PUT /admin/accounts/{accountId}/password":                  {Out: administratorAccountLinkFields, Held: true},
 	"PUT /admin/apps/installs/{installId}/secrets/{name}":       {In: []string{"value"}, Held: true},
 	"POST /mcp-services":                                        {In: []string{"token", "auth.token", "auth.password", "auth.value"}, Held: true},
 	"POST /account/mfa/totp/enroll":                             {Out: []string{"secret", "qrCodeUri", "recoveryCodes"}},

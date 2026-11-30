@@ -12,3 +12,14 @@ export const KOREAN_SUBJECT_PAIR = "이(가)";
 
 /** The object marker after a name, as Notion writes it. */
 export const KOREAN_OBJECT_PAIR = "을(를)";
+
+/**
+ * What follows an update line's or a reaction head's actor in Korean
+ * ({{subject}}; English says nothing there): a person's "님이", the "가" of one
+ * with no name ("누군가가", "알 수 없는 사용자가"), the pair after a
+ * connection's or an app's own name. The reader's own lines say "내가" in
+ * their words and take none.
+ */
+export function koreanActorSubject(actor: "person" | "unnamed" | "service" | "reader") {
+  return actor === "person" ? "님이" : actor === "unnamed" ? "가" : actor === "service" ? KOREAN_SUBJECT_PAIR : "";
+}

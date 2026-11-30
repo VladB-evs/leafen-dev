@@ -14,6 +14,14 @@
         "stateCheckAction": "รีเฟรชรายการอีเมลและตรวจสอบข้อความยืนยันก่อนลองอีกครั้ง"
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "บันทึกภาษาของบัญชี",
+        "deniedEffect": "ไม่สามารถบันทึกภาษาของคุณได้",
+        "uncertainEffect": "Leafen ไม่สามารถยืนยันได้ว่าภาษาของคุณถูกบันทึกหรือไม่",
+        "stateCheckAction": "กด “ดำเนินการต่อ” อีกครั้ง"
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "โหลดการตั้งค่าการแจ้งเตือน",
@@ -677,6 +685,10 @@
     "reference": "ข้อมูลอ้างอิง"
   },
   "meanings": {
+    "addressNotLeafen": "ที่อยู่นี้เข้าถึง Leafen ไม่ได้ในตอนนี้: มีอย่างอื่นตอบกลับมาแทน",
+    "temporaryAddressAskNew": "เป็นที่อยู่ชั่วคราวที่เปลี่ยนทุกครั้งที่ Leafen เริ่มทำงานใหม่ สอบถามผู้ดูแลระบบเพื่อขอที่อยู่ใหม่",
+    "askLeafenAddressNow": "ตรวจสอบที่อยู่ หรือสอบถามผู้ดูแลระบบว่าที่อยู่ของ Leafen เปลี่ยนไปหรือไม่",
+    "safeRetryAtLeafenAddress": "ไม่มีข้อมูลใดไปถึง Leafen จึงทำซ้ำได้อย่างปลอดภัยที่ที่อยู่ของ Leafen",
     "samlAccountCreationOff": "องค์กรนี้ไม่สร้างบัญชีใหม่เมื่อเข้าสู่ระบบด้วยบัญชีบริษัท",
     "samlAccountCreationOffNext": "โปรดขอให้ผู้ดูแลองค์กรของคุณเชิญคุณ",
     "samlRetryAfterInvite": "เข้าสู่ระบบอีกครั้งหลังจากได้รับคำเชิญแล้ว",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "ย้ายโฟลเดอร์ข้อมูลไปยังดิสก์ที่ใหญ่ขึ้น",
     "railwayVolumeAlmostFull": "วอลุ่ม Railway ของเซิร์ฟเวอร์ใกล้เต็มแล้ว",
     "railwayVolumeTooSmall": "วอลุ่ม Railway ของเซิร์ฟเวอร์เล็กเกินไปที่จะเก็บข้อมูลนี้",
-    "growRailwayVolume": "ใน Railway ให้เปิดวอลุ่มของบริการ Leafen แล้วเลือก Live Resize วอลุ่มขยายได้ในแผน Hobby และ Pro ส่วนวอลุ่มของแผน Trial หรือ Free จะคงอยู่ที่ 0.5 GB",
+    "growRailwayVolume": "ในโปรเจกต์ Railway ให้เปิดโวลุ่มที่ผูกกับบริการแล้วเลือก Live Resize โวลุ่มขยายได้ในแผน Hobby และ Pro ส่วนโวลุ่มของแผน Trial หรือ Free จะคงอยู่ที่ 0.5 GB",
     "readDoesNotChangeSavedData": "การอ่านนี้ไม่เปลี่ยนแปลงข้อมูลที่บันทึกไว้ จึงปลอดภัยที่จะลองอีกครั้ง",
     "reloadCurrentBackupBeforeChoosingAnother": "โหลดการสำรองข้อมูลปัจจุบันใหม่ก่อนเลือกการดำเนินการอื่น",
     "reloadCurrentBackupStateBeforeContinuing": "โหลดสถานะการสำรองข้อมูลปัจจุบันใหม่ก่อนดำเนินการต่อ",
@@ -881,6 +893,9 @@
     "otherWorkspaceCantMoveOrLink": "ไม่สามารถย้ายหรือเชื่อมโยงรายการต่างๆ ระหว่างพื้นที่ทำงานได้",
     "makeItAnewInThatWorkspace": "สร้างในพื้นที่ทำงานนั้นแล้วคัดลอกเนื้อหาไป ทั้งหน้าสามารถย้ายหรือคัดลอกไปที่นั่นได้จากเมนูย้ายไปยัง โดยเลือกพื้นที่ทำงาน",
     "otherWorkspaceRefusedAgain": "การลองอีกครั้งจะถูกปฏิเสธด้วยเหตุผลเดิม",
+    "destinationReadOnly": "หน้าที่จะย้ายไปนั้นอนุญาตให้ดูหรือแสดงความคิดเห็นได้เท่านั้น จึงแก้ไขไม่ได้",
+    "chooseEditablePlaceOrAskEdit": "เลือกสถานที่ที่คุณแก้ไขได้ หรือขอสิทธิ์แก้ไขสำหรับหน้านั้น",
+    "destinationReadOnlyRefusedAgain": "การลองอีกครั้งจะถูกปฏิเสธจนกว่าคุณจะแก้ไขหน้านั้นได้",
     "signInEndedForThisBrowser": "การเข้าสู่ระบบของเบราว์เซอร์นี้หมดอายุหรือถูกยุติแล้ว",
     "signInEndedForThisApp": "การเข้าสู่ระบบของแอปนี้หมดอายุหรือถูกยุติแล้ว",
     "signInAgainToContinue": "เข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ",
@@ -908,6 +923,9 @@
     "pageInTrashCantChange": "หน้าในถังขยะจะเปลี่ยนแปลงไม่ได้จนกว่าจะคืนค่า",
     "restorePageThenTryAgain": "คืนค่าหน้าจากถังขยะ แล้วลองอีกครั้ง",
     "tryAgainOnceRestored": "การลองอีกครั้งจะไม่สำเร็จจนกว่าจะคืนค่าหน้า",
+    "databaseItemInTrashCantChange": "รายการในฐานข้อมูลที่อยู่ในถังขยะจะเปลี่ยนแปลงไม่ได้จนกว่าจะกู้คืน",
+    "restoreDatabaseItemThenTryAgain": "กู้คืนรายการจากถังขยะแล้วลองอีกครั้ง",
+    "tryAgainOnceDatabaseItemRestored": "การลองอีกครั้งจะไม่สำเร็จจนกว่าจะกู้คืนรายการ",
     "optionNameHasComma": "ชื่อตัวเลือกมีเครื่องหมายจุลภาค (,) ไม่ได้",
     "takeCommaOutOrSplitOption": "เอาเครื่องหมายจุลภาคออก หรือแยกเป็นสองตัวเลือก",
     "optionRefusedUntilRenamed": "ลองอีกครั้งหลังจากเปลี่ยนชื่อแล้ว",

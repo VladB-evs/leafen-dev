@@ -56,9 +56,13 @@ asked. The window offers:
 - **Later**: nothing changes, and the question comes back the next time
   something needs an address.
 
-A company's server is offered **Use a company address** first instead: when
-the administrator's email is on a company's domain rather than a common free
-mail service, or an organization on the server has verified a domain. When
+A company's server is offered **Use a company address** first instead once
+the server can tell it is a company's: when the administrator's account has
+an email on a company's domain rather than a common free mail service, or an
+organization on the server has verified a domain. The first run asks only for
+a language and a name, so its window can't tell yet and shows Tailscale first
+to everyone: a company's administrator opens **Other ways** and chooses **Use
+my own domain** for the company's own domain or Cloudflare tunnel. When
 Tailscale can't be reached from the server, the window says why and offers
 **Ask an agent**, which copies a prompt with what the server measured about
 its network, or **Do it yourself**, which opens the guide in
@@ -87,7 +91,9 @@ connects**, where you can change it or turn it **Off** at any time.
    minutes.
 
 The address looks like `https://<name>.<tailnet>.ts.net`. The first part is the
-first workspace's name in plain letters, or `leafen`; the part after it is
+server's name in plain letters — the English word of its alias, or the name
+its administrators gave it if that is in such letters — or `leafen`; the part
+after it is
 your Tailscale network's name, which you can change in Tailscale's DNS
 settings before you share links. Connections pass through Tailscale but are
 decrypted on your server. **Log out of Tailscale** in **Access from outside**
@@ -100,7 +106,8 @@ prints where to log in and allow the address, and waits.
 ### Your own domain
 
 Use this when your own reverse proxy or a port forward already serves an https
-address for this server.
+address for this server. Connections are decrypted on your proxy or on this
+server.
 
 1. Choose **Use my own domain** (in the window or in **How it connects**),
    type the https address, such as `https://wiki.example.com`, and press
@@ -139,7 +146,8 @@ decrypted at Cloudflare. Use it to try Leafen from a phone, not for daily use.
 In Cloudflare, set the tunnel's service to the address the screen shows: the
 server's tunnel port, the port after its own (`LEAFEN_TUNNEL_DOOR_PORT` sets
 another). Only requests through that port carry each person's own IP address;
-the screen warns while the tunnel still reaches the server's main port.
+the screen warns while the tunnel still reaches the server's main port. Like
+the temporary link, it is decrypted at Cloudflare.
 
 ## When the address changes
 
@@ -151,9 +159,13 @@ when and what still uses it. A quick tunnel's address is not forwarded.
 Everything else that happens then is in
 [Self-hosting: Changing the address](../self-hosting.md#changing-the-address).
 
-A server started with `LEAFEN_PUBLIC_URL` uses that address and no other:
-**Access from outside** says **This server uses the address from its start
-settings**, and offers only off or your own Cloudflare tunnel serving it.
+A server started with `LEAFEN_PUBLIC_URL` uses that address while **How it
+connects** is off: **Access from outside** says **This server uses the address
+from its start settings (LEAFEN_PUBLIC_URL)**. Every way is still offered;
+choose another and the server uses its address instead. On Railway, which
+Leafen knows by the variables Railway sets, the off choice reads **Railway’s
+address**: Railway keeps the server open from outside, and there is nothing
+more to set up.
 
 ## The desktop and phone apps
 

@@ -8,6 +8,7 @@ import { useDataSourceName } from "./useDataSourceName";
 import type { GraphProperty, GraphView } from "@/contentGraph";
 import { ArrowUpRightIcon, CenterPeekIcon, DatabaseCylinderIcon, DotsHorizontal, FilterIcon, Plus, Search, X } from "@/icons/leafen";
 import { pageHref } from "@/lib/navigation";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { pageNamesNow } from "@/lib/pageNames";
 import { placeAround, popoverPlacementStyle, popoverRectOf, usePopoverPlacement, type PopoverRect } from "@/lib/popoverPlacement";
@@ -212,8 +213,8 @@ export function BoardGroupPreview({ group, properties, groupPropertyId, context,
       await product?.refreshPages?.()?.catch(() => undefined);
       onClose();
       pushRoute(pageHref(page.id));
-    } catch {
-      toast?.notify(t("databaseView:couldntSaveView"), "error");
+    } catch (error) {
+      toast?.notify(heldRefusalReason(error) || t("databaseView:couldntSaveView"), "error");
     } finally {
       setSaving(false);
     }
@@ -285,7 +286,7 @@ export function BoardGroupPreview({ group, properties, groupPropertyId, context,
       ) : null}
       {picking && session && workspaceId ? (
         <SidebarPagePicker anchor={picking} placeholder={t("databaseView:previewSavePlaceholder")} pages={product?.pages ?? []}
-          session={session} workspaceId={workspaceId} foundDatabase="cylinder" onChoose={(pageId) => { if (pageId) void save(pageId); }}
+          session={session} workspaceId={workspaceId} foundDatabase="cylinder" takesIn onChoose={(pageId) => { if (pageId) void save(pageId); }}
           onClose={() => setPicking(null)} />
       ) : null}
     </div>

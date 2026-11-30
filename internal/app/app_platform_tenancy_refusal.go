@@ -25,7 +25,18 @@ func appTenancyRefusal(field, key string, tenancies []appTenancyWire) error {
 	if key == "" {
 		return refuse(errAppInputInvalid, "%s is empty: it names the tenancy, %s", field, appTenancyKeysSaid(tenancies))
 	}
+	if why := appTenancyKeyNotHere[key]; why != "" {
+		return refuse(errAppInputInvalid, "%s is %s, not %q: %s", field, appTenancyKeysSaid(tenancies), key, why)
+	}
 	return refuse(errAppInputInvalid, "%s is %s, not %q", field, appTenancyKeysSaid(tenancies), key)
+}
+
+// appTenancyKeyNotHere says why a key some servers have isn't one on this
+// one: "server" is a key only while workspaces outside any organization are
+// left. Looked up rather than compared, so the operations list doesn't take
+// the refused key for one the input takes.
+var appTenancyKeyNotHere = map[string]string{
+	appTenancyServer: "that key names the workspaces outside any organization, and every workspace here is in one",
 }
 
 // appTenancyKeysSaid names the keys a tenancy is taken by, each with whose it is.

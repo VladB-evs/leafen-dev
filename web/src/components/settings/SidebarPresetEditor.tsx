@@ -142,7 +142,8 @@ export function SidebarPresetEditor({ session, workspaceId, preset, homeSections
             menu={shortcutMenu} onRename={(key, name) => change(changeSidebarShortcut(layout, TAB, key, { name }))} />
         </div>
       )}
-      viewsFull={canAddSidebarView(layout, TAB) ? undefined : t("sidebar:viewsFull", { limit: workspaceMembershipBounds.sidebarViewsPerTab })}
+      viewsFull={canAddSidebarView(layout, TAB) ? undefined : t("sidebar:viewsFull", { count: workspaceMembershipBounds.sidebarViewsPerTab,
+        limit: workspaceMembershipBounds.sidebarViewsPerTab })}
       viewPicker={canAddSidebarView(layout, TAB) ? (close, anchor, back, byKeys) => (
         <SidebarViewPicker anchor={anchor} session={session} workspaceId={workspaceId} searchFirst={byKeys} onClose={back} onChoose={(source) => {
           close();

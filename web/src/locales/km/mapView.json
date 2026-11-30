@@ -4,6 +4,6 @@
   "roleDescription": "ផែនទី",
   "zoomIn": "ពង្រីក",
   "zoomOut": "បង្រួម",
-  "pinLimit": "កំពុងបង្ហាញទីតាំង {{shown}} ដំបូងក្នុងចំណោម {{count}} ទីតាំង",
+  "pinLimit_other": "កំពុងបង្ហាញទីតាំង {{shown}} ដំបូងក្នុងចំណោម {{count}} ទីតាំង",
   "naturalEarth": "ផែនដីធម្មជាតិ"
 }

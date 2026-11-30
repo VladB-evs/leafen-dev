@@ -3,6 +3,7 @@
   "requestFailed": "Não foi possível concluir o pedido. Tente novamente.",
   "serverNotAnswering": "O servidor não está a responder",
   "writeUncertain": "O servidor não respondeu, por isso não é possível saber se a alteração foi guardada. Será lida novamente quando a ligação for restabelecida.",
+  "writeUncertainTryAgain": "O servidor não respondeu, pelo que não se sabe se isto foi aplicado. Tente novamente assim que estiver ligado.",
   "serverUnreachable": "Não é possível contactar o servidor. Tente novamente quando a ligação for restabelecida.",
   "readUnanswered": "Não é possível contactar o servidor. Será lido novamente quando a ligação for restabelecida.",
   "unreachableOpenPage": "Não foi possível abrir a página: não é possível contactar o servidor.",

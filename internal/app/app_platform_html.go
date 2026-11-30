@@ -218,6 +218,10 @@ func serveHTMLFrameRoute(event *core.RequestEvent) error {
 	header.Set("X-Content-Type-Options", "nosniff")
 	header.Set("Referrer-Policy", "no-referrer")
 	header.Set("Cache-Control", "private, max-age=300")
+	// Gzipped as it goes, as an app's files are (frame_file_compression.go).
+	if reader.Size() >= responseCompressionMinBytes && frameGzipWanted(event.Response, event.Request, contentType, "") {
+		return sendFrameGzipping(event.Response, event.Request, body)
+	}
 	event.Response.WriteHeader(http.StatusOK)
 	_, err = io.Copy(event.Response, body)
 	return err

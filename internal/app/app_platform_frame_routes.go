@@ -11,7 +11,6 @@ import (
 	"net/url"
 	"slices"
 	"strings"
-	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/apis"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -112,12 +111,22 @@ func openAppSessionRoute(event *core.RequestEvent) error {
 			return apiError(event, http.StatusConflict, errorCodeAppConsentNeeded, "Agree to what the app may do now.")
 		}
 	}
-	// Only a screen opened on a file, from its block, is held to that file.
+	// Only a screen opened on a file, from its block or a database page's
+	// files property, is held to that file.
 	opened := appOpenedFile{}
 	if input.Surface == "fileOpener" {
-		opened = appOpenedFile{PageID: strings.TrimSpace(input.PageID), BlockID: strings.TrimSpace(input.FileBlockID)}
+		opened = appOpenedFile{PageID: strings.TrimSpace(input.PageID), BlockID: strings.TrimSpace(input.FileBlockID),
+			PropertyID: strings.TrimSpace(input.FileProperty), FileID: strings.TrimSpace(input.FileID)}
 	}
-	session, err := mintAppSession(event.App, user.Id, event.Request.PathValue("installId"), input.TenancyKey, opened)
+	// A session a key opens stays that connection's (app_platform_session_opener.go).
+	openedBy := ""
+	if authority, keyed := userKeyOf(event); keyed {
+		openedBy = authority.ConnectionID
+		if handled, failure := refuseUnchosenApp(event, openedBy, event.Request.PathValue("installId")); handled {
+			return failure
+		}
+	}
+	session, err := mintAppSession(event.App, user.Id, event.Request.PathValue("installId"), input.TenancyKey, opened, openedBy)
 	if errors.Is(err, errAppNotUsable) {
 		if appStoppedFor(event.App, user.Id, event.Request.PathValue("installId")) {
 			return apiError(event, http.StatusForbidden, errorCodeAppStopped, appStoppedMessage)
@@ -283,14 +292,18 @@ func serveAppFrameFile(event *core.RequestEvent) error {
 	// cross-origin requests; the ticket, not the origin, guards the files.
 	header.Set("Access-Control-Allow-Origin", "*")
 	header.Set("Cross-Origin-Resource-Policy", "cross-origin")
-	header.Set("Cache-Control", "private, max-age=3600")
-	if stream != nil {
-		http.ServeContent(event.Response, event.Request, "", time.Time{}, stream)
-		return nil
+	// The address names the version, so its files never change there; a page
+	// is asked for again each time, as its policy follows the strict mode of
+	// the moment, and so is Leafen's own script, which changes with Leafen.
+	if appFrameHTML(file.ContentType) || filePath == appFrameNoWebRTCPath {
+		header.Set("Cache-Control", "no-cache")
+	} else {
+		header.Set("Cache-Control", "private, max-age=31536000, immutable")
 	}
-	event.Response.WriteHeader(http.StatusOK)
-	_, err = event.Response.Write(file.Data)
-	return err
+	if stream != nil {
+		return sendAppFrameStream(event, file, filePath, stream)
+	}
+	return writeFrameBody(event.Response, event.Request, file.ContentType, filePath, file.Data, gzipNow(file.Data))
 }
 
 // appFramePolicy is the frame's content security policy: no origin of its

@@ -26,6 +26,7 @@
   "editFiles": "{{name}} файлдарын өңдеу",
   "editFilesProperty": "Файлдар сипатын өңдеу",
   "filesSheetTitle": "Файлдар сипаты",
+  "notANumber": "Бұл сан емес",
   "editMultiSelect": "{{name}} көп таңдауын өңдеу",
   "editMultiSelectProperty": "Көп таңдау сипатын өңдеу",
   "editPeople": "{{name}} адамдарын өңдеу",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Тазалау",
   "endTime": "Аяқталу уақыты",
+  "invalidDate": "Жарамсыз күн",
+  "invalidTime": "Жарамсыз уақыт",
   "now": "Қазір",
   "dateFormat": {
     "label": "Күн пішімі",
@@ -205,7 +208,8 @@
     "archived": "Тек мұрағатталған беттер"
   },
   "pagesPick": "Бетті таңдаңыз",
-  "pagesChosen": "{{count}} таңдалды",
+  "pagesChosen_one": "{{count}} таңдалды",
+  "pagesChosen_other": "{{count}} таңдалды",
   "pagesMore": "Тағы таңдау",
   "pagesChosenOne": "Таңдалды",
   "pagesChange": "Таңдауды өзгерту",

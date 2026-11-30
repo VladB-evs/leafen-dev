@@ -18,7 +18,10 @@
     "Apps": "Застосунки"
   },
   "itemStatus": "{{label}}, {{position}} з {{total}}. Натисніть Enter, щоб вставити.",
-  "listStatus": "Доступно команд блоків: {{total}}",
+  "listStatus_one": "Доступна {{count}} блокова команда",
+  "listStatus_few": "Доступні {{count}} блокові команди",
+  "listStatus_many": "Доступно {{count}} блокових команд",
+  "listStatus_other": "Доступно {{count}} блокової команди",
   "noBlocks": "Блоків не знайдено",
   "noBlocksFor": "Для «{{query}}» блоків не знайдено",
   "inlineEmoji": "Емодзі",

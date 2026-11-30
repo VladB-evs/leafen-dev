@@ -145,16 +145,32 @@ func notionMarkdownIDMention(address, text, id, page string, database bool) (gra
 // 2026-11-22). A tag closed in itself stays as written, a pair the words
 // between them (mcpPropertyTagsAsText).
 func notionMarkdownValueMentionsNothing(attributes map[string]string, site *notionMarkdownSitePages) bool {
-	if notionMarkdownMentionSaid("mention", attributes) != "" {
-		return true
+	return notionMarkdownValueMentionNothingSaid(attributes, site) != ""
+}
+
+// notionMarkdownValueMentionNothingSaid is why a title's or a value's
+// <mention> tag of attributes mentions nothing, in the words a page's body
+// refuses it with (notionMarkdownMentionSaid, keepOrRefuseUnresolvedDataSource);
+// "" for one that mentions something (notionMarkdownValueMentionsNothing).
+// An ID alone is no address: Notion's "v2" refuses <mention url="ID"/> and
+// <mention-page url="ID"/> alike, by a UUID or 32 hexadecimal digits, closed
+// in itself or a pair (seen 2026-11-29, its public API), as a page's body
+// here does.
+func notionMarkdownValueMentionNothingSaid(attributes map[string]string, site *notionMarkdownSitePages) string {
+	if said := notionMarkdownMentionSaid("mention", attributes); said != "" {
+		return said
 	}
 	id, source := strings.CutPrefix(strings.TrimSpace(attributes["url"]), notionMarkdownDataSourceAddress)
 	id = strings.TrimSpace(id)
 	if _, isUUID := normalizeNotionUUIDRequest(strings.ToLower(id)); !source || isUUID || site != nil && site.Comment {
-		return false
+		return ""
 	}
+	named := leafenOwnID.MatchString(id)
 	if site != nil && site.DataSourceNamed != nil {
-		return !site.DataSourceNamed(id)
+		named = site.DataSourceNamed(id)
 	}
-	return !leafenOwnID.MatchString(id)
+	if named {
+		return ""
+	}
+	return notionMarkdownMentionPointSaid(notionMarkdownDataSourceAddress + id)
 }

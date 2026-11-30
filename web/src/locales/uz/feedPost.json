@@ -15,6 +15,7 @@
   "edited": "(tahrirlangan)",
   "replyCount_one": "{{count}} ta javob",
   "replyCount_other": "{{count}} ta javob",
-  "replyCountMore": "{{count}}+ javob",
+  "replyCountMore_one": "{{count}}+ ta javob",
+  "replyCountMore_other": "{{count}}+ ta javob",
   "discussion": "Muhokama"
 }

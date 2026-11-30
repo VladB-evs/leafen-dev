@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Wannan adireshin na wucin gadi ne: yana canzawa duk lokacin da Leafen ya sake tashi (bayan sabuntawa, ko sake kunna wannan kwamfuta ko Docker) da kuma lokacin da aka kashe tunnel ɗin sannan aka kunna shi, sa'an nan wakilai, wayoyi da hanyoyin haɗi da suke amfani da shi su daina aiki. Don adireshin da zai tsaya, yi amfani da domain ɗin ku, tunnel ɗin Cloudflare na ku ko Tailscale a Saituna → Sabar → Shiga daga waje.",
   "serverBusy": "Sabar ta shagaltu har ta kasa yin wannan. Sake gwadawa nan da ɗan lokaci.",
   "retry": "Sake gwadawa",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Ba ku ƙara wannan manhaja ba tukuna. Kuna iya ƙara ta da kanku a jerin manhajoji.",
       "notGrantedManager": "Ba ku cikin mutanen da za su iya amfani da wannan manhaja ba tukuna. Ku zaɓi waɗanda za su iya amfani da ita a Uwar garke → Manhaja.",
       "otherOrganization": "Ana amfani da wannan manhaja a wata ƙungiyarku, ba a wannan wurin aiki ba.",
+      "guest": "Kai baƙo ne a nan, don haka ba za ka iya amfani da manhajoji ba: na membobin wurin aiki ne. Mai gudanarwa zai iya ƙara ka a wurin aiki a matsayin memba tukuna.",
       "openServerApps": "Buɗe Uwar garke → Manhaja",
       "browseApps": "Duba manhajoji"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Ba a iya ƙirƙirar kalmar sirrin manhaja ba",
       "revokeFailed": "Ba a iya soke kalmar sirrin manhaja ba",
       "limit": "Manhaja na iya samun har zuwa kalmomin sirri guda 20. Soke ɗaya da ba kwa amfani da ita.",
-      "near": "Kuna iya ƙirƙirar ƙarin kalmomin sirri guda {{left}} don wannan manhaja (har {{limit}} a kowace manhaja). Soke waɗanda ba kwa amfani da su.",
+      "near_one": "Za ka iya ƙirƙirar ƙarin kalmar sirri {{count}} don wannan manhaja (har zuwa {{limit}} ga kowace manhaja). Soke waɗanda ba ka amfani da su.",
+      "near_other": "Za ka iya ƙirƙirar ƙarin kalmomin sirri {{count}} don wannan manhaja (har zuwa {{limit}} ga kowace manhaja). Soke waɗanda ba ka amfani da su.",
       "full": "Wannan manhaja ta kai iyakar kalmomin sirri (har {{limit}} a kowace manhaja). Soke ɗaya da ba kwa amfani da ita kafin ƙirƙirar wata.",
       "stored": "Fayilolin da kuka ajiye ta wannan manhaja: {{used}}",
       "storedOf": "Fayilolin da kuka ajiye ta wannan manhaja: {{used}} daga cikin {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "yankin lokacinku",
       "failed": "Ba a iya canza jadawalin ba",
       "cron": {
-        "minutes": "kowane mintuna {{count}}",
+        "minutes_one": "kowane minti {{count}}",
+        "minutes_other": "kowane minti {{count}}",
         "hourly": "kowane awa da minti :{{minute}}",
         "daily": "kowace rana da {{time}}",
         "weekdays": "kwanakin mako da {{time}}",
@@ -322,6 +326,7 @@
     "busy": "Sabar tana cikin aiki, shi ya sa manhajar ba ta buɗe ba. Sake gwadawa nan da ɗan lokaci.",
     "mark": "Manhaja",
     "actionDone": "An aiwatar da “{{name}}” ({{app}})",
+    "actionGoesOn": "Ci gaba da “{{name}}” a {{app}}",
     "actionRunning": "Ana aiwatar da “{{name}}”…",
     "actionRunningDismiss": "Rufe",
     "stopped": "An tsayar da wannan manhaja a yanzu. Mai gudanarwa ne kaɗai zai iya sake kunna ta.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Canje-canjen da aka yi a nan tun bayan ajiyewa ta ƙarshe za su ɓace.",
     "closeWithoutSaving": "Rufe ba tare da adanawa ba",
     "editingEnded": "Ba za a iya sake gyara wannan shafin ba, don haka ba za a adana canje-canje a nan ba.",
+    "pageLocked": "An kulle wannan shafin, don haka ba za a adana canje-canje a nan ba. Don gyara, ka buɗe shi daga “An kulle” a saman shafin.",
+    "pageLockedKept": "An kulle wannan shafin, don haka ba a adana canje-canjenka ba. Ka buɗe shi daga “An kulle” a saman shafin ka sake adanawa, ko ka sauke abin da kake ƙoƙarin adanawa.",
     "appGone": "An cire wannan manhaja daga uwar garke, don haka ba za a iya adana canje-canje a nan ba. Ajiye a cikin manhajan don sauke su a matsayin fayil.",
     "appGoneKept": "An cire wannan manhaja daga sabar, don haka ba za a iya ajiye canje-canje a nan ba. Kana iya sauke abin da ka yi ƙoƙarin ajiyewa a matsayin fayil.",
     "downloadEdits": "Sauke a matsayin fayil",
@@ -399,12 +406,14 @@
     "url": "Shigar da cikakken URL wanda ya fara da http:// ko https://.",
     "atLeast": "Shigar da {{min}} ko fiye.",
     "atMost": "Shigar da {{max}} ko ƙasa da haka.",
-    "tooShort": "Shigar da aƙalla haruffa {{count}}.",
+    "tooShort_one": "Shigar da aƙalla harafi {{count}}.",
+    "tooShort_other": "Shigar da aƙalla haruffa {{count}}.",
     "check": "Duba abin da kuka shigar."
   },
   "dontAskAgain": "Kada a sake tambaya",
   "listNames": {
     "two": "{{first}} da {{second}}",
-    "more": "{{first}}, da wasu {{others}}"
+    "more_one": "{{first}}, da wani {{count}}",
+    "more_other": "{{first}}, da wasu {{count}}"
   }
 }

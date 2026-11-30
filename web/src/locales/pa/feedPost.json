@@ -15,6 +15,7 @@
   "edited": "(ਸੋਧਿਆ)",
   "replyCount_one": "{{count}} ਜਵਾਬ",
   "replyCount_other": "{{count}} ਜਵਾਬ",
-  "replyCountMore": "{{count}}+ ਜਵਾਬ",
+  "replyCountMore_one": "{{count}}+ ਜਵਾਬ",
+  "replyCountMore_other": "{{count}}+ ਜਵਾਬ",
   "discussion": "ਚਰਚਾ"
 }

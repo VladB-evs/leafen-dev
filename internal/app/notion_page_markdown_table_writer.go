@@ -63,23 +63,41 @@ func (w *notionMarkdownWriter) table(block workspaceExportMarkdownBlock, prefix 
 	}
 	lines := append([]string{prefix + opening + ">"}, columnTags...)
 	for at, cells := range rows {
-		row := []string{prefix + "<tr" + notionMarkdownColorAttribute(rowColors[at]) + ">"}
-		for column, cell := range cells {
-			color := ""
-			if column < len(cellColors[at]) {
-				color = cellColors[at][column]
-			}
-			// An empty cell closes at once, as Notion writes it (seen 2026-11-14).
-			if opening := prefix + "<td" + notionMarkdownColorAttribute(color) + ">"; cell == "" {
-				row = append(row, opening+"</td>")
-			} else {
-				row = append(row, opening, prefix+cell, prefix+"</td>")
-			}
-		}
+		row := notionMarkdownTableRowTags(prefix, rowColors[at], cells, cellColors[at])
 		// Each row is a block of its own where it stands in a page's Markdown
 		// (notion_page_markdown_block_marks.go).
-		row = append(row, prefix+"</tr>")
 		lines = append(lines, w.marked(w.children[block.ID][at].ID, graphBlockTypeTableRow, prefix, row)...)
 	}
 	return append(lines, prefix+"</table>"), true
+}
+
+// notionMarkdownTableRowTags writes a <table>'s row: its <tr> and a <td>
+// for each cell with the cell's text on its own line, an empty cell closed
+// at once, as Notion writes it (seen 2026-11-14).
+func notionMarkdownTableRowTags(prefix, rowColor string, cells, cellColors []string) []string {
+	row := []string{prefix + "<tr" + notionMarkdownColorAttribute(rowColor) + ">"}
+	for column, cell := range cells {
+		color := ""
+		if column < len(cellColors) {
+			color = cellColors[column]
+		}
+		if opening := prefix + "<td" + notionMarkdownColorAttribute(color) + ">"; cell == "" {
+			row = append(row, opening+"</td>")
+		} else {
+			row = append(row, opening, prefix+cell, prefix+"</td>")
+		}
+	}
+	return append(row, prefix+"</tr>")
+}
+
+// notionMarkdownTableRowAlone writes a table's row without its table, as
+// the row stands in it; false for another block or a row whose cells
+// don't write.
+func notionMarkdownTableRowAlone(row workspaceExportMarkdownBlock, mentions notionMarkdownMentions) (string, bool) {
+	cells, written := notionMarkdownTableRowCells(row, mentions, "<br />")
+	if !written {
+		return "", false
+	}
+	color, _ := row.Content["color"].(string)
+	return strings.Join(notionMarkdownTableRowTags("", color, cells, notionMarkdownStringList(row.Content["cellColors"])), "\n"), true
 }

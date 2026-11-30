@@ -4,6 +4,6 @@
   "roleDescription": "지도",
   "zoomIn": "확대",
   "zoomOut": "축소",
-  "pinLimit": "장소 {{count}}개 중 처음 {{shown}}개를 보여 줍니다",
+  "pinLimit_other": "장소 {{count}}개 중 처음 {{shown}}개를 보여 줍니다",
   "naturalEarth": "Natural Earth"
 }

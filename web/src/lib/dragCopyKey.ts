@@ -15,7 +15,11 @@ import { detectKeyboardShortcutPlatform } from "./keyboardShortcuts";
  * there) — so on a Mac the allowed effects are read, the event's Option key
  * only where a drag says nothing of them; elsewhere Alt is the event's.
  * They are noted at the window before the drag's targets read the event
- * (Pragmatic drag and drop listens there from the drag's start, after this).
+ * (Pragmatic drag and drop listens there from the drag's start, after this),
+ * and forgotten at its end and at the next press: a drag from outside the
+ * page (a file from the Finder) ends at its drop with no end of its own here,
+ * and what it allowed stood for the drags after it — a row's drag, which
+ * follows the pointer and tells nothing of them, moved with Option held.
  */
 let allowed = "";
 const mac = detectKeyboardShortcutPlatform() === "mac";
@@ -23,7 +27,7 @@ const mac = detectKeyboardShortcutPlatform() === "mac";
 if (typeof window !== "undefined") {
   const note = (event: DragEvent) => { allowed = event.dataTransfer?.effectAllowed ?? ""; };
   for (const type of ["dragenter", "dragover", "drop"] as const) window.addEventListener(type, note, { capture: true, passive: true });
-  window.addEventListener("dragend", () => { allowed = ""; }, { capture: true, passive: true });
+  for (const type of ["dragend", "pointerdown"] as const) window.addEventListener(type, () => { allowed = ""; }, { capture: true, passive: true });
 }
 
 /** Whether a drag with this event's keys, as it is now, copies. */

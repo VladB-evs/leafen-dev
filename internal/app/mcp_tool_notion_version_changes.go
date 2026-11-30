@@ -104,6 +104,12 @@ func listMCPPageVersionChanges(ctx context.Context, app core.App, input notionMC
 		start = end.Add(-24 * time.Hour)
 		message = "Without start_time this covers only the 24 hours before end_time: say so to the person, and give start_time to look further back."
 	}
+	// A range that ends at now and starts after it is a start in the
+	// future, said so; one whose two given ends are out of order says which
+	// comes first.
+	if !end.After(start) && input.EndTime == "" {
+		return notionMCPVersionChangesOutput{}, mcpInvalid("start_time is later than now: give a time before now.")
+	}
 	if !end.After(start) {
 		return notionMCPVersionChangesOutput{}, mcpInvalid("end_time comes after start_time.")
 	}
@@ -363,6 +369,12 @@ func mcpVersionBlockText(
 		}
 		alone := mcpHistoryBlocks([]pageHistoryBlockWire{block})
 		alone[0].ParentID = ""
+		// A table's row is written only inside its table: alone, it is its
+		// <tr> with its cells' words as it stands there, so an edited cell
+		// reads as its words before and after, not as a row's placeholder.
+		if row, ok := notionMarkdownTableRowAlone(alone[0], writer.mentions); ok {
+			return row
+		}
 		written, err := writer.markdown(alone)
 		if err != nil && stopped == nil {
 			stopped = err

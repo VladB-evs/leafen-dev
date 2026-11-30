@@ -31,7 +31,8 @@
     "donut": "டோனட்",
     "number": "எண்"
   },
-  "dateRangeDays": "{{count}} நாட்கள்",
+  "dateRangeDays_one": "{{count}} நாள்",
+  "dateRangeDays_other": "{{count}} நாட்கள்",
   "empty": "காலி",
   "legend": "விளக்கப்படக் குறிப்பு",
   "missingProperty": "சேமிக்கப்பட்ட பண்பு",

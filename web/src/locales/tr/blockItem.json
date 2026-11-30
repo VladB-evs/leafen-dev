@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Blok buraya taşınamıyor",
   "copyViewLink": "Görünüm bağlantısını kopyala",
   "deletedBlock": "1 blok silindi",
-  "deletedBlocks": "{{count}} blok silindi",
+  "deletedBlocks_one": "{{count}} blok silindi",
+  "deletedBlocks_other": "{{count}} blok silindi",
   "duplicateView": "Görünümü çoğalt",
   "editIcon": "Simgeyi düzenle",
   "editLayout": "Düzeni düzenle",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Görsel altyazısı",
     "closePreview": "Görsel önizlemeyi kapat",
+    "closeKey": "esc",
     "editLink": "Bağlantıyı düzenle",
     "invalidLink": "Geçerli bir görsel bağlantısı yapıştırın.",
     "preview": "Görsel önizleme",
@@ -164,7 +166,11 @@
     "cropFailed": "Görsel kırpılamadı. Mevcut görsel korunuyor.",
     "loadFailed": "Görsel yüklenemedi.",
     "notFound": "Görsel dosyası bulunamadı.",
-    "failedAt": "{{host}} (Hata {{status}})"
+    "failedAt": "{{host}} (Hata {{status}})",
+    "back": "Geri",
+    "next": "İleri",
+    "place_one": "{{position}} / {{count}}",
+    "place_other": "{{position}} / {{count}}"
   },
   "media": {
     "audioCaption": "Ses altyazısı",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{fileName}} dosyasını {{app}} içinde aç",
     "previewNamed": "{{fileName}} önizle",
     "previewDownload": "İndir",
+    "previewDownloadDocument": "Dosyayı indir",
     "previewFailed": "Bu belgenin önizlemesi burada gösterilemiyor. Açmak için indirin.",
     "previewUnavailable": "Önizleme yüklenemedi",
     "previewUnavailableReason": "Bu dosya bir hata nedeniyle yüklenemedi.",
@@ -228,6 +235,7 @@
     "previewAdded": "Sayfaya eklendi",
     "previewAddFailed": "Bu sayfaya eklenemedi",
     "previewAddNoAccess": "Eklenemedi: bu sayfayı düzenleme izniniz yok",
+    "previewAddLocked": "Eklenemedi: o sayfa kilitli. Önce sayfanın üst kısmındaki “Kilitli” bölümünden kilidini açın.",
     "previewCurrentPage": "Geçerli sayfa",
     "previewNoPages": "Sonuç yok",
     "previewNewPrivatePage": "Yeni özel sayfa",

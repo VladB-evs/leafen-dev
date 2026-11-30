@@ -10,9 +10,11 @@ import (
 	"github.com/reearth/ygo/crdt"
 )
 
-// These operations move a data source between databases on one page: the original database lets it go, the destination takes it, and
-// databases that linked it through the original follow it. The public API,
-// the editor and the cross-page move job share them.
+// These operations move a data source between databases on one page: the
+// original database lets it go and the destination takes it; databases that
+// linked it through the original follow it with the change
+// (database_source_membership.go). The public API, the editor and the
+// cross-page move job share them.
 
 type dataSourceMoveLinker struct {
 	ContainerID string `db:"container_id"`
@@ -22,8 +24,8 @@ type dataSourceMoveLinker struct {
 const maxDataSourceMoveLinkers = 100
 
 // dataSourceMoveLinkers lists the other live databases that link the source
-// through its original database; the move points them at the destination so
-// no link runs through a database that no longer owns the source.
+// through its original database, which follow it to the destination; a move
+// with more of them than one change should rewrite is refused.
 func dataSourceMoveLinkers(app core.App, originID, sourceID, targetID string) ([]dataSourceMoveLinker, error) {
 	linkers := []dataSourceMoveLinker{}
 	if err := app.DB().NewQuery(`
@@ -47,40 +49,6 @@ func dataSourceMoveLinkers(app core.App, originID, sourceID, targetID string) ([
 		return nil, notionDataSourceMoveInvalid("The data source is linked from too many databases to move.")
 	}
 	return linkers, nil
-}
-
-// dataSourceMoveLinkerOperations points the given databases' links to the
-// source at its new database.
-func dataSourceMoveLinkerOperations(
-	app core.App, doc *crdt.Doc, pageID, ownerID string, linkers []dataSourceMoveLinker, sourceID, targetID string,
-) ([]graphOperation, error) {
-	metadata, err := structuralMetadata(doc)
-	if err != nil {
-		return nil, err
-	}
-	operations := []graphOperation{}
-	for _, linker := range linkers {
-		if linker.PageID != pageID {
-			continue
-		}
-		entry, content, err := notionDataSourceMoveContainer(metadata, linker.ContainerID)
-		if err != nil {
-			return nil, err
-		}
-		linked := content.linkedMemberList()
-		for index := range linked {
-			if linked[index].DataSourceID == sourceID {
-				linked[index].SourceContainerID = targetID
-			}
-		}
-		block, err := notionDataSourceMoveBlock(app, entry, linker.ContainerID, pageID, ownerID,
-			withDatabaseContainerMembers(entry.Content, content.ownDataSourceIDs(), linked))
-		if err != nil {
-			return nil, err
-		}
-		operations = append(operations, graphOperation{Kind: graphOperationKindUpsertBlock, Block: block})
-	}
-	return operations, nil
 }
 
 // dataSourceMoveSpec says where a source goes and whether its views go too.

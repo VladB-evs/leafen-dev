@@ -32,6 +32,7 @@ func registerCommentRoutes(event *core.ServeEvent, ygo *pocketBaseYgoPersistence
 	registerCommentReactionRoutes(event)
 	registerCommentThreadStateRoutes(event)
 	registerCommentLinkRoutes(event)
+	registerCommentFileAddToPageRoute(event)
 	registerPageMentionReachRoutes(event)
 }
 

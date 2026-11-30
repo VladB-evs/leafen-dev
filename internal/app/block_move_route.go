@@ -16,6 +16,10 @@ var (
 	errBlockMoveNotFound        = &blockMoveFailure{code: errorCodeBlockMoveNotFound}
 	errBlockMoveRequestIDReused = &blockMoveFailure{code: errorCodeBlockMoveRequestIDReused}
 	errBlockMoveConflict        = &blockMoveFailure{code: errorCodeBlockMoveConflict}
+	// A move to another page without the full access to the page it leaves (refuseBlockLeavingPage).
+	errBlockMoveNeedsFullAccess = &blockMoveFailure{code: errorCodePermissionDenied}
+	// Blocks sent to a page the person can read but not edit (refuseBlocksToReadOnlyPage).
+	errBlockMoveToReadOnlyPage = &blockMoveFailure{code: errorCodeDestinationReadOnly}
 )
 
 type blockMoveFailure struct {
@@ -58,6 +62,12 @@ func startBlockMove(event *core.RequestEvent) error {
 		len(input.PlaceAfter) > maxGraphIdentifierLength || len(input.PlaceParent) > maxGraphIdentifierLength {
 		return blockMoveError(event, errBlockMoveInvalid, "validate")
 	}
+	if err := refuseBlockLeavingPage(event.App, user.Id, blockID, sourcePageID, input.DestinationPageID, input.Operation); err != nil {
+		return blockMoveError(event, err, "full-access")
+	}
+	if err := refuseBlocksToReadOnlyPage(event.App, user.Id, input.DestinationPageID); err != nil {
+		return blockMoveError(event, err, "destination")
+	}
 	admission, err := admitBlockMove(event.App, user.Id, sourcePageID, blockID, input)
 	if err != nil {
 		return blockMoveError(event, err, "admit")
@@ -92,9 +102,8 @@ func readBlockMove(event *core.RequestEvent) error {
 	if err != nil {
 		return blockMoveError(event, err, "read")
 	}
-	if _, err := authorizeWorkspace(
-		event.App, user.Id, job.WorkspaceID, permissionWorkspaceWrite,
-	); err != nil {
+	// Read back while its maker may carry it on, a guest by its pages (authorizeBlockMoveActor).
+	if err := authorizeBlockMoveActor(event.App, job); err != nil {
 		return blockMoveError(event, refusedUnlessStorage(errBlockMoveNotFound, err), "authorize-read")
 	}
 	response, err := blockMoveResponseForJob(event.App, job, false)
@@ -142,6 +151,10 @@ func blockMoveRefusal(err error) (status int, code, message string, refused bool
 		return http.StatusConflict, errorCodeBlockMoveRequestIDReused, "This request ID was used for a different block operation.", true
 	case errors.Is(err, errBlockMoveConflict):
 		return http.StatusConflict, errorCodeBlockMoveConflict, "Blocks can't be moved or copied between these pages.", true
+	case errors.Is(err, errBlockMoveNeedsFullAccess):
+		return http.StatusForbidden, errorCodePermissionDenied, "Moving blocks to another page takes full access to the page they leave.", true
+	case errors.Is(err, errBlockMoveToReadOnlyPage):
+		return http.StatusForbidden, errorCodeDestinationReadOnly, "Check destinationPageId: " + destinationReadOnlyWords("that page") + ".", true
 	}
 	return 0, "", "", false
 }

@@ -3,6 +3,7 @@
   "requestFailed": "Nem sikerült teljesíteni a kérést. Kérjük, próbálja újra.",
   "serverNotAnswering": "A szerver nem válaszol",
   "writeUncertain": "A szerver nem válaszolt, ezért nem tudjuk, sikerült-e elmenteni. Amint csatlakozik, újra beolvassuk.",
+  "writeUncertainTryAgain": "A szerver nem válaszolt, ezért nem tudni, hogy a művelet sikerült-e. Próbálja újra, amint helyreáll a kapcsolat.",
   "serverUnreachable": "Nem érhető el a szerver. Próbálja újra, amint a kapcsolat helyreáll.",
   "readUnanswered": "Nem érhető el a szerver. Amint csatlakozik, újra beolvassuk.",
   "unreachableOpenPage": "Nem sikerült megnyitni az oldalt: a szerver nem érhető el.",

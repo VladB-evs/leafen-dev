@@ -14,6 +14,14 @@
         "stateCheckAction": "Odśwież listę adresów e-mail i sprawdź wiadomość weryfikacyjną, zanim spróbujesz ponownie."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Zapisz język konta",
+        "deniedEffect": "Twój język nie został zapisany.",
+        "uncertainEffect": "Leafen nie może potwierdzić, czy Twój język został zapisany.",
+        "stateCheckAction": "Naciśnij ponownie „Kontynuuj”."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Wczytywanie ustawień powiadomień",
@@ -677,6 +685,10 @@
     "reference": "Referencja"
   },
   "meanings": {
+    "addressNotLeafen": "Ten adres nie dociera teraz do Leafen: w jego miejscu odpowiedziało coś innego.",
+    "temporaryAddressAskNew": "To tymczasowy adres, który zmienia się przy każdym ponownym uruchomieniu Leafen. Poproś administratora o nowy.",
+    "askLeafenAddressNow": "Sprawdź adres lub zapytaj administratora, czy adres Leafen się zmienił.",
+    "safeRetryAtLeafenAddress": "Nic nie dotarło do Leafen, więc możesz bezpiecznie zrobić to ponownie pod adresem Leafen.",
     "samlAccountCreationOff": "Ta organizacja nie tworzy nowych kont podczas logowania firmowego.",
     "samlAccountCreationOffNext": "Poproś administratora organizacji o zaproszenie.",
     "samlRetryAfterInvite": "Zaloguj się ponownie po otrzymaniu zaproszenia.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Przenieś folder danych na większy dysk.",
     "railwayVolumeAlmostFull": "Wolumen Railway serwera jest prawie pełny.",
     "railwayVolumeTooSmall": "Wolumen Railway serwera jest za mały, aby to pomieścić.",
-    "growRailwayVolume": "W Railway otwórz wolumen usługi Leafen i wybierz Live Resize. Wolumeny można powiększać w planach Hobby i Pro; w planie Trial lub Free wolumen pozostaje na poziomie 0,5 GB.",
+    "growRailwayVolume": "W projekcie Railway otwórz wolumen przypięty do usługi i wybierz Live Resize. Wolumeny można powiększać w planach Hobby i Pro; wolumen w planie Trial lub Free pozostaje na poziomie 0,5 GB.",
     "readDoesNotChangeSavedData": "Ten odczyt nie zmienia zapisanych danych, więc można bezpiecznie spróbować ponownie.",
     "reloadCurrentBackupBeforeChoosingAnother": "Załaduj ponownie bieżącą kopię zapasową, zanim wybierzesz inną akcję.",
     "reloadCurrentBackupStateBeforeContinuing": "Załaduj ponownie bieżący stan kopii zapasowej przed kontynuowaniem.",
@@ -890,6 +902,9 @@
     "otherWorkspaceCantMoveOrLink": "Nie można przenosić ani łączyć elementów między przestrzeniami roboczymi.",
     "makeItAnewInThatWorkspace": "Utwórz go w tej przestrzeni roboczej i skopiuj tam jego zawartość. Całą stronę można tam przenieść lub skopiować z okna Przenieś do, wybierając przestrzeń roboczą.",
     "otherWorkspaceRefusedAgain": "Kolejna próba zostanie odrzucona z tego samego powodu.",
+    "destinationReadOnly": "Strona docelowa pozwala tylko wyświetlać lub komentować, więc nie można jej edytować.",
+    "chooseEditablePlaceOrAskEdit": "Wybierz miejsce, które możesz edytować, lub poproś o dostęp do edycji tej strony.",
+    "destinationReadOnlyRefusedAgain": "Ponowna próba zostanie odrzucona, dopóki nie będziesz mieć możliwości edycji tej strony.",
     "signInEndedForThisBrowser": "Logowanie w tej przeglądarce wygasło lub zostało zakończone.",
     "signInEndedForThisApp": "Logowanie w tej aplikacji wygasło lub zostało zakończone.",
     "signInAgainToContinue": "Zaloguj się ponownie, aby kontynuować.",
@@ -917,6 +932,9 @@
     "pageInTrashCantChange": "Nie można zmienić strony w Koszu, dopóki nie zostanie przywrócona.",
     "restorePageThenTryAgain": "Przywróć stronę z Kosza, a następnie spróbuj ponownie.",
     "tryAgainOnceRestored": "Ponowna próba nie zadziała, dopóki strona nie zostanie przywrócona.",
+    "databaseItemInTrashCantChange": "Element bazy danych w Koszu można zmienić dopiero po przywróceniu.",
+    "restoreDatabaseItemThenTryAgain": "Przywróć element z Kosza i spróbuj ponownie.",
+    "tryAgainOnceDatabaseItemRestored": "Ponowna próba nie zadziała, dopóki element nie zostanie przywrócony.",
     "optionNameHasComma": "Nazwa opcji nie może zawierać przecinka (,).",
     "takeCommaOutOrSplitOption": "Usuń przecinek lub utwórz dwie opcje.",
     "optionRefusedUntilRenamed": "Spróbuj ponownie po zmianie nazwy.",

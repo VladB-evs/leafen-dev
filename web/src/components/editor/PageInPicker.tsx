@@ -1,5 +1,5 @@
 import { PersonAvatar } from "@/components/people/PersonAvatar";
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, LockIcon, Search } from "@/icons/leafen";
@@ -16,8 +16,9 @@ import {
 } from "./pageInPickerModel";
 import styles from "./PageInPicker.module.css";
 import { NativePickerOption, useNativeAutocomplete } from "@/lib/nativeAutocomplete";
-import { inlineEndKey } from "@/lib/readingDirection";
+import { inlineEndKey, inlineStartKey } from "@/lib/readingDirection";
 import { pageMapOf } from "@/lib/pageIndex";
+import { usePageEditRefused } from "@/lib/pageActionAccessContext";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
 
 const WIDTH = 400;
@@ -35,7 +36,12 @@ const NO_SHARED: readonly string[] = [];
  * first row, "〈이름〉 개인 페이지" with its lock, opens to the reader's
  * private pages; it puts nothing there itself — pressed it opens or closes,
  * and Enter on it closes the window and the turn list, as Notion's (seen
- * 2026-10-02).
+ * 2026-10-02). A guest has no private pages, and no such row, unless waiting
+ * to be a member and making them meanwhile. A page the person can't edit,
+ * which the server would refuse, is listed dimmed with no word of why and
+ * can't be chosen, as Notion's (seen 2026-11-29 in two tabs, a guest given
+ * read on one page): its access is read for the pages shown
+ * (usePageEditRefused).
  */
 export function PageInPicker({
   row, menu, pages, session, workspaceId, sourcePageId, unavailable, onChoose, onClose, returnFocusRef,
@@ -68,10 +74,16 @@ export function PageInPicker({
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const [privateOpen, setPrivateOpen] = useState(false);
   const [privateExpanded, setPrivateExpanded] = useState<ReadonlySet<string>>(() => new Set());
-  const sharedPageIds = useProductPages()?.sharedPageIds ?? NO_SHARED;
+  const productPages = useProductPages();
+  const sharedPageIds = productPages?.sharedPageIds ?? NO_SHARED;
+  const workspace = productPages?.workspaces?.find(({ id }) => id === workspaceId);
+  const privatePages = !workspace?.guest || workspace.pendingPrivatePages === true;
   const owner = session.user.name.trim() || session.user.email;
   const [found, setFound] = useState<readonly Page[]>([]);
   const visits = usePageVisits(session, workspaceId);
+  const [shownPageIds, setShownPageIds] = useState("");
+  const editRefused = usePageEditRefused(useMemo(() => shownPageIds.split(" ").filter(Boolean), [shownPageIds]));
+  const refused = useCallback((page: Page) => unavailable?.(page) ?? (editRefused(page.id) || undefined), [editRefused, unavailable]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -97,17 +109,19 @@ export function PageInPicker({
   const rows = useMemo<PageInListRow[]>(() => {
     if (!query.trim()) {
       return [
-        ...pageInPrivateRows({
-          pages, workspaceId, sharedPageIds, sourcePageId, expanded: privateExpanded, open: privateOpen, unavailable,
-        }),
-        ...pageInSuggestedRows({ pages, visits, sourcePageId, expanded, unavailable }),
+        ...(privatePages ? pageInPrivateRows({
+          pages, workspaceId, sharedPageIds, sourcePageId, expanded: privateExpanded, open: privateOpen, unavailable: refused,
+        }) : []),
+        ...pageInSuggestedRows({ pages, visits, sourcePageId, expanded, unavailable: refused }),
       ];
     }
     const known = pageMapOf(pages);
     const more = new Map<string, (typeof found)[number]>();
     for (const page of found) if (!known.has(page.id) && page.workspaceId === workspaceId) more.set(page.id, page);
-    return pageInFoundRows({ pages: more.size ? [...pages, ...more.values()] : pages, query, sourcePageId, unavailable });
-  }, [expanded, found, pages, privateExpanded, privateOpen, query, sharedPageIds, sourcePageId, unavailable, visits, workspaceId]);
+    return pageInFoundRows({ pages: more.size ? [...pages, ...more.values()] : pages, query, sourcePageId, unavailable: refused });
+  }, [expanded, found, pages, privateExpanded, privateOpen, privatePages, query, refused, sharedPageIds, sourcePageId, visits, workspaceId]);
+  const shownKey = rows.flatMap((row) => isPageInPrivateRow(row) ? [] : [row.page.id]).join(" ");
+  useEffect(() => setShownPageIds(shownKey), [shownKey]);
 
 
   function toggle(choice: PageInListRow) {
@@ -142,10 +156,11 @@ export function PageInPicker({
   });
   const collection = useNativeAutocomplete({ items: choices, query, onQuery: setQuery, inputRef, listRef,
     popoverRef: pickerRef, label: blockItemText("mention.addPagePlaceholder"), commitTab: false,
-    // Opened, and searched, no page is lit until the arrows light one; Enter
-    // with none lit closes the window and the turn list, as Notion's (seen
-    // 2026-11-14).
-    highlightFirst: false, onEnterNone: (event) => { event.preventDefault(); onClose(true); },
+    // Opened, no page is lit until the arrows light one; Enter with none lit
+    // closes the window and the turn list, as Notion's (seen 2026-11-14). A
+    // search lights its first page, Enter choosing it, and the search cleared
+    // the list's first row (Notion's, seen 2026-11-29 in two tabs).
+    highlightFirst: "searched", onEnterNone: (event) => { event.preventDefault(); onClose(true); },
     keyOf: choice => choice.key, textOf: choice => choice.label,
     disabledKeys: choices.filter(choice => !isPageInPrivateRow(choice.row) && choice.row.reason).map(choice => choice.key),
     onPick: choice => {
@@ -177,6 +192,16 @@ export function PageInPicker({
           event.preventDefault(); event.stopPropagation();
           // Opening a row is toward the reading direction's end, as its chevron points.
           if ((event.key === inlineEndKey(event.currentTarget)) !== target.expanded) toggle(target);
+        } else if (event.key === inlineStartKey(event.currentTarget) && !query && !event.shiftKey) {
+          // From its empty search the arrow back toward the reading direction's
+          // start closes it, as a submenu's list closes: Notion's, measured
+          // 2026-11-29 in Chrome at 1440 (from "/" and from ⋮⋮ › "전환", in two
+          // tabs at different times; with words in the search it moves the
+          // caret). Where the keys went next split there: back to the turn
+          // list once, as after Escape; three times nowhere, the next letters
+          // landing in the page's title (the "/" menu going too). Here they go
+          // back where Escape gives them.
+          event.preventDefault(); event.stopPropagation(); onClose();
         }
       }} onKeyDown={event => { if (!event.defaultPrevented) event.stopPropagation(); }}>
       <label className={styles.search}>
@@ -211,7 +236,7 @@ export function PageInPicker({
           }
           return (
             <NativePickerOption element="div" key={entry.key} state={collection.state} itemKey={entry.key}
-              className={styles.row} title={choice.reason} data-page-in-row={choice.page.id}
+              className={styles.row} title={typeof choice.reason === "string" ? choice.reason : undefined} data-page-in-row={choice.page.id}
               style={{ paddingInlineStart: 6 + choice.depth * 14 }}>
               {({ labelProps }) => <>
               {expand}

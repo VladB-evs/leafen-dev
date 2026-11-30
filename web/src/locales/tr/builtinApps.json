@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Web Klipleri",
+    "description": "Kırpıcınızın (MarkSnip veya webhook'a gönderim yapan herhangi bir araç) gönderdiği web sayfalarını kendi Web Klipleri veritabanınızda sayfa olarak tutar.",
+    "endpoints": {
+      "clip": {
+        "name": "Kırpıcıların klipleri gönderdiği adres"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Web kliplerini bul",
+        "description": "Kişinin klipleri; başlıklarındaki, adreslerindeki veya özetlerindeki kelimelere göre, en yeniler önce.",
+        "inputLabels": {
+          "query": "Kelimeler",
+          "limit": "Kaç adet"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF Belgeleri",
+    "description": "Sayfalardaki PDF dosyalarını okumak, formlarını doldurmak, metin, çizim ve vurgu eklemek için açar; hepsini yeniden PDF olarak kaydeder.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF Belgeleri"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Hangul Belgeleri",
+    "description": "Sayfalardaki Hangul (HWP ve HWPX) belgelerini Hancom Office olmadan okuyup düzenlemek için açar ve kendi biçimlerinde kaydeder.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Hangul Belgeleri",
+          "newFiles": {
+            "0": {
+              "name": "Hangul belgesi"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "İçe Aktarma Araç Kutusu",
+    "description": "Diğer araçlardaki alanları ve notları, taşıma planı ve raporuyla birlikte Leafen'a taşır: Confluence, Evernote, Logseq, SiYuan ve Markdown dışa aktarımları.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Hesabınızdan bir alan veya HTML dışa aktarımı"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "ENEX dışa aktarımından not defterleri"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "ZIP olarak bir grafik klasörü"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "data klasörü veya bir not defterinin .sy.zip dışa aktarımı"
+        },
+        "markdown": {
+          "name": "Markdown araçları",
+          "description": "Bear, Joplin, Craft veya Roam'ın Markdown dışa aktarımı"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence hesabı",
+        "help": "Atlassian hesabınızın e-posta adresi ve id.atlassian.com › Güvenlik › API belirteçleri bölümünde oluşturduğunuz bir API belirteci (Confluence'ı okuyabilen kapsamlı bir belirteç de olur) — şifreniz değil.",
+        "fields": {
+          "email": {
+            "name": "E-posta"
+          },
+          "token": {
+            "name": "API belirteci"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Onaylar",
+    "description": "Onay isteyin, sizi bekleyenleri karara bağlayın ve her talebin hangi aşamada olduğunu görün.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Bir bakışta onaylar"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Hafta içi bekleyen onay hatırlatması"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Onay iste",
+        "description": "Onaylayacak kişiye bir talep gönderir.",
+        "inputLabels": {
+          "requestId": "Talep",
+          "title": "Başlık",
+          "approver": "Onaylayan",
+          "amount": "Tutar",
+          "reason": "Gerekçe",
+          "pageId": "Sayfa"
+        }
+      },
+      "draft": {
+        "name": "Buradan talep başlat"
+      },
+      "discard": {
+        "name": "Taslağı sil",
+        "description": "Kişinin kendi taslaklarından gönderilmemiş olan birini siler.",
+        "inputLabels": {
+          "requestId": "Talep"
+        }
+      },
+      "approve": {
+        "name": "Onayla",
+        "inputLabels": {
+          "requestId": "Talep",
+          "note": "Not"
+        }
+      },
+      "reject": {
+        "name": "Reddet",
+        "inputLabels": {
+          "requestId": "Talep",
+          "note": "Not"
+        }
+      },
+      "pending": {
+        "name": "Onayımı bekleyenler",
+        "description": "Karar vermenizi bekleyen talepler."
+      },
+      "overview": {
+        "name": "Genel bakış"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Bir bakışta onaylar"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Onay iste"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Günlük Özet",
+    "description": "Gecikmiş, bugün ve bu hafta içinde teslim edilmesi gereken açık görevleriniz ve okunmamış bahsetmeler — seçtiğiniz saatte bir sabah bildirimiyle.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Bugünün görevleri"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Seçtiğiniz saatte günlük özet"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Bugünün özeti",
+        "description": "Kişinin teslim tarihine göre açık görevleri ve okunmamış bahsetmeleri."
+      }
+    }
+  },
+  "mail": {
+    "name": "Posta",
+    "description": "Kuruluşunuzun posta sunucusundaki veya Gmail'deki posta kutunuz: gelen kutusu, her ileti ve onayladıktan sonra gönderdiğiniz postalar — yeni posta geldiğinde bir bildirimle.",
+    "settings": {
+      "imap": {
+        "name": "Gelen posta sunucusu (IMAP)",
+        "help": "TLS adresi, genellikle 993 numaralı port."
+      },
+      "smtp": {
+        "name": "Giden posta sunucusu (SMTP)",
+        "help": "TLS adresi, genellikle 465 numaralı port."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Posta hesabı",
+        "help": "Kuruluşun posta sunucusundaki hesabınız. Kullanıcı adı genellikle e-posta adresinizdir.",
+        "fields": {
+          "address": {
+            "name": "E-posta adresi"
+          },
+          "user": {
+            "name": "Kullanıcı adı"
+          },
+          "password": {
+            "name": "Şifre"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Uygulama şifresiyle Gmail",
+        "help": "Gmail adresiniz ve Google hesabınızda oluşturduğunuz bir uygulama şifresi (Güvenlik → 2 Adımlı Doğrulama → Uygulama şifreleri, myaccount.google.com/apppasswords) — Google şifreniz değil.",
+        "fields": {
+          "address": {
+            "name": "Gmail adresi"
+          },
+          "password": {
+            "name": "Uygulama şifresi"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Yeni e-posta bildirimi"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Gelen kutusu",
+        "description": "Kişinin gelen kutusundaki en yeni iletiler."
+      },
+      "read": {
+        "name": "Bir ileti oku",
+        "description": "Bir iletinin metnini okur ve okundu olarak işaretler."
+      },
+      "send": {
+        "name": "E-posta gönder",
+        "description": "Kişinin e-posta hesabından bir ileti gönderir.",
+        "inputLabels": {
+          "to": "Kime",
+          "cc": "Cc",
+          "subject": "Konu",
+          "body": "Mesaj",
+          "inReplyTo": "Yanıt olarak"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Ofis Düzenleyici",
+    "description": "Sayfalardaki Word, Excel ve PowerPoint (docx, xlsx, pptx) dosyalarını tarayıcıda WordCraft, GridCraft ve DeckCraft ile düzenlemek üzere açar ve kendi biçimlerinde kaydeder.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Ofis Düzenleyici",
+          "newFiles": {
+            "0": {
+              "name": "Word belgesi"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Ofis Düzenleyici",
+          "newFiles": {
+            "0": {
+              "name": "Excel elektronik tablosu"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Ofis Düzenleyici",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint sunusu"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Takım Testi",
+    "description": "Takımın eklediği sorulardan oluşan, takımın ve konuklarının bir masada yarıştığı bir test.",
+    "guests": {
+      "names": {
+        "table-1": "Masa 1",
+        "table-2": "Masa 2",
+        "table-3": "Masa 3",
+        "table-4": "Masa 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Kasa",
+    "description": "Bitwarden uygulamalarının sunucu olarak kullandığı bir şifre kasası: cihazlarınızda şifrelenir, bu yüzden Leafen bile okuyamaz. Paylaşılan kasalar (beta), kuruluşunuzun gruplarını izler.",
+    "endpoints": {
+      "bw": {
+        "name": "Bitwarden uygulamaları için sunucu"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Kapatılmış ve kullanılmayan kasaların gece temizliği"
+      },
+      "follow": {
+        "name": "Paylaşılan kasalar gruplarını izler"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Kasam"
+      },
+      "prepare": {
+        "name": "Kasamı hazırla",
+        "inputLabels": {
+          "email": "Bitwarden için e-posta"
+        }
+      },
+      "signout": {
+        "name": "Tüm cihazlardan çıkış yap"
+      },
+      "reset": {
+        "name": "Kasamı sil ve baştan başla"
+      },
+      "shared": {
+        "name": "Paylaşılan kasalarım"
+      },
+      "orgVaults": {
+        "name": "Kuruluşun paylaşılan kasaları"
+      },
+      "link": {
+        "name": "Bir grubu paylaşılan kasaya bağla",
+        "inputLabels": {
+          "vault": "Paylaşılan kasa",
+          "group": "Grup"
+        }
+      },
+      "unlink": {
+        "name": "Bir grubu paylaşılan kasadan ayır",
+        "inputLabels": {
+          "vault": "Paylaşılan kasa",
+          "link": "Grup"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Sürücü",
+    "description": "Leafen'in sayfalarını ve dosyalarını WebDAV üzerinden Finder, Windows Gezgini ve Office'te klasör olarak açar; kendi dosyalarınız ve paylaşılan dosyalar için de yer sunar.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Sürücüye eşitlenmiş bir kasa veya bir kasanın ZIP'i"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV sürücüsü"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian kasaları",
+        "description": "Kişinin sürücü klasörlerine eşitlenmiş Obsidian kasaları."
+      },
+      "notes": {
+        "name": "Notları bul",
+        "description": "Bir kasadaki notları adlarındaki veya metinlerindeki kelimelere göre bulur.",
+        "inputLabels": {
+          "vault": "Kasa",
+          "query": "Addaki kelimeler",
+          "text": "Metindeki kelimeler",
+          "limit": "Kaç adet"
+        }
+      },
+      "note": {
+        "name": "Not oku",
+        "description": "Bir notu yazıldığı gibi; ön bilgileri, bağlantıları ve etiketleriyle birlikte.",
+        "inputLabels": {
+          "path": "Yol"
+        }
+      }
+    }
+  }
+}

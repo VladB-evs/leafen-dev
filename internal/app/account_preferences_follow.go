@@ -1,0 +1,45 @@
+package app
+
+import "ganigeorgiev.com/pocketbase/pocketbase/core"
+
+// A person's account preferences — their language, and the display ones
+// (the week's first day, dates, numbers, the time zone) — follow a change
+// made elsewhere into their open screens: by their agent (its own request,
+// leafen_call or `leafen setup language`), on another device or in another
+// tab. The person's change sockets say {"account":true}
+// (workspace_change_socket.go), and their open screens read them again
+// (accountPreferencesEvents.ts): a language other than the page's moves the
+// page to it. (2026-11-29: an agent set its person's language, and their
+// open app kept the old one until they reloaded it.)
+
+// noteAccountPreferencesChanged marks, once the change commits (at once
+// outside a transaction), the waits of the person's change sockets on every
+// server watch: they say so within about a second.
+func noteAccountPreferencesChanged(app core.App, userID string) {
+	if app == nil || userID == "" {
+		return
+	}
+	note := func() {
+		workspacePageListWatches.Range(func(_, watch any) bool {
+			w := watch.(*workspacePageListWatch)
+			w.mu.Lock()
+			for waiter := range w.waiters {
+				if waiter.userID == userID {
+					waiter.account = true
+				}
+			}
+			w.mu.Unlock()
+			return true
+		})
+	}
+	if transaction := app.TxInfo(); transaction != nil {
+		transaction.OnComplete(func(err error) error {
+			if err == nil {
+				note()
+			}
+			return nil
+		})
+		return
+	}
+	note()
+}

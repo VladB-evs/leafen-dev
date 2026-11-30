@@ -21,6 +21,8 @@
     "accept": "Yeni anahtarı kabul et"
   },
   "serverMoved": {
+    "addressNotLeafen": "Bu adres artık Leafen'e ulaşmıyor: yerine başka bir şey yanıt verdi. Adresi kontrol edin veya Leafen'in adresi değişti mi diye bir yöneticiye sorun.",
+    "addressNotLeafenQuick": "Bu geçici adres artık Leafen'e ulaşmıyor: Leafen her yeniden başlatıldığında değişir. Yeni adresi bir yöneticiden isteyin.",
     "text": "Bu sunucunun verileri başka bir sunucuya taşındı. Burada yapılan değişiklikler kaydedilmez.",
     "textNoAddress": "Bu sunucunun verileri başka bir sunucuya taşındı. Burada yapılan değişiklikler kaydedilmez. Leafen'i verileri devralan sunucunun adresinde açın.",
     "open": "Yeni sunucuyu aç",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Bu sunucunun artık kalıcı bir adresi var: {{address}}. Bu adres burada hâlâ çalışıyor; her yerden kullanmak için orada devam edin.",
     "goOn": "Kalıcı adreste devam et",
+    "temporaryOffer": "Bu sunucunun artık geçici bir adresi var: {{address}}. Leafen her yeniden başlatıldığında bu adres değişir, buradaki adres ise çalışmaya devam eder. Şimdilik her yerden kullanmak için geçici adrese geçin.",
+    "temporaryGoOn": "Geçici adreste devam et",
     "dismiss": "Kapat",
     "failed": "Giriş taşınamadı. Tekrar deneyin veya orada kodla giriş yapın."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Ana Ekrana Ekle"
   },
   "localReach": {
-    "loopbackOnly": "Bu adresi yalnızca bu bilgisayar açabilir",
+    "unreached": "Bağlantılar {{address}} adresiyle oluşturuluyor, ancak bu adres artık bu sunucuya ulaşmıyor: bir yönetici sunucunun başlangıç adresini (LEAFEN_PUBLIC_URL) değiştirene kadar açılmayacak.",
+    "fixAddress": "Adresi değiştir",
+    "loopbackOnly": "Bu adresi yalnızca bu bilgisayar açabilir.",
     "homeOnly": "Bu adresi yalnızca aynı ağdaki cihazlar açabilir.",
-    "turnOn": "Dış erişimi aç"
+    "turnOn": "Dış erişimi aç",
+    "keepAddress": "Kalıcı bir adres belirle"
   },
   "startupRecovery": {
     "slowTitle": "Leafen'in başlatılması normalden uzun sürüyor",

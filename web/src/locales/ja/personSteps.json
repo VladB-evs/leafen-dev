@@ -35,6 +35,8 @@
     "serviceToken": "アクセストークン",
     "servicePassword": "パスワード",
     "serviceKeyValue": "APIキー",
-    "temporaryPassword": "一時パスワード"
+    "temporaryPassword": "一時パスワード",
+    "firstLink": "パスワードを設定するリンク",
+    "firstLinkCode": "リンクのコード"
   }
 }

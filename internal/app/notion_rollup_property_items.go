@@ -250,42 +250,18 @@ func notionRollupRelatedTargets(
 	if relation.Value.Valid && json.Unmarshal([]byte(relation.Value.String), &relatedIDs) != nil {
 		return nil, errNotionDatabaseRowPageProjectionInvalid
 	}
-	targetSource, err := notionDatabaseRowPageRelationTarget(relation)
+	// The rows its relation shows, all of them (notionRelationRowsShown).
+	targets, err := notionRelationRowsShown(app, authorization.Identity, relation, relatedIDs)
 	if err != nil {
 		return nil, err
 	}
-	pages := []*notionDatabaseRowPageProjectedProperty{}
-	seen := map[string]struct{}{}
-	// The related rows are of one data source, read by one caller: a
-	// computed value's query context is loaded once for them all.
-	contexts := &databaseQueryContextMemo{}
-	for _, relatedID := range relatedIDs {
-		if _, duplicate := seen[relatedID]; duplicate || len(pages) >= maxNotionDatabaseRowPageRelations {
-			continue
-		}
-		seen[relatedID] = struct{}{}
-		// A row the reader can't open, or in the trash, is left out as its
-		// relation leaves it out (projectNotionDatabaseRowPageRelations).
-		target, open, err := notionRelationRowOpen(app, authorization.Identity, nil, relatedID)
-		if err != nil {
-			return nil, err
-		}
-		if !open || target.Authority.TrashedAt != 0 || target.Authority.DataSourceID != targetSource {
-			continue
-		}
-		var shown *notionDatabaseRowPageProjectedProperty
-		if targetID != "" {
-			projected, found, err := loadNotionDatabaseRowPagePropertyWith(app, target, targetID, fileIssuer, contexts)
-			if err != nil {
-				return nil, err
-			}
-			if found {
-				shown = &projected
-			}
-		}
-		pages = append(pages, shown)
+	if targetID == "" {
+		return make([]*notionDatabaseRowPageProjectedProperty, len(targets)), nil
 	}
-	return pages, nil
+	// The related rows are of one data source, read by one caller: its
+	// properties, rules and a computed value's query context are read once
+	// for them all, their values at once (notion_database_row_pages_property.go).
+	return loadNotionDatabaseRowPagesPropertyWith(app, targets, targetID, fileIssuer, &databaseQueryContextMemo{})
 }
 
 // notionPropertyItemsOf is a property's value as its property items: a

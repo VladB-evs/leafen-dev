@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import type { AdministratorAuditEvent } from "../../administratorWire.generated";
 import { personDistinction } from "@/lib/peopleDirectory";
 import { authAuditMethodText, authAuditOutcomeText, authAuditPhaseText, authAuditReasonText, authAuditSignInText } from "@/lib/authAuditText";
+import { shownAddress } from "@/lib/shownAddress";
 
 /** A catalog key and its value for one line of an audit event's details. */
 export type AdministratorAuditDetail = readonly [key: string, value: string];
@@ -13,6 +14,7 @@ const accountActions: Record<string, string> = {
   "session-revoke": "auditInstanceUserSessionRevoke",
   "password-reset": "auditInstanceUserPasswordReset",
   "password-reset-command": "auditInstanceUserPasswordResetCommand",
+  "two-step-off": "auditInstanceUserTwoStepOff",
   "device-code": "auditInstanceUserDeviceCode",
   "device-code-command": "auditInstanceUserDeviceCodeCommand",
   "device-code-owner": "auditInstanceUserDeviceCodeOwner",
@@ -81,7 +83,7 @@ export function administratorAuditDetails(event: AdministratorAuditEvent, t: TFu
     details.push(["auditDetailMethod", authAuditMethodText(t, event.method)], ["auditDetailPhase", authAuditPhaseText(t, event.phase)],
       ["auditDetailOutcome", continued ? authAuditSignInText(t, event.outcome, event.phase) : authAuditOutcomeText(t, event.outcome)]);
     if (event.reasonCode) details.push(["accountHistory.reason", authAuditReasonText(t, event.method, event.reasonCode, event.reasonStatus)]);
-    if (event.ip) details.push(["auditDetailPrincipal", event.ip]);
+    if (event.ip) details.push(["auditDetailPrincipal", shownAddress(t, event.ip, event.addressHidden)]);
     return details;
   }
   if (actor) details.push(["auditDetailActor", actor]);

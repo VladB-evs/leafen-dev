@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "এখানে ব্লক সরানো যাবে না",
   "copyViewLink": "ভিউয়ের লিঙ্ক কপি করুন",
   "deletedBlock": "১টি ব্লক মুছে ফেলা হয়েছে",
-  "deletedBlocks": "{{count}}টি ব্লক মুছে ফেলা হয়েছে",
+  "deletedBlocks_one": "{{count}}টি ব্লক মুছেছে",
+  "deletedBlocks_other": "{{count}}টি ব্লক মুছেছে",
   "duplicateView": "ভিউ ডুপ্লিকেট করুন",
   "editIcon": "আইকন সম্পাদনা করুন",
   "editLayout": "লেআউট সম্পাদনা করুন",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "ছবির ক্যাপশন",
     "closePreview": "ছবির প্রিভিউ বন্ধ করুন",
+    "closeKey": "Esc",
     "editLink": "লিঙ্ক সম্পাদনা করুন",
     "invalidLink": "একটি বৈধ ছবির লিঙ্ক পেস্ট করুন।",
     "preview": "ছবির প্রিভিউ",
@@ -164,7 +166,11 @@
     "cropFailed": "ছবিটি ক্রপ করা যায়নি। বর্তমান ছবিটি রাখা হয়েছে।",
     "loadFailed": "ছবিটি লোড হয়নি।",
     "notFound": "ছবির ফাইলটি নেই।",
-    "failedAt": "{{host}} (ত্রুটি {{status}})"
+    "failedAt": "{{host}} (ত্রুটি {{status}})",
+    "back": "পিছনে",
+    "next": "পরবর্তী",
+    "place_one": "{{count}}টির মধ্যে {{position}}টি",
+    "place_other": "{{count}}টির মধ্যে {{position}}টি"
   },
   "media": {
     "audioCaption": "অডিও ক্যাপশন",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{app}}-এ {{fileName}} খুলুন",
     "previewNamed": "{{fileName}} প্রিভিউ করুন",
     "previewDownload": "ডাউনলোড",
+    "previewDownloadDocument": "ফাইল ডাউনলোড",
     "previewFailed": "এই ডকুমেন্টটি এখানে প্রিভিউ করা যাবে না। এটি খুলতে ডাউনলোড করুন।",
     "previewUnavailable": "প্রিভিউ লোড করা যায়নি",
     "previewUnavailableReason": "ত্রুটির কারণে এই ফাইলটি লোড হয়নি।",
@@ -228,6 +235,7 @@
     "previewAdded": "পৃষ্ঠায় যোগ করা হয়েছে",
     "previewAddFailed": "সেই পৃষ্ঠায় এটি যোগ করা যায়নি",
     "previewAddNoAccess": "যোগ করা যায়নি: আপনি ওই পৃষ্ঠাটি সম্পাদনা করতে পারবেন না",
+    "previewAddLocked": "এটি যোগ করা যায়নি: ওই পৃষ্ঠাটি লক করা আছে। প্রথমে পৃষ্ঠার উপরের “লক করা” থেকে এটি আনলক করুন।",
     "previewCurrentPage": "বর্তমান পৃষ্ঠা",
     "previewNoPages": "কোনো ফলাফল নেই",
     "previewNewPrivatePage": "নতুন ব্যক্তিগত পৃষ্ঠা",

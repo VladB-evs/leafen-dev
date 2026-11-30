@@ -9,6 +9,7 @@ import type { Session, Workspace } from "../../types";
 import styles from "./MCPAuthorizationPage.module.css";
 import { keysFocusHolder } from "@/lib/lastPress";
 import { errorField } from "@/lib/errorField";
+import { sentenceGap } from "@/lib/sentenceGap";
 
 // A workspace's box the keys' focus is in takes the keyboard's ring (data-keys-within).
 keysFocusHolder(styles.workspace);
@@ -191,6 +192,16 @@ export function MCPAuthorizationPage({ authorizationRequest, session }: MCPAutho
   // (internal/app/connection_person_rights.go). An app registered with
   // Leafen (lapp_) still chooses them.
   const agent = Boolean(consent && !app && !consent.integration && !consent.client.id.startsWith("lapp_"));
+  // An agent connection that would reach none of the person's workspaces —
+  // they are only a guest here and the organization that shared pages with
+  // them turned guests' agents off, or they have none yet — can't be made:
+  // the screen says why in place of an "연결 허용" lying pressed down, and
+  // "거부" answers the agent's program (mcp_oauth_consent_standing.go).
+  const refusal = agent ? consent?.agentRefusal : undefined;
+  // A guest's agent works on the pages shared with them, with the guest's
+  // own access, and is let go by asking it to disconnect (a guest has no
+  // agents' settings); the screen says so for one who is only a guest here.
+  const guestOnly = agent && workspaces.length > 0 && workspaces.every((place) => place.guest);
   if (answered) {
     return (
       <main className={styles.layout}>
@@ -218,18 +229,25 @@ export function MCPAuthorizationPage({ authorizationRequest, session }: MCPAutho
               <Trans t={t} i18nKey={agent ? "mcpConsent.agentIntro" : "mcpConsent.chooseWorkspaces"} values={{ client: consent.client.name }}
                 components={{ client: <span className={styles.clientName} /> }} />
             </p>
-            <p className={styles.permissionNote} data-app-scope={app ? consent.scopes[0] : undefined}>
-              {consent.integration ? t(`mcpConsent.integrationAccess.${consent.scopes[0]}`)
-                : app ? t(`mcpConsent.appAccess.${consent.scopes[0]}`) : agent ? t("mcpConsent.agentAccess") : t("mcpConsent.access")}
-            </p>
+            {refusal ? (
+              <p className={styles.error} role="alert" data-mcp-consent-refusal={refusal}>
+                {t(refusal === "guest" ? "mcpConsent.agentRefusedGuest" : "workspaceSettingsDialog:agents.allowCodeRefused.noWorkspace")}
+              </p>
+            ) : (
+              <p className={styles.permissionNote} data-app-scope={app ? consent.scopes[0] : undefined}>
+                {consent.integration ? t(`mcpConsent.integrationAccess.${consent.scopes[0]}`)
+                  : app ? t(`mcpConsent.appAccess.${consent.scopes[0]}`) : guestOnly ? t("mcpConsent.agentAccessGuest")
+                  : agent ? t("mcpConsent.agentAccess") : t("mcpConsent.access")}
+              </p>
+            )}
             {connectionsFull ? (
               <p className={styles.error} role="alert" data-mcp-consent-capacity="full">
-                {t("mcpConsent.connectionsFull", { limit: consent.connectionLimit })}{" "}
+                {t("mcpConsent.connectionsFull", { limit: consent.connectionLimit })}{sentenceGap(t("mcpConsent.connectionsFull", { limit: consent.connectionLimit }))}
                 <a href="/settings?section=connections" target="_blank" rel="noopener">{t("mcpConsent.manageConnections")}</a>
               </p>
             ) : consent.connectionLimit > 0 && connectionsLeft <= CONNECTIONS_NOTICE_LEFT ? (
               <p className={styles.permissionNote} data-mcp-consent-capacity="near">
-                {t("mcpConsent.connectionsNear", { left: connectionsLeft, limit: consent.connectionLimit })}
+                {t("mcpConsent.connectionsNear", { count: connectionsLeft, left: connectionsLeft, limit: consent.connectionLimit })}
               </p>
             ) : null}
             {consent.integration ? (
@@ -278,9 +296,11 @@ export function MCPAuthorizationPage({ authorizationRequest, session }: MCPAutho
               <button className={styles.deny} data-mcp-consent-deny type="button" onClick={() => void deny()} disabled={busy}>
                 {t("mcpConsent.deny")}
               </button>
-              <button className={styles.allow} data-mcp-consent-allow type="button" onClick={() => void approve()} disabled={busy || selected.length === 0 || connectionsFull}>
-                {busy ? t("mcpConsent.processing") : t("mcpConsent.allow")}
-              </button>
+              {refusal ? null : (
+                <button className={styles.allow} data-mcp-consent-allow type="button" onClick={() => void approve()} disabled={busy || selected.length === 0 || connectionsFull}>
+                  {busy ? t("mcpConsent.processing") : t("mcpConsent.allow")}
+                </button>
+              )}
             </div>
           </>
         ) : !error ? (

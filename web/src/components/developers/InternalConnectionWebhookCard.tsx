@@ -54,7 +54,7 @@ export function InternalConnectionWebhookCard({ webhook, eventTypes, onFailures,
           <div className={styles.groups}>
             {[...groups].map(([kind, types]) => {
               const picked = types.filter((type) => chosen.has(type));
-              const count = label("groupChosen", { chosen: picked.length, total: types.length });
+              const count = label("groupChosen", { count: types.length, chosen: picked.length, total: types.length });
               const expanded = open.has(kind);
               return (
                 <div key={kind} data-connection-webhook-group={kind}>

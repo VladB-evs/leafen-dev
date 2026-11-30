@@ -35,6 +35,8 @@
     "serviceToken": "액세스 토큰",
     "servicePassword": "비밀번호",
     "serviceKeyValue": "API 키",
-    "temporaryPassword": "임시 비밀번호"
+    "temporaryPassword": "임시 비밀번호",
+    "firstLink": "비밀번호를 정할 링크",
+    "firstLinkCode": "링크의 코드"
   }
 }

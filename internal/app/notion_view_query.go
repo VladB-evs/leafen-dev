@@ -129,7 +129,9 @@ func collectNotionDataSourceRows(
 	app core.App, identity notionOAuthBearerIdentity, sourcePageID, dataSourceID string,
 	filterGroup *databaseQueryFilterGroup, sorts []databaseQuerySort, search *string, archiveScope string,
 ) ([]string, bool, error) {
-	principalID, mentions := identity.PrincipalID, notionIdentityQueryMentions(identity)
+	// Its dates' times kept on no clock read on the reader's, as its page reads show them (database_query_reader_clock.go).
+	principalID := identity.PrincipalID
+	mentions := notionIdentityQueryMentions(identity).onClock(notionReaderClock(app, principalID)())
 	canonical, _, queryHash, err := prepareDatabaseQueryRequest(principalID, sourcePageID, databaseQueryRequest{
 		DataSourceID: dataSourceID, FilterGroup: filterGroup, Sorts: sorts, Search: search,
 		ArchiveScope: archiveScope, TimeZone: "UTC", Limit: maxDatabaseQueryResultRows,

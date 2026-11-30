@@ -47,8 +47,6 @@
     "duplicateWithContent": "Dupliceren met inhoud",
     "duplicateWithoutContent": "Dupliceren zonder inhoud",
     "duplicateToPrivate": "Dupliceren naar privé",
-    "duplicateToWorkspace": "Dupliceren naar",
-    "duplicateTo": "Dupliceren naar",
     "unlockForMe": "Ontgrendel voor mij",
     "lockForMeAgain": "Opnieuw voor mij vergrendelen",
     "suggestEdits": "Bewerkingen voorstellen",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Leeslogboek",
     "send": "Versturen"
+  },
+  "dimmed": {
+    "copyContents": "Een gast zonder volledige toegang kan de inhoud van deze pagina niet kopiëren.",
+    "export": "Een gast zonder volledige toegang kan deze pagina niet exporteren.",
+    "move": "Voor het verplaatsen van deze pagina is volledige toegang nodig.",
+    "trash": "Om deze pagina naar de prullenbak te verplaatsen, heb je bewerktoegang tot de bovenliggende pagina nodig."
   },
   "customize": {
     "pageComments": "Paginadiscussies",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Geabonneerd op antwoorden en @vermeldingen",
     "copiedLink": "Paginalink naar klembord gekopieerd",
     "couldntChangeIcon": "Kan het pictogram niet wijzigen",
+    "couldntChangeCover": "Kan de omslag niet wijzigen",
+    "couldntChangePageStyle": "Kan de stijl van de pagina niet wijzigen",
     "couldntCopyLink": "Kan de link niet kopiëren",
     "couldntUpdateFavorites": "Kan Favorieten niet bijwerken",
     "couldntDuplicatePage": "Kan de pagina niet dupliceren",
@@ -161,6 +167,7 @@
     "removeTitle": "{{name}} verwijderen",
     "removeDetail": "{{name}} wordt losgekoppeld van deze pagina. Doorgaan?",
     "removeConfirm": "Bevestigen",
+    "added": "{{name}} heeft nu toegang tot deze pagina en de pagina's eronder.",
     "unlinkInheritedTitle": "{{name}} loskoppelen en de deelinstellingen van de bovenliggende pagina niet meer volgen?",
     "unlinkInheritedDetail": "Deze pagina volgt de deelinstellingen van de bovenliggende pagina niet meer en houdt eigen instellingen. Een beheerder kan de instellingen van de bovenliggende pagina later nog herstellen.",
     "unlinkInheritedConfirm": "Verbinding verbreken en loskoppelen",

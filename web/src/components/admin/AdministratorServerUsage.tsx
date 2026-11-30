@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "../../api";
 import type { AdministratorInstanceReport } from "../../administratorWire.generated";
 import { newId } from "../../lib/ids";
-import { activeNumberLocale } from "../../lib/i18n";
+import { countText } from "../../lib/i18n";
 import { displayDateTime } from "@/lib/displayDate";
 import type { Session } from "../../types";
 import { SettingRow } from "./AdministratorSettingRows";
@@ -46,7 +46,7 @@ export function AdministratorServerUsage({ session }: { session: Session }) {
     return () => controller.abort();
   }, [readTurn, session]);
 
-  const number = (value: number) => value.toLocaleString(activeNumberLocale());
+  const number = countText;
   return (
     <section className={styles.section} aria-labelledby="administrator-usage-title" data-server-usage={state}>
       <div id="administrator-usage-title" className={styles.sectionTitle}>{t("report.usageTitle")}</div>

@@ -17,6 +17,7 @@ import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 import { PropertyTypeInfo, usePropertyTypeTip } from "./PropertyTypeInfo";
 import { PropertyTypeSearchToggle } from "./PropertyTypeSearchToggle";
 import { focusOpenedField } from "@/components/editor/openedFieldCaret";
+import { arrowAlongRow } from "@/lib/readingDirection";
 
 // The types a new table property is chosen from, as Notion's header "+" and
 // its column menu's "insert left" and "insert right" offer them (seen
@@ -124,7 +125,8 @@ export function useTablePropertyTypeChoice(omit: readonly PropertyType[] = NONE,
       if (chosen && !dimmed.includes(chosen)) finish(chosen);
     } else if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(event.key)) {
       event.preventDefault();
-      mark(tableAddPropertyStep(flatRows, at, event.key, search !== null), false);
+      // ← and → as the screen shows the two columns.
+      mark(tableAddPropertyStep(flatRows, at, arrowAlongRow(event.key, event.currentTarget), search !== null), false);
     } else if (search === null && event.key.length === 1 && event.key.trim() && !event.metaKey && !event.ctrlKey && !event.altKey) {
       event.preventDefault();
       setSearch(event.key);

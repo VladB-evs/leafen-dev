@@ -18,6 +18,8 @@ export type DatabaseRowPhoneSheetActions = {
   onDuplicate?: () => void;
   /** "옮기기": the pages' move where the row is read or in a view, else its places in a sheet (DatabaseRowMovePhoneList). */
   move?: { onPress(): void } | { sheet(close: () => void): ReactNode };
+  /** "옮기기" dimmed without the row page's full access (usePageMoveTip). */
+  moveDimmed?: boolean;
   /** Leafen's own "보관", by the trash. */
   archive?: { label: string; onToggle(): void };
   onTrash?: () => void;
@@ -78,7 +80,7 @@ export function DatabaseRowPhoneSheet({ actions, onClose }: { actions: DatabaseR
           <PhoneSheetRow more={false} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicate")} disabled={readOnly} onPress={press(actions.onDuplicate)} />
         ) : null}
         {move ? (
-          <PhoneSheetRow more={false} icon={<ArrowBendUpRightIcon size="regular" />} label={t("rowMenu:actions.moveTo")} disabled={readOnly}
+          <PhoneSheetRow more={false} icon={<ArrowBendUpRightIcon size="regular" />} label={t("rowMenu:actions.moveTo")} disabled={readOnly || actions.moveDimmed}
             onPress={"sheet" in move ? () => setOpened("move") : press(move.onPress)} data={{ "data-page-move-action": "" }} />
         ) : null}
         {actions.archive ? (

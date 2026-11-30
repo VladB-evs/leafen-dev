@@ -151,6 +151,17 @@ func appApprovalHourAllowed(app core.App, tenancy, channel string) bool {
 	return channel != appApprovalChannelScreen || !appOverseen(app, tenancy)
 }
 
+// approvalAtPress says the person's own press on the app's screen approves
+// the action's run there (pressApproves), so Leafen's window doesn't ask the
+// same again: never for an action that reaches outside Leafen, whose window
+// is the last look before it leaves, nor where the administrator oversees
+// the organization, where every action asks. The request is made, kept and
+// spent as any other, once; an agent, a key or an automation is asked or
+// refused as before.
+func approvalAtPress(app core.App, action appManifestAction, tenancy string) bool {
+	return action.RequiresApproval && action.PressApproves && !action.ExternalEffect && appApprovalHourAllowed(app, tenancy, appApprovalChannelScreen)
+}
+
 // appApprovalRequired says whether running the action asks the person:
 // as the manifest says, or every action under oversight — unless they
 // allowed it for the hour on this way in, where an hour is allowed.

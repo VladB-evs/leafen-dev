@@ -11,8 +11,13 @@ const (
 	notionMeetingNotesQueryPath          = notionAPIRoot + "/blocks/meeting_notes/query"
 	notionMeetingNotesUnsupportedCode    = "unsupported_feature"
 	notionMeetingNotesUnsupportedMessage = "Meeting note queries are not supported by Leafen."
-	notionMeetingNotesUnsupportedJSON    = `{"code":"unsupported_feature","message":"Meeting note queries are not supported by Leafen."}`
-	notionMeetingNotesMCPToolName        = "notion-query-meeting-notes"
+	// With a reason, an alternative and whether to try it again, as every
+	// tool Leafen doesn't have answers (registerApprovedUnsupportedNotionMCPTool).
+	notionMeetingNotesUnsupportedJSON = `{"code":"unsupported_feature","message":"Meeting note queries are not supported by Leafen.",` +
+		`"reason":"Leafen has meeting notes databases but no AI meeting notes, so there are no meeting note blocks to query.",` +
+		`"alternative":"Query a meeting notes database's rows with notion-query-data-sources, or find notes with notion-search.",` +
+		`"retryable":false}`
+	notionMeetingNotesMCPToolName = "notion-query-meeting-notes"
 )
 
 func serveUnsupportedNotionMeetingNotesQuery(event *core.RequestEvent) error {

@@ -69,11 +69,19 @@ func takeAwayPageHistoryDatabaseBlocks(
 // bringBackPageHistoryDatabaseBlocks writes the database row of each
 // database block the version brings back, or holds otherwise than the page
 // did, as the content graph writes it (projectDatabaseBlock); one that can't
-// stand as its database stays a block alone (databaseBlockCanReturn).
+// stand as its database stays a block alone (databaseBlockCanReturn). Its
+// databases are one write: whether one can stand reads the others it writes
+// as the version has them, not as they stand now, and their rows are checked
+// once all are written (databaseOwnershipCheck). Read one at a time, a
+// database the version gave back a source the page had moved to another of
+// its databases couldn't stand while that other held it now: it stayed a
+// block naming the source while no database owned it.
 func bringBackPageHistoryDatabaseBlocks(
-	app core.App, authorization pageAuthorization, now map[string]string, blocks []pageHistoryBlockWire,
+	app core.App, authorization pageAuthorization, actorID string, now map[string]string, blocks []pageHistoryBlockWire,
 ) error {
 	owner, workspaceID, pageID := authorization.Workspace.OwnerID, authorization.Workspace.WorkspaceID, authorization.Page.Id
+	returning := []pageHistoryBlockWire{}
+	contents := map[string]databaseContainerBlockContent{}
 	for _, block := range blocks {
 		if block.Type != graphBlockTypeInlineDatabase {
 			continue
@@ -85,18 +93,24 @@ func bringBackPageHistoryDatabaseBlocks(
 		if err != nil {
 			continue
 		}
-		if stands, err := databaseBlockCanReturn(app, owner, workspaceID, pageID, block.ID, content); err != nil {
-			return err
-		} else if !stands {
+		returning, contents[block.ID] = append(returning, block), content
+	}
+	standing, err := pageHistoryDatabasesStanding(app, owner, workspaceID, pageID, contents, nil)
+	if err != nil {
+		return err
+	}
+	check := newDatabaseOwnershipCheck(owner, workspaceID, pageID, actorID)
+	for _, block := range returning {
+		if !standing[block.ID] {
 			continue
 		}
 		if err := projectDatabaseBlock(
-			app, owner, workspaceID, pageID, block.ID, block.Type, block.ParentID, block.Position, block.Content,
+			app, owner, workspaceID, pageID, block.ID, block.Type, block.ParentID, block.Position, block.Content, check,
 		); err != nil {
 			return err
 		}
 	}
-	return nil
+	return check.finish(app)
 }
 
 // returnPageHistoryLinkedViews makes again, after a version's blocks are back,

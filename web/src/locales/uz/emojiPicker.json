@@ -78,6 +78,12 @@
     "added": "{{name}} ish maydoningizga qo‘shildi",
     "addToLibrary": "Ish maydoni emojilar kutubxonasiga qo‘shish",
     "back": "Orqaga",
+    "link": {
+      "or": "yoki",
+      "placeholder": "Rasm havolasini joylashtiring…",
+      "next": "Keyingi",
+      "noImage": "Bu havolada rasm topilmadi."
+    },
     "pasteHint": "yoki rasm yoki havolani joylashtirish uchun {{mod}}+V",
     "pasteLinkHint": "Rasm havolasini {{mod}}+V bilan joylashtiring",
     "add": {

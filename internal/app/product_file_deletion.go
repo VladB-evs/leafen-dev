@@ -199,72 +199,18 @@ func findActiveProductFileReference(app core.App, fileID string) (bool, error) {
 
 // findLiveProductFileReference is whether anything but a page's version
 // history still uses a file: a page, a database item, an emoji, an icon or a
-// cover (a teamspace's or a group's icon too), an upload in progress.
+// cover (a teamspace's or a group's icon and a profile's cover too), a value
+// a database page kept while it is a page, an upload in progress.
 func findLiveProductFileReference(app core.App, fileID string) (bool, error) {
 	return findProductFileReference(app, fileID, false)
 }
 
+// findProductFileReference asks every holder of a file (productFileHeldSQL).
 func findProductFileReference(app core.App, fileID string, history bool) (bool, error) {
-	historyReferences := ""
-	if !history {
-		historyReferences = ` AND [[owner_kind]] != 'page_history'`
-	}
-	notionReference := "0"
-	var notionColumns int
-	if err := app.DB().NewQuery(`
-		SELECT COUNT(*) FROM pragma_table_info('leafen_file_uploads')
-		WHERE [[name]] IN ('notion_mode','notion_attached_at')
-	`).Row(&notionColumns); err != nil {
-		return false, err
-	}
-	if notionColumns == 2 {
-		notionReference = `EXISTS(
-			SELECT 1 FROM {{leafen_file_uploads}} AS [[upload]]
-			WHERE [[upload]].[[file_id]]={:fileId}
-				AND [[upload]].[[notion_mode]]!=''
-				AND [[upload]].[[notion_attached_at]]>0
-				AND [[upload]].[[status]]={:uploadCompleted} LIMIT 1
-		)`
-	}
 	var found int
-	err := app.DB().NewQuery(`
-		SELECT EXISTS(
-			SELECT 1 FROM {{leafen_file_references}}
-			WHERE [[file_id]] = {:fileId}` + historyReferences + `
-			LIMIT 1
-		) OR EXISTS(
-			SELECT 1 FROM {{leafen_custom_emojis}} AS [[emoji]]
-			INDEXED BY [[idx_leafen_custom_emojis_file]]
-			WHERE [[emoji]].[[file_id]]={:fileId} LIMIT 1
-		) OR EXISTS(
-			SELECT 1 FROM {{leafen_pages}} AS [[page]] INDEXED BY [[idx_leafen_pages_image_icon]]
-			JOIN {{leafen_files}} AS [[file]] ON [[file]].[[id]]={:fileId}
-				AND [[file]].[[workspace]]=[[page]].[[workspace]]
-				AND [[file]].[[authority_state]]={:authority} AND [[file]].[[created_by]]!=''
-			WHERE [[page]].[[icon_type]]='image' AND [[page]].[[icon]]!=''
-				AND [[page]].[[icon]] IN ({:fileId},{:fileAddress}) LIMIT 1
-		) OR EXISTS(
-			SELECT 1 FROM {{leafen_pages}} AS [[page]] INDEXED BY [[idx_leafen_pages_cover]]
-			JOIN {{leafen_files}} AS [[file]] ON [[file]].[[id]]={:fileId}
-				AND [[file]].[[workspace]]=[[page]].[[workspace]]
-				AND [[file]].[[authority_state]]={:authority} AND [[file]].[[created_by]]!=''
-			WHERE [[page]].[[cover]]!='' AND [[page]].[[cover]] IN ({:fileId},{:fileAddress}) LIMIT 1
-		) OR EXISTS(
-			SELECT 1 FROM {{leafen_page_duplication_files}} AS [[duplicate]]
-			JOIN {{leafen_page_duplication_jobs}} AS [[detail]]
-				ON [[detail]].[[job_id]]=[[duplicate]].[[job_id]]
-			JOIN {{leafen_jobs}} AS [[base]] ON [[base]].[[id]]=[[detail]].[[job_id]]
-			WHERE [[duplicate]].[[target_file_id]]={:fileId} AND [[duplicate]].[[status]]='copied'
-				AND [[detail]].[[phase]] IN ('copying','publishing')
-				AND [[base]].[[status]]='queued' LIMIT 1
-		) OR EXISTS(
-			SELECT 1 FROM {{leafen_block_copy_files}} AS [[carried]]
-			JOIN {{leafen_jobs}} AS [[base]] ON [[base]].[[id]]=[[carried]].[[job_id]]
-			WHERE [[carried]].[[target_file_id]]={:fileId} AND [[carried]].[[status]]='copied'
-				AND [[base]].[[status]]='queued' LIMIT 1
-		) OR ` + heldIconFileReferenceSQL + ` OR ` + notionReference).Bind(dbx.Params{
+	err := app.DB().NewQuery(`SELECT ` + productFileHeldSQL("{:fileId}", "{:fileAddress}",
+		"(SELECT [[workspace]] FROM {{leafen_files}} WHERE [[id]] = {:fileId})", history)).Bind(dbx.Params{
 		"fileId": fileID, "fileAddress": productFilePresentationWithID(productFilePresentationPrefix, fileID),
-		"authority": fileAuthorityWorkspace, "uploadCompleted": fileUploadStatusCompleted,
 	}).Row(&found)
 	return found == 1, err
 }

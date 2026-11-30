@@ -43,6 +43,34 @@ func duplicateMCPPage(
 	if pageID == "" || len(pageID) > maxWorkspacePermissionIdentifierLength {
 		return nil, notionMCPDuplicatePageOutput{}, mcpInvalid("page_id names the page to copy")
 	}
+	// A database of its own is copied as its page is, by the screen's Duplicate (mcp_moved_databases.go).
+	if own, _, err := mcpMoveTargetsAsPages(app, []string{pageID}, []string{input.PageID}, false); err != nil {
+		return nil, notionMCPDuplicatePageOutput{}, err
+	} else {
+		pageID = own[0]
+	}
+	// A database's template is copied into its template list, as its menu's Duplicate does (mcp_template_targets.go).
+	if template, found, err := mcpTemplateNamed(app, pageID); err != nil {
+		return nil, notionMCPDuplicatePageOutput{}, failedBecause(errMCPToolFailed, err)
+	} else if found {
+		// Sent again with its key, the call answers with the copy it made (mcp_tool_idempotency.go).
+		seed, keyed := mcpKeyedCallSeed(ctx, "notion-duplicate-page")
+		copyID := mcpKeyedPageID(seed, keyed, "template-copy:"+template.ID)
+		copied := notionMCPDuplicatePageOutput{PageID: copyID, PageURL: mcpPageAddress(app, authority, copyID)}
+		if keyed {
+			_, made, err := mcpTemplateNamed(app, copyID)
+			if err != nil {
+				return nil, notionMCPDuplicatePageOutput{}, failedBecause(errMCPToolFailed, err)
+			}
+			if made {
+				return nil, copied, nil
+			}
+		}
+		if err := mcpTemplateChange(ctx, template, databaseToolbarConfigMutationOperation{Kind: "duplicateTemplate", TargetTemplateID: &copyID}); err != nil {
+			return nil, notionMCPDuplicatePageOutput{}, err
+		}
+		return nil, copied, nil
+	}
 	// The source needs only read access, as a current duplication fences its
 	// writes; admitPageDuplicationFrom remains the single owner of mutation
 	// authorization; MCP copies regardless of page locks, as Notion's API does.
@@ -50,13 +78,14 @@ func duplicateMCPPage(
 	if err != nil {
 		return nil, notionMCPDuplicatePageOutput{}, mcpPageDuplicationError(err)
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: authorization.Workspace.WorkspaceID,
 	}, permissionWorkspaceWrite)
 	if err != nil || workspace.WorkspaceID != authorization.Workspace.WorkspaceID {
 		return nil, notionMCPDuplicatePageOutput{}, mcpRefusedUnlessStorage(errMCPOutsideConnection, err)
 	}
-	requestID := mcpPageDuplicationRequestID(authority)
+	// A copy's request is named by the call's key, sent again, as the first named it.
+	requestID := mcpPageDuplicationRequestID(ctx, authority)
 	if isDatabaseRowPageRecord(authorization.Page) {
 		return duplicateMCPDatabaseRowPage(ctx, app, authority, pageID, requestID)
 	}
@@ -99,15 +128,16 @@ func duplicateMCPDatabaseRowPage(
 	_, _, err = persistence.copyDatabaseRowPage(ctx, app, authority.PrincipalID, rowID, databaseRowPageActionInput{
 		RequestID: requestID, ExpectedAuthorityRevision: preliminary.AuthorityRevision,
 	}, preliminary)
-	if err != nil {
-		return nil, notionMCPDuplicatePageOutput{}, mcpDatabasePageError(err)
-	}
 	copyID := databaseRowPageDuplicateRowID(authority.PrincipalID, rowID, requestID)
+	if err != nil {
+		// Its sub-items more than one change takes, the copy may be made short of some (mcp_made_unfinished.go).
+		return nil, notionMCPDuplicatePageOutput{}, mcpRowCopyMadeUnfinished(app, authority, copyID, mcpDatabasePageError(err))
+	}
 	return nil, notionMCPDuplicatePageOutput{PageID: copyID, PageURL: mcpPageURL(authority, copyID)}, nil
 }
 
-func mcpPageDuplicationRequestID(authority mcpAuthority) string {
-	seed := mcpCallSeed()
+func mcpPageDuplicationRequestID(ctx context.Context, authority mcpAuthority) string {
+	seed, _ := mcpKeyedCallSeed(ctx, "notion-duplicate-page")
 	prefixDigest := sha256.Sum256([]byte(
 		"leafen:mcp-page-duplication-connection:v1\x00" + authority.ConnectionID,
 	))

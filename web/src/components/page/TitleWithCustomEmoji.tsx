@@ -1,7 +1,7 @@
 import { Fragment, useMemo, type ReactNode } from "react";
 import { PlaceLine } from "@/components/PlaceLine";
 import { InlineCustomEmoji } from "@/components/editor/InlineCustomEmoji";
-import { namesOtherPages, plainTitlePieces, titleCustomEmojiPieces } from "@/lib/closedMentions";
+import { namesReadNow, plainTitlePieces, titleCustomEmojiPieces } from "@/lib/closedMentions";
 import type { Place } from "@/lib/pagePath";
 import { useMentionedPageNames, useNamedPage, usePageName, type HeldPageName } from "@/lib/pageNames";
 import type { TextSpan } from "@/lib/types";
@@ -44,13 +44,14 @@ type NamedPage = Parameters<typeof usePageName>[0];
 /**
  * A page's name as every place shows it, "" for none, by the owner of pages'
  * names (lib/pageNames.ts): read again as the page is renamed anywhere, and
- * as a page or database its title mentions is renamed — the titles kept for
- * mentions tell of it (setMentionPageTitles) — as Notion's sidebar row and
- * search result follow the name (closedMentions.ts).
+ * as a page, database or person its title mentions is renamed — the titles
+ * kept for mentions tell of it (setMentionPageTitles), the people directory
+ * of a person's — as Notion's sidebar row and search result follow the name
+ * (closedMentions.ts).
  */
 export function usePageDisplayTitle(page: NamedPage) {
   const named = useNamedPage(page as (NonNullable<NamedPage> & HeldPageName) | null | undefined);
-  usePeopleDirectoryRevision(namesOtherPages(named?.titleSpans));
+  usePeopleDirectoryRevision(namesReadNow(named?.titleSpans));
   useMentionedPageNames(named?.titleSpans);
   return usePageName(named);
 }

@@ -27,6 +27,9 @@ function hashed(text: string) {
  * each time it draws the table, whatever the options' colors; here they keep
  * one color while the window is open. A new table no column is the title of
  * shows no table but "미리보기 사용 불가" and why, as Notion's (seen 2026-11-12).
+ * A date column whose days of two numbers its cells don't settle the order of
+ * (csvColumnDayOrder) is named above the table with how it reads them — a
+ * line Notion's preview hasn't, whose import reads each cell on its own.
  */
 export function CsvImportPreview({ title, columns, rows }: {
   title: string;
@@ -57,7 +60,7 @@ export function CsvImportPreview({ title, columns, rows }: {
         );
       }
       case "date": {
-        const day = readCSVImportDate(text);
+        const day = readCSVImportDate(text, column.dayOrder?.dayFirst);
         return day ? formatDate(day, { dateFormat: "full" }) : "";
       }
       case "select":
@@ -80,6 +83,7 @@ export function CsvImportPreview({ title, columns, rows }: {
         return text;
     }
   };
+  const unsettled = (columns ?? []).filter((column) => column.dayOrder?.unsettled);
   if (columns && !columns.some((column) => column.title)) {
     return (
       <section className={styles.preview} aria-label={t("importDialog:csvWindow.preview")} data-csv-preview="true"
@@ -104,6 +108,17 @@ export function CsvImportPreview({ title, columns, rows }: {
           <div className={styles.previewViews}>
             <span className={styles.previewTab}><TableIcon size="small" aria-hidden="true" />{t("importDialog:csvWindow.tableView")}</span>
           </div>
+          {unsettled.length ? (
+            <div className={styles.dayOrders} data-csv-day-orders="true">
+              {unsettled.map((column) => (
+                <p key={column.key}>{t(column.dayOrder?.unsettled === "mixed" ? "importDialog:csvWindow.dayOrderMixed" : "importDialog:csvWindow.dayOrderBoth", {
+                  column: column.name,
+                  order: t(column.dayOrder?.dayFirst ? "importDialog:csvWindow.dayFirst" : "importDialog:csvWindow.monthFirst"),
+                })}</p>
+              ))}
+              <p>{t("importDialog:csvWindow.dayOrderHint")}</p>
+            </div>
+          ) : null}
           <div className={styles.previewTable}>
             <table>
               <thead>

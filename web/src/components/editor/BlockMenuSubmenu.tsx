@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, type KeyboardEvent, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { GraphBlockType } from "@/contentGraph";
@@ -17,6 +17,7 @@ import { BlockIcon } from "./BlockIcon";
 import { BLOCK_HANDLE_BACKGROUND_COLORS, BLOCK_HANDLE_COLORS } from "./blockHandleModel";
 import { blockTurnChoiceLabel } from "./blockItemLabels";
 import { blockTurnChoices, type BlockTurnChoice } from "./blockTurnInto";
+import { mediaTurn } from "./blockFileMenuModel";
 import { storedEditorColor } from "./colorMemory";
 import { TurnRowTip } from "./TurnRowTip";
 import styles from "./editorStyles.generated.module.css";
@@ -24,6 +25,7 @@ import { useSidebarLayout } from "@/components/shell/AppShell";
 import { PhoneMenuHeader } from "./PhoneMenuHeader";
 import phoneStyles from "./PhoneMenu.module.css";
 import { inlineEndKey } from "@/lib/readingDirection";
+import { useTurnPageInRow } from "./turnPageInRow";
 
 export type BlockSubmenu = "turn" | "color" | "direction" | "more" | "duplicate" | "align" | "openWith" | "listFormat" | "language";
 
@@ -93,11 +95,14 @@ export function blockSubmenuChoices(kind: BlockSubmenu, source: BlockSubmenuSour
   return { label, items };
 }
 
-/** A submenu row's own mark: a turn's block, a direction's arrows, an entry's icon. */
-export function blockSubmenuGlyph(item: Choice, activeType: GraphBlockType | "mixed") {
-  // A file row's turns each show the turn mark, as Notion's (seen 2026-11-07: "PDF", "임베드").
-  return item.turn && activeType === "file" ? <TurnIntoIcon size="regular" />
-    : item.turn ? <BlockIcon type={item.turn.placeIn ? "link_to_page" : item.turn.type} size="regular" />
+/** A turn's mark: the turn mark for a media or file block's own (mediaTurn), else the block it makes. */
+export function turnChoiceMark(turn: BlockTurnChoice) {
+  return mediaTurn(turn) ? <TurnIntoIcon size="regular" /> : <BlockIcon type={turn.placeIn ? "link_to_page" : turn.type} size="regular" />;
+}
+
+/** A submenu row's own mark: a turn's (turnChoiceMark), a direction's arrows, an entry's icon. */
+export function blockSubmenuGlyph(item: Choice) {
+  return item.turn ? turnChoiceMark(item.turn)
     : item.direction ? (() => { const Icon = DIRECTION_ICONS[item.direction]; return <Icon size="regular" />; })()
     : item.entry ? item.entry.icon : null;
 }
@@ -114,7 +119,7 @@ export function BlockColorSwatch({ color, className, chosen }: { color: string; 
 /** Aria owns focus, hover, press and nested keys. Native choices/checked
  * values and the page destination command stay with the block owner. */
 export function BlockMenuSubmenu({ kind, main, mainPlace, triggerRef, menuRef: ref, menuOptions, focusOnOpen, openedByKeys,
-  activeColor, activeType, selectionCount, onBack, onClose, onColor, turnInto, onPageIn, direction, entries, choices, alignment, listFormat, language }: {
+  activeColor, activeType, selectionCount, onBack, onClose, onColor, turnInto, onPageIn, direction, entries, choices, alignment, listFormat, language, onKeys }: {
   kind: BlockSubmenu; main: RefObject<HTMLDivElement | null>; mainPlace?: { left: number; top: number };
   triggerRef: RefObject<HTMLButtonElement | null>; menuRef: RefObject<HTMLDivElement | null>;
   menuOptions: NonNullable<Parameters<typeof useNativeMenu>[0]["menuOptions"]>; focusOnOpen: boolean;
@@ -129,10 +134,11 @@ export function BlockMenuSubmenu({ kind, main, mainPlace, triggerRef, menuRef: r
   alignment?: { active: "left" | "center" | "right"; onSelect(value: "left" | "center" | "right"): void };
   listFormat?: BlockListFormat;
   language?: BlockListFormat;
+  /** The menu's own keys (rows' and the block's), heard in the list beside it too. */
+  onKeys?(event: KeyboardEvent<HTMLElement>): void;
 }) {
   const { t } = useTranslation("blockHandle");
   const { phone } = useSidebarLayout(true);
-  const pageInRef = useRef<HTMLButtonElement>(null);
   const [recent] = useState(() => kind === "color" ? storedEditorColor() : null);
   const { label, items } = blockSubmenuChoices(kind, { activeColor, activeType, selectionCount, direction, entries, choices, alignment, listFormat, language },
     t, { phone, recent });
@@ -151,12 +157,7 @@ export function BlockMenuSubmenu({ kind, main, mainPlace, triggerRef, menuRef: r
       // opened (2026-11-09: from "색" on to "전환" opened nothing; Notion's
       // opens it).
       shouldRestoreFocus: () => !main.current?.querySelector('[aria-expanded="true"]') });
-  function openPageIn() {
-    const row = pageInRef.current, menu = ref.current;
-    if (!onPageIn || !row || !menu) return false;
-    onPageIn({ row: row.getBoundingClientRect(), menu: menu.getBoundingClientRect(), returnFocusRef: pageInRef, onLeaveList: onBack });
-    return true;
-  }
+  const pageIn = useTurnPageInRow(onPageIn, ref, onBack), openPageIn = pageIn.open;
   // It opens lighting its first row however it was opened, the block's own
   // choice keeping only its check, as Notion's "전환" and "색" (seen
   // 2026-11-14 and again 2026-11-15 at 1440, after the press only: a heading's
@@ -206,7 +207,7 @@ export function BlockMenuSubmenu({ kind, main, mainPlace, triggerRef, menuRef: r
     groups.at(-1)!.items.push(item);
   }
   const row = (item: Choice) => (
-        <NativeMenuItem key={item.id} state={picker.state} itemKey={item.id} buttonRef={item.id === "align" && kind === "more" ? alignRef : item.turn?.placeIn ? pageInRef : undefined}
+        <NativeMenuItem key={item.id} state={picker.state} itemKey={item.id} buttonRef={item.id === "align" && kind === "more" ? alignRef : item.turn?.placeIn ? pageIn.rowRef : undefined}
           className={phone ? phoneStyles.row : item.color ? styles.colorItem : styles.turnItem} data-block-menu-item role={item.entry && kind !== "align" && kind !== "language" ? "menuitem" : "menuitemradio"}
           aria-checked={item.entry && kind !== "align" && kind !== "language" ? undefined : item.checked} data-submenu-row={item.id}
           data-submenu={item.id === "align" && kind === "more" ? "align" : undefined}
@@ -218,7 +219,7 @@ export function BlockMenuSubmenu({ kind, main, mainPlace, triggerRef, menuRef: r
             {item.color ? <BlockColorSwatch color={item.backgroundDefault ? "default_background" : item.color}
               className={phone ? phoneStyles.swatch : undefined} chosen={phoneChosen(item)} />
               : kind === "duplicate" || kind === "listFormat" ? null : <span className={styles.turnGlyph} aria-hidden="true">
-                {blockSubmenuGlyph(item, activeType)}
+                {blockSubmenuGlyph(item)}
               </span>}
             <span {...labelProps} className={item.color ? undefined : styles.turnName}>{item.label}</span>
             {item.id === "align" && kind === "more" ? <ChevronRight size="small" aria-hidden="true" /> : null}
@@ -235,13 +236,14 @@ export function BlockMenuSubmenu({ kind, main, mainPlace, triggerRef, menuRef: r
       style={place ? popoverPlacementStyle(place) : { visibility: "hidden" }}
       data-moved-by={moved ?? undefined}
       onPointerMove={event => { if (pointerMoved(event)) setMovedBy(keysLead() ? "keys" : "pointer"); }}
+      onKeyDownCapture={onKeys}
       onKeyDown={event => {
         if (event.key === "Escape") { routeOverlayKeyDown(event); return; }
         if (isMenuMoveKey(event.key)) setMovedBy("keys");
         if (event.key === inlineEndKey(event.currentTarget) && choice?.id === "align" && kind === "more" && alignment) {
           event.preventDefault(); event.stopPropagation(); nestedAlign.state.open("first"); return;
         }
-        if (event.key === inlineEndKey(event.currentTarget) && choice?.turn?.placeIn && openPageIn()) { event.preventDefault(); event.stopPropagation(); return; }
+        if (pageIn.openByKey(event, Boolean(choice?.turn?.placeIn))) return;
         picker.menuProps.onKeyDown?.(event);
       }}>
       {phone ? <PhoneMenuHeader title={kind === "color" ? t("menu.phoneColorTitle") : label} onClose={onClose} /> : null}
@@ -256,7 +258,7 @@ export function BlockMenuSubmenu({ kind, main, mainPlace, triggerRef, menuRef: r
     </div>
     {kind === "more" && alignment && nestedAlign.state.isOpen ? <BlockMenuSubmenu kind="align" main={ref} mainPlace={place ?? undefined}
       triggerRef={alignRef} menuRef={alignMenuRef} activeType={activeType} activeColor={activeColor} selectionCount={selectionCount}
-      onBack={nestedAlign.state.close} onClose={onClose} onColor={onColor} turnInto={turnInto} alignment={alignment}
+      onBack={nestedAlign.state.close} onClose={onClose} onColor={onColor} turnInto={turnInto} alignment={alignment} onKeys={onKeys}
       // Opened by the pointer too, it starts on its first row, as every list beside a block menu's row does.
       menuOptions={nestedAlign.submenuProps} focusOnOpen openedByKeys={nestedAlign.state.focusStrategy !== null} /> : null}
     <TurnRowTip menuRef={ref} choice={choice?.turn} place={place} shown={Boolean(moved)} />

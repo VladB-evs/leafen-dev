@@ -13,6 +13,7 @@ import { useProductPages } from "./product/productPagesContext";
 import { confirmAction } from "./ConfirmActionDialog";
 import { untitledPageDisplayTitle } from "../lib/pageTitle";
 import { plainTitleOf } from "@/lib/closedMentions";
+import { moveRefusalWords } from "@/lib/moveRefusalWords";
 
 /**
  * A page "옮기기" copies to another workspace where it can't move there
@@ -23,9 +24,10 @@ import { plainTitleOf } from "@/lib/closedMentions";
  * page, its body without its values, as Notion's does (seen 2026-10-31).
  * As Notion's, it warns in a card with a mark, a title and two paragraphs;
  * once confirmed the popover closes (`onStarted`), "페이지 복제 중" shows
- * with "무시하기" while the copy is made, and the copy opens. A guest's
- * "페이지 복제 ›" names the workspace itself and asks nothing: no
- * destination puts the copy at the top of its private pages.
+ * with "무시하기" while the copy is made, and the copy opens. The confirmed
+ * card's "복제하기" asks nothing again (`ask` false), and no destination puts
+ * the copy at the top of its private pages. A guest makes no such copy
+ * (pageMenuGuestRows' copyElsewhere).
  */
 export function useMoveCopy(session: Session, movingPage: Page | undefined, workspace: Workspace | undefined, onStarted: () => void) {
   const { t } = useTranslation("moveToDialog");
@@ -55,7 +57,7 @@ export function useMoveCopy(session: Session, movingPage: Page | undefined, work
       toast?.dismissMessage(progress);
       // The organization's sharing security may keep its pages in their workspace.
       const blocked = caught instanceof LeafenApiError && caught.code === organizationErrorCodes.sharingSecurityBlocked;
-      toast?.notify(t(blocked ? "moveToDialog:toast.copyBlockedByOrganization" : "moveToDialog:toast.copyFailed"), "error");
+      toast?.notify(blocked ? t("moveToDialog:toast.copyBlockedByOrganization") : moveRefusalWords(caught, t("moveToDialog:toast.copyFailed")), "error");
     }
   }, [movingPage, onStarted, productPages, session, t, toast, workspace]);
 }

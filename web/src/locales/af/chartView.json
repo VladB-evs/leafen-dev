@@ -31,7 +31,8 @@
     "donut": "Donut",
     "number": "Getal"
   },
-  "dateRangeDays": "{{count}} dae",
+  "dateRangeDays_one": "{{count}} dag",
+  "dateRangeDays_other": "{{count}} dae",
   "empty": "Leeg",
   "legend": "Grafieklegende",
   "missingProperty": "die gestoorde eienskap",

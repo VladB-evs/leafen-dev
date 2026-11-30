@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DocPlainTextIcon, InlineDatabaseIcon } from "@/icons/leafen";
+import { countText } from "@/lib/i18n";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { NativeNotionMigrationLive, NativeNotionMigrationLiveItem } from "../../notionImportWire.generated";
 import styles from "./NotionMoveLive.module.css";
@@ -75,7 +76,7 @@ export function NotionMoveFormats({ live }: { live: NativeNotionMigrationLive })
     <div className={styles.live} data-notion-move-formats>
       <strong>{t("importDialog:migration.liveFormats")}</strong>
       <NotionMoveLive live={live} way="out" />
-      <small>{[t("importDialog:migration.liveFormatsCount", { done: live.done, left: live.left }),
+      <small>{[t("importDialog:migration.liveFormatsCount", { done: countText(live.done), left: countText(live.left) }),
         live.waitSeconds ? t("importDialog:migration.liveWaiting", { seconds: live.waitSeconds }) : ""].filter(Boolean).join(" · ")}</small>
     </div>
   );

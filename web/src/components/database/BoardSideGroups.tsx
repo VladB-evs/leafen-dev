@@ -75,6 +75,7 @@ export function BoardSideGroups({ addGroup, pinned, onUnpin, onMoreGroups, previ
                   <GroupPageGlyph page={group.page} pixels={18} />
                   {statusGroupTitle(group, group.label)
                     ?? (group.color ? <span className={styles.chip} style={chipStyle(group.color)}><span className={styles.chipText}>{group.label}</span></span> : <span>{group.label}</span>)}
+                  {/* Its whole count, never "99+" as a column's (countCap.ts), as Notion's pinned groups (seen 2026-11-30: "A 150"). */}
                   <span className={styles.boardPinnedCount}>{group.rows.length}</span>
                 </button>
                 {onUnpin && <button type="button" className={styles.boardPinnedUnpin} aria-label={t("databaseView:unpinGroup", { name })}

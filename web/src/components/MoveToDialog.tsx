@@ -10,7 +10,7 @@ import { useOpenPageGraphStore } from "@/lib/pageGraphStore";
 import { keepAndSendPageMetadata, optimisticPageMetadata, type NativePageMetadataChange } from "@/lib/nativePageMetadata";
 import { fullPageDatabaseSource } from "@/lib/relationDatabaseSearch";
 import { MOVE_LOAD_MORE_KEY, MoveLoadMoreRow, moveSearchShown } from "./moveSearchWindow";
-import { productRefusalReason } from "@/lib/productErrorPresentation";
+import { moveRefusalWords as moveFailure } from "@/lib/moveRefusalWords";
 import { pathLeavesOwnPages } from "@/lib/pagePathPieces";
 import { usePagePathsAbove } from "@/lib/usePagePathsAbove";
 import { useOverlayLayer } from "@/lib/overlayLayer";
@@ -22,7 +22,7 @@ import {
   appendMovePosition,
   moveDestinations,
   moveListRows,
-  moveTreeChildren, movedOutOfPrivate,
+  moveTreeChildren, movedOutOfPrivate, lockRefused, parentLockHolds,
   pageMap,
   toggledMoveRow,
   type MoveDestination,
@@ -33,7 +33,7 @@ import { MoveDatabaseOption } from "./MoveDatabaseOption";
 import { moveDatabaseLocation, rankedAmongPages } from "./moveSearchOrder";
 import { rememberMoveTarget, useMoveSuggestions } from "./moveSuggestions";
 import { notePageChangeStep } from "./editor/pageUndo";
-import { MoveWorkspacePicker } from "./MoveWorkspacePicker";
+import { MoveWorkspacePicker, moveWorkspaces } from "./MoveWorkspacePicker";
 import { useMoveToWorkspace } from "./useMoveToWorkspace";
 import { putPageBackShown, useDatabasePageMove } from "./useDatabasePageMove";
 import { databasePageSourceShown, movePagesIntoDatabaseShown, showRowAsPage, withPagesUnder } from "./pagesIntoDatabase";
@@ -79,15 +79,6 @@ export type MoveToDialogRow = {
 
 const NO_PAGES: readonly string[] = [];
 
-
-/** "〈이름〉의 변경된 위치는 …", or by count when the page has no name or more
-    went with it, as Notion's ("페이지 1개의 변경된 위치는 …", seen 2026-11-07). */
-// A refused move says why, as every screen says the server's reason
-// (productErrorPresentation); a move that failed otherwise says it failed.
-function moveFailure(error: unknown, failed: string): string {
-  return productRefusalReason(error, "contentGraph.update") || failed;
-}
-
 /** Where a move went, as its notice names it: a page (its "이동" opens it) or a place's top, in its teamspace or none. */
 type MovedPlace = { label: string; pageId: string; top?: boolean; teamspaceId?: string };
 
@@ -98,6 +89,8 @@ function goToAction(t: (key: string) => string, place: MovedPlace, moved: string
   return place.top ? [] : [{ label: t("moveToDialog:toast.go"), onClick: () => pushRoute(pageHref(place.pageId || moved)) }];
 }
 
+/** "〈이름〉의 변경된 위치는 …", or by count when the page has no name or more
+    went with it, as Notion's ("페이지 1개의 변경된 위치는 …", seen 2026-11-07). */
 function movedNotice(t: (key: string, options?: Record<string, unknown>) => string, page: { title: string }, place: string, count: number) {
   return count > 1 || !page.title
     ? t("moveToDialog:toast.movedCountTo", { count, place })
@@ -158,9 +151,9 @@ export function MoveToDialog({
   // they may add to there.
   const listWorkspaceId = targetWorkspaceId || workspaceId;
   const copying = listWorkspaceId !== workspaceId;
-  const workspaces = productPages?.workspaces ?? [];
+  const workspaces = moveWorkspaces(productPages?.workspaces, workspaceId);
   const copyTo = useMoveToWorkspace(session, movingPage, workspaces.find((workspace) => workspace.id === listWorkspaceId), Boolean(row), () => close());
-  const places = useMovePlaces(session, listWorkspaceId);
+  const places = useMovePlaces(session, listWorkspaceId, movingPage);
   // Before a search, the pages last moved into and visited there are suggested (moveDestinations).
   const { recentPageIds, movedToPageIds } = useMoveSuggestions(session, listWorkspaceId);
   const listPagesById = useMemo(
@@ -178,9 +171,9 @@ export function MoveToDialog({
     () => ({ ...listPagesById, ...remotePagesById }),
     [listPagesById, remotePagesById],
   );
-  const sourceParentLocked = Boolean(
-    movingPage?.parentId && searchablePagesById[movingPage.parentId]?.isLocked,
-  );
+  // Under a page locked for the reader in this tab it stays (parentLockHolds).
+  const sourceParentLocked = Boolean(movingPage && parentLockHolds(movingPage, (id) => searchablePagesById[id]));
+
   // A page under a database's page is placed by the path the server names
   // (pagePathPieces.ts), as in search; the list asks for its pages' below.
   const pathsRead = usePagePathsAbove([]);
@@ -462,7 +455,7 @@ export function MoveToDialog({
     }
     if (destination.type === "page" && !destination.inside) rememberMoveTarget(session, workspaceId, destination.id);
     if (row) {
-      if (destination.type === "page" && destination.page.isLocked) {
+      if (destination.type === "page" && lockRefused(destination.page, true)) {
         onStatus?.(t("moveToDialog:toast.locked"), "error");
       } else if (destination.type === "page" && destination.page.kind === "database") {
         // A full-page database takes the row into its data source, read behind the press.
@@ -492,7 +485,7 @@ export function MoveToDialog({
       onStatus?.(t("moveToDialog:toast.lockedParent"), "error");
       return;
     }
-    if (destination.type === "page" && destination.page.isLocked) {
+    if (destination.type === "page" && lockRefused(destination.page, false)) {
       onStatus?.(t("moveToDialog:toast.locked"), "error");
       return;
     }
@@ -565,10 +558,10 @@ export function MoveToDialog({
   const picker = useNativeAutocomplete({ items: choices, query, onQuery: setQuery, inputRef, listRef: resultsRef,
     popoverRef: dialogRef, label: t("moveToDialog:search.label"), open: Boolean(movingPage),
     disabledKeys: choices.filter(choice => choice.disabled).map(choice => choice.key), commitTab: false, ...MOVE_LIST_KEYS,
-    // No suggestion is chosen until an arrow key comes to one, the pointer
-    // grounding the one under it apart; a search's first result is, dimmed
-    // or not (MOVE_LIST_KEYS), as Notion's (seen 2026-11-05, 2026-11-14).
-    highlightFirst: query.trim().length > 0,
+    // Opened, no suggestion is chosen until an arrow key comes to one; a
+    // search's first result is, dimmed or not (MOVE_LIST_KEYS), and the first
+    // suggestion once the search is cleared, as Notion's (seen 2026-11-29).
+    highlightFirst: "searched",
     keyOf: choice => choice.key, textOf: choice => choice.label, onPick: choice => {
       if (choice.destination) void choose(choice.destination);
       else if (choice.database) void chooseDatabase(choice.database);

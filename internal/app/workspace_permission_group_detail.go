@@ -211,7 +211,7 @@ func changeWorkspacePermissionGroup(event *core.RequestEvent) error {
 		}
 		now := time.Now().UTC().UnixMilli()
 		if input.Icon != nil && icon != before.Icon {
-			if !checkHeldIconFile(txApp, workspaceID, icon) {
+			if !checkHeldIconFile(txApp, workspaceID, access.PrincipalID, icon) {
 				return errWorkspacePermissionGroupIcon
 			}
 			if _, err := txApp.DB().NewQuery(`

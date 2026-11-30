@@ -1,0 +1,148 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "О програму Leafen",
+      "preferences": "Поставке…",
+      "restartToUpdate": "Поново покрени и примени ажурирање",
+      "checkForUpdates": "Провери ажурирања…",
+      "downloadingUpdate": "Преузимање ажурирања ({{percent}}%)",
+      "services": "Услуге",
+      "hide": "Сакриј Leafen",
+      "hideOthers": "Сакриј остале",
+      "showAll": "Прикажи све",
+      "quitWithoutSavingTabs": "Изађи без чувања картица",
+      "quit": "Изађи",
+      "exitWithoutSavingTabs": "Изађи без чувања картица",
+      "exit": "Изађи"
+    },
+    "file": {
+      "title": "Датотека",
+      "newTab": "Нова картица",
+      "newWindow": "Нови прозор",
+      "reopenClosedTab": "Поново отвори последњу затворену картицу",
+      "closeTab": "Затвори картицу",
+      "print": "Штампај…"
+    },
+    "edit": {
+      "title": "Уређивање",
+      "undo": "Опозови",
+      "redo": "Понови",
+      "cut": "Исеци",
+      "copy": "Копирај",
+      "copyPageLink": "Копирај везу до тренутне странице",
+      "copyPageName": "Копирај назив тренутне странице",
+      "paste": "Налепи",
+      "pasteAndMatchStyle": "Налепи и усклади стил",
+      "selectAll": "Изабери све",
+      "speech": "Говор",
+      "startSpeaking": "Почни изговарање",
+      "stopSpeaking": "Заустави изговарање"
+    },
+    "view": {
+      "title": "Приказ",
+      "reload": "Освежи",
+      "forceReload": "Принудно освежавање",
+      "developerTools": "Прикажи алатке за програмере",
+      "sidebar": "Прикажи/сакриј бочну траку",
+      "zoomIn": "Увећај",
+      "zoomOut": "Умањи",
+      "actualSize": "Стварна величина",
+      "fullScreen": "Укључи/искључи цео екран"
+    },
+    "history": {
+      "title": "Историја",
+      "back": "Назад",
+      "forward": "Напред"
+    },
+    "window": {
+      "title": "Прозор",
+      "minimize": "Минимизуј",
+      "zoom": "Увећај",
+      "maximize": "Максимизуј",
+      "previousTab": "Прикажи претходну картицу",
+      "nextTab": "Прикажи следећу картицу",
+      "bringAllToFront": "Доведи све у први план"
+    },
+    "help": {
+      "title": "Помоћ",
+      "troubleshooting": "Решавање проблема",
+      "showLogsInFinder": "Прикажи дневнике у Finder-у",
+      "showLogsInExplorer": "Прикажи евиденције у програму Експлорер",
+      "openConsole": "Отвори конзолу",
+      "documentation": "Отвори помоћ и документацију",
+      "whatsNewMac": "Отвори шта је ново у програму Leafen за macOS",
+      "whatsNewWindows": "Отвори шта је ново у Leafen-у за Windows"
+    }
+  },
+  "update": {
+    "noConnection": "Није могуће доћи до сервера за ажурирање. Проверите интернет везу, па покушајте поново мало касније.",
+    "latest": "Ова копија програма Leafen је најновија верзија.",
+    "downloading": "Новија верзија програма Leafen се преузима у позадини. Када буде спремна, мени апликације ће понудити поновно покретање са њом.",
+    "available": "Доступна је нова верзија Leafen-а. Ажурирајте је из Microsoft Store-а или преузмите нови zip.",
+    "openDownloadPage": "Отворити страницу за преузимање?"
+  },
+  "tray": {
+    "serving": "Сервирање радног простора",
+    "toggleCommandSearch": "Пребаци претрагу команди",
+    "changeCommandSearchKey": "Промени пречицу за претрагу команди",
+    "menuBarIcon": "Прикажи Leafen на траци менија",
+    "quit": "Напусти Leafen",
+    "launch": "Подешавања покретања",
+    "openAtLogin": "Отвори Leafen при пријави",
+    "quickSearch": "Омогући брзу претрагу",
+    "keepInBackground": "Задржи у позадини",
+    "showImmediately": "Прикажи одмах"
+  },
+  "tabs": {
+    "newTab": "Нова картица",
+    "back": "Назад",
+    "forward": "Напред",
+    "openSidebar": "Отвори бочну траку",
+    "closeSidebar": "Затвори бочну траку",
+    "closeTab": "Затвори картицу, {{title}}",
+    "untitled": "Картица",
+    "appMenu": "Мени апликације",
+    "inbox": "Пријемно сандуче",
+    "compose": "Ново",
+    "untitledGroup": "Група без назива",
+    "groupHead_one": "{{name}}, {{count}} картица",
+    "groupHead_few": "{{name}}, {{count}} картице",
+    "groupHead_other": "{{name}}, {{count}} картица",
+    "expandGroup": "Прошири {{name}}",
+    "collapseGroup": "Скупи {{name}}"
+  },
+  "caption": {
+    "minimize": "Минимизирај",
+    "maximize": "Максимизирај",
+    "restore": "Врати",
+    "close": "Затвори"
+  },
+  "text": {
+    "addToDictionary": "Додај у речник",
+    "disableSpellCheck": "Искључи проверу правописа",
+    "enableSpellCheck": "Укључи проверу правописа",
+    "openLinkInNewTab": "Отвори везу у новом табу",
+    "openLinkInNewWindow": "Отвори везу у новом прозору",
+    "openLinkInBrowser": "Отвори везу у прегледачу",
+    "copyEmail": "Копирај адресу е-поште",
+    "copyLink": "Копирај везу",
+    "copyImage": "Копирај слику",
+    "copyImageAddress": "Копирај адресу слике",
+    "lookUp": "Потражи „{{text}}“",
+    "searchWithGoogle": "Претражи на Google-у"
+  },
+  "panel": {
+    "imageFiles": "Датотеке слика",
+    "audioFiles": "Аудио датотеке",
+    "videoFiles": "Видео датотеке",
+    "customFiles": "Прилагођене датотеке",
+    "extensionFile": "{{kind}} датотека (.{{extension}})",
+    "format": "Формат:",
+    "allFiles": "Све датотеке"
+  },
+  "fatal": {
+    "windowFailed": "Leafen није могао да отвори свој прозор: {{error}}",
+    "webviewMissing": "Лифену је потребан Microsoft Edge WebView2 Runtime да би отворио прозор. Изаберите ОК да отворите страницу која га нуди, инсталирајте га и поново отворите Лифен."
+  }
+}

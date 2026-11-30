@@ -10,7 +10,7 @@ import { usePointedByMove } from "@/lib/pointerHover";
 import { rememberCodeBlockLanguage } from "@/lib/blockDefaults";
 import { CodeWrapIcon, Copy, DotsHorizontal } from "@/icons/leafen";
 import { blockItemText } from "./blockItemLabels";
-import { codeLanguageOptions, PLAIN_TEXT_CODE_LANGUAGE } from "./codeLanguages";
+import { codeLanguageOptions, codeLanguageSearchRank, PLAIN_TEXT_CODE_LANGUAGE } from "./codeLanguages";
 import { openBlockToolMenu } from "./editorCommands";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { focusEditable, focusEditableNextFrame } from "./focus";
@@ -168,6 +168,7 @@ export function CodeBlock({
             ariaLabel: blockItemText("code.searchLanguage"),
             placeholder: blockItemText("code.searchLanguage"),
             noResultsLabel: blockItemText("code.noLanguage"),
+            rank: codeLanguageSearchRank,
           }}
           onChange={(next) => {
             adapter.updateBlock(block, { language: next });
@@ -252,9 +253,16 @@ export function CodeBlock({
         </div>
       </div>
       {showsDiagram ? (
-        <div ref={previewRef} data-mermaid-preview data-format={format} onClick={(event) => {
-          if ((event.target as Element).closest?.("svg")) setExpanded(true);
-        }}>
+        // A press on the diagram is its large view's alone, as Notion's: it puts no caret in the code nor chooses it,
+        // so closing the view gives the focus back to nothing (seen 2026-11-29: Chrome 1440, its Escape then a letter
+        // went nowhere; iPhone Safari 402, no caret, keyboard or tool strip). Here the editor took the press first — the
+        // code chosen whole, and the letter typed after the view's Escape replaced it; on a phone the caret at its end,
+        // the keyboard and the caret's tool strip up. The editor hears it after this capture, and leaves it pressed.
+        <div ref={previewRef} data-mermaid-preview data-format={format} contentEditable={false}
+          onMouseDownCapture={(event) => { if ((event.target as Element).closest?.("svg")) event.preventDefault(); }}
+          onClick={(event) => {
+            if ((event.target as Element).closest?.("svg")) setExpanded(true);
+          }}>
           <Suspense
             fallback={(
               <div className={styles.mermaidPreview} contentEditable={false} role="img" aria-label={blockItemText("code.diagramPreview")}>

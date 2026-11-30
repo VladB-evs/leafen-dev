@@ -84,7 +84,6 @@ section.card[data-closable="true"] { padding: 47px 24px 24px; }
   outline: none;
   box-shadow: var(--name-field-ring-focus);
 }
-.card .field[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--danger), 0 0 0 1px var(--danger); }
 .card .error { margin: 4px 0 0; color: var(--danger); font-size: 12px; line-height: 16px; }
 .stack { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 /* A confirmation's buttons stand 28px under what it asks for (an account's or a workspace's deletion). */

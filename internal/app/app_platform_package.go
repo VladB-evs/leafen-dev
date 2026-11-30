@@ -173,6 +173,13 @@ func readAppPackageArchive(archive *zip.Reader, spool string) (appPackage, error
 			Path: name, Size: int64(len(data)), SHA256: hex.EncodeToString(digest[:]), ContentType: appContentType(name), Data: data,
 		})
 	}
+	return appPackageOf(files, signature, total)
+}
+
+// appPackageOf is the package these files make: their fingerprint, the
+// manifest checked against them, the data/ files (which carry their bytes,
+// as the manifest does) and the signature.
+func appPackageOf(files []appPackageFile, signature []byte, total int64) (appPackage, error) {
 	sort.Slice(files, func(left, right int) bool { return files[left].Path < files[right].Path })
 
 	pkg := appPackage{Files: files, Size: total, Hash: appPackageHash(files)}

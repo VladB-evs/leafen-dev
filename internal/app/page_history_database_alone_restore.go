@@ -24,6 +24,10 @@ import (
 type pageHistoryDatabaseScope struct {
 	ContainerID string
 	ViewsOnly   bool
+	// LinkedBy is the version's database that owned the source then and
+	// links it now: the source's views then come back as its tabs, and the
+	// source's properties and rows stay (page_history_linked_source_views.go).
+	LinkedBy string
 }
 
 // holdsView is whether a view is the scope's database's: its own, or for a
@@ -45,7 +49,7 @@ func pageHistoryDatabaseScopes(
 		for sourceID := range state.Databases {
 			scopes[sourceID] = pageHistoryDatabaseScope{}
 		}
-		return scopes, nil
+		return scopes, scopePageHistoryLinkedSources(app, pageID, state, databaseID, scopes)
 	}
 	members := []struct {
 		DataSourceID      string `db:"data_source_id"`
@@ -74,7 +78,7 @@ func pageHistoryDatabaseScopes(
 	if len(scopes) == 0 {
 		return nil, errPageHistoryDatabaseNotThen
 	}
-	return scopes, nil
+	return scopes, scopePageHistoryLinkedSources(app, pageID, state, databaseID, scopes)
 }
 
 // pageHistoryVersionShowsDatabase is whether a version holds one of a

@@ -3,6 +3,7 @@
   "requestFailed": "Vi kunne ikke gennemføre anmodningen. Prøv igen.",
   "serverNotAnswering": "Serveren svarer ikke",
   "writeUncertain": "Serveren svarede ikke, så det er uvist, om det blev gemt. Det læses igen, når du er forbundet.",
+  "writeUncertainTryAgain": "Serveren svarede ikke, så det vides ikke, om det gik igennem. Prøv igen, når den er forbundet.",
   "serverUnreachable": "Kan ikke få forbindelse til serveren. Prøv igen, når der er forbindelse.",
   "readUnanswered": "Kan ikke få forbindelse til serveren. Det læses igen, når du er forbundet.",
   "unreachableOpenPage": "Kunne ikke åbne siden: serveren kan ikke nås.",

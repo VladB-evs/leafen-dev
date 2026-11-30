@@ -11,7 +11,7 @@
     "content": "內容",
     "search": "搜尋"
   },
-  "activeMembersChart": "每日活躍成員；今天 {{count}} 位",
+  "activeMembersChart_other": "每日活躍成員；今天 {{count}} 位",
   "activeMembersOverTime": "隨時間變化的有效成員",
   "engagement": "使用者參與",
   "activeMembersCount_other": "{{count}} 位活躍成員",

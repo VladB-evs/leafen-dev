@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { serverUrl } from "@/lib/serverOrigin";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 import { createDatabaseRowPageService } from "@/lib/databaseRowPageService";
 import { createPageAnalyticsPanelService } from "@/lib/pageAnalyticsPanelService";
 import { pageHref } from "@/lib/navigation";
@@ -21,12 +22,12 @@ import type { Session } from "@/types";
 import type { DatabaseRowMoveTarget, DatabaseRowNotifications } from "./DatabaseRowMenu";
 import { collectContentGraphStructure } from "@/lib/authenticatedContentGraph";
 import { readUntilServerAnswers } from "@/lib/serverReach";
-import { inlineDatabaseFullPageHref } from "@/lib/inlineDatabaseFullPage";
+import { heldRowPathDatabase, holdRowPathDatabase, keptRowPathDatabase, rowPathDatabaseListed } from "@/lib/rowPathDatabaseHere";
 import { dataSourceDisplayTitle } from "@/components/editor/databaseTitles";
 import type { RowPathDatabase } from "./RowPagePath";
-import type { TextSpan } from "@/lib/types";
 import { useProductPages } from "@/components/product/productPagesContext";
 import { useRowContextMenu } from "./useRowContextMenu";
+import { moveRefusalWords } from "@/lib/moveRefusalWords";
 
 /**
  * The inline database a page opened at its own address is in, as a piece of
@@ -35,24 +36,50 @@ import { useRowContextMenu } from "./useRowContextMenu";
  * (2026-11-05: "T / T / 행").
  */
 export function useRowPathDatabase(session: Session, pageId: string, dataSourceId: string, fallbackTitle: string) {
-  const [database, setDatabase] = useState<RowPathDatabase>();
-  const databasePage = useProductPages()?.pages.find(({ id }) => id === pageId)?.kind === "database";
+  const key = `${pageId}\u0000${dataSourceId}`, principalId = session.user.id;
+  const [read, setRead] = useState<{ key: string; database: RowPathDatabase | undefined }>();
+  // A full-page database's page is its piece, and so is a wiki's: its database
+  // is no piece of its own, as the server's path names it and Notion's reads
+  // "… / 〈wiki〉 / 〈page〉" (page_path_route.go).
+  const product = useProductPages(), listed = product?.inlineDatabases;
+  const container = product?.pages.find(({ id }) => id === pageId);
+  const databasePage = container?.kind === "database" || container?.isWiki === true;
   useEffect(() => {
-    setDatabase(undefined);
     if (!pageId || !dataSourceId || databasePage) return;
-    let live = true;
+    let live = true, answered = false;
+    const take = (database: RowPathDatabase | undefined) => { if (live) setRead({ key: `${pageId}\u0000${dataSourceId}`, database }); };
+    // Till the server answers, as the page's copy on this device holds it,
+    // where none is held here yet but from a linked view of it.
+    const held = heldRowPathDatabase(principalId, pageId, dataSourceId);
+    if (!held || held.linked) {
+      void keptRowPathDatabase(principalId, pageId, dataSourceId).then((database) => { if (!answered && database) take(database); });
+    }
     // Its block and source, without the database's rows; read while the server was out of reach, read again once it may answer.
-    const stop = readUntilServerAnswers(() => collectContentGraphStructure(session, pageId, () => live), (read) => {
-      const block = read?.graph.blocks.find(({ type, content }) => type === "inline_database" && content.dataSourceId === dataSourceId);
-      const source = read?.graph.dataSources.find(({ id }) => id === dataSourceId);
-      if (!live || !block || !source) return;
-      const viewId = typeof block.content.viewId === "string" ? block.content.viewId : undefined;
-      setDatabase({ blockId: block.id, title: source.title?.trim() || fallbackTitle, titleSpans: source.titleSpans as TextSpan[] | undefined,
-        icon: { icon: source.icon ?? "", iconType: source.iconType ?? "none" }, href: inlineDatabaseFullPageHref(pageId, block.id, viewId) });
+    const stop = readUntilServerAnswers(() => collectContentGraphStructure(session, pageId, () => live), (graph) => {
+      if (!live || !graph) return;
+      answered = true;
+      take(holdRowPathDatabase(principalId, pageId, dataSourceId, graph.graph, true));
     });
     return () => { live = false; stop(); };
-  }, [dataSourceId, databasePage, fallbackTitle, pageId, session]);
-  return database;
+  }, [dataSourceId, databasePage, pageId, principalId, session]);
+  // From its first frame as last known here — as the page it was just made
+  // in held it, for a page made here (rowMadeHere.ts) — till it is read; one
+  // a linked view showed, as the workspace's list names it.
+  const database = databasePage || !pageId || !dataSourceId ? undefined
+    : read?.key === key ? read.database : heldRowPathDatabase(principalId, pageId, dataSourceId);
+  return useMemo(() => {
+    const named = database && rowPathDatabaseListed(database, listed);
+    return named && (named.title ? named : { ...named, title: fallbackTitle, unnamed: true });
+  }, [database, fallbackTitle, listed]);
+}
+
+/**
+ * The name of the source a database's page is in, as its path names it: its
+ * database's while that holds one, the source's own under it while it holds
+ * several, as the layout builder is named (severalSourcesRowSourceTitle).
+ */
+export function rowPathSourceTitle(database: RowPathDatabase | undefined) {
+  return database?.several ? database.source?.title : database?.title;
 }
 
 /**
@@ -116,14 +143,15 @@ export function useStandaloneRowMenu({ session, rowId, snapshot, rowTitle, readO
       ];
     };
   }, [dataSourceId, readOnly, session, workspaceId]);
-  async function run(action: () => Promise<unknown>, done: string | null, failed: string, undo?: { label: string; onClick: () => void }) {
+  async function run(action: () => Promise<unknown>, done: string | null, failed: string | ((error: unknown) => string),
+    undo?: { label: string; onClick: () => void }) {
     setBusy(true);
     try {
       await action();
       if (done) notify(done, "success", undo);
       return true;
-    } catch {
-      notify(failed, "error");
+    } catch (error) {
+      notify(typeof failed === "string" ? failed : failed(error), "error");
       return false;
     } finally {
       setBusy(false);
@@ -176,7 +204,7 @@ export function useStandaloneRowMenu({ session, rowId, snapshot, rowTitle, readO
     onDuplicate: async () => { await run(() => service.duplicate(rowId), null, t("rowMenu:toast.couldntDuplicatePage")); },
     onMove: async (_, target, accepted) => {
       await run(() => service.move(rowId, { kind: target.kind ?? "database", id: target.id }, accepted),
-        t("pageTreeItem:movedPage"), t("pageTreeItem:couldntMovePage"));
+        t("pageTreeItem:movedPage"), (error) => moveRefusalWords(error, t("pageTreeItem:couldntMovePage")));
     },
     onPreviewMove: (_, target) => service.previewMove(rowId, { kind: target.kind ?? "database", id: target.id }),
     // The page leaves at the press, as a page sent to the trash does, said so at
@@ -196,18 +224,18 @@ export function useStandaloneRowMenu({ session, rowId, snapshot, rowTitle, readO
       notify(said, "success", { label: t("rowMenu:trashDatabase.restore"), onClick: () => {
         void trashing.then(() => {
           const back = holdRowsGone(store, drawn, true);
-          return writeRowPage(session, rowId, "restore", place).then((done) => back(done === "kept" ? "kept" : false), () => {
+          return writeRowPage(session, rowId, "restore", place).then((done) => back(done === "kept" ? "kept" : false), (error: unknown) => {
             back(true);
-            notify(t("rowMenu:toast.couldntRestorePage"), "error");
+            notify(heldRefusalReason(error) || t("rowMenu:toast.couldntRestorePage"), "error");
           });
         }, () => undefined);
       } });
       try {
         release(await trashing === "kept" ? "kept" : false);
-      } catch {
+      } catch (error) {
         release(true);
         dismissMessage(said);
-        notify(t("rowMenu:toast.couldntMoveToTrash"), "error");
+        notify(heldRefusalReason(error) || t("rowMenu:toast.couldntMoveToTrash"), "error");
         pushRoute(pageHref(rowId));
       }
     },

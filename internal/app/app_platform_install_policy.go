@@ -167,6 +167,10 @@ func appPersonCatalogRoute(event *core.RequestEvent) error {
 	if answer.CanManage, err = isAdministrator(event.App, user.Id); err != nil {
 		return appPlatformFailure(event, err)
 	}
+	unavailable, err := appCatalogUnavailable(event.App, user.Id, answer.CanManage)
+	if err != nil {
+		return appPlatformFailure(event, err)
+	}
 	installed := map[string]bool{}
 	// A stopped app is why its administrator can't use it, not its people
 	// (2026-11-06: a stopped app read "사용할 사람 정하기").
@@ -220,7 +224,8 @@ func appPersonCatalogRoute(event *core.RequestEvent) error {
 			Name: entry.Name, Summary: entry.Summary, Developer: entry.Developer, Category: entry.Category, Reviewed: entry.Reviewed,
 			Network: entry.Network, Risk: entry.Risk, Featured: entry.Featured,
 			Allowed: settings.InstallPolicy == "allowlist" && allowed[entry.ID] == entry.CatalogID,
-			Request: requests[entry.ID], Usable: slugs[entry.ID] != "", Slug: slugs[entry.ID], FullPage: fullPages[entry.ID], Installed: installed[entry.ID], InTrash: inTrash[entry.ID], Stopped: stopped[entry.ID]})
+			Request: requests[entry.ID], Usable: slugs[entry.ID] != "", Slug: slugs[entry.ID], FullPage: fullPages[entry.ID], Installed: installed[entry.ID], InTrash: inTrash[entry.ID], Stopped: stopped[entry.ID],
+			Unavailable: unavailable(entry.ID, slugs[entry.ID] != "", stopped[entry.ID])})
 	}
 	// An app installed from a file is on no list, nor is one its catalog
 	// revoked, and whoever may use it finds it here too.
@@ -233,7 +238,7 @@ func appPersonCatalogRoute(event *core.RequestEvent) error {
 		answer.Apps = append(answer.Apps, appPersonCatalogEntryWire{IconURL: appIconURL(event.App, entry.Install, manifest), ID: entry.Install.AppID, Name: appTextOrEmpty(manifest.Name), Summary: appTextOrEmpty(manifest.Description),
 			Developer: manifest.Developer.Name, Category: manifest.Category, Network: appManifestNetworkKind(manifest), Risk: appManifestRisk(manifest),
 			Usable: slugs[entry.Install.AppID] != "", Slug: entry.Install.Slug, FullPage: fullPages[entry.Install.AppID], Installed: installed[entry.Install.AppID],
-			Stopped: stopped[entry.Install.AppID]})
+			Stopped: stopped[entry.Install.AppID], Unavailable: unavailable(entry.Install.AppID, slugs[entry.Install.AppID] != "", stopped[entry.Install.AppID])})
 	}
 	return event.JSON(http.StatusOK, answer)
 }

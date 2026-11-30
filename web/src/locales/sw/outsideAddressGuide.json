@@ -19,6 +19,10 @@
       "caption": "Simu yako, watu unaofanya nao kazi na programu za AI kama Claude hufungua Leafen kwenye anwani hiyo."
     }
   ],
+  "networkScene": {
+    "title": "Kwa sasa, mtandao huu pekee",
+    "caption": "Kwa sasa, simu na kompyuta zilizo kwenye mtandao mmoja hufungua Leafen. Nje ya mtandao huo, haziwezi kuingia."
+  },
   "mock": {
     "pageTitle": "Hatua za kwanza",
     "unreachable": "Tovuti hii haiwezi kufikiwa",

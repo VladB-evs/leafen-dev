@@ -8,6 +8,8 @@ import { isPackagedClient } from "@/lib/packagedClient";
 import { serverOrigin, setEarlierAddresses, setPublishedAddress } from "@/lib/serverOrigin";
 import { activePair, followPair, openAtPair, pairPageUrl, servesAsPrimary } from "@/lib/standbyPair";
 import { onWindowReturn } from "@/lib/windowReturn";
+import { useAddressNotLeafen } from "@/lib/addressNotLeafen";
+import { isQuickTunnelAddress } from "@/lib/quickTunnelAddress";
 import type { Session } from "@/types";
 import type { WorkspaceMoveOut } from "@/workspaceMoveApi";
 import styles from "../admin/BackupFailureNotice.module.css";
@@ -17,7 +19,7 @@ const PAUSE_CHECK_MS = 15_000;
 
 type Pair = { moved: boolean; movedTo: string; paused: boolean; standbyOf: string; tookOver: string };
 // What the tab that asked tells the others: the pair, and the addresses the config named.
-type Told = { pair: Pair; addresses: { published: string; earlier: string[] } | null };
+type Told = { pair: Pair; addresses: { published: string; earlier: string[]; unreached?: boolean } | null };
 
 function samePair(left: Pair, right: Pair) {
   return left.moved === right.moved && left.movedTo === right.movedTo && left.paused === right.paused
@@ -44,7 +46,8 @@ export function useServerPair(): Pair | null {
         pair: { moved: config.serverMoved === true, movedTo: config.movedTo ?? "", paused: config.serverPaused === true,
           standbyOf: config.standbyOf ?? "", tookOver },
         // A tab that only hears keeps the addresses its links are made with as the reader's.
-        addresses: unreachable ? null : { published: config.publicAddress ?? "", earlier: config.earlierAddresses ?? [] },
+        addresses: unreachable ? null : { published: config.publicAddress ?? "", earlier: config.earlierAddresses ?? [],
+          unreached: config.publicAddressUnreached === true },
       };
       tellTabs(topic, told);
     });
@@ -52,7 +55,7 @@ export function useServerPair(): Pair | null {
       const told = value as Told | undefined;
       if (!live || !told?.pair) return;
       if (!here && told.addresses) {
-        setPublishedAddress(told.addresses.published);
+        setPublishedAddress(told.addresses.published, told.addresses.unreached === true);
         setEarlierAddresses(told.addresses.earlier);
       }
       const next = told.pair;
@@ -110,12 +113,24 @@ export function useServerMovedNotice(session: Session, workspaceId: string | und
     return () => { controller.abort(); stopReturn(); };
   }, [session, workspaceId]);
 
+  // Something other than Leafen answers at this address (a temporary one gone as Leafen started again): the
+  // band says the address doesn't reach Leafen, not that a page is missing or the service failing.
+  const notLeafen = useAddressNotLeafen();
+
   // A page goes on there signed in; the app follows on its own or adds that server.
   const goOnAt = (event: MouseEvent, origin: string, inApp: () => void) => {
     event.preventDefault();
     if (isPackagedClient()) inApp();
     else void openAtPair(origin, session.token);
   };
+  if (notLeafen) {
+    const text = t(isQuickTunnelAddress(serverOrigin()) ? "serverMoved.addressNotLeafenQuick" : "serverMoved.addressNotLeafen");
+    return (
+      <div className={styles.notice} role="alert" data-address-not-leafen>
+        <span className={styles.text} title={text}>{text}</span>
+      </div>
+    );
+  }
   if (pair?.tookOver && !pair.moved) {
     const text = t("serverMoved.tookOver", { address: pair.tookOver });
     const there = pairPageUrl(pair.tookOver);

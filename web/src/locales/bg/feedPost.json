@@ -15,6 +15,7 @@
   "edited": "(редактирана)",
   "replyCount_one": "{{count}} отговор",
   "replyCount_other": "{{count}} отговора",
-  "replyCountMore": "{{count}}+ отговора",
+  "replyCountMore_one": "{{count}}+ отговора",
+  "replyCountMore_other": "{{count}}+ отговора",
   "discussion": "Дискусия"
 }

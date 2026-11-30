@@ -47,8 +47,6 @@
     "duplicateWithContent": "Mazmuni bilan nusxalash",
     "duplicateWithoutContent": "Mazmunsiz nusxalash",
     "duplicateToPrivate": "Shaxsiyga nusxalash",
-    "duplicateToWorkspace": "Nusxalash joyi",
-    "duplicateTo": "Nusxalash joyi",
     "unlockForMe": "Men uchun qulfni ochish",
     "lockForMeAgain": "Men uchun yana qulflash",
     "suggestEdits": "Tahrirlarni taklif qilish",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Ko'rishlar jurnali",
     "send": "Yuborish"
+  },
+  "dimmed": {
+    "copyContents": "To‘liq ruxsatga ega bo‘lmagan mehmon bu sahifa mazmunidan nusxa ko‘chira olmaydi.",
+    "export": "To‘liq ruxsatga ega bo‘lmagan mehmon bu sahifani eksport qila olmaydi.",
+    "move": "Bu sahifani ko‘chirish uchun unga to‘liq ruxsat kerak.",
+    "trash": "Bu sahifani axlat qutisiga koʻchirish uchun yuqoridagi sahifani tahrirlash ruxsati kerak."
   },
   "customize": {
     "pageComments": "Sahifa muhokamalari",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Javoblar va @eslatmalarga obuna bo'ldingiz",
     "copiedLink": "Sahifa havolasi buferga nusxalandi",
     "couldntChangeIcon": "Belgini o'zgartirib bo'lmadi",
+    "couldntChangeCover": "Muqovani oʻzgartirib boʻlmadi",
+    "couldntChangePageStyle": "Sahifa uslubini oʻzgartirib boʻlmadi",
     "couldntCopyLink": "Havolani nusxalab bo'lmadi",
     "couldntUpdateFavorites": "Sevimlilarni yangilab bo'lmadi",
     "couldntDuplicatePage": "Sahifani nusxalab bo'lmadi",
@@ -161,6 +167,7 @@
     "removeTitle": "{{name}}ni olib tashlash",
     "removeDetail": "{{name}}ning bu sahifa bilan ulanishi uziladi. Davom etasizmi?",
     "removeConfirm": "Tasdiqlash",
+    "added": "{{name}} endi bu sahifaga va uning ostidagi sahifalarga ulanadi.",
     "unlinkInheritedTitle": "{{name}}ning ulanishi uzilsin va ota sahifaning ulashish sozlamalariga ergashish to‘xtatilsinmi?",
     "unlinkInheritedDetail": "Bu sahifa ota sahifaning ulashish sozlamalariga ergashishni to'xtatadi va o'z sozlamalarini saqlaydi. Administrator keyinroq ota sahifa sozlamalarini qaytarishi mumkin.",
     "unlinkInheritedConfirm": "Uzish va ajratish",

@@ -19,7 +19,13 @@ import (
 // {"layout":<revision>} when their sidebar layout changed and
 // {"people":true} when the workspace's People did, {"workspaces":true} when
 // a workspace of the person's was renamed or given another icon
-// (workspace_look_follow.go), and {"graphs":[…]} when a page whose content
+// (workspace_look_follow.go), {"server":true} to an administrator when the
+// server's settings changed (server_settings_follow.go), whose open settings
+// then read them again, {"account":true} when the person's own preferences
+// changed elsewhere (account_preferences_follow.go), which their screen then
+// reads again, {"sharing":true} when a page's sharing there changed
+// (page_sharing_follow.go), whose open share window then reads it again, and
+// {"graphs":[…]} when a page whose content
 // its sidebar draws changed (workspace_change_graphs.go), and the screen then
 // asks its short check as before, reads the layout again unless it has that
 // revision, reads its workspaces again, or reads those pages again. Like a
@@ -34,6 +40,7 @@ var workspaceChangeSocketUpgrader = websocket.Upgrader{CheckOrigin: func(*http.R
 
 func registerWorkspaceChangeSocketRoute(event *core.ServeEvent) {
 	event.Router.GET(apiRoot+workspaceChangeSocketPath, serveWorkspaceChangeSocket)
+	registerServerSettingsFollow(event)
 }
 
 func serveWorkspaceChangeSocket(event *core.RequestEvent) error {
@@ -126,7 +133,7 @@ func serveWorkspaceChangeSocket(event *core.RequestEvent) error {
 		// People changed: an open People list reads itself again (a guest's has none).
 		people := end.people && stillMember
 		since, member = after, stillMember
-		if changed || notified || layout != 0 || people || end.workspaces || len(end.graphs) > 0 {
+		if changed || notified || layout != 0 || people || end.workspaces || end.server || end.account || end.sharing || len(end.graphs) > 0 {
 			said := map[string]any{"changed": changed, "notified": notified}
 			if len(end.graphs) > 0 {
 				said["graphs"] = end.graphs
@@ -139,6 +146,15 @@ func serveWorkspaceChangeSocket(event *core.RequestEvent) error {
 			}
 			if end.workspaces {
 				said["workspaces"] = true
+			}
+			if end.server {
+				said["server"] = true
+			}
+			if end.account {
+				said["account"] = true
+			}
+			if end.sharing {
+				said["sharing"] = true
 			}
 			_ = conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
 			if err := conn.WriteJSON(said); err != nil {

@@ -125,12 +125,20 @@ func replaceDatabaseTemplatePageBody(app core.App, templateID, workspaceID, acto
 	}
 	// Its files pass the graph's one check (content_graph_given_body_files.go),
 	// which says what of them it refuses.
-	if err := checkGivenPageBodyBlockFiles(app, workspaceID, blocks); err != nil {
+	if err := checkGivenPageBodyBlockFiles(app, fileGiver{PrincipalID: actorID, WorkspaceID: workspaceID, PageID: templateID}, blocks); err != nil {
 		if refused := (&graphRequestError{}); errors.As(err, &refused) {
 			return databaseToolbarRefused("blocks: %s", refused.message)
 		}
 		return err
 	}
+	// The files its body lets go of can be given back for a while.
+	released := []string{}
+	if err := app.DB().NewQuery(`SELECT DISTINCT [[file_id]] FROM {{leafen_file_references}}
+		WHERE [[page_id]] = {:templateId} AND +[[workspace_id]] = {:workspaceId} AND [[owner_kind]] IN ('block', 'block_trash')`).
+		Bind(dbx.Params{"templateId": templateID, "workspaceId": workspaceID}).Column(&released); err != nil {
+		return err
+	}
+	noteReleasedFiles(app, templateID, released...)
 	for _, statement := range []string{
 		`DELETE FROM {{leafen_file_references}} WHERE [[workspace_id]] = {:workspaceId} AND [[page_id]] = {:templateId}
 			AND [[owner_kind]] IN ('block', 'block_trash')`,

@@ -7,7 +7,8 @@ import { FormulaDate } from "./formulaSyntax";
 import { civilDate, civilAtInstant, civilDateFromParts, civilDays, civilMonth, civilMonths,
   localDate, readWallDateTime, clockAtInstant, readClock } from "@/lib/nativeDate";
 import { toCalendarDate } from "@internationalized/date";
-import { dayFieldText, plainTimeDraft, readsDayFirst, shortTime, twelveHourTime, withoutDirectionMarks } from "../../lib/dateWords";
+import { shortMonthDay } from "./dateShapes";
+import { dayFieldText, plainDateDraft, plainTimeDraft, readFieldDay, readShortMonthDay, shortTime, twelveHourTime, type DayOrder } from "../../lib/dateWords";
 
 const pad2 = (value: number) => String(value).padStart(2, "0");
 
@@ -65,24 +66,19 @@ export function parseDate(value: unknown): Date | null {
   return makeDate(Number(m[1]), Number(m[2]), Number(m[3]));
 }
 
-export function parseDateDraft(
-  value: string,
-  fallbackYear = new Date().getFullYear()
-): Date | null {
-  const raw = value.trim();
+export function parseDateDraft(value: string, fallbackYear = new Date().getFullYear()): Date | null {
+  const raw = plainDateDraft(value).trim();
   if (!raw) return null;
 
-  // Korean display formats round-trip through the date-cell draft inputs:
-  // "2026. 7. 9." (ko-KR toLocaleDateString) and "2026년 7월 9일". Parse them
-  // explicitly — Date.parse support for these is engine-dependent.
+  // Korean display formats round-trip through the date-cell draft inputs ("2026. 7. 9.", "2026년 7월 9일"),
+  // parsed explicitly — Date.parse support for these is engine-dependent.
   const koreanDraft = /^(\d{4})(?:\.|년)\s*(\d{1,2})(?:\.|월)\s*(\d{1,2})(?:\.|일)?\s*$/.exec(raw);
   if (koreanDraft) {
     return makeDate(Number(koreanDraft[1]), Number(koreanDraft[2]), Number(koreanDraft[3]));
   }
 
-  // Numeric drafts must win before parseDate(): its new Date() fallback would
-  // consume "7/4" with V8's default year (2001) and "1/2/99" as 1999,
-  // bypassing fallbackYear and the two-digit-year expansion below.
+  // Numeric drafts must win before parseDate(): its new Date() fallback would consume "7/4" with V8's
+  // default year (2001) and "1/2/99" as 1999, bypassing fallbackYear and the two-digit-year expansion below.
   const numeric = /^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/.exec(raw);
   if (numeric) {
     let year = numeric[3] ? Number(numeric[3]) : fallbackYear;
@@ -90,52 +86,42 @@ export function parseDateDraft(
     return makeDate(year, Number(numeric[1]), Number(numeric[2]));
   }
 
+  // Only with its year written: the engine makes one up otherwise ("Mar 5" is 2001's, "5" May 1, 2001).
+  if (!/\d{4}/u.test(raw)) return null;
   const iso = parseDate(raw);
   if (iso) return iso;
-
   const parsed = new Date(raw);
   if (Number.isNaN(parsed.getTime())) return null;
   return makeDate(parsed.getFullYear(), parsed.getMonth() + 1, parsed.getDate());
 }
 
 export function formatDateInput(date: Date | null): string {
-  if (!date) return "";
-  return date.toLocaleDateString(activeDateLocale(), {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  return date ? date.toLocaleDateString(activeDateLocale(), { month: "short", day: "numeric", year: "numeric" }) : "";
 }
 
-/**
- * A day as the date editor's input writes it: in the property's numeric
- * format, as Notion's editor does ("2023/08/30"), and otherwise as its field
- * reads in the language (dayFieldText).
- */
+/** A day as the date editor's input writes it: in the property's format, as Notion's ("2023/08/30", the short "1월 2"; seen 2026-11-29), the full and relative ones as its field reads in the language (dayFieldText). */
 export function formatDateDraft(date: Date | null, dateFormat?: string): string {
   if (!date) return "";
-  const day = pad2(date.getDate());
-  const month = pad2(date.getMonth() + 1);
-  const year = date.getFullYear();
+  const day = pad2(date.getDate()), month = pad2(date.getMonth() + 1), year = date.getFullYear();
   if (dateFormat === "month_day_year") return `${month}/${day}/${year}`;
   if (dateFormat === "day_month_year") return `${day}/${month}/${year}`;
   if (dateFormat === "year_month_day") return `${year}/${month}/${day}`;
-  return dayFieldText(date);
+  return dateFormat === "short" ? shortMonthDay(date, activeDateLocale()) : dayFieldText(date);
 }
 
-/** A typed day, read first in the property's numeric format, else in the language's order ("1.11.2026" day first in German). */
-export function parseDateDraftIn(value: string, dateFormat?: string, fallbackYear?: number): Date | null {
-  const typed = withoutDirectionMarks(value).trim();
-  const numeric = /^(\d{1,4})[/.-] ?(\d{1,2})[/.-] ?(\d{1,4})\.?$/u.exec(typed);
-  if (numeric) {
-    const [first, second, third] = numeric.slice(1).map(Number);
-    if (numeric[1].length === 4) return makeDate(first, second, third);
-    const dayFirst = dateFormat === "day_month_year" || (!NUMERIC_DAY_FORMATS.has(dateFormat ?? "") && readsDayFirst());
-    if (dayFirst && numeric[3].length >= 2) return makeDate(third < 100 ? third + 2000 : third, second, first);
-  }
-  return parseDateDraft(typed, fallbackYear);
+/**
+ * A typed day, read as a date field reads one: text left as the field wrote `shown` is that day (a short date has no year
+ * to read back); the short format's shape first, in this year as Notion's ("3월 5" typed over 2027-01-02 became 2026-03-05;
+ * seen 2026-11-29); else readFieldDay ("내일", "3월 5일" and "3/5" in the year nearest today; "3월 5" and "5" none).
+ */
+export function parseDateDraftIn(value: string, dateFormat?: string, shown?: Date | null): Date | null {
+  const typed = plainDateDraft(value).trim(), short = dateFormat === "short" ? readShortMonthDay(typed) : null;
+  if (shown && typed === plainDateDraft(formatDateDraft(shown, dateFormat)).trim()) return makeDate(shown.getFullYear(), shown.getMonth() + 1, shown.getDate());
+  if (short) return makeDate(new Date().getFullYear(), ...short);
+  const day = readFieldDay(typed, PROPERTY_DAY_ORDERS[dateFormat ?? ""]);
+  return day === undefined ? parseDateDraft(typed) : day && makeDate(...day);
 }
-const NUMERIC_DAY_FORMATS = new Set(["month_day_year", "day_month_year", "year_month_day"]);
+const PROPERTY_DAY_ORDERS: Readonly<Record<string, DayOrder>> = { month_day_year: "mdy", day_month_year: "dmy", year_month_day: "ymd" };
 
 /** A time as the date editor's input writes it, in the property's time format. */
 export function formatTimeDraft(time: string, timeFormat?: string) {
@@ -280,9 +266,7 @@ function formatDay(date: Date, options: DateDisplayOptions, locale: string) {
   const year = date.getFullYear();
   switch (options.dateFormat) {
     case "short":
-      return locale.toLowerCase().startsWith("ko")
-        ? `${month}월 ${day}`
-        : date.toLocaleDateString(locale, { month: "short", day: "numeric" });
+      return shortMonthDay(date, locale);
     case "month_day_year":
       return `${pad2(month)}/${pad2(day)}/${year}`;
     case "day_month_year":
@@ -357,7 +341,7 @@ function formatClock(time: string, options: DateDisplayOptions) {
 // A date part's own clock: the instant of a time kept on a clock of its own
 // (its time zone, its written offset, or UTC for "Z") and that clock's offset
 // from UTC there; null for a day, or a time on the viewer's clock.
-function ownClockOf(part: unknown, zone: string): { instant: number; offset: number } | null {
+export function ownClockOf(part: unknown, zone: string): { instant: number; offset: number } | null {
   const text = String(part ?? "").trim();
   if (!extractTime(part) || (!zone && !writesOwnClock(text))) return null;
   const moment = parseFormulaDate(new FormulaDate(text, zone), formulaTimeZone(undefined));
@@ -369,7 +353,7 @@ function ownClockOf(part: unknown, zone: string): { instant: number; offset: num
 // viewer's clock, as Notion's date cells show it, or on its own clock (`own`),
 // as a copy gives it. A day, or a time without a clock of its own, shows as
 // written.
-function shownDateParts(part: unknown, zone: string, own = false): { date: Date; time: string } | null {
+export function shownDateParts(part: unknown, zone: string, own = false): { date: Date; time: string } | null {
   const date = parseDate(part);
   if (!date) return null;
   const time = extractTime(part);
@@ -516,7 +500,7 @@ function formatDateOnClock(value: unknown, options: DateDisplayOptions, ownClock
 // A clock's name as Notion's date says it (seen 2026-11-12): "UTC" for UTC's
 // own, and otherwise its offset, "GMT+9", "GMT-5", "GMT+5:30", "GMT+0" for
 // London's in winter.
-function clockName(offset: number, zone: string) {
+export function clockName(offset: number, zone: string) {
   if (zone === "UTC" || zone === "Etc/UTC") return "UTC";
   const minutes = Math.round(Math.abs(offset) / 60_000);
   const rest = minutes % 60;

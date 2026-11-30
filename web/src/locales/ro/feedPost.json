@@ -17,6 +17,8 @@
   "replyCount_one": "{{count}} răspuns",
   "replyCount_few": "{{count}} răspunsuri",
   "replyCount_other": "{{count}} de răspunsuri",
-  "replyCountMore": "{{count}}+ răspunsuri",
+  "replyCountMore_one": "{{count}}+ răspunsuri",
+  "replyCountMore_few": "{{count}}+ răspunsuri",
+  "replyCountMore_other": "{{count}}+ răspunsuri",
   "discussion": "Discuție"
 }

@@ -12,7 +12,8 @@
     "content": "কনটেন্ট",
     "search": "অনুসন্ধান"
   },
-  "activeMembersChart": "প্রতিদিন সক্রিয় সদস্য; আজ {{count}} জন",
+  "activeMembersChart_one": "প্রতিদিনের সক্রিয় সদস্য; আজ {{count}} জন",
+  "activeMembersChart_other": "প্রতিদিনের সক্রিয় সদস্য; আজ {{count}} জন",
   "activeMembersOverTime": "সময়ের সাথে সক্রিয় সদস্য",
   "engagement": "ব্যবহারকারীর সম্পৃক্ততা",
   "activeMembersCount_one": "{{count}} জন সক্রিয় সদস্য",

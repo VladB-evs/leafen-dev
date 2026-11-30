@@ -58,3 +58,31 @@ func peopleEmailShown(narrow bool, readerID, personID, email string) string {
 	}
 	return email
 }
+
+// readerEmails says whose addresses a reader is shown among a workspace's
+// people wherever it names them to an agent or an app — a mention, a
+// comment's author, notion-get-users, the public API's users and people
+// values — as their screen shows them (peopleEmailShown): everyone's while
+// they are its owner or a full member, their own alone while they are a
+// restricted member or only a guest of a page there; no one's when may is
+// false (a token that may not read people's emails). Asked once, on the
+// first person not the reader. A failure to tell shows no one else's and is
+// kept in failed (nil keeps none).
+func readerEmails(app core.App, may bool, readerID, workspaceID string, failed *error) func(userID string) bool {
+	narrow, asked := false, false
+	return func(userID string) bool {
+		if !may || readerID == "" || userID == readerID {
+			return may
+		}
+		if !asked {
+			asked = true
+			authorization, err := authorizeWorkspace(app, readerID, workspaceID, permissionWorkspaceRead)
+			// dropped read: the narrower side — one not told shows no one else's address
+			narrow = err != nil || authorization.Restricted
+			if err != nil && !isPermissionDenied(err) && failed != nil && *failed == nil {
+				*failed = err
+			}
+		}
+		return !narrow
+	}
+}

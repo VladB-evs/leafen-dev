@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -89,10 +90,17 @@ func planDatabaseQueryPrefilter(
 				prefilter.exact = false
 				continue
 			}
-			// No target matches every row.
+			// No target matches every row; a row now in another database
+			// is in no relation's cell as read (database_query_relation_away.go).
 			targets = databaseQueryValueStrings(expected)
 			if len(targets) == 0 {
 				continue
+			}
+			if context.readsPast(property.ID) {
+				if targets = slices.DeleteFunc(targets, func(id string) bool { return context.awayOrUnread(property.ID, id) }); len(targets) == 0 {
+					prefilter.clauses = append(prefilter.clauses, "0")
+					continue
+				}
 			}
 		case graphValueTypeCheckbox:
 			if filter.Operator != "equals" || !databaseQueryBoolean(expected) {

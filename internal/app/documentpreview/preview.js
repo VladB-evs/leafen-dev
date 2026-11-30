@@ -42,7 +42,7 @@ addEventListener("message", async (event) => {
     else if (message.ext === "pptx" && message.present === true) await showPresentation(message.data, light, say);
     else await showLight(message.ext, message.data, say, {
       root: light, tabs: sheets, name: typeof message.name === "string" ? message.name : "",
-      // No slide count under a PowerPoint file, as Notion's embed has none (seen 2026-11-12); the Office app says it in its bar.
+      // No slide count under a PowerPoint file, as Notion's embed has none (seen 2026-11-12); the Office Editor says it in its bar.
       place: () => {},
     });
     answer("shown");

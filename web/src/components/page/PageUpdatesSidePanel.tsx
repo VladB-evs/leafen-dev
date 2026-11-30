@@ -11,6 +11,7 @@ import { pageHref } from "@/lib/navigation";
 import { useOpenPageGraphStore, usePageGraphSelect } from "@/lib/pageGraphStore";
 import type { ContentGraph } from "@/contentGraph";
 import { readPageHistoryVersionAt } from "@/lib/pageHistoryGroups";
+import { useDatabaseUpdateSourceIds } from "@/lib/databaseUpdateSources";
 
 const PageAnalyticsPanel = lazyScreen(() => (
   import("../PageAnalyticsPanel").then(({ PageAnalyticsPanel: Panel }) => ({ default: Panel }))
@@ -48,13 +49,15 @@ export function PageUpdatesSidePanel({ page, pages, session, canEdit, database, 
   const wikiTitleLabel = usePageGraphSelect(useOpenPageGraphStore(), titleOf);
   const source = wikiSourceId ? { sourceId: wikiSourceId, workspaceId: page.workspaceId, title: pageNames.title(page), href: pageHref(page.id),
     pathLinks, titleLabel: wikiTitleLabel } : undefined;
+  // An inline database opened alone lists the updates of each of its own sources (databaseUpdateSources.ts).
+  const databaseSourceIds = useDatabaseUpdateSourceIds(database?.blockId ?? "", database?.sourceId ?? "");
   // A wiki's update of one of its pages opens that page's own history (pageHistoryVersionAt).
   const historyPage = pagesById[readPageHistoryVersionAt(history?.versionId)?.pageId ?? ""] ?? page;
   return (
     <Suspense fallback={null}>
       <PageAnalyticsPanel docked pageId={page.id} containerId={database?.blockId} workspaceId={page.workspaceId} service={service}
         updates={{ pageTitle: pageNames.title(page), path: pathLinks.map(({ title }) => title).join(" / "), pathLinks, session, source,
-          ...(database ? { lockTarget: { ...database, workspaceId: page.workspaceId,
+          ...(database ? { lockTarget: { ...database, sourceId: database.sourceId && databaseSourceIds, workspaceId: page.workspaceId,
             pathLinks: [...pathLinks, { id: page.id, title: pageNames.title(page) }] } } : {}) }}
         onClose={onClose} onOpenPageHistory={(versionId) => setHistory({ versionId })} />
       {/* A database's own update opens its own history there. */}

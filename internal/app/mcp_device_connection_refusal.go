@@ -17,6 +17,7 @@ const (
 	mcpDeviceRefusedCodeUnknown          = "codeUnknown"
 	mcpDeviceRefusedTooManyWrongCodes    = "tooManyWrongCodes"
 	mcpDeviceRefusedNoWorkspace          = "noWorkspace"
+	mcpDeviceRefusedGuest                = "guest"
 	mcpDeviceRefusedDecidedMeanwhile     = "decidedMeanwhile"
 	mcpDeviceRefusedOrganizationKeysOff  = "organizationKeysOff"
 	mcpDeviceRefusedOrganizationKeyDays  = "organizationKeyDays"
@@ -30,6 +31,12 @@ const (
 // the words an agent hears — or none for a failure no refusal names.
 func mcpDeviceRefusalOf(err error) (string, string) {
 	var policyDenial userKeyPolicyError
+	if said, refused := agentConnectRefusalWords(err); refused {
+		if errors.Is(err, errAgentConnectGuest) {
+			return mcpDeviceRefusedGuest, said
+		}
+		return mcpDeviceRefusedNoWorkspace, said
+	}
 	switch {
 	case errors.As(err, &policyDenial):
 		cause := mcpDeviceRefusedOrganizationKeyDays

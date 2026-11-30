@@ -36,7 +36,8 @@
       "rowAdded": "<name>{{name}}</name> đã thêm một mục nhập",
       "rowEdited": "<name>{{name}}</name> đã chỉnh sửa một mục nhập",
       "rowRemoved": "<name>{{name}}</name> đã xóa một mục nhập",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Qua {{connection}}"
     },
     "changesAria": "Thay đổi",
     "closeHistory": "Đóng lịch sử phiên bản",
@@ -67,6 +68,7 @@
     "renameVersionTitle": "Đổi tên phiên bản này",
     "restoreDatabasesHint": "Cơ sở dữ liệu nội tuyến sẽ được khôi phục các chế độ xem, cùng với các thuộc tính và trang của nó nếu nó được tạo trên trang này. Cơ sở dữ liệu toàn trang chỉ được thêm vào hoặc gỡ khỏi trang này; các thuộc tính, chế độ xem và trang của nó được giữ nguyên.",
     "databaseShowsCurrent": "Bạn đang xem cơ sở dữ liệu này ở trạng thái hiện tại; khôi phục phiên bản này sẽ không thay đổi nó.",
+    "linkedDatabaseNotKept": "Lịch sử phiên bản không ghi lại nội dung của cơ sở dữ liệu được liên kết.",
     "restoreDatabases_other": "Khôi phục cả {{count}} cơ sở dữ liệu trên trang này không?",
     "restoreItems": {
       "comments": "Bình luận và lượt bày tỏ cảm xúc",
@@ -95,6 +97,7 @@
     "restoreTo": "Về <time>{{time}}</time>",
     "restoredItems": "Nội dung sẽ được khôi phục",
     "restoredPrevious": "Đã khôi phục phiên bản trước.",
+    "restoredKeptDatabases_other": "Đã khôi phục phiên bản trước. {{count}} cơ sở dữ liệu đã được chuyển sang cơ sở dữ liệu khác từ đó đến nay vẫn giữ nội dung hiện tại: {{names}}",
     "restoring": "Đang khôi phục…",
     "showChanges": "Xem tất cả thay đổi trong phiên bản",
     "startRestore": "Bắt đầu khôi phục",
@@ -112,14 +115,16 @@
     "removedContent": "Nội dung đã bị xóa",
     "removedCollapse": "Thu gọn nội dung đã xóa",
     "removedExpand": "Mở rộng nội dung đã xóa",
+    "movedContent": "Nội dung đã chuyển khỏi đây",
+    "movedShow": "Xem vị trí mới",
     "byConnection": "{{name}} qua {{connection}}",
     "revertConnection": "Hoàn tác các thay đổi từ {{connection}}",
     "revertConnectionBy": "Hoàn tác các thay đổi từ {{connection}} của {{name}}",
     "revertConnectionHint": "Hoàn tác những gì đã được thay đổi qua {{connection}} từ thời điểm này. Những thay đổi người khác thực hiện sau đó vẫn được giữ nguyên.",
     "revertedConnection_other": "Đã hoàn tác {{count}} thay đổi được thực hiện qua {{connection}}",
     "revertedApp_other": "Đã hoàn tác {{count}} thay đổi của {{app}}",
-    "revertKept": "{{count}} mục được giữ nguyên vì đã thay đổi sau đó",
-    "revertKeptStructure": "{{count}} mục được giữ nguyên vì là trang hoặc chính cơ sở dữ liệu",
+    "revertKept_other": "{{count}} mục được giữ nguyên vì đã thay đổi sau đó.",
+    "revertKeptStructure_other": "{{count}} mục được giữ nguyên vì là trang hoặc chính cơ sở dữ liệu",
     "revertNothing": "Không có gì để hoàn tác",
     "byApp": "{{name}} (ứng dụng)",
     "restoreDatabaseProperties": "Khôi phục thuộc tính cơ sở dữ liệu",
@@ -130,6 +135,10 @@
     "removedItemsHint": "Được thêm sau phiên bản này — khi khôi phục, các cơ sở dữ liệu này sẽ bị xóa khỏi trang."
   },
   "rows": {
+    "addressCut": "Đã ngắt: thiết bị và điện thoại đã đăng nhập tại địa chỉ cũ, lời mời và liên kết trang đã gửi bằng địa chỉ đó, cùng các trợ lý AI bên ngoài. Hãy gửi cho mọi người địa chỉ mới, và gửi mã thiết bị từ Máy chủ → Người dùng cho những ai không có mật khẩu; các trợ lý AI sẽ kết nối lại.",
+    "startAddressUnreached": "Liên kết, lời mời và mã QR được tạo bằng địa chỉ trong cài đặt khởi động của máy chủ (LEAFEN_PUBLIC_URL). Hãy đổi thành địa chỉ bạn đang mở ở nơi khởi động máy chủ rồi triển khai lại.",
+    "startAddressUnreachedRailway": "Liên kết, lời mời và mã QR được tạo bằng địa chỉ trong cài đặt khởi động của máy chủ (LEAFEN_PUBLIC_URL). Hãy đổi thành địa chỉ bạn đang mở trong Variables của dịch vụ Railway và triển khai thay đổi.",
+    "addressFixesCut": "Địa chỉ cũ không còn kết nối đến Leafen nữa, nên hãy đăng nhập lại bằng địa chỉ mới. Cập nhật sang địa chỉ mới: {{list}}",
     "bySelf": "Bởi bạn",
     "emptyLine": "Trống",
     "unreadDot": "Chưa đọc",
@@ -138,7 +147,9 @@
     "requestedEditAccess": "Đã yêu cầu cấp quyền chỉnh sửa",
     "externalWarning": "Đây là người bên ngoài — chỉ chia sẻ nếu bạn tin tưởng người này",
     "requestApprovedBy": "Được {{name}} phê duyệt vào {{time}}",
+    "requestApprovedBy_self": "Bạn đã phê duyệt vào {{time}}",
     "requestDeclinedBy": "Bị {{name}} từ chối vào {{time}}",
+    "requestDeclinedBy_self": "Bạn đã từ chối vào {{time}}",
     "requestDecidedBySelf": "bạn",
     "approve": "Phê duyệt",
     "viewPages_other": "Xem {{count}}",
@@ -149,6 +160,7 @@
     "deadlineAcknowledged": "Đã xác nhận",
     "acknowledgeFailed": "Không thể xác nhận. Vui lòng thử lại.",
     "addressFixes": "Bạn vẫn đang đăng nhập. Cập nhật sang địa chỉ mới: {{list}}",
+    "quickAddressCut": "Đã ngắt: thiết bị và điện thoại đã đăng nhập tại địa chỉ cũ, lời mời và liên kết trang đã gửi bằng địa chỉ đó, cùng các trợ lý AI bên ngoài. Hãy gửi cho mọi người địa chỉ mới, và gửi mã thiết bị từ Máy chủ → Người dùng cho những ai không có mật khẩu; các trợ lý AI sẽ kết nối lại. Địa chỉ cố định chọn trong Máy chủ → Truy cập từ bên ngoài sẽ giữ nguyên qua các lần khởi động lại.",
     "permissionRoles": {
       "full_access": "Truy cập đầy đủ",
       "edit": "Có thể chỉnh sửa",
@@ -227,7 +239,10 @@
       "days_other": "{{count}} ngày"
     },
     "sentences": {
+      "addressCut": "Địa chỉ của Leafen đã đổi thành <page>{{title}}</page>, và địa chỉ cũ không còn kết nối đến nữa",
+      "startAddressUnreached": "Liên kết vẫn được tạo với <page>{{title}}</page>, địa chỉ không còn kết nối đến máy chủ này",
       "comment": "<name>{{name}}</name> đã bình luận trong <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> đã đề xuất chỉnh sửa trong <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> đã nhắc đến bạn trong <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> đã mời bạn vào <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> đã yêu cầu quyền truy cập vào <page>{{title}}</page>",
@@ -237,6 +252,7 @@
       "wikiExpired": "Đã hết hạn xác minh Wiki cho <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> đã gửi tin nhắn",
       "agentReconnect": "Địa chỉ công khai của Leafen đã đổi thành <page>{{title}}</page>: hãy kết nối lại các trợ lý của bạn",
+      "quickAddressChanged": "Địa chỉ công khai tạm thời của Leafen đã đổi thành <page>{{title}}</page>: những gì đã mở hoặc gửi bằng địa chỉ cũ không còn kết nối đến nữa",
       "addressMoveSoon": "Địa chỉ công khai cũ của Leafen sắp ngừng chuyển tiếp: hãy chuyển các kết nối vẫn đang dùng địa chỉ đó sang <page>{{title}}</page>",
       "addressMoveEnded": "Địa chỉ công khai cũ của Leafen đã ngừng chuyển tiếp: hãy chuyển các kết nối từng dùng địa chỉ đó sang <page>{{title}}</page>",
       "addressCertificate": "Một chứng chỉ cho <page>{{title}}</page> đã xuất hiện mà máy chủ này không yêu cầu: địa chỉ công khai của nó bị tắt cho đến khi quản trị viên xác nhận chứng chỉ đó là của họ",
@@ -256,8 +272,11 @@
       "workspaceAdded": "<name>{{name}}</name> đã thêm bạn vào <page>{{title}}</page>",
       "addressChanged": "Địa chỉ của Leafen đã thay đổi thành <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> đã cập nhật quyền cho <page>{{title}}</page>",
+      "permission_self": "Bạn đã cập nhật quyền cho <page>{{title}}</page>",
       "permissionRestricted": "<name>{{name}}</name> đã hạn chế quyền truy cập vào <page>{{title}}</page>",
-      "permissionRestored": "<name>{{name}}</name> đã khôi phục quyền truy cập được kế thừa cho <page>{{title}}</page>"
+      "permissionRestricted_self": "Bạn đã hạn chế quyền truy cập của <page>{{title}}</page>",
+      "permissionRestored": "<name>{{name}}</name> đã khôi phục quyền truy cập được kế thừa cho <page>{{title}}</page>",
+      "permissionRestored_self": "Bạn đã khôi phục quyền truy cập được kế thừa cho <page>{{title}}</page>"
     },
     "resize": "Thay đổi kích thước bằng phím mũi tên trái và phải",
     "edgeTip": {

@@ -127,16 +127,21 @@
         { "goName": "Later", "jsonName": "later", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Unchanged", "jsonName": "unchanged", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Linked", "jsonName": "linked", "goType": "bool", "tsType": "boolean", "optional": true },
-        { "goName": "Views", "jsonName": "views", "goType": "[]pageHistoryDatabaseViewWire", "tsType": "PageHistoryDatabaseView[]", "optional": true }
+        { "goName": "Views", "jsonName": "views", "goType": "[]pageHistoryDatabaseViewWire", "tsType": "PageHistoryDatabaseView[]", "optional": true },
+        { "goName": "DataSourceID", "jsonName": "dataSourceId", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "Sources", "jsonName": "sources", "goType": "[]pageHistoryDatabaseWire", "tsType": "PageHistoryDatabase[]", "optional": true }
       ]
     },
     {
       "goName": "pageHistoryDatabaseViewWire",
       "tsName": "PageHistoryDatabaseView",
       "fields": [
+        { "goName": "ID", "jsonName": "id", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "Name", "jsonName": "name", "goType": "string", "tsType": "string" },
         { "goName": "Type", "jsonName": "type", "goType": "string", "tsType": "string" },
-        { "goName": "PropertyWidths", "jsonName": "propertyWidths", "goType": "map[string]float64", "tsType": "Record<string, number>", "optional": true }
+        { "goName": "PropertyWidths", "jsonName": "propertyWidths", "goType": "map[string]float64", "tsType": "Record<string, number>", "optional": true },
+        { "goName": "DataSourceID", "jsonName": "dataSourceId", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "Display", "jsonName": "display", "goType": "map[string]any", "tsType": "Record<string, unknown>", "optional": true, "description": "How the view lays its rows out: the properties it shows and in what order, what it groups by, its cards' size and its columns' colors." }
       ]
     },
     {
@@ -163,11 +168,21 @@
       ]
     },
     {
+      "goName": "pageHistoryChangeWordsWire",
+      "tsName": "PageHistoryChangeWords",
+      "fields": [
+        { "goName": "Content", "jsonName": "content", "goType": "json.RawMessage", "tsType": "Record<string, unknown>" },
+        { "goName": "PlainText", "jsonName": "plainText", "goType": "string", "tsType": "string" }
+      ]
+    },
+    {
       "goName": "pageHistoryChangeWire",
       "tsName": "PageHistoryChange",
       "fields": [
         { "goName": "VersionID", "jsonName": "versionId", "goType": "string", "tsType": "string" },
         { "goName": "ActorID", "jsonName": "actorId", "goType": "string", "tsType": "string" },
+        { "goName": "ConnectionName", "jsonName": "connectionName", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "ConnectionKind", "jsonName": "connectionKind", "goType": "string", "tsType": "\"integration\" | \"agent\"", "optional": true },
         { "goName": "CreatedAt", "jsonName": "createdAt", "goType": "int64", "tsType": "number" },
         { "goName": "Kind", "jsonName": "kind", "goType": "string", "tsType": "\"edited\" | \"moved\" | \"typeChanged\" | \"renamed\" | \"pageEdited\" | \"databaseEdited\" | \"propertyChanged\" | \"viewCreated\" | \"rowAdded\" | \"rowEdited\" | \"rowRemoved\"" },
         { "goName": "BlockID", "jsonName": "blockId", "goType": "string", "tsType": "string" },
@@ -179,7 +194,9 @@
         { "goName": "ToName", "jsonName": "toName", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "ViewName", "jsonName": "viewName", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "ViewType", "jsonName": "viewType", "goType": "string", "tsType": "string", "optional": true },
-        { "goName": "RowValues", "jsonName": "rowValues", "goType": "[]pageHistoryRowValueChangeWire", "tsType": "PageHistoryRowValueChange[]", "optional": true }
+        { "goName": "RowValues", "jsonName": "rowValues", "goType": "[]pageHistoryRowValueChangeWire", "tsType": "PageHistoryRowValueChange[]", "optional": true },
+        { "goName": "Words", "jsonName": "words", "goType": "*pageHistoryChangeWordsWire", "tsType": "PageHistoryChangeWords", "optional": true },
+        { "goName": "Itself", "jsonName": "itself", "goType": "string", "tsType": "\"made\" | \"list\"", "optional": true }
       ]
     },
     {
@@ -237,7 +254,8 @@
       "tsName": "PageHistoryRestoreResponse",
       "fields": [
         { "goName": "Page", "jsonName": "page", "goType": "pageResponse", "tsType": "Page" },
-        { "goName": "Receipt", "jsonName": "receipt", "goType": "pageHistoryRestoreReceipt", "tsType": "PageHistoryRestoreReceipt" }
+        { "goName": "Receipt", "jsonName": "receipt", "goType": "pageHistoryRestoreReceipt", "tsType": "PageHistoryRestoreReceipt" },
+        { "goName": "KeptDatabases", "jsonName": "keptDatabases", "goType": "[]string", "tsType": "string[]", "optional": true, "description": "Names of the data sources the restore left as they are now: a database of the version owned each then and links it now, as it belongs to another database since." }
       ]
     },
     {

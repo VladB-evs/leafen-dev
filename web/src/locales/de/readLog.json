@@ -1,6 +1,7 @@
 {
   "title": "Leseprotokoll",
-  "keeping": "Jede Ansicht hier wird aufgezeichnet · {{days}} Tage aufbewahrt",
+  "keeping_one": "Jede Ansicht hier wird aufgezeichnet · {{count}} Tag lang aufbewahrt",
+  "keeping_other": "Jede Ansicht hier wird aufgezeichnet · {{count}} Tage lang aufbewahrt",
   "keepingAlways": "Jede Ansicht hier wird aufgezeichnet und aufbewahrt",
   "serverOff": "Die Admins dieses Servers haben das Leseprotokoll deaktiviert; es werden nur die zuvor aufgezeichneten Einträge angezeigt.",
   "readers": "Wer das Leseprotokoll liest",

@@ -5,8 +5,18 @@ import { ownBlockService } from "./embedServices";
 import { keptBlockWidth, keptSized } from "./frameKeptWidth";
 
 export const FILE_MENU_TYPES = new Set<GraphBlockType>(["image", "video", "audio", "file", "pdf", "embed"]);
-/** Only explicit, MIME-compatible presentation changes are offered. A file
- * stays a file on upload/import, including a PDF, until the person chooses. */
+/**
+ * What a media block's "전환" offers, as Notion's (seen 2026-11-29 in Chrome
+ * 1440, three tabs, a page of every media block uploaded and linked): an
+ * uploaded picture, video or PDF turns into a file, and a file back into what
+ * its type shows, keeping its file and caption; a linked one, an embed and an
+ * uploaded audio turn into nothing, so their menus have no "전환". Notion also
+ * lists "AI 노트" under a video's "전환" (dimmed for a link, so a YouTube
+ * video's holds only that) and "AI 노트로 전환" in an audio's menu — its AI
+ * meeting notes, which Leafen has none of. Only explicit, MIME-compatible
+ * presentation changes are offered: a file stays a file on upload/import,
+ * including a PDF, until the person chooses.
+ */
 export function fileBlockTurnChoices(block: GraphBlock): BlockTurnChoice[] {
   if (!isManagedFileBlock(block)) return [];
   const mime = String(block.content.contentType ?? "").split(";")[0].trim().toLowerCase();
@@ -17,6 +27,26 @@ export function fileBlockTurnChoices(block: GraphBlock): BlockTurnChoice[] {
     : officeDocumentPreviewable(String(block.content.name ?? ""), mime) ? "embed" : null;
   return type ? [{ key: type, type }] : [];
 }
+
+/**
+ * Whether a "전환" choice is one of a media or file block's own
+ * (fileBlockTurnChoices): Notion marks each with the turn mark, in the list
+ * and in the menu's search alike, and shows no tip beside it (seen 2026-11-29
+ * in Chrome 1440, three tabs: a video's, a picture's and a PDF's "파일", a
+ * video file's "동영상" and a picture file's "이미지", the pointer moved onto
+ * them and the keys on a video's "AI 노트"; 2026-11-07 a file's "PDF" and
+ * "임베드").
+ */
+export const mediaTurn = (choice: BlockTurnChoice) => FILE_MENU_TYPES.has(choice.type);
+
+/** An uploaded video's or sound's embed, which Notion shows no full screen of (seen 2026-11-30). */
+export function embedWithoutFullScreen(block: GraphBlock) {
+  return block.type === "embed" && isManagedFileBlock(block) && /^(?:video|audio)\//iu.test(String(block.content.contentType ?? ""));
+}
+
+const FULL_SCREEN_TYPES: ReadonlySet<string> = new Set(["image", "pdf", "embed"]);
+/** A chosen block Space shows full screen, as its menu says: a picture, a PDF or an embed with a full screen. */
+export const spaceShowsFullScreen = (block: GraphBlock) => FULL_SCREEN_TYPES.has(block.type) && !embedWithoutFullScreen(block);
 
 /**
  * A picture's, video's, PDF's or embed's alignment: the one chosen, or with
@@ -44,6 +74,15 @@ export function embedBoxWidth(block: GraphBlock): number | undefined {
   if (block.type !== "embed" || keptSized(block.content)) return undefined;
   if (typeof box !== "number" || !Number.isFinite(box) || box <= 16 || ownBlockService(block)) return undefined;
   return box;
+}
+
+/**
+ * Whether an embed stands narrower than its column — a width dragged or the
+ * box it was made with — where Notion offers its "맞춤" (seen 2026-11-11).
+ */
+export function embedNarrowed(block: GraphBlock) {
+  return typeof block.content.width === "number" && block.content.width < 100
+    || keptBlockWidth(block.content) !== undefined || embedBoxWidth(block) !== undefined;
 }
 
 /**

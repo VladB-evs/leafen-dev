@@ -14,6 +14,14 @@
         "stateCheckAction": "Frissítse az e-mail-listát, és ellenőrizze a visszaigazoló üzenetet, mielőtt újra próbálkozik."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "A fiók nyelvének mentése",
+        "deniedEffect": "A nyelve nem lett elmentve.",
+        "uncertainEffect": "A Leafen nem tudta megerősíteni, hogy a nyelve el lett-e mentve.",
+        "stateCheckAction": "Nyomja meg újra a „Folytatás” gombot."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Értesítési beállítások betöltése",
@@ -677,6 +685,10 @@
     "reference": "Referencia"
   },
   "meanings": {
+    "addressNotLeafen": "Ez a cím most nem ér el a Leafenhez: a helyén valami más válaszolt.",
+    "temporaryAddressAskNew": "Ez egy ideiglenes cím, amely minden alkalommal megváltozik, amikor a Leafen újraindul. Kérje el az új címet a rendszergazdától.",
+    "askLeafenAddressNow": "Ellenőrizze a címet, vagy kérdezze meg a rendszergazdát, hogy megváltozott-e a Leafen címe.",
+    "safeRetryAtLeafenAddress": "Semmi nem ért el a Leafenhez, így biztonságosan megismételheti a Leafen címén.",
     "samlAccountCreationOff": "Ez a szervezet nem hoz létre új fiókokat a vállalati bejelentkezés során.",
     "samlAccountCreationOffNext": "Kérje meg a szervezete rendszergazdáját, hogy küldjön meghívót.",
     "samlRetryAfterInvite": "Miután megkapta a meghívást, jelentkezzen be újra.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Helyezze át az adatmappát egy nagyobb lemezre.",
     "railwayVolumeAlmostFull": "A kiszolgáló Railway-kötete majdnem tele van.",
     "railwayVolumeTooSmall": "A kiszolgáló Railway-kötete túl kicsi, ez nem fér el rajta.",
-    "growRailwayVolume": "A Railwayben nyissa meg a Leafen szolgáltatás kötetét, és válassza a Live Resize lehetőséget. A kötetek a Hobby és Pro csomagban növelhetők; a Trial vagy Free csomag kötete 0,5 GB marad.",
+    "growRailwayVolume": "A Railway projektben nyissa meg a szolgáltatáshoz csatolt kötetet, és válassza a Live Resize lehetőséget. A kötetek a Hobby és Pro csomagban növelhetők; a Trial vagy Free csomag kötete 0,5 GB marad.",
     "readDoesNotChangeSavedData": "Ez az olvasás nem módosítja a mentett adatokat, így biztonságosan újrapróbálható.",
     "reloadCurrentBackupBeforeChoosingAnother": "A másik művelet kiválasztása előtt töltse újra a jelenlegi biztonsági mentést.",
     "reloadCurrentBackupStateBeforeContinuing": "A folytatás előtt töltse újra a jelenlegi biztonsági mentés állapotát.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "A munkaterületek között nem lehet áthelyezni vagy összekapcsolni elemeket.",
     "makeItAnewInThatWorkspace": "Hozza létre abban a munkaterületben, és másolja át a tartalmát. Teljes oldalt az Áthelyezés ide menüből lehet áthelyezni vagy másolni oda a munkaterület kiválasztásával.",
     "otherWorkspaceRefusedAgain": "Az újrapróbálkozást ugyanezen ok miatt elutasítja.",
+    "destinationReadOnly": "A céloldal csak megtekintést vagy hozzászólást engedélyez, ezért nem szerkeszthető.",
+    "chooseEditablePlaceOrAskEdit": "Válasszon egy szerkeszthető helyet, vagy kérjen szerkesztési jogosultságot ahhoz az oldalhoz.",
+    "destinationReadOnlyRefusedAgain": "Az újrapróbálkozást addig elutasítja a rendszer, amíg nem tudja szerkeszteni azt az oldalt.",
     "signInEndedForThisBrowser": "A böngésző bejelentkezése lejárt vagy megszűnt.",
     "signInEndedForThisApp": "Az alkalmazás bejelentkezése lejárt vagy megszűnt.",
     "signInAgainToContinue": "A folytatáshoz jelentkezzen be újra.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "A kukában lévő oldal nem módosítható, amíg vissza nem állítja.",
     "restorePageThenTryAgain": "Állítsa vissza az oldalt a kukából, majd próbálja újra.",
     "tryAgainOnceRestored": "Az újrapróbálkozás nem fog működni, amíg az oldal nincs visszaállítva.",
+    "databaseItemInTrashCantChange": "A Lomtárban lévő adatbázis-elem nem módosítható, amíg vissza nem állítják.",
+    "restoreDatabaseItemThenTryAgain": "Állítsa vissza az elemet a Lomtárból, majd próbálja újra.",
+    "tryAgainOnceDatabaseItemRestored": "Hiába próbálja újra, amíg az elemet vissza nem állítják.",
     "optionNameHasComma": "Egy opció neve nem tartalmazhat vesszőt (,).",
     "takeCommaOutOrSplitOption": "Vegye ki a vesszőt, vagy alakítsa két opcióvá.",
     "optionRefusedUntilRenamed": "A név módosítása után próbálja újra.",

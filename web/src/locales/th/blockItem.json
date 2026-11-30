@@ -4,7 +4,7 @@
   "cantMoveBlockHere": "ย้ายบล็อคมาที่นี่ไม่ได้",
   "copyViewLink": "คัดลอกลิงค์สำหรับดู",
   "deletedBlock": "ลบแล้ว 1 บล็อค",
-  "deletedBlocks": "ลบแล้ว {{count}} บล็อค",
+  "deletedBlocks_other": "ลบแล้ว {{count}} บล็อค",
   "duplicateView": "ทำมุมมองซ้ำ",
   "editIcon": "แก้ไขไอคอน",
   "editLayout": "แก้ไขเค้าโครง",
@@ -128,6 +128,7 @@
   "image": {
     "caption": "คำบรรยายภาพ",
     "closePreview": "ปิดการดูตัวอย่างภาพ",
+    "closeKey": "esc",
     "editLink": "แก้ไขลิงค์",
     "invalidLink": "วางลิงก์รูปภาพที่ถูกต้อง",
     "preview": "ตัวอย่างรูปภาพ",
@@ -160,7 +161,10 @@
     "cropFailed": "ครอบตัดภาพไม่สำเร็จ ภาพปัจจุบันยังคงอยู่",
     "loadFailed": "โหลดภาพไม่สำเร็จ",
     "notFound": "ไม่พบไฟล์ภาพ",
-    "failedAt": "{{host}} (ข้อผิดพลาด {{status}})"
+    "failedAt": "{{host}} (ข้อผิดพลาด {{status}})",
+    "back": "ย้อนกลับ",
+    "next": "ถัดไป",
+    "place_other": "{{position}} จาก {{count}}"
   },
   "media": {
     "audioCaption": "คำบรรยายเสียง",
@@ -215,6 +219,7 @@
     "openNamedInApp": "เปิด {{fileName}} ใน {{app}}",
     "previewNamed": "ดูตัวอย่าง {{fileName}}",
     "previewDownload": "ดาวน์โหลด",
+    "previewDownloadDocument": "ดาวน์โหลดไฟล์",
     "previewFailed": "ไม่สามารถดูตัวอย่างเอกสารนี้ที่นี่ได้ ดาวน์โหลดเพื่อเปิด",
     "previewUnavailable": "โหลดตัวอย่างไม่ได้",
     "previewUnavailableReason": "ไฟล์นี้โหลดไม่ได้เนื่องจากเกิดข้อผิดพลาด",
@@ -224,6 +229,7 @@
     "previewAdded": "เพิ่มไปที่หน้าแล้ว",
     "previewAddFailed": "เพิ่มไปที่หน้านั้นไม่ได้",
     "previewAddNoAccess": "เพิ่มไม่ได้: คุณไม่มีสิทธิแก้ไขหน้านั้น",
+    "previewAddLocked": "เพิ่มไม่ได้เนื่องจากหน้านั้นถูกล็อค โปรดปลดล็อคจาก “ล็อค” ที่ด้านบนของหน้าก่อน",
     "previewCurrentPage": "หน้าปัจจุบัน",
     "previewNoPages": "ไม่พบผลลัพธ์",
     "previewNewPrivatePage": "หน้าส่วนตัวใหม่",

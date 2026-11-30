@@ -26,6 +26,15 @@ export function unlockedInThisTab(pageId: string) {
   return unlockedHere.has(pageId);
 }
 
+/**
+ * Whether a page's lock stops the person's changes in this tab: it is locked
+ * and this tab did not unlock it for them. A move reads its pages' locks so,
+ * as the server reads them for the mover (pageLockedFor).
+ */
+export function lockedForMeHere(page: { id: string; isLocked?: boolean } | undefined) {
+  return Boolean(page?.isLocked) && !unlockedHere.has(page?.id ?? "");
+}
+
 /** Notes this tab's own unlock or lock again of a page. */
 export function noteUnlockedInThisTab(pageId: string, unlocked: boolean) {
   openChannel();

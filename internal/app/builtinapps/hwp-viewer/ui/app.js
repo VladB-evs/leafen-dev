@@ -8,6 +8,8 @@
 // Otherwise, or when the studio doesn't start, @rhwp/core draws its pages to
 // read.
 import { connect } from "./leafen-app-sdk.js";
+import { nameScreen, shapedWords } from "./screen-words.js";
+import { closeByEscape } from "./closing-key.js";
 
 const VERSION = "0.8.6";
 const STUDIO_WAIT_MS = 30_000;
@@ -20,23 +22,14 @@ const bar = document.getElementById("bar");
 const status = document.getElementById("status");
 const saveButton = document.getElementById("save");
 const editInstead = document.getElementById("editInstead");
-const words = {
-  en: {
-    loading: "Opening the document…", failed: "This document couldn't be opened.", none: "Press an HWP or HWPX file on a page to open it here.",
-    page: (at, of) => `Page ${at} of ${of}`, save: "Save", saving: "Saving…", saved: "Saved", unsaved: "Not saved yet",
-    notSaved: "Couldn't save", notSavedNotice: "Couldn't save the file. Try again.", savedAsHwpx: "This HWP couldn't be written back whole, so it was saved as HWPX.",
-    noEditor: "The editor couldn't start here, so the document is shown to read.",
-    touch: "Shown to read first on a touch screen.", edit: "Open in the editor",
-  },
-  ko: {
-    loading: "문서를 여는 중…", failed: "이 문서를 열지 못했습니다.", none: "페이지의 HWP·HWPX 파일을 누르면 여기서 열립니다.",
-    page: (at, of) => `${at} / ${of}쪽`, save: "저장", saving: "저장 중…", saved: "저장됨", unsaved: "아직 저장하지 않음",
-    notSaved: "저장하지 못함", notSavedNotice: "파일을 저장하지 못했습니다. 다시 시도하세요.", savedAsHwpx: "이 HWP는 그대로 다시 쓸 수 없어 HWPX로 저장했습니다.",
-    noEditor: "편집기를 열지 못해 읽기만 할 수 있게 보여 줍니다.",
-    touch: "터치 화면이라 먼저 읽기만 할 수 있게 보여 줍니다.", edit: "편집기로 열기",
-  },
-};
-let say = words.en;
+// The app's words, in the person's language from Leafen's catalogs
+// (appScreens, which Leafen hands its own apps as context.words;
+// screen-words.js) once Leafen connects the frame; before it does, no
+// language is known, and a frame that never connects says why in English,
+// Leafen's own fallback.
+let say = { failed: "This document couldn’t be opened." };
+// The window's Escape while the frame has the focus (closing-key.js).
+let escape = null;
 // After the bar's Save pressed with a mouse (the press takes the focus, ending what is being typed),
 // or once the editor "편집기로 열기" opened is ready, the editor's caret has the
 // focus again — its frame, and in it the input the studio types through
@@ -74,9 +67,11 @@ addEventListener("focus", (event) => {
 
 try {
   const leafen = await connect();
-  say = String(leafen.context.locale).startsWith("ko") ? words.ko : words.en;
+  say = shapedWords(leafen.context, { functions: { page: ["at", "of"] }, lists: [], keys: {} });
+  nameScreen(leafen.context);
   document.documentElement.dataset.theme = leafen.context.theme;
   leafen.onTheme((theme) => { document.documentElement.dataset.theme = theme; });
+  escape = closeByEscape(leafen, { reading: () => document.getElementById("editor").hidden });
   const file = leafen.context.file;
   if (!file) {
     state.textContent = say.none;
@@ -297,6 +292,7 @@ async function edit(leafen, file, bytes) {
   let soon = 0;
   addEventListener("message", (event) => {
     if (event.source !== editor.element.contentWindow || event.data?.leafenStudio !== "input") return;
+    escape.heard(event.data.escape === true);
     if (event.data.edit === true) tellUnsaved(true);
     else if (toldUnsaved === true) return;
     clearTimeout(soon);
@@ -357,4 +353,6 @@ async function edit(leafen, file, bytes) {
       focusEditor();
     }
   });
+  // The document has the caret as it shows, so what is typed goes into it.
+  focusEditor();
 }

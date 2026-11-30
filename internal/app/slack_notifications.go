@@ -116,7 +116,7 @@ func enqueueSlackNotificationDeliveries(app core.App, projections []productNotif
 	enabled := map[string]bool{}
 	queued := false
 	for _, projection := range projections {
-		if !projection.Personal {
+		if !personInboxTells(projection) {
 			continue
 		}
 		on, known := enabled[projection.UserID]

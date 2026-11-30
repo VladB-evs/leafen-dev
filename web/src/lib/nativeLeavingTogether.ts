@@ -16,7 +16,8 @@ import type { NativeGraphMutation, NativeMetadataMutation } from "./nativePageLa
 // the server in either order. So they go as one change of their own, with a
 // new ID; each stays kept as it was and goes again in its turn after the next
 // opening, where the server takes the one it already took once by its ID,
-// and the rest after it: the page ends as it was left either way.
+// and the rest after it: the page ends as it was left either way. A content
+// change alone goes as itself, under its own ID.
 
 type Together = { change: NativeGraphMutation; members: string[] };
 
@@ -28,15 +29,31 @@ const ALONE = new Set<string>(["deleteDataSource", "deleteProperty", "deleteRow"
 
 const only = (change: NativeGraphMutation, fields: Set<string>) => Object.entries(change).every(([key, value]) => fields.has(key) || value === undefined);
 
+const deletesBlock = (change: NativeGraphMutation) => (change.operations as GraphOperation[]).some((operation) => operation.kind === "deleteBlock");
+
 // Content changes go as one change of the content route: their operations in
 // the order made, each record once, a row's later values over its earlier
 // ones, as the page's writes collect them (nativeContentGraphWriteCoordinator.ts).
-function contentTogether(chain: readonly NativeGraphMutation[], least: number): Together | null {
+// A block's deletion goes in no change with others: each one, kept as it was,
+// goes again in its turn after the next opening, and a deletion the server
+// took already finds no block then and is refused (2026-11-30: a new line's
+// link picker closed by Escape as the page went, the line's turning into a
+// link unanswered: the line's deletion went beside it, and was refused after
+// the reload). Nor does one go behind the oldest change, which may be on its
+// way and land after it (`behindOldest`): the blocks it takes with it are
+// those the server holds as it lands, and a block it deletes that the change
+// makes or moves would come back; it waits, kept, for its turn after the
+// next opening. The only change not yet answered (`alone`) goes as itself,
+// under its own ID, which the server takes once however often it is sent.
+function contentTogether(chain: readonly NativeGraphMutation[], least: number, place: "alone" | "behindOldest" | "fromOldest"): Together | null {
   let operations = new Map<string, GraphOperation>();
   let subjects = new Map<string, string>();
   const members: string[] = [];
+  let deletion = false;
   for (const change of chain) {
     if (!only(change, CONTENT) || !Array.isArray(change.operations)) break;
+    const deletes = deletesBlock(change);
+    if ((place === "behindOldest" && deletes) || (members.length > 0 && (deletes || deletion))) break;
     const next = new Map(operations), nextSubjects = new Map(subjects);
     let fits = true;
     for (const operation of change.operations as GraphOperation[]) {
@@ -52,9 +69,14 @@ function contentTogether(chain: readonly NativeGraphMutation[], least: number): 
     if (!fits || next.size > graphWireBounds.mutationOperations) break;
     operations = next;
     subjects = nextSubjects;
+    deletion = deletes;
     members.push(change.mutationId);
   }
   if (members.length < least) return null;
+  if (place === "alone") {
+    const [{ mutationId, operations: own, pageId }] = chain;
+    return { change: { mutationId, operations: own, pageId }, members };
+  }
   return { change: { mutationId: newId(), operations: [...operations.values()], pageId: chain[0].pageId }, members };
 }
 
@@ -93,18 +115,18 @@ function rowValuesTogether(chain: readonly NativeGraphMutation[], least: number,
  * change as the page goes, and which of them it holds; null when none can.
  * The oldest may be on its way: it goes with those behind it when it can, or
  * else by itself (nativePageMutationLeaving.ts) and they after it as one.
- * One alone goes as itself would: it may not have gone yet, its turn in the
- * lane still to come (2026-11-27: a ⌘Z's change waited between two steps of
- * the lane as the page went, on a NAS-like server), and sent twice it is
- * taken the same.
+ * One alone goes as itself would, a content change under its own ID: it may
+ * not have gone yet, its turn in the lane still to come (2026-11-27: a ⌘Z's
+ * change waited between two steps of the lane as the page went, on a
+ * NAS-like server), and sent twice it is taken once.
  */
 export function changesGoingTogether(chain: readonly NativeGraphMutation[]): Together | null {
   if (chain.length === 0) return null;
-  if (chain.length === 1) return contentTogether(chain, 1) ?? rowValuesTogether(chain, 1, false);
-  const fromOldest = contentTogether(chain, 2) ?? rowValuesTogether(chain, 2, true);
+  if (chain.length === 1) return contentTogether(chain, 1, "alone") ?? rowValuesTogether(chain, 1, false);
+  const fromOldest = contentTogether(chain, 2, "fromOldest") ?? rowValuesTogether(chain, 2, true);
   if (fromOldest) return fromOldest;
   const behind = chain.slice(1);
-  return contentTogether(behind, 1) ?? rowValuesTogether(behind, 1, false);
+  return contentTogether(behind, 1, "behindOldest") ?? rowValuesTogether(behind, 1, false);
 }
 
 /**

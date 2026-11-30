@@ -87,7 +87,7 @@ export function InlineEquationEditor({ anchor, initial, block = false, onPreview
   const field = createElement(block ? "textarea" : "input", {
     ref: fieldRef, className: block ? `${styles.field} ${styles.blockField}` : styles.field, value: tex,
     placeholder: block ? BLOCK_SAMPLE : "E = mc^2", spellCheck: false, rows: block ? 3 : undefined,
-    "aria-label": blockItemText(block ? "equation.blockEditor" : "equation.editor"), "aria-invalid": error !== null,
+    "aria-label": blockItemText(block ? "equation.blockEditor" : "equation.editor"), "aria-invalid": error !== null, "data-own-refusal": "",
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setTex(event.target.value);
       onPreview(event.target.value);

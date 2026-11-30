@@ -25,13 +25,11 @@ const sameSort = (left: LibrarySort | null | undefined, right: LibrarySort) =>
  * section is the home tab's. A private view put by hand before the two were
  * one (its sort taken off, kept in this browser) moves to the section once.
  */
-export function useLibrarySectionSort({ userId, workspaceId, view, sidebar, keepShownOrder }: {
+export function useLibrarySectionSort({ userId, workspaceId, view, sidebar }: {
   userId: string;
   workspaceId: string;
   view: LibraryViewId;
   sidebar: { layout: SidebarLayout; loaded: boolean; change(layout: SidebarLayout): void };
-  /** Puts the shown order by hand before the section turns to "수동" (useLibraryRowOrder). */
-  keepShownOrder?: () => void;
 }) {
   const [stored, store] = useLibraryViewSettings(userId, `${workspaceId}:${view}`, defaultLibraryColumns(view), defaultLibrarySort(view));
   const sectionId = view === "private" || view === "shared" ? view : null;
@@ -65,11 +63,9 @@ export function useLibrarySectionSort({ userId, workspaceId, view, sidebar, keep
       store(following(next));
     } else if (sorts.length === 0) {
       store(following(next));
-      // The section's own sort taken off is its "수동", the order shown kept.
-      if (follows && sectionSort === "edited") {
-        keepShownOrder?.();
-        setSection("manual");
-      }
+      // The section's own sort taken off is its "수동", set as its menu sets
+      // it: the order by hand stored before shows (useKeepShownOrder says why).
+      if (follows && sectionSort === "edited") setSection("manual");
     } else {
       store({ ...next, section: true });
     }

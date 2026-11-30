@@ -14,7 +14,8 @@ import {
   relativeFilterDay,
 } from "./queryRelativeDate.mjs";
 import { statusFilterOptionIds } from "./queryStatusPolicy.mjs";
-import { canonicalRollupFunction } from "@/components/database/rollupPolicy";
+import { rollupShowsValues } from "@/components/database/rollupPolicy";
+import { foldViewSearchText } from "@/lib/viewSearchText";
 import {
   PAGE_NO_ROW_HOLDS,
   type QueryAdapters,
@@ -160,9 +161,7 @@ function isDateObject(value: unknown): boolean {
 // One counting its values per group filters them as one showing them does,
 // as Notion's (its API reads it as the values, seen 2026-11-11).
 function isRelationSurfacingRollup(prop: QueryProperty): boolean {
-  const raw = prop.config?.rollupFunction;
-  const fn = canonicalRollupFunction(raw);
-  return typeof raw !== "string" || fn === "show_original" || fn === "show_unique" || fn === "count_per_group" || fn === "percent_per_group";
+  return rollupShowsValues(prop.config);
 }
 
 /**
@@ -466,9 +465,9 @@ export function filterMatches(
     case "does_not_equal":
       return t !== q;
     case "contains":
-      return t.includes(q);
     case "does_not_contain":
-      return !t.includes(q);
+      // As the view's search compares (foldViewSearchText): "cafe" is in "Café", "line" in "ＬＩＮＥ".
+      return foldViewSearchText(t).includes(foldViewSearchText(q)) === (f.operator === "contains");
     case "starts_with":
       return t.startsWith(q);
     case "ends_with":

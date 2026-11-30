@@ -1,15 +1,18 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircleFillIcon, X } from "@/icons/leafen";
+import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import styles from "./PageRestoredNotice.module.css";
 
-// The page a version was just restored on, wherever its history window opened.
-let restoredPageId: string | null = null;
+// The page a version was just restored on, wherever its history window
+// opened, with the names of the databases the restore left as they are.
+type RestoredPage = { pageId: string; kept: readonly string[] };
+let restoredPage: RestoredPage | null = null;
 const listeners = new Set<() => void>();
 
-function setRestoredPage(next: string | null) {
-  if (restoredPageId === next) return;
-  restoredPageId = next;
+function setRestoredPage(next: RestoredPage | null) {
+  if (restoredPage === next) return;
+  restoredPage = next;
   for (const listener of listeners) listener();
 }
 
@@ -18,9 +21,14 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
-/** Says a version of the page was restored. */
-export function announcePageRestored(pageId: string) {
-  setRestoredPage(pageId);
+/**
+ * Says a version of the page was restored, and which databases it left as
+ * they are now: each belongs to another database since, as Notion's restore
+ * says once it is done (seen 2026-11-30). Notion's says it again in a window
+ * that waits for its "확인"; the band says it alone, with no press more.
+ */
+export function announcePageRestored(pageId: string, kept: readonly string[] = []) {
+  setRestoredPage({ pageId, kept });
 }
 
 /**
@@ -29,16 +37,21 @@ export function announcePageRestored(pageId: string) {
  * or its peek, until it is closed or another page is opened.
  */
 export function PageRestoredNotice({ pageId }: { pageId: string }) {
-  const { t } = useTranslation(["updatesPanel", "common"]);
-  const restored = useSyncExternalStore(subscribe, () => restoredPageId);
+  const { t, i18n } = useTranslation(["updatesPanel", "common"]);
+  const restored = useSyncExternalStore(subscribe, () => restoredPage);
   useEffect(() => {
-    if (restoredPageId !== null && restoredPageId !== pageId) setRestoredPage(null);
+    if (restoredPage !== null && restoredPage.pageId !== pageId) setRestoredPage(null);
   }, [pageId]);
-  if (restored !== pageId) return null;
+  if (restored?.pageId !== pageId) return null;
+  const kept = restored.kept.map((name) => name || untitledPageDisplayTitle("database"));
   return (
     <div className={styles.notice} role="status" data-page-restored-notice>
       <CheckCircleFillIcon size="small" className={styles.icon} aria-hidden="true" />
-      <span className={styles.text}>{t("updatesPanel:versions.restoredPrevious")}</span>
+      <span className={styles.text}>{kept.length > 0
+        ? t("updatesPanel:versions.restoredKeptDatabases", {
+          count: kept.length, names: new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(kept),
+        })
+        : t("updatesPanel:versions.restoredPrevious")}</span>
       <button type="button" className={styles.close} onClick={() => setRestoredPage(null)}
         aria-label={t("common:actions.close")}>
         <X size="tiny" aria-hidden="true" />

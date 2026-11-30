@@ -13,7 +13,6 @@ import type { GraphBlock } from "@/contentGraph";
 import { copyText } from "@/lib/copyText";
 import { pageHref } from "@/lib/navigation";
 import { pushRoute } from "@/lib/router";
-import { openPagePeek } from "@/lib/pagePeek";
 import { useProductPages } from "@/components/product/productPagesContext";
 import { useOpenPageGraphStore } from "@/lib/pageGraphStore";
 import { popoverRectOf, type PopoverRect } from "@/lib/popoverPlacement";
@@ -22,12 +21,13 @@ import { useDisplayPreferences } from "@/lib/displayPreferences";
 import { blockTextDirection, isRightToLeftLanguage, TEXT_DIRECTION_BLOCK_TYPES, type TextDirection } from "@/lib/textDirection";
 import { BlockMoveToDialog } from "./BlockMoveToDialog";
 import { PageBlockMoveDialog, pageBlockMoving } from "./PageBlockMoveDialog";
-import { moveBlocksToPage, turnBlocksIntoPageIn } from "./blockMoveHistory";
+import { blockMoveRefusal, moveBlocksToPage, turnBlocksIntoPageIn } from "./blockMoveHistory";
 import { blocksMoving, moveBlocksIntoDatabase } from "./blockMoveIntoDatabase";
 import { nativeTiptapSelectionContext } from "./nativeTiptapSelectionContext";
 import { SlashMenu, type SlashMenuAnchor } from "./SlashMenu";
 import { BlockActionMenu, type BlockPageInAnchor } from "./BlockActionMenu";
 import { BlockMenuFooter } from "./BlockMenuFooter";
+import { menuLettingGo, openViewLettingGo } from "./blockMenuLetGo";
 import { blockCaptionHeld, blockCaptionShown } from "./blockCaptionModel";
 import { applyBlockColor, blockMenuCountedTexts, blockMenuOwnTexts, blockMenuSelection } from "./blockHandleModel";
 import { blockMenuActions } from "./blockMenuActions";
@@ -43,7 +43,7 @@ import { caretOnceAnswered, focusBlockControlSettled, focusEditable, focusEditab
 import { focusNativeTiptapLineEnd, nativeTiptapLineAbove } from "./nativeTiptapFocus";
 import { requestSlashLine } from "./slashLineRequest";
 import { rememberUsedEditorColor, storedEditorColor } from "./colorMemory";
-import { type EditorBlockCommand, type EditorBlockMenuAnchor, requestEditorSelectionCommand, useEditorBlockCommand } from "./editorCommands";
+import { type EditorBlockCommand, type EditorBlockMenuAnchor, requestEditorSelectionCommand, runChosenBlockKey, useEditorBlockCommand } from "./editorCommands";
 import { syncedBlockActions } from "./SyncedBlockContent";
 import { turnBookmarkIntoMention } from "./bookmarkMention";
 import { requestCalloutIconEdit } from "./CalloutIcon";
@@ -53,9 +53,9 @@ import { SLASH_INLINE_REQUEST, type SlashInlineRequest } from "./slashInlineEven
 import { syncedBlockMayGoIn, syncedBlockSource } from "./syncedBlockModel";
 import { useBlockImageMenu } from "./useBlockImageMenu";
 import { useBlockFileMenu } from "./useBlockFileMenu";
+import { useBlockMoveTip } from "./blockMoveTip";
 import { useBlockDatabaseMenu } from "./useBlockDatabaseMenu";
-import { childPageBlockPageId, linkedPageHref, useBlockPageMenu } from "./useBlockPageMenu";
-import { FILE_MENU_TYPES } from "./blockFileMenuModel";
+import { childPageBlockPageId, useBlockPageMenu, useLinkedPageOpens } from "./useBlockPageMenu";
 import { useSuggestingMode } from "./suggestingMode";
 import { databaseFromSimpleTable } from "./databaseSimpleTable";
 import { fitSimpleTable, shownSimpleTableWidths } from "./simpleTableColumns";
@@ -65,7 +65,6 @@ import { NativeTiptapReactContext, useNativeTiptapGraphRedraw } from "./nativeTi
 import { useBlockMenuCaretReturn } from "./useBlockMenuCaretReturn";
 import { canPresentPage, requestPresentation } from "@/lib/pageSlides";
 import { AddHereTip, HandleTip, IconTipButton } from "../IconTipButton";
-import { blockTakesComments } from "./blockMenuShape";
 import { inlineStartX } from "@/lib/readingDirection";
 
 const slashBounds = {
@@ -120,8 +119,7 @@ export function ActiveBlockHandle({
   const [actionPanel, setActionPanel] = useState<"main" | "color" | "turn">("main");
   // A menu opened by right-clicking the block appears at the pointer.
   const [actionAnchor, setActionAnchor] = useState<EditorBlockMenuAnchor>();
-  const actionButton = useRef<HTMLButtonElement>(null);
-  const addButton = useRef<HTMLButtonElement>(null);
+  const actionButton = useRef<HTMLButtonElement>(null), addButton = useRef<HTMLButtonElement>(null);
   // The block menu opens where it is asked for, or beside its handle (BlockActionMenu).
   function menuAnchor(anchor?: EditorBlockMenuAnchor): EditorBlockMenuAnchor | undefined {
     if (anchor) return anchor;
@@ -144,8 +142,7 @@ export function ActiveBlockHandle({
     const start = body && inlineStartX(body, -6, group), bottom = nested?.top ?? own?.bottom;
     return own && bottom !== undefined && start !== undefined ? { x: start, y: bottom, box: { top: own.top, bottom, left: start } } : undefined;
   }
-  const [moveOpen, setMoveOpen] = useState(false);
-  const [moveAnchor, setMoveAnchor] = useState<PopoverRect | null | undefined>();
+  const [moveOpen, setMoveOpen] = useState(false), [moveAnchor, setMoveAnchor] = useState<PopoverRect | null | undefined>();
   // Where the caret was in the line "Move to" was asked from, for a move to the line's own page.
   const moveCaret = useRef<number | undefined>(undefined);
   // "페이지 위치:" asks for the page to put the blocks in: beside the turn
@@ -170,6 +167,7 @@ export function ActiveBlockHandle({
   // A link to a page names it by childPageId, or pageId in older content.
   const linkedPageId = block.type !== "link_to_page" ? ""
     : [block.content.childPageId, block.content.pageId].find((id): id is string => typeof id === "string" && id.trim() !== "")?.trim() ?? "";
+  const linkedPageOpens = useLinkedPageOpens(adapter, linkedPageId, () => setActionOpen(false), () => editorContext?.setSelection(new Set()));
   // As in Notion's block menu, an inline database of its own becomes a
   // full-page database in its place, and a full-page database's page block
   // an inline database.
@@ -242,21 +240,21 @@ export function ActiveBlockHandle({
       setActionOpen(true);
     } else if (command === "imageLink") {
       imageMenu.openLink();
-    } else if (command === "move" && adapter.moveContext) {
+    } else if (command === "move" && adapter.moveContext && !moveTip) {
       setActionOpen(false);
       setMoveAnchor(undefined);
       const typing = editor && !editor.isDestroyed && editor.view.hasFocus() ? nativeTiptapSelectionContext(editor.view.state) : null;
       moveCaret.current = typing?.block.nativeId === block.id && typing.field === "text" ? typing.start : undefined;
       setMoveOpen(true);
-    } else if (command === "comment" && adapter.session && blockTakesComments(block)) {
+    } else if (command === "comment" && adapter.session) {
       commentOnOwnBlock(adapter, block);
     } else if (command === "lineBelow") {
       // Enter on a block with no text of its own makes a line after it, as
       // Notion's does on a selected image (seen 2026-10-18).
       const line = adapter.insertAfter(block.id, "paragraph", {});
       if (line) focusEditableNextFrame(line.id, "start");
-    } else if (command === "duplicate") {
-      duplicate();
+    } else if (command === "duplicate" || command === "duplicateWithoutContent") {
+      duplicate(command === "duplicateWithoutContent");
     } else if (command === "delete" || command === "deleteToLineAbove") {
       // From the line itself ("/"): the caret goes to the start of the page's
       // title, as Notion's (2026-11-15, worker Chrome, no script before the
@@ -275,7 +273,7 @@ export function ActiveBlockHandle({
       // "/" → "여기에서 발표" starts where the block menu's does.
       if (canPresentPage(adapter.pageId)) requestPresentation({ pageId: adapter.pageId, blockId: block.id });
     } else if (command === "imageFullScreen") {
-      if (imageMenu.image) imageMenu.image.onFullScreen(); else fileMenu.file?.onFullScreen?.();
+      openViewLettingGo(() => { if (imageMenu.image) imageMenu.image.onFullScreen(); else fileMenu.file?.onFullScreen?.(); }, onRelease);
     } else if (command === "imageDownload") {
       if (imageMenu.image) imageMenu.image.onDownload(); else fileMenu.file?.onDownload();
     } else if (command === "mediaOriginal") {
@@ -285,7 +283,7 @@ export function ActiveBlockHandle({
     } else if (command === "imageCrop") {
       imageMenu.image?.onCrop?.();
     } else if (command === "caption") {
-      if (captionVisible !== undefined) toggleCaption();
+      if (blockCaptionHeld(block)) toggleCaption();
     } else if (command === "rename") {
       databaseMenu?.rows.find((row) => row.id === "rename" && !row.disabled)?.run();
     } else if (command === "unsyncAll" && block.type === "synced_block" && !adapter.readOnly
@@ -295,6 +293,7 @@ export function ActiveBlockHandle({
   }
   useEditorBlockCommand(block.id, runCommand, () => actionButton.current);
   const selectedBlocks = selectedIds.map((id) => adapter.graph.blocks.find((item) => item.id === id) ?? block);
+  const moveTip = useBlockMoveTip(adapter, selectedBlocks); // "옮기기" dimmed, ⌘⇧P doing nothing, without the page's full access.
   const colors = new Set(selectedBlocks.map((candidate) => String(candidate.content.color ?? "default")));
   const activeColor = colors.size === 1 ? [...colors][0] : "mixed";
   const types = new Set(selectedBlocks.map((candidate) => candidate.type));
@@ -333,8 +332,8 @@ export function ActiveBlockHandle({
       const caretAtTitle = await turnBlocksIntoPageIn(adapter, selectedIds, selection.has(block.id), destinationPageId, pageGraph);
       void adapter.graphSync?.reread();
       caretAtTitle?.();
-    } catch {
-      notify(t("turnPageIn.failed"), "error");
+    } catch (error) {
+      notify(blockMoveRefusal(error, t("turnPageIn.failed")), "error");
     }
   }
 
@@ -351,16 +350,15 @@ export function ActiveBlockHandle({
   }
 
   function toggleCaption() {
-    // File media's and a code block's "Caption" open and focus the existing
-    // caption, as Notion's do even when it already has words (seen
-    // 2026-10-08; code 2026-11-13 — an empty one closes as the caret leaves).
-    const showing = FILE_MENU_TYPES.has(block.type) || block.type === "code" || !captionVisible;
+    // "Caption" opens and focuses the block's caption, as Notion's does even
+    // when it already has words — never hides it: file media 2026-10-08, code
+    // 2026-11-13, a bookmark's and an embed's 2026-11-29 (two tabs at two
+    // times, the caret after its words). An empty one closes as the caret leaves.
     for (const id of selectedIds) {
       const candidate = adapter.graph.blocks.find((item) => item.id === id);
-      if (candidate) adapter.updateBlock(candidate, { captionVisible: showing });
+      if (candidate && blockCaptionHeld(candidate)) adapter.updateBlock(candidate, { captionVisible: true });
     }
     setActionOpen(false);
-    if (!showing) return;
     // The caret goes to the caption: no block stays chosen with it.
     editorContext?.setSelection(new Set());
     focusBlockControlSettled(block.id, '[data-block-control="block-caption"]');
@@ -387,12 +385,6 @@ export function ActiveBlockHandle({
     if (!line) return;
     requestSlashLine(line.id);
     focusEditableNextFrame(line.id, "start");
-  }
-
-  // "바꾸기" from the menu leaves only its window: the block the menu chose is
-  // let go, as Notion's (seen 2026-11-06 on a Miro board: no blue behind the window).
-  function replaceLetsGo<T extends { onReplace: () => void }>(menu: T | null | undefined): T | undefined {
-    return menu ? { ...menu, onReplace: () => { onRelease?.(); menu.onReplace(); } } : undefined;
   }
 
   function toggleMenu() {
@@ -490,9 +482,9 @@ export function ActiveBlockHandle({
           several={several()}
           captionVisible={blockCaptionHeld(block) ? captionVisible : undefined}
           direction={direction}
-          image={selectedIds.length === 1 ? replaceLetsGo(imageMenu.image) : undefined}
+          image={selectedIds.length === 1 ? menuLettingGo(imageMenu.image, onRelease) : undefined}
           emptyImage={selectedIds.length === 1 ? imageMenu.emptyImage : undefined}
-          file={selectedIds.length === 1 ? replaceLetsGo(fileMenu.file) : undefined}
+          file={selectedIds.length === 1 ? menuLettingGo(fileMenu.file, onRelease) : undefined}
           database={selectedIds.length === 1 ? databaseMenu : undefined}
           selectionCount={selectedIds.length}
           turnIntoSynced={selectedIds.every((id) => syncedBlockMayGoIn(adapter.graph, adapter.graph.blocks.find((item) => item.id === id)?.parentId ?? null))}
@@ -525,9 +517,9 @@ export function ActiveBlockHandle({
               setActionOpen(false);
             },
           } : undefined}
-          onClose={dismissMenu}
+          onClose={dismissMenu} pressed={!openedByCommand.current} onBlockKey={(key) => { setActionOpen(false); runChosenBlockKey(editorContext?.controller, key); }}
           onColor={applyColor}
-          onComment={adapter.session && blockTakesComments(block) ? () => {
+          onComment={adapter.session ? () => {
             // The block goes unchosen while its comment is written, as Notion's
             // leaves only the words' mark (seen 2026-11-07).
             setActionOpen(false);
@@ -544,7 +536,7 @@ export function ActiveBlockHandle({
           onDuplicateWithoutContent={selectedIds.length > 1 || editorSelectionCopiesDatabase(adapter.graph, selectedIds) || databaseMenu?.copiesWithoutContent
             ? () => duplicate(true)
             : undefined}
-          onMove={() => { setMoveAnchor(popoverRectOf(actionButton.current)); setActionOpen(false); moveCaret.current = undefined; setMoveOpen(true); }}
+          onMove={() => { setMoveAnchor(popoverRectOf(actionButton.current)); setActionOpen(false); moveCaret.current = undefined; setMoveOpen(true); }} moveTip={moveTip}
           syncedBlock={block.type === "synced_block" && !adapter.readOnly
             ? syncedBlockSource(block, adapter.pageId).copy ? "unsync" : "copy"
             : undefined}
@@ -575,11 +567,7 @@ export function ActiveBlockHandle({
                 copied ? "success" : "error"));
             },
           } : undefined}
-          openPage={linkedPageId ? {
-            onNewTab: () => { setActionOpen(false); window.open(linkedPageHref(adapter, linkedPageId), "_blank", "noopener,noreferrer"); },
-            // The block's choosing ends as the peek opens, as Notion's (seen 2026-11-07).
-            onSidePeek: () => { setActionOpen(false); editorContext?.setSelection(new Set()); openPagePeek(linkedPageId); },
-          } : undefined}
+          openPage={linkedPageOpens}
           onTurnTableDatabase={block.type === "table" && !adapter.readOnly && !adapter.fixedBody && adapter.graphSync ? () => {
             setActionOpen(false);
             let tooLarge = false;

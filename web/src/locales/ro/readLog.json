@@ -1,6 +1,8 @@
 {
   "title": "Jurnal de citire",
-  "keeping": "Fiecare vizualizare de aici este înregistrată · se păstrează {{days}} zile",
+  "keeping_one": "Fiecare vizualizare de aici este înregistrată · păstrată {{count}} zi",
+  "keeping_few": "Fiecare vizualizare de aici este înregistrată · păstrată {{count}} zile",
+  "keeping_other": "Fiecare vizualizare de aici este înregistrată · păstrată {{count}} de zile",
   "keepingAlways": "Fiecare vizualizare de aici este înregistrată și păstrată",
   "serverOff": "Administratorii acestui server au dezactivat jurnalul de citire; se afișează doar ce a fost înregistrat înainte.",
   "readers": "Cine poate citi acest jurnal",

@@ -141,7 +141,7 @@ func readWorkspaceCSVMergeTarget(event *core.RequestEvent) error {
 	for _, property := range stored {
 		if _, writable := workspaceCSVMergeWritable[property.Type]; writable {
 			target.Properties = append(target.Properties, workspaceCSVMergeTargetProperty{
-				ID: property.ID, Name: property.Name, Type: property.Type,
+				ID: property.ID, Name: property.Name, Type: property.Type, DateFormat: workspaceCSVMergeDateFormat(property),
 			})
 		}
 	}
@@ -186,7 +186,7 @@ func (r *durableJobRunner) createWorkspaceCSVMerge(event *core.RequestEvent) err
 	return r.admitWorkspaceImport(event, user.Id, destination.WorkspaceID, workspaceImportAdmission{
 		Input: workspaceImportInput{
 			RequestID: input.RequestID, Format: workspaceImportFormatCSV, Title: destination.Title, CSV: input.CSV,
-			CSVKeepFirstRow: input.KeepFirstRow,
+			CSVKeepFirstRow: input.KeepFirstRow, CSVDayFirst: input.DayFirst,
 		},
 		TargetPageID: destination.PageID, Append: true,
 		MergeDataSourceID: destination.DataSourceID, MergeColumns: input.ColumnPropertyIDs,
@@ -204,6 +204,9 @@ func workspaceImportAdmissionHash(workspaceID string, admission workspaceImportA
 		version := "csv-merge-v1"
 		if input.CSVKeepFirstRow {
 			version = "csv-merge-v1-keep-first-row"
+		}
+		if input.CSVDayFirst {
+			version += "-day-first"
 		}
 		digest := sha256.Sum256([]byte(strings.Join(append([]string{
 			version, workspaceID, admission.MergeDataSourceID, input.CSV, string(created),
@@ -233,9 +236,10 @@ func parseWorkspaceImportAdmission(
 	app core.App,
 	ownerID, jobID string,
 	admission workspaceImportAdmission,
+	reading *workspaceImportCSVReading,
 ) (workspaceImportItemSource, int, error) {
 	if admission.MergeDataSourceID != "" {
-		return parseWorkspaceCSVMerge(app, ownerID, jobID, admission)
+		return parseWorkspaceCSVMerge(app, ownerID, jobID, admission, reading)
 	}
 	if !admission.Append && !admission.Replace {
 		// A batch's database takes the data source ID its documents' mentions name it by
@@ -244,7 +248,7 @@ func parseWorkspaceImportAdmission(
 		if err != nil {
 			return nil, 0, err
 		}
-		items, err := parseWorkspaceImportInput(admission.Input, admission.ReservedRows, dataSourceID)
+		items, err := parseWorkspaceImportInput(admission.Input, admission.ReservedRows, dataSourceID, reading)
 		return items, 0, err
 	}
 	prefix := workspaceMarkdownAppendPrefix(jobID)

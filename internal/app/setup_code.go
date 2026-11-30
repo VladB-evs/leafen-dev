@@ -17,7 +17,7 @@ import (
 // the code in the setup link the server prints, which lasts while it runs
 // unset, or the one the operator gave it in LEAFEN_SETUP_CODE (a hosting
 // template makes one). From this computer or its network it takes none
-// (2026-11-19, setup_same_network.go). An operator running closed, automated
+// (setup_same_network.go). An operator running closed, automated
 // servers turns the code off with LEAFEN_SETUP_WITHOUT_CODE=1. Wrong codes
 // are limited by address.
 
@@ -58,14 +58,15 @@ func setupCodeRequired() bool {
 }
 
 // setupCodeAsked says whether the first setup asks this request for a code:
-// one from outside the server's network, where the code is on; and always on
-// a packaged client's own server, whose window alone sets it up with the
-// code its shell hands it.
+// one from outside the server's network, or through a container network's
+// gateway past the server's first twelve hours (setup_same_network.go),
+// where the code is on; and always on a packaged client's own server, whose
+// window alone sets it up with the code its shell hands it.
 func setupCodeAsked(event *core.RequestEvent) bool {
 	if !setupCodeRequired() {
 		return false
 	}
-	return localOwnerOf(event.App) != nil || !requestFromNetwork(event.Request)
+	return localOwnerOf(event.App) != nil || !requestFromNetwork(event.Request) || setupAddressUnproven(event.App, event.Request)
 }
 
 // operatorSetupCode is the code the operator gave, when long enough to keep.

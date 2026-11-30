@@ -13,6 +13,7 @@ import inviteCss from "./TopBarSharePhoneInvite.module.css";
 import { SharePersonMark } from "./SharePersonMark";
 import { SelfMark } from "@/components/people/SelfMark";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { nameInitial } from "@/lib/nameInitial";
 
 // A phone's share sheet, as Notion's "공유 설정" (seen 2026-10-27 at 375px):
 // a field that opens the invite screen, the people with their role under
@@ -124,7 +125,7 @@ export function SharePhoneInvite({ query, onQuery, chips, onRemoveChip, candidat
           {/* What was typed, after a letter, as Notion's phone (seen 2026-11-16: "✉ z"). */}
           {addressRows ? <EnvelopeLetterIcon size="regular" aria-hidden="true" /> : option.principalType === "user"
             ? <PersonAvatar className={inviteCss.screenAvatar} userId={option.principalId} name={option.label} size={28} />
-            : <span className={inviteCss.screenAvatar} aria-hidden="true">{option.label.trim().slice(0, 1).toUpperCase() || "?"}</span>}
+            : <span className={inviteCss.screenAvatar} aria-hidden="true">{nameInitial(option.label)}</span>}
           <span className={inviteCss.screenLabelText}>{option.label}
             {option.principalType === "user" && option.principalId === selfId ? <SelfMark className={inviteCss.screenYou} text={t("topBar:youMark")} /> : null}</span>
           <SharePersonMark owner={option.workspaceOwner} guest={option.guest} restricted={option.restricted} />

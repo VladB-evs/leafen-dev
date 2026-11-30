@@ -196,9 +196,9 @@ func buildSearchPage(app core.App, dirty storedSearchDirty, index bool, closed s
 	}, nil
 }
 
-// searchPageIndexed is a page's text blocks and the sub-page and database
-// blocks whose names are lines of it, with those lines, read without their
-// text.
+// searchPageIndexed is a page's text blocks and the blocks whose lines are
+// not text of their own — sub-pages, databases, table rows
+// (searchPageChildLines) — with those lines, read without their text.
 func searchPageIndexed(app core.App, pageID string) ([]string, map[string]searchChildLine, error) {
 	cursor := ""
 	indexed := []string{}

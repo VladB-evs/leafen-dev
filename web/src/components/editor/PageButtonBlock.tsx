@@ -24,6 +24,7 @@ import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { PageButtonIcon } from "./PageButtonIcon";
 import type { InteractiveAutomationExecuteResponse } from "@/interactiveAutomationWire.generated";
 import { usePageButtonExecutionState } from "./pageButtonExecutionState";
+import { serverHoldsText } from "@/lib/serverTextLacks";
 import { useBlockSetupRequest } from "./blockSetup";
 import styles from "./editorStyles.generated.module.css";
 
@@ -118,6 +119,12 @@ export function ButtonBlock({ adapter, block }: { adapter: NativeEditorGraphAdap
     try {
       // The server runs the actions it has, so the ones just set reach it first.
       if (adapter.graphSync && !await adapter.graphSync.flush()) throw new Error("Button edits did not save.");
+      // The server copies an insert's blocks with the text it has stored, so
+      // what was just typed into them reaches it first (serverHoldsText).
+      if (actions.some((action) => action.type === "insert_blocks" && action.sourceBlockId) && adapter.collaborationDocument
+        && !await serverHoldsText(adapter.session, adapter.pageId, adapter.collaborationDocument)) {
+        throw new Error("Button edits did not save.");
+      }
       if (!adapter.isCurrent() || adapter.signal.aborted || adapter.readOnly) return;
       const executionId = run.current ?? newId();
       run.current = executionId;

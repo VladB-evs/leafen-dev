@@ -6,7 +6,8 @@
 // edited. Others read it with its forms and annotations as they are.
 import { connect } from "./leafen-app-sdk.js";
 import { pdfjsLanguage } from "./l10n/language.js";
-import { appWords, fill } from "./words.js";
+import { nameScreen, shapedWords } from "./screen-words.js";
+import { closeByEscape } from "./closing-key.js";
 
 const base = new URL("./vendor/pdfjs-dist-6.5.438/", import.meta.url).href;
 const state = document.getElementById("state");
@@ -16,14 +17,22 @@ const pageAt = document.getElementById("page");
 const tools = document.getElementById("tools");
 const saveButton = document.getElementById("save");
 const container = document.getElementById("viewerContainer");
-// The app's own words, English until the person's language is known.
-let say = {};
+// The app's own words — those pdf.js has none for — in the person's language
+// from Leafen's catalogs (appScreens, which Leafen hands its own apps as
+// context.words; screen-words.js) once Leafen connects the frame; before it
+// does, no language is known, and a frame that never connects says why in
+// English, Leafen's own fallback.
+let say = { failed: "This document couldn’t be opened." };
+// Whether the person edits the PDF shown; until then it is only read, and Escape closes the window.
+let editable = false;
 
 try {
   const leafen = await connect();
-  say = await appWords(leafen.context.locale);
+  say = shapedWords(leafen.context, { functions: { page: ["at", "of"] }, lists: [], keys: {} });
+  nameScreen(leafen.context);
   document.documentElement.dataset.theme = leafen.context.theme;
   leafen.onTheme((theme) => { document.documentElement.dataset.theme = theme; });
+  closeByEscape(leafen, { reading: () => !editable });
   const file = leafen.context.file;
   if (!file) {
     state.textContent = say.none;
@@ -36,7 +45,6 @@ try {
     await open(leafen, file, read.body);
   }
 } catch (error) {
-  if (!say.failed) say = await appWords("en");
   bar.hidden = true;
   container.hidden = true;
   state.hidden = false;
@@ -64,6 +72,7 @@ async function open(leafen, file, data) {
   const phone = leafen.context.screen ? leafen.context.screen === "phone"
     : matchMedia("(hover: none) and (pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
   const editing = Boolean(file.canEdit) && !phone;
+  editable = editing;
   const eventBus = new EventBus();
   const linkService = new PDFLinkService({ eventBus });
   // pdf.js's own words (a text box's "Start typing…", its editors' and
@@ -106,7 +115,7 @@ async function open(leafen, file, data) {
   // Reading, the status is the page position; editing, the page position has
   // its own place and the status says the save from the first, "저장됨" until
   // something changes (2026-11-07: only PDF said nothing of it on opening).
-  const where = (at) => { (editing ? pageAt : status).textContent = fill(say.page, { at, of: count }); };
+  const where = (at) => { (editing ? pageAt : status).textContent = say.page(at, count); };
   eventBus.on("pagechanging", (event) => where(event.pageNumber));
   viewer.setDocument(document_);
   linkService.setDocument(document_, null);
@@ -152,15 +161,32 @@ async function open(leafen, file, data) {
     getSelection().selectAllChildren(field);
     getSelection().collapseToEnd();
   };
+  // The form field or text box the focus left the app from (Leafen's close button and the question
+  // it asks), until something is pressed or typed here: Chrome leaves the focus on the page then,
+  // and pdf.js puts the text box down. Read while the event goes down, before pdf.js's own handler
+  // closes the box.
+  let left = null;
+  container.addEventListener("focusout", (event) => {
+    const at = event.target;
+    const from = at.isContentEditable ? at.closest(".freeTextEditor") : at.matches("input, textarea, select") ? at : null;
+    if (from && !event.relatedTarget) setTimeout(() => { if (!document.hasFocus()) left = from; });
+  }, true);
+  for (const kind of ["pointerdown", "keydown"]) addEventListener(kind, () => { left = null; }, true);
   // Leafen gives the app's frame the focus back once its question about a newer version is
-  // answered (2026-11-19: the next key went to the window's close button). A field that kept the
-  // focus through a finger's Save takes it again, which raises Safari's keyboard; otherwise the
-  // caret comes back as after any save, once this one ends.
+  // answered (2026-11-19: the next key went to the window's close button), or once changes are
+  // kept rather than closed. A field that kept the focus through a finger's Save takes it again,
+  // which raises Safari's keyboard; the field or box the focus left from is typed in again;
+  // otherwise the caret comes back as after any save, once this one ends.
   addEventListener("focus", (event) => {
     if (event.target !== window) return;
     setTimeout(() => {
-      const now = document.activeElement;
+      const now = document.activeElement, at = left;
+      left = null;
       if (now !== document.body && container.contains(now) && (now.matches("input, textarea") || now.isContentEditable)) now.focus({ preventScroll: true });
+      else if (at?.isConnected && (now === document.body || now === at || now.matches(".annotationEditorLayer"))) {
+        if (at.matches(".freeTextEditor")) openBox(at);
+        else at.focus({ preventScroll: true });
+      }
     });
   });
   const caretBack = () => {

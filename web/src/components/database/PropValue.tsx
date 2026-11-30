@@ -2,20 +2,19 @@
 
 import { pageIconSource, usePageNames } from "@/lib/pageNames";
 import { AppPropertyCell } from "@/components/apps/AppPropertyCell";
-import { type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject, memo, useContext, useEffect, useMemo, useRef } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type RefObject, memo, useContext, useEffect, useMemo, useRef } from "react";
 import { CellCommentsContext } from "./cellCommentsContext";
 import { useTranslation } from "react-i18next";
-import { filePreviewWidth, useWorkspaceFile, useWorkspaceFileUrl } from "@/lib/fileUrls";
-import { useBackgroundImageFailure } from "@/lib/imageLoadFailure";
 import { pageHref } from "@/lib/navigation";
 import {
   collectPropertyValueSchemaDatabaseIds,
   type PropertyValueSchemaReadOwner,
 } from "@/lib/propertyValueReadModel";
-import type { DbProperty, FileAttachment, Page } from "@/lib/types";
+import type { DbProperty, Page } from "@/lib/types";
 import { cardShowsPageIcon } from "./CardTitleIcon";
 import { chipStyle } from "./colors";
-import { formatDateForProperty, formatTimestampForProperty } from "./dateUtils";
+import { formatTimestampForProperty } from "./dateUtils";
+import { CardDateValue } from "./DateValueMarks";
 import {
   evaluateFormula,
   evaluateRollupCheckboxes,
@@ -23,8 +22,8 @@ import {
   formulaDisplay,
   type FormulaBounds,
 } from "./formula";
-import { fileAttachmentAddress, isImageAttachment, normalizeFileAttachments } from "./files";
-import { FileImagePreview } from "./PropertyFilesCellView";
+import { normalizeFileAttachments } from "./files";
+import { ReadonlyFileChip } from "./ReadonlyFileChip";
 import { formatNumberForProperty } from "./numberFormat";
 import { NumberValueDisplay } from "./NumberValueDisplay";
 import { PersonValues } from "./PersonBadge";
@@ -34,9 +33,7 @@ import { rolledUpPageIds, rollupHopDatabaseIds, rollupMayShowCheckboxes, rollupO
 import { rollupShownText } from "./rollupDateDisplay";
 import { rollupShownFunction } from "./rollupPolicy";
 import { rollupFormatProperty, rollupNumberShown, rollupNumberText } from "./rollupNumberDisplay";
-import { FileBlank, ImageBrokenIcon } from "../icons";
 import { hasExplicitPageIcon, PageIconGlyph } from "../page/PageIcon";
-import { AttachmentOpenLink } from "./AttachmentOpenLink";
 import { propertyLink } from "./propertyLinks";
 import type { TitleIconMode } from "./propertyCellTypes";
 import {
@@ -56,7 +53,7 @@ import { untitledPageDisplayTitle } from "../../lib/pageTitle";
 import { TitleWithCustomEmoji } from "@/components/page/TitleWithCustomEmoji";
 import { RollupPageLinks } from "./RollupPageLinks";
 import { useRelationChipsDrawn } from "./relationChipsDrawn";
-import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { fieldEnter } from "@/lib/fieldKeyBoundary"; import { ownWords } from "@/lib/textDirection";
 
 // A value looks as its cell does: the title, chips, files, relations and
 // checkboxes take the database sheet, and a card's fields the views' sheet
@@ -232,7 +229,7 @@ function LeafenPropValue({
             <PageIconGlyph page={pageIconSource(row)} size={16} fallback={titleIcon === "page" ? "file" : "none"} />
           </span>
         )}
-        {row.title ? <span className={styles.titleValueText} data-search-text>{titleSpans
+        {row.title ? <span className={styles.titleValueText} data-search-text {...ownWords()}>{titleSpans
           ? <RichTextCellText spans={titleSpans} interactive={interactive} /> : row.title}</span> : null}
       </span>
     ) : null;
@@ -343,7 +340,7 @@ function LeafenPropValue({
     return (
       <span className={styles.filesChips} data-readonly="true">
         {files.map((file) => (
-          <ReadonlyFileChip key={file.id} file={file} />
+          <ReadonlyFileChip key={file.id} file={file} place={{ pageId: row.id, propertyId: prop.id, workspaceId: row.workspaceId }} />
         ))}
       </span>
     );
@@ -454,10 +451,7 @@ function LeafenPropValue({
       </span>
     );
   }
-  if (prop.type === "date") {
-    const text = formatDateForProperty(v, prop);
-    return text ? <span className={field}>{text}</span> : null;
-  }
+  if (prop.type === "date") return <CardDateValue value={v} prop={prop} className={field} />;
   if (prop.type === "person") {
     const people = Array.from(new Set(normalizePersonIds(v, personValueBounds)));
     if (people.length === 0) return null;
@@ -493,7 +487,7 @@ function LeafenPropValue({
     // it opens the link, not the card (seen 2026-11-03 on a gallery card). A
     // URL that holds no link reads as plain text (propertyLinks.ts).
     return (
-      <span className={`${styles.cardField} ${styles.cardLinkField}`} title={shown !== text ? text : undefined}>
+      <span className={`${styles.cardField} ${styles.cardLinkField}`} title={shown !== text ? text : undefined} {...ownWords("ltr")}>
         {linksOpen && link?.href ? (
           <a
             className={styles.cardLink}
@@ -519,7 +513,7 @@ function LeafenPropValue({
         : styles.cardField;
     const spans = rowCellSpans(row, prop.id, text);
     return (
-      <span className={className} data-row-property-text={presentation === "rowDetail" ? "true" : undefined}>
+      <span className={className} data-row-property-text={presentation === "rowDetail" ? "true" : undefined} {...ownWords()}>
         {spans ? <RichTextCellText spans={spans} interactive={interactive} /> : text}
       </span>
     );
@@ -564,66 +558,4 @@ function LeafenPropValue({
 
   if (v == null || v === "") return null;
   return <span className={styles.cardField}>{String(v)}</span>;
-}
-
-function ReadonlyFileChip({
-  file,
-}: {
-  file: FileAttachment;
-}) {
-  const url = useWorkspaceFileUrl(fileAttachmentAddress(file), ["data:image/"]);
-  // The thumbnail is a small preview; the link opens the original.
-  const thumb = useWorkspaceFile(fileAttachmentAddress(file), ["data:image/"], { width: filePreviewWidth(120) });
-  if (isImageAttachment(file)) {
-    return (
-      <span className={styles.fileImageChip}>
-        <ReadonlyFileLink file={file} href={url}><FileImagePreview file={file} /></ReadonlyFileLink>
-      </span>
-    );
-  }
-  return (
-    <span className={styles.fileChip}>
-      <ReadonlyFileLink file={file} href={url}>
-        <ReadonlyFileThumb file={file} url={thumb.url} refused={thumb.failedStatus} />
-        <span className={styles.fileName}>{file.name}</span>
-      </ReadonlyFileLink>
-    </span>
-  );
-}
-
-function ReadonlyFileLink({
-  file,
-  href,
-  children,
-}: {
-  file: FileAttachment;
-  href: string;
-  children: ReactNode;
-}) {
-  const { t } = useTranslation(["propValue", "common"]);
-
-  return (
-    <AttachmentOpenLink
-      file={file}
-      href={href}
-      className={styles.fileChipLink}
-      ariaLabel={t("propValue:openOrDownloadFile", { name: file.name })}
-    >
-      {children}
-    </AttachmentOpenLink>
-  );
-}
-
-function ReadonlyFileThumb({ file, url, refused }: { file: FileAttachment; url: string; refused: number }) {
-  const isImage = isImageAttachment(file);
-  // A picture that couldn't be loaded shows a broken picture and any other file a blank page, as the cell's do.
-  const failed = useBackgroundImageFailure(isImage ? url : undefined, isImage ? refused : 0);
-  const style = isImage && url && !failed ? { backgroundImage: `url("${url.replace(/"/g, '\\"')}")` } : undefined;
-
-  return (
-    <span className={styles.fileThumb} data-image={isImage ? "true" : undefined} data-image-failed={failed ? "true" : undefined} style={style}>
-      {!isImage && <FileBlank size="regular" aria-hidden="true" />}
-      {failed && <ImageBrokenIcon size="regular" aria-hidden="true" />}
-    </span>
-  );
 }

@@ -155,8 +155,14 @@ func serveNotionUserList(event *core.RequestEvent) error {
 
 	users := make([]map[string]any, 0, pageSize)
 	internalIDs := make([]string, 0, pageSize+1)
-	// Each with their email for a token that may read it (notionIdentityReadsPeople).
-	emails := func(email string) string { return notionIdentityEmail(event.App, identity, email) }
+	// Each with their email for a token that may read it (notionIdentityEmailed).
+	emailed := notionIdentityEmailed(event.App, identity)
+	emails := func(userID, email string) string {
+		if !emailed(userID) {
+			return ""
+		}
+		return email
+	}
 	for _, row := range rows {
 		if !row.ID.Valid {
 			continue
@@ -169,7 +175,7 @@ func serveNotionUserList(event *core.RequestEvent) error {
 			continue
 		}
 		user, err := notionUserObjectFromFields(
-			row.ID.String, row.Name.String, row.Avatar.String, emails(row.Email.String), row.EmailVerified.Bool,
+			row.ID.String, row.Name.String, row.Avatar.String, emails(row.ID.String, row.Email.String), row.EmailVerified.Bool,
 			requestOrigin(event.Request),
 		)
 		if err != nil {
@@ -223,6 +229,12 @@ func serveNotionUserList(event *core.RequestEvent) error {
 	})
 }
 
+// loadNotionUserDirectoryRows reads a page of the workspace's owner and
+// members by ID past afterUserID, with the workspace's permission cursor
+// (a row of it alone when none follow). With a query, those who may answer it
+// (mcpDirectoryUserMatches): whose name, email or ID holds it as lower()
+// lowers them, or whose name or email holds a letter past ASCII, which
+// may fold to it (peopleSearchWide) — the caller keeps those who do.
 func loadNotionUserDirectoryRows(
 	ctx context.Context,
 	app core.App,
@@ -253,7 +265,7 @@ func loadNotionUserDirectoryRows(
 					AND ({:query}='' OR instr(lower(
 						COALESCE(NULLIF(trim([[owner]].[[name]]),''),[[owner]].[[email]]) || char(10) ||
 						[[owner]].[[email]] || char(10) || [[owner]].[[id]]
-					),{:query})>0)
+					),{:query})>0 OR ([[owner]].[[name]] || [[owner]].[[email]]) GLOB {:wide})
 				UNION ALL
 				SELECT [[membership]].[[user_id]] AS [[id]]
 				FROM {{leafen_workspace_memberships}} [[membership]]
@@ -264,7 +276,7 @@ func loadNotionUserDirectoryRows(
 					AND ({:query}='' OR instr(lower(
 						COALESCE(NULLIF(trim([[member]].[[name]]),''),[[member]].[[email]]) || char(10) ||
 						[[member]].[[email]] || char(10) || [[member]].[[id]]
-					),{:query})>0)
+					),{:query})>0 OR ([[member]].[[name]] || [[member]].[[email]]) GLOB {:wide})
 				) [[listed]] WHERE ` + visible + `
 				ORDER BY [[listed]].[[id]]
 				LIMIT {:pageLimit}
@@ -289,7 +301,8 @@ func loadNotionUserDirectoryRows(
 			"readerId":    principalID,
 			"afterUserId": afterUserID,
 			"pageLimit":   limit,
-			"query":       query,
+			"query":       peopleSearchTyped(query),
+			"wide":        peopleSearchWide,
 		}).All(&rows)
 	})
 	return rows, err
@@ -317,7 +330,7 @@ func serveNotionUserRetrieve(event *core.RequestEvent, publicUserID string) erro
 		return notionUserNotFound(event)
 	}
 	response, err := notionUserObjectFromFields(
-		user.ID, user.Name, user.Avatar, notionIdentityEmail(event.App, identity, user.Email), user.EmailVerified, requestOrigin(event.Request),
+		user.ID, user.Name, user.Avatar, notionIdentityEmail(event.App, identity, user.ID, user.Email), user.EmailVerified, requestOrigin(event.Request),
 	)
 	if err != nil {
 		return notionRequestNotCompleted(event, err)

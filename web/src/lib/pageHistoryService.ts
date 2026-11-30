@@ -383,6 +383,31 @@ export function createPageHistoryService(sessionOf: Session | (() => Session), p
       });
   }
 
+  // Every change of an entry's versions with what its words read as after it,
+  // window by window, for a preview's marks by maker (pageHistoryMakers.ts).
+  let wordsController: AbortController | null = null;
+  async function changeWords(versionId: string, sinceId: string) {
+    const ownerGeneration = sessionGeneration;
+    wordsController?.abort();
+    const controller = new AbortController();
+    wordsController = controller;
+    const all: PageHistoryChangesResponse["changes"] = [];
+    let cursor: string | null = null;
+    do {
+      const query = new URLSearchParams({ since: sinceId, limit: String(pageHistoryBounds.changePageSize), coalesce: "false", words: "true" });
+      if (cursor) query.set("cursor", cursor);
+      const result: PageHistoryChangesResponse = await request<PageHistoryChangesResponse>(
+        `${pageHistoryPath(pageHistoryOperations.changes.path, pageId, versionId)}?${query}`,
+        { method: pageHistoryOperations.changes.method, signal: controller.signal },
+        currentSession(),
+      );
+      if (!ownsSession(ownerGeneration) || controller.signal.aborted || result.versionId !== versionId) return null;
+      all.push(...result.changes);
+      cursor = result.hasMore ? result.nextCursor : null;
+    } while (cursor);
+    return all;
+  }
+
   function restore(versionId: string, baseRevision: number, restoreDatabases = false, keeps: PageHistoryDatabaseKeeps = {}) {
     const key = `${versionId}\u0000${baseRevision}\u0000${restoreDatabases}\u0000${JSON.stringify(keeps)}`;
     if (restoreInflight) {
@@ -430,6 +455,7 @@ export function createPageHistoryService(sessionOf: Session | (() => Session), p
     readCurrentSnapshot: current.read,
     /** The changes of an entry's versions, from its oldest through its latest, newest first. */
     readPageHistoryChanges: changes,
+    readPageHistoryChangeWords: changeWords,
     restorePageHistoryVersion: restore,
     currentSnapshotFrontier: () => snapshotFrontier,
     dispose() {
@@ -442,6 +468,7 @@ export function createPageHistoryService(sessionOf: Session | (() => Session), p
       compared.abort();
       current.abort();
       changesController?.abort();
+      wordsController?.abort();
       restoreController?.abort();
       restoreController = null;
       restoreInflight = null;

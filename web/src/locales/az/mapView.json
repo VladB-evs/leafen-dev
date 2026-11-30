@@ -4,6 +4,7 @@
   "roleDescription": "xəritə",
   "zoomIn": "Yaxınlaşdır",
   "zoomOut": "Uzaqlaşdır",
-  "pinLimit": "{{count}} yerdən ilk {{shown}} yer göstərilir",
+  "pinLimit_one": "{{count}} yerdən ilk {{shown}} göstərilir",
+  "pinLimit_other": "{{count}} yerdən ilk {{shown}} göstərilir",
   "naturalEarth": "Təbii Yer"
 }

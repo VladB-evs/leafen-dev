@@ -72,7 +72,8 @@ func deleteDatabaseSourceProjection(
 	}
 	// Database pages holding databases were queued for cleanup.
 	notifyRecoverableBlockTrashRetentionAfterCommit(app)
-	return nil
+	// What pages kept for their return to it goes with it, and its files.
+	return dropDatabaseRowKeptValues(app, `[[data_source_id]] = {:id}`, dbx.Params{"id": sourceID})
 }
 
 func deleteDatabaseEntityProjection(app core.App, table, owner, pageID, id string) error {
@@ -102,7 +103,11 @@ func deleteDatabasePropertyProjection(
 	if err := forgetDatabaseTemplatePropertyValues(app, pageID, id); err != nil {
 		return err
 	}
-	return deleteDatabaseEntityProjection(app, "leafen_database_properties", owner, pageID, id)
+	if err := deleteDatabaseEntityProjection(app, "leafen_database_properties", owner, pageID, id); err != nil {
+		return err
+	}
+	// What pages kept for their return goes with it, and its files.
+	return dropDatabaseRowKeptValues(app, `[[property_id]] = {:id}`, dbx.Params{"id": id})
 }
 
 func deleteDatabaseRowProjection(

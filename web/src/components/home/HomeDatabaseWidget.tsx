@@ -54,7 +54,7 @@ export function HomeDatabaseWidget({ session, workspaceId }: { session: Session;
   return (
     <section className={styles.homeSection} aria-labelledby="home-database-title" data-home-database data-home-widget>
       <HomeSectionHead id="home-database-title" widget="database" icon={<TableViewIcon size="small" aria-hidden="true" />}>{t("databaseWidget")}</HomeSectionHead>
-      <div className={widgets.card}>
+      <div className={widgets.frame}><div className={widgets.card}>
         <div className={widgets.text}>
           <span className={widgets.mark} aria-hidden="true"><TableViewIcon size="empty" /></span>
           <p>{t("databaseWidgetHint")}</p>
@@ -71,7 +71,7 @@ export function HomeDatabaseWidget({ session, workspaceId }: { session: Session;
             <span>{t(index === 0 ? "sampleDone" : index === 1 ? "sampleDoing" : "sampleTodo")}</span>
           </div>)}
         </div>
-      </div>
+      </div></div>
     </section>
   );
 }

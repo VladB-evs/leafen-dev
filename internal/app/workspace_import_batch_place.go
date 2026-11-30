@@ -51,6 +51,32 @@ func workspaceImportBatchPlacement(txApp core.App, jobID string, row workspaceIm
 	return nil, nil
 }
 
+// workspaceImportBatchTopBefore is the top-level page of the batch made
+// nearest before the batch's page pageID in the batch's order, which that
+// one follows (newPageSiblingPosition): files chosen together go to the top
+// of the private pages or the teamspace's in their order, rather than each
+// going above the last — a file's page made by its own import, a folder's by
+// the batch. None outside a batch, or when it is the first made.
+func workspaceImportBatchTopBefore(txApp core.App, batchJobID, pageID string) (string, error) {
+	if batchJobID == "" || pageID == "" {
+		return "", nil
+	}
+	var before string
+	err := txApp.DB().NewQuery(`
+		SELECT [[before]].[[page_id]] FROM {{leafen_workspace_import_batch_items}} AS [[item]]
+		JOIN {{leafen_workspace_import_batch_items}} AS [[before]]
+			ON [[before]].[[job_id]] = [[item]].[[job_id]] AND [[before]].[[parent_position]] < 0
+			AND [[before]].[[position]] < [[item]].[[position]]
+		JOIN {{leafen_pages}} AS [[page]] ON [[page]].[[id]] = [[before]].[[page_id]] AND [[page]].[[parent_id]] = ''
+		WHERE [[item]].[[job_id]] = {:jobId} AND [[item]].[[page_id]] = {:pageId}
+		ORDER BY [[before]].[[position]] DESC LIMIT 1
+	`).Bind(dbx.Params{"jobId": batchJobID, "pageId": pageID}).Row(&before)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return before, err
+}
+
 // alignWorkspaceImportSubPages moves in the sidebar the sub-pages a
 // document's text stood where it names them (leafen-subpage), when their
 // pages were made before it: their blocks moved, and the sidebar follows as

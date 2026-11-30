@@ -10,11 +10,12 @@ import type { DeletedPage } from "@/pagePermanentDeleteWire.generated";
 import type { Session } from "@/types";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { activeDateLocale } from "@/lib/i18n";
 import { ListNotice } from "./SettingsRowNotice";
 import styles from "./WorkspaceDeletedPages.module.css";
 
-function formatDay(at: number, language: string) {
-  return new Intl.DateTimeFormat(language, { dateStyle: "long" }).format(at);
+function formatDay(at: number) {
+  return new Intl.DateTimeFormat(activeDateLocale(), { dateStyle: "long" }).format(at);
 }
 
 /**
@@ -24,7 +25,7 @@ function formatDay(at: number, language: string) {
  */
 export function WorkspaceDeletedPages(props: { session: Session; workspaceId: string }) {
   const { session, workspaceId } = props;
-  const { t, i18n } = useTranslation("workspaceSettingsDialog");
+  const { t } = useTranslation("workspaceSettingsDialog");
   const { notify } = useProductToast();
   const [pages, setPages] = useState<DeletedPage[] | null>(null);
   // A failed read, said where the list shows with a way to read it again,
@@ -113,10 +114,10 @@ export function WorkspaceDeletedPages(props: { session: Session; workspaceId: st
                 <span className={styles.name}>{titleWithClosedMentions(page.title, page.titleSpans) || t("deletedPagesUntitled")}</span>
                 <span className={styles.detail}>
                   {page.deletedByName
-                    ? t("deletedPagesDeletedBy", { name: page.deletedByName, date: formatDay(page.deletedAt, i18n.language) })
-                    : t("deletedPagesDeletedByTrash", { date: formatDay(page.deletedAt, i18n.language) })}
+                    ? t("deletedPagesDeletedBy", { name: page.deletedByName, date: formatDay(page.deletedAt) })
+                    : t("deletedPagesDeletedByTrash", { date: formatDay(page.deletedAt) })}
                   {" · "}
-                  {page.legalHold ? t("deletedPagesKeptByHold") : t("deletedPagesGoesOn", { date: formatDay(page.purgeAt, i18n.language) })}
+                  {page.legalHold ? t("deletedPagesKeptByHold") : t("deletedPagesGoesOn", { date: formatDay(page.purgeAt) })}
                 </span>
               </div>
               <div className={styles.actions}>

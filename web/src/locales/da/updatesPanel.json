@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> tilføjede et indlæg",
       "rowEdited": "<name>{{name}}</name> redigerede et indlæg",
       "rowRemoved": "<name>{{name}}</name> fjernede et indlæg",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Via {{connection}}"
     },
     "changesAria": "Ændringer",
     "closeHistory": "Luk versionshistorik",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Omdøb denne version",
     "restoreDatabasesHint": "En inline-database får sine visninger tilbage og også sine egenskaber og sider, hvis den blev oprettet på denne side. En database på en hel side vender kun tilbage til eller forlader denne side; dens egenskaber, visninger og sider forbliver uændrede.",
     "databaseShowsCurrent": "Du ser denne database, som den er nu; hvis du gendanner denne version, forbliver den uændret.",
+    "linkedDatabaseNotKept": "Versionshistorikken gemmer ikke indholdet i en tilknyttet database.",
     "restoreDatabases_one": "Vil du også gendanne {{count}} database på denne side?",
     "restoreDatabases_other": "Vil du også gendanne de {{count}} databaser på denne side?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "Til <time>{{time}}</time>",
     "restoredItems": "Hvad vil blive gendannet?",
     "restoredPrevious": "Tidligere version er gendannet.",
+    "restoredKeptDatabases_one": "Tidligere version gendannet. En database, der siden er flyttet til en anden database, beholder sit nuværende indhold: {{names}}",
+    "restoredKeptDatabases_other": "Tidligere version gendannet. {{count}} databaser, der siden er flyttet til andre databaser, beholder deres nuværende indhold: {{names}}",
     "restoring": "Gendanner…",
     "showChanges": "Se alle ændringer i versionen",
     "startRestore": "Start gendannelse",
@@ -115,6 +119,8 @@
     "removedContent": "Slettede indhold",
     "removedCollapse": "Fold det slettede indhold sammen",
     "removedExpand": "Fold det slettede indhold ud",
+    "movedContent": "Indhold flyttet herfra",
+    "movedShow": "Vis dets nye sted",
     "byConnection": "{{name}} via {{connection}}",
     "revertConnection": "Fortryd ændringer via {{connection}}",
     "revertConnectionBy": "Fortryd {{name}}s ændringer via {{connection}}",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{count}} ændringer via {{connection}} blev fortrudt",
     "revertedApp_one": "{{count}} ændring fra {{app}} blev fortrudt",
     "revertedApp_other": "{{count}} ændringer fra {{app}} blev fortrudt",
-    "revertKept": "{{count}} blev ikke fortrudt, fordi de blev ændret igen senere",
-    "revertKeptStructure": "{{count}} blev ikke fortrudt, fordi de er sider eller selve databasen",
+    "revertKept_one": "{{count}} blev bevaret, fordi den blev ændret senere",
+    "revertKept_other": "{{count}} blev bevaret, fordi de blev ændret senere",
+    "revertKeptStructure_one": "{{count}} blev bevaret, fordi det er en side eller selve databasen",
+    "revertKeptStructure_other": "{{count}} blev bevaret, fordi de er sider eller selve databasen",
     "revertNothing": "Der er intet at fortryde",
     "byApp": "{{name}} (app)",
     "restoreDatabaseProperties": "Gendan databaseegenskaber",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Tilføjet efter denne version – hvis du gendanner, fjernes disse databaser fra siden."
   },
   "rows": {
+    "addressCut": "Afbrudt: enheder og telefoner, der er logget ind på den gamle adresse, invitationer og sidelinks sendt med den og eksterne agenter. Send folk den nye adresse og en enhedskode fra Server → Brugere til dem uden adgangskode; agenter opretter forbindelse igen.",
+    "startAddressUnreached": "Links, invitationer og QR-koder laves med adressen fra serverens startindstillinger (LEAFEN_PUBLIC_URL). Skift den til den adresse, du åbner nu, der hvor serveren startes, og deploy den igen.",
+    "startAddressUnreachedRailway": "Links, invitationer og QR-koder laves med adressen fra serverens startindstillinger (LEAFEN_PUBLIC_URL). Skift den til den adresse, du åbner nu, i Railway-serviceens Variables, og deploy ændringen.",
+    "addressFixesCut": "Den gamle adresse når ikke længere Leafen, så log ind igen på den nye. Opdater til den nye adresse: {{list}}",
     "bySelf": "af dig",
     "emptyLine": "Tom",
     "unreadDot": "Ulæste",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Har anmodet om redigeringsadgang",
     "externalWarning": "Det er en ekstern person – del kun, hvis du har tillid til personen",
     "requestApprovedBy": "Godkendt af {{name}} den {{time}}",
+    "requestApprovedBy_self": "Godkendt af dig den {{time}}",
     "requestDeclinedBy": "Afvist af {{name}} den {{time}}",
+    "requestDeclinedBy_self": "Afvist af dig den {{time}}",
     "requestDecidedBySelf": "dig",
     "approve": "Godkend",
     "viewPages_one": "Vis {{count}}",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Kvitteret",
     "acknowledgeFailed": "Kunne ikke kvittere. Prøv igen.",
     "addressFixes": "Du forbliver logget ind. Opdatér til den nye adresse: {{list}}",
+    "quickAddressCut": "Afbrudt: enheder og telefoner, der er logget ind på den gamle adresse, invitationer og sidelinks sendt med den og eksterne agenter. Send folk den nye adresse og en enhedskode fra Server → Brugere til dem uden adgangskode; agenter opretter forbindelse igen. En fast adresse valgt i Server → Adgang udefra forbliver den samme efter genstart.",
     "permissionRoles": {
       "full_access": "Fuld adgang",
       "edit": "Kan redigere",
@@ -237,7 +252,10 @@
       "days_other": "{{count}}d"
     },
     "sentences": {
+      "addressCut": "Leafens adresse er ændret til <page>{{title}}</page>, og den gamle når den ikke længere",
+      "startAddressUnreached": "Links sendes stadig ud på <page>{{title}}</page>, som ikke længere når denne server",
       "comment": "<name>{{name}}</name> har kommenteret i <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> foreslog redigeringer i <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> har omtalt dig i <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> har inviteret dig til <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> har anmodet om adgang til <page>{{title}}</page>",
@@ -247,6 +265,7 @@
       "wikiExpired": "Wiki-bekræftelse er udløbet for <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> sendte en besked",
       "agentReconnect": "Leafens offentlige adresse er ændret til <page>{{title}}</page>: forbind dine agenter igen",
+      "quickAddressChanged": "Leafens midlertidige offentlige adresse er ændret til <page>{{title}}</page>: det, der blev åbnet eller sendt på den gamle, når den ikke længere",
       "addressMoveSoon": "Leafens gamle offentlige adresse holder snart op med at videresende: flyt de forbindelser, der stadig bruger den, til <page>{{title}}</page>",
       "addressMoveEnded": "Leafens gamle offentlige adresse er holdt op med at videresende: flyt de forbindelser, der brugte den, til <page>{{title}}</page>",
       "addressCertificate": "Der er dukket et certifikat op for <page>{{title}}</page>, som denne server ikke har anmodet om: den offentlige adresse er slået fra, indtil en administrator bekræfter, at certifikatet er deres",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> tilføjede dig til <page>{{title}}</page>",
       "addressChanged": "Leafens adresse er ændret til <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> opdaterede tilladelsen for <page>{{title}}</page>",
+      "permission_self": "Du opdaterede tilladelsen for <page>{{title}}</page>",
       "permissionRestricted": "<name>{{name}}</name> begrænsede adgangen til <page>{{title}}</page>",
-      "permissionRestored": "<name>{{name}}</name> gendannede nedarvet adgang til <page>{{title}}</page>"
+      "permissionRestricted_self": "Du begrænsede adgangen til <page>{{title}}</page>",
+      "permissionRestored": "<name>{{name}}</name> gendannede nedarvet adgang til <page>{{title}}</page>",
+      "permissionRestored_self": "Du gendannede nedarvet adgang for <page>{{title}}</page>"
     },
     "resize": "Ændring af størrelse med venstre og højre piletaster",
     "edgeTip": {

@@ -12,7 +12,8 @@
     "content": "Məzmun",
     "search": "Axtarış"
   },
-  "activeMembersChart": "Gündəlik aktiv üzvlər; bu gün {{count}}",
+  "activeMembersChart_one": "Hər gün aktiv üzvlər; bugün {{count}}",
+  "activeMembersChart_other": "Hər gün aktiv üzvlər; bugün {{count}}",
   "activeMembersOverTime": "Zaman üzrə aktiv üzvlər",
   "engagement": "İstifadəçi iştirakı",
   "activeMembersCount_one": "{{count}} aktiv üzv",

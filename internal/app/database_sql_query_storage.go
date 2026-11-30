@@ -99,11 +99,11 @@ func admitDatabaseSQLQueryJob(
 		if existing.ContentOwnerID != authorized.OwnerID {
 			return storedDatabaseSQLQueryJob{}, databaseSQLQueryInvalid()
 		}
-		// A query is judged by the day it runs on: one made on an earlier
-		// day (UTC, as SQLite's 'now') is made anew, as a cancelled one is,
-		// so DATE('now') never reads an older day (createDatabaseQueryJob).
-		today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC).UnixMilli()
-		kept := existing.State != databaseSQLQueryStateCancelled && existing.CreatedAt >= today
+		// A query is judged by the day it runs on, by the person's clock 'now'
+		// reads: one made on an earlier day is made anew, as a cancelled or
+		// refused one is (refused), so DATE('now') never reads an older day.
+		today := authorized.dayStarted(now).UnixMilli()
+		kept := existing.State != databaseSQLQueryStateCancelled && !existing.refused() && existing.CreatedAt >= today
 		if kept && fresh && (existing.State == databaseSQLQueryStateReady || existing.State == databaseSQLQueryStateFailed) {
 			if kept, err = databaseSQLQuerySourcesUnchanged(app, existing.ID, authorized); err != nil {
 				return storedDatabaseSQLQueryJob{}, err
@@ -348,11 +348,23 @@ func advanceDatabaseSQLSourceCapture(
 // their day.
 const databaseSQLTimeLayout = "2006-01-02 15:04:05"
 
-// databaseSQLTimeText is a time fetch gives (personClockMillisLayout) as SQL
-// reads it; a day, or a time on no clock, as it is.
-func databaseSQLTimeText(value any) any {
-	if text, ok := value.(string); ok {
-		if instant, err := time.Parse(personClockMillisLayout, text); err == nil {
+// databaseSQLTimeText is a time as SQL reads it, however its write kept it:
+// one with an offset on the person's clock, one on no clock — a CSV's merge
+// keeps "2026-11-30T09:05" — as its wall-clock time; a day as it is. Passed
+// on as kept, a CSV's rows read "2026-11-30T09:05" beside "2026-11-29
+// 09:12:00", and a bound as text missed them (2026-11-29).
+func databaseSQLTimeText(value any, clock *time.Location) any {
+	text, ok := value.(string)
+	if !ok {
+		return value
+	}
+	for _, layout := range []string{personClockMillisLayout, time.RFC3339Nano} {
+		if instant, err := time.Parse(layout, text); err == nil {
+			return instant.In(clock).Format(databaseSQLTimeLayout)
+		}
+	}
+	for _, layout := range []string{"2006-01-02T15:04:05.999999999", "2006-01-02T15:04", "2006-01-02 15:04"} {
+		if instant, err := time.Parse(layout, text); err == nil {
 			return instant.Format(databaseSQLTimeLayout)
 		}
 	}
@@ -414,7 +426,7 @@ func projectDatabaseSQLSourceRows(
 					value = databaseSQLTextValue(stored, value, named[0])
 				}
 			case graphValueTypeDate, graphValueTypeCreatedTime, graphValueTypeLastEditedTime:
-				value = databaseSQLTimeText(value)
+				value = databaseSQLTimeText(value, authority.clock())
 			case graphValueTypeCreatedBy, graphValueTypeLastEditedBy:
 				// As Notion's rows name them (notionPersonSQLPrefix).
 				if address, named := value.(string); named {

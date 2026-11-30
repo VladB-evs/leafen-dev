@@ -374,6 +374,9 @@ func writeWorkspaceActivity(app core.App, entry workspaceActivityEntry, audit bo
 		"metadata": string(metadata), "at": entry.At, "version": version, "times": times}).Row(&changes); err != nil {
 		return false, err
 	}
+	// A panel open on its page's, the page's own or its database's updates reads it (page_updates_room_word.go).
+	announcePageUpdatesAfterCommit(app, entry.Metadata.PageID, entry.EntityID)
+	announceSourceUpdatesAfterCommit(app, entry.Metadata.SourceID)
 	// A group it made counts only its changes; one it joined counted some before.
 	created := changes == times
 	if renamed.Action != entry.Action && audit {

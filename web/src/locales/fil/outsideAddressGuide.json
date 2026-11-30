@@ -19,6 +19,10 @@
       "caption": "Binubuksan ng telepono mo, ng mga taong kasama mo sa trabaho, at ng mga AI app tulad ng Claude ang Leafen sa address na iyon."
     }
   ],
+  "networkScene": {
+    "title": "Ngayon, sa network na ito lang",
+    "caption": "Sa ngayon, nabubuksan ang Leafen ng mga telepono at computer sa parehong network. Kapag nasa labas nito, hindi sila makakapasok."
+  },
   "mock": {
     "pageTitle": "Pagsisimula",
     "unreachable": "Hindi maabot ang site na ito",

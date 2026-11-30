@@ -12,6 +12,7 @@ import { MovePhoneSearch } from "@/components/MovePhoneSearch";
 import { untitledPageDisplayTitle } from "../../lib/pageTitle";
 import { plainTitleOf } from "@/lib/closedMentions";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
+import type { DimmedRowTip } from "@/lib/dimmedRowTips";
 
 /**
  * A database row menu's "옮기기" and the places it lists under it: the
@@ -19,9 +20,11 @@ import { fieldFocusOnOpen } from "@/lib/screenKind";
  * that match what is typed. A move that would drop values asks first and
  * names the properties.
  */
-export function DatabaseRowMoveSubmenu({ busy, disabled, hint, moveTargets, searchMoveTargets, onMove, onPreviewMove, onOpen }: {
+export function DatabaseRowMoveSubmenu({ busy, disabled, tip, hint, moveTargets, searchMoveTargets, onMove, onPreviewMove, onOpen }: {
   busy: boolean;
   disabled: boolean;
+  /** Why it is dimmed, in the tip beside it (usePageMenuDimmedTips, dimmedRowTips.ts). */
+  tip?: DimmedRowTip;
   /** The key that moves the row, shown in place of the arrow. */
   hint?: string;
   moveTargets: DatabaseRowMoveTarget[];
@@ -67,6 +70,7 @@ export function DatabaseRowMoveSubmenu({ busy, disabled, hint, moveTargets, sear
         className={styles.item}
         data-menu-item
         role="menuitem"
+        {...tip}
         disabled={disabled || busy || (!onOpen && moveTargets.length === 0 && !searchMoveTargets)}
         aria-expanded={onOpen ? undefined : open}
         onClick={() => {

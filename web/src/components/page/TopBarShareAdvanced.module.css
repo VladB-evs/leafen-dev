@@ -117,12 +117,27 @@ button.advancedRow:disabled .advancedTile {
   color: var(--text-default);
 }
 
-/* The name takes the room its value leaves, on one line where it fits, as
-   Notion's; too long for it, it goes on to a next line between words (a
-   button's keep-all) and the row grows, rather than run past the window. */
-.advancedRow > span:nth-child(2) {
-  flex: 1 1 auto;
-  min-inline-size: 0;
+/* A share row's words beside its value, one rule with the window's other rows
+   (a name and its role, general access): the value stays whole at the row's
+   end and the words take the rest. Here the words are a question, read whole:
+   on one line where it fits, as Notion's; too long for it, it goes on to a
+   next line between words (a button's keep-all) and the row grows, rather
+   than run past the window. It keeps at least 8em — eight letters or so a
+   line — and where its value would leave it less (a phone, a narrow window,
+   a longer value), the value goes on to a line of its own under it, still at
+   the row's end. Desktop and phone rows alike. */
+.grantRow {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.grantRow > .grantName {
+  flex: 1 1 0;
+  min-inline-size: 8em;
+}
+
+.grantRow > .grantValue {
+  margin-inline-start: auto;
 }
 
 /* The value whole against the row's right end, its "›" 8px after it. */

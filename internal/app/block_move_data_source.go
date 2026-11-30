@@ -5,7 +5,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"slices"
 	"strings"
 	"time"
 
@@ -172,13 +171,12 @@ func advanceDataSourceMoveForward(
 	if err != nil || !done {
 		return false, err
 	}
-	// Databases that link the source through the original follow it, read
-	// now so links added during the move follow too.
-	linkers, err := dataSourceMoveLinkers(app, job.RootBlockID, payload.DataSourceID, job.TargetRootBlockID)
-	if storageFailure(err) {
+	// The databases that link the source follow it as the destination takes
+	// it (database_source_membership.go), counted now so links added during
+	// the move count too.
+	if _, err := dataSourceMoveLinkers(app, job.RootBlockID, payload.DataSourceID, job.TargetRootBlockID); storageFailure(err) {
 		return false, err
-	}
-	if err != nil {
+	} else if err != nil {
 		return false, beginBlockMoveRollback(app, job, errorCodeBlockMoveConflict)
 	}
 	batches := map[string]*structuralMutationBatch{}
@@ -186,7 +184,7 @@ func advanceDataSourceMoveForward(
 		if moved, err := applyDataSourceMoveBackTurn(app, job, payload, batches); err != nil || !moved {
 			return false, err
 		}
-		return finishDataSourceMove(app, job, payload, batches, linkers)
+		return finishDataSourceMove(app, job, payload)
 	}
 	origin, err := loadStructuralMutationBatch(app, job.SourcePageID, batches)
 	if err != nil {
@@ -227,21 +225,11 @@ func advanceDataSourceMoveForward(
 	if err := applyDataSourceMoveStep(app, job, job.DestinationPageID, destination, destinationOperations); err != nil {
 		return false, err
 	}
-	return finishDataSourceMove(app, job, payload, batches, linkers)
+	return finishDataSourceMove(app, job, payload)
 }
 
-// finishDataSourceMove points the linking databases at the source's new
-// database and records the move in the workspace's activity.
-func finishDataSourceMove(
-	app core.App, job storedBlockMoveJob, payload dataSourceMovePayload,
-	batches map[string]*structuralMutationBatch, linkers []dataSourceMoveLinker,
-) (bool, error) {
-	if err := followDataSourceMoveLinkers(
-		app, batches, job.OwnerID, job.WorkspaceID, job.ActorID, "data-source-move:"+job.ID,
-		linkers, payload.DataSourceID, job.TargetRootBlockID,
-	); err != nil {
-		return false, errors.Join(errBlockMoveConflict, err)
-	}
+// finishDataSourceMove records the move in the workspace's activity.
+func finishDataSourceMove(app core.App, job storedBlockMoveJob, payload dataSourceMovePayload) (bool, error) {
 	page, err := app.FindRecordById(pagesCollection, job.DestinationPageID)
 	if err != nil {
 		return false, err
@@ -254,55 +242,6 @@ func finishDataSourceMove(
 		return false, err
 	}
 	return true, nil
-}
-
-// followDataSourceMoveLinkers points each page's linking databases at the
-// source's new database, one recorded mutation per page.
-func followDataSourceMoveLinkers(
-	app core.App, batches map[string]*structuralMutationBatch, ownerID, workspaceID, actorID, mutationPrefix string,
-	linkers []dataSourceMoveLinker, sourceID, targetID string,
-) error {
-	pages := []string{}
-	for _, linker := range linkers {
-		if !slices.Contains(pages, linker.PageID) {
-			pages = append(pages, linker.PageID)
-		}
-	}
-	for _, pageID := range pages {
-		batch, err := loadStructuralMutationBatch(app, pageID, batches)
-		if err != nil {
-			return err
-		}
-		operations, err := dataSourceMoveLinkerOperations(app, batch.doc, pageID, ownerID, linkers, sourceID, targetID)
-		if err != nil {
-			return err
-		}
-		if err := applyRecordedDatabaseStep(
-			app, ownerID, workspaceID, actorID, pageID, mutationPrefix+":links:"+pageID, batch, operations,
-		); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// followDataSourceMoveLinkersElsewhere points the linking databases on other
-// pages at the source's new database after a move within one page.
-func followDataSourceMoveLinkersElsewhere(
-	app core.App, authorization notionDatabaseRowPageAuthorization, originID, targetID string,
-) error {
-	return app.RunInTransaction(func(txApp core.App) error {
-		linkers, err := dataSourceMoveLinkers(txApp, originID, authorization.Container.DataSource, targetID)
-		if err != nil || len(linkers) == 0 {
-			return err
-		}
-		return followDataSourceMoveLinkers(
-			txApp, map[string]*structuralMutationBatch{}, authorization.Container.OwnerID,
-			authorization.Container.WorkspaceID, authorization.Identity.PrincipalID,
-			"data-source-move:"+authorization.Container.DataSource+":"+newDiagnosticReference(),
-			linkers, authorization.Container.DataSource, targetID,
-		)
-	})
 }
 
 // applyDataSourceMoveStep applies one page's database rewrite as an ordinary
@@ -325,6 +264,11 @@ func applyRecordedDatabaseStep(
 ) error {
 	if len(operations) == 0 {
 		return nil
+	}
+	// Its databases' links follow their sources (database_source_membership.go).
+	operations, err := settleDatabaseSourceMembership(app, batch.doc, ownerID, workspaceID, pageID, operations)
+	if err != nil {
+		return err
 	}
 	if err := ensurePageHistoryBaseline(app, pageID); err != nil {
 		return err

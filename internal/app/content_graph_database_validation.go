@@ -251,7 +251,7 @@ func normalizeGraphRow(row *graphDatabaseRow, runtimeWritablePropertyIDs map[str
 	row.IconType = ""
 	row.Cover, row.CoverPosition = "", 0
 	row.CreatedAt, row.CreatedBy, row.UpdatedAt, row.LastEditedBy = "", "", "", ""
-	row.HasContent, row.FullWidth, row.SmallText = false, false, false
+	row.HasContent, row.BodyRevision, row.FullWidth, row.SmallText = false, 0, false, false
 	row.ID, err = graphIDField("id", row.ID)
 	if err != nil {
 		return err

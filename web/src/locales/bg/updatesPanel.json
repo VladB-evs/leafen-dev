@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> добави запис",
       "rowEdited": "<name>{{name}}</name> редактира запис",
       "rowRemoved": "<name>{{name}}</name> премахна запис",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Чрез {{connection}}"
     },
     "changesAria": "Промени",
     "closeHistory": "Затворете историята на версиите",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Преименуване на тази версия",
     "restoreDatabasesHint": "Вградената база данни си връща изгледите, а ако е създадена на тази страница — и свойствата и страниците си. Базата данни на цяла страница само се връща на тази страница или я напуска; свойствата, изгледите и страниците ѝ остават непроменени.",
     "databaseShowsCurrent": "Виждате тази база данни в сегашния ѝ вид; възстановяването на тази версия не я променя.",
+    "linkedDatabaseNotKept": "Историята на версиите не запазва съдържанието на свързана база данни.",
     "restoreDatabases_one": "Да се възстанови ли и {{count}} база данни на тази страница?",
     "restoreDatabases_other": "Да се възстановят ли и {{count}} бази данни на тази страница?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "Към <time>{{time}}</time>",
     "restoredItems": "Какво ще се възстанови",
     "restoredPrevious": "Предишната версия е възстановена.",
+    "restoredKeptDatabases_one": "Възстановена е по-ранна версия. Една база данни, която междувременно е преместена в друга база данни, запазва текущото си съдържание: {{names}}",
+    "restoredKeptDatabases_other": "Възстановена е по-ранна версия. {{count}} бази данни, които междувременно са преместени в други бази данни, запазват текущото си съдържание: {{names}}",
     "restoring": "Възстановяване…",
     "showChanges": "Вижте всички промени във версията",
     "startRestore": "Започване на възстановяването",
@@ -115,6 +119,8 @@
     "removedContent": "Изтрито съдържание",
     "removedCollapse": "Свиване на изтритото съдържание",
     "removedExpand": "Разгъване на изтритото съдържание",
+    "movedContent": "Съдържание, преместено оттук",
+    "movedShow": "Покажете новото му място",
     "byConnection": "{{name}} чрез {{connection}}",
     "revertConnection": "Отмяна на промените чрез {{connection}}",
     "revertConnectionBy": "Отмяна на промените на {{name}} чрез {{connection}}",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "Отменени са {{count}} промени, направени чрез {{connection}}",
     "revertedApp_one": "Отменена е {{count}} промяна, направена от {{app}}",
     "revertedApp_other": "Отменени са {{count}} промени, направени от {{app}}",
-    "revertKept": "{{count}} останаха, защото бяха променени след това",
-    "revertKeptStructure": "{{count}} останаха, защото са страници или самата база данни",
+    "revertKept_one": "{{count}} остана, защото се промени след това",
+    "revertKept_other": "{{count}} останаха, защото се промениха след това",
+    "revertKeptStructure_one": "{{count}} остана, защото е страница или самата база данни",
+    "revertKeptStructure_other": "{{count}} останаха, защото са страници или самата база данни",
     "revertNothing": "Няма какво да се отмени",
     "byApp": "{{name}} (приложение)",
     "restoreDatabaseProperties": "Възстановяване на свойствата на базата данни",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Добавени след тази версия — възстановяването премахва тези бази данни от страницата."
   },
   "rows": {
+    "addressCut": "Прекъснати: устройствата и телефоните, влезли през стария адрес, поканите и връзките към страници, изпратени с него, и външните агенти. Изпратете на хората новия адрес, а на тези без парола — код за устройство от Сървър → Потребители; агентите се свързват отново.",
+    "startAddressUnreached": "Връзките, поканите и QR кодовете се създават с адреса от стартовите настройки на сървъра (LEAFEN_PUBLIC_URL). Променете го на адреса, който отваряте сега, там, където се стартира сървърът, и го разположете отново.",
+    "startAddressUnreachedRailway": "Връзките, поканите и QR кодовете се създават с адреса от стартовите настройки на сървъра (LEAFEN_PUBLIC_URL). Променете го на адреса, който отваряте сега, в Variables на услугата Railway и разположете промяната.",
+    "addressFixesCut": "Старият адрес вече не достига до Leafen, затова влезте отново на новия адрес. Актуализирайте към новия адрес: {{list}}",
     "bySelf": "От вас",
     "emptyLine": "Празно",
     "unreadDot": "Непрочетено",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Заявен достъп за редактиране",
     "externalWarning": "Това е човек извън работното пространство — споделяйте само ако му имате доверие",
     "requestApprovedBy": "Одобрено от {{name}} на {{time}}",
+    "requestApprovedBy_self": "Одобрено от вас на {{time}}",
     "requestDeclinedBy": "Отхвърлено от {{name}} на {{time}}",
+    "requestDeclinedBy_self": "Отхвърлено от вас на {{time}}",
     "requestDecidedBySelf": "вас",
     "approve": "Одобряване",
     "viewPages_one": "Вижте {{count}}",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Потвърдено",
     "acknowledgeFailed": "Потвърждаването не бе успешно. Опитайте отново.",
     "addressFixes": "Оставате вписани. Преминете към новия адрес: {{list}}",
+    "quickAddressCut": "Прекъснати: устройствата и телефоните, влезли през стария адрес, поканите и връзките към страници, изпратени с него, и външните агенти. Изпратете на хората новия адрес, а на тези без парола — код за устройство от Сървър → Потребители; агентите се свързват отново. Фиксираният адрес, избран в Сървър → Достъп отвън, остава същият при рестартиране.",
     "permissionRoles": {
       "full_access": "Пълен достъп",
       "edit": "Може да редактира",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} д"
     },
     "sentences": {
+      "addressCut": "Адресът на Leafen се промени на <page>{{title}}</page>, а старият вече не достига до Leafen",
+      "startAddressUnreached": "Връзките все още се създават с <page>{{title}}</page>, който вече не достига до този сървър",
       "comment": "<name>{{name}}</name> коментира в <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> предложи редакции в <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> ви спомена в <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> ви покани в <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> поиска достъп до <page>{{title}}</page>",
@@ -247,6 +265,7 @@
       "wikiExpired": "Уики проверката изтече за <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> изпрати съобщение",
       "agentReconnect": "Публичният адрес на Leafen се промени на <page>{{title}}</page>: свържете отново агентите си",
+      "quickAddressChanged": "Временният публичен адрес на Leafen се промени на <page>{{title}}</page>: отвореното или изпратеното на стария адрес вече не достига до Leafen",
       "addressMoveSoon": "Старият публичен адрес на Leafen скоро ще спре да препраща: преместете връзките, които още го използват, в <page>{{title}}</page>",
       "addressMoveEnded": "Старият публичен адрес на Leafen спря да препраща: преместете връзките, които го използваха, в <page>{{title}}</page>",
       "addressCertificate": "Появи се сертификат за <page>{{title}}</page>, който този сървър не е заявявал: публичният му адрес е изключен, докато администратор не потвърди, че е негов",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> ви добави към <page>{{title}}</page>",
       "addressChanged": "Адресът на Leafen се промени на <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> промени разрешенията за <page>{{title}}</page>",
+      "permission_self": "Променихте правата за достъп до <page>{{title}}</page>",
       "permissionRestricted": "<name>{{name}}</name> ограничи достъпа до <page>{{title}}</page>",
-      "permissionRestored": "<name>{{name}}</name> възстанови наследения достъп до <page>{{title}}</page>"
+      "permissionRestricted_self": "Ограничихте достъпа до <page>{{title}}</page>",
+      "permissionRestored": "<name>{{name}}</name> възстанови наследения достъп до <page>{{title}}</page>",
+      "permissionRestored_self": "Възстановихте наследения достъп до <page>{{title}}</page>"
     },
     "resize": "Променете размера със стрелките наляво и надясно",
     "edgeTip": {

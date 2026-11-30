@@ -1,8 +1,8 @@
 # Installing Leafen
 
 This guide is for people and for the agents they ask to install Leafen. Both
-follow the same steps. From 0.2 on, your data carries over when you update
-Leafen, data made with 0.1.0 included.
+follow the same steps. From 0.7 on, your data carries over when you update
+Leafen; on 0.1 or 0.2, update to 0.7.0 first, which carries their data over.
 
 Pick one way ([For agents](#for-agents) says which one an agent takes):
 
@@ -22,9 +22,13 @@ Leafen is running.
 On a server (Docker or the server alone), keep its port closed to the
 internet until its first administrator is made. From the server's own network
 the setup asks no code, and a port mapping that hides where a visitor comes
-from — rootless Podman's, Docker Desktop's and Colima's, Docker's own proxy for
-visitors over IPv6 — makes a visitor from the internet look like one from that
-network.
+from — rootless Podman's, Docker Desktop's and Colima's, Synology's Container
+Manager (Docker on a DSM NAS), Docker's own proxy for visitors over IPv6 —
+makes a visitor from the internet look like one from that network. In a
+container such a visitor sets the server up with a name alone only in the
+first 12 hours after it first started; after them, open the setup link the
+install printed (`docker compose exec leafen leafen setup link` shows it
+again).
 
 ## For agents
 
@@ -155,7 +159,8 @@ so a person who looks sees where things stand.
 `/Applications/Leafen.app/Contents/MacOS/leafen-desktop` on a Mac and
 `.\leafen-desktop` in its folder on Windows (without `.exe`, so the terminal
 waits for it and shows what it says), which work on the app's own data; for
-Docker, `docker compose exec leafen leafen`; from source,
+Docker, `docker compose exec leafen leafen` (a container started with
+`docker run` instead: `docker exec <container> leafen`); from source,
 `./dist/leafen --dir=<its data folder>` (`.\dist\leafen.exe` on Windows).
 They work while Leafen runs.
 `leafen setup status` says, at any time, what is done and the one thing next.
@@ -185,7 +190,8 @@ They work while Leafen runs.
    with and AI chat apps on the internet (Claude, ChatGPT) reach Leafen by an
    address of its own; for this computer alone it can wait. Ask whether and
    how:
-   - **Tailscale** (recommended, a free account): `leafen tailscale`. It
+   - **Tailscale** (recommended; a free account for personal use, a paid plan
+     for a company): `leafen tailscale`. It
      prints an address to log in to Tailscale, then one to allow the public
      address. With a browser tool that works in their own browser, open them
      in a tab of your own: after one yes from them to add this server to
@@ -218,7 +224,9 @@ They work while Leafen runs.
      container, where Claude Code isn't: one line hands the key from the
      container to Claude Code without it showing,
      `claude mcp add-json --scope user leafen "$(docker compose exec -T leafen leafen connect --name "Claude Code" --approved --claude-code-json)"`
-     — the same over `ssh` to the server Leafen runs on. A container started
+     — the same over `ssh` to the server Leafen runs on; with a container
+     started by `docker run`, `docker exec <container> leafen connect …` in
+     place of `docker compose exec -T leafen leafen connect …`. A container started
      without `compose.yaml`'s `LEAFEN_PUBLISHED_PORT` and with no public
      address can't tell where its host publishes it: the command then says
      to add `--url <the address Leafen is opened at>`.
@@ -433,6 +441,40 @@ repository's folder; the first build takes several minutes:
 ```sh
 docker compose -f compose.yaml -f compose.source.yaml up -d --build
 ```
+
+### On a Synology NAS
+
+With **Container Manager** (from Package Center), the same `compose.yaml`
+runs as a project, with no command line:
+
+1. In **File Station**, make a folder for Leafen, such as `docker/leafen`.
+2. In Container Manager, go to **Project** and click **Create**. Give a
+   **Project Name** (`leafen`), the folder above as its **Path**, and as its
+   **Source** create a docker-compose.yml with the editor and paste Leafen's
+   [`compose.yaml`](https://raw.githubusercontent.com/leafen-org/leafen/main/compose.yaml)
+   into it. To serve on another port than 8090, change `8090` after
+   `LEAFEN_PORT:-` in the two lines that name it. Leave the web portal
+   through Web Station off: Leafen serves its own port. Confirm the summary
+   with **Done** and choose to start the project.
+3. From a computer on the NAS's network, open
+   `http://<the NAS's IP address>:8090/setup` and enter the first
+   administrator's name; from that network the setup asks no code. Phones
+   and computers on the same network then open Leafen at that address.
+
+Later changes go in the project's **YAML Configurations**; updating is a few
+presses ([Updating](#updating)).
+
+Backups go to the `leafen-backups` volume, which needs nothing set up. DSM's
+screens can't give a shared folder to the container's user (uid 65532), and a
+backup the container writes in a folder of the NAS is readable by that user
+alone, so File Station can't open it. To keep the backups in a shared folder
+that the NAS's own accounts can read, back up to the NAS over WebDAV
+instead: in **WebDAV Server** (from Package Center), under
+**Settings** > **HTTP/HTTPS**, select **Enable HTTP** (port 5005) and click
+**Apply**; make a folder for the backups in a shared folder with File
+Station; then in Leafen's Settings → Server → Backups choose a WebDAV server
+with `http://<the NAS's IP address>:5005/<shared folder>/<that folder>/` and a
+DSM account that can write there. The backups are then that account's files.
 
 ### Updating
 

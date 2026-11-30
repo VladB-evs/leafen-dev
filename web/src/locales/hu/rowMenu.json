@@ -47,8 +47,6 @@
     "duplicateWithContent": "Duplikálás tartalommal",
     "duplicateWithoutContent": "Duplikálás tartalom nélkül",
     "duplicateToPrivate": "Duplikálás a Privátba",
-    "duplicateToWorkspace": "Duplikálás ide",
-    "duplicateTo": "Duplikálás ide",
     "unlockForMe": "Feloldás számomra",
     "lockForMeAgain": "Visszazárolás számomra",
     "suggestEdits": "Szerkesztési javaslatok",
@@ -64,6 +62,12 @@
     "beta": "Béta",
     "readLog": "Megtekintési napló",
     "send": "Küldés"
+  },
+  "dimmed": {
+    "copyContents": "Teljes hozzáférés nélkül a vendég nem másolhatja az oldal tartalmát.",
+    "export": "Teljes hozzáférés nélkül a vendég nem exportálhatja ezt az oldalt.",
+    "move": "Az oldal áthelyezéséhez teljes hozzáférés szükséges.",
+    "trash": "Az oldal kukába helyezéséhez a felette lévő oldal szerkesztési jogosultsága szükséges."
   },
   "customize": {
     "pageComments": "Oldalbeszélgetések",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Feliratkozott a válaszokra és az @említésekre",
     "copiedLink": "Az oldal hivatkozása a vágólapra másolva",
     "couldntChangeIcon": "Nem sikerült módosítani az ikont",
+    "couldntChangeCover": "Nem sikerült megváltoztatni a borítót",
+    "couldntChangePageStyle": "Nem sikerült megváltoztatni az oldal stílusát",
     "couldntCopyLink": "Nem sikerült másolni a hivatkozást",
     "couldntUpdateFavorites": "Nem sikerült frissíteni a kedvenceket",
     "couldntDuplicatePage": "Nem sikerült duplikálni az oldalt",
@@ -161,6 +167,7 @@
     "removeTitle": "{{name}} eltávolítása",
     "removeDetail": "{{name}} le lesz választva erről az oldalról. Folytatja?",
     "removeConfirm": "Megerősítés",
+    "added": "{{name}} mostantól eléri ezt az oldalt és az alatta lévő oldalakat.",
     "unlinkInheritedTitle": "Leválasztja a(z) {{name}} kapcsolatot, és megszünteti a szülőoldal megosztásának követését?",
     "unlinkInheritedDetail": "Ez az oldal többé nem követi a szülőoldal megosztási beállításait, és megtartja a sajátjait. Az adminisztrátor később még visszaállíthatja a szülőoldal beállításait.",
     "unlinkInheritedConfirm": "Leválasztás és öröklés megszüntetése",

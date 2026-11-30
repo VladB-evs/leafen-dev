@@ -3,6 +3,7 @@
   "requestFailed": "Bu so‘rovni yakunlab bo‘lmadi. Iltimos, qayta urinib ko‘ring.",
   "serverNotAnswering": "Server javob bermayapti",
   "writeUncertain": "Server javob bermadi, shuning uchun bu saqlanganmi yoki yo‘qmi, noma’lum. Ulanganingizdan so‘ng u qayta o‘qiladi.",
+  "writeUncertainTryAgain": "Server javob bermadi, shuning uchun bu amal bajarilgani noma’lum. Ulanish tiklangach, qayta urinib ko‘ring.",
   "serverUnreachable": "Serverga ulanib bo‘lmayapti. U ulangach, qayta urinib ko‘ring.",
   "readUnanswered": "Serverga ulanib bo‘lmayapti. Ulanganingizdan so‘ng u qayta o‘qiladi.",
   "unreachableOpenPage": "Sahifani ochib bo‘lmadi: serverga ulanib bo‘lmayapti.",

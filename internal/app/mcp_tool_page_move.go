@@ -23,7 +23,7 @@ type notionMCPMovePagesParent struct {
 
 type notionMCPMovePagesInput struct {
 	NewParent         notionMCPMovePagesParent `json:"new_parent" jsonschema:"Destination page, a database's data source, or type workspace for the top of your private pages (database pages can't move there); exactly one; database_id parents are not supported by this Leafen vertical"`
-	PageOrDatabaseIDs []string                 `json:"page_or_database_ids" jsonschema:"One to 100 page IDs moved atomically in the requested order; database IDs are not supported by this Leafen vertical"`
+	PageOrDatabaseIDs []string                 `json:"page_or_database_ids" jsonschema:"One to 100 page or database IDs (a database's own ID or collection://…) moved atomically in the requested order; a database moves as its own page does"`
 }
 
 // leafenMCPMovePagesInput is the Leafen-native endpoint's move: a database's
@@ -33,9 +33,9 @@ type notionMCPMovePagesInput struct {
 // own (measured 2026-11-16 through Notion's API), its answer saying so.
 type leafenMCPMovePagesInput struct {
 	NewParent         notionMCPMovePagesParent `json:"new_parent" jsonschema:"Destination page, a database's data source, or type workspace for the top of your private pages (database pages can't move there); exactly one; database_id parents are not supported by this Leafen vertical"`
-	PageOrDatabaseIDs []string                 `json:"page_or_database_ids" jsonschema:"One to 100 page IDs moved atomically in the requested order; database IDs are not supported by this Leafen vertical"`
+	PageOrDatabaseIDs []string                 `json:"page_or_database_ids" jsonschema:"One to 100 page or database IDs (a database's own ID or collection://…) moved atomically in the requested order; a database moves as its own page does"`
 	LeaveDatabase     bool                     `json:"leave_database,omitzero" jsonschema:"true to move a database's item under a page, out of its database as a page of its own; without it such a move is refused and nothing moves"`
-	DropValues        bool                     `json:"drop_values,omitzero" jsonschema:"true to move a database's item into another database even where that database lacks some of its properties, their values left behind; without it such a move is refused, naming them, and nothing moves"`
+	DropValues        bool                     `json:"drop_values,omitzero" jsonschema:"true to move a database's item into another database even where that database has nowhere to hold some of its values, those left behind; without it such a move is refused, naming their properties, and nothing moves"`
 }
 
 type notionMCPMovedPageParent struct {
@@ -63,7 +63,7 @@ func registerMCPPageMoveTool(server *mcp.Server, app core.App, surface mcpToolSu
 		Description: "Move one to 100 authorized pages under one authorized destination page, atomically, into one database — a database's items too, as rows into another database — " +
 			"or to the top of your private pages, which leaves them shared with no one, within their workspace: to another, Leafen's API " +
 			"moves a page (POST /pages/{id}/workspace-move, leafen_call) or copies one (POST /pages/{id}/duplicate with destinationWorkspaceId). " +
-			"A database page moved under a page leaves its database as a sub-page, its property values kept should it go back; each such move is its own change.",
+			"A database moves as a page does, named by its own ID or a data source's. A database page moved under a page leaves its database as a sub-page, its property values kept should it go back; each such move is its own change.",
 		Annotations: &mcp.ToolAnnotations{IdempotentHint: true},
 	}
 	if surface == mcpToolSurfaceNative {
@@ -111,6 +111,15 @@ func moveMCPPages(
 			pageOrDatabaseIDs[index] = mcpLocalID(app, id)
 		}
 	}
+	// A database is named by its own ID or a data source's; it moves as its own page.
+	// A database's template stays in its database's template list (mcp_template_targets.go).
+	if err := mcpTemplateMoveRefusal(app, pageOrDatabaseIDs, written); err != nil {
+		return nil, notionMCPMovePagesOutput{}, err
+	}
+	databases := map[string]string{}
+	if pageOrDatabaseIDs, databases, err = mcpMoveTargetsAsPages(app, pageOrDatabaseIDs, written, strings.TrimSpace(input.NewParent.DataSourceID) != ""); err != nil {
+		return nil, notionMCPMovePagesOutput{}, err
+	}
 	input.PageOrDatabaseIDs = pageOrDatabaseIDs
 	parentID := strings.TrimSpace(input.NewParent.PageID)
 	toPrivate := strings.TrimSpace(input.NewParent.Type) == "workspace"
@@ -134,7 +143,7 @@ func moveMCPPages(
 	if err != nil {
 		return nil, notionMCPMovePagesOutput{}, mcpPageMoveError(err, pageMetadataApplied, nil)
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: anchor.Workspace.WorkspaceID,
 	}, permissionWorkspaceWrite)
 	if err != nil || workspace.WorkspaceID != anchor.Workspace.WorkspaceID {
@@ -217,6 +226,12 @@ func moveMCPPages(
 		}
 		return nil, notionMCPMovePagesOutput{}, mcpPageMoveError(err, pageMetadataApplied, nil)
 	}
+	// A database moved is answered by the ID the agent named it by.
+	for index, entry := range output.Moved {
+		if named, ok := databases[entry.ID]; ok {
+			output.Moved[index].ID = named
+		}
+	}
 	return nil, output, nil
 }
 
@@ -275,6 +290,12 @@ func mcpPageMoveError(err error, status pageMetadataMutationStatus, refusal *pag
 	// failure to try once more.
 	if status == pageMetadataReplacementLocked {
 		return mcpInvalid("the page's content is being replaced: try again when that is done")
+	}
+	// A new parent the account only views is refused as Leafen's routes and
+	// a move into a database it only views refuse it (destination_read_only_refusal.go).
+	var viewOnly *refusedForReason
+	if status == pageMetadataParentConflict && refusal != nil && errors.As(refusal.answer, &viewOnly) && viewOnly.code == errorCodeDestinationReadOnly {
+		return mcpPageConversionError(refusal.answer)
 	}
 	// The place's own reason, read again by the check the move ran
 	// (page_metadata_place.go); none found again, the place changed meanwhile.

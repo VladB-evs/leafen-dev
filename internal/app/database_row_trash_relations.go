@@ -11,16 +11,19 @@ import (
 // Notion hides trashed pages from relations, and a person's write keeps
 // them, so restoring a row brings its relations back. So it does the rows on
 // a page deleted for good in its 30 days, and reads leave out the rows
-// deleted for good (database_relation_gone_targets.go).
+// deleted for good (database_relation_gone_targets.go), and the rows moved
+// to another database while they are there (database_relation_moved_targets.go).
 
 // hideTrashedRelationTargets removes from the relation cells a client reads
-// the rows in trash and the rows deleted for good.
+// the rows in trash, the rows deleted for good and the rows now in another
+// data source than the relation's.
 func hideTrashedRelationTargets(app core.App, values []storedGraphRowValue) error {
-	ids := map[string]struct{}{}
+	ids, properties := map[string]struct{}{}, map[string]struct{}{}
 	for _, value := range values {
 		if value.Type != graphValueTypeRelation {
 			continue
 		}
+		properties[value.PropertyID] = struct{}{}
 		for _, id := range graphRelationRowIDs(json.RawMessage(value.Value)) {
 			ids[id] = struct{}{}
 		}
@@ -29,21 +32,34 @@ func hideTrashedRelationTargets(app core.App, values []storedGraphRowValue) erro
 		return nil
 	}
 	trashed, gone, err := relationTargetsOutOfSight(app, workspaceExportSortedKeys(ids))
-	if err != nil || len(trashed)+len(gone) == 0 {
+	if err != nil {
 		return err
 	}
 	for id := range gone {
 		trashed[id] = struct{}{}
 	}
+	elsewhere := newRelationRowsElsewhere(app)
+	if err := elsewhere.prime(workspaceExportSortedKeys(properties), workspaceExportSortedKeys(ids)); err != nil {
+		return err
+	}
 	for index, value := range values {
 		if value.Type != graphValueTypeRelation {
 			continue
 		}
+		named := graphRelationRowIDs(json.RawMessage(value.Value))
 		kept := []string{}
-		for _, id := range graphRelationRowIDs(json.RawMessage(value.Value)) {
-			if _, inTrash := trashed[id]; !inTrash {
+		for _, id := range named {
+			if _, inTrash := trashed[id]; inTrash {
+				continue
+			}
+			if away, err := elsewhere.away(value.PropertyID, id); err != nil {
+				return err
+			} else if !away {
 				kept = append(kept, id)
 			}
+		}
+		if len(kept) == len(named) {
+			continue
 		}
 		encoded, err := json.Marshal(kept)
 		if err != nil {

@@ -326,7 +326,7 @@ export function DatabaseAutomationPanel({
       await mutate(operation);
     } catch (reason) {
       if (!operation.isCurrent()) return;
-      setError(userErrorText(reason, t(fallbackKey)));
+      setError(userErrorText(reason, t(fallbackKey), true));
     } finally {
       if (operation.isCurrent()) {
         mutationBusyRef.current = false;
@@ -382,7 +382,7 @@ export function DatabaseAutomationPanel({
     const done = () => { if (turning.current.get(automation.id) === sent) turning.current.delete(automation.id); };
     void sent.then(done, done);
     void sent.catch((reason: unknown) => {
-      if (operation.isCurrent()) setError(userErrorText(reason, t("databaseView:automationSaveFailed")));
+      if (operation.isCurrent()) setError(userErrorText(reason, t("databaseView:automationSaveFailed"), true));
     });
   }
 

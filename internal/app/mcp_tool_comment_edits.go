@@ -244,6 +244,12 @@ func resolveMCPNotionDiscussion(ctx context.Context, app core.App, input notionM
 		return nil, notionMCPCommentChangeOutput{}, mcpInvalid("that is a reply, not a discussion: give the discussion's discussion:// address from notion-get-comments")
 	}
 	discussion := mcpCommentDiscussionOf(app, row, target)
+	// As the comment's menu offers it (authorizeCommentMutation): to the one
+	// who started it, or to someone who may edit the page — said so, where
+	// "can't comment there" misled one who may comment.
+	if row.Resolved != input.Resolved && authorizeCommentMutation(target.Authorization, authority.PrincipalID, row.AuthorID) != nil {
+		return nil, notionMCPCommentChangeOutput{}, mcpDenied("only the person who started a discussion, or someone who can edit the page, resolves or reopens it")
+	}
 	if row.Resolved != input.Resolved {
 		_, requestID := mcpCommentMutationIDs(authority)
 		resolved := input.Resolved

@@ -35,6 +35,8 @@
     "serviceToken": "ആക്സസ് ടോക്കൺ",
     "servicePassword": "പാസ്വേഡ്",
     "serviceKeyValue": "API കീ",
-    "temporaryPassword": "താൽക്കാലിക പാസ്വേഡ്"
+    "temporaryPassword": "താൽക്കാലിക പാസ്വേഡ്",
+    "firstLink": "പാസ്വേഡ് തിരഞ്ഞെടുക്കാനുള്ള ലിങ്ക്",
+    "firstLinkCode": "ലിങ്കിന്റെ കോഡ്"
   }
 }

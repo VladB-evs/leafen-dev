@@ -115,10 +115,10 @@
   "viewOptions": "{{name}}ビューのオプション",
   "moveView": "{{name}}ビューを移動",
   "selection": {
-    "count": "{{count}}件を選択済み",
-    "clear": "{{count}}件の選択をクリア",
+    "count_other": "{{count}}件を選択済み",
+    "clear_other": "選択した{{count}}件をクリア",
     "more": "選択した項目のその他のアクション",
-    "actions": "{{count}}件の選択項目のアクション",
+    "actions_other": "選択した{{count}}件のアクション",
     "removeRecent": "最近使用した項目から削除",
     "copyLinks": "すべてのリンクをコピー",
     "couldntRemoveRecent": "最近使用した項目から削除できませんでした",
@@ -166,6 +166,7 @@
     "choosePage": "ページを検索…",
     "createFailed": "ドキュメントを作成できませんでした",
     "pageConflict": "そのページではドキュメントを作成できません",
+    "pageLocked": "そのページはロックされているため、ドキュメントを作成できません。先にページ上部の「ロック」からロックを解除してください。",
     "untitled": {
       "docx": "無題のドキュメント",
       "xlsx": "無題のスプレッドシート",

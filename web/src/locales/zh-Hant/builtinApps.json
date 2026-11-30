@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "網頁剪貼",
+    "description": "將剪貼工具（MarkSnip 或任何會將內容傳送到 Webhook 的工具）送來的網頁，保存為你專屬「網頁剪貼」資料庫中的頁面。",
+    "endpoints": {
+      "clip": {
+        "name": "剪貼工具傳送剪貼內容的位置"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "尋找網頁剪貼",
+        "description": "依標題、網址或摘要中的字詞尋找使用者的網頁剪貼，最新在前。",
+        "inputLabels": {
+          "query": "字詞",
+          "limit": "數量"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF 文件",
+    "description": "在頁面上開啟 PDF 檔案，以便閱讀、填寫表單、加入文字、繪圖和螢光標示，並以 PDF 格式存回。",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF 文件"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "韓文文件",
+    "description": "在頁面上開啟 Hangul（HWP 和 HWPX）文件，無須 Hancom Office 即可閱讀及編輯，並以其原始格式儲存。",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "韓文文件",
+          "newFiles": {
+            "0": {
+              "name": "韓文文件"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "匯入工具箱",
+    "description": "透過移轉計畫和報告，將其他工具的空間和筆記移至 Leafen：Confluence、Evernote、Logseq、SiYuan 和 Markdown 匯出檔。",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "帳號中的空間，或其 HTML 匯出檔"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "來自 ENEX 匯出檔的筆記本"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "圖譜資料夾，以 ZIP 格式提供"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "data 資料夾，或筆記本的 .sy.zip 匯出檔"
+        },
+        "markdown": {
+          "name": "Markdown 工具",
+          "description": "Bear、Joplin、Craft 或 Roam 的 Markdown 匯出檔案"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence 帳號",
+        "help": "你的 Atlassian 帳號電子郵件地址，以及你在 id.atlassian.com › 安全性 › API 權杖中建立的 API 權杖（可讀取 Confluence 的範圍權杖也可以）——不是你的密碼。",
+        "fields": {
+          "email": {
+            "name": "電子郵件"
+          },
+          "token": {
+            "name": "API 權杖"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "核准",
+    "description": "送出核准申請、處理等待你核准的項目，並查看每筆申請的進度。",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "核准情況概覽"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "平日的待核准提醒"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "請求核准",
+        "description": "將申請送給負責核准的人員。",
+        "inputLabels": {
+          "requestId": "申請",
+          "title": "標題",
+          "approver": "核准者",
+          "amount": "金額",
+          "reason": "原因",
+          "pageId": "頁面"
+        }
+      },
+      "draft": {
+        "name": "從這裡建立申請"
+      },
+      "discard": {
+        "name": "刪除草稿",
+        "description": "刪除該人員自己尚未傳送的草稿。",
+        "inputLabels": {
+          "requestId": "要求"
+        }
+      },
+      "approve": {
+        "name": "核准",
+        "inputLabels": {
+          "requestId": "申請",
+          "note": "備註"
+        }
+      },
+      "reject": {
+        "name": "拒絕",
+        "inputLabels": {
+          "requestId": "申請",
+          "note": "備註"
+        }
+      },
+      "pending": {
+        "name": "等待我核准的項目",
+        "description": "等待你決定的申請。"
+      },
+      "overview": {
+        "name": "概觀"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "核准情況概覽"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "請求核准"
+      }
+    }
+  },
+  "briefing": {
+    "name": "每日簡報",
+    "description": "你尚未完成且已逾期、今日到期與本週到期的任務，加上未讀的提及，並在你選擇的時間送上早晨通知。",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "今日任務"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "在你選擇的時間提供每日簡報"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "今日簡報",
+        "description": "依截止日期列出你尚未完成的任務，以及你未讀的提及。"
+      }
+    }
+  },
+  "mail": {
+    "name": "郵件",
+    "description": "你在組織郵件伺服器或 Gmail 上的信箱：收件匣、每封郵件，以及你確認後送出的郵件，並在新郵件送達時通知你。",
+    "settings": {
+      "imap": {
+        "name": "收件伺服器（IMAP）",
+        "help": "其 TLS 地址，連接埠通常是 993。"
+      },
+      "smtp": {
+        "name": "寄件伺服器（SMTP）",
+        "help": "其 TLS 地址，連接埠通常是 465。"
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "郵件帳號",
+        "help": "你在組織郵件伺服器上的帳號。使用者名稱通常就是你的電子郵件地址。",
+        "fields": {
+          "address": {
+            "name": "電子郵件地址"
+          },
+          "user": {
+            "name": "使用者名稱"
+          },
+          "password": {
+            "name": "密碼"
+          }
+        }
+      },
+      "gmail": {
+        "name": "使用應用程式密碼的 Gmail",
+        "help": "你的 Gmail 地址，以及在 Google 帳號中建立的應用程式密碼（安全性 → 兩步驟驗證 → 應用程式密碼，網址為 myaccount.google.com/apppasswords），而不是你的 Google 密碼。",
+        "fields": {
+          "address": {
+            "name": "Gmail 地址"
+          },
+          "password": {
+            "name": "應用程式密碼"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "新郵件通知"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "收件匣",
+        "description": "你收件匣中最新的郵件。"
+      },
+      "read": {
+        "name": "讀取郵件",
+        "description": "讀取一封郵件的內容，並標記為已讀。"
+      },
+      "send": {
+        "name": "傳送郵件",
+        "description": "從你的郵件帳號傳送郵件。",
+        "inputLabels": {
+          "to": "發送至",
+          "cc": "副本",
+          "subject": "主旨",
+          "body": "內文",
+          "inReplyTo": "回覆對象"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "辦公室編輯器",
+    "description": "在頁面中開啟 Word、Excel 和 PowerPoint（docx、xlsx、pptx）檔案，並在瀏覽器中以 WordCraft、GridCraft 和 DeckCraft 編輯，再以原始格式儲存。",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "辦公室編輯器",
+          "newFiles": {
+            "0": {
+              "name": "Word 文件"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "辦公室編輯器",
+          "newFiles": {
+            "0": {
+              "name": "Excel 試算表"
+            }
+          }
+        },
+        "pptx": {
+          "name": "辦公室編輯器",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint 簡報"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "團隊測驗",
+    "description": "團隊與訪客分桌進行的測驗，題目由團隊新增。",
+    "guests": {
+      "names": {
+        "table-1": "第 1 桌",
+        "table-2": "第 2 桌",
+        "table-3": "第 3 桌",
+        "table-4": "第 4 桌"
+      }
+    }
+  },
+  "vault": {
+    "name": "保險庫",
+    "description": "供 Bitwarden 應用程式作為伺服器使用的密碼保險庫：內容在你的裝置上加密，連 Leafen 也無法讀取。共用保險庫（測試版）會依組織的分組運作。",
+    "endpoints": {
+      "bw": {
+        "name": "Bitwarden 應用程式的伺服器"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "每晚整理已關閉和未使用的保險庫"
+      },
+      "follow": {
+        "name": "共享保險庫會跟隨所屬群組"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "我的保險庫"
+      },
+      "prepare": {
+        "name": "準備我的保險庫",
+        "inputLabels": {
+          "email": "Bitwarden 電子郵件地址"
+        }
+      },
+      "signout": {
+        "name": "登出所有裝置"
+      },
+      "reset": {
+        "name": "刪除我的保險庫並重新開始"
+      },
+      "shared": {
+        "name": "我的共享保險庫"
+      },
+      "orgVaults": {
+        "name": "組織的共享保險庫"
+      },
+      "link": {
+        "name": "將群組連結至共享保險庫",
+        "inputLabels": {
+          "vault": "共享保險庫",
+          "group": "群組"
+        }
+      },
+      "unlink": {
+        "name": "將群組從共享保險庫取消連結",
+        "inputLabels": {
+          "vault": "共享保險庫",
+          "link": "群組"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "雲端硬碟",
+    "description": "透過 WebDAV，在 Finder、Windows 檔案總管和 Office 中將 Leafen 的頁面和檔案當作資料夾開啟，並為你的個人檔案和共享檔案提供存放位置。",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian 筆記",
+          "description": "同步至雲端硬碟的儲存庫，或儲存庫的 ZIP 檔"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV 雲端硬碟"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian 儲存庫",
+        "description": "使用者的 Obsidian 儲存庫，已同步至雲端硬碟的資料夾。"
+      },
+      "notes": {
+        "name": "搜尋筆記",
+        "description": "依名稱或內文中的字詞，從儲存庫中尋找筆記。",
+        "inputLabels": {
+          "vault": "儲存庫",
+          "query": "名稱中的字詞",
+          "text": "內文中的字詞",
+          "limit": "數量"
+        }
+      },
+      "note": {
+        "name": "讀取筆記",
+        "description": "依原文呈現的筆記，包含前置資料、連結和標籤。",
+        "inputLabels": {
+          "path": "路徑"
+        }
+      }
+    }
+  }
+}

@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Hauwezi kuhamisha kizuizi hapa",
   "copyViewLink": "Nakili kiungo cha mwonekano",
   "deletedBlock": "Kizuizi 1 kimefutwa",
-  "deletedBlocks": "Vizuizi {{count}} vimefutwa",
+  "deletedBlocks_one": "Kizuizi {{count}} kimefutwa",
+  "deletedBlocks_other": "Vizuizi {{count}} vimefutwa",
   "duplicateView": "Nakili mwonekano",
   "editIcon": "Hariri aikoni",
   "editLayout": "Hariri mpangilio",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Maelezo ya picha",
     "closePreview": "Funga onyesho la picha",
+    "closeKey": "esc",
     "editLink": "Hariri kiungo",
     "invalidLink": "Bandika kiungo sahihi cha picha.",
     "preview": "Onyesho la picha",
@@ -164,7 +166,11 @@
     "cropFailed": "Imeshindwa kukata picha. Picha ya sasa imehifadhiwa.",
     "loadFailed": "Picha imeshindwa kupakiwa.",
     "notFound": "Faili ya picha haipo.",
-    "failedAt": "{{host}} (Hitilafu {{status}})"
+    "failedAt": "{{host}} (Hitilafu {{status}})",
+    "back": "Rudi",
+    "next": "Ifuatayo",
+    "place_one": "{{position}} kati ya {{count}}",
+    "place_other": "{{position}} kati ya {{count}}"
   },
   "media": {
     "audioCaption": "Maelezo ya sauti",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Fungua {{fileName}} katika {{app}}",
     "previewNamed": "Onyesho la {{fileName}}",
     "previewDownload": "Pakua",
+    "previewDownloadDocument": "Pakua faili",
     "previewFailed": "Hati hii haiwezi kuonyeshwa hapa. Pakua ili kuifungua.",
     "previewUnavailable": "Onyesho haliwezi kupakiwa",
     "previewUnavailableReason": "Faili hii haikupakiwa kwa sababu ya hitilafu.",
@@ -228,6 +235,7 @@
     "previewAdded": "Imeongezwa kwenye ukurasa",
     "previewAddFailed": "Haikuweza kuongezwa kwenye ukurasa huo",
     "previewAddNoAccess": "Haikuweza kuongezwa: huwezi kuhariri ukurasa huo",
+    "previewAddLocked": "Imeshindwa kuiongeza: ukurasa huo umefungwa. Fungua kwanza kutoka “Imefungwa” juu ya ukurasa.",
     "previewCurrentPage": "Ukurasa wa sasa",
     "previewNoPages": "Hakuna matokeo",
     "previewNewPrivatePage": "Ukurasa mpya wa faragha",

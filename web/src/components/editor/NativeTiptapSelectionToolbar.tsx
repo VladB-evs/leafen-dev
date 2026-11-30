@@ -20,7 +20,7 @@ import { requestNativeTiptapEquation } from "./nativeTiptapInlineUiEvents";
 import { markLinkWindowTarget } from "./nativeTiptapLinkTarget";
 import { useSuggestingMode } from "./suggestingMode";
 import type { BlockPageInAnchor } from "./BlockActionMenu";
-import { turnBlocksIntoPageIn } from "./blockMoveHistory";
+import { blockMoveRefusal, turnBlocksIntoPageIn } from "./blockMoveHistory";
 import { turnBlocksInto } from "./blockTurnInto";
 import { PageInPicker } from "./PageInPicker";
 import { pageInUnavailable } from "./pageInPickerModel";
@@ -346,8 +346,8 @@ function ShownSelectionToolbar({ rect, page, hide, toolbarRef, dismissedSelectio
       const caretAtTitle = await turnBlocksIntoPageIn(adapter, ids, false, destinationPageId, pageGraph);
       void adapter.graphSync?.reread();
       caretAtTitle?.();
-    } catch {
-      toast?.notify(t("blockHandle:turnPageIn.failed"), "error");
+    } catch (error) {
+      toast?.notify(blockMoveRefusal(error, t("blockHandle:turnPageIn.failed")), "error");
     }
   }
   const pageIn = turnOpen && pageInPlace && adapter.moveContext ? (

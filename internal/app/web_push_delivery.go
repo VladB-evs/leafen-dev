@@ -67,7 +67,7 @@ func enqueueWebPushDeliveries(app core.App, projections []productNotificationPro
 	subscribed := map[string]bool{}
 	queued := false
 	for _, projection := range projections {
-		if !projection.Personal {
+		if !personInboxTells(projection) {
 			continue
 		}
 		has, known := subscribed[projection.UserID]
@@ -363,6 +363,7 @@ func webPushNotificationPayload(app core.App, userID string, item storedNotifica
 	if err != nil {
 		return nil, err
 	}
+	item = notificationItemSuggested(app, item)
 	return json.Marshal(webPushPayload{
 		Title: notificationEmailHeadline(language, item, notificationEmailItemActor(language, actors, item)),
 		Body:  inviteMessageQuoted(item.Kind, notificationEmailLine(notificationLineAsItStands(item.Preview, item.PreviewSpans, language, accountLocation(app, userID), time.Now()), notificationEmailPreviewRunes)),

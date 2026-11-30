@@ -100,7 +100,7 @@ export function RowPageLayoutTabs({ layout, row, context, onSaveTabView, underDe
   const stripTabs: LayoutStripTab[] = ordered.map((item) => ({ id: item?.id ?? CONTENT_TAB_KEY, name: name(item), icon: icon(item) }));
   const choose = (id: string) => setChosen(id === CONTENT_TAB_KEY ? null : id);
   const tabs = (
-    <LayoutTabStrip className={styles.tabs} tabs={stripTabs} activeId={open?.id ?? CONTENT_TAB_KEY} maxTab={220} onPick={choose}
+    <LayoutTabStrip className={styles.tabs} tabs={stripTabs} activeId={open?.id ?? CONTENT_TAB_KEY} onPick={choose}
       attributes={{ role: "tablist", "aria-label": t("layoutTabs"), "data-under-details": underDetails || undefined }}
       renderTab={(item) => (
         <button key={item.id} type="button" role="tab" className={styles.tab} aria-selected={(open?.id ?? CONTENT_TAB_KEY) === item.id}

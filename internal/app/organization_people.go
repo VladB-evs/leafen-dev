@@ -26,6 +26,9 @@ type storedOrganizationPerson struct {
 	// (lowered by the database), for a read that goes on past this person.
 	SortName  string `db:"sort_name"`
 	SortEmail string `db:"sort_email"`
+	// ProvenEmails are their proven addresses, a line each, read for a
+	// search that may find them by one (organizationPersonHolds).
+	ProvenEmails string `db:"proven_emails"`
 }
 
 func registerOrganizationPeopleRoutes(event *core.ServeEvent) {
@@ -123,9 +126,8 @@ func searchOrganizationPeople(event *core.RequestEvent) error {
 }
 
 // loadOrganizationPeople reads the organization's active people whose name
-// or email holds the query, by name, or only those among ids when given. A
-// name holds a query ending in a syllable being typed letter by letter
-// (hangulTypingPattern).
+// or proven email holds the query, by name, or only those among ids when
+// given (organizationPersonHolds).
 func loadOrganizationPeople(
 	app core.App, organizationID, query string, ids []string, limit int,
 ) ([]storedOrganizationPerson, error) {
@@ -137,12 +139,35 @@ func loadOrganizationPeople(
 // id; nil reads from the first), and with peopleOnly without the accounts
 // installed apps act as: left out in the read, a list cut to its size and
 // then rid of them came back short while more people answered (2026-11-23).
+// With a query it reads a window at a time those who may answer it and keeps
+// those who do (organizationPersonHolds), until it has limit or no more.
 func loadOrganizationPeopleWindow(
 	app core.App, organizationID, query string, ids []string, peopleOnly bool, after *storedOrganizationPerson, limit int,
 ) ([]storedOrganizationPerson, error) {
+	if peopleSearchTyped(query) == "" {
+		return readOrganizationPeopleWindow(app, organizationID, "", ids, peopleOnly, after, limit)
+	}
+	return fillWindows(limit, limit, func(size int, last *storedOrganizationPerson) ([]storedOrganizationPerson, error) {
+		if last == nil {
+			last = after
+		}
+		return readOrganizationPeopleWindow(app, organizationID, query, ids, peopleOnly, last, size)
+	}, func(person *storedOrganizationPerson) (bool, error) {
+		return organizationPersonHolds(*person, query), nil
+	})
+}
+
+// readOrganizationPeopleWindow reads a window of the organization's active
+// people in order past after; with a query, those who may answer it: whose
+// name or a proven address of theirs holds it as lower() lowers them, or
+// holds a letter past ASCII (peopleSearchWide), with their proven addresses.
+func readOrganizationPeopleWindow(
+	app core.App, organizationID, query string, ids []string, peopleOnly bool, after *storedOrganizationPerson, limit int,
+) ([]storedOrganizationPerson, error) {
 	among := ""
-	params := dbx.Params{"organizationId": organizationID, "query": query, "limit": limit,
-		"typing": hangulTypingPattern(query), "afterName": "", "afterEmail": "", "afterId": ""}
+	typed := peopleSearchTyped(query)
+	params := dbx.Params{"organizationId": organizationID, "query": typed, "wide": peopleSearchWide, "limit": limit,
+		"afterName": "", "afterEmail": "", "afterId": ""}
 	if after != nil {
 		params["afterName"], params["afterEmail"], params["afterId"] = after.SortName, after.SortEmail, after.UserID
 	}
@@ -157,6 +182,14 @@ func loadOrganizationPeopleWindow(
 		among += ` AND [[membership]].[[user]] IN (SELECT [[value]] FROM json_each({:ids}))`
 		params["ids"] = string(encoded)
 	}
+	// A person with no proven address (a server that sends no mail proves
+	// none) reads an empty list, not the NULL group_concat gives for no rows,
+	// which a text field can't hold and failed the whole search.
+	addresses := `''`
+	if typed != "" {
+		addresses = `COALESCE((SELECT group_concat([[address]].[[email]], char(10)) FROM {{leafen_account_emails}} [[address]]
+			WHERE [[address]].[[user_id]] = [[user]].[[id]] AND ` + provenAccountEmailSQL("[[address]].") + `), '')`
+	}
 	rows := []storedOrganizationPerson{}
 	err := app.DB().NewQuery(`
 		SELECT [[membership]].[[user]] AS [[user_id]],
@@ -164,7 +197,8 @@ func loadOrganizationPeopleWindow(
 			[[user]].[[profile_avatar]] AS [[avatar]],
 			[[membership]].[[role]] AS [[organization_role]],
 			[[membership]].[[status]], [[profile]].[[revision]],
-			lower([[user]].[[name]]) AS [[sort_name]], lower([[user]].[[email]]) AS [[sort_email]]
+			lower([[user]].[[name]]) AS [[sort_name]], lower([[user]].[[email]]) AS [[sort_email]],
+			` + addresses + ` AS [[proven_emails]]
 		FROM {{leafen_organization_memberships}} [[membership]]
 			INDEXED BY [[idx_leafen_organization_memberships_org_user]]
 		JOIN {{users}} [[user]] ON [[user]].[[id]]=[[membership]].[[user]]
@@ -174,9 +208,9 @@ func loadOrganizationPeopleWindow(
 			AND [[membership]].[[status]]='active'
 			AND ({:afterId}='' OR (lower([[user]].[[name]]), lower([[user]].[[email]]), [[membership]].[[user]])
 				> ({:afterName}, {:afterEmail}, {:afterId}))
-			AND ({:query}='' OR instr(lower([[user]].[[name]]), {:query})>0
-				OR ({:typing}<>'' AND lower([[user]].[[name]]) GLOB {:typing})
-				OR EXISTS (SELECT 1 FROM {{leafen_account_emails}} [[address]] WHERE [[address]].[[user_id]] = [[user]].[[id]] AND ` + provenAccountEmailSQL("[[address]].") + ` AND instr([[address]].[[email]], {:query})>0))` + among + `
+			AND ({:query}='' OR instr(lower([[user]].[[name]]), {:query})>0 OR [[user]].[[name]] GLOB {:wide}
+				OR EXISTS (SELECT 1 FROM {{leafen_account_emails}} [[address]] WHERE [[address]].[[user_id]] = [[user]].[[id]] AND ` + provenAccountEmailSQL("[[address]].") + `
+					AND (instr(lower([[address]].[[email]]), {:query})>0 OR [[address]].[[email]] GLOB {:wide})))` + among + `
 		ORDER BY lower([[user]].[[name]]), lower([[user]].[[email]]), [[membership]].[[user]]
 		LIMIT {:limit}
 	`).Bind(params).All(&rows)
@@ -216,42 +250,4 @@ func organizationPeopleError(event *core.RequestEvent, err error, stage string) 
 			errorCodeOrganizationAuthorityInvalid, err,
 		)
 	}
-}
-
-// hangulLeads are the lone consonants an input method shows while a syllable
-// is begun, in the order of the syllables' first letters.
-const hangulLeads = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
-
-// hangulTypingPattern is a GLOB finding the text that holds a query ending
-// in a Hangul syllable being typed, as Notion's "@" menu finds people letter
-// by letter (seen 2026-11-12: "ㅇ" finds a name holding "음"): a lone consonant stands for
-// itself and every syllable it begins, a syllable with no last letter for
-// itself with any. Another query has none ("").
-func hangulTypingPattern(query string) string {
-	runes := []rune(query)
-	if len(runes) == 0 {
-		return ""
-	}
-	last := runes[len(runes)-1]
-	class := ""
-	if lead := strings.IndexRune(hangulLeads, last); lead >= 0 {
-		first := rune(0xac00 + utf8.RuneCountInString(hangulLeads[:lead])*588)
-		class = "[" + string(last) + string(first) + "-" + string(first+587) + "]"
-	} else if last >= 0xac00 && last <= 0xd7a3 && (last-0xac00)%28 == 0 {
-		class = "[" + string(last) + "-" + string(last+27) + "]"
-	} else {
-		return ""
-	}
-	var pattern strings.Builder
-	pattern.WriteString("*")
-	for _, r := range runes[:len(runes)-1] {
-		switch r {
-		case '*', '?', '[':
-			pattern.WriteString("[" + string(r) + "]")
-		default:
-			pattern.WriteRune(r)
-		}
-	}
-	pattern.WriteString(class + "*")
-	return pattern.String()
 }

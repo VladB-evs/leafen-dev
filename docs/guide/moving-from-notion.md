@@ -121,7 +121,7 @@ row) stay as Notion names until they are matched to members here.
 4. Press **Apply mapping**. Every value and mention of that person becomes the
    member.
 
-The workspace's owners and administrators map everyone. A member maps the
+The workspace's owner and administrators map everyone. A member maps the
 people in pages they can edit. Only people named in person values or mentions
 are listed: a Notion person named only as who made or last changed a page
 shows their Notion name there, with nothing to map.
@@ -180,6 +180,15 @@ the conversation goes to Leafen with `leafen_notion_migration_connect`. `leafen_
 what Notion's API leaves out (page widths, fonts, view groups set by hand,
 forms) in the person's logged-in Notion. The order and the plan format are in
 the [MCP reference](../../MCP.md#moving-a-notion-workspace-on-the-native-endpoint).
+
+Programs written for Notion's API keep working after the move with only the
+address changed and a Leafen connection's token: the Notion-compatible API
+(`/v1`) takes `Notion-Version` 2022-06-28 (the version before data sources,
+which the JavaScript SDK 4.x and older, the Python SDK (`notion_client`) 2.4 and
+older and the LlamaIndex and LangChain Notion readers send), 2025-09-03 and
+2026-03-11. At 2022-06-28 a database of more than one data source is refused
+with the reason, as Notion refuses it. See
+[Building on Leafen](../developers.md).
 
 ## Differences from Notion
 

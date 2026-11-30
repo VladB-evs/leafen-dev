@@ -1,0 +1,31 @@
+/* A text field that refuses its words rings 1px in and 1px out in the
+   refused field's red (--field-red-ring, Notion's inpRedFocRin), at rest and
+   typed in, bare or boxed: Notion's text field lays its error outline after
+   its focus ring and over a bare field's look alike (its TextInput's styles,
+   read 2026-11-29; seen that day on a form's unanswered answers and a date
+   filter's day). So the ring is drawn here, for every field at once, and no
+   field's own sheet draws a refusal (css-field-edge-roles.mjs and
+   css-red-roles.mjs refuse one there).
+
+   A refused field is
+   - a text input or text area with aria-invalid="true";
+   - a box drawn as the field around its input (data-field-box), when it or
+     the input in it refuses — the input inside it then stays bare;
+   - an answer in a group that refuses its answers (data-field-refused, a
+     form's unanswered or mistyped question): its typed field, or its button
+     drawn as a field that opens its picker (a dated or dropped-down answer);
+     a list of choices is not ringed, as Notion's is not.
+   Fields with a refusal look of their own keep it: a date window's day and
+   time (data-date-input, the older red Notion writes out there), and a field
+   marked data-own-refusal — a site's address, path and analytics fields,
+   edged on their own 1px line as Notion edges its site's link box; an
+   automation's webhook address, which keeps its grey ring as Notion's; an
+   automation's formula fields, drawn as its formula boxes; and an equation's
+   TeX, which Notion leaves unringed with its reason under it (seen
+   2026-11-29, a block equation's "x^{"). */
+:is(input, textarea)[aria-invalid="true"]:not([data-date-input], [data-own-refusal], [data-field-box] *),
+[data-field-box][aria-invalid="true"],
+[data-field-box]:has(:is(input, textarea)[aria-invalid="true"]),
+[data-field-refused] :is(input:not([type="radio"], [type="checkbox"], [type="hidden"], [aria-hidden="true"]), textarea, button[aria-haspopup="dialog"]):not([data-date-input], [data-field-box] *) {
+  box-shadow: var(--field-red-ring) !important;
+}

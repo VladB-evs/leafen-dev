@@ -25,6 +25,7 @@ import { ConnectionIconEdit } from "./ConnectionIcon";
 import { askDeveloperDelete, askTokenRefresh, dateAndTime } from "./DeveloperQuestions";
 import { DeveloperDangerZone } from "./DeveloperDangerZone";
 import styles from "./DeveloperTools.module.css";
+import { ownWords } from "@/lib/textDirection";
 import own from "./InternalConnection.module.css";
 import token from "./McpToken.module.css";
 
@@ -165,7 +166,7 @@ export function DeveloperMcpTokenPage({ session, connectionId }: { session: Sess
               <p className={`${styles.description} ${own.description}`} data-mcp-token-description>{settings.agent
                 ? t("developerTools.mcpToken.agentDescription")
                 : settings.workspaces.length > 1
-                  ? t("developerTools.mcpToken.tokenDescriptionSeveral", { number: settings.workspaces.length })
+                  ? t("developerTools.mcpToken.tokenDescriptionSeveral", { count: settings.workspaces.length, number: settings.workspaces.length })
                   : t("developerTools.mcpToken.tokenDescription")}</p>
               <div className={styles.fieldGrid}>
                 <McpTokenWorkspaces settings={settings} />
@@ -210,7 +211,9 @@ export function DeveloperMcpTokenPage({ session, connectionId }: { session: Sess
               {settings.previousUntil ? <p className={own.note} data-mcp-token-previous>
                 {t("developerTools.mcpToken.previousUntil", { date: dateAndTime(settings.previousUntil) })}</p> : null}
             </section>
-            {settings.agent ? null : <McpTokenTools settings={settings} onChange={(disabledTools) => void save({ disabledTools })} />}
+            {settings.agent ? null : <McpTokenTools settings={settings} onChange={(disabledTools) => void save({ disabledTools }, {
+              toolGroups: settings.toolGroups.map((group) => ({ ...group, tools: group.tools.map((tool) => ({ ...tool, enabled: !disabledTools.includes(tool.name) })) })),
+            })} />}
             <McpTokenNotionOnlyTools settings={settings} onChange={(notionOnlyTools) => void save({ notionOnlyTools }, { notionOnlyTools })} />
             <McpTokenAsks settings={settings} onChange={(handsAllOver) => void save({ handsAllOver }, { handsAllOver })} />
             <DeveloperDangerZone kind="mcpToken" description={t("developerTools.mcpToken.dangerDescription")} onRemove={() => void remove()} />
@@ -244,7 +247,7 @@ function McpTokenCrumbs({ name }: { name: string }) {
       </span>
       <span className={styles.crumbSep} aria-hidden="true">/</span>
       <span className={topBarStyles.crumbWrap}>
-        <span className={topBarStyles.crumb} data-topbar-current-page><span className={topBarStyles.crumbLabel}>{name}</span></span>
+        <span className={topBarStyles.crumb} data-topbar-current-page><span className={topBarStyles.crumbLabel} {...ownWords()}>{name}</span></span>
       </span>
     </>
   );

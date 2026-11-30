@@ -16,7 +16,7 @@
 }
 
 /* Its sides keep the browser's room, so a line that fits looks as before. */
-.check > input {
+.checkInput {
   margin-block: 0;
 }
 

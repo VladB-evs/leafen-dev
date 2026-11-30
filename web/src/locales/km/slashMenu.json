@@ -18,7 +18,7 @@
     "Apps": "កម្មវិធី"
   },
   "itemStatus": "{{label}}, ទី {{position}} ក្នុងចំណោម {{total}}។ ចុច Enter ដើម្បីបញ្ចូល។",
-  "listStatus": "មានពាក្យបញ្ជាប្លុកចំនួន {{total}}",
+  "listStatus_other": "ពាក្យបញ្ជាប្លុក {{count}} អាចប្រើបាន",
   "noBlocks": "រកមិនឃើញប្លុកទេ",
   "noBlocksFor": "រកមិនឃើញប្លុកសម្រាប់ “{{query}}” ទេ",
   "inlineEmoji": "អេម៉ូជី",

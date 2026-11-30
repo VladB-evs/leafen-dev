@@ -1,6 +1,6 @@
 {
   "title": "Log pembacaan",
-  "keeping": "Setiap tampilan di sini dicatat · disimpan selama {{days}} hari",
+  "keeping_other": "Setiap tampilan di sini dicatat · disimpan selama {{count}} hari",
   "keepingAlways": "Setiap tampilan di sini dicatat dan disimpan",
   "serverOff": "Administrator server ini menonaktifkan log pembacaan; hanya yang terekam sebelumnya yang ditampilkan.",
   "readers": "Siapa yang membaca log ini",

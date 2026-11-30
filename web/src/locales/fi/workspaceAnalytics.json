@@ -12,7 +12,8 @@
     "content": "Sisältö",
     "search": "Haku"
   },
-  "activeMembersChart": "Aktiiviset jäsenet joka päivä; tänään {{count}}",
+  "activeMembersChart_one": "Aktiiviset jäsenet päivittäin; tänään {{count}}",
+  "activeMembersChart_other": "Aktiiviset jäsenet päivittäin; tänään {{count}}",
   "activeMembersOverTime": "Aktiiviset jäsenet ajan mittaan",
   "engagement": "Käyttäjien sitouttaminen",
   "activeMembersCount_one": "{{count}} aktiivinen jäsen",

@@ -334,10 +334,22 @@
         { "goName": "Done", "jsonName": "done", "goType": "bool", "tsType": "boolean" },
         { "goName": "DueStart", "jsonName": "dueStart", "goType": "string", "tsType": "string" },
         { "goName": "DueEnd", "jsonName": "dueEnd", "goType": "string", "tsType": "string" },
+        { "goName": "Due", "jsonName": "due", "goType": "*databaseMyTaskDueWire", "tsType": "DatabaseMyTaskDue", "optional": true },
         { "goName": "TitlePropertyID", "jsonName": "titlePropertyId", "goType": "string", "tsType": "string" },
         { "goName": "DueDatePropertyID", "jsonName": "dueDatePropertyId", "goType": "string", "tsType": "string" },
         { "goName": "UntitledName", "jsonName": "untitledName", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "Created", "jsonName": "created", "goType": "int64", "tsType": "number", "optional": true }
+      ]
+    },
+    {
+      "goName": "databaseMyTaskDueWire",
+      "tsName": "DatabaseMyTaskDue",
+      "fields": [
+        { "goName": "Start", "jsonName": "start", "goType": "string", "tsType": "string" },
+        { "goName": "End", "jsonName": "end", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "TimeZone", "jsonName": "timeZone", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "Reminder", "jsonName": "reminder", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "Deadline", "jsonName": "deadline", "goType": "string", "tsType": "string", "optional": true }
       ]
     },
     {

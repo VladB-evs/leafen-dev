@@ -35,6 +35,8 @@
     "serviceToken": "Toegangstoken",
     "servicePassword": "Wachtwoord",
     "serviceKeyValue": "API-sleutel",
-    "temporaryPassword": "Tijdelijk wachtwoord"
+    "temporaryPassword": "Tijdelijk wachtwoord",
+    "firstLink": "Link om een wachtwoord te kiezen",
+    "firstLinkCode": "De code van de link"
   }
 }

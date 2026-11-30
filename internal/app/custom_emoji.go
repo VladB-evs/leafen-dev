@@ -147,9 +147,7 @@ func createCustomEmoji(event *core.RequestEvent) error {
 		if err := requireWorkspacePolicy(txApp, workspaceID, user.Id, authorization.Role, customEmojiLimit, errCustomEmojiForbidden); err != nil {
 			return err
 		}
-		file, _, err := authorizeWorkspaceFile(
-			txApp, user.Id, input.FileID, permissionWorkspaceWrite,
-		)
+		file, _, err := authorizeEmojiFile(txApp, user.Id, input.FileID)
 		if err != nil || file.GetString("workspace") != workspaceID {
 			if err != nil {
 				return err
@@ -257,7 +255,7 @@ func renameCustomEmoji(event *core.RequestEvent) error {
 		// A new picture is checked as a new emoji's is: an image the writer may
 		// use in this workspace.
 		if fileID != current.FileID {
-			file, _, err := authorizeWorkspaceFile(txApp, user.Id, fileID, permissionWorkspaceWrite)
+			file, _, err := authorizeEmojiFile(txApp, user.Id, fileID)
 			if err != nil {
 				return err
 			}

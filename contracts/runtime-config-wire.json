@@ -179,6 +179,13 @@
           "optional": true
         },
         {
+          "goName": "PublicAddressUnreached",
+          "jsonName": "publicAddressUnreached",
+          "goType": "bool",
+          "tsType": "boolean",
+          "optional": true
+        },
+        {
           "goName": "TailscaleAddress",
           "jsonName": "tailscaleAddress",
           "goType": "string",
@@ -232,6 +239,13 @@
           "jsonName": "pairAddress",
           "goType": "string",
           "tsType": "string",
+          "optional": true
+        },
+        {
+          "goName": "HostingPlatform",
+          "jsonName": "hostingPlatform",
+          "goType": "string",
+          "tsType": "\"railway\"",
           "optional": true
         },
         {

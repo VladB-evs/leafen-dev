@@ -1,10 +1,14 @@
 // The emoji picker's catalog as Notion's picker shows it (seen 2026-09-30):
 // "최근 사용한 항목", then the groups in Notion's order, each emoji named in
-// the reader's language and found by its Korean or English name and words,
-// hands and people in the chosen skin tone. A filter ranks what it finds as
-// Notion's search does (its code, read 2026-11-02): by the first of the
-// emoji's words it matches, a whole word over a word's start over a part,
-// earlier words higher, and the person's often used emoji first.
+// the reader's language and found by that language's name and words and by
+// the English ones (Notion's, seen 2026-11-29 in two tabs: a Chinese screen
+// finds 👍 by "赞" and "thumbs up", by no Korean word), hands and people in
+// the chosen skin tone. A filter ranks what it finds as Notion's search does
+// (its code, read 2026-11-02): by the first of the emoji's words it matches,
+// a whole word over a word's start over a part, earlier words higher, and
+// the person's often used emoji first. A filter in Hangul still finds the
+// Korean words on any screen, as every screen did before, which Notion's
+// doesn't.
 
 export const EMOJI_GROUPS = ["people", "nature", "food", "activity", "travel", "objects", "symbols", "flags"] as const;
 export type EmojiGroup = typeof EMOJI_GROUPS[number];
@@ -13,17 +17,27 @@ export type EmojiSectionKey = "recent" | "callout" | EmojiGroup;
 const SKIN_TONE_COUNT = 5;
 export const SKIN_TONE_STORAGE_KEY = "leafen:emoji-skin-tone";
 
-export type EmojiEntry = {
+/** An emoji's words a filter is matched against, folded, in their ranking order, and the single words of them, each once. */
+type EmojiWords = { keywords: readonly string[]; words: readonly string[] };
+
+export type EmojiEntry = EmojiWords & {
   emoji: string;
   group: EmojiGroup;
   ko: string;
   en: string;
+  /** Its name in the screen's language, its English one where that has none. */
+  name: string;
   /** Its five skin tones, lightest first, when it has them. */
   tones?: readonly string[];
-  /** Its names and words, folded, in their ranking order. */
-  keywords: readonly string[];
-  /** The single words of its keywords, each once. */
-  words: readonly string[];
+  /** Its Korean and English words, for a filter in Hangul on another language's screen. */
+  hangul?: EmojiWords;
+};
+
+/** A screen language's names and words for the emoji (emojiNames/<language>.json, scripts/generate-emoji-names.mjs): each name, then its other words. */
+export type EmojiNames = {
+  /** The words hold the name too, cased as this language cases it. */
+  nameInWords?: boolean;
+  emoji: Readonly<Record<string, [string, string[]] | undefined>>;
 };
 
 export type EmojiCatalog = {
@@ -35,21 +49,41 @@ export type EmojiCatalog = {
 /** A section's emoji, and under a filter how well each matched it. */
 export type EmojiSection = { key: EmojiSectionKey; items: readonly string[]; ranks?: readonly number[] };
 
-type RawCatalog = { groups: string[]; emoji: Array<[string, number, string, string, string[], string[]?]> };
+/** The catalog's own file (emojiCatalog.generated.json): each emoji's group, Korean and English names and words, and its tones. */
+export type RawEmojiCatalog = { groups: string[]; emoji: Array<[string, number, string, string, string[], string[], string[]?]> };
 
 const fold = (value: string) => value.normalize("NFC").toLowerCase();
 
-export function parseEmojiCatalog(raw: RawCatalog): EmojiCatalog {
+function wordsOf(keywords: readonly string[]): EmojiWords {
+  return { keywords, words: [...new Set(keywords.flatMap((word) => word.split(" ")).filter(Boolean))] };
+}
+
+/** The screen language's own words for an emoji: its name first, then the table's others. */
+function ownWords(names: EmojiNames, [name, words]: [string, string[]]) {
+  return (names.nameInWords ? words : [emojiSearchText(fold(name)), ...words]).map(fold);
+}
+
+/**
+ * The catalog as a screen language reads it: named in that language, found by
+ * its words (the Korean list on a Korean screen, `names` on another's) and the
+ * English ones.
+ */
+export function parseEmojiCatalog(raw: RawEmojiCatalog, language = "ko", names?: EmojiNames): EmojiCatalog {
   const entries: EmojiEntry[] = [];
   const byEmoji = new Map<string, EmojiEntry>();
-  for (const [emoji, groupIndex, ko, en, words, tones] of raw.emoji) {
+  const korean = language.startsWith("ko");
+  for (const [emoji, groupIndex, ko, en, koWords, enWords, tones] of raw.emoji) {
     const group = raw.groups[groupIndex] as EmojiGroup;
     if (!EMOJI_GROUPS.includes(group)) continue;
-    const keywords = words.map(fold);
+    const english = enWords.map(fold);
+    const named = names?.emoji[emoji];
+    const own = korean ? koWords.map(fold) : named ? ownWords(names!, named) : [];
     const entry: EmojiEntry = {
-      emoji, group, ko, en,
+      emoji, group, ko, en, name: korean ? ko : named?.[0] ?? en,
       ...(tones?.length === SKIN_TONE_COUNT ? { tones } : {}),
-      keywords, words: [...new Set(keywords.flatMap((word) => word.split(" ")).filter(Boolean))],
+      // Each language's list holds a word once; the two follow one another as they are.
+      ...wordsOf([...own, ...english]),
+      ...(korean ? {} : { hangul: wordsOf([...koWords.map(fold), ...english]) }),
     };
     entries.push(entry);
     byEmoji.set(emoji, entry);
@@ -63,9 +97,8 @@ export function emojiInTone(entry: EmojiEntry, tone: number) {
   return tone > 0 ? entry.tones?.[tone - 1] ?? entry.emoji : entry.emoji;
 }
 
-export function emojiName(entry: EmojiEntry | undefined, language: string) {
-  if (!entry) return "";
-  return language.toLowerCase().startsWith("ko") ? entry.ko : entry.en;
+export function emojiName(entry: EmojiEntry | undefined) {
+  return entry?.name ?? "";
 }
 
 /**
@@ -73,10 +106,11 @@ export function emojiName(entry: EmojiEntry | undefined, language: string) {
  * 2026-11-16): lowercase, each "_" a space, a "-" before a letter a space
  * ("woman-boy": "woman boy"), one ending a word after a letter or number
  * dropped, spaces run together and trimmed. The catalog's words are kept so
- * (generate-emoji-catalog.mjs), as Notion's lists are ("-_-": "- -").
+ * (emoji-search-words.mjs), as Notion's lists are ("-_-": "- -"). A dotted
+ * capital "İ" reads as "i", as Turkish lowercases it.
  */
 export function emojiSearchText(value: string) {
-  return value.toLowerCase().replace(/_/g, " ").replace(/([a-z0-9])-$/g, "$1").replace(/-([a-z])/g, " $1")
+  return value.toLowerCase().replace(/i\u0307/g, "i").replace(/_/g, " ").replace(/([a-z0-9])-$/g, "$1").replace(/-([a-z])/g, " $1")
     .replace(/\s+/g, " ").trim();
 }
 
@@ -124,6 +158,7 @@ export function emojiMatchRank(emoji: string | undefined, keywords: readonly str
 export function emojiSections(catalog: EmojiCatalog, query: string, recent: readonly string[], tone: number,
   bonus: (emoji: string) => number = () => 0, suggested: readonly string[] = []): EmojiSection[] {
   const filter = fold(query.trim());
+  const hangul = /\p{Script=Hangul}/u.test(filter);
   const sections: EmojiSection[] = [];
   if (!filter && recent.length > 0) {
     sections.push({ key: "recent", items: recent.map((emoji) => {
@@ -142,7 +177,8 @@ export function emojiSections(catalog: EmojiCatalog, query: string, recent: read
     const found: Array<{ emoji: string; rank: number }> = [];
     for (const entry of catalog.entries) {
       if (entry.group !== group) continue;
-      const rank = filter ? emojiMatchRank(entry.emoji, entry.keywords, entry.words, filter) : 0;
+      const searched = hangul ? entry.hangul ?? entry : entry;
+      const rank = filter ? emojiMatchRank(entry.emoji, searched.keywords, searched.words, filter) : 0;
       if (rank !== undefined) found.push({ emoji: emojiInTone(entry, tone), rank: rank + (filter ? bonus(entry.emoji) : 0) });
     }
     if (filter) found.sort((left, right) => right.rank - left.rank);
@@ -157,23 +193,4 @@ export function emojiSections(catalog: EmojiCatalog, query: string, recent: read
 export function skinToneFrom(stored: string | null) {
   const tone = Number(stored);
   return stored !== null && Number.isInteger(tone) && tone >= 0 && tone <= SKIN_TONE_COUNT ? tone : 0;
-}
-
-let loading: Promise<EmojiCatalog> | null = null;
-let loaded: EmojiCatalog | null = null;
-
-/** The catalog, read once when a picker first opens. */
-export function loadEmojiCatalog() {
-  loading ??= import("@/emojiCatalog.generated.json")
-    .then((module) => (loaded = parseEmojiCatalog(module.default as unknown as RawCatalog)))
-    .catch((error: unknown) => {
-      loading = null;
-      throw error;
-    });
-  return loading;
-}
-
-/** The catalog once read, so a picker opened again draws it in its first frame. */
-export function loadedEmojiCatalog() {
-  return loaded;
 }

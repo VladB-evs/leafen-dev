@@ -5,6 +5,7 @@ import { inlineDatabaseFullPageHref } from "@/lib/inlineDatabaseFullPage";
 import { showInlineDatabaseMovedTo } from "@/lib/inlineDatabaseMovedShown";
 import { useOpenPageGraphStore } from "@/lib/pageGraphStore";
 import { pageHref } from "@/lib/navigation";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 import { usePageNames } from "@/lib/pageNames";
 import { pushRoute } from "@/lib/router";
 import { archivesPages, useWorkspaceGuest } from "@/lib/pageReaderChrome";
@@ -12,6 +13,7 @@ import { useOptionalProductToast, type useProductToast } from "@/lib/productToas
 import { BlockMoveToDialog } from "./editor/BlockMoveToDialog";
 import { useInlineDatabaseAlone, type InlineDatabaseAlone } from "./editor/inlineDatabaseAlone";
 import { type MovePopoverAnchor, movePopoverAnchorOf } from "./movePopoverPlacement";
+import { moveRefusalWords } from "@/lib/moveRefusalWords";
 
 type Notify = ReturnType<typeof useProductToast>["notify"];
 
@@ -55,9 +57,9 @@ export function InlineDatabaseMoveDialog({ alone, anchor, onClose }: {
                 void Promise.resolve(moved.undo?.(back.moved)).then((saved) => saved === false ? back.refused() : back.moved(), back.refused);
               } }] : []),
             ]);
-        }, () => {
+        }, (error: unknown) => {
           going.refused();
-          move.onStatus?.(t("blockMoveToDialog:toast.moveFailed"), "error");
+          move.onStatus?.(moveRefusalWords(error, t("blockMoveToDialog:toast.moveFailed")), "error");
         });
       }} />
   );
@@ -97,7 +99,7 @@ export function useRowMenuDatabaseBlock({ blockId, canEdit, menuRef, onClose, no
   const trash = () => {
     onClose();
     void alone.trash().then((gone) => { if (gone) pushRoute(pageHref(alone.pageId)); },
-      () => notify(t("rowMenu:toast.couldntMoveToTrash"), "error"));
+      (error: unknown) => notify(heldRefusalReason(error) || t("rowMenu:toast.couldntMoveToTrash"), "error"));
   };
   // Archived, a notice offers it back, as its block menu's (seen 2026-10-11).
   const archive = () => {

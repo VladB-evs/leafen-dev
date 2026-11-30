@@ -9,7 +9,7 @@ import { loadSession } from "@/lib/authSessionStore";
 import { isPackagedClient } from "@/lib/packagedClient";
 import { refreshServerLists, startServerConnect } from "@/lib/switcherLists";
 import { pushRoute } from "@/lib/router";
-import type { ProfileWorkspace } from "@/lib/profileRegistry";
+import { LOCAL_PROFILE_ID, type ProfileWorkspace } from "@/lib/profileRegistry";
 import type { Workspace } from "@/types";
 import { styles } from "./sidebarStyles";
 import type { SwitcherProfile } from "./useServerProfiles";
@@ -18,6 +18,10 @@ import { SidebarProfileOptions, type ProfileMenuOptions, type ProfileAction } fr
 import { useWorkspaceOrderDrag } from "./useWorkspaceOrderDrag";
 import { openAppInTenancy } from "@/components/apps/appTenancyChoice";
 import { markSwitcherEntry } from "./switcherEntry";
+import { nameInitial } from "@/lib/nameInitial";
+import { openOwnSpaceHere, useOwnSpaceOffer } from "@/lib/ownSpaceHere";
+import { useOptionalProductToast } from "@/lib/productToast";
+import { useServerKnownAway } from "@/lib/serverAwayMemory";
 
 /**
  * The workspace menu's account groups, as Notion's: one per signed-in
@@ -62,7 +66,7 @@ export function SidebarProfileGroups({
   onSignOut: () => void;
   onSignOutProfile: (profileId: string) => void;
 }) {
-  const { t, i18n } = useTranslation("sidebar");
+  const { t, i18n } = useTranslation(["sidebar", "firstInstall"]);
   // A phone's own server or the App Store edition browses to why it has no apps.
   const appPlatformHere = useAppPlatformAvailable();
   const appPlatformMissing = useAppPlatformMissing();
@@ -81,6 +85,12 @@ export function SidebarProfileGroups({
     if (signedIn) void startServerConnect(signedIn, profileId);
   }
 
+  // The computer's own space, always beside the other servers' accounts: one
+  // not started yet (signed in to a company server first) is a group of its
+  // own, "이 기기", with the one row that opens it.
+  const ownSpaceOffer = useOwnSpaceOffer(active.local || others.some((profile) => profile.local));
+  const toast = useOptionalProductToast();
+
   const ownWorkspaces = useMemo(() => workspaces.filter((item) => !item.appInstallId), [workspaces]);
   const orderedWorkspaces = useWorkspaceOrderDrag(active.id, ownWorkspaces);
   // A workspace named as one in another group shows its server after it (2026-10-20).
@@ -98,7 +108,9 @@ export function SidebarProfileGroups({
   // their emails after it, which tell them apart (the switcher's "server ·
   // name" head is for telling the accounts apart; 2026-11-16).
   const thisDevice = t("profiles.thisDevice");
-  const heads = [profileHead(active, others.length > 0, thisDevice), ...others.map((profile) => profileHead(profile, true, thisDevice))];
+  // Beside another group, this device's own space too, the active one says its server.
+  const besideOthers = others.length > 0 || ownSpaceOffer;
+  const heads = [profileHead(active, besideOthers, thisDevice), ...others.map((profile) => profileHead(profile, true, thisDevice))];
   const sameHeads = new Set(heads.filter((head, index) => heads.indexOf(head) !== index));
 
   // The workspace one is in is a row like the others, as Notion's (seen 2026-11-21 in two tabs): it takes the
@@ -156,7 +168,7 @@ export function SidebarProfileGroups({
 
   const activeGroup = (
       <NativeMenuSection key={active.id} className={styles.profileGroup} aria-label={active.local ? t("profiles.thisDevice") : active.email}>
-        <ProfileHeader profile={active} actions={activeOptions} showHost={others.length > 0} sameHeads={sameHeads} options={options} onOptions={setOptions} />
+        <ProfileHeader profile={active} actions={activeOptions} showHost={besideOthers} sameHeads={sameHeads} options={options} onOptions={setOptions} />
         {orderedWorkspaces.map((item) => workspaceRow(
           { id: item.id, name: item.name, ...(item.icon ? { icon: item.icon } : {}), ...(item.guest ? { guest: true } : {}) },
           item.id === workspace?.id,
@@ -177,7 +189,7 @@ export function SidebarProfileGroups({
               role="menuitem"
               onClick={() => { onCloseMenu(); openAppInTenancy(app.slug, app.tenancyKey); }}
             >
-              <span className={styles.profileWorkspaceIcon} aria-hidden="true">{name.slice(0, 1)}</span>
+              <span className={styles.profileWorkspaceIcon} aria-hidden="true">{nameInitial(name, { asWritten: true })}</span>
               <span>{name}</span>
               {repeatedApps.has(app.installId) && app.tenancyName
                 ? <span className={styles.profileWorkspaceServer} data-switcher-app-organization>{app.tenancyName}</span> : null}
@@ -225,7 +237,7 @@ export function SidebarProfileGroups({
             return (
               <NativeActionMenuItem key={app.slug} type="button" className={styles.workspaceMenuItem} data-workspace-menu-item
                 data-switcher-app={app.slug} role="menuitem" onClick={() => { onCloseMenu(); onOpenProfile(profile.id, "", `/apps/${app.slug}`); }}>
-                <span className={styles.profileWorkspaceIcon} aria-hidden="true">{name.slice(0, 1)}</span>
+                <span className={styles.profileWorkspaceIcon} aria-hidden="true">{nameInitial(name, { asWritten: true })}</span>
                 <span>{name}</span>
                 <span className={styles.profileAppBadge}>{t("apps.badge")}</span>
               </NativeActionMenuItem>
@@ -251,22 +263,38 @@ export function SidebarProfileGroups({
               <span>{profile.local || profile.email ? t("profiles.open") : t("profiles.signIn")}</span>
             </NativeActionMenuItem>
           ) : null}
-          {profile.listState === "off" || profile.listState === "failed" ? (
-            // Quietly, on the server's own group: what it shows is what it last answered.
-            <NativeActionMenuItem type="button" className={`${styles.workspaceMenuItem} ${styles.profileListState}`} data-workspace-menu-item
-              data-switcher-list-state={profile.listState} role="menuitem" disabled>
-              <span>{t(`profiles.listState.${profile.listState}`)}</span>
-            </NativeActionMenuItem>
-          ) : null}
+          {profile.local ? null : <ProfileListStateRow profile={profile} />}
           {profile.listed && (profile.local || profile.email) ? newWorkspaceRow(createIn(profile)) : null}
         </NativeMenuSection>
   );
+
+  const ownSpaceGroup = ownSpaceOffer ? (
+    <NativeMenuSection key={LOCAL_PROFILE_ID} className={styles.profileGroup} aria-label={thisDevice} data-switcher-own-space>
+      <ProfileHeader profile={{ ...active, id: LOCAL_PROFILE_ID, local: true, email: "", server: "", person: "", accountEmail: "", host: "",
+        workspaces: [], apps: [], unread: [], listState: "", listed: true }} actions={[]} showHost sameHeads={sameHeads} options={options} onOptions={setOptions} />
+      <NativeActionMenuItem
+        type="button"
+        className={`${styles.workspaceMenuItem} ${styles.profileNewWorkspace}`}
+        data-workspace-menu-item
+        data-switcher-open-own-space
+        role="menuitem"
+        onClick={() => {
+          onCloseMenu();
+          void openOwnSpaceHere().catch(() => toast?.notify(t("firstInstall:startFailed"), "error"));
+        }}
+      >
+        <Plus size="regular" aria-hidden="true" />
+        <span>{t("profiles.openOwnSpace")}</span>
+      </NativeActionMenuItem>
+    </NativeMenuSection>
+  ) : null;
 
   return (
     <>
       {others.slice(0, activeAt).map(otherGroup)}
       {activeGroup}
       {others.slice(activeAt).map(otherGroup)}
+      {ownSpaceGroup}
     </>
   );
 }
@@ -314,4 +342,22 @@ function ProfileHeader({ profile, actions, showHost, sameHeads, options, onOptio
         if (trigger.current) onOptions(open ? null : { id: profile.id, anchor: trigger.current });
       }}><More size="small" aria-hidden="true" /></NativeActionMenuItem> : null}
   </>;
+}
+
+/**
+ * Quietly, on another server's own group: what it shows is what it last
+ * answered — and, while that server doesn't answer, "서버 연결 없음" as the
+ * sidebar's cloud and the server accounts' row say (serverAwayMemory.ts),
+ * not that its list couldn't be checked.
+ */
+function ProfileListStateRow({ profile }: { profile: SwitcherProfile }) {
+  const { t } = useTranslation(["sidebar", "syncStatusBadge"]);
+  const away = useServerKnownAway(profile.id);
+  if (!away && profile.listState !== "off" && profile.listState !== "failed") return null;
+  return (
+    <NativeActionMenuItem type="button" className={`${styles.workspaceMenuItem} ${styles.profileListState}`} data-workspace-menu-item
+      data-switcher-list-state={away ? "away" : profile.listState} role="menuitem" disabled>
+      <span>{away ? t("syncStatusBadge:offlineMark.title") : t(`profiles.listState.${profile.listState}`)}</span>
+    </NativeActionMenuItem>
+  );
 }

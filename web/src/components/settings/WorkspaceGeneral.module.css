@@ -55,7 +55,6 @@
 }
 .boxSave:hover { background: var(--bg-hover); }
 .box:focus-within { box-shadow: var(--name-field-ring-focus); }
-.box[data-invalid="true"] { box-shadow: 0 0 0 1px var(--danger); }
 .box input {
   flex: 1 1 auto;
   min-width: 0;

@@ -26,6 +26,7 @@
   "editFiles": "Redigera filer för {{name}}",
   "editFilesProperty": "Redigera filegenskap",
   "filesSheetTitle": "Filegenskap",
+  "notANumber": "Det är inte ett tal",
   "editMultiSelect": "Redigera flerväljare för {{name}}",
   "editMultiSelectProperty": "Redigera flerväljaregenskap",
   "editPeople": "Redigera personer för {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Rensa",
   "endTime": "Sluttid",
+  "invalidDate": "Ogiltigt datum",
+  "invalidTime": "Ogiltig tid",
   "now": "Nu",
   "dateFormat": {
     "label": "Datumformat",
@@ -205,7 +208,8 @@
     "archived": "Endast arkiverade sidor"
   },
   "pagesPick": "Välj en sida",
-  "pagesChosen": "{{count}} vald(a)",
+  "pagesChosen_one": "{{count}} vald",
+  "pagesChosen_other": "{{count}} valda",
   "pagesMore": "Välj fler",
   "pagesChosenOne": "Vald",
   "pagesChange": "Ändra val",

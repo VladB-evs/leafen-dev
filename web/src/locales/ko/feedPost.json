@@ -14,6 +14,6 @@
   "edited": "(편집됨)",
   "replyCount_one": "답글 {{count}}개",
   "replyCount_other": "답글 {{count}}개",
-  "replyCountMore": "답글 {{count}}개 이상",
+  "replyCountMore_other": "답글 {{count}}개 이상",
   "discussion": "토론"
 }

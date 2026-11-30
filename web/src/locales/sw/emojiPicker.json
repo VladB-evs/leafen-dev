@@ -78,6 +78,12 @@
     "added": "{{name}} imeongezwa kwenye nafasi yako ya kazi",
     "addToLibrary": "Ongeza kwenye maktaba ya emoji ya nafasi ya kazi",
     "back": "Rudi",
+    "link": {
+      "or": "au",
+      "placeholder": "Bandika kiungo cha picha…",
+      "next": "Endelea",
+      "noImage": "Hakuna picha iliyopatikana kwenye kiungo hiki."
+    },
     "pasteHint": "au {{mod}}+V ili kubandika picha au kiungo",
     "pasteLinkHint": "Bandika kiungo cha picha kwa {{mod}}+V",
     "add": {

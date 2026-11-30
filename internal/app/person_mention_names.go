@@ -20,19 +20,32 @@ import (
 const personMentionNamesBatch = 100
 
 // personMentionNames are the names of those of userIDs who are the
-// workspace's owner, members or guests, or the bots of its connections and
-// personal access tokens (notion_people_value_bots.go), by ID: a bot by its
-// connection's or token's name now, as Notion's mention of an integration
-// reads (seen 2026-11-12: "@" and the integration's name in its export).
+// workspace's owner, members or guests — anyone of its people as its API
+// reads them (notionPersonInWorkspaceSQL), someone a page there is shared with
+// among them — or the bots of its connections and personal access tokens
+// (notion_people_value_bots.go), by ID: a bot by its connection's or token's
+// name now, as Notion's mention of an integration reads (seen 2026-11-12: "@"
+// and the integration's name in its export). An ID a mention kept as a
+// person's public ID names them by it (personMentionUserID).
 func personMentionNames(app core.App, workspaceID string, userIDs []string) (map[string]string, error) {
 	names := map[string]string{}
 	seen := map[string]bool{}
 	unique := []string{}
+	// The IDs mentions keep by each person's own, where they differ.
+	kept := map[string][]string{}
 	for _, id := range userIDs {
-		if id = strings.TrimSpace(id); id != "" && !seen[id] {
-			seen[id] = true
-			unique = append(unique, id)
+		if id = strings.TrimSpace(id); id == "" || seen[id] {
+			continue
 		}
+		seen[id] = true
+		if own := personMentionUserID(id); own != id {
+			kept[own] = append(kept[own], id)
+			if seen[own] {
+				continue
+			}
+			seen[own], id = true, own
+		}
+		unique = append(unique, id)
 	}
 	for start := 0; start < len(unique); start += personMentionNamesBatch {
 		chunk := unique[start:min(start+personMentionNamesBatch, len(unique))]
@@ -54,13 +67,16 @@ func personMentionNames(app core.App, workspaceID string, userIDs []string) (map
 				AND ([[user]].[[id]] = [[workspace]].[[workspace_owner]] OR EXISTS (
 					SELECT 1 FROM {{leafen_workspace_memberships}} [[membership]]
 					WHERE [[membership]].[[workspace_id]] = [[workspace]].[[id]] AND [[membership]].[[user_id]] = [[user]].[[id]]
-				))
+				) OR ` + notionPersonInWorkspaceSQL + `)
 		`).Bind(params).All(&rows); err != nil {
 			return nil, err
 		}
 		for _, row := range rows {
 			if name := strings.TrimSpace(row.Name); name != "" {
 				names[row.ID] = name
+				for _, id := range kept[row.ID] {
+					names[id] = name
+				}
 			}
 		}
 	}

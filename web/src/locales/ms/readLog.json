@@ -1,6 +1,6 @@
 {
   "title": "Log bacaan",
-  "keeping": "Setiap paparan di sini direkodkan · disimpan selama {{days}} hari",
+  "keeping_other": "Setiap paparan di sini direkodkan · disimpan selama {{count}} hari",
   "keepingAlways": "Setiap paparan di sini direkodkan dan disimpan",
   "serverOff": "Pentadbir pelayan ini telah mematikan log bacaan; hanya rekod sebelum ini yang dipaparkan.",
   "readers": "Siapa yang boleh membaca log ini",

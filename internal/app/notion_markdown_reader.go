@@ -1,6 +1,37 @@
 package app
 
-import "ganigeorgiev.com/pocketbase/pocketbase/core"
+import (
+	"sync"
+	"time"
+
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+)
+
+// notionMarkdownKeptFiles are the download addresses a reader's reads gave
+// its files, by the block, file and name each names.
+type notionMarkdownKeptFiles struct {
+	mu        sync.Mutex
+	addresses map[string]string
+}
+
+// address is the address kept for a file's block, file and name, made by
+// seal the first time it is asked for; a nil set seals one each time.
+func (kept *notionMarkdownKeptFiles) address(blockID, fileID, name string, seal func() string) string {
+	if kept == nil {
+		return seal()
+	}
+	key := blockID + "\x00" + fileID + "\x00" + name
+	kept.mu.Lock()
+	defer kept.mu.Unlock()
+	if address, found := kept.addresses[key]; found {
+		return address
+	}
+	if kept.addresses == nil {
+		kept.addresses = map[string]string{}
+	}
+	kept.addresses[key] = seal()
+	return kept.addresses[key]
+}
 
 // notionMarkdownReader is who reads a page's Markdown: where its links point,
 // whether it names things by their Leafen IDs, as the MCP tools do, and which
@@ -13,6 +44,16 @@ type notionMarkdownReader struct {
 	// tools name them (notion_page_markdown_file_blocks.go).
 	PrincipalID string
 	StableFiles bool
+	// FileLifetime is how long those download addresses last: a public API
+	// connection's an hour, as its JSON answers' hosted files
+	// (notionHostedFileLifetime); 0, the download capability's own.
+	FileLifetime time.Duration
+	// KeptFiles, when set, names each file in every read through this
+	// reader, and its copies, by the download address its first read gave
+	// it, as one request's reads of a page must be the same text where the
+	// page didn't change (notion_page_markdown_api_anchor.go); nil seals a
+	// new address at every read.
+	KeptFiles *notionMarkdownKeptFiles
 	// Readable is whether the reader may open a page; nil opens every page.
 	Readable func(app core.App, pageID string) (bool, error)
 	// Sources gives a block written as unknown its address when it has one

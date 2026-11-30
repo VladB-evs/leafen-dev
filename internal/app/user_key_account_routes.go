@@ -148,7 +148,7 @@ var userKeyOwnRules = slices.Concat(
 	userKeyEach(func(methods, path string) userKeyRule {
 		return userKeyRoute(methods, path, userKeyScopeAdmin, userKeyPlacePerson, "").crossing()
 	},
-		"POST /account/app-passwords", "DELETE /account/app-passwords/{passwordId}",
+		"POST /account/app-passwords",
 		"PUT /account/app-schedules/{installId}/{schedule}",
 		"POST /account/emails/confirm", "PUT /account/emails/primary",
 		"POST /account/mfa/totp/confirm", "POST /account/mfa/totp/enroll",
@@ -169,10 +169,9 @@ var userKeyOwnRules = slices.Concat(
 		"POST /first-run/steps", "POST /first-run/finish", "POST /first-run/reopen",
 		"POST /workspace-invites/read", "POST /workspace-invites/join",
 		"POST /mcp/connect/{script}", "POST /mcp/connection-codes", "POST /mcp/connection-codes/exchange", "POST /mcp/connections",
-		"DELETE /mcp/connections/{id}",
 		"POST /mcp/oauth/requests/{request}/approve", "POST /mcp/oauth/requests/{request}/deny",
 		"POST /mcp-services", "POST /mcp-services/probe",
-		"DELETE /mcp-services/{serviceId}", "POST /mcp-services/{serviceId}/check",
+		"POST /mcp-services/{serviceId}/check",
 		"POST /mcp-services/{serviceId}/return", "POST /mcp-services/{serviceId}/sign-in",
 		"POST /apps", "POST /app-requests", "POST /app-self-installs",
 		"POST /installed-apps/{installId}/consent", "POST /installed-apps/{installId}/sessions",
@@ -187,6 +186,13 @@ var userKeyOwnRules = slices.Concat(
 		"GET /installed-apps/{installId}/reads", "GET /installed-apps/{installId}/runs",
 		"GET /installed-apps/{installId}/runs/{runId}/changes",
 	),
+	// What the screen confirms before it goes, as it can't be taken back — an
+	// app password revoked, an agent's connection or an outside service
+	// disconnected — asked as the token's switch says, once its handler found
+	// what it names (user_key_acting_ask.go).
+	userKeyEach(func(methods, path string) userKeyRule {
+		return userKeyRoute(methods, path, userKeyScopeAdmin, userKeyPlacePerson, "").crossing().askedWhereItActs()
+	}, "DELETE /account/app-passwords/{passwordId}", "DELETE /mcp/connections/{id}", "DELETE /mcp-services/{serviceId}"),
 	// What loosens the person's own sign-in — 2-step verification turned
 	// off, its recovery codes made again (the saved ones stop working and the
 	// agent gets the new ones), a sign-in email taken away — and their

@@ -3,6 +3,7 @@
   "requestFailed": "Vi kunne ikke fullføre forespørselen. Prøv på nytt.",
   "serverNotAnswering": "Serveren svarer ikke",
   "writeUncertain": "Serveren svarte ikke, så det er ikke kjent om dette ble lagret. Det leses inn på nytt når du er tilkoblet.",
+  "writeUncertainTryAgain": "Serveren svarte ikke, så det er ukjent om dette gikk gjennom. Prøv på nytt når den er tilkoblet.",
   "serverUnreachable": "Kan ikke nå serveren. Prøv på nytt når den er tilkoblet.",
   "readUnanswered": "Kan ikke nå serveren. Det leses inn på nytt når du er tilkoblet.",
   "unreachableOpenPage": "Kunne ikke åpne siden: serveren kan ikke nås.",

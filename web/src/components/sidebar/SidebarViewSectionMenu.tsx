@@ -10,7 +10,7 @@ import type { SidebarLayoutView } from "@/workspaceMembershipWire.generated";
 import { popoverPlacementStyle } from "@/lib/popoverPlacement";
 import { sidebarTemplateChoiceRow, sidebarViewChoiceRow, useSidebarDatabaseChoices } from "./SidebarDatabaseShortcut";
 import { SidebarActionMenu, useSidebarBesidePlacement, type SidebarBesidePlace, type SidebarMenuRow } from "./SidebarActionMenu";
-import { SIDEBAR_SECTION_LIMITS, sidebarItemName, sidebarViewOpenMode } from "./sidebarLayoutModel";
+import { SIDEBAR_VIEW_SECTION_LIMITS, sidebarItemName, sidebarViewOpenMode } from "./sidebarLayoutModel";
 import { SIDEBAR_OPEN_MODES, sidebarOpenModeIcon, sidebarOpenModeLabel } from "./SidebarShortcutMenu";
 import { SidebarViewPicker, sidebarViewPickerAnchor } from "./SidebarViewPicker";
 import { useSidebarCustomizing } from "./sidebarCustomizing";
@@ -26,7 +26,8 @@ const MENU_WIDTH = 220;
  * A database view section's "…" menu, as Notion's (seen 2026-10-02, 220px,
  * each row led by its icon): "이름 변경" (a field beside it, the name shown
  * as its placeholder), "다음에서 열기" (사이드 보기 at first, 중앙에서 보기,
- * 전체 페이지 보기), "표시", "페이지 아이콘 표시", "출처" (the data source
+ * 전체 페이지 보기), "표시" (5, 10, 15 or 20, the number alone, seen
+ * 2026-11-30 in Chrome, two tabs at two times), "페이지 아이콘 표시", "출처" (the data source
  * window), "보기" (the source's views with "보기 검색…"), "템플릿" (the
  * template a new row starts from, "비어 있음" when none), then "섹션 제거"
  * and "사이드바 사용자 지정" — Notion's "탭으로 이동" goes with its tabs.
@@ -94,7 +95,7 @@ export function SidebarViewSectionMenu({
         key: choice, label: sidebarOpenModeLabel(choice, t), icon: sidebarOpenModeIcon(choice), checked: mode === choice,
         data: { "data-sidebar-view-open": choice }, run: () => { onChange({ openIn: choice }); close(); } })) } },
     { key: "limit", label: t("sectionShow"), icon: <HashIcon size="regular" aria-hidden="true" />, value: String(limit), data: action("limit"),
-      submenu: { label: t("sectionShow"), radio: true, data: { "data-sidebar-section-choices": "limit" }, choices: SIDEBAR_SECTION_LIMITS.map((choice) => ({
+      submenu: { label: t("sectionShow"), radio: true, data: { "data-sidebar-section-choices": "limit" }, choices: SIDEBAR_VIEW_SECTION_LIMITS.map((choice) => ({
         key: String(choice), label: String(choice), checked: limit === choice, data: { "data-sidebar-section-choice": String(choice) },
         run: () => { onLimit(choice); close(); } })) } },
     { key: "show-icons", label: t("showPageIcons"), icon: <SmileIcon size="regular" aria-hidden="true" />, checked: view.showIcons, asSwitch: true,

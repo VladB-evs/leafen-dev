@@ -115,15 +115,7 @@ func mapBlockCopyDatabaseWindow(app core.App, job storedBlockMoveJob, state stor
 	if err != nil {
 		return err
 	}
-	scoped := "[[item]].[[data_source_id]] IN (SELECT [[data_source_id]] FROM {{leafen_block_move_database_scopes}} WHERE [[job_id]]={:jobId})"
-	switch state.Kind {
-	case "data_source":
-		scoped = "[[item]].[[id]] IN (SELECT [[data_source_id]] FROM {{leafen_block_move_database_scopes}} WHERE [[job_id]]={:jobId})"
-	case "view":
-		// An owned database's own views, and the views of any copied block.
-		scoped = "(([[item]].[[container_id]]='' AND " + scoped + ") OR [[item]].[[container_id]] IN " +
-			"(SELECT [[block_id]] FROM {{leafen_block_move_items}} WHERE [[job_id]]={:jobId}))"
-	}
+	scoped := blockCopyDatabaseScopeSQL(state.Kind)
 	rows := []pageDuplicationDatabaseSourceID{}
 	if err := app.DB().NewQuery(fmt.Sprintf(`
 		SELECT [[item]].[[id]] FROM {{%s}} AS [[item]]
@@ -183,6 +175,32 @@ func mapBlockCopyDatabaseWindow(app core.App, job storedBlockMoveJob, state stor
 	return err
 }
 
+// blockCopyDatabaseScopeSQL holds for the entities of one kind a block copy
+// takes: those of the copied databases, without what is in the trash
+// (database_copy_trash.go), and the views of the copied linked databases.
+func blockCopyDatabaseScopeSQL(kind string) string {
+	source := "[[item]].[[data_source_id]]"
+	copied := source + " IN (SELECT [[data_source_id]] FROM {{leafen_block_move_database_scopes}} WHERE [[job_id]]={:jobId})"
+	live := "NOT " + databaseSourceTrashedInPlaceSQL(source)
+	switch kind {
+	case "data_source":
+		return "[[item]].[[id]] IN (SELECT [[data_source_id]] FROM {{leafen_block_move_database_scopes}} WHERE [[job_id]]={:jobId})" +
+			" AND NOT " + databaseSourceTrashedInPlaceSQL("[[item]].[[id]]")
+	case "view":
+		// An owned database's own views, and the views of any copied block.
+		return "(([[item]].[[container_id]]='' AND " + copied + " AND (" + live + " OR " + databaseCopyTrashedTabSQL("item") + "))" +
+			" OR [[item]].[[container_id]] IN (SELECT [[block_id]] FROM {{leafen_block_move_items}} WHERE [[job_id]]={:jobId}))"
+	case "property":
+		return copied + " AND " + live + " AND " + databasePropertyNotTrashedSQL("[[item]].[[id]]")
+	case "row":
+		return copied + " AND " + live + " AND " + databaseRowNotTrashedSQL("[[item]].[[id]]")
+	case "dependency_edge":
+		return copied + " AND " + live + " AND " + databaseRowNotTrashedSQL("[[item]].[[predecessor_row_id]]") +
+			" AND " + databaseRowNotTrashedSQL("[[item]].[[successor_row_id]]")
+	}
+	return copied
+}
+
 // mapBlockCopyDatabaseFiles lets a copied data source's icon, cover and
 // templates' bodies, and copied rows' file cells, icons, covers and bodies,
 // keep the files they name (mapBlockCopyFiles).
@@ -220,7 +238,7 @@ func mapBlockCopyDatabaseFiles(app core.App, job storedBlockMoveJob, kind string
 	}
 	// Their own pages' — the rows' bodies and covers, the sources'
 	// templates' bodies (page_duplication_database_page_files.go).
-	owned, err := databaseOwnPageFileIDs(app, job.sourceWorkspace(), job.sourceOwner(), kind, ids)
+	owned, err := databaseOwnPageFileIDs(app, job.sourceWorkspace(), job.sourceOwner(), kind, ids, false)
 	if err != nil {
 		return err
 	}
@@ -230,6 +248,7 @@ func mapBlockCopyDatabaseFiles(app core.App, job storedBlockMoveJob, kind string
 		if err := app.DB().NewQuery(`
 			SELECT [[value]] FROM {{leafen_database_row_values}}
 			WHERE [[row_id]] IN (SELECT [[value]] FROM json_each({:ids})) AND [[type]]={:files}
+				AND ` + databasePropertyNotTrashedSQL("{{leafen_database_row_values}}.[[property_id]]") + `
 		`).Bind(dbx.Params{"ids": string(encoded), "files": graphValueTypeFiles}).Column(&values); err != nil {
 			return err
 		}
@@ -245,7 +264,61 @@ func mapBlockCopyDatabaseFiles(app core.App, job storedBlockMoveJob, kind string
 			}
 		}
 	}
+	// The database blocks' own uploaded icons and the templates' preset files
+	// come with their databases.
+	if kind == "data_source" {
+		icons, err := blockCopyDatabaseIconFiles(app, job)
+		if err != nil {
+			return err
+		}
+		presets := []string{}
+		if err := app.DB().NewQuery(`
+			SELECT [[reference]].[[file_id]] FROM {{leafen_database_templates}} [[template]]
+			JOIN {{leafen_file_references}} [[reference]] ON [[reference]].[[workspace_id]] = [[template]].[[workspace_id]]
+				AND [[reference]].[[page_id]] = [[template]].[[page_id]] AND [[reference]].[[owner_kind]] = {:kind}
+				AND [[reference]].[[owner_id]] = [[template]].[[id]]
+			WHERE [[template]].[[data_source_id]] IN (SELECT [[value]] FROM json_each({:ids}))
+				AND ` + databasePropertyNotTrashedSQL("[[reference]].[[property_id]]") + `
+		`).Bind(dbx.Params{"kind": productFileReferenceOwnerTemplate, "ids": string(encoded)}).Column(&presets); err != nil {
+			return err
+		}
+		fileIDs = append(append(fileIDs, icons...), presets...)
+		if job.crossWorkspace() {
+			templateIcons, err := databaseTemplateIconFiles(
+				app, job.sourceWorkspace(), job.sourceOwner(), ids, personAccessSubject(job.ActorID))
+			if err != nil {
+				return err
+			}
+			fileIDs = append(fileIDs, templateIcons...)
+		}
+	}
 	return mapBlockCopyFiles(app, job, fileIDs, now)
+}
+
+// blockCopyDatabaseIconFiles are the files the uploaded icons of the copied
+// database blocks name.
+func blockCopyDatabaseIconFiles(app core.App, job storedBlockMoveJob) ([]string, error) {
+	contents := []string{}
+	if err := app.DB().NewQuery(`
+		SELECT [[block]].[[content]] FROM {{leafen_block_move_items}} [[item]]
+		JOIN {{leafen_blocks}} [[block]] ON [[block]].[[id]] = [[item]].[[block_id]] AND [[block]].[[page_id]] = {:pageId}
+		WHERE [[item]].[[job_id]] = {:jobId} AND [[block]].[[type]] = {:type}
+	`).Bind(dbx.Params{
+		"pageId": job.SourcePageID, "jobId": job.ID, "type": graphBlockTypeInlineDatabase,
+	}).Column(&contents); err != nil {
+		return nil, err
+	}
+	fileIDs := []string{}
+	for _, raw := range contents {
+		content := map[string]any{}
+		if err := json.Unmarshal([]byte(raw), &content); err != nil {
+			return nil, err
+		}
+		for _, fileID := range graphDatabaseBlockIconFiles(graphBlockTypeInlineDatabase, content) {
+			fileIDs = append(fileIDs, fileID)
+		}
+	}
+	return fileIDs, nil
 }
 
 // copyBlockCopyDatabaseWindow copies the next window of one mapped kind onto

@@ -20,9 +20,11 @@ import (
 // projectDatabaseBlock writes the database row of a block written to its
 // page: a database block takes its row, its sources and views; one its page
 // took away unable to show it comes back as a block alone
-// (database_unavailable_blocks.go); a block of another type has none.
+// (database_unavailable_blocks.go); a block of another type has none. The
+// write's check sees what it takes (databaseOwnershipCheck).
 func projectDatabaseBlock(
 	app core.App, owner, workspaceID, pageID, blockID, blockType, parentID, position string, content json.RawMessage,
+	check *databaseOwnershipCheck,
 ) error {
 	containerContent := databaseContainerBlockContent{}
 	if blockType == graphBlockTypeInlineDatabase {
@@ -34,5 +36,5 @@ func projectDatabaseBlock(
 			return err
 		}
 	}
-	return projectDatabaseContainerBlock(app, owner, workspaceID, pageID, blockID, parentID, position, containerContent)
+	return projectDatabaseContainerBlockChecked(app, owner, workspaceID, pageID, blockID, parentID, position, containerContent, check)
 }

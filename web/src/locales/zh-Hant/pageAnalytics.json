@@ -17,11 +17,11 @@
     "editedByOne": "<who>{{name}}</who> 編輯了 <page>{{page}}</page>",
     "editedByIntegration": "<who>{{name}}</who> 編輯了 <page>{{page}}</page>",
     "editedByTwo": "<first>{{first}}</first> 和 <who>{{second}}</who> 編輯了 <page>{{page}}</page>",
-    "editedByMany": "<first>{{first}}</first> 與其他 {{others}} 人編輯了 <page>{{page}}</page>",
+    "editedByMany_other": "<first>{{first}}</first> 及其他 {{count}} 人編輯了 <page>{{page}}</page>",
     "editedThroughBySelf": "你透過 {{connection}} 編輯了 <page>{{page}}</page>",
     "editedThroughByOne": "<who>{{name}}</who> 透過 {{connection}} 編輯了 <page>{{page}}</page>",
     "editedThroughByTwo": "<first>{{first}}</first> 和 <who>{{second}}</who> 透過 {{connection}} 編輯了 <page>{{page}}</page>",
-    "editedThroughByMany": "<first>{{first}}</first> 與其他 {{others}} 人透過 {{connection}} 編輯了 <page>{{page}}</page>",
+    "editedThroughByMany_other": "<first>{{first}}</first> 及其他 {{count}} 人透過 {{connection}} 編輯了 <page>{{page}}</page>",
     "lockedBySelf": "你鎖定了 <page>{{page}}</page>",
     "lockedByOne": "<who>{{name}}</who> 鎖定了 <page>{{page}}</page>",
     "lockedByIntegration": "<who>{{name}}</who> 鎖定了 <page>{{page}}</page>",
@@ -86,7 +86,7 @@
   "views": "瀏覽量",
   "viewsTotal": "（共 {{total}} 個）",
   "chart": {
-    "label": "每日瀏覽次數，共 {{count}} 次",
+    "label_other": "每日瀏覽次數，總計 {{count}} 次",
     "on": "{{date}}",
     "total": "總瀏覽次數 {{count}}",
     "unique": "不重複瀏覽次數 {{count}}"

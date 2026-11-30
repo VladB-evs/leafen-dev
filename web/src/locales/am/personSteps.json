@@ -35,6 +35,8 @@
     "serviceToken": "የመዳረሻ ቶከን",
     "servicePassword": "የይለፍ ቃል",
     "serviceKeyValue": "የAPI ቁልፍ",
-    "temporaryPassword": "ጊዜያዊ የይለፍ ቃል"
+    "temporaryPassword": "ጊዜያዊ የይለፍ ቃል",
+    "firstLink": "የይለፍ ቃል ለመወሰን አገናኝ",
+    "firstLinkCode": "የአገናኙ ኮድ"
   }
 }

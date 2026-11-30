@@ -29,6 +29,13 @@ import {
 /** How many pages a section may show, as Notion's "표시" offers. */
 export const SIDEBAR_SECTION_LIMITS = [5, 10, 15, 20, 50, 100] as const;
 
+/**
+ * How many rows a database view section may show: the counts up to the
+ * server's most, as Notion's "표시" there offers 5, 10, 15 and 20 alone
+ * (seen 2026-11-30 in Chrome, two tabs at two times).
+ */
+export const SIDEBAR_VIEW_SECTION_LIMITS = SIDEBAR_SECTION_LIMITS.filter((limit) => limit <= workspaceMembershipBounds.sidebarViewRows);
+
 /** The list's one tab, as the layout still names it. */
 export const SIDEBAR_HOME_TAB = "home";
 
@@ -108,9 +115,16 @@ function defaultSection(key: string): SidebarLayoutSection | undefined {
   return DEFAULT_SIDEBAR_LAYOUT.sections.find((section) => section.id === key);
 }
 
+/**
+ * A tab's section by its key; one it doesn't name, as at first. A database
+ * view kept with more rows than one shows — 50 or 100, as every section once
+ * offered — lists its most, as the server reads it (sidebar_layout.go).
+ */
 export function sidebarSection(layout: SidebarLayout, tab: string, key: string): SidebarLayoutSection {
   const teamspaceId = sidebarSectionTeamspace(key);
-  return sidebarTabSections(layout, tab).find((section) => sidebarSectionKey(section) === key)
+  const kept = sidebarTabSections(layout, tab).find((section) => sidebarSectionKey(section) === key);
+  const most = workspaceMembershipBounds.sidebarViewRows;
+  return (kept?.view && kept.limit > most ? { ...kept, limit: most } : kept)
     ?? defaultSection(key)
     ?? (teamspaceId ? { id: "teamspace", teamspaceId, sort: "manual", limit: SIDEBAR_VIEW_LIMIT, hidden: true }
       : { id: "view", sort: "manual", limit: SIDEBAR_VIEW_LIMIT, hidden: true });

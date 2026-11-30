@@ -5,6 +5,7 @@ import type { NativeRowValues } from "@/lib/nativePageLaneEntries";
 import { pageRowMadeOn } from "@/lib/rowMadeHere";
 import { keptWritesOn } from "@/lib/rowValuesKept";
 import type { Session } from "@/types";
+import { dueValue, taskWithDue } from "./myTaskDue";
 import { taskWithStatusSet, taskWithStatusValue } from "./myTaskRows";
 
 type KeptWrite = { operations: readonly unknown[]; rowValues?: NativeRowValues };
@@ -59,10 +60,6 @@ function withValues(task: DatabaseMyTask, values: Record<string, GraphRowValue>,
   let shown = task;
   const title = values[task.titlePropertyId], due = values[task.dueDatePropertyId], status = source && values[source.statusPropertyId];
   if (title) shown = { ...shown, title: typeof title.value === "string" ? title.value : "" };
-  if (due) {
-    const date = due.value as string | { start?: string; end?: string } | null | undefined;
-    const [start = "", end = ""] = typeof date === "string" ? date.split("/") : [date?.start, date?.end];
-    shown = { ...shown, dueStart: start, dueEnd: end };
-  }
+  if (due) shown = taskWithDue(shown, dueValue(due.value));
   return status ? taskWithStatusValue(shown, source, status.value) : shown;
 }

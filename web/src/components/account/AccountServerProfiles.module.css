@@ -10,3 +10,16 @@
 :global([data-phone="true"] [data-settings-phone]) .rows {
   --row-list-gap: 0px;
 }
+
+/* A server that doesn't answer says so under its name, its cloud in the
+   sidebar mark's secondary icon color. */
+.away {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+}
+.away svg {
+  flex: 0 0 auto;
+  color: var(--icon-secondary);
+}

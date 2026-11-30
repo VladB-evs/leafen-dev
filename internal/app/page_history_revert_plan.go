@@ -15,7 +15,8 @@ import (
 // is, and the revert names it. The history is replayed from the first
 // reverted version, so what each version changed is read from the states
 // themselves, whatever kind of change made it. A database's rows are taken
-// back the same way (page_history_revert_rows.go); what the database itself
+// back the same way (page_history_revert_rows.go), and a database page's own
+// property values as its values route writes them; what the database itself
 // became is left, and named.
 
 const (
@@ -48,7 +49,10 @@ type pageHistoryRevertPlan struct {
 	// Fields are the page's fields to take back, by name, to their values
 	// before the reverted changes; Page is the page now.
 	Fields map[string]json.RawMessage
-	Page   pageHistoryPageState
+	// RowValues are a database page's own property values to take back, by
+	// property, as they were (revertDatabaseRowPageValues).
+	RowValues map[string]json.RawMessage
+	Page      pageHistoryPageState
 	// Rows are the database rows to take back, by ID.
 	Rows map[string]*pageHistoryRevertRow
 	Kept []pageHistoryRevertKept

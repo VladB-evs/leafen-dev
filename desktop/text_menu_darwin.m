@@ -4,6 +4,7 @@
 #import <WebKit/WebKit.h>
 #import <objc/runtime.h>
 #include <stdbool.h>
+#include <string.h>
 
 // ---- The text menu ----
 //
@@ -44,21 +45,25 @@ enum {
 	leafenTagLookUp = 22,
 };
 
-static BOOL leafenKoreanMenus;
+static NSDictionary<NSString *, NSString *> *leafenShellWords;
 
-// leafenTextMenuLanguage says the window's language (app_menu_bar_darwin.go).
-void leafenTextMenuLanguage(bool korean) {
-	leafenKoreanMenus = korean;
+// leafenTextMenuWords takes the app's words in the window's language, by key
+// (web_view_darwin.go, shell_words.go), as JSON.
+void leafenTextMenuWords(const char *words) {
+	NSData *data = [NSData dataWithBytes:words length:strlen(words)];
+	id read = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+	if ([read isKindOfClass:[NSDictionary class]]) leafenShellWords = read;
 }
 
-// leafenMenusKorean says whether the app's own menus and panels speak Korean
-// (the open panel's 형식: menu, open_panel_darwin.m).
-bool leafenMenusKorean(void) {
-	return leafenKoreanMenus;
+// leafenShellWord is one of the app's words, for its own menus and panels
+// (the open panel's 형식: menu too, open_panel_darwin.m).
+NSString *leafenShellWord(NSString *key) {
+	NSString *word = leafenShellWords[key];
+	return [word isKindOfClass:[NSString class]] ? word : key;
 }
 
-static NSString *leafenSay(NSString *english, NSString *korean) {
-	return leafenKoreanMenus ? korean : english;
+static NSString *leafenSay(NSString *key) {
+	return leafenShellWord(key);
 }
 
 // What the menu's own items do, for one web view.
@@ -167,13 +172,13 @@ static NSMenu *leafenNotionTextMenu(WKWebView *webView, NSMenu *menu, id element
 			[guesses addObject:item];
 		}
 	}
-	NSMenuItem *learn = leafenTake(proposed, leafenTagLearnSpelling, nil, leafenSay(@"Add to dictionary", @"사전에 추가"));
+	NSMenuItem *learn = leafenTake(proposed, leafenTagLearnSpelling, nil, leafenSay(@"text.addToDictionary"));
 	BOOL misspelt = guesses.count > 0 || learn || leafenTake(proposed, leafenTagNoGuessesFound, nil, nil);
 	section(guesses);
 	if (misspelt && spelling) {
 		NSMutableArray *lines = [NSMutableArray array];
 		if (learn) [lines addObject:learn];
-		NSMenuItem *disable = leafenItem(leafenSay(@"Disable spell check", @"맞춤법 검사 비활성화"), webView,
+		NSMenuItem *disable = leafenItem(leafenSay(@"text.disableSpellCheck"), webView,
 			NSSelectorFromString(@"toggleContinuousSpellChecking:"), nil);
 		[lines addObject:disable];
 		section(lines);
@@ -187,19 +192,19 @@ static NSMenu *leafenNotionTextMenu(WKWebView *webView, NSMenu *menu, id element
 		BOOL own = leafenNewWindowKind((char *)address.UTF8String) == 2;
 		SEL pageLink = @selector(pageLink:);
 		if (own) {
-			[lines addObject:leafenItem(leafenSay(@"Open link in new tab", @"새 탭에서 링크 열기"), target, pageLink, @[@"tab", address])];
-			[lines addObject:leafenItem(leafenSay(@"Open link in new window", @"새 창에서 링크 열기"), target, pageLink, @[@"window", address])];
-			[lines addObject:leafenItem(leafenSay(@"Open link in browser", @"브라우저에서 링크 열기"), target, pageLink, @[@"browser", address])];
+			[lines addObject:leafenItem(leafenSay(@"text.openLinkInNewTab"), target, pageLink, @[@"tab", address])];
+			[lines addObject:leafenItem(leafenSay(@"text.openLinkInNewWindow"), target, pageLink, @[@"window", address])];
+			[lines addObject:leafenItem(leafenSay(@"text.openLinkInBrowser"), target, pageLink, @[@"browser", address])];
 		} else {
-			[lines addObject:leafenItem(leafenSay(@"Open link in browser", @"브라우저에서 링크 열기"), target, @selector(openOutside:), link)];
+			[lines addObject:leafenItem(leafenSay(@"text.openLinkInBrowser"), target, @selector(openOutside:), link)];
 		}
 		if ([link.scheme isEqualToString:@"mailto"]) {
-			[lines addObject:leafenItem(leafenSay(@"Copy email address", @"이메일 주소 복사"), target, @selector(copyText:),
+			[lines addObject:leafenItem(leafenSay(@"text.copyEmail"), target, @selector(copyText:),
 				linkLabel.length ? linkLabel : link.resourceSpecifier)];
 		} else if (own) {
-			[lines addObject:leafenItem(leafenSay(@"Copy link", @"링크 복사"), target, pageLink, @[@"copy", address])];
+			[lines addObject:leafenItem(leafenSay(@"text.copyLink"), target, pageLink, @[@"copy", address])];
 		} else {
-			[lines addObject:leafenItem(leafenSay(@"Copy link", @"링크 복사"), target, @selector(copyText:), address)];
+			[lines addObject:leafenItem(leafenSay(@"text.copyLink"), target, @selector(copyText:), address)];
 		}
 		section(lines);
 	}
@@ -207,19 +212,19 @@ static NSMenu *leafenNotionTextMenu(WKWebView *webView, NSMenu *menu, id element
 	// A picture.
 	if (image) {
 		NSMutableArray *lines = [NSMutableArray array];
-		NSMenuItem *copyImage = leafenTake(proposed, leafenTagCopyImage, @"WKMenuItemIdentifierCopyImage", leafenSay(@"Copy image", @"이미지 복사"));
+		NSMenuItem *copyImage = leafenTake(proposed, leafenTagCopyImage, @"WKMenuItemIdentifierCopyImage", leafenSay(@"text.copyImage"));
 		if (copyImage) [lines addObject:copyImage];
-		[lines addObject:leafenItem(leafenSay(@"Copy image address", @"이미지 주소 복사"), target, @selector(copyText:), image.absoluteString)];
+		[lines addObject:leafenItem(leafenSay(@"text.copyImageAddress"), target, @selector(copyText:), image.absoluteString)];
 		section(lines);
 	}
 
 	// Cutting, copying and pasting, as WebKit allows them here.
-	NSMenuItem *paste = leafenTake(proposed, leafenTagPaste, @"WKMenuItemIdentifierPaste", leafenSay(@"Paste", @"붙여넣기"));
+	NSMenuItem *paste = leafenTake(proposed, leafenTagPaste, @"WKMenuItemIdentifierPaste", leafenSay(@"menu.edit.paste"));
 	BOOL editable = editableValue ? editableValue.boolValue : paste != nil;
 	if (editable || chosen.length) {
 		NSMutableArray *lines = [NSMutableArray array];
-		NSMenuItem *cut = leafenTake(proposed, leafenTagCut, @"WKMenuItemIdentifierCut", leafenSay(@"Cut", @"잘라내기"));
-		NSMenuItem *copy = leafenTake(proposed, leafenTagCopy, @"WKMenuItemIdentifierCopy", leafenSay(@"Copy", @"복사"));
+		NSMenuItem *cut = leafenTake(proposed, leafenTagCut, @"WKMenuItemIdentifierCut", leafenSay(@"menu.edit.cut"));
+		NSMenuItem *copy = leafenTake(proposed, leafenTagCopy, @"WKMenuItemIdentifierCopy", leafenSay(@"menu.edit.copy"));
 		leafenKeys(cut, @"x");
 		leafenKeys(copy, @"c");
 		leafenKeys(paste, @"v");
@@ -234,18 +239,18 @@ static NSMenu *leafenNotionTextMenu(WKWebView *webView, NSMenu *menu, id element
 		NSMutableArray *lines = [NSMutableArray array];
 		BOOL oneWord = [chosen rangeOfCharacterFromSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]].location == NSNotFound;
 		NSMenuItem *lookUp = oneWord ? leafenTake(proposed, leafenTagLookUp, @"WKMenuItemIdentifierLookUp",
-			[NSString stringWithFormat:leafenSay(@"Look Up “%@”", @"'%@' 검색"), chosen]) : nil;
+			[leafenSay(@"text.lookUp") stringByReplacingOccurrencesOfString:@"{{text}}" withString:chosen]) : nil;
 		if (lookUp) [lines addObject:lookUp];
 		NSMutableCharacterSet *allowed = [[NSCharacterSet URLQueryAllowedCharacterSet] mutableCopy];
 		[allowed removeCharactersInString:@"&=+?#"];
 		NSString *query = [chosen stringByAddingPercentEncodingWithAllowedCharacters:allowed];
 		NSURL *google = [NSURL URLWithString:[@"https://www.google.com/search?q=" stringByAppendingString:query ?: @""]];
-		if (google) [lines addObject:leafenItem(leafenSay(@"Search with Google", @"Google로 검색"), target, @selector(openOutside:), google)];
+		if (google) [lines addObject:leafenItem(leafenSay(@"text.searchWithGoogle"), target, @selector(openOutside:), google)];
 		section(lines);
 	}
 
 	if (editable && !spelling) {
-		section(@[leafenItem(leafenSay(@"Enable spell check", @"맞춤법 검사 활성화"), webView,
+		section(@[leafenItem(leafenSay(@"text.enableSpellCheck"), webView,
 			NSSelectorFromString(@"toggleContinuousSpellChecking:"), nil)]);
 	}
 

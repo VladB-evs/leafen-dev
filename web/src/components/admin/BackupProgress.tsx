@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { AdministratorBackupProgress as Progress } from "../../administratorWire.generated";
-import { activeNumberLocale } from "../../lib/i18n";
+import { countText } from "../../lib/i18n";
 import { formatFileSize } from "../database/files";
 import { UploadProgressBar } from "../import/UploadProgressBar";
 import styles from "./BackupProgress.module.css";
@@ -39,7 +39,7 @@ export function backupProgressText(progress: Progress, t: Translate) {
     parts.push(formatFileSize(progress.bytesDone));
   }
   if (progress.filesTotal > 0) {
-    parts.push(t("backupProgress.files", { done: number(progress.filesDone), total: number(progress.filesTotal) }));
+    parts.push(t("backupProgress.files", { count: progress.filesTotal, done: number(progress.filesDone), total: number(progress.filesTotal) }));
   }
   if (progress.bytesSent > 0) parts.push(t("backupProgress.sent", { size: formatFileSize(progress.bytesSent) }));
   if (progress.filesSkipped > 0) parts.push(t("backupProgress.skipped", { count: progress.filesSkipped }));
@@ -61,11 +61,13 @@ export function backupRunText(run: Progress, t: Translate) {
   }
   if (run.filesTotal > 0) {
     parts.push(run.step === "done" ? t("backupProgress.fileCount", { count: run.filesTotal, formatted: number(run.filesTotal) })
-      : t("backupProgress.files", { done: number(run.filesDone), total: number(run.filesTotal) }));
+      : t("backupProgress.files", { count: run.filesTotal, done: number(run.filesDone), total: number(run.filesTotal) }));
   }
   if (run.bytesSent > 0) parts.push(t("backupProgress.sent", { size: formatFileSize(run.bytesSent) }));
   // Files deleted while it went through the data folder, left out of it.
   if (run.filesSkipped > 0) parts.push(t("backupProgress.skipped", { count: run.filesSkipped }));
+  // Earlier backups it found unencrypted and encrypted, told by the run that did.
+  if ((run.snapshotsSealed ?? 0) > 0) parts.push(t("backupProgress.sealedEarlier", { count: run.snapshotsSealed }));
   // How long a finished one took; one that stopped says where instead.
   const took = Date.parse(run.finishedAt) - Date.parse(run.startedAt);
   if (run.step === "done" && Number.isFinite(took) && took >= 0) {
@@ -91,5 +93,5 @@ function timeLeft(progress: Progress, t: Translate) {
 }
 
 function number(value: number) {
-  return value.toLocaleString(activeNumberLocale());
+  return countText(value);
 }

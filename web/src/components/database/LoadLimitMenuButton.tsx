@@ -24,7 +24,7 @@ export function LoadLimitMenuButton({ limit, onLimit }: { limit: number; onLimit
     inside: () => [trigger.current] });
 
   const collection = useNativeMenu({ items: [...TABLE_INITIAL_LOAD_OPTIONS], open: menu, menuRef,
-    label: t("loadLimitHeading"), keyOf: item => String(item), textOf: item => t("loadLimitOption", { limit: item }),
+    label: t("loadLimitHeading"), keyOf: item => String(item), textOf: item => t("loadLimitOption", { count: item, limit: item }),
     firstKey: String(limit), onAction: option => { setMenu(false); if (option !== limit) onLimit(option); } });
 
   function openMenu() {
@@ -45,7 +45,7 @@ export function LoadLimitMenuButton({ limit, onLimit }: { limit: number; onLimit
           {TABLE_INITIAL_LOAD_OPTIONS.map((option) => (
             <NativeMenuItem key={option} itemKey={String(option)} state={collection.state} role="menuitemradio"
               className={styles.item} aria-checked={option === limit} data-load-limit-option={option}>{({ labelProps }) => <>
-              <span {...labelProps}>{t("loadLimitOption", { limit: option })}</span>
+              <span {...labelProps}>{t("loadLimitOption", { count: option, limit: option })}</span>
               {option === limit && <CheckIcon size="small" aria-hidden="true" />}
             </>}</NativeMenuItem>
           ))}

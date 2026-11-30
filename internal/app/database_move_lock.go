@@ -1,0 +1,61 @@
+package app
+
+import (
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+)
+
+// A lock keeps nothing from moving into a database: a locked database takes
+// pages, blocks and database items as it takes new items — one locked
+// itself, or on a locked page — and Notion's "옮기기" lists it and moves
+// them there (seen 2026-11-30 in Chrome, and by Notion's API). What the
+// database's own lock holds (databaseLockedFor) stays as it is: a move makes
+// no property and no select option there, as Notion's leaves them (a locked
+// database took a row without the text, select and new property values it had
+// nowhere to hold, and a checked to-do without a checkbox for its check). A
+// move by access alone (pageLockIgnored: the API, MCP and the server's own
+// work) makes them as before.
+
+// databaseMover is whom a move into a database is for.
+type databaseMover struct {
+	principalID string
+	lock        pageLockMode
+}
+
+// heldFrom reports whether the lock of the database the move goes into, on
+// containerPageID, keeps the move from making properties and options in it.
+func (mover databaseMover) heldFrom(app core.App, containerPageID, dataSourceID string) (bool, error) {
+	if mover.lock == pageLockIgnored {
+		return false, nil
+	}
+	container, err := app.FindRecordById(pagesCollection, containerPageID)
+	if err != nil {
+		return false, err
+	}
+	return databaseLockedFor(app, mover.principalID, container.GetString("owner"), container, dataSourceID)
+}
+
+// databaseRowMover is whom a database item's move is for: an operation an
+// agent's call runs inside the server edits by access alone, as MCP does.
+func databaseRowMover(event *core.RequestEvent, principalID string) databaseMover {
+	mover := databaseMover{principalID: principalID}
+	if _, inner := event.Request.Context().Value(userKeyInternalContextKey{}).(userKeyAuthority); inner {
+		mover.lock = pageLockIgnored
+	}
+	return mover
+}
+
+// keepsForLock keeps for the row's return a value the database's lock keeps
+// it from taking — one it has no property for, or a select whose options it
+// lacks — so the mover isn't asked to let it go. A files value is kept as
+// the others: the kept value holds its files until the row returns
+// (database_row_kept_files.go).
+func (result *databaseRowPageMoveValues) keepsForLock(
+	held, found bool, rowID string, source databaseRowPageProperty, cell storedGraphRowValue,
+) bool {
+	if !held || source.Type == graphValueTypeRelation ||
+		found && source.Type != graphValueTypeSelect && source.Type != graphValueTypeMultiSelect {
+		return false
+	}
+	result.keepForReturn(rowID, cell)
+	return true
+}

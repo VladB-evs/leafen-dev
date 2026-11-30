@@ -225,6 +225,7 @@ func notificationEmailItemsAsRead(app core.App, readerID string, items []storedN
 			Title: &items[index].Title, Preview: &items[index].Preview, Spans: &items[index].PreviewSpans}
 	}
 	noticesAsRead(app, readerCloser(app, readerID), notices, "")
+	notificationItemsSuggested(app, items)
 	// What it names — its database item (notificationItemOf), else its page —
 	// is named while untitled by its kind (page_name_kind.go): a full-page
 	// database "새 데이터베이스".

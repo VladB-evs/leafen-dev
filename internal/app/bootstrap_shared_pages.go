@@ -344,13 +344,7 @@ func workspaceWidePageIDs(app core.App, principalID string, rows []storedBootstr
 	err := app.DB().NewQuery(`
 		SELECT [[wide]].[[page_id]] FROM {{leafen_page_permissions}} [[wide]]
 		WHERE [[wide]].[[page_id]] IN (` + joinSQL(placeholders) + `) AND [[wide]].[[principal_type]] = 'workspace'
-			AND NOT EXISTS (SELECT 1 FROM {{leafen_page_permissions}} [[named]]
-				WHERE [[named]].[[page_id]] = [[wide]].[[page_id]] AND (
-					([[named]].[[principal_type]] = 'user' AND [[named]].[[principal_id]] = {:principalId})
-					OR ([[named]].[[principal_type]] = 'email' AND lower(trim([[named]].[[principal_id]])) IN (` + verifiedAccountEmailSQL("principalId") + `))
-					OR ([[named]].[[principal_type]] = 'group' AND [[named]].[[principal_id]] IN (
-						SELECT [[group_member]].[[group_id]] FROM {{leafen_workspace_permission_group_members}} [[group_member]]
-						WHERE [[group_member]].[[user_id]] = {:principalId}))))
+			AND NOT ` + sharedByNameSQL("[[wide]].[[page_id]]") + `
 	`).Bind(params).Column(&ids)
 	if err != nil {
 		return nil, err
@@ -360,4 +354,25 @@ func workspaceWidePageIDs(app core.App, principalID string, rows []storedBootstr
 		wide[id] = true
 	}
 	return wide, nil
+}
+
+// workspaceWideOnlySQL says, in SQL, what workspaceWidePageIDs reads of a
+// page (an ID expression): opened to everyone in the workspace and not
+// shared with the person {:principalId} by name.
+func workspaceWideOnlySQL(pageID string) string {
+	return `(EXISTS (SELECT 1 FROM {{leafen_page_permissions}} [[wide]]
+				WHERE [[wide]].[[page_id]] = ` + pageID + ` AND [[wide]].[[principal_type]] = 'workspace')
+			AND NOT ` + sharedByNameSQL(pageID) + `)`
+}
+
+// sharedByNameSQL says a page (an ID expression) is shared with the person
+// {:principalId} by name: with them, their verified email or a group of theirs.
+func sharedByNameSQL(pageID string) string {
+	return `EXISTS (SELECT 1 FROM {{leafen_page_permissions}} [[named]]
+				WHERE [[named]].[[page_id]] = ` + pageID + ` AND (
+					([[named]].[[principal_type]] = 'user' AND [[named]].[[principal_id]] = {:principalId})
+					OR ([[named]].[[principal_type]] = 'email' AND lower(trim([[named]].[[principal_id]])) IN (` + verifiedAccountEmailSQL("principalId") + `))
+					OR ([[named]].[[principal_type]] = 'group' AND [[named]].[[principal_id]] IN (
+						SELECT [[group_member]].[[group_id]] FROM {{leafen_workspace_permission_group_members}} [[group_member]]
+						WHERE [[group_member]].[[user_id]] = {:principalId}))))`
 }

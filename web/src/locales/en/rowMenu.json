@@ -47,8 +47,6 @@
     "duplicateWithContent": "Duplicate with content",
     "duplicateWithoutContent": "Duplicate without content",
     "duplicateToPrivate": "Duplicate to Private",
-    "duplicateToWorkspace": "Duplicate to",
-    "duplicateTo": "Duplicate to",
     "unlockForMe": "Unlock for me",
     "lockForMeAgain": "Lock again for me",
     "suggestEdits": "Suggest edits",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Read log",
     "send": "Send"
+  },
+  "dimmed": {
+    "copyContents": "A guest without full access can’t copy this page’s contents.",
+    "export": "A guest without full access can’t export this page.",
+    "move": "Moving this page takes full access to it.",
+    "trash": "Moving this page to the trash takes edit access to the page above it."
   },
   "customize": {
     "pageComments": "Page discussions",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Subscribed to replies and @mentions",
     "copiedLink": "Copied page link to clipboard",
     "couldntChangeIcon": "Couldn’t change the icon",
+    "couldntChangeCover": "Couldn’t change the cover",
+    "couldntChangePageStyle": "Couldn’t change the page’s style",
     "couldntCopyLink": "Couldn’t copy link",
     "couldntUpdateFavorites": "Couldn’t update Favorites",
     "couldntDuplicatePage": "Couldn’t duplicate page",
@@ -161,6 +167,7 @@
     "removeTitle": "Remove {{name}}",
     "removeDetail": "{{name}} will be disconnected from this page. Continue?",
     "removeConfirm": "Confirm",
+    "added": "{{name}} now reaches this page and the pages under it.",
     "unlinkInheritedTitle": "Disconnect {{name}} and stop following the parent page’s sharing?",
     "unlinkInheritedDetail": "This page will stop following its parent’s share settings and keep its own. An admin can still bring the parent’s settings back later.",
     "unlinkInheritedConfirm": "Disconnect and unlink",

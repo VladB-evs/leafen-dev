@@ -12,7 +12,8 @@
     "content": "Περιεχόμενο",
     "search": "Αναζήτηση"
   },
-  "activeMembersChart": "Ενεργά μέλη ανά ημέρα, {{count}} σήμερα",
+  "activeMembersChart_one": "Ενεργά μέλη ανά ημέρα· {{count}} σήμερα",
+  "activeMembersChart_other": "Ενεργά μέλη ανά ημέρα· {{count}} σήμερα",
   "activeMembersOverTime": "Ενεργά μέλη διαχρονικά",
   "engagement": "Συμμετοχή χρηστών",
   "activeMembersCount_one": "{{count}} ενεργό μέλος",

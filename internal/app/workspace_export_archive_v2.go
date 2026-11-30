@@ -286,7 +286,7 @@ func publicWorkspaceExportCounts(counts map[string]int) map[string]int {
 func rewriteWorkspaceExportReferencesV2(value any, field string) any {
 	switch typed := value.(type) {
 	case string:
-		if field == "icon" || field == "cover" {
+		if field == "icon" || field == "cover" || databaseIconField(field) {
 			if fileID, managed := productFilePresentationID(typed); managed {
 				return "leafen-archive://files/" + fileID
 			}

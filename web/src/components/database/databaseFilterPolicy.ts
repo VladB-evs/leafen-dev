@@ -11,6 +11,7 @@ import {
   NUMERIC_ROLLUP_FUNCTIONS,
   filterOperatorLabels,
 } from "./databaseFilterLabels";
+import { rollupShowsValues } from "./rollupPolicy";
 
 const NUMBER_SIGNS: Partial<Record<FilterOperator, string>> = {
   equals: "=",
@@ -61,9 +62,9 @@ export function filterPropertyForComparison(prop: DbProperty, properties: readon
  */
 export function withRollupFilterTargets(properties: readonly DbProperty[], propertiesByDatabase: Readonly<Record<string, readonly DbProperty[] | undefined>>): DbProperty[] {
   return properties.map((prop) => {
-    const rollupFunction = prop.config?.rollupFunction ?? "show_original";
-    // One counting its values per group asks which of them too, as Notion's (its API reads it as the values, seen 2026-11-11).
-    if (prop.type !== "rollup" || !["show_original", "show_unique", "count_per_group", "percent_per_group"].includes(rollupFunction)) return prop;
+    // One counting its values per group asks which of them too, as Notion's (its API reads it as the values, seen 2026-11-11);
+    // one counting a status group is a number (rollupShowsValues).
+    if (prop.type !== "rollup" || !rollupShowsValues(prop.config)) return prop;
     const relation = properties.find(({ id, type }) => type === "relation" && id === prop.config?.rollupRelationPropertyId);
     const databaseId = relation?.config?.relationDatabaseId ?? relation?.databaseId;
     const target = databaseId ? propertiesByDatabase[databaseId]?.find(({ id }) => id === prop.config?.rollupTargetPropertyId) : undefined;
@@ -80,7 +81,7 @@ export function filterAsksRollupMatch(prop: DbProperty) {
 export function filterUsesNumberSigns(prop: DbProperty) {
   prop = filterPropertyForComparison(prop);
   if (prop.type === "number" || prop.type === "unique_id") return true;
-  return prop.type === "rollup" && NUMERIC_ROLLUP_FUNCTIONS.has(prop.config?.rollupFunction ?? "show_original");
+  return prop.type === "rollup" && NUMERIC_ROLLUP_FUNCTIONS.has(prop.config?.rollupFunction ?? "show_original") && !rollupShowsValues(prop.config);
 }
 
 /** A number's comparison as its sign ("≥"), for a property whose comparisons read so. */
@@ -135,7 +136,7 @@ export function filterOperatorsFor(prop: DbProperty): FilterOperator[] {
       return ["is_empty", "is_not_empty"];
     case "rollup": {
       // A count, sum or share compares as a number does, in its order (Notion's, seen 2026-11-11).
-      if (NUMERIC_ROLLUP_FUNCTIONS.has(prop.config?.rollupFunction ?? "show_original")) {
+      if (NUMERIC_ROLLUP_FUNCTIONS.has(prop.config?.rollupFunction ?? "show_original") && !rollupShowsValues(prop.config)) {
         return [
           "equals", "does_not_equal",
           "greater_than", "less_than",

@@ -13,9 +13,10 @@ import (
 // Markdown written to a page changes only what it changes, as Notion's
 // Markdown updates do: the blocks the new Markdown still holds stay as they
 // are, with their IDs and formatting; a text block whose line changed keeps
-// its ID and takes the new line; blocks the Markdown adds are made where they
-// stand and blocks it leaves out go. When the page's current Markdown can't
-// be matched to its blocks, the whole body is written anew.
+// its ID and takes the new line, and so does a table's row whose cells
+// changed (notionMarkdownRereadRows); blocks the Markdown adds are made
+// where they stand and blocks it leaves out go. When the page's current
+// Markdown can't be matched to its blocks, the whole body is written anew.
 
 // parseNotionMarkdown reads Notion's enhanced Markdown into blocks; keepLineEnds
 // reads it as the public API's "v1" does (notionPageMarkdownProjection), and

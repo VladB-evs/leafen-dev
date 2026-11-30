@@ -20,9 +20,12 @@ import (
 // after its last row. That change is a change to the content graph of the
 // page holding the database, so it goes outside the import's own
 // transactions: a batch's top pages as soon as they are made, before their
-// text goes in, and a single import's page once it is published. A database
-// that went, or that the importer can no longer add rows to, leaves the page
-// where it was made, as an import whose parent page went does.
+// text goes in, and a single import's page once it is published. A lock on
+// the database, or on the page holding it, refuses neither, as no move into a
+// database is refused for one (database_move_lock.go). A database that went,
+// or that the importer can no longer add rows to, leaves the page where it was
+// made, as an import whose parent page went does — except for someone who
+// couldn't keep it there (workspace_import_row_place.go).
 
 // authorizeWorkspaceImportDataSource checks a database an import asks to go
 // into: a live data source of the workspace that takes added rows
@@ -51,6 +54,11 @@ func authorizeWorkspaceImportDataSource(app core.App, ownerID, workspaceID, data
 		return "", permissionDenied()
 	}
 	container, err := authorizePageBody(app, ownerID, source.PageID, permissionWorkspaceWrite)
+	if isPermissionDenied(err) {
+		if busy := pageHeldForMember(app, ownerID, source.PageID); busy != "" {
+			return "", workspaceImportParentHeld(busy)
+		}
+	}
 	if err != nil {
 		return "", err
 	}
@@ -68,51 +76,47 @@ func authorizeWorkspaceImportDataSource(app core.App, ownerID, workspaceID, data
 
 // turnWorkspaceImportPageIntoRow makes an import's page a row of the
 // database it was asked to go into; a page that is a row already (a turn
-// done again) stays as it is.
-func (r *durableJobRunner) turnWorkspaceImportPageIntoRow(ctx context.Context, ownerID, workspaceID, dataSourceID, pageID string) error {
+// done again) stays as it is. stayed reports a page that can't become one,
+// left where it was made: the database gone, no longer the importer's to add
+// to, or refusing it. One held for a while, or a busy store, is an error,
+// tried again.
+func (r *durableJobRunner) turnWorkspaceImportPageIntoRow(
+	ctx context.Context, ownerID, workspaceID, dataSourceID, pageID string,
+) (stayed bool, err error) {
 	if r.ygo == nil || dataSourceID == "" || pageID == "" {
-		return nil
+		return false, nil
 	}
 	var rowOf string
-	err := r.app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
+	err = r.app.DB().NewQuery(`SELECT [[data_source_id]] FROM {{leafen_pages}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": pageID}).Row(&rowOf)
 	if errors.Is(err, sql.ErrNoRows) || err == nil && rowOf != "" {
-		return nil
+		return false, nil
 	}
 	if err != nil {
-		return err
+		return false, err
 	}
 	containerPageID, err := authorizeWorkspaceImportDataSource(r.app, ownerID, workspaceID, dataSourceID)
 	if workspaceImportParentLost(err) {
-		return nil
+		return true, nil
 	}
 	if err != nil {
-		return err
+		return false, err
 	}
 	digest := sha256.Sum256([]byte("workspace-import-row\x00" + pageID + "\x00" + dataSourceID))
 	_, err = r.ygo.convertPageToDatabaseRow(ctx, pageToDatabaseRowRequest{
 		PrincipalID: ownerID, PageID: pageID, DataSourceID: dataSourceID, ContainerPageID: containerPageID,
-		MutationID: "workspace-import-row:" + pageID, RequestHash: hex.EncodeToString(digest[:]),
+		MutationID: "workspace-import-row:" + pageID, RequestHash: hex.EncodeToString(digest[:]), Lock: pageLockIgnored,
 	})
-	if err != nil && ctx.Err() == nil {
-		// The database refused it (it changed meanwhile): the page stays a page.
-		r.app.Logger().Warn("workspace import page not made a database row", "pageId", pageID, "dataSourceId", dataSourceID, "error", err)
-		return nil
+	if err == nil || ctx.Err() != nil || workspaceImportBatchMayWait(err) {
+		return false, err
 	}
-	return err
-}
-
-// settleWorkspaceImportBatchPage finishes a page a batch just made: a top
-// page of a batch asked to go into a database becomes its row; any other
-// joins the wiki it was made under, as making a page does (page_creation.go).
-func (r *durableJobRunner) settleWorkspaceImportBatchPage(
-	ctx context.Context, job storedJob, payload workspaceImportJobPayload, row workspaceImportBatchPageRow,
-) error {
-	if payload.DataSourceID != "" && row.ParentPosition < 0 {
-		return r.turnWorkspaceImportPageIntoRow(ctx, job.Owner, job.WorkspaceID, payload.DataSourceID, row.PageID)
+	if reason := workspaceImportHeldReason(r.app, ownerID, err, containerPageID, pageID); reason != "" &&
+		reason != pageBusyWorkspaceMoved {
+		return false, workspaceImportParentHeld(reason)
 	}
-	_, err := r.ygo.adoptPageTreeIntoWiki(ctx, job.Owner, row.PageID)
-	return err
+	// The database refused it (it changed meanwhile): the page stays a page.
+	r.app.Logger().Warn("workspace import page not made a database row", "pageId", pageID, "dataSourceId", dataSourceID, "error", err)
+	return true, nil
 }
 
 // workspaceImportBatchRowSource is the database a batch's top file goes into
@@ -135,9 +139,17 @@ func (r *durableJobRunner) cleanupPublishedWorkspaceImportIntoRow(ctx context.Co
 	}
 	if payload.DataSourceID != "" && !payload.AppendToExistingPage && !payload.ReplaceExistingPage &&
 		payload.Format == workspaceImportFormatMarkdown {
-		if err := r.turnWorkspaceImportPageIntoRow(
+		stayed, err := r.turnWorkspaceImportPageIntoRow(
 			ctx, job.Owner, job.WorkspaceID, payload.DataSourceID, workspaceImportPrimaryRootPageID(payload),
-		); err != nil {
+		)
+		if err == nil && stayed {
+			// Published at the private top, it is taken back from one who
+			// couldn't keep it there.
+			if err = refuseImportPageToClosedPrivatePages(r.app, job.Owner, job.WorkspaceID); isPermissionDenied(err) {
+				return r.takeBackWorkspaceImportRow(job, err)
+			}
+		}
+		if err != nil {
 			return err
 		}
 	}

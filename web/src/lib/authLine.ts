@@ -22,7 +22,7 @@ export function authWords(key: string, values?: Record<string, unknown>): AuthLi
   return { say: (t) => String(t(key, values)) };
 }
 
-/** The line's words in the language now, "" for none. */
-export function sayAuthLine(line: AuthText): string {
-  return line ? line.say(i18next.t) : "";
+/** The line's words in the language now, or in t's where its screen reads in one of its own, "" for none. */
+export function sayAuthLine(line: AuthText, t: TFunction = i18next.t): string {
+  return line ? line.say(t) : "";
 }

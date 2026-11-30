@@ -1,3 +1,5 @@
+import { archiveEntriesUsed } from "./archiveEntriesUsed";
+import { withCsvExportFiles } from "./csvExportFiles";
 import { readCSVRecords } from "./csvImportModel";
 import { csvTitleAsPageName, withCsvPageMentions } from "./csvPageMentions";
 import { readImportText } from "./importText";
@@ -10,9 +12,7 @@ import { withCsvDataSourceMentions, withDataSourceMentions, withoutNestedDataSou
 import { pageHeadHrefs, pageHeadLine } from "./htmlImportPageHead";
 import { docxToImportMarkdown } from "./docxImportConverter";
 import {
-  isRelativeImportHref,
   markdownReferenceHrefs,
-  resolveArchivePath,
   rewriteMarkdownReferences,
   type ImportAssetUploader,
   type ImportLeftOut,
@@ -75,6 +75,8 @@ export type FileImportConversionContext = {
   pageAt?(path: string): string | undefined;
   /** The database with a Notion ID the import brings, its data source's mentions its own (importDataSourceMentions.ts). */
   importedDatabase?: ImportedDatabase;
+  /** For an export's CSV: the ZIP's files its files properties name. */
+  csvFiles?: Parameters<typeof withCsvExportFiles>[1];
 };
 
 export type FileImportConversion = {
@@ -179,47 +181,6 @@ export async function databaseRowShape(source: FileImportSource) {
   } catch {
     return none;
   }
-}
-
-/**
- * The paths in a ZIP its Markdown and HTML documents show or link to,
- * resolved as their conversion resolves them (archiveImportPlan.ts), so an
- * image a page shows isn't also listed as not imported (2026-11-06: a page's
- * picture was listed as "지원하지 않는 형식"); and the styles and scripts an
- * HTML document draws itself with, which are no attachment of the import
- * (htmlDrawingHrefs).
- */
-async function archiveEntriesUsed(entries: readonly ZipFileEntry[]) {
-  const used = new Set<string>();
-  for (const entry of entries) {
-    const kind = fileImportKind(entry.name, "", true);
-    if ((kind !== "markdown" && kind !== "html") || entry.bytes > FILE_IMPORT_SOURCE_MAX_BYTES) continue;
-    let text: string;
-    try {
-      text = await readImportText(await entry.blob());
-    } catch {
-      continue;
-    }
-    const slash = entry.name.lastIndexOf("/");
-    const directory = slash >= 0 ? entry.name.slice(0, slash) : "";
-    for (const href of kind === "markdown" ? markdownReferenceHrefs(text) : [...htmlReferenceHrefs(text), ...htmlDrawingHrefs(text)]) {
-      const path = resolveArchivePath(directory, href);
-      if (path) used.add(path);
-    }
-  }
-  return used;
-}
-
-/**
- * The relative styles and scripts an HTML document draws itself with: an
- * HTML export's KaTeX, which draws its equations when the file is opened
- * (workspace_export_document_html_equations.go).
- */
-function htmlDrawingHrefs(html: string) {
-  const document = new DOMParser().parseFromString(html, "text/html");
-  return Array.from(document.querySelectorAll("link[rel~=stylesheet][href], script[src]"))
-    .map((element) => (element.getAttribute("src") ?? element.getAttribute("href") ?? "").trim())
-    .filter(isRelativeImportHref);
 }
 
 /**
@@ -371,7 +332,9 @@ export async function collectFileImportSources(files: readonly File[], untitled:
       }
       // What the ZIP's documents show or link to goes into their pages; what
       // none of them uses comes along as an attachment of the import.
-      const used = notDocuments.length > 0 ? await archiveEntriesUsed(entries) : new Set<string>();
+      const used = notDocuments.length > 0
+        ? await archiveEntriesUsed(entries, (entry) => attached?.has(entry.name) || entry.bytes > FILE_IMPORT_SOURCE_MAX_BYTES ? null : fileImportKind(entry.name, "", true), attached !== null)
+        : new Set<string>();
       for (const entry of notDocuments) {
         if (!used.has(entry.name)) attachments.push({ name: `${file.name}/${entry.name}`, blob: () => entry.blob() });
       }
@@ -463,7 +426,8 @@ async function convertBlob(
       return { format: "markdown", content: head ? `${head}\n\n${body}` : body };
     }
     case "csv": {
-      const text = await readImportText(blob);
+      const read = await readImportText(blob);
+      const text = context?.csvFiles ? await withCsvExportFiles(read, context.csvFiles, leftOut) : read;
       const content = withCsvDataSourceMentions(context?.pageAt ? withCsvPageMentions(text, context.pageAt) : text, context?.importedDatabase);
       // An export's database page's icon and cover open its CSV as their own line (workspace_import_page_head_rows.go).
       const drawn = source.drawing && context ? await readImportText(await source.drawing()) : "";

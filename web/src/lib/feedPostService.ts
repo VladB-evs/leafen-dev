@@ -2,7 +2,6 @@ import { api } from "@/api";
 import {
   commentBounds,
   type CommentActorProfile,
-  type CommentReaction,
   type CommentRecord,
 } from "@/commentWire.generated";
 import { compareGraphOrder, materializeContentGraph, type GraphBlockType } from "@/contentGraph";
@@ -10,7 +9,10 @@ import type { GraphReadItem } from "@/contentGraphWire.generated";
 import { readDatabaseRowPage } from "@/databaseRowPageApi";
 import type { DatabaseRowPageBodyBlock } from "@/databaseRowPageWire.generated";
 import type { PageHistoryDatabase } from "@/pageHistoryWire.generated";
+import { inlineDatabaseViews } from "@/components/editor/InlineDatabaseBlock";
+import { databaseBlockMembers } from "@/lib/nativeDataSourceManagement";
 import { sendContentGraphChange } from "@/lib/contentGraphSend";
+import type { PageReactionList } from "@/lib/commentReactions";
 import { newId } from "@/lib/ids";
 import type { TextSpan } from "@/lib/types";
 import { pageAnalyticsBounds, type PageAnalyticsRecentViewer } from "@/pageAnalyticsWire.generated";
@@ -36,7 +38,7 @@ export type FeedPostComments = {
   authors: Record<string, string>;
   nextCursor: string | null;
   /** The post's own reactions, read with its first comments. */
-  reactions: CommentReaction[];
+  reactions: PageReactionList;
 };
 
 type FeedPostTransport = Pick<typeof api,
@@ -69,7 +71,11 @@ export function createFeedPostService(
     /**
      * The databases in a post's body, by their block, as their tables show
      * them: title, properties and first rows, read from the page's own
-     * content (the same the page opens with).
+     * content (the same the page opens with). One of several sources — its
+     * own and those it links, as far as the reader may read them — carries
+     * its tabs and each source's table, as Notion's feed shows its tabs
+     * (seen 2026-11-30: a post's database of two sources, choosing the
+     * second's tab showed its rows and named it by that source).
      */
     async readDatabases(rowId: string, blockIds: readonly string[], signal: AbortSignal): Promise<Map<string, PageHistoryDatabase>> {
       const items: GraphReadItem[] = [];
@@ -83,20 +89,30 @@ export function createFeedPostService(
       }
       const graph = materializeContentGraph(items);
       const databases = new Map<string, PageHistoryDatabase>();
-      for (const id of blockIds) {
-        const block = graph.blocks.find((candidate) => candidate.id === id);
-        const sourceId = String(block?.content.dataSourceId ?? "");
+      const table = (blockId: string, sourceId: string) => {
         const source = graph.dataSources.find((candidate) => candidate.id === sourceId);
-        if (!block || !source) continue;
+        if (!source) return null;
         const rows = graph.rows.filter((row) => row.dataSourceId === sourceId && !row.archivedAt && !row.subitemParentId)
           .sort(compareGraphOrder);
-        databases.set(id, {
-          blockId: id, title: source.title, fullPage: false,
+        return {
+          blockId, dataSourceId: sourceId, title: source.title, fullPage: false,
           properties: graph.properties.filter((property) => property.dataSourceId === sourceId)
             .map(({ id: propertyId, name, type, config }) => ({ id: propertyId, name, type, config })),
           rows: rows.slice(0, FEED_POST_DATABASE_ROWS).map((row) => ({ id: row.id, values: row.values })),
           hasMoreRows: rows.length > FEED_POST_DATABASE_ROWS,
-        });
+        } satisfies PageHistoryDatabase;
+      };
+      for (const id of blockIds) {
+        const block = graph.blocks.find((candidate) => candidate.id === id);
+        const first = block && table(id, String(block.content.dataSourceId ?? ""));
+        if (!block || !first) continue;
+        const { own, linked } = databaseBlockMembers(block);
+        const sources = [...own.map((sourceId) => table(id, sourceId)),
+          ...linked.map((member) => { const read = table(id, member.dataSourceId); return read && { ...read, linked: true }; })]
+          .filter((source) => source !== null);
+        const views = inlineDatabaseViews(graph, block).views
+          .map(({ name, type, dataSourceId }) => ({ name, type, dataSourceId }));
+        databases.set(id, { ...first, views, ...(sources.length > 1 ? { sources } : {}) });
       }
       return databases;
     },
@@ -124,7 +140,7 @@ export function createFeedPostService(
         items: response.items,
         authors: authorNames(response.actorProfiles),
         nextCursor: response.hasMore ? response.nextCursor ?? null : null,
-        reactions: response.pageReactions ?? [],
+        reactions: { pageReactions: response.pageReactions ?? [], pageReactionPlaces: response.pageReactionPlaces },
       };
     },
 
@@ -144,8 +160,9 @@ export function createFeedPostService(
     },
 
     /** Adds or takes back the reader's emoji on the post; answers with all its reactions. */
-    async setReaction(rowId: string, emoji: string, reacted: boolean, signal?: AbortSignal) {
-      return (await transport.setDatabaseRowPageReaction(session, rowId, { emoji, reacted }, signal)).reactions;
+    async setReaction(rowId: string, emoji: string, reacted: boolean, signal?: AbortSignal): Promise<PageReactionList> {
+      const response = await transport.setDatabaseRowPageReaction(session, rowId, { emoji, reacted }, signal);
+      return { pageReactions: response.reactions, pageReactionPlaces: response.reactionPlaces };
     },
 
     /**

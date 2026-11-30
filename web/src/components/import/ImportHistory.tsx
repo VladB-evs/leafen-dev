@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { followAcrossTabs, readAndFollow, tellTabs } from "@/lib/followAcrossTabs";
-import { activeDateLocale } from "@/lib/i18n";
+import { activeDateLocale, countText } from "@/lib/i18n";
 import { pageHref } from "@/lib/navigation";
 import { productErrorMessage } from "@/lib/productErrorPresentation";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
@@ -27,6 +27,7 @@ import { NotionMigrationTimeLeft } from "./NotionMigrationTimeLeft";
 import styles from "./ImportBrowse.module.css";
 import { ReadFailed } from "@/components/ReadFailed";
 import historyStyles from "./ImportHistory.module.css";
+import { sentenceGap } from "@/lib/sentenceGap";
 
 const FINISHED = new Set<string>([workspaceImportStatuses.completed, workspaceImportStatuses.failed, workspaceImportStatuses.cancelled]);
 
@@ -143,7 +144,7 @@ export function ImportHistory({ onOpenNotion, session, workspaceId }: {
           <li key={job.id} className={historyStyles.row} data-import-history-job={endedAs}>
             <span className={`${historyStyles.main} ${historyStyles.named}`}>
               <strong>{title}</strong>
-              <span>{t(`history.status.${endedAs}`)}{batch ? ` · ${t("job.items", { processed: job.processedItems, total: job.totalItems })}` : ""} · {time.format(job.updated)}</span>
+              <span>{t(`history.status.${endedAs}`)}{batch ? ` · ${t("job.items", { count: job.totalItems, processed: countText(job.processedItems), total: countText(job.totalItems) })}` : ""} · {time.format(job.updated)}</span>
             </span>
             <span className={historyStyles.actions}>
               {endedAs === "completed" && job.rootPageId ? (
@@ -322,7 +323,7 @@ function MigrationRow({ migration, onChanged, onOpenNotion, onRerun, rerunFailed
             only this row's buttons here). */}
         {!running && migration.runState === "done" && report.peopleKept > 0 ? (
           <small data-import-history-people-kept>
-            {t("history.peopleKept", { count: report.peopleKept })}{" "}
+            {t("history.peopleKept", { count: report.peopleKept })}{sentenceGap(t("history.peopleKept", { count: report.peopleKept }))}
             <button type="button" className={styles.choose} data-import-history-people-open
               onClick={() => requestSettingsWindow({ section: "people", part: IMPORTED_PEOPLE_PART })}>{t("history.peopleKeptOpen")}</button>
           </small>

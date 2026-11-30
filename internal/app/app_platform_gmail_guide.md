@@ -1,6 +1,6 @@
 # Connecting Gmail to Leafen
 
-Leafen's built-in Mail app reads and sends a person's Gmail. Each person connects
+Leafen's Mail app reads and sends a person's Gmail. Each person connects
 their own Gmail once, in Leafen; every agent connected to Leafen then uses it
 through the Mail app's tools (`leafen_app_tools`, `leafen_app_call`). Sending
 mail waits for the person's approval in Leafen. A password, app password or
@@ -18,8 +18,9 @@ agent, after one question for a yes carrying that an app password named
 “Leafen” gets made (Google asks them for their own password first: that is
 theirs):
 
-1. The administrator has installed the Mail app (Settings → Server → Apps → Browse apps,
-   `<Leafen's address>/admin/settings?section=apps`) and, in the Mail app's
+1. The administrator has installed the Mail app, which comes from Leafen's app
+   catalog (Settings → Server → Apps → Browse apps,
+   `<Leafen's address>/admin/settings?section=apps`), and, in the Mail app's
    "Secrets" window, turned on "Let people give this
    app their own account details". If the Mail app says the administrator
    hasn't allowed it, that is the administrator's to do: a line to them

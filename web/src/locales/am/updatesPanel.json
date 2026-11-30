@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> መዝገብ ጨምሯል",
       "rowEdited": "<name>{{name}}</name> መዝገብ አርትዕ አድርጓል",
       "rowRemoved": "<name>{{name}}</name> መዝገብ አስወግዷል",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "በ{{connection}} በኩል"
     },
     "changesAria": "ለውጦች",
     "closeHistory": "የስሪት ታሪክን ዝጋ",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "ይህን ስሪት ስም ይቀይሩ",
     "restoreDatabasesHint": "በገጽ ውስጥ ያለ ዳታቤዝ እይታዎቹን ይመልሳል፣ በዚህ ገጽ ላይ የተሰራ ከሆነ ንብረቶቹንና ገጾቹንም ይመልሳል። ሙሉ ገጽ ዳታቤዝ ግን ወደዚህ ገጽ መመለስ ወይም ከዚህ ገጽ መውጣት ብቻ ነው፤ ንብረቶቹ፣ እይታዎቹና ገጾቹ እንዳሉ ይቆያሉ።",
     "databaseShowsCurrent": "ይህን ዳታቤዝ አሁን እንዳለ ነው የሚያዩት፤ ይህን ስሪት መመለስ እንዳለ ይተወዋል።",
+    "linkedDatabaseNotKept": "የስሪት ታሪክ የተገናኘ የውሂብ ጎታ የያዘውን አያስቀምጥም።",
     "restoreDatabases_one": "በዚህ ገጽ ላይ ያለውን {{count}} ዳታቤዝ ጭምር ይመልሱ?",
     "restoreDatabases_other": "በዚህ ገጽ ላይ ያሉትን {{count}} ዳታቤዞችን ጭምር ይመልሱ?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "ወደ <time>{{time}}</time>",
     "restoredItems": "ምን ይመለሳል",
     "restoredPrevious": "ቀደም ያለው ስሪት ተመልሷል።",
+    "restoredKeptDatabases_one": "ቀደም ያለ ስሪት ተመልሷል። ከዚያ ወዲህ ወደ ሌላ የውሂብ ጎታ የተዛወረ አንድ የውሂብ ጎታ የአሁኑን ይዘቱን ይይዛል፦ {{names}}",
+    "restoredKeptDatabases_other": "ቀደም ያለ ስሪት ተመልሷል። ከዚያ ወዲህ ወደ ሌሎች የውሂብ ጎታዎች የተዛወሩ {{count}} የውሂብ ጎታዎች የአሁኑን ይዘታቸውን ይይዛሉ፦ {{names}}",
     "restoring": "በመመለስ ላይ...",
     "showChanges": "በስሪቱ ውስጥ ያሉ ሁሉንም ለውጦች ይመልከቱ",
     "startRestore": "መመለስ ጀምር",
@@ -115,6 +119,8 @@
     "removedContent": "የተሰረዘ ይዘት",
     "removedCollapse": "የተሰረዘውን ይዘት አጣጥፍ",
     "removedExpand": "የተሰረዘውን ይዘት ክፈት",
+    "movedContent": "ይዘት ከዚህ ተዛውሯል",
+    "movedShow": "አዲሱን ቦታውን አሳይ",
     "byConnection": "{{name}} በ{{connection}} በኩል",
     "revertConnection": "የ{{connection}} ለውጦችን ቀልብስ",
     "revertConnectionBy": "የ{{name}} የ{{connection}} ለውጦችን ቀልብስ",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "በ{{connection}} በኩል የተደረጉ {{count}} ለውጦች ተቀልብሰዋል",
     "revertedApp_one": "{{app}} ያደረገው {{count}} ለውጥ ተቀልብሷል",
     "revertedApp_other": "{{app}} ያደረጋቸው {{count}} ለውጦች ተቀልብሰዋል",
-    "revertKept": "{{count}} በኋላ ስለተለወጡ እንዳሉ ቀርተዋል",
-    "revertKeptStructure": "{{count}} ገጾች ወይም ዳታቤዙ ራሱ ስለሆኑ እንዳሉ ቀርተዋል",
+    "revertKept_one": "{{count}} እንዳለ ቀረ፣ ምክንያቱም በኋላ ተለውጧል",
+    "revertKept_other": "{{count}} እንዳሉ ቀሩ፣ ምክንያቱም በኋላ ተለውጠዋል",
+    "revertKeptStructure_one": "{{count}} እንዳለ ቀረ፣ ምክንያቱም ገጽ ወይም ዳታቤዙ ራሱ ስለሆነ",
+    "revertKeptStructure_other": "{{count}} እንዳሉ ቀሩ፣ ምክንያቱም ገጾች ወይም ዳታቤዙ ራሱ ስለሆኑ",
     "revertNothing": "የሚቀለበስ ነገር የለም",
     "byApp": "{{name}} (መተግበሪያ)",
     "restoreDatabaseProperties": "የዳታቤዝ ባህሪያትን መልስ",
@@ -135,6 +143,10 @@
     "removedItemsHint": "ከዚህ ስሪት በኋላ የተጨመሩ — ወደነበረበት መመለስ እነዚህን ዳታቤዞች ከገጹ ያስወግዳል።"
   },
   "rows": {
+    "addressCut": "የተቋረጠው፦ በአሮጌው አድራሻ የገቡ መሣሪያዎችና ስልኮች፣ በእሱ የተላኩ ግብዣዎችና የገጽ አገናኞች፣ እንዲሁም የውጭ ወኪሎች። ሰዎችን አዲሱን አድራሻ ይላኩላቸው፤ የይለፍ ቃል ለሌላቸው ደግሞ ከአገልጋይ → ተጠቃሚዎች የመሣሪያ ኮድ ይስጡ፤ ወኪሎች እንደገና ይገናኛሉ።",
+    "startAddressUnreached": "አገናኞች፣ ግብዣዎችና QR ኮዶች በአገልጋዩ የመጀመሪያ ቅንብሮች አድራሻ (LEAFEN_PUBLIC_URL) ይሠራሉ። አገልጋዩ በሚጀምርበት ቦታ አሁን ከሚከፍቱት አድራሻ ጋር ይቀይሩትና እንደገና ይሰማሩ።",
+    "startAddressUnreachedRailway": "አገናኞች፣ ግብዣዎችና QR ኮዶች በአገልጋዩ የመጀመሪያ ቅንብሮች አድራሻ (LEAFEN_PUBLIC_URL) ይሠራሉ። በRailway አገልግሎቱ Variables ውስጥ አሁን ከሚከፍቱት አድራሻ ጋር ይቀይሩትና ለውጡን ይሰማሩ።",
+    "addressFixesCut": "አሮጌው አድራሻ ከእንግዲህ Leafenን አያገኝም፤ ስለዚህ በአዲሱ እንደገና ይግቡ። ወደ አዲሱ አድራሻ የሚቀየሩት፦ {{list}}",
     "bySelf": "በእርስዎ",
     "emptyLine": "ባዶ",
     "unreadDot": "ያልተነበበ",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "የማርትዕ መዳረሻ ተጠይቋል",
     "externalWarning": "ይህ ውጫዊ ሰው ነው — ካመኑበት ብቻ ያጋሩ",
     "requestApprovedBy": "በ{{name}} በ{{time}} ጸድቋል",
+    "requestApprovedBy_self": "በ{{time}} በእርስዎ ጸድቋል",
     "requestDeclinedBy": "በ{{name}} በ{{time}} ተከልክሏል",
+    "requestDeclinedBy_self": "በ{{time}} በእርስዎ ውድቅ ተደርጓል",
     "requestDecidedBySelf": "እርስዎ",
     "approve": "አጽድቅ",
     "viewPages_one": "{{count}} ይመልከቱ",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "ተረጋግጧል",
     "acknowledgeFailed": "ማረጋገጥ አልተቻለም። እንደገና ይሞክሩ።",
     "addressFixes": "ገብተው ይቀጥላሉ። ወደ አዲሱ አድራሻ ያሻሽሉ፦ {{list}}",
+    "quickAddressCut": "የተቋረጠው፦ በአሮጌው አድራሻ የገቡ መሣሪያዎችና ስልኮች፣ በእሱ የተላኩ ግብዣዎችና የገጽ አገናኞች፣ እንዲሁም የውጭ ወኪሎች። ሰዎችን አዲሱን አድራሻ ይላኩላቸው፤ የይለፍ ቃል ለሌላቸው ደግሞ ከአገልጋይ → ተጠቃሚዎች የመሣሪያ ኮድ ይስጡ፤ ወኪሎች እንደገና ይገናኛሉ። ከአገልጋይ → ከውጭ መዳረሻ የተመረጠ ቋሚ አድራሻ በዳግም ማስጀመር አይቀየርም።",
     "permissionRoles": {
       "full_access": "ሙሉ መዳረሻ",
       "edit": "ማርትዕ ይችላል",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} ቀን"
     },
     "sentences": {
+      "addressCut": "የLeafen አድራሻ ወደ <page>{{title}}</page> ተቀይሯል፤ አሮጌው ከእንግዲህ አያገኘውም",
+      "startAddressUnreached": "አገናኞች አሁንም በ<page>{{title}}</page> ይወጣሉ፤ ይህ ግን ከእንግዲህ ይህን አገልጋይ አያገኝም",
       "comment": "<name>{{name}}</name> በ<page>{{title}}</page> ላይ አስተያየት ሰጠ",
+      "suggestion": "<name>{{name}}</name> በ<page>{{title}}</page> ላይ አርትዖዎችን ጠቁሟል",
       "mention": "<name>{{name}}</name> በ<page>{{title}}</page> ውስጥ እርስዎን ጠቅሷል",
       "invite": "<name>{{name}}</name> ወደ <page>{{title}}</page> ጋበዘዎት",
       "accessRequest": "<name>{{name}}</name> ወደ <page>{{title}}</page> መዳረሻ ጠየቀ",
@@ -247,6 +265,7 @@
       "wikiExpired": "የዊኪ ማረጋገጫ ለ<page>{{title}}</page> ጊዜው አልፏል",
       "automation": "<name>{{title}}</name> መልእክት ላከ",
       "agentReconnect": "የLeafen ይፋዊ አድራሻ ወደ <page>{{title}}</page> ተቀይሯል፦ ኤጀንቶችዎን እንደገና ያገናኙ",
+      "quickAddressChanged": "የLeafen ጊዜያዊ የሕዝብ አድራሻ ወደ <page>{{title}}</page> ተቀይሯል፦ በአሮጌው የተከፈተ ወይም የተላከ ከእንግዲህ አይደርስም",
       "addressMoveSoon": "የLeafen የቀድሞው ይፋዊ አድራሻ በቅርቡ ማስተላለፍ ያቆማል፦ አሁንም የሚጠቀሙበትን ግንኙነቶች ወደ <page>{{title}}</page> ያዛውሩ",
       "addressMoveEnded": "የLeafen የቀድሞው ይፋዊ አድራሻ ማስተላለፍ አቁሟል፦ የተጠቀሙበትን ግንኙነቶች ወደ <page>{{title}}</page> ያዛውሩ",
       "addressCertificate": "ይህ አገልጋይ ያልጠየቀው የ<page>{{title}}</page> ሰርተፊኬት ታይቷል፦ አስተዳዳሪው የራሱ መሆኑን እስኪያረጋግጥ ድረስ ይፋዊው አድራሻ ተዘግቷል",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> እርስዎን ወደ <page>{{title}}</page> አክለዋል",
       "addressChanged": "የLeafen አድራሻ ወደ <page>{{title}}</page> ተቀይሯል",
       "permission": "<name>{{name}}</name> የ<page>{{title}}</page> ፈቃድን አዘምነዋል",
+      "permission_self": "እርስዎ የ<page>{{title}}</page> ፈቃድ አዘምነዋል",
       "permissionRestricted": "<name>{{name}}</name> የ<page>{{title}}</page> መዳረሻን ገድበዋል",
-      "permissionRestored": "<name>{{name}}</name> የ<page>{{title}}</page> የተወረሰ መዳረሻን መልሰዋል"
+      "permissionRestricted_self": "እርስዎ የ<page>{{title}}</page> መዳረሻን ገድበዋል",
+      "permissionRestored": "<name>{{name}}</name> የ<page>{{title}}</page> የተወረሰ መዳረሻን መልሰዋል",
+      "permissionRestored_self": "እርስዎ የ<page>{{title}}</page> የተወረሰውን መዳረሻ መልሰዋል"
     },
     "resize": "በግራ እና ቀኝ ቀስት ቁልፎች መጠኑን ይቀይሩ",
     "edgeTip": {

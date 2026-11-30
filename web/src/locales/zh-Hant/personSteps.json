@@ -35,6 +35,8 @@
     "serviceToken": "存取權杖",
     "servicePassword": "密碼",
     "serviceKeyValue": "API 金鑰",
-    "temporaryPassword": "臨時密碼"
+    "temporaryPassword": "臨時密碼",
+    "firstLink": "設定密碼的連結",
+    "firstLinkCode": "連結的代碼"
   }
 }

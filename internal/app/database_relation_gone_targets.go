@@ -92,6 +92,7 @@ func admitGoneRelationTargetWork(
 		GoneSourceID   string `db:"gone_source_id"`
 		HolderSourceID string `db:"data_source_id"`
 		PropertyID     string `db:"property_id"`
+		PairID         string `db:"pair_id"`
 		HolderID       string `db:"row_id"`
 		TargetID       string `db:"target_row_id"`
 	}{}
@@ -99,10 +100,14 @@ func admitGoneRelationTargetWork(
 	// then the items naming the row by their page and target (CROSS JOIN
 	// keeps that order): the row's owner and the item's property are read
 	// after (+), or SQLite, which keeps no statistics, reads the owner's
-	// every item for each gone row.
+	// every item for each gone row. A holding relation's other side, the
+	// relation its work is for, is none for a one-way relation.
 	if err := app.DB().NewQuery(`
 		SELECT DISTINCT [[gone]].[[data_source_id]] AS [[gone_source_id]], [[items]].[[data_source_id]],
-			[[items]].[[property_id]], [[items]].[[row_id]], [[items]].[[target_row_id]]
+			[[items]].[[property_id]], COALESCE((
+				SELECT json_extract([[holding]].[[config]], '$.relatedPropertyId') FROM {{leafen_database_properties}} AS [[holding]]
+				WHERE [[holding]].[[id]] = [[items]].[[property_id]] AND json_valid([[holding]].[[config]])
+			), '') AS [[pair_id]], [[items]].[[row_id]], [[items]].[[target_row_id]]
 		FROM {{leafen_database_rows}} AS [[gone]]
 		CROSS JOIN {{leafen_database_relation_property_targets}} AS [[target]]
 			ON [[target]].[[owner]] = [[gone]].[[owner]]
@@ -135,7 +140,7 @@ func admitGoneRelationTargetWork(
 			work[last].Payload.TargetDataSourceID != item.HolderSourceID ||
 			work[last].Payload.PairPropertyID != item.PropertyID {
 			work = append(work, databaseRelationPairWork{Kind: databaseRelationPairLinks, Payload: databaseRelationPairPayload{
-				SourceDataSourceID: item.GoneSourceID,
+				SourceDataSourceID: item.GoneSourceID, PropertyID: item.PairID,
 				TargetDataSourceID: item.HolderSourceID, PairPropertyID: item.PropertyID,
 			}})
 			last, holders = last+1, 0

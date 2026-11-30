@@ -3,6 +3,7 @@
   "requestFailed": "Hatukuweza kukamilisha ombi hilo. Tafadhali jaribu tena.",
   "serverNotAnswering": "Seva haijibu",
   "writeUncertain": "Seva haikujibu, kwa hivyo haijulikani kama hii ilihifadhiwa. Itasomwa tena mara tu utakapounganishwa.",
+  "writeUncertainTryAgain": "Seva haikujibu, kwa hiyo haijulikani kama ombi hili lilifanikiwa. Jaribu tena mara tu itakapounganishwa.",
   "serverUnreachable": "Imeshindwa kufikia seva. Jaribu tena mara tu itakapounganishwa.",
   "readUnanswered": "Imeshindwa kufikia seva. Itasomwa tena mara tu utakapounganishwa.",
   "unreachableOpenPage": "Imeshindwa kufungua ukurasa: seva haipatikani.",

@@ -42,10 +42,10 @@ type UseTeamspaceDialogOptions = {
   everyTeamspace?: boolean;
 };
 
-// The server's own words are for logs; the reader sees what failed in theirs,
-// a refusal's reason, and the reference only of a failure no one foresaw.
-function messageFor(cause: unknown, fallback: string) {
-  return userFailureText(cause, fallback);
+// The server's own words are for logs; the reader sees what failed in theirs, a refusal's reason, and the
+// reference only of a failure no one foresaw; no answer promises a read again only to a make (useMadeWithoutAnswer).
+function messageFor(cause: unknown, fallback: string, readsAgain = false) {
+  return userFailureText(cause, fallback, undefined, readsAgain);
 }
 
 export function useTeamspaceDialog({
@@ -185,19 +185,17 @@ export function useTeamspaceDialog({
     };
   }, [browser, identity, t]);
 
-  // Who belongs changes while the window is open (the workspace's change
-  // check says so): the teamspaces and their members are read again, what the
-  // window is doing left as it is.
+  // Who belongs changes while the window is open (the workspace's change check says so — another tab, device or
+  // agent): the teamspaces and the open one's members and roles are read again, what the window is doing left as it is.
   const accessRevision = useAccessRevision();
   const seenAccessRevision = useRef(accessRevision);
   useEffect(() => {
     if (seenAccessRevision.current === accessRevision) return;
     seenAccessRevision.current = accessRevision;
     let current = true;
-    void browser.readSnapshot().then((result) => {
-      if (!current || !result) return;
-      publishSnapshot(result);
-    }).catch(() => undefined);
+    void browser.readSnapshot().then((result) => { if (current && result) publishSnapshot(result); }).catch(() => undefined);
+    const managed = view === "manage" ? managedId : "";
+    if (managed) void browser.readManagement(managed).then((result) => { if (current && result) publishManagement(result); }).catch(() => undefined);
     return () => { current = false; };
   }, [accessRevision, browser]);
 
@@ -382,7 +380,7 @@ export function useTeamspaceDialog({
             : code === teamspaceErrorCodes.lastOwner ? t("teamspaceDialog:error.lastOwner")
               : code === teamspaceErrorCodes.defaultRequired ? t("teamspaceDialog:error.defaultRequired")
                 : code === teamspaceErrorCodes.conflict ? t("teamspaceDialog:error.conflict")
-                  : messageFor(cause, t("teamspaceDialog:error.action")));
+                  : messageFor(cause, t("teamspaceDialog:error.action"), Boolean(make)));
       }
       return false;
     }

@@ -85,7 +85,8 @@
       "fields": [
         { "goName": "KeysAllowed", "jsonName": "keysAllowed", "goType": "bool", "tsType": "boolean" },
         { "goName": "MaxScope", "jsonName": "maxScope", "goType": "string", "tsType": "\"read\" | \"content\" | \"structure\" | \"admin\"" },
-        { "goName": "MaxDays", "jsonName": "maxDays", "goType": "int", "tsType": "number" }
+        { "goName": "MaxDays", "jsonName": "maxDays", "goType": "int", "tsType": "number" },
+        { "goName": "GuestAgents", "jsonName": "guestAgents", "goType": "bool", "tsType": "boolean" }
       ]
     }
   ]

@@ -12,7 +12,8 @@ import (
 
 // The Notion-compatible API and MCP stay at the Notion API versions they
 // support now — notionCurrentAPIVersion for the public API (and
-// notionPreviousAPIVersion, turned into it at the door) and
+// notionPreviousAPIVersion and notionDatabaseAPIVersion, turned into it at the
+// door) and
 // notionAdminAPIVersion for the admin API — and don't follow newer ones.
 // Agents and new programs use Leafen's own API and MCP; imports read Notion
 // at the versions the provider client names (notion_provider*.go).
@@ -160,7 +161,7 @@ func serveNotionOAuthUsersMe(event *core.RequestEvent) error {
 	// (notionIdentityReadsPeople), as Notion's user information capability
 	// decides it.
 	response, err := notionUserObjectFromFields(user.Id, user.GetString("name"), user.GetString("profile_avatar"),
-		notionIdentityEmail(event.App, identity, user.Email()), user.Verified(), requestOrigin(event.Request))
+		notionIdentityEmail(event.App, identity, user.Id, user.Email()), user.Verified(), requestOrigin(event.Request))
 	if err != nil {
 		return notionRequestNotCompleted(event, err)
 	}

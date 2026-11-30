@@ -2,7 +2,7 @@ import { request } from "@/apiTransport";
 import type { Session } from "@/types";
 import { wakeTabsBehind } from "./desktopTabs";
 import { desktopFirstRun } from "./desktopFirstRun";
-import { followAcrossTabs, hearTabs, tellTabs } from "./followAcrossTabs";
+import { WAITING_BEHIND_MS, followAcrossTabs, hearTabs, tellTabs } from "./followAcrossTabs";
 import { isPackagedClient } from "./packagedClient";
 
 // The first run's steps after the name and the language, one flow in the app
@@ -129,7 +129,10 @@ export function hearFirstRun(userId: string, heard: (state: FirstRunState, here:
  * Asks for the steps every `every` ms from whichever of the person's tabs is
  * in sight, one for all (followAcrossTabs), with the session as it is then
  * (`sessionNow`: its token may be renewed meanwhile); `heard` hears each
- * answer, as hearFirstRun. Until the returned stop.
+ * answer, as hearFirstRun. A step an agent's command does from the terminal
+ * is done while the person is there, so it asks behind for a while too
+ * (WAITING_BEHIND_MS): coming back, the window has gone on. Until the
+ * returned stop.
  */
 export function followFirstRun(session: Session, every: number,
   heard: (state: FirstRunState, here: boolean) => void = () => undefined,
@@ -139,7 +142,7 @@ export function followFirstRun(session: Session, every: number,
   const stopAsking = followAcrossTabs(topic(userId), every, async () => {
     const asker = sessionNow();
     if (asker) await readSteps(asker, true);
-  }, () => undefined);
+  }, () => undefined, { behindFor: WAITING_BEHIND_MS });
   return () => {
     stopAsking();
     stopHearing();

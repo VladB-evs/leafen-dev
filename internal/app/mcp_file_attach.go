@@ -29,8 +29,8 @@ import (
 //     connection's file tools made and nothing holds yet, which stays that
 //     connection's as Notion's uploads stay their integration's. A
 //     connection narrowed to chosen pages names by its ID alone only a file
-//     its person uploaded, as get-file-download-urls takes no other by ID
-//     alone.
+//     a page it reaches holds, or an upload of its person's held nowhere yet
+//     (mcp_narrowed_file_reach.go).
 //   - Placed, it goes where its target is: in the target's workspace as it
 //     is; an upload of its person's placed nowhere yet, in another workspace
 //     the connection reaches, is brought there — copied under an ID made
@@ -56,7 +56,15 @@ func mcpAttachableFile(app core.App, authority mcpAuthority, reference, workspac
 		return nil, err
 	}
 	if record, brought := mcpBroughtFile(app, authority, id, workspaceID); brought {
-		return record, nil
+		if !authority.PagesNarrowed {
+			return record, nil
+		}
+		// A copy an earlier write brought may be placed outside its pages since.
+		if named, err := mcpNarrowedNamesFile(app, authority, record); err != nil {
+			return nil, failedBecause(errMCPToolFailed, err)
+		} else if named {
+			return record, nil
+		}
 	}
 	record, workspace, err := mcpReadableUpload(app, authority, id)
 	if err != nil {
@@ -96,15 +104,21 @@ func mcpReadableUpload(app core.App, authority mcpAuthority, id string) (*core.R
 		reader = *authority.whole
 	}
 	reader.used = nil
-	workspace, err := selectMCPWorkspace(app, reader, mcpWorkspaceInput{WorkspaceID: authorization.WorkspaceID}, permissionWorkspaceRead)
+	workspace, err := selectMCPWorkspace(app, reader, mcpWorkspaceInput{PageChecked: true, WorkspaceID: authorization.WorkspaceID}, permissionWorkspaceRead)
 	if err != nil {
 		if errors.Is(err, errMCPScopeDenied) {
 			return nil, workspaceAuthorization{}, mcpDenied("file_upload %s is in a workspace this connection wasn't given: %s", id, mcpWorkspacesListedOn(authority))
 		}
 		return nil, workspaceAuthorization{}, err
 	}
-	if authority.PagesNarrowed && record.GetString("created_by") != authority.PrincipalID {
-		return nil, workspaceAuthorization{}, mcpDenied("file_upload %s isn't one this account uploaded: a connection narrowed to chosen pages attaches only its own uploads, or a file by the address notion-fetch gave", id)
+	if authority.PagesNarrowed {
+		named, err := mcpNarrowedNamesFile(app, authority, record)
+		if err != nil {
+			return nil, workspaceAuthorization{}, failedBecause(errMCPToolFailed, err)
+		}
+		if !named {
+			return nil, workspaceAuthorization{}, mcpDenied("file_upload %s isn't on the pages this connection was given: a connection narrowed to chosen pages names a file those pages hold, or an upload of this account's that is on no page yet — upload the file with notion-create-file-upload", id)
+		}
 	}
 	if foreign, err := mcpOtherConnectionsUpload(app, authority, id); err != nil {
 		return nil, workspaceAuthorization{}, failedBecause(errMCPToolFailed, err)

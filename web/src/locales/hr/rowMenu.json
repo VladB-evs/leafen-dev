@@ -47,8 +47,6 @@
     "duplicateWithContent": "Dupliciraj sa sadržajem",
     "duplicateWithoutContent": "Dupliciraj bez sadržaja",
     "duplicateToPrivate": "Dupliciraj u privatno",
-    "duplicateToWorkspace": "Dupliciraj u",
-    "duplicateTo": "Dupliciraj u",
     "unlockForMe": "Otključaj za mene",
     "lockForMeAgain": "Ponovno zaključaj za mene",
     "suggestEdits": "Predloži izmjene",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Evidencija čitanja",
     "send": "Pošalji"
+  },
+  "dimmed": {
+    "copyContents": "Gost bez punog pristupa ne može kopirati sadržaj ove stranice.",
+    "export": "Gost bez punog pristupa ne može izvesti ovu stranicu.",
+    "move": "Premještanje ove stranice zahtijeva puni pristup.",
+    "trash": "Premještanje ove stranice u smeće zahtijeva pravo uređivanja nadređene stranice."
   },
   "customize": {
     "pageComments": "Rasprave stranice",
@@ -92,6 +96,8 @@
     "subscribedRepliesAndMentions": "Pretplaćeni ste na odgovore i @spominjanja",
     "copiedLink": "Poveznica stranice kopirana je u međuspremnik",
     "couldntChangeIcon": "Nije moguće promijeniti ikonu",
+    "couldntChangeCover": "Nije moguće promijeniti naslovnicu",
+    "couldntChangePageStyle": "Nije moguće promijeniti stil stranice",
     "couldntCopyLink": "Nije moguće kopirati poveznicu",
     "couldntUpdateFavorites": "Nije moguće ažurirati favorite",
     "couldntDuplicatePage": "Nije moguće duplicirati stranicu",
@@ -162,6 +168,7 @@
     "removeTitle": "Ukloni {{name}}",
     "removeDetail": "{{name}} će se odspojiti s ove stranice. Nastaviti?",
     "removeConfirm": "Potvrdi",
+    "added": "{{name}} sada ima pristup ovoj stranici i stranicama ispod nje.",
     "unlinkInheritedTitle": "Odspojiti {{name}} i prestati slijediti dijeljenje nadređene stranice?",
     "unlinkInheritedDetail": "Ova stranica više neće slijediti postavke dijeljenja nadređene stranice i zadržat će svoje. Administrator kasnije može vratiti postavke nadređene stranice.",
     "unlinkInheritedConfirm": "Odspoji i ukloni vezu",

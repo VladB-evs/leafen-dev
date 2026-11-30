@@ -46,10 +46,11 @@ var (
 var notionWebhookAPIVersions = []string{"2022-06-28", "2025-09-03", "2026-03-11"}
 
 // notionWebhookEventTypes are Notion's events in its dialog's order (seen
-// 2026-10-31). Leafen sends those its changes make (event_webhook_events.go).
+// 2026-10-31; "page.permissions_updated", added since, by its name among the
+// pages'). Leafen sends those its changes make (event_webhook_events.go).
 var notionWebhookEventTypes = []string{
-	"page.content_updated", "page.created", "page.deleted", "page.locked", "page.moved", "page.properties_updated",
-	"page.undeleted", "page.unlocked",
+	"page.content_updated", "page.created", "page.deleted", "page.locked", "page.moved", eventWebhookPagePermissionsUpdated,
+	"page.properties_updated", "page.undeleted", "page.unlocked",
 	"database.content_updated", "database.created", "database.deleted", "database.moved", "database.schema_updated",
 	"database.undeleted",
 	"data_source.content_updated", "data_source.schema_updated", "data_source.created", "data_source.moved",
@@ -60,8 +61,9 @@ var notionWebhookEventTypes = []string{
 }
 
 // notionWebhookDefaultOff are the events Notion's dialog leaves unchecked:
-// a database's, which its data sources' now say.
-var notionWebhookDefaultOff = []string{"database.content_updated", "database.schema_updated"}
+// a database's, which its data sources' now say, and a page's permissions
+// (developers.notion.com: no subscription has it unless chosen).
+var notionWebhookDefaultOff = []string{"database.content_updated", "database.schema_updated", eventWebhookPagePermissionsUpdated}
 
 type internalConnectionWebhookResponse struct {
 	ID         string   `json:"id"`
@@ -152,15 +154,17 @@ func listInternalConnectionWebhooks(event *core.RequestEvent) error {
 // notionWebhookVersionEventTypes are what Notion's dialog picks once its
 // version is changed (seen 2026-10-31): for 2022-06-28 a database's six
 // events, for a later version a database's made, deleted, moved and
-// restored and a data source's content and schema; pages, comments and
-// file uploads for each.
+// restored and a data source's content and schema; pages but their
+// permissions, comments and file uploads for each.
 func notionWebhookVersionEventTypes(version string) []string {
 	types := []string{}
 	for _, kind := range notionWebhookEventTypes {
 		group, _, _ := strings.Cut(kind, ".")
 		switch group {
 		case "page", "comment", "file_upload":
-			types = append(types, kind)
+			if kind != eventWebhookPagePermissionsUpdated {
+				types = append(types, kind)
+			}
 		case "database":
 			if version == "2022-06-28" || !slices.Contains(notionWebhookDefaultOff, kind) {
 				types = append(types, kind)
@@ -417,6 +421,11 @@ func deleteInternalConnectionWebhook(event *core.RequestEvent) error {
 	_, stored, err := managedInternalConnectionWebhook(event)
 	if err != nil {
 		return internalConnectionWebhookError(event, err, "webhook-delete")
+	}
+	// Its address hears nothing more, as the screen's confirmation says: a
+	// key's call asks its person once the webhook is found (user_key_acting_ask.go).
+	if asked, askErr := askBeforeActing(event); asked {
+		return askErr
 	}
 	if _, err := event.App.DB().NewQuery(`DELETE FROM {{leafen_webhook_subscriptions}} WHERE [[id]] = {:id}`).
 		Bind(dbx.Params{"id": stored.ID}).Execute(); err != nil {

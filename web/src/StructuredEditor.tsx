@@ -12,6 +12,7 @@ import { useCommittedOperationScope } from "./components/product/useCommittedOpe
 import { createNativeEditorGraphAdapter } from "./components/editor/nativeEditorGraphAdapter";
 import { useReadOnlyToggleView } from "./components/editor/useReadOnlyToggleView";
 import { useGraphRowNames } from "./lib/graphRowNames";
+import { useGraphWithoutPagesMovedAway } from "./components/editor/pageBlocksMovedAway";
 import type {
   EditorCommit, EditorDatabaseStartActions, EditorGraphSync, EditorMoveContext, EditorPageStarterActions,
 } from "./components/editor/editorRuntimeTypes";
@@ -154,8 +155,9 @@ export function StructuredEditor({
   onAddProperty,
   onConfiguredView,
 }: StructuredEditorProps) {
-  // Its database rows named as they are named everywhere now (lib/graphRowNames.ts).
-  const graph = useGraphRowNames(givenGraph);
+  // Its database rows named as they are named everywhere now (lib/graphRowNames.ts), without the lines of
+  // the pages the page list has moved elsewhere (pageBlocksMovedAway.ts).
+  const graph = useGraphWithoutPagesMovedAway(useGraphRowNames(givenGraph), moveContext?.pages, pageId);
   const customization = useContext(PageCustomizationContext);
   // One block's content has no page starter of its own.
   const onlyBlock = rootBlockId === null && !embeddedBody && onlyBlockId === null && graph.blocks.length === 1 ? graph.blocks[0] : null;

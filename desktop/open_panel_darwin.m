@@ -19,7 +19,7 @@
 // without accept, one whose types the Mac doesn't know, or one that picks
 // folders lets everything be chosen, with no menu.
 
-bool leafenMenusKorean(void);
+NSString *leafenShellWord(NSString *key);
 
 // WebKit's reading of the accept list (WKOpenPanelParametersPrivate).
 @interface WKOpenPanelParameters (LeafenWebKit)
@@ -28,8 +28,8 @@ bool leafenMenusKorean(void);
 - (NSArray<NSString *> *)_allowedFileExtensions;
 @end
 
-static NSString *leafenPanelSay(NSString *english, NSString *korean) {
-	return leafenMenusKorean() ? korean : english;
+static NSString *leafenPanelSay(NSString *key) {
+	return leafenShellWord(key);
 }
 
 // What the panel lets be chosen: files with these extensions (lower case,
@@ -83,28 +83,29 @@ static NSString *leafenFormatName(WKOpenPanelParameters *parameters, NSArray<NSS
 	NSArray<NSString *> *types = [parameters respondsToSelector:@selector(_acceptedMIMETypes)] ? parameters._acceptedMIMETypes : @[];
 	for (NSString *type in types) {
 		NSString *lower = type.lowercaseString;
-		if ([lower isEqualToString:@"image/*"]) kind = leafenPanelSay(@"Image Files", @"이미지 파일");
-		else if ([lower isEqualToString:@"audio/*"]) kind = leafenPanelSay(@"Audio Files", @"오디오 파일");
-		else if ([lower isEqualToString:@"video/*"]) kind = leafenPanelSay(@"Video Files", @"동영상 파일");
+		if ([lower isEqualToString:@"image/*"]) kind = leafenPanelSay(@"panel.imageFiles");
+		else if ([lower isEqualToString:@"audio/*"]) kind = leafenPanelSay(@"panel.audioFiles");
+		else if ([lower isEqualToString:@"video/*"]) kind = leafenPanelSay(@"panel.videoFiles");
 		NSArray *known = [UTType typesWithTag:lower tagClass:UTTagClassMIMEType conformingToType:nil];
 		BOOL named = NO;
 		for (UTType *each in known) named = named || each.tags[UTTagClassFilenameExtension].count > 0;
 		if (named || [lower hasSuffix:@"/*"]) valid++;
 	}
 	if ([parameters respondsToSelector:@selector(_acceptedFileExtensions)]) valid += parameters._acceptedFileExtensions.count;
-	if (valid > 1 || (valid == 1 && !kind && extensions.count > 1)) return leafenPanelSay(@"Custom Files", @"사용자 지정 파일");
+	if (valid > 1 || (valid == 1 && !kind && extensions.count > 1)) return leafenPanelSay(@"panel.customFiles");
 	if (kind) return kind;
 	NSString *extension = extensions.firstObject;
 	NSString *described = [UTType typeWithFilenameExtension:extension].localizedDescription;
 	if (described.length) return described;
-	return [NSString stringWithFormat:leafenPanelSay(@"%@ File (.%@)", @"%@ 파일(.%@)"), extension.uppercaseString, extension];
+	return [[leafenPanelSay(@"panel.extensionFile") stringByReplacingOccurrencesOfString:@"{{kind}}" withString:extension.uppercaseString]
+		stringByReplacingOccurrencesOfString:@"{{extension}}" withString:extension];
 }
 
 // leafenFormatMenu is the panel's 형식: row: what the input takes, then 모든 파일.
 static NSView *leafenFormatMenu(LeafenOpenPanelTypes *types, NSString *name) {
-	NSTextField *label = [NSTextField labelWithString:leafenPanelSay(@"Format:", @"형식:")];
+	NSTextField *label = [NSTextField labelWithString:leafenPanelSay(@"panel.format")];
 	NSPopUpButton *menu = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:NO];
-	[menu addItemsWithTitles:@[name, leafenPanelSay(@"All Files", @"모든 파일")]];
+	[menu addItemsWithTitles:@[name, leafenPanelSay(@"panel.allFiles")]];
 	[menu selectItemAtIndex:0];
 	menu.target = types;
 	menu.action = @selector(choseFormat:);

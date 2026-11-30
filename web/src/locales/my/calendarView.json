@@ -22,7 +22,7 @@
   },
   "gridAriaLabel": "{{title}} ပြက္ခဒိန်",
   "cell": {
-    "ariaLabel": "{{date}}၊ အရာ {{count}} ခု",
+    "ariaLabel_other": "{{date}}၊ အချက် {{count}} ခု",
     "newRowAriaLabel": "{{date}} တွင် အတန်းအသစ်"
   },
   "card": {

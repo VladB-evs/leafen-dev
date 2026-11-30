@@ -316,6 +316,16 @@
 .shell[data-side-row-peek-open="true"]:not([data-phone="true"]) > .main [data-topbar-action-rail] {
   display: none;
 }
+/* Its path's pieces keep the widths they have in that whole-window bar — the
+   pieces above at most 160px, the page's own name 240px, the private place
+   whole — and the peek's edge cuts the bar where it stands; they don't give
+   way to the room the peek leaves, as Notion's peek lies over its bar (seen
+   2026-11-30 at 1024, 768 and 640, dpr 1: the bar the window's width, its
+   pieces at their own widths under the peek). Squeezed to that room, the
+   page's name stood three letters wide at 768. */
+.shell[data-side-row-peek-open="true"]:not([data-phone="true"]) > .main [data-topbar-path] > * {
+  flex-shrink: 0;
+}
 
 /* A touch screen wider than a phone's keeps the app above the screen's
    bottom inset, the home bar's room: the page, its scroll and the sidebar end

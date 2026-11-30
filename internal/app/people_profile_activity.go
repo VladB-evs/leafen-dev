@@ -17,6 +17,10 @@ import (
 // reads only pages the reader may open now, so a profile shows nobody a
 // page, nor a collaboration, they couldn't see.
 
+// personActivityEventWindow and personPageCandidateLimit are the first
+// windows the person's events and pages are read in; personActivityLimit,
+// personActivityPageLimit and personPageLimit how many of those the reader
+// opens are kept: events listed, pages whose collaborators count, pages listed.
 const (
 	personActivityEventWindow   = 300
 	personActivityPageLimit     = 60
@@ -58,91 +62,23 @@ type storedPersonPageLabel struct {
 }
 
 // loadPersonWork reads the person's pages, their recent activity when the
-// workspace shows it, and the people they work with most.
+// workspace shows it, and the people they work with most. What the reader
+// may not open is left out before anything is counted, so it takes no place
+// of what they may (people_profile_work_reads.go): a cut of the person's 120
+// latest pages, and of their 300 latest events, made first once showed a
+// reader nothing of a person whose recent work was their own private pages.
 func loadPersonWork(app core.App, authorization workspaceAuthorization, personID string, withActivity bool) (
 	[]personPage, []personActivity, []string, error,
 ) {
 	params := dbx.Params{"workspaceId": authorization.WorkspaceID, "personId": personID}
-	events := []personActivity{}
-	// The pages they made and edited, and those they commented on — a database
-	// page's comments are its row's — newest first.
-	if err := app.DB().NewQuery(`
-		SELECT [[page_id]], [[kind]], [[occurred_at]] FROM (
-			SELECT [[page_id]], CASE [[interaction_type]] WHEN 'page.created' THEN 'created' ELSE 'edited' END AS [[kind]],
-				[[occurred_at]]
-			FROM {{leafen_page_interactions}}
-			WHERE [[workspace_id]] = {:workspaceId} AND [[user_id]] = {:personId}
-				AND [[interaction_type]] IN ('page.created', 'page.edited')
-			ORDER BY [[occurred_at]] DESC LIMIT {:limit})
-		UNION ALL
-		SELECT [[page_id]], [[kind]], [[occurred_at]] FROM (
-			SELECT CASE [[target_kind]] WHEN 'database_row' THEN [[target_id]] ELSE [[page_id]] END AS [[page_id]],
-				'commented' AS [[kind]], CAST((julianday([[created_at]]) - 2440587.5) * 86400000 AS INTEGER) AS [[occurred_at]]
-			FROM {{leafen_comments}}
-			WHERE [[workspace_id]] = {:workspaceId} AND [[author_id]] = {:personId} AND [[target_kind]] IN ('page', 'database_row')
-			ORDER BY [[created_at]] DESC LIMIT {:limit})
-		ORDER BY [[occurred_at]] DESC
-		LIMIT {:limit}
-	`).Bind(dbx.Params{"workspaceId": authorization.WorkspaceID, "personId": personID,
-		"limit": personActivityEventWindow}).All(&events); err != nil {
-		return nil, nil, nil, err
-	}
-	pages := []personPage{}
-	// The person's pages are read by their maker in the workspace, the trash,
-	// import and row marks after the row (+): SQLite, which has no statistics,
-	// took the (workspace, import) index and read the workspace's every page.
-	if err := app.DB().NewQuery(`
-		SELECT [[id]], [[updated]], [[title]], [[icon]], [[icon_type]], [[kind]] AS [[page_kind]], ` + viewBlockDatabasePageSQL + ` AS [[view_block]]
-		FROM {{leafen_pages}} [[page]]
-		WHERE [[workspace]] = {:workspaceId} AND [[created_by]] = {:personId} AND +[[in_trash]] = 0
-			AND [[deletion_job_id]] = '' AND +[[notion_import_staging]] = 0 AND COALESCE([[archived_at]], '') = ''
-			AND +[[data_source_id]] = '' AND [[database_template]] = 0
-		ORDER BY [[updated]] DESC, [[id]]
-		LIMIT {:limit}
-	`).Bind(dbx.Params{"workspaceId": authorization.WorkspaceID, "personId": personID,
-		"limit": personPageCandidateLimit}).All(&pages); err != nil {
-		return nil, nil, nil, err
-	}
-
-	// Which of the pages the reader may open, judged once each.
-	candidates := []string{}
-	seen := map[string]bool{}
-	for _, event := range events {
-		if !seen[event.PageID] && len(seen) < personActivityPageLimit {
-			seen[event.PageID] = true
-			candidates = append(candidates, event.PageID)
-		}
-	}
-	for _, page := range pages {
-		if !seen[page.PageID] {
-			seen[page.PageID] = true
-			candidates = append(candidates, page.PageID)
-		}
-	}
-	readable, err := readablePageIDs(app, authorization.PrincipalID, candidates)
+	reads := newPersonPageReads(app, authorization.PrincipalID)
+	shownPages, err := readPersonPagesShown(app, params, reads)
 	if err != nil {
 		return nil, nil, nil, err
 	}
-
-	shownPages := make([]personPage, 0, personPageLimit)
-	for _, page := range pages {
-		if readable[page.PageID] && len(shownPages) < personPageLimit {
-			shownPages = append(shownPages, page)
-		}
-	}
-	activity := make([]personActivity, 0, personActivityLimit)
-	worked := []string{}
-	for _, event := range events {
-		if !readable[event.PageID] {
-			continue
-		}
-		// The people they work with most are those who edit the same pages.
-		if event.Kind != "commented" && !slices.Contains(worked, event.PageID) {
-			worked = append(worked, event.PageID)
-		}
-		if withActivity && len(activity) < personActivityLimit {
-			activity = append(activity, event)
-		}
+	activity, worked, err := readPersonEventsShown(app, params, reads, withActivity)
+	if err != nil {
+		return nil, nil, nil, err
 	}
 	if err := labelPersonActivity(app, activity); err != nil {
 		return nil, nil, nil, err

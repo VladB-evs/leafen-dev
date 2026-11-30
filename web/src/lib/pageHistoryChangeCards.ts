@@ -1,30 +1,50 @@
 import type { PageHistoryChange } from "@/pageHistoryWire.generated";
 
 // An entry's changes as Notion's "버전의 모든 변경 사항 보기" lists them (seen
-// 2026-10-01): newest first, a run of edits one person made to one thing as
-// its latest, which the server keeps within each page it reads.
+// 2026-10-01): newest first, a run of edits one maker made to one thing as
+// its latest, which the server keeps within each page it reads. Beside the
+// words' changes, a page's making and the page or block whose blocks were
+// added or deleted are listed themselves (`itself`, seen 2026-11-29).
 
 /**
- * The changes, newest first, with each run one person made to one thing kept
+ * The changes, newest first, with each run one maker made to one thing kept
  * as its latest: edits to a block until another change to it, as a move or a
- * type change. Type changes and deletions stay each.
+ * type change. A maker is a person by hand or through one connection: an
+ * integration's edits to a block a person then edits stay apart, as Notion's
+ * (seen 2026-11-29). Type changes and deletions stay each.
  */
 function coalescePageHistoryChanges(changes: readonly PageHistoryChange[]) {
+  const maker = (change: PageHistoryChange) => `${change.actorId}\u0000${change.connectionKind ?? ""}\u0000${change.connectionName ?? ""}`;
+  // A maker who renamed the page lists no change of its blocks besides, as
+  // the server keeps them.
+  const renamed = new Set(changes.filter((change) => change.kind === "renamed").map(maker));
   const kept: PageHistoryChange[] = [];
-  // The runs still open, by block and then by kind and person.
-  const open = new Map<string, Set<string>>();
+  // The runs still open, by block and then by kind and maker, each at its change kept.
+  const open = new Map<string, Map<string, number>>();
   for (const change of changes) {
-    const run = `${change.kind}\u0000${change.actorId}`;
+    if (change.kind === "pageEdited" && change.itself === "list" && renamed.has(maker(change))) continue;
+    const run = `${change.kind}\u0000${maker(change)}`;
     const merges = change.kind !== "typeChanged" && !change.deleted;
     // The thing changed: a block, or a database's property or view.
     const thing = `${change.blockId}\u0000${change.itemId ?? ""}`;
-    if (merges && open.get(thing)?.has(run)) continue;
+    const at = merges ? open.get(thing)?.get(run) : undefined;
+    if (at !== undefined) {
+      const itself = mergedItself(kept[at].itself, change.itself);
+      if (itself !== kept[at].itself) kept[at] = { ...kept[at], itself };
+      continue;
+    }
     // Another change to a block ends its other runs.
-    if (thing !== "\u0000" || !merges || !open.has(thing)) open.set(thing, new Set());
-    if (merges) open.get(thing)?.add(run);
+    if (thing !== "\u0000" || !merges || !open.has(thing)) open.set(thing, new Map());
+    if (merges) open.get(thing)?.set(run, kept.length);
     kept.push(change);
   }
   return kept;
+}
+
+/** A merged change's `itself`: words changed in either read as the words', and a making stays the making. */
+function mergedItself(kept: PageHistoryChange["itself"], merged: PageHistoryChange["itself"]) {
+  if (!kept || !merged) return undefined;
+  return kept === "made" || merged === "made" ? "made" as const : kept;
 }
 
 /** The changes read so far with the next page of them, a run across the pages kept once. */
@@ -44,6 +64,9 @@ export function pageHistoryChangeKey(change: PageHistoryChange) {
  */
 export function pageHistoryChangeTarget(change: PageHistoryChange, blockIds: ReadonlySet<string>) {
   if (change.kind === "renamed") return { kind: "title" } as const;
+  // A page's making shows at its title; a page's or block's list of blocks
+  // can't be shown, as Notion's says (seen 2026-11-29).
+  if (change.itself) return change.itself === "made" ? { kind: "title" } as const : null;
   // A database taken off the page edits it with nothing left to mark: the
   // version shows as it is, as Notion's (seen 2026-11-07).
   if (change.kind === "pageEdited" && change.deleted) return { kind: "page" } as const;

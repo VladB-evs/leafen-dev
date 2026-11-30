@@ -113,9 +113,9 @@ func (r *durableJobRunner) createWorkspaceImportBatch(event *core.RequestEvent) 
 			return err
 		}
 		// A place held for a while takes the batch's files once that is done (workspace_import_held.go).
-		if err := authorizeWorkspaceImportPlace(txApp, user.Id, workspaceID, workspaceImportInput{
+		if err := authorizeWorkspaceImportAdmissionPlace(txApp, user.Id, workspaceID, workspaceImportAdmission{Input: workspaceImportInput{
 			ParentPageID: input.ParentPageID, TeamspaceID: input.TeamspaceID, DataSourceID: input.DataSourceID,
-		}); err != nil && !workspaceImportHeldWaits(err) {
+		}}); err != nil && !workspaceImportHeldWaits(err) {
 			return err
 		}
 		existing, err := loadStoredJobByRequest(txApp, user.Id, input.RequestID)

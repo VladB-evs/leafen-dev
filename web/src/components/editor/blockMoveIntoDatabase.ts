@@ -3,6 +3,7 @@ import type { GraphBlock, GraphOperation } from "@/contentGraph";
 import { graphTextBlockTypes } from "@/contentGraphWire.generated";
 import { movePageIntoDatabase } from "@/databaseRowPageApi";
 import { i18next } from "@/i18n";
+import { keepBlockTexts, type KeptBlockTextsBack } from "@/lib/blockTextKept";
 import { createBlockMoveService } from "@/lib/blockMoveService";
 import { sendContentGraphChange } from "@/lib/contentGraphSend";
 import { createDatabaseDeletedPropertiesSurface } from "@/lib/databaseDeletedProperties";
@@ -14,15 +15,18 @@ import { fullPageDatabaseSource } from "@/lib/relationDatabaseSearch";
 import { graphsDrawn, holdRowsShown, rowsDrawn, withoutRows, withoutRowsWhereDrawn, withRowsAsDrawn } from "@/lib/rowsShownAtPress";
 import { withPageAsRow, withPagesUnder } from "@/components/pagesIntoDatabase";
 import type { Bootstrap, Page } from "@/types";
-import { askMovedOffCaret, landMovedOffCaret } from "./blockMoveCaret";
+import { askMovedOffCaret, landMovedOffCaret, type MovedOffCaret } from "./blockMoveCaret";
 import { blockPlaces, blocksDrawn, showBlocksBack, showBlocksGone } from "./blockMoveHistory";
 import { editorBlockChildren, editorDescendantIds } from "./editorBlockIndex";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import type { CaretLanding } from "./focus";
 import { isPageBlock } from "./nativeEditorGraphAdapter";
+import { hidePassingPages } from "./pagesCarriedAhead";
 import {
   dropNativeEditorCommand, joinCommittedNativeEditorCommand, landingNativeEditorCommand, startNativeEditorCommand,
 } from "./nativeEditorUndoOwner";
+import type { CommandAhead } from "./nativeEditorCommandSteps";
+import { blockMoveRefusal, putTurnedLinesBack } from "./turnedLinesBack";
 
 /**
  * Blocks moved into a full-page database become its rows, as Notion's do
@@ -47,8 +51,8 @@ import {
  * database the blocks stand as its rows, by their words, where the server
  * puts them — held over every read until the server moved them. The server's
  * work goes on behind; refused, the blocks come back where they stood (those
- * made pages stay pages), their rows go, the pages are back in the sidebar,
- * the notice goes and the failure is said.
+ * made pages lines again), their rows go, the pages are back in the sidebar,
+ * the notice goes and why it failed is said.
  */
 
 const BECOME_ROWS = new Set<string>([...graphTextBlockTypes, "divider"]);
@@ -70,11 +74,13 @@ export function blocksMoveDatabase(graph: NativeEditorGraphAdapter["graph"], blo
  * What a block move's list leaves out for the blocks moving: databases where
  * they are or hold one (blocksMoveDatabase), and the pages moving with them —
  * a sub-page among them or in one of them, which can't take itself
- * (BlockMoveInput.movingPageIds).
+ * (BlockMoveInput.movingPageIds). A database chosen takes them as its rows,
+ * locked or not (BlockMoveInput.intoItems).
  */
 export function blocksMoving(graph: NativeEditorGraphAdapter["graph"], blockIds: readonly string[], pages: readonly Page[]) {
   const moving = editorDescendantIds(graph, blockIds);
   return {
+    intoItems: true,
     databaseMoving: blocksMoveDatabase(graph, blockIds, pages),
     movingPageIds: graph.blocks.filter((block) => moving.has(block.id) && isPageBlock(block)).map((block) => block.id),
   };
@@ -157,6 +163,15 @@ export async function moveBlocksIntoDatabase(
   const flush = async () => {
     if (sync && !(await sync.flush())) throw new Error("The page's changes could not be saved.");
   };
+  // The lines made pages and the pages made around blocks only pass through this page (hidePassingPages). Nor
+  // are the latter drawn in its body: their blocks, read meanwhile, showed for some 50 ms as the block went in
+  // and at ⌘⇧Z (2026-11-29).
+  const hidePassing = (wrapperIds: Iterable<string>) => {
+    const around = new Set(wrapperIds), pages = hidePassingPages(context, [...turned, ...around], async () => sync?.flush());
+    const drawn = around.size ? holdRowsShown(store, (now) => now.blocks.some(({ id }) => around.has(id))
+      ? { ...now, blocks: now.blocks.filter(({ id }) => !around.has(id)) } : now, (now) => now, true) : null;
+    return { done: () => { drawn?.(); pages?.done(); } };
+  };
   // The title's caret is asked for as what moves them begins (`land`), what
   // is typed till then typed there (caretOnceAnswered).
   const caretAtTitle = (land: CaretLanding) => land({ key: `title:${sourcePageId}`, position: "start" });
@@ -235,7 +250,12 @@ export async function moveBlocksIntoDatabase(
   // it go, or its rows and theirs redrew the page against each other with no end (2026-11-22: a line moved
   // into a database, then ⌘Z at once, overflowed the stack; showBlocksGone's blocks yield the same way).
   let goingIn: { moved: () => void } | null = null;
+  // Text that leaves this page with them, kept for the undo of what was typed in it (blockTextKept.ts): what
+  // stands inside a line made a row, and blocks going into a page made around them, which coming back brings.
+  let keptText: KeptBlockTextsBack | null = null;
   const showGoingIn = (wrappers: ReadonlyMap<string, string>) => {
+    keptText = keepBlockTexts(adapter.collaborationDocument, drawnBlocks.map(({ id }) => id));
+    const passing = hidePassing(wrappers.values());
     const gone = showBlocksGone(store, adapter, blockIds);
     listPages(false);
     let holds: ((refused?: boolean) => void)[] = [];
@@ -245,8 +265,10 @@ export async function moveBlocksIntoDatabase(
     if (source) showRows(source.id);
     const shown = {
       showRows: (dataSourceId: string) => { if (!holds.length) showRows(dataSourceId); },
-      moved: () => { gone?.moved(); for (const release of holds) release(); },
+      moved: () => { gone?.moved(); for (const release of holds) release(); passing?.done(); },
+      // Refused, they are let go once the blocks are back as they were (settled).
       refused: () => { gone?.refused(); for (const release of holds) release(true); listPages(true); },
+      settled: () => passing?.done(),
     };
     goingIn = shown;
     return shown;
@@ -265,25 +287,37 @@ export async function moveBlocksIntoDatabase(
   const showComingBack = () => {
     goingIn?.moved();
     goingIn = null;
+    const passing = hidePassing(rowIds.flatMap(({ rowId, wrapped }) => wrapped ? [rowId] : []));
     const rows = rowsDrawn(store, rowIds.map(({ rowId }) => rowId));
     const release = showBlocksBack(store, adapter, drawnBlocks, places, new Set(rowIds.flatMap(({ rowId, wrapped }) => wrapped ? [rowId] : [])),
       { shown: withoutRowsWhereDrawn(rows), undo: withRowsAsDrawn(rows) });
     listPages(true);
     let back = true;
     return {
-      moved: () => { if (!back) return; back = false; release(turned.length ? drawnBlocks.map((block) => asTurned.get(block.id) ?? block) : false); },
-      refused: () => { if (back) listPages(false); back = false; release(true); },
+      moved: () => { if (!back) return; back = false; release(turned.length ? drawnBlocks.map((block) => asTurned.get(block.id) ?? block) : false); passing?.done(); },
+      refused: () => { if (back) listPages(false); back = false; release(true); passing?.done(); },
+      settled: () => passing?.done(),
+      // The move in not done after all, they stand as the page has them.
+      letGo: () => { back = false; release(); passing?.done(); },
     };
   };
-  const step = async (forward: boolean) => {
+  // A ⌘Z pressed before the blocks are in shows them back at its key, its caret asked for then, and the step takes
+  // that over once they are in (landingNativeEditorCommand's `ahead`), as a move to another page does.
+  type ComingBack = { asked: MovedOffCaret; shown: ReturnType<typeof showComingBack> };
+  const backAhead: CommandAhead<ComingBack> = {
+    show: (forward) => forward ? null : { asked: askMovedOffCaret(false, !chosen), shown: showComingBack() },
+    drop: ({ shown }) => shown.letGo(),
+  };
+  const step = async (forward: boolean, early?: ComingBack) => {
     // The caret it leaves, asked for at its key, by the rule a move to another page keeps (askMovedOffCaret).
-    const asked = askMovedOffCaret(forward, !chosen);
+    const asked = early?.asked ?? askMovedOffCaret(forward, !chosen);
     const wrappers = forward ? freshWrappers() : new Map<string, string>();
-    const shown = forward ? showGoingIn(wrappers) : showComingBack();
+    const shown = forward ? showGoingIn(wrappers) : early?.shown ?? showComingBack();
     try {
       if (forward) await goIn(wrappers);
       else {
         await goBack();
+        await keptText?.([...editorDescendantIds(graph, wrapped)]);
         // Lines made pages stay shown as lines till the page's history takes them back (asTurned).
         if (!turned.length) shown.moved();
       }
@@ -297,16 +331,18 @@ export async function moveBlocksIntoDatabase(
       shown.moved();
       landMovedOffCaret(asked, caretAtTitle, chosen ? { pageId: sourcePageId, blockIds } : undefined);
       return true;
-    } catch {
+    } catch (error) {
       asked.land?.(null);
       shown.refused();
-      context.onStatus?.(i18next.t("blockMoveToDialog:toast.moveFailed"), "error");
+      context.onStatus?.(blockMoveRefusal(error), "error");
       await sync?.reread();
+      shown.settled();
       return false;
     }
   };
   // One ⌘Z from the moment it starts: one pressed before the blocks are in
-  // waits for them (landingNativeEditorCommand). Blocks made pages first go
+  // shows them back at its key and takes them back once they are
+  // (landingNativeEditorCommand, backAhead). Blocks made pages first go
   // back with it, or alone when the move didn't happen. All of it shows at
   // the press (showGoingIn). The move, its ⌘Z and its ⌘⇧Z leave the caret
   // by the rule a move to another page keeps (blockMoveCaret.ts): gone in or
@@ -316,10 +352,12 @@ export async function moveBlocksIntoDatabase(
   const asked = askMovedOffCaret(true, !chosen);
   const wrappers = freshWrappers();
   const shown = showGoingIn(wrappers);
-  const command = turned.length > 0 ? landingNativeEditorCommand(() => Promise.resolve(true)) : null;
-  const started = command ? null : startNativeEditorCommand(scope, key);
+  const command = turned.length > 0 ? landingNativeEditorCommand(() => Promise.resolve(true), backAhead) : null;
+  const started = command ? null : startNativeEditorCommand(scope, key, backAhead);
   if (command) {
     adapter.changeType(turned, "child_page");
+    // Listed here as the change made them, they are hidden at once (hidePassing).
+    context.showPagesAhead?.();
     for (const block of blocksDrawn(adapter.graph, turned)) asTurned.set(block.id, block);
     joinCommittedNativeEditorCommand(scope, command.step);
   }
@@ -337,15 +375,17 @@ export async function moveBlocksIntoDatabase(
     // Read again with the blocks gone and the rows in, nothing is held any more.
     await settle().catch(() => undefined);
     shown.moved();
-  }, async () => {
+  }, async (error: unknown) => {
     command?.fail();
     started?.fail();
     shown.refused();
     dismiss?.();
-    context.onStatus?.(i18next.t("blockMoveToDialog:toast.moveFailed"), "error");
-    // Those that went in come back; blocks made pages stay pages here.
+    context.onStatus?.(blockMoveRefusal(error), "error");
+    // Those that went in come back, and lines made pages are lines again (putTurnedLinesBack).
     await goBack().catch(() => undefined);
     await settle().catch(() => undefined);
+    if (command) putTurnedLinesBack(adapter, scope, command.step, drawnBlocks);
+    shown.settled();
   });
   const page = blockIds.length === 1 && isPageBlock(blockOf(blockIds[0]))
     ? context.pages.find((candidate) => candidate.id === blockIds[0]) : undefined;

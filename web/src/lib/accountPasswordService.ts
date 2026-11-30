@@ -4,10 +4,11 @@ import type { Session } from "@/types";
 import { saveSessionIfCurrent } from "./authSessionStore";
 import { handOverSignIn } from "./signedOutResponse";
 
-export type AccountPasswordTransport = Pick<typeof api, "changeAccountPassword">;
+export type AccountPasswordTransport = Pick<typeof api, "changeAccountPassword" | "setAccountPassword">;
 
 export const apiAccountPasswordTransport: AccountPasswordTransport = {
   changeAccountPassword: (session, input) => api.changeAccountPassword(session, input),
+  setAccountPassword: (session, input) => api.setAccountPassword(session, input),
 };
 
 export function createAccountPasswordService(
@@ -23,6 +24,11 @@ export function createAccountPasswordService(
         if (!await saveSessionIfCurrent(session, nextSession)) throw new DOMException("Login changed.", "AbortError");
         return nextSession;
       });
+    },
+    // A first password, where nobody knows one: every sign-in stays.
+    async choose(session: Session, input: AccountPasswordChangeInput) {
+      await transport.setAccountPassword(session, input);
+      return session;
     },
   };
 }

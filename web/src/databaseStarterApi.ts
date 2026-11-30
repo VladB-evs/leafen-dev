@@ -1,6 +1,7 @@
 import { request } from "@/apiTransport";
 import { databaseStarterOperations, type DatabaseStarterApplyInput, type DatabaseStarterSourceViewsResponse, type DatabaseStarterApplyResponse, type DatabaseStarterUsedResponse } from "@/databaseStarterWire.generated";
 import type { Session } from "@/types";
+import { viewsRead } from "@/lib/viewConfigRead";
 
 export function applyDatabaseStarter(session: Session, pageId: string, input: DatabaseStarterApplyInput, signal?: AbortSignal) {
   return request<DatabaseStarterApplyResponse>(databaseStarterOperations.apply.path.replace("{pageId}", encodeURIComponent(pageId)),
@@ -10,8 +11,9 @@ export function applyDatabaseStarter(session: Session, pageId: string, input: Da
 export function readDatabaseStarterSourceViews(session: Session, containerId: string, dataSourceId: string, cursor: string | undefined, signal: AbortSignal) {
   const query = new URLSearchParams({ dataSourceId });
   if (cursor) query.set("cursor", cursor);
+  // Each view's settings as this app reads them, whoever wrote them (viewConfigRead).
   return request<DatabaseStarterSourceViewsResponse>(databaseStarterOperations.sourceViews.path.replace("{containerId}", encodeURIComponent(containerId)) + "?" + query,
-    { signal }, session);
+    { signal }, session).then((answer) => ({ ...answer, views: viewsRead(answer.views) }));
 }
 
 /** The templates the page holding a new database already shows (database_starter_origin.go). */

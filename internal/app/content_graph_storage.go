@@ -20,7 +20,9 @@ import (
 // shows while that page opens to lay its head as the page will
 // (web lib/publicOpeningShape.ts, as public_opening_shape.go says a page's);
 // each is left out while unset (json_patch drops a null). Whether its page's body holds any
-// block is what its icon shows without an icon of its own, as a page's does.
+// block is what its icon shows without an icon of its own, as a page's does;
+// its body's revision, which each body change moves on, is what an open
+// view reads its body's words again by (a card's "페이지 콘텐츠", a feed post).
 // A Notion person or integration a migration kept stands as its maker, and
 // as its last editor while it is as the migration left it, for the account
 // its record keeps (notion_imported_authors.go).
@@ -44,6 +46,7 @@ const graphRowPayloadColumn = `json_patch(json_object('id', [[row]].[[id]], 'dat
 						WHERE [[content_block]].[[owner]] = [[row]].[[owner]] AND [[content_block]].[[page_id]] = [[row]].[[id]]
 					) THEN 'true' ELSE 'false' END)),
 					json_object('lockedForMe', CASE WHEN COALESCE([[row_record]].[[is_locked]], FALSE) THEN json('true') END,
+						'bodyRevision', NULLIF([[page]].[[body_snapshot_revision]], 0),
 						'fullWidth', CASE WHEN COALESCE([[row_record]].[[full_width]], FALSE) THEN json('true') END,
 						'smallText', CASE WHEN COALESCE([[row_record]].[[small_text]], FALSE) THEN json('true') END))`
 

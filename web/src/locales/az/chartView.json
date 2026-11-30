@@ -31,7 +31,8 @@
     "donut": "Halqa",
     "number": "Rəqəm"
   },
-  "dateRangeDays": "{{count}} gün",
+  "dateRangeDays_one": "{{count}} gün",
+  "dateRangeDays_other": "{{count}} gün",
   "empty": "Boş",
   "legend": "Diaqram leqendası",
   "missingProperty": "saxlanmış xüsusiyyət",

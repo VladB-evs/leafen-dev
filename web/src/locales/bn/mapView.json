@@ -4,6 +4,7 @@
   "roleDescription": "মানচিত্র",
   "zoomIn": "জুম ইন করুন",
   "zoomOut": "জুম আউট করুন",
-  "pinLimit": "{{count}}টি স্থানের মধ্যে প্রথম {{shown}}টি দেখানো হচ্ছে",
+  "pinLimit_one": "{{count}}টি স্থানের মধ্যে প্রথম {{shown}}টি দেখানো হচ্ছে",
+  "pinLimit_other": "{{count}}টি স্থানের মধ্যে প্রথম {{shown}}টি দেখানো হচ্ছে",
   "naturalEarth": "ন্যাচারাল আর্থ"
 }

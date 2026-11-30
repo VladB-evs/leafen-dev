@@ -139,7 +139,7 @@ func registerMCPPageTools(
 ) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-fetch", Title: "Fetch Leafen content",
-		Description: "Fetch one page, database or block by ID or address, collection:// data source, or view:// saved view from the fixed Notion-compatible connection scope. The answer names what was read in metadata.type and wraps it in text as Notion's fetch does: a page's ancestors, properties (a database page's as SQLite values, followed by its data source's SQLite table), icon and Markdown content, and with include_discussions its open discussions; a database's data sources and views; a data source's configurable state and SQLite table; a view's configuration; a block's words and the blocks it holds. " +
+		Description: "Fetch one page, database or block by ID or address, collection:// data source, or view:// saved view from the fixed Notion-compatible connection scope. The answer names what was read in metadata.type and wraps it in text as Notion's fetch does: a page's ancestors, properties (a database page's as SQLite values, followed by its data source's SQLite table), icon and Markdown content, and with include_discussions its open discussions; a database's data sources and views; a data source's configurable state and SQLite table; a view's configuration; a block's words and the blocks it holds; a page's or a block's answer opens with the time of its last edit, which changes only when it does. " +
 			"Pages use Leafen page Markdown; pass " + notionPageMarkdownSpecURI + " as id to read its specification. " +
 			"Uploaded files are named by stable notion-file-block:// addresses: keep them as written when editing or copying Markdown; notion-get-file-download-urls, or include_file_urls (a references map), gives their download addresses.",
 		Annotations: readOnly,
@@ -253,7 +253,7 @@ func fetchMCPPage(
 	if !mcpInWorkspace(app, workspaceID, authorization.Workspace.WorkspaceID) {
 		return nil, mcpFetchOutput{}, mcpDenied("that page isn't in workspace_id's workspace")
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: authorization.Workspace.WorkspaceID,
 	}, permissionWorkspaceRead)
 	if err != nil || authorization.Workspace.WorkspaceID != workspace.WorkspaceID {
@@ -374,6 +374,7 @@ func updateMCPPage(
 		return nil, mcpPageMutationOutput{}, err
 	}
 	prepare := mcpMarkdownWritePrepare(authority, &reader, input.CreatedBody, input.PreserveInternalLinks)
+	change.reread = notionMarkdownRereaderFor(app, reader, pageID, pageID)
 	mcpBringPageUploads(app, authority, authorize, input) // uploads from other workspaces (mcp_file_attach.go)
 	result, err := persistence.replacePageMarkdown(ctx, app, pageMarkdownReplacement{
 		PrincipalID: authority.PrincipalID, PublicPageID: pageID, MutationID: mutationID,
@@ -426,7 +427,7 @@ func mcpPageMarkdownError(err error) error {
 	requestError := &graphRequestError{}
 	markdownRequest, markdownPlan, markdownMatch := pageMarkdownRequestError{}, pageMarkdownPlanError{}, pageMarkdownMatchError{}
 	switch {
-	case errors.Is(err, errMCPScopeDenied), errors.Is(err, errMCPToolInvalid), errors.Is(err, errMCPPageMissing):
+	case errors.Is(err, errMCPScopeDenied), errors.Is(err, errMCPToolInvalid), errors.Is(err, errMCPPageMissing), errors.Is(err, errMCPPageBusy):
 		// A refusal that says why already, as it was made.
 		return err
 	case isDLPPolicyDecisionError(err):
@@ -441,6 +442,11 @@ func mcpPageMarkdownError(err error) error {
 			return errMCPMutationIDReused
 		case requestError.status == http.StatusNotFound:
 			return errMCPPageMissing
+		case requestError.precondition && requestError.message == wikiDatabaseKeptMessage:
+			return mcpInvalid("%s", mcpWikiBodyKept)
+		case requestError.precondition:
+			// A state the change waits on, not a page changed meanwhile (mcp_refused_failure.go).
+			return mcpGraphReason(errMCPToolInvalid, err)
 		case requestError.status == http.StatusConflict:
 			return errMCPCursorConflict
 		case requestError.code == errorCodeGraphReferenceInvalid:
@@ -458,8 +464,8 @@ func mcpPageMarkdownError(err error) error {
 // when given), the page out of the trash.
 func authorizeMCPPageWrite(txApp core.App, authority mcpAuthority, workspaceID, pageID string) (pageAuthorization, error) {
 	current, err := authorizePageBody(txApp, authority.PrincipalID, pageID, permissionWorkspaceWrite)
-	if isPermissionDenied(err) {
-		return pageAuthorization{}, errMCPCantChange
+	if refused, answer := mcpPageWrite(txApp, authority, pageID, err, false, mcpPageBodyTarget); isPermissionDenied(err) && refused {
+		return pageAuthorization{}, answer
 	}
 	if err != nil {
 		return pageAuthorization{}, err
@@ -470,7 +476,7 @@ func authorizeMCPPageWrite(txApp core.App, authority mcpAuthority, workspaceID, 
 	if workspaceID := strings.TrimSpace(workspaceID); !mcpInWorkspace(txApp, workspaceID, current.Workspace.WorkspaceID) {
 		return pageAuthorization{}, mcpDenied("that page isn't in workspace_id's workspace")
 	}
-	workspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: current.Workspace.WorkspaceID,
 	}, permissionWorkspaceWrite)
 	if err != nil || workspace.WorkspaceID != current.Workspace.WorkspaceID {
@@ -479,6 +485,9 @@ func authorizeMCPPageWrite(txApp core.App, authority mcpAuthority, workspaceID, 
 	if trashed, err := pageInTrashPath(txApp, pageID); err != nil {
 		return pageAuthorization{}, err
 	} else if trashed {
+		if _, answer := mcpPageWrite(txApp, authority, pageID, pageInTrashError(), false, mcpPageBodyTarget); answer != nil {
+			return pageAuthorization{}, answer
+		}
 		return pageAuthorization{}, graphNotFoundError()
 	}
 	return current, nil

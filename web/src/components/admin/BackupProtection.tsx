@@ -47,9 +47,8 @@ export function BackupProtection({ session, schedule, onSchedule, askCode, onCod
   const mounted = useRef(true);
   const protection = schedule.protection;
   const protectedNow = protection.code || protection.password;
-  // Backups made before stay unsealed until enough new ones replace them.
-  const firstSealed = schedule.snapshots > 0
-    ? t("protection.firstSealedOlder", { count: schedule.keep }) : t("protection.firstSealed");
+  // Backups made before are sealed in place by the next backup.
+  const firstSealed = schedule.snapshots > 0 ? t("protection.firstSealedEarlier") : t("protection.firstSealed");
 
   useEffect(() => {
     mounted.current = true;

@@ -152,7 +152,7 @@ func disconnectWorkspaceConnection(event *core.RequestEvent) error {
 	}
 	workspaceID := strings.TrimSpace(event.Request.PathValue("workspaceId"))
 	grantID := strings.TrimSpace(event.Request.PathValue("grantId"))
-	err := event.App.RunInTransaction(func(txApp core.App) error {
+	disconnect := func(txApp core.App) error {
 		authorization, err := authorizeWorkspace(txApp, user.Id, workspaceID, permissionWorkspaceRead)
 		if err != nil {
 			return err
@@ -174,7 +174,17 @@ func disconnectWorkspaceConnection(event *core.RequestEvent) error {
 			ActorID: user.Id, Action: "connection.disconnect", TargetType: "connection", TargetID: grant.ID,
 			Metadata: map[string]any{"clientId": grant.ClientID}, OccurredAt: now,
 		})
-	})
+	}
+	// The connection's access ends at once, as the screen's confirmation
+	// says: a key's call asks its person once it would be disconnected
+	// (user_key_acting_ask.go).
+	err := rehearseBeforeAsking(event, disconnect)
+	if err == nil {
+		if asked, askErr := askBeforeActing(event); asked {
+			return askErr
+		}
+		err = event.App.RunInTransaction(disconnect)
+	}
 	if err != nil {
 		return workspaceConnectionError(event, err, "disconnect")
 	}

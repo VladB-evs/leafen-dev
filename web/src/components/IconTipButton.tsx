@@ -183,20 +183,17 @@ function settingNameBox(info: HTMLElement): PopoverRect {
  * The same dark tip for a whole card, as Notion's on an automation's
  * condition (seen 2026-11-10): what the card says, centred 6px under it once
  * the pointer has stayed on it 0.4s, its lines wrapped at 300px. `enter`
- * takes the card and its words; a press or leaving it hides the tip.
- * A dim menu row's reason sits before the row instead, level with it and
- * wrapped at the row's width (`placement: "left"`, `maxWidth: "anchor"`).
+ * takes the card and its words; a press or leaving it hides the tip. A dim
+ * menu row's reason is the one rule of dimmedRowTips.ts.
  */
-export function useHoverTip({ delay = 400, maxWidth = 300, placement = "bottom" }: {
-  delay?: number; maxWidth?: number | "anchor"; placement?: "bottom" | "left";
-} = {}) {
+export function useHoverTip({ delay = 400, maxWidth = 300 }: { delay?: number; maxWidth?: number } = {}) {
   const [shown, setShown] = useState<{ anchor: PopoverRect; label: string } | null>(null);
   const [waiting, setWaiting] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const tipRef = useRef<HTMLSpanElement>(null);
   const anchor = shown?.anchor ?? null;
-  const place = usePopoverPlacement(tipRef, anchor ? () => tipRequest(anchor, placement, 6) : null,
-    [anchor, placement], undefined, false);
+  const place = usePopoverPlacement(tipRef, anchor ? () => tipRequest(anchor, "bottom", 6) : null,
+    [anchor], undefined, false);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const leave = () => {
     window.clearTimeout(timer.current);
@@ -214,7 +211,7 @@ export function useHoverTip({ delay = 400, maxWidth = 300, placement = "bottom" 
   useTipPress(waiting || shown !== null, leave);
   const tip = shown && typeof document !== "undefined" ? createPortal(
     <span ref={tipRef} className={styles.tip} role="tooltip"
-      style={{ ...popoverPlacementStyle(place), maxWidth: maxWidth === "anchor" ? shown.anchor.right - shown.anchor.left : maxWidth, whiteSpace: "normal" }}>{shown.label}</span>,
+      style={{ ...popoverPlacementStyle(place), maxWidth, whiteSpace: "normal" }}>{shown.label}</span>,
     document.body,
   ) : null;
   return { enter, leave, tip };

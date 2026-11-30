@@ -100,7 +100,13 @@ func listPageHistoryChanges(event *core.RequestEvent) error {
 		if err != nil {
 			return err
 		}
-		// A person's run of edits to one thing reads as its latest, as the
+		// Changes that reach the history's first version list the page's making.
+		if since.VersionCursor == 0 && low <= 1 {
+			if changes, err = withPageHistoryMaking(txApp, pageID, since, changes); err != nil {
+				return err
+			}
+		}
+		// A maker's run of edits to one thing reads as its latest, as the
 		// history panel lists it; coalesce=false keeps every change, for
 		// get-version-changes' first edits and contributors.
 		if event.Request.URL.Query().Get("coalesce") != "false" {
@@ -119,6 +125,13 @@ func listPageHistoryChanges(event *core.RequestEvent) error {
 		}
 		// What names a page closed to this reader (content_graph_reader_mentions.go).
 		historyChangesAsRead(txApp, user.Id, changes)
+		// What each change's words read as, for a preview coloring them by
+		// maker (page_history_change_words.go).
+		if event.Request.URL.Query().Get("words") == "true" {
+			if err := fillPageHistoryChangeWords(txApp, user.Id, pageID, start, low, through, since.VersionCursor, version.VersionCursor, changes); err != nil {
+				return err
+			}
+		}
 		response = pageHistoryChangesResponse{
 			PageID: pageID, VersionID: versionID, SinceID: sinceID,
 			Changes: changes, ActorProfiles: profiles,
@@ -155,7 +168,7 @@ func pageHistoryChangesBetween(app core.App, pageID string, start, low, through 
 	}
 	versions := []storedPageHistoryVersion{}
 	if err := app.DB().NewQuery(`
-		SELECT [[id]],[[page_id]],[[version_cursor]],[[actor_id]],[[source]],[[created_at]]
+		SELECT [[id]],[[page_id]],[[version_cursor]],[[actor_id]],[[source]],[[created_at]],[[connection_name]],[[connection_id]]
 		FROM {{leafen_page_history_versions}}
 		WHERE [[page_id]]={:pageId} AND [[version_cursor]]>={:low} AND [[version_cursor]]<={:through}
 		ORDER BY [[version_cursor]]
@@ -202,6 +215,7 @@ func pageHistoryChangesBetween(app core.App, pageID string, start, low, through 
 				return
 			}
 			change.VersionID, change.ActorID, change.CreatedAt = version.ID, version.ActorID, version.CreatedAt
+			change.ConnectionName, change.ConnectionKind = version.ConnectionName, pageHistoryConnectionKind(version.ConnectionID)
 			changes = append(changes, change)
 		}
 		switch event.Kind {
@@ -209,6 +223,15 @@ func pageHistoryChangesBetween(app core.App, pageID string, start, low, through 
 			envelope, err := pageHistoryEventPayload(event.Payload)
 			if err != nil {
 				return nil, err
+			}
+			// The page and blocks whose blocks the version added or deleted
+			// (page_history_block_list_changes.go), as Notion orders them.
+			added, deleted, err := reader.listChanges(envelope.GraphDeltas, version.VersionCursor, pageHistoryConnectionKind(version.ConnectionID))
+			if err != nil {
+				return nil, err
+			}
+			for _, change := range added {
+				add(change)
 			}
 			for _, delta := range envelope.GraphDeltas {
 				blockChanges, err := reader.blockChanges(delta, version.VersionCursor)
@@ -218,6 +241,9 @@ func pageHistoryChangesBetween(app core.App, pageID string, start, low, through 
 				for _, change := range blockChanges {
 					add(change)
 				}
+			}
+			for _, change := range deleted {
+				add(change)
 			}
 			sources := make([]string, 0, len(envelope.Databases))
 			for sourceID := range envelope.Databases {
@@ -281,6 +307,13 @@ func pageHistoryChangesBetween(app core.App, pageID string, start, low, through 
 				}
 				change := pageHistoryChangeWire{Kind: pageHistoryChangeEdited, BlockID: delta.BlockID}
 				if found {
+					// A block its write removes lists the removal alone
+					// (page_history_change_removals.go).
+					if removed, err := reader.removedByWrite(version, delta.BlockID, span); err != nil {
+						return nil, err
+					} else if removed {
+						continue
+					}
 					change.BlockType = span.Type
 				}
 				add(change)
@@ -330,27 +363,45 @@ func pageHistoryComparablePage(state pageHistoryPageState) any {
 }
 
 // coalescePageHistoryChanges keeps, of changes listed newest first, the
-// latest of each run one person made to one thing: edits to a block until
-// another change to it, as a move or a type change. Type changes and
-// deletions stay each.
+// latest of each run one maker made to one thing: edits to a block until
+// another change to it, as a move or a type change. A maker is a person by
+// hand, or through one connection; so an integration, its own bot, or a
+// person's agent never merges with the person. Type changes and deletions
+// stay each. A page's or block's own change (Itself) merged with a change of
+// its words reads as that, and a maker who renamed the page lists no change of
+// its blocks besides (page_history_block_list_changes.go).
 func coalescePageHistoryChanges(changes []pageHistoryChangeWire) []pageHistoryChangeWire {
-	kept := changes[:0]
-	// The runs still open, by block and then by kind and person.
-	open := map[string]map[string]struct{}{}
+	maker := func(change pageHistoryChangeWire) string {
+		return change.ActorID + "\x00" + change.ConnectionKind + "\x00" + change.ConnectionName
+	}
+	renamed := map[string]bool{}
 	for _, change := range changes {
-		run := change.Kind + "\x00" + change.ActorID
+		if change.Kind == pageHistoryChangeRenamed {
+			renamed[maker(change)] = true
+		}
+	}
+	kept := changes[:0]
+	// The runs still open, by block and then by kind and maker, each at its
+	// change kept.
+	open := map[string]map[string]int{}
+	for _, change := range changes {
+		if change.Kind == pageHistoryChangePageEdited && change.Itself == pageHistoryItselfList && renamed[maker(change)] {
+			continue
+		}
+		run := change.Kind + "\x00" + maker(change)
 		merges := change.Kind != pageHistoryChangeTypeChanged && !change.Deleted
 		// The thing changed: a block, or a database's property or view.
 		thing := change.BlockID + "\x00" + change.ItemID
-		if _, found := open[thing][run]; found && merges {
+		if at, found := open[thing][run]; found && merges {
+			kept[at].Itself = pageHistoryItselfMerged(kept[at].Itself, change.Itself)
 			continue
 		}
 		// Another change to a block ends its other runs.
 		if thing != "\x00" || !merges || open[thing] == nil {
-			open[thing] = map[string]struct{}{}
+			open[thing] = map[string]int{}
 		}
 		if merges {
-			open[thing][run] = struct{}{}
+			open[thing][run] = len(kept)
 		}
 		kept = append(kept, change)
 	}

@@ -16,6 +16,8 @@ import { BESIDE_KEEPS_KEYS, RowMenuBesideSubmenu, type usePageConnections } from
 import styles from "./RowMenu.module.css";
 import own from "./RowMenuConnections.module.css";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
+import { useOptionalProductToast } from "@/lib/productToast";
+import { nameInitial } from "@/lib/nameInitial";
 
 type PageConnections = ReturnType<typeof usePageConnections>;
 type ConnectableApp = NonNullable<PageConnections["apps"]>[number];
@@ -37,9 +39,16 @@ const CAPABILITIES = CONNECTION_CAPABILITIES;
  * (seen 2026-11-21): one the page has itself "〈이름〉 제거", one it has from
  * a page above whether to unlink the page's sharing from its parent's too,
  * which taking it off here does (page_notion_connections_unlink.go).
+ * Adding one stays one press: Notion asks first in a window naming what the
+ * connection may then do on the page and the pages under it (its menu's
+ * code, read 2026-11-29), where this keeps the press and says the same
+ * right after it — the connection named with the pages it now reaches — in
+ * a notice whose undo takes it off again, so an add made by mistake costs
+ * one more press rather than every add costing one.
  */
 export function usePageConnectionLists(connections: PageConnections, query: string) {
-  const { t } = useTranslation("rowMenu");
+  const { t } = useTranslation(["rowMenu", "toastStack"]);
+  const toast = useOptionalProductToast();
   const listed: Listed[] = [
     ...(connections.apps ?? []).map((app) => ({ key: `app:${app.appId}`, name: t("connections.appName", { name: app.name }), app })),
     ...connections.notion.map((notion) => ({ key: `notion:${notion.grantId}`, name: notion.name, creator: notion.creatorName, notion })),
@@ -48,7 +57,19 @@ export function usePageConnectionLists(connections: PageConnections, query: stri
   const needle = query.trim().toLowerCase();
   const addable = listed.filter((item) => !isOn(item) && item.name.toLowerCase().includes(needle))
     .sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0));
-  const change = async (item: Listed) => Boolean(await (item.app ? connections.toggle(item.app) : connections.toggleNotion(item.notion!)));
+  const change = async (item: Listed) => {
+    const adding = !isOn(item);
+    const made = Boolean(await (item.app ? connections.toggle(item.app) : connections.toggleNotion(item.notion!)));
+    if (made && adding) {
+      toast?.notify(t("rowMenu:connections.added", { name: item.name }), "default", {
+        label: t("toastStack:undo"), icon: "undo",
+        onClick: async () => {
+          if (!await connections.removeAdded({ app: item.app, notion: item.notion })) toast.notify(t("rowMenu:connections.failed"), "error");
+        },
+      });
+    }
+    return made;
+  };
   const inherited = (item: Listed) => item.notion?.reach === "parent";
   return {
     listed,
@@ -149,11 +170,16 @@ export function RowMenuConnectionsSubmenu({ row, connections, guest = false, onC
     };
   }, [keepsKeys, row, first]);
 
+  // Added, the box and the lists it stands in close as they do once a
+  // question is answered: Notion's add goes through a window over the page,
+  // which leaves no menu behind, and the notice that says what was added
+  // (usePageConnectionLists) is then the next thing to press.
   async function change(item: Listed) {
     if (await lists.change(item)) {
       setDetail(null);
       setAdding(false);
       setQuery("");
+      onAnswered();
     }
   }
   // Answered, the box and the lists it stands in close, leaving the page
@@ -199,7 +225,7 @@ export function RowMenuConnectionsSubmenu({ row, connections, guest = false, onC
     {connections.message ? <p className={styles.submenuNote} role="alert" data-error>{connections.message}</p> : null}
   </>;
   const mark = (item: Listed) => item.app ? { "data-page-app": item.app.appId } : { "data-page-notion-connection": item.notion!.grantId };
-  const glyph = (item: Listed) => <span className={styles.submenuGlyph} aria-hidden="true">{item.name.slice(0, 1).toUpperCase()}</span>;
+  const glyph = (item: Listed) => <span className={styles.submenuGlyph} aria-hidden="true">{nameInitial(item.name)}</span>;
   const named = (item: Listed) => (
     <span className={own.name}>
       <span>{item.name}</span>

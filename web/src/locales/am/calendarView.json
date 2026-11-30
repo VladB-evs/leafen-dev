@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} የቀን መቁጠሪያ",
   "cell": {
-    "ariaLabel": "{{date}}፣ {{count}} ንጥሎች",
+    "ariaLabel_one": "{{date}}፣ {{count}} ንጥል",
+    "ariaLabel_other": "{{date}}፣ {{count}} ንጥሎች",
     "newRowAriaLabel": "በ{{date}} ላይ አዲስ ረድፍ"
   },
   "card": {

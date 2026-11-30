@@ -6,7 +6,7 @@ import { useSidebarLayout } from "@/components/shell/AppShell";
 import { switchLanguage } from "@/i18n";
 import { LANGUAGE_OPTIONS, languageChoices } from "@/i18n/languages";
 import { GlobeIcon } from "@/icons/leafen";
-import { keepFirstRunLanguage } from "@/lib/firstRunLanguage";
+import { carriedLanguage, keepFirstRunLanguage } from "@/lib/firstRunLanguage";
 import type { AuthGateStep } from "./AuthGateScreen";
 import styles from "./SignInLanguage.module.css";
 
@@ -16,6 +16,12 @@ import styles from "./SignInLanguage.module.css";
 // its language first (LanguageStep.tsx); an invitation's and a mailed link's
 // screens are not the sign-in screen.
 const SIGN_IN_STEPS = new Set<AuthGateStep>(["signin", "email", "device-code", "agent", "company", "mfa", "password-reset-request"]);
+// An account being added reads in the language carried from the person
+// adding it, which stands for their choice: its first setup asks no language
+// first, nor does its account after an invitation's name
+// (lib/firstRunLanguage.ts languageChosenAhead), so these keep the foot to
+// choose another in, as the sign-in screen does.
+const CARRIED_STEPS = new Set<AuthGateStep>(["setup", "invitation"]);
 
 /**
  * The sign-in screen's language, at its foot, as Notion's signed-out login
@@ -36,11 +42,13 @@ const SIGN_IN_STEPS = new Set<AuthGateStep>(["signin", "email", "device-code", "
  * there ("Notion 소개 · 🌐 언어: 한국어 ⌄ · 지원팀에 메시지 보내기", the
  * language alone here).
  */
-export function SignInLanguage({ step, inWindow, signedIn, wall }: {
+export function SignInLanguage({ step, inWindow, signedIn, wall, onChosen }: {
   step: AuthGateStep;
   inWindow?: boolean;
   signedIn?: boolean;
   wall: boolean;
+  /** Hears the language the screen read in before a choice and the one it reads in now. */
+  onChosen?(before: string, after: string): void;
 }) {
   const { t, i18n } = useTranslation(["authGate", "workspaceSettingsDialog", "common"]);
   const touch = useSidebarLayout(true).touch;
@@ -50,7 +58,7 @@ export function SignInLanguage({ step, inWindow, signedIn, wall }: {
     value: option.value, label: option.label, description: option.name,
     triggerLabel: t("authGate:languageChoice", { language: option.label }),
   })), [i18n.language, t]);
-  if (touch || inWindow || signedIn || !SIGN_IN_STEPS.has(step)) return null;
+  if (touch || inWindow || signedIn || !(SIGN_IN_STEPS.has(step) || (CARRIED_STEPS.has(step) && carriedLanguage()))) return null;
   const value = choosing || i18n.language;
   const shown = options.find((option) => option.value === value)?.triggerLabel
     ?? t("authGate:languageChoice", { language: LANGUAGE_OPTIONS.find((option) => option.value === value)?.label ?? value });
@@ -67,9 +75,11 @@ export function SignInLanguage({ step, inWindow, signedIn, wall }: {
     if (!confirmed) return;
     setChoosing(next);
     keepFirstRunLanguage(next);
+    const before = i18n.language;
     // Its words not here, the screen goes on in the language it has.
     await switchLanguage(next).catch(() => undefined);
     setChoosing("");
+    onChosen?.(before, i18n.language);
   }
 
   return (

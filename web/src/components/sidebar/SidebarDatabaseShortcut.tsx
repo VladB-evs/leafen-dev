@@ -99,13 +99,14 @@ export async function addDatabaseShortcut(session: Session, workspaceId: string,
     return full ? layout : addSidebarShortcut(layout, SIDEBAR_HOME_TAB,
       { key: newSidebarTabId(), kind: "new_database_page", ...target, viewId: view.id, templateId: kept });
   });
-  if (full) onFull(i18next.t("sidebar:shortcutsFull", { limit: workspaceMembershipBounds.sidebarShortcutsPerTab }));
+  if (full) onFull(i18next.t("sidebar:shortcutsFull", { count: workspaceMembershipBounds.sidebarShortcutsPerTab, limit: workspaceMembershipBounds.sidebarShortcutsPerTab }));
 }
 
 /** A database's views and templates for a sidebar menu's choices, read while it is open. */
 export function useSidebarDatabaseChoices(session: Session, pageId: string, dataSourceId: string, opened: boolean, graph?: ContentGraph | null) {
   const [templates, setTemplates] = useState<readonly DatabaseToolbarTemplateMetadataWire[] | null>(null);
-  const read = useHolderGraph(session, pageId, opened && !graph);
+  // Views and sources: no row is read for them.
+  const read = useHolderGraph(session, pageId, opened && !graph, 0, false);
   const content = graph ?? (read.status === "ready" ? read.graph : null);
   const views = useMemo(() => (content?.views ?? [])
     .filter((candidate) => candidate.dataSourceId === dataSourceId)

@@ -14,6 +14,14 @@
         "stateCheckAction": "Vernieuw de e-maillijst en controleer op het verificatiebericht voordat je het opnieuw probeert."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "De accounttaal opslaan",
+        "deniedEffect": "Je taal is niet opgeslagen.",
+        "uncertainEffect": "Leafen kan niet bevestigen of je taal is opgeslagen.",
+        "stateCheckAction": "Druk opnieuw op ‘Doorgaan’."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Meldingsinstellingen laden",
@@ -677,6 +685,10 @@
     "reference": "Referentie"
   },
   "meanings": {
+    "addressNotLeafen": "Dit adres bereikt Leafen nu niet: iets anders heeft in zijn plaats geantwoord.",
+    "temporaryAddressAskNew": "Het is een tijdelijk adres dat telkens verandert wanneer Leafen opnieuw start. Vraag een beheerder om het nieuwe adres.",
+    "askLeafenAddressNow": "Controleer het adres of vraag een beheerder of het adres van Leafen is gewijzigd.",
+    "safeRetryAtLeafenAddress": "Er heeft niets Leafen bereikt, dus je kunt het veilig opnieuw doen via het adres van Leafen.",
     "samlAccountCreationOff": "Deze organisatie maakt bij bedrijfslogin geen nieuwe accounts aan.",
     "samlAccountCreationOffNext": "Vraag de beheerder van je organisatie om je uit te nodigen.",
     "samlRetryAfterInvite": "Log opnieuw in zodra je bent uitgenodigd.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Verplaats de gegevensmap naar een grotere schijf.",
     "railwayVolumeAlmostFull": "Het Railway-volume van de server is bijna vol.",
     "railwayVolumeTooSmall": "Het Railway-volume van de server is te klein om dit op te slaan.",
-    "growRailwayVolume": "Open in Railway het volume van de Leafen-service en kies Live Resize. Op de Hobby- en Pro-abonnementen kunnen volumes groeien; het volume van een Trial- of Free-abonnement blijft op 0,5 GB.",
+    "growRailwayVolume": "Open in het Railway-project het volume dat aan de service is gekoppeld en kies Live Resize. Volumes kunnen groeien op de Hobby- en Pro-abonnementen; het volume van een Trial- of Free-abonnement blijft 0,5 GB.",
     "readDoesNotChangeSavedData": "Deze leesactie wijzigt geen opgeslagen gegevens, dus je kunt veilig opnieuw proberen.",
     "reloadCurrentBackupBeforeChoosingAnother": "Laad de huidige back-up opnieuw voordat je een andere actie kiest.",
     "reloadCurrentBackupStateBeforeContinuing": "Laad de huidige back-upstatus opnieuw voordat je doorgaat.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Items kunnen niet tussen workspaces worden verplaatst of gekoppeld.",
     "makeItAnewInThatWorkspace": "Maak het in die workspace en kopieer de inhoud ernaartoe. Een hele pagina verplaats of kopieer je daarheen via Verplaatsen naar, door de workspace te kiezen.",
     "otherWorkspaceRefusedAgain": "Opnieuw proberen wordt om dezelfde reden geweigerd.",
+    "destinationReadOnly": "De pagina waarnaar het zou gaan, is alleen te bekijken of te becommentariëren en kan dus niet worden bewerkt.",
+    "chooseEditablePlaceOrAskEdit": "Kies een plek die je kunt bewerken, of vraag om bewerktoegang tot die pagina.",
+    "destinationReadOnlyRefusedAgain": "Opnieuw proberen wordt geweigerd tot je die pagina kunt bewerken.",
     "signInEndedForThisBrowser": "De login van deze browser is verlopen of beëindigd.",
     "signInEndedForThisApp": "De login van deze app is verlopen of beëindigd.",
     "signInAgainToContinue": "Log opnieuw in om door te gaan.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "Een pagina in de Prullenbak kan niet worden gewijzigd tot deze is hersteld.",
     "restorePageThenTryAgain": "Herstel de pagina uit de Prullenbak en probeer het daarna opnieuw.",
     "tryAgainOnceRestored": "Opnieuw proberen werkt pas nadat de pagina is hersteld.",
+    "databaseItemInTrashCantChange": "Een database-item in de prullenbak kan pas worden gewijzigd als het is hersteld.",
+    "restoreDatabaseItemThenTryAgain": "Herstel het item uit de prullenbak en probeer het opnieuw.",
+    "tryAgainOnceDatabaseItemRestored": "Opnieuw proberen heeft pas zin als het item is hersteld.",
     "optionNameHasComma": "De naam van een optie mag geen komma (,) bevatten.",
     "takeCommaOutOrSplitOption": "Haal de komma weg, of maak er twee opties van.",
     "optionRefusedUntilRenamed": "Probeer het opnieuw zodra de naam is gewijzigd.",

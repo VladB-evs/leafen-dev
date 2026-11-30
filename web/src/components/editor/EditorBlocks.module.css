@@ -41,6 +41,8 @@
    the page (EditorMediaBlocks, BlockCornerHandles frameShareStyle). */
 .blockGroup[data-depth="0"]:not([data-block-type="image"], [data-block-type="video"], [data-block-type="pdf"], [data-block-type="embed"]) > * {
   --page-room: initial;
+  --page-full-room: initial;
+  --page-full-embed-room: initial;
 }
 /* An embed and a column list keep to it in the middle of the column, as
    Notion's (seen 2026-11-12 at 1440 beside discussions: a 400px embed at

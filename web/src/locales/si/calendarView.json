@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} දින දර්ශනය",
   "cell": {
-    "ariaLabel": "{{date}}, අයිතම {{count}}ක්",
+    "ariaLabel_one": "{{date}}, {{count}} අයිතමය",
+    "ariaLabel_other": "{{date}}, {{count}} අයිතම",
     "newRowAriaLabel": "{{date}} දිනයේ නව පේළියක්"
   },
   "card": {

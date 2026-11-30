@@ -78,6 +78,12 @@
     "added": "{{name}} er blevet tilføjet til dit arbejdsområde",
     "addToLibrary": "Føj til arbejdsområdet Emoji-bibliotek",
     "back": "Tilbage",
+    "link": {
+      "or": "eller",
+      "placeholder": "Indsæt et billedlink…",
+      "next": "Næste",
+      "noImage": "Der blev ikke fundet noget billede på dette link."
+    },
     "pasteHint": "eller {{mod}}+V for at indsætte et billede eller link",
     "pasteLinkHint": "Indsæt et billedlink med {{mod}}+V",
     "add": {

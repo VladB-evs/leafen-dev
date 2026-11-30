@@ -3,6 +3,7 @@ import { holdTypingForField, holdingComposition, holdingTyping, waitForHeldCompo
 import { queryPlaced } from "@/lib/popoverLayer";
 import { liveField } from "@/lib/sleepingFields";
 import { childrenScope } from "./blockOccurrences";
+import { leavingKeysSoFar } from "./focusLeavingKeys";
 import { focusNativeTiptapBlock, focusNativeTiptapControl, nativeTiptapEditableElement, refocusNativeTiptapView,
   selectNativeTiptapElement, independentTiptapSelection } from "./nativeTiptapFocus";
 
@@ -91,6 +92,24 @@ function giveCaretBack(back: Element | null) {
 function settle(ask: number, placed: boolean) {
   settledAsk = ask;
   endCaretWait?.(placed);
+}
+
+/** How many carets have been asked for (focusEditable), to tell later whether one was asked since (caretAskedSince). */
+export function caretAsks() {
+  return latestAsk;
+}
+
+/** Whether a caret was asked for since `count` (caretAsks), or one asked still waits for its line to be drawn. */
+export function caretAskedSince(count: number) {
+  return latestAsk !== count || settledAsk !== latestAsk;
+}
+
+// Carets being put in their lines now (askFocus): the editor's change that puts one there is under way.
+let placing = 0;
+
+/** Whether the editor's change now under way is a caret being put where it was asked for (focusEditable). */
+export function caretBeingPlaced() {
+  return placing > 0;
 }
 
 /**
@@ -284,15 +303,16 @@ function personInputNow() {
  * a field to write in has it, the person writing on elsewhere (2026-11-22: an
  * edit opened from a comment's "…" right after it was sent lost its letters
  * to the new comment's box as the send answered, and its Enter saved
- * nothing). Nothing typed is held: the field with the caret keeps it.
+ * nothing), nor once the person left with Escape or Tab. Nothing typed is
+ * held: the field with the caret keeps it.
  */
 export function caretMayComeBack(): () => boolean {
   if (!countingPresses) {
     countingPresses = true;
     document.addEventListener("pointerdown", (event) => { if (event.isTrusted) presses += 1; }, { capture: true, passive: true });
   }
-  const ask = latestAsk, pressed = presses;
-  return () => ask === latestAsk && presses === pressed && !writingField(document.activeElement);
+  const ask = latestAsk, pressed = presses, left = leavingKeysSoFar();
+  return () => ask === latestAsk && presses === pressed && leavingKeysSoFar() === left && !writingField(document.activeElement);
 }
 
 // Keys and words put in on the page, counted: the person's own key (an arrow,
@@ -357,7 +377,13 @@ function askFocus(ask: number, key: string, position: CaretPos, attempts: number
   // caret was asked for: moved now it is cut (2026-11-05: a press on a new page's
   // body, with "본문" typed as the line it made came up, gave "ㅂㅗㄴ문").
   if (waitForHeldComposition(() => askFocus(ask, key, position, attempts, scope))) return false;
-  const placed = focusNativeTiptapBlock(key, position, scope) || placeExternal(key, position, ask !== inPlaceAsk);
+  placing += 1;
+  let placed = false;
+  try {
+    placed = focusNativeTiptapBlock(key, position, scope) || placeExternal(key, position, ask !== inPlaceAsk);
+  } finally {
+    placing -= 1;
+  }
   if (placed || attempts <= 0) settle(ask, placed);
   else askFocusNextFrame(ask, key, position, attempts - 1, scope);
   return placed;

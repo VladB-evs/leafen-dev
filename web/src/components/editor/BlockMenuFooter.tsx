@@ -8,6 +8,7 @@ import type { PageBlockLastEdit } from "@/pageHistoryWire.generated";
 import type { Session } from "@/types";
 import { blockTextCounts } from "./blockHandleModel";
 import styles from "./editorStyles.generated.module.css";
+import { wordAndCharacterCounts } from "@/lib/wordAndCharacterCounts";
 
 /** Who the foot names for an edit or a making: an integration alone on its bot's face, an app's own account alone, else the person with an agent's connection beside them. */
 type FootPerson = { id: string | null; name: string; via: string; bot?: boolean };
@@ -77,7 +78,7 @@ export function BlockMenuFooter({ session, pageId, blockIds, lastEdit = true, ac
         {editor ? <EditedByLine className={styles.blockMenuFootPerson} data={{ "data-block-menu-editor": "" }}
           userId={editor.id} name={editor.name} bot={editor.bot} via={editor.via} /> : null}
         {editedAt ? <span data-block-menu-edited-at>{editedAt}</span> : null}
-        {texts.length > 0 ? <span data-block-menu-counts>{ownDigits(t("blockHandle:footer.counts", { words: counts.words, chars: counts.chars }))}</span> : null}
+        {texts.length > 0 ? <span data-block-menu-counts>{ownDigits(wordAndCharacterCounts(counts.words, counts.chars, t))}</span> : null}
       </div>
       {open ? <FootActivityPanel foot={footRef} head={t("blockHandle:footer.activity")} rows={rows} pointed={pointed} /> : null}
     </>

@@ -1,10 +1,11 @@
 import type { GraphProperty, GraphRow } from "@/contentGraph";
-import type { DbProperty, Page } from "@/lib/types";
+import type { DbProperty, Page, TextSpan } from "@/lib/types";
 import { pageNamesNow } from "@/lib/pageNames";
 import { nativeBoardQueryBounds } from "./boardViewModel";
 import { evaluateFormula, rollupFormulaValues } from "./formula";
 import { evaluateRollupGroupingValue } from "./rollup";
 import { galleryPresentationPage, galleryPresentationProperty } from "./galleryViewModel";
+import { cellWordsNow } from "./textCellValueNow";
 import { valueAsRead } from "./valueAsRead";
 
 /**
@@ -78,12 +79,22 @@ export function tableGroupPages(
   const titleProperty = properties.find((candidate) => candidate.type === "title");
   // Made when a group asks for a page's title (a relation's), not for every grouping.
   let own: Map<string, GraphRow> | null = null;
+  // The titles and texts naming someone renamed since, by the words stored, made when a text's group is first named.
+  let renamed: Map<string, string> | null = null;
   const pageOf = (pageId: string) => {
     own ??= new Map(rows.map((row) => [row.id, row]));
     const row = own.get(pageId);
     return row ? galleryPresentationPage({ row, titleProperty, workspaceId: "", position: 0 }) : pagesById?.[pageId];
   };
   return {
+    textNow: (text: string) => {
+      renamed ??= new Map(rows.flatMap((row) => Object.values(row.values).flatMap((cell): [string, string][] => {
+        if (cell.type !== "title" && cell.type !== "rich_text") return [];
+        const now = cellWordsNow(cell.spans as TextSpan[] | undefined, cell.value);
+        return now === cell.value ? [] : [[String(cell.value), String(now)]];
+      })));
+      return renamed.get(text) ?? text;
+    },
     pageTitle: (pageId: string) => pageNamesNow.title(pageOf(pageId)),
     pageIcon: (pageId: string) => {
       const page = pageOf(pageId);

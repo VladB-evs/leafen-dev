@@ -11,6 +11,7 @@ import { useCommentDraft, type CommentDraftSource } from "./commentDraftStore";
 import { commentDraftEmpty } from "./commentModel";
 import { giveFocusBack } from "@/lib/focusGiveBack";
 import { CommentRichField, type CommentFieldHandle } from "./CommentRichField";
+import { leaveCommentBoxOnPhone } from "./phoneCommentSend";
 
 /**
  * An open thread's reply box, as Notion's (seen 2026-09-30): always under
@@ -89,7 +90,7 @@ export function CommentReplyComposer({
         onClick={() => { if (!active) onStart(); fieldRef.current?.mention(); }}><AtIcon size="regular" aria-hidden="true" /></button>
       <button type="button" className={`${toolStyles.tool} ${toolStyles.send}`} aria-label={t("reply.send")} title={t("reply.send")} data-reply-send
         disabled={!active || (empty && !(attachments?.fileIds.length)) || attachments?.uploading || submitting}
-        onClick={() => { fieldRef.current?.publish(); onSubmit(); }}>
+        onClick={(event) => { fieldRef.current?.publish(); onSubmit(); leaveCommentBoxOnPhone(event.currentTarget); }}>
         <SendCircleIcon />
       </button>
     </>

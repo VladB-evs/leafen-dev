@@ -25,12 +25,13 @@ var bodyReads = map[string]bool{
 // body the handler read, to say where its JSON broke — apiErrorFrom reaches
 // nothing else, so a handler failing through it deep down still takes
 // nothing, nor do the rules every failure's answer goes by, whatever its
-// shape (failureAnswer, answeredFailure: api_failure_answer.go) — and a
-// key's confirmation (mcp_action_approvals.go) shows the person the request
-// as sent.
+// shape (failureAnswer, answeredFailure: api_failure_answer.go), nor a page
+// write's refusal, answered by its reason (answerPageWriteRefusal:
+// page_write_refusal_answers.go) — and a key's confirmation
+// (mcp_action_approvals.go) shows the person the request as sent.
 var notInputs = map[string]bool{
 	"writeAPIErrorWithReference": true, "apiErrorFrom": true, "failureAnswer": true, "answeredFailure": true,
-	"requireMCPActionApproval": true,
+	"answerPageWriteRefusal": true, "requireMCPActionApproval": true,
 }
 
 // takesNothing tells a handler's body that reads no request body.

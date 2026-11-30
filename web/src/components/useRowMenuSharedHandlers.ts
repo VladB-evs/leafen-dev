@@ -13,6 +13,7 @@ import { announceWikiChange, forgetNewWiki, markNewWiki } from "@/lib/wikiChange
 import type { Page, Session } from "@/types";
 import { createWikiService, type WikiPageSummary } from "@/wikiApi";
 import { type MovePopoverAnchor, movePopoverAnchorOf } from "./movePopoverPlacement";
+import { parentLockHolds } from "./moveRefusedDestinations";
 import { confirmWikiUndo } from "./wikiUndoConfirm";
 
 /** RowMenu's run of a change that keeps the menu busy until it is done. */
@@ -59,8 +60,10 @@ const wikiPageAfter = (current: Page, result: WikiChange): Page => ({
  * contents, moving it, opening it in a new tab, renaming it and turning it
  * into a wiki or back. RowMenu keeps the busy and close handling they run in.
  */
-export function useRowMenuSharedHandlers({ page, session, anchor, menuRef, hangsFrom, close, notify, runOperation, runPastMenu, onPageChange, onRename }: {
+export function useRowMenuSharedHandlers({ page, pages, session, anchor, menuRef, hangsFrom, close, notify, runOperation, runPastMenu, onPageChange, onRename }: {
   page: Page;
+  /** The pages the menu knows, the one it is under among them, whose lock may keep it where it is (parentLockHolds). */
+  pages: readonly Page[];
   session: Session;
   /** Where the menu was placed by a point, not hung from a bar's button. */
   anchor: unknown;
@@ -158,7 +161,9 @@ export function useRowMenuSharedHandlers({ page, session, anchor, menuRef, hangs
   };
   // Its own address, a full-page database's view with it, nothing of the address open now (openPageInNewTab).
   const openInNewTab = () => { openPageInNewTab(page, session.user.id); close(); };
-  const rename = onRename ? () => { close(); onRename(); } : undefined;
+  // Under a page locked for the reader it has neither "옮기기" nor the sidebar's "이름 바꾸기" (parentLockHolds).
+  const held = parentLockHolds(page, (id) => pages.find((listed) => listed.id === id));
+  const rename = onRename && !held ? () => { close(); onRename(); } : undefined;
   const wiki = onPageChange && (!page.wikiRootId || (page.isWiki && page.wikiRootId === page.id)) ? () => void toggleWiki() : undefined;
-  return { copyLink, copyContents, openMove, moveOpen, setMoveOpen, moveAnchor, openInNewTab, rename, wiki };
+  return { copyLink, copyContents, openMove: held ? undefined : openMove, moveOpen, setMoveOpen, moveAnchor, openInNewTab, rename, wiki };
 }

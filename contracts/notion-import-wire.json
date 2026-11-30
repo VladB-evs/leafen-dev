@@ -57,6 +57,7 @@
         { "goName": "notionMigrationProblemSourceDuplicate", "tsName": "sourceDuplicate", "value": "plan_source_duplicate" },
         { "goName": "notionMigrationProblemDestinationInvalid", "tsName": "destinationInvalid", "value": "plan_destination_invalid" },
         { "goName": "notionMigrationProblemDestinationInTrash", "tsName": "destinationInTrash", "value": "plan_destination_in_trash" },
+        { "goName": "notionMigrationProblemDestinationRequired", "tsName": "destinationRequired", "value": "plan_destination_required" },
         { "goName": "notionMigrationProblemDatabaseUnplanned", "tsName": "databaseUnplanned", "value": "plan_database_unplanned" },
         { "goName": "notionMigrationProblemPropertyUnplanned", "tsName": "propertyUnplanned", "value": "plan_property_unplanned" },
         { "goName": "notionMigrationProblemTypeIncompatible", "tsName": "typeIncompatible", "value": "plan_property_type_incompatible" },

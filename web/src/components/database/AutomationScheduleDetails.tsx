@@ -6,6 +6,7 @@ import { chosenTimeZone } from "@/lib/dateReminders";
 import { useWeekStartDay } from "@/lib/displayPreferences";
 import { civilDate, readCivilDate } from "@/lib/nativeDate";
 import { NativeDateCalendar } from "@/lib/nativeDateCalendar";
+import { asciiDigitsText } from "@/lib/typedDigits";
 import { databaseAutomationBounds, databaseAutomationScheduleFrequencies } from "@/databaseAutomationWire.generated";
 import { DateEditorChoices } from "./DateEditorChoices";
 import { formatTime12 } from "./dateUtils";
@@ -146,7 +147,7 @@ export function ScheduleDetailsFields({ draft, readOnly, onChange, children }: {
         <input className={styles.interval} inputMode="numeric" value={draft.endsAfter} data-schedule-runs aria-label={t("databaseView:scheduleEndAfterRuns")}
           onClick={(event) => event.stopPropagation()}
           onChange={(event) => update({ endsAfter: event.currentTarget.value.replace(/\D/gu, "").slice(0, 3) })}
-          onBlur={() => update({ endsAfter: String(Math.min(Math.max(1, Number(draft.endsAfter) || 1), databaseAutomationBounds.scheduleMaxRuns)) })} />
+          onBlur={() => update({ endsAfter: String(Math.min(Math.max(1, Number(asciiDigitsText(draft.endsAfter ?? "")) || 1), databaseAutomationBounds.scheduleMaxRuns)) })} />
       ) : null}
       {key === "date" && ending === "date" ? <span className={styles.endValue}>{scheduleDayLabel(draft.endsOn)}</span> : null}
       {key !== "date" ? ending === key ? <CheckIcon size="small" aria-hidden="true" /> : null
@@ -162,7 +163,7 @@ export function ScheduleDetailsFields({ draft, readOnly, onChange, children }: {
           <input className={styles.interval} inputMode="numeric" value={draft.interval} readOnly={readOnly} data-schedule-interval
             aria-label={t(`databaseView:scheduleEvery.${draft.frequency}`)}
             onChange={(event) => update({ interval: event.currentTarget.value.replace(/\D/gu, "").slice(0, 3) })}
-            onBlur={() => update({ interval: String(Math.min(Math.max(1, Number(draft.interval) || 1), scheduleIntervalLimit(draft.frequency))) })} />
+            onBlur={() => update({ interval: String(Math.min(Math.max(1, Number(asciiDigitsText(draft.interval)) || 1), scheduleIntervalLimit(draft.frequency))) })} />
           {chip(unitRef, "unit", scheduleUnitName(t, draft.frequency, draft.interval))}
         </span>
       </div>
@@ -191,7 +192,7 @@ export function ScheduleDetailsFields({ draft, readOnly, onChange, children }: {
       <div className={styles.rule} role="separator" />
       {row(startRef, "start", t("databaseView:scheduleStartLabel"), scheduleDayLabel(draft.startsOn))}
       {row(endRef, "end", t("databaseView:scheduleEndsOn"), endLabel)}
-      <DateZoneRow zone={draft.timeZone} current={chosenTimeZone()} at={new Date()} disabled={readOnly} label={t("databaseView:scheduleTimeZone")} onChoose={(timeZone) => update({ timeZone })} />
+      <DateZoneRow zone={draft.timeZone} current={chosenTimeZone()} disabled={readOnly} label={t("databaseView:scheduleTimeZone")} onChoose={(timeZone) => update({ timeZone })} />
       {children ? <><div className={styles.rule} role="separator" />{children}</> : null}
       <div className={styles.rule} role="separator" />
       {when ? (

@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} पात्रो",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} वस्तु",
+    "ariaLabel_one": "{{date}}, {{count}} वस्तु",
+    "ariaLabel_other": "{{date}}, {{count}} वस्तुहरू",
     "newRowAriaLabel": "{{date}} मा नयाँ पङ्क्ति"
   },
   "card": {

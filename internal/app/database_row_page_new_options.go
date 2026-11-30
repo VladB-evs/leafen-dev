@@ -36,6 +36,19 @@ func planDatabaseRowPageNewOptions(
 	options map[string][]databaseRowPageNewOption,
 	values map[string]graphRowValue,
 ) ([]graphOperation, error) {
+	return planDatabaseRowPageNewOptionsOver(app, authority, options, values, nil)
+}
+
+// planDatabaseRowPageNewOptionsOver is planDatabaseRowPageNewOptions over the
+// settings configs gives some properties in place of their stored ones, as
+// the rows before it in one change left them.
+func planDatabaseRowPageNewOptionsOver(
+	app core.App,
+	authority databaseRowPageAuthority,
+	options map[string][]databaseRowPageNewOption,
+	values map[string]graphRowValue,
+	configs map[string]string,
+) ([]graphOperation, error) {
 	propertyIDs := make([]string, 0, len(options))
 	for propertyID := range options {
 		propertyIDs = append(propertyIDs, propertyID)
@@ -68,6 +81,9 @@ func planDatabaseRowPageNewOptions(
 				return nil, refuse(errDatabaseRowPageValuesInvalid, "options.%s names no property of the row's database", propertyID)
 			}
 			return nil, err
+		}
+		if config, held := configs[propertyID]; held {
+			property.Config = config
 		}
 		named, ok := databaseRowPageNamedOptions(property.Type, value)
 		if !ok {

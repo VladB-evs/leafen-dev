@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} കലണ്ടർ",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} ഇനങ്ങൾ",
+    "ariaLabel_one": "{{date}}, {{count}} ഇനം",
+    "ariaLabel_other": "{{date}}, {{count}} ഇനങ്ങൾ",
     "newRowAriaLabel": "{{date}}-ൽ പുതിയ വരി"
   },
   "card": {

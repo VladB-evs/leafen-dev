@@ -1,5 +1,5 @@
 import { Plus, SidebarChevronRight } from "@/icons/leafen";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DialogTeamspace } from "@/components/teamspace/teamspaceDialogModel";
 import { teamspaceGlyph } from "@/components/teamspace/KeptIconGlyph";
@@ -10,6 +10,7 @@ import { useMovePageToTop } from "./sidebarSectionOrder";
 import { usePageSectionDrop } from "./usePageTreeRowDrag";
 import type { SidebarTeamspaceAction } from "./useSidebarTeamspaceActions";
 import { styles } from "./sidebarStyles";
+import { onRowContextMenu, type RowPressPoint } from "./sidebarRowPress";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 
 /**
@@ -47,6 +48,9 @@ export function SidebarTeamspaceHead({
   const moveToTop = useMovePageToTop();
   const [head, setHead] = useState<HTMLElement | null>(null);
   const [dropOver, setDropOver] = useState(false);
+  const toggleRow = useRef<HTMLDivElement>(null);
+  // Where a right press on the row opened its menu.
+  const [menuAt, setMenuAt] = useState<RowPressPoint | null>(null);
 
   const planFor = (pageId: string) => teamspaceTopDropPlan({
     pages: store.get().pages, draggedPageId: pageId, teamspaceId: teamspace.id, canEditPage: pageAccess.canEdit,
@@ -58,11 +62,13 @@ export function SidebarTeamspaceHead({
 
   return (
     <div ref={setHead} className={styles.sectionLabel} data-sidebar-teamspace-head="true"
-      data-teamspace-drop={dropOver || undefined}>
+      data-teamspace-drop={dropOver || undefined}
+      onContextMenu={(event) => onRowContextMenu(event, setMenuAt, toggleRow.current)}>
       {/* As Notion's (seen 2026-11-11): the row folds its pages, pressed or
           with Enter, and holds its own arrow, "열기" while folded and
           "닫기" while open, next in Tab's order, which folds them too. */}
       <div
+        ref={toggleRow}
         role="button"
         tabIndex={0}
         className={`${styles.sectionToggle} ${styles.teamspaceToggle}`}
@@ -107,7 +113,7 @@ export function SidebarTeamspaceHead({
         <TeamspaceHeadAdd teamspace={teamspace} canAdd={canAdd} creatingPage={creatingPage}
           onCreate={onCreateTeamspacePage} />
         <SidebarTeamspaceMenu teamspace={teamspace} canCreate={canCreateTeamspace}
-          onManage={onOpenTeamspaceManage} onAct={onTeamspaceAction} />
+          onManage={onOpenTeamspaceManage} onAct={onTeamspaceAction} at={menuAt} onClosed={() => setMenuAt(null)} />
       </div>
     </div>
   );

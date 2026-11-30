@@ -1,6 +1,7 @@
 import { SwitchMark } from "@/components/Switch";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { activeDateLocale } from "@/lib/i18n";
 import { confirmAction } from "@/components/ConfirmActionDialog";
 import { CustomEmojiAddDialog } from "@/components/page/CustomEmojiAddDialog";
 import { CustomEmojiImage } from "@/components/page/CustomEmojiImage";
@@ -77,7 +78,7 @@ export function EmojiSettingsSection({ session, workspace }: { session: Session;
     return () => controller.abort();
   }, [load, session, workspace.id]);
 
-  const dateFormat = useMemo(() => new Intl.DateTimeFormat(i18n.language, { year: "numeric", month: "long", day: "numeric" }), [i18n.language]);
+  const dateFormat = useMemo(() => new Intl.DateTimeFormat(activeDateLocale(), { year: "numeric", month: "long", day: "numeric" }), [i18n.language]);
   const shown = useMemo(() => {
     const folded = query.trim().toLocaleLowerCase();
     return [...(items ?? [])]

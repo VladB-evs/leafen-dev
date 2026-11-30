@@ -18,13 +18,19 @@ import { requestEditorBlockSelection } from "./editorCommands";
 
 /**
  * Makes the block a slash item names, as Notion's slash menu does (seen
- * 2026-09-30): in an empty line's place, or in a new line right after a line
- * with text, which keeps its text; the "+" menu always adds after its block.
+ * 2026-09-30): in an empty text line's place, or in a new line right after a
+ * line with text, which keeps its text; the "+" menu always adds after its block.
+ * An empty line of another kind — a list item, to-do, heading, quote or
+ * toggle — stays as it is and the block goes right after it (Notion's,
+ * measured 2026-11-30 in Chrome by keys, one letter typed after each: a
+ * callout or heading picked on an empty numbered or bulleted item, to-do,
+ * heading 1, quote or closed toggle came after it, the line kept empty).
  * An inline database is made at once by the line and starts as the item's
  * view; the linked view of a data source opens the database picker for the
  * line; a page or a full-page database opens once it is made.
  */
-export function placeSlashBlock(adapter: NativeEditorGraphAdapter, line: GraphBlock, def: BlockDef, inPlace: boolean) {
+export function placeSlashBlock(adapter: NativeEditorGraphAdapter, line: GraphBlock, def: BlockDef, lineEmpty: boolean) {
+  const inPlace = lineEmpty && line.type === "paragraph";
   if (def.appAction) {
     // An app's item runs its action where it was chosen and leaves the line.
     if (!adapter.session || adapter.readOnly) return;
@@ -149,9 +155,11 @@ function leaveCaret(adapter: NativeEditorGraphAdapter, blockId: string, def: Blo
 // with no script in the page and one letter typed after (2026-11-15, and
 // again in another tab at another time): "/표"
 // (a simple table) is selected even with an empty line right after it, the
-// letter going nowhere; "/목차" and "/이동 경로" put the caret at the start
-// of the next line that takes words, passing another table of contents (an
-// empty line right after takes it too), and at the page's end are selected.
+// letter going nowhere — after a line with words too, words typed at once
+// lost the same, and Enter then puts the caret in its first cell (2026-11-29,
+// two tabs); "/목차" and "/이동 경로" put the caret at the start of the next
+// line that takes words, passing another table of contents (an empty line
+// right after takes it too), and at the page's end are selected.
 // A tab block is selected, or an empty line already after it takes the caret
 // (seen 2026-10-29). A divider is followed by an empty line that takes the
 // caret; a button's settings, a media block's upload choice, a link block's

@@ -4,6 +4,7 @@
   "roleDescription": "kaart",
   "zoomIn": "Zoem in",
   "zoomOut": "Zoem uit",
-  "pinLimit": "Wys die eerste {{shown}} van {{count}} plekke",
+  "pinLimit_one": "Wys die eerste {{shown}} van {{count}} plek",
+  "pinLimit_other": "Wys die eerste {{shown}} van {{count}} plekke",
   "naturalEarth": "Natuurlike Aarde"
 }

@@ -207,9 +207,9 @@ func refuseRestrictedPropertyEdit(app core.App, principalID, propertyID string) 
 }
 
 // withoutHiddenPageDuplicationCells leaves out of a copy of a page or a
-// database block the values its maker may not see under the properties'
-// access rules: as themselves, or as a visitor where they copy a published
-// page they can't otherwise open.
+// database block the values its reader may not see under the properties'
+// access rules: its maker, or "" for a visitor's copy of a published site;
+// one who can't open a database reads it as a visitor does.
 func withoutHiddenPageDuplicationCells(app core.App, actorID string, rows []pageDuplicationSourceDatabaseRow,
 	cells []pageDuplicationSourceDatabaseCell) ([]pageDuplicationSourceDatabaseCell, error) {
 	sourceOf := make(map[string]string, len(rows))

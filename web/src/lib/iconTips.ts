@@ -38,6 +38,11 @@ const PICTURE = "data-tip-image";
 // A dimmed word after the name on the same line (Notion's "(삭제됨)" after a
 // deleted emoji's name, seen 2026-11-07): `data-tip-note`.
 const NOTE = "data-tip-note";
+// The note half white, 4px after the name, as Notion's picture view tips have
+// it ("닫기 esc", "다음 5개 중 2번째", seen 2026-11-29 at 1440, dpr 1), where
+// its other tips' notes are #ada9a3 after a space (its "+" tip's "아래에 추가",
+// the same day): `data-tip-note-half`.
+const NOTE_HALF = "data-tip-note-half";
 const CONTROL = `button, a[href], summary, [role=button], [role=tab], [role=menuitem], [role=option], [role=switch], [role=checkbox], [role=radio], [${PICTURE}], [${NOTE}]`;
 const NAME = "data-icon-tip";
 const QUIET = "data-tip-quiet";
@@ -50,6 +55,15 @@ const WRAP = "data-tip-wrap";
 // A sentence as wide as its words up to 300px, then wrapped, as Notion's tip
 // on a red automation card's head (seen 2026-11-21: 300 wide, two lines): `data-tip-wide`.
 const WIDE = "data-tip-wide";
+// The same up to 400px, as Notion's on a guest's dimmed "휴지통으로 이동"
+// (seen 2026-11-29: 382 wide, one line): `data-tip-widest`.
+const WIDEST = "data-tip-widest";
+// A sentence wrapped at the tip's own 240px, as Notion's on a dimmed "옮기기"
+// (seen 2026-11-29: 240 wide, two lines): `data-tip-wrapped`.
+const WRAPPED = "data-tip-wrapped";
+// A sentence wrapped at its row's width, as Notion's on a teamspace "…"'s
+// dimmed row (seen 2026-11-11): `data-tip-row-width`.
+const ROW_WIDTH = "data-tip-row-width";
 // `data-tip-under` names a part of the control the tip goes 6px under, still
 // centred on the whole control: Notion's tip on a red automation card's head
 // stands under the head's 20px row, centred on the card (seen 2026-11-21 in a
@@ -207,8 +221,10 @@ function show(control: HTMLElement) {
   });
   if (note) {
     const dim = document.createElement("span");
-    dim.className = styles.tipNote;
-    dim.textContent = name ? ` ${note}` : note;
+    const half = control.hasAttribute(NOTE_HALF);
+    dim.className = half ? styles.tipNoteHalf : styles.tipNote;
+    dim.textContent = name && !half ? ` ${note}` : note;
+    if (half && !name) dim.style.marginInlineStart = "0";
     tip.append(dim);
   }
   // The picture on a white tile over its name, as Notion's (seen 2026-11-07:
@@ -229,6 +245,12 @@ function show(control: HTMLElement) {
   if (control.hasAttribute(QUIET)) tip.classList.add(styles.tipQuiet);
   if (control.hasAttribute(WRAP)) tip.classList.add(styles.tipWrap);
   if (control.hasAttribute(WIDE)) tip.classList.add(styles.tipWide);
+  if (control.hasAttribute(WIDEST)) tip.classList.add(styles.tipWidest);
+  if (control.hasAttribute(WRAPPED)) tip.classList.add(styles.tipWrapped);
+  if (control.hasAttribute(ROW_WIDTH)) {
+    tip.classList.add(styles.tipWrapped);
+    tip.style.maxWidth = `${control.getBoundingClientRect().width}px`;
+  }
   const keys = control.getAttribute("data-tip-keys");
   if (keys) {
     const line = document.createElement("span");
@@ -264,8 +286,17 @@ function show(control: HTMLElement) {
   const left = beside ? (rtl ? rect.left - GAP - size.width : rect.right + GAP)
     : start ? Math.min(Math.max(SIDE_MARGIN, rtl ? rect.right - size.width : rect.left), window.innerWidth - SIDE_MARGIN - size.width)
     : Math.min(Math.max(SIDE_MARGIN, rect.left + rect.width / 2 - size.width / 2), window.innerWidth - SIDE_MARGIN - size.width);
-  tip.style.top = `${Math.round(top)}px`;
-  tip.style.left = `${Math.round(left)}px`;
+  // `data-tip-side="beside"` sets it beside a menu row, its middle on the
+  // row's, 6px off the row's start side, the end side where the start has no
+  // room, as Notion's tip on a dimmed row saying why it is dimmed
+  // (dimmedRowTips.ts: a page's "⋯" at the window's right on its start side,
+  // an inline database's block menu at the window's left on its end side).
+  const row = control.getAttribute("data-tip-side") === "beside";
+  const startFits = rtl ? rect.right + GAP + size.width <= window.innerWidth - SIDE_MARGIN : rect.left - GAP - size.width >= SIDE_MARGIN;
+  const rowTop = Math.min(Math.max(SIDE_MARGIN, rect.top + rect.height / 2 - size.height / 2), window.innerHeight - SIDE_MARGIN - size.height);
+  const rowLeft = rtl !== startFits ? rect.left - GAP - size.width : rect.right + GAP;
+  tip.style.top = `${Math.round(row ? rowTop : top)}px`;
+  tip.style.left = `${Math.round(row ? rowLeft : left)}px`;
   tip.style.visibility = "";
   // A control taken away under the pointer takes its tip with it.
   checking = window.setInterval(() => { if (!owner?.isConnected) hide(); }, 250);

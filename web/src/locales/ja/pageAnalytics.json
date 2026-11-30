@@ -17,11 +17,11 @@
     "editedByOne": "<who>{{name}}</who>が<page>{{page}}</page>を編集しました",
     "editedByIntegration": "<who>{{name}}</who>が<page>{{page}}</page>を編集しました",
     "editedByTwo": "<first>{{first}}</first>さんと<who>{{second}}</who>さんが<page>{{page}}</page>を編集しました",
-    "editedByMany": "<first>{{first}}</first>さんと他{{others}}名が<page>{{page}}</page>を編集しました",
+    "editedByMany_other": "<first>{{first}}</first>さんと他{{count}}名が<page>{{page}}</page>を編集しました",
     "editedThroughBySelf": "{{connection}}で<page>{{page}}</page>を編集しました",
     "editedThroughByOne": "<who>{{name}}</who>さんが{{connection}}で<page>{{page}}</page>を編集しました",
     "editedThroughByTwo": "<first>{{first}}</first>さんと<who>{{second}}</who>さんが{{connection}}で<page>{{page}}</page>を編集しました",
-    "editedThroughByMany": "<first>{{first}}</first>さんと他{{others}}名が{{connection}}で<page>{{page}}</page>を編集しました",
+    "editedThroughByMany_other": "<first>{{first}}</first>さんと他{{count}}名が{{connection}}で<page>{{page}}</page>を編集しました",
     "lockedBySelf": "<page>{{page}}</page>をロックしました",
     "lockedByOne": "<who>{{name}}</who>が<page>{{page}}</page>をロックしました",
     "lockedByIntegration": "<who>{{name}}</who>が<page>{{page}}</page>をロックしました",
@@ -86,7 +86,7 @@
   "views": "閲覧数",
   "viewsTotal": "（合計{{total}}回）",
   "chart": {
-    "label": "日別の閲覧数、合計{{count}}件",
+    "label_other": "日別の閲覧数、合計{{count}}件",
     "on": "{{date}}",
     "total": "合計{{count}}件の閲覧",
     "unique": "{{count}}件のユニーク閲覧"

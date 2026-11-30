@@ -13,7 +13,7 @@ import styles from "./databaseSheet";
 import { placeAround, popoverPlacementStyle, popoverRectOf, POPOVER_MARGIN, usePopoverPlacement } from "@/lib/popoverPlacement";
 import { inlineEndKey, inlineStartKey } from "@/lib/readingDirection";
 import { touchScreen } from "@/lib/screenKind";
-import { useHoverTip } from "../IconTipButton";
+import { dimmedRowTip } from "@/lib/dimmedRowTips";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
 
 export function DatabaseAddViewChoices({ types, open, onCreate, selectedType, className, itemClassName, onAddSource, heading, sheet }: {
@@ -126,7 +126,6 @@ export function DatabaseViewActionChoices({ actions, name, onName, onRename, ope
 }) {
   const ref = useRef<HTMLDivElement>(null), dialogRef = useRef<HTMLDivElement>(null), entered = useRef(false), labels = databaseViewLabels();
   const { dialogProps } = useDialog({ "aria-label": label }, dialogRef);
-  const reason = useHoverTip({ delay: 180, placement: "left" });
   // Opened by the pointer, Notion's view menu lights no row until one is
   // hovered (seen 2026-11-05); from the keyboard its first row is lit. The
   // menu's own opening does both; a name field instead takes focus first.
@@ -157,8 +156,7 @@ export function DatabaseViewActionChoices({ actions, name, onName, onRename, ope
     <div {...menu.menuProps} ref={ref}>{actions.map(action => <Fragment key={action.id}>
       {action.grouped && <div className={styles.viewMenuSeparator} role="separator" />}
       <NativeMenuItem state={menu.state} itemKey={action.id} disabled={action.disabled}
-        onPointerEnter={action.disabled && action.reason ? (event) => reason.enter(event.currentTarget, action.reason!) : undefined}
-        onPointerLeave={action.disabled && action.reason ? reason.leave : undefined}
+        {...(action.disabled ? dimmedRowTip(action.reason) : {})}
         className={`${styles.viewMenuItem} ${action.danger ? styles.viewMenuDanger : ""}`} data-view-action={action.id}
         aria-haspopup={action.next ? "menu" : undefined} aria-expanded={action.next ? Boolean(action.open) : undefined}>
         {() => <>{action.icon}<span>{action.label}</span>
@@ -168,7 +166,6 @@ export function DatabaseViewActionChoices({ actions, name, onName, onRename, ope
           {action.next ? <ChevronRight size="small" className={styles.viewMenuNext} aria-hidden="true" /> : null}</>}
       </NativeMenuItem>
     </Fragment>)}</div>
-    {reason.tip}
   </div>;
 }
 

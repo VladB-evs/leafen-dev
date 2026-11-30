@@ -22,14 +22,23 @@ import (
 // any page holding them, come before the other titles and bodies. A
 // number's words are whole (searchNumberWord), so for "11/23" no "110/230",
 // "1123" or "114-67 2383" is found, as Notion lists none. Notion orders the
-// rest by a weight it learns; Leafen keeps the index's order.
+// rest by a weight it learns; Leafen keeps the index's order. A word of
+// letters and digits typed alone is its parts written joined ("13차" is 13
+// and 차: workspaceSearchKeywordWords), which a word of a title or a body
+// holds as its parts too ("13차 회의", "제13차"), the index holding a word's
+// parts in order among its grams (searchLineGrams).
 
 // workspaceSearchJoinedRuns are the runs of words a part of the keywords
-// writes joined, each of two words or more.
+// writes joined, each of two words or more: the words joined by marks
+// ("v7.2" is v7 and 2), or a word of letters and digits alone its parts.
 func workspaceSearchJoinedRuns(text string) [][]string {
 	runs := [][]string{}
 	for _, field := range strings.Fields(text) {
-		if words := workspaceSearchWords(field); len(words) > 1 {
+		words := workspaceSearchWords(field)
+		if len(words) == 1 {
+			words, _ = workspaceSearchKeywordWords(words)
+		}
+		if len(words) > 1 {
 			runs = append(runs, words)
 		}
 	}
@@ -48,9 +57,11 @@ func (keywords workspaceSearchKeywords) joinedPhrases() []string {
 // workspaceSearchPlainWords are the words of a search's plain keywords
 // (workspaceSearchPlainText) a page's lines are looked through for, as the
 // keywords read them: "11/23" is 11 and 23, which a line holds as "11-23" or
-// "청구항 11 … 23" too, as Notion's result lines show (seen 2026-11-24).
+// "청구항 11 … 23" too, as Notion's result lines show (seen 2026-11-24), and
+// "13차" 13 and 차.
 func workspaceSearchPlainWords(plainQuery string) []string {
-	return workspaceSearchWords(plainQuery)
+	words, _ := workspaceSearchKeywordWords(workspaceSearchWords(plainQuery))
+	return words
 }
 
 // workspaceSearchJoinedPages bounds the pages one search reads holding a
@@ -95,12 +106,12 @@ func (tiers workspaceSearchTiers) joinedPages() (*workspaceSearchJoinedRead, err
 				ON [[projection]].[[fts_row]] = [[fts]].[[rowid]]
 			WHERE {{leafen_search_pages_fts}} MATCH {:match} LIMIT {:bound}
 		`).Bind(dbx.Params{
-			"match": workspaceSearchScopedMatch(tiers.workspaceID, "{title body} : "+phrase), "bound": workspaceSearchJoinedPages,
+			"match": workspaceSearchScopedMatch(tiers.workspaceID, "{title body grams} : "+phrase), "bound": workspaceSearchJoinedPages,
 		}).All(&rows); err != nil {
 			return nil, err
 		}
 		for _, row := range rows {
-			if !row.Chunked || readWorkspaceSearchText(row.Title, true).holdsPhrase(runs[index]) {
+			if !row.Chunked || readWorkspaceSearchText(row.Title, true).holdsRun(runs[index]) {
 				found[row.PageID] = true
 			}
 		}
@@ -110,7 +121,7 @@ func (tiers workspaceSearchTiers) joinedPages() (*workspaceSearchJoinedRead, err
 			SELECT DISTINCT [[chunk]].[[page_id]] FROM {{leafen_search_pages_fts}} [[fts]]
 			CROSS JOIN {{leafen_search_chunks}} [[chunk]] ON [[chunk]].[[fts_row]] = [[fts]].[[rowid]]
 			WHERE {{leafen_search_pages_fts}} MATCH {:match} LIMIT {:bound}
-		`).Bind(dbx.Params{"match": chunkScope + " AND body : " + phrase, "bound": workspaceSearchJoinedPages}).Column(&chunked); err != nil {
+		`).Bind(dbx.Params{"match": chunkScope + " AND {body grams} : " + phrase, "bound": workspaceSearchJoinedPages}).Column(&chunked); err != nil {
 			return nil, err
 		}
 		for _, id := range chunked {
@@ -151,7 +162,7 @@ func (tiers workspaceSearchTiers) joinedPages() (*workspaceSearchJoinedRead, err
 		title := readWorkspaceSearchText(row.Title, true)
 		holds := true
 		for _, run := range runs {
-			holds = holds && title.holdsPhrase(run)
+			holds = holds && title.holdsRun(run)
 		}
 		all, _ := tiers.match.Keywords.match(row.Title)
 		switch {

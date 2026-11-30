@@ -13,6 +13,7 @@ import { useOverlayLayer } from "@/lib/overlayLayer";
 import { useAttemptNotice } from "@/lib/useNoticeFor";
 import { phoneWindowForm } from "@/lib/phoneWindowSheet";
 import { phoneScreen } from "@/lib/screenKind";
+import { savesPdfFile } from "@/lib/desktopMenuCommands";
 import {
   clampPrintScale,
   PRINT_PAPER_FORMATS,
@@ -133,7 +134,8 @@ export function ExportChoiceRows({ choice, update, formats, archiveNote, everyPa
       {everyPage && readable ? toggle("includePrivatePages", t("includePrivatePages")) : null}
       {readable ? toggle("createFolders", t("createFolders"), !everyPage && !choice.includeSubpages) : null}
       {choice.format === "html" ? toggle("includeComments", t("includeComments")) : null}
-      {choice.format === "pdf" ? <p className={styles.note}>{t("pdfNote")}</p> : null}
+      {/* The Mac and Windows apps save the PDF straight to a file, with no print window to explain, as Notion's app does. */}
+      {choice.format === "pdf" && !savesPdfFile() ? <p className={styles.note}>{t("pdfNote")}</p> : null}
     </>}
   </>;
 }
@@ -144,8 +146,8 @@ export function ExportChoiceRows({ choice, update, formats, archiveNote, everyPa
  * content, a PDF's paper and scale, subpages, their folders (only with
  * subpages), an HTML's comments — under no heading. The Leafen archive always
  * carries files and subpages so it can be restored. A database page offers
- * Notion's formats alone, as its database restores it. A PDF opens the
- * browser's print window, so it has no folders. On a phone it is Notion's
+ * Notion's formats alone, as its database restores it. A PDF is one file, or
+ * the browser's print window, so it has no folders. On a phone it is Notion's
  * phone screen of fewer rows (PageExportPhone).
  */
 export function PageExportDialog({

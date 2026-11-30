@@ -78,6 +78,12 @@
     "added": "{{name}} çalışma alanınıza eklendi.",
     "addToLibrary": "Çalışma alanı emoji kitaplığına ekle",
     "back": "Geri",
+    "link": {
+      "or": "veya",
+      "placeholder": "Görsel bağlantısını yapıştırın…",
+      "next": "İleri",
+      "noImage": "Bu bağlantıda görsel bulunamadı."
+    },
     "pasteHint": "veya görsel ya da bağlantı yapıştırmak için {{mod}}+V",
     "pasteLinkHint": "Görsel bağlantısını {{mod}}+V ile yapıştırın.",
     "add": {

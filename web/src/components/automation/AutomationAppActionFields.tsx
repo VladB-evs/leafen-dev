@@ -7,8 +7,8 @@ import { AppSelect } from "@/components/AppSelect";
 
 /**
  * "앱 동작 실행" (Leafen): one of an installed app's actions that
- * don't ask for approval, with its input — text, number and yes/no fields
- * as the app names them, anything else as JSON.
+ * don't ask for approval and aren't high risk, with its input — text,
+ * number and yes/no fields as the app names them, anything else as JSON.
  */
 export function AutomationAppActionFields({ action, apps, number, onChange }: {
   action: RunAppActionAutomationAction;

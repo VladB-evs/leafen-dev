@@ -366,8 +366,8 @@ func refreshAppCatalog(app core.App, catalog storedAppCatalog, now time.Time) er
 
 // ensureOfficialAppCatalog trusts the official catalog on a server whose
 // build names one, as it lists the built-in apps: Leafen's apps that aren't
-// built in, as the Office app, come from it, and an administrator chooses
-// which to install. A build that names another address or key reads it anew.
+// built in, as Drive, come from it, and an administrator chooses which to
+// install. A build that names another address or key reads it anew.
 func ensureOfficialAppCatalog(app core.App, now time.Time) error {
 	if appOfficialCatalogURL == "" || appOfficialCatalogKey == "" {
 		return nil

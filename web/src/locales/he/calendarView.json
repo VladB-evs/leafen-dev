@@ -22,7 +22,9 @@
   },
   "gridAriaLabel": "לוח שנה של {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} פריטים",
+    "ariaLabel_one": "{{date}}, {{count}} פריט",
+    "ariaLabel_two": "{{date}}, {{count}} פריטים",
+    "ariaLabel_other": "{{date}}, {{count}} פריטים",
     "newRowAriaLabel": "שורה חדשה בתאריך {{date}}"
   },
   "card": {

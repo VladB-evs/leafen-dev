@@ -37,9 +37,9 @@
   "searchPages": "ស្វែងរកទំព័រ",
   "noPagesFound": "គ្មានលទ្ធផល",
   "noPages": "ទំព័រដែល {{name}} បង្កើតនឹងត្រូវបានបង្ហាញនៅទីនេះ។",
-  "agoMinutes": "{{count}} នាទី",
-  "agoHours": "{{count}} ម៉ោង",
-  "agoDays": "{{count}} ថ្ងៃ",
+  "agoMinutes_other": "{{count}} នាទី",
+  "agoHours_other": "{{count}} ម៉ោង",
+  "agoDays_other": "{{count}} ថ្ងៃ",
   "membership": {
     "owner": "ម្ចាស់កន្លែងការងារ",
     "member": "សមាជិក",

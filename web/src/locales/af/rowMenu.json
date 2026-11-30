@@ -47,8 +47,6 @@
     "duplicateWithContent": "Dupliseer met inhoud",
     "duplicateWithoutContent": "Dupliseer sonder inhoud",
     "duplicateToPrivate": "Dupliseer na Privaat",
-    "duplicateToWorkspace": "Dupliseer na",
-    "duplicateTo": "Dupliseer na",
     "unlockForMe": "Ontsluit vir my",
     "lockForMeAgain": "Sluit weer vir my",
     "suggestEdits": "Stel wysigings voor",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Leeslog",
     "send": "Stuur"
+  },
+  "dimmed": {
+    "copyContents": "’n Gas sonder volle toegang kan nie die inhoud van hierdie bladsy kopieer nie.",
+    "export": "’n Gas sonder volle toegang kan nie hierdie bladsy uitvoer nie.",
+    "move": "Om hierdie bladsy te skuif, is volle toegang daartoe nodig.",
+    "trash": "Om hierdie bladsy na die asblik te skuif, vereis redigeertoegang tot die bladsy hierbo."
   },
   "customize": {
     "pageComments": "Bladsybesprekings",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Ingeteken op antwoorde en @vermeldinge",
     "copiedLink": "Bladsyskakel na knipbord gekopieer",
     "couldntChangeIcon": "Kon nie die ikoon verander nie",
+    "couldntChangeCover": "Kon nie die voorblad verander nie",
+    "couldntChangePageStyle": "Kon nie die bladsy se styl verander nie",
     "couldntCopyLink": "Kon nie die skakel kopieer nie",
     "couldntUpdateFavorites": "Kon nie Gunstelinge bywerk nie",
     "couldntDuplicatePage": "Kon nie die bladsy dupliseer nie",
@@ -161,6 +167,7 @@
     "removeTitle": "Verwyder {{name}}",
     "removeDetail": "{{name}} sal van hierdie bladsy ontkoppel word. Gaan voort?",
     "removeConfirm": "Bevestig",
+    "added": "{{name}} bereik nou hierdie bladsy en die bladsye daaronder.",
     "unlinkInheritedTitle": "Ontkoppel {{name}} en volg nie meer die ouerbladsy se deelinstellings nie?",
     "unlinkInheritedDetail": "Hierdie bladsy sal ophou om sy ouer se deelinstellings te volg en sy eie behou. ’n Administrateur kan later steeds die ouer se instellings terugbring.",
     "unlinkInheritedConfirm": "Ontkoppel en maak los",

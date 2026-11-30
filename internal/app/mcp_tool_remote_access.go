@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -34,6 +35,10 @@ type leafenMCPRemoteAccessOutput struct {
 	Address string `json:"address,omitempty"`
 	// Off: the outside addresses the server was opened at all the same.
 	ReachedFrom []serverReachedFrom `json:"reachedFrom,omitempty"`
+	// Down or held: why, its kind and since when (server_tunnel_failure.go).
+	Failure     string `json:"failure,omitempty"`
+	FailureKind string `json:"failureKind,omitempty"`
+	Since       int64  `json:"since,omitempty"`
 	// Tailscale: where the person signs in and allows the public address
 	// while the server waits, and the address once it's up.
 	AddressCheck     *serverAddressCheck `json:"addressCheck,omitempty"`
@@ -81,9 +86,16 @@ func leafenMCPRemoteAccess(ctx context.Context, app core.App, input leafenMCPRem
 		return nil, tailscaleMCPOutput(status), nil
 	}
 	output := leafenMCPRemoteAccessOutput{Mode: status.Mode, State: status.State, Stage: status.Stage, Address: status.URL, AddressCheck: status.AddressCheck,
-		ReachedFrom: status.ReachedFrom, Instructions: "Remote access is set in " + mcpScreen(mcpCallScreenLanguage(ctx, app), "settings", "server", "serverRemoteAccess") + "."}
+		ReachedFrom: status.ReachedFrom, Failure: status.Failure, FailureKind: status.FailureKind, Since: status.Since,
+		Instructions: "Remote access is set in " + mcpScreen(mcpCallScreenLanguage(ctx, app), "settings", "server", "serverRemoteAccess") + "."}
+	if down := remoteAccessDownLine(status); down != "" {
+		output.Instructions = down + " " + output.Instructions
+	}
 	if status.Mode == serverTunnelOff {
-		output.Instructions = remoteAccessOffInstructions(status.ReachedFrom) + " " + output.Instructions
+		output.Instructions = remoteAccessOffInstructions(status.ReachedFrom, status.Platform, status.Configured) + " " + output.Instructions
+	}
+	if status.Mode == serverTunnelQuick && status.URL != "" {
+		output.Instructions = quickTunnelAddressNote + " " + output.Instructions
 	}
 	// The address agents anywhere are given, as the screens show it.
 	published := configuredPublicOrigin()
@@ -93,6 +105,13 @@ func leafenMCPRemoteAccess(ctx context.Context, app core.App, input leafenMCPRem
 	output.Instructions = withClaudeConnectorPortNote(output.Instructions, published)
 	return nil, output, nil
 }
+
+// quickTunnelAddressNote says what a quick tunnel's address is, as every
+// screen showing one says it beside it (web QuickAddressNote): a temporary
+// address, never a lasting one, and where one that stays comes from.
+const quickTunnelAddressNote = "The address is a quick tunnel's, a temporary one: it changes each time Leafen starts again (after an " +
+	"update or a restart) and when the tunnel is turned off and on, and agents, phones and links that use it then stop working. For an " +
+	"address that stays, give the server the built-in Tailscale (action tailscale) or an https address of its own (set_address)."
 
 // withClaudeConnectorPortNote adds to an answer what a Claude connector
 // can't do at the address, if anything (connector_reach.go).
@@ -144,8 +163,11 @@ const tailscaleSeenByStatus = "Don't wait for them to tell you: call this tool w
 
 func tailscaleMCPOutput(status serverTunnelStatus) leafenMCPRemoteAccessOutput {
 	output := leafenMCPRemoteAccessOutput{Mode: status.Mode, State: status.State, Stage: status.Stage, Address: status.URL,
-		TailscaleLogin: status.TailscaleLogin, TailscaleAllow: status.TailscaleAllow, TailscaleAddress: status.TailscaleAddress}
-	switch {
+		TailscaleLogin: status.TailscaleLogin, TailscaleAllow: status.TailscaleAllow, TailscaleAddress: status.TailscaleAddress,
+		Failure: status.Failure, FailureKind: status.FailureKind, Since: status.Since}
+	switch down := remoteAccessDownLine(status); {
+	case down != "":
+		output.Instructions = down
 	case status.State == serverTunnelStateOn:
 		output.Instructions = "The server answers at its Tailscale address. Connections pass Tailscale but are decrypted on this server."
 	case status.TailscaleLogin != "":
@@ -211,4 +233,32 @@ func leafenMCPSetAddress(ctx context.Context, app core.App, input leafenMCPRemot
 	}
 	output.Instructions = withClaudeConnectorPortNote(output.Instructions, settings.Address)
 	return nil, output, nil
+}
+
+// remoteAccessDownLine is what an agent is told while the chosen way doesn't
+// answer — since when, why, and whether it comes back by itself — or while
+// it waits for this computer's network to start; "" otherwise.
+func remoteAccessDownLine(status serverTunnelStatus) string {
+	since := ""
+	if status.Since > 0 {
+		since = " since " + time.UnixMilli(status.Since).UTC().Format("2006-01-02 15:04 UTC")
+	}
+	switch {
+	case status.FailureKind == tunnelFailureOffline && status.State == serverTunnelStateStarting:
+		return "Remote access waits" + since + " for this computer's network to start: " + status.Failure
+	case status.State != serverTunnelStateRetrying:
+		return ""
+	}
+	line := "Remote access is down" + since + ": " + strings.TrimSpace(status.Failure)
+	if !strings.HasSuffix(line, ".") {
+		line += "."
+	}
+	switch status.FailureKind {
+	case tunnelFailureToken, tunnelFailureCertificateElsewhere, tunnelFailureOutwardOff, tunnelFailureNoTailscale:
+		return line + " It stays down until that is done."
+	case tunnelFailureOffline:
+		return line + " Nothing needs doing; if it lasts, the server's own network or internet connection is what to look at."
+	}
+	return line + " The server tries again by itself, at once when its network comes back; if it lasts, look at the server's " +
+		"internet connection first."
 }

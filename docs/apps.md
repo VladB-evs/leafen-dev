@@ -42,7 +42,13 @@ leafen app sign my-app.leafenapp --key signing-key.json
 
 A Go worker in the folder's `worker/` (a Go module) is built to
 `workers/main.wasm` by `validate`, `build` and `dev`; it needs Go 1.24 or
-later. Apps may write workers in any language that compiles to WebAssembly with
+later. It is built as its own module — a `go.work` above the folder is left
+out (`GOWORK=off`), so local modules come by `replace` lines in its `go.mod` —
+without the machine's paths or the Git revision (`-trimpath -buildvcs=false
+-ldflags='-s -w'`). With the Go release its `go.mod` names (a `toolchain`
+line, or a `go` line like `1.27.4`), which Go fetches when it isn't installed,
+the same source makes the same bytes on any machine; one naming none is built
+with the installed Go. Apps may write workers in any language that compiles to WebAssembly with
 the Extism calling convention (see [Workers](#workers)); Go and Rust have
 helpers today, and a Rust or JavaScript worker is built by hand before
 `validate`.
@@ -103,7 +109,7 @@ runs them and lists every problem.
 | `name`, `description` | Text by language tag (`{"en": …, "ko": …}`); names up to 60, descriptions up to 300 characters |
 | `developer` | `name`, an `https` `url`, and `keyFingerprint` when packages are signed |
 | `icon`, `category`, `tags`, `license` | `icon` is a file under `ui/`; `category` is one of `work`, `connectors`, `mail`, `data`, `agents`, `public`, `games`, `personal`, `developer`; up to 8 tags |
-| `surfaces` | Where the app shows: `fullPage.entry`, its own page; `blocks` (`key`, `name`, `entry`, `defaultHeight` up to 2,000 pixels), blocks people put in pages; `sidePanel.entry`, beside a page (see [Blocks and panels](#blocks-and-panels)); `importSources` (`key`, `name`, `description`, `entry`), cards on the import screen for the tools the app moves content from (see [Moving from another tool](#moving-from-another-tool)); `fileOpeners` (`key`, `name`, `types` — extensions such as `.docx` or types such as `application/pdf`, 1–20 — and `entry`), screens that open a file from its block's menu ("Open with"): the screen gets `context.file` (`pageId`, `blockId`, `fileId`, `name`, `contentType`, `size`, `canEdit`) and reads the file's bytes, as an `ArrayBuffer`, with `api("GET", "/files/" + fileId)` as the person. With `edit: true` (and `personAccess` openedFile, content or more) the screen also saves: nobody holds a file — anyone who may change the page edits it, and Leafen shows, outside the screen, who else has it open — and `saveFile(bytes)` puts a new file in the block over the version opened; the old file stays in the page's history. When someone saved first, Leafen asks the person, outside the screen, to save over it, keep theirs as a copy in a new block right below (`copied`, where later saves go) or open the latest (the screen opens again with it). While the screen has changes it hasn't saved, it says so with `setUnsaved(true)` (and `setUnsaved(false)` once saved): Leafen asks before its window or the browser tab closes. When the person can no longer change the page, the window stays open, says saving has ended, and saves are refused. When an administrator removes the app and installs it again while the window holds changes, the window stays and its calls go on with the app as installed now; removed for good, the window says so and offers what the screen last tried to save as a file to download. An opener that edits may list `newFiles` (`type`, one of its extensions such as `.docx`; `name`; `template`, a file under `templates/` of at most 10 MB), up to 10: the library's Documents offers them under "New document", copies the template as the person into the end of a page they may change — by default their own private "Documents" page, made if they have none — and opens it with the opener. Entries are files under `ui/` |
+| `surfaces` | Where the app shows: `fullPage.entry`, its own page; `blocks` (`key`, `name`, `entry`, `defaultHeight` up to 2,000 pixels), blocks people put in pages; `sidePanel.entry`, beside a page (see [Blocks and panels](#blocks-and-panels)); `importSources` (`key`, `name`, `description`, `entry`), cards on the import screen for the tools the app moves content from (see [Moving from another tool](#moving-from-another-tool)); `fileOpeners` (`key`, `name`, `types` — extensions such as `.docx` or types such as `application/pdf`, 1–20 — and `entry`), screens that open a file from its block's menu ("Open with"): the screen gets `context.file` (`pageId`, `blockId`, `fileId`, `name`, `contentType`, `size`, `canEdit`) and reads the file's bytes, as an `ArrayBuffer`, with `api("GET", "/files/" + fileId)` as the person. With `edit: true` (and `personAccess` openedFile, content or more) the screen also saves: nobody holds a file — anyone who may change the page edits it, and Leafen shows, outside the screen, who else has it open — and `saveFile(bytes)` puts a new file in the block over the version opened; the old file stays in the page's history. When someone saved first, Leafen asks the person, outside the screen, to save over it, keep theirs as a copy in a new block right below (`copied`, where later saves go) or open the latest (the screen opens again with it). While the screen has changes it hasn't saved, it says so with `setUnsaved(true)` (and `setUnsaved(false)` once saved): Leafen asks before its window or the browser tab closes; when the person keeps the changes instead, the window's frame has the focus again, and the screen gives what was being typed in its caret back. When the person can no longer change the page, the window stays open, says saving has ended, and saves are refused. When an administrator removes the app and installs it again while the window holds changes, the window stays and its calls go on with the app as installed now; removed for good, the window says so and offers what the screen last tried to save as a file to download. An opener that edits may list `newFiles` (`type`, one of its extensions such as `.docx`; `name`; `template`, a file under `templates/` of at most 10 MB), up to 10: the library's Documents offers them under "New document", copies the template as the person into the end of a page they may change — by default their own private "Documents" page, made if they have none — and opens it with the opener. Its window gives the screen of an opener that edits the focus as the screen shows, so what is typed goes into it; there `closeEditor()` closes the window (asking first about unsaved changes), which a screen calls on Escape while it only reads or before the person has used it. Entries are files under `ui/` |
 | `personAccess` | What the person's token may do through the app: `openedFile`, `read`, `content`, `structure` or `admin`. `openedFile`, the narrowest, is for file openers: the token a screen gets when a person opens a file with it reads that file, uploads, and saves to that block or to a copy it keeps beside it — nothing else of the person's — and the app's own storage; anywhere else the app has no token. An injected script in such a screen stops at the document it opened |
 | `data` | The data structure's setup files: each entry is `key`, `file` (its setup file under `data/`) and, if needed, `locked`, `hidden` or `perPerson` (see [Data](#data)) |
 | `network` | Outside addresses (see [Reaching outside](#reaching-outside)) |
@@ -167,8 +173,8 @@ its files — still runs here: its pages have no origin either, so they reach
 each other only by `postMessage` to `"*"`, telling who sent a message by
 `event.source` rather than `event.origin`, and a worker starts from a `blob:`
 copy. A small script loaded first in the engine's pages can hand its messages
-on that way, as the office app's `ui/bridge.js` (`catalog-apps/office`) and the
-HWP app's `studio-bridge.js` (`builtin-apps/hwp-viewer`) do.
+on that way, as the HWP app's `studio-bridge.js` (`builtin-apps/hwp-viewer`)
+does.
 
 Copy `sdk/app/dist/index.js` into `ui/` (`leafen app init` writes it as
 `ui/leafen-app-sdk.js`) and load your script as a module:
@@ -262,7 +268,12 @@ chosen — make the action's input schema accept it:
 | A page's "…" menu | `{"place": "pageMenu", "pageId": …}` |
 | A database row's menu | `{"place": "rowMenu", "pageId": …}` (the row's page) |
 
-Leafen tells the person when the action finished or failed.
+Leafen tells the person when the action finished or failed. An action whose
+output names `open` — a place in its own screen, as the screen's `navigate`
+takes it, such as `new?draft=<id>` — goes on there: Leafen opens the app's
+screen at that place at once, where the person finishes what the line
+started (a draft it made, say). One who moved elsewhere while it ran stays
+there and gets a notice with an Open button instead.
 
 ### Property editors
 
@@ -345,8 +356,10 @@ download its log without anyone's data.
 Each read an app makes with a person's access — from its screen, an action or
 schedule run as them, or an agent using its tools for them — is counted by day
 and by what it read. The person sees the last 30 days from the app's bar
-("Data it read"); the rows stay as long as their organization keeps its audit
-log (a year where it set none) and go with the app or the person.
+("Data it read"): the total counts every read of those days, and the things
+read come 200 at a time, the rest after "More" (the API's `nextCursor`). The
+rows stay as long as their organization keeps its audit log (a year where it
+set none) and go with the app or the person.
 
 ## Actions and approvals
 
@@ -379,12 +392,27 @@ An action names a worker function and how it runs:
   that asked, it then runs without asking until the hour ends. An
   administrator who oversees an organization makes every action there ask
   first, with no hour on the app's screen.
+- `pressApproves: true`, beside `requiresApproval`, is for an action the
+  app's screen runs only from a control that names it and shows its input —
+  an approver's "Approve", a form's "Send": the person's press there is their
+  approval for that run, so Leafen's window doesn't ask them the same again.
+  Leafen takes a press only when the browser tells its own page that one just
+  happened, focus is in the frame the call came from, and nothing was pressed
+  in Leafen around it lately; the app's word for it counts for nothing, and a
+  call without such a press asks as before. The approval is made and spent as
+  any other, once, for that input. An action with `externalEffect` always
+  asks, as does every action where the administrator oversees the
+  organization; agents are asked, and automations and buttons can't run it,
+  as with any `requiresApproval`. The install's review says it as a line of
+  its own ("Runs at a press on its own screen"), and an update that adds it
+  to an action is reviewed again.
 - Every action is also offered to agents (see [Agents](#agents)): what a
   person does on the app's screen, their agent does too. `tool: false` keeps
   one from agents, and `leafen app validate` names each such action.
 - Database automations and buttons may run an action too ("Run an app action",
-  with its input set there): only actions without `requiresApproval`, and none
-  where the administrator oversees the organization. It is queued and retried
+  with its input set there): only actions without `requiresApproval` and not
+  `risk: "high"`, and none where the administrator oversees the organization.
+  It is queued and retried
   as the app's other calls are, for the person whose change set it off (a
   button: who pressed it); the worker's input adds `via: { kind:
   "automation" | "button", automation, database, page }`.
@@ -716,12 +744,17 @@ and in Rust) rather than reading every row, and keep lists a person reads to
 the rows that are theirs.
 
 `GET /app-people?q=` lists the people the app may name there — whom a task
-goes to — by `id` and `name` (never emails), by name a window at a time (100,
+goes to; the organization's guests, who use no app, are none of them — by `id`
+and `name` (never emails), by name a window at a time (100,
 or `?limit=`): call again with `?cursor=` the `nextCursor` while one comes, so
 read on or find someone with `q`, never take the first window for all; from
 the screen `you` says which of them the app acts for. `?ids=<id>,<id>` (up to
 100) asks after particular people, as for the names of those a list shows:
-only those who may still use the app there come back. `?email=` asks
+only those who may still use the app there come back. `?page=<id>`, from a
+person's screen or a run for them, keeps those a task about that page may go
+to: the people of its workspace — its owner and members, as a person picker
+there offers them; its guests are not — that the person sees there; a page
+they don't read answers 404. `?email=` asks
 who of them logs in with that address, as the Vault app does before it gives
 someone an address for their vault. An app whose
 manifest sets `groups` may add `?groups=<id>,<id>` (up to 100) to keep those
@@ -987,10 +1020,45 @@ argument) and `agent.resources` become `leafen-app://<slug>/<key>` resources
 that run the named action. A prompt's or resource's `name` is text or, like the
 app's other names, an object of language codes to text; agents read the English one. An action marked `risk: "high"` asks the person
 before an agent runs it, as an approval does, though their own screen runs it
-at once. An agent reads and changes the person's own store for the app — the
+at once.
+
+An app session a key opens (`POST /installed-apps/{id}/sessions` with an
+agent connection's or an MCP token's key) stays that connection's. It opens
+only an app chosen for the connection, ends when the connection does, and its
+app token reaches the app's access to the person's data, their store for the
+app and the app's actions. An action called with it is held as
+`leafen_app_call` holds it — only one offered to agents, and one that asks or
+is high risk answers 428 with the question to put to the person; on their yes
+the call is sent again with the `X-Leafen-Approval` header set to the
+request's id (`:hour` after it for an hour). Their hour is kept for that
+connection, never their screen's. What only the app's screen does is refused,
+as the connection's own key is: the relay and outside logins (which act with
+the person's accounts), the temporary store, rooms, and guest links and
+reports.
+
+With the connection's own key (structure scope), an agent makes the person's
+guest link to one of the app's guest rooms at
+`POST /api/leafen/v1/apps/{installId}/my-guest-links` (`room`, `minutes`).
+The link opens the app to anyone who has it, so the person is asked once, as
+for a page's guest invite link. `GET …/my-guest-links` lists the person's open
+links, and `DELETE …/my-guest-links/{id}`, with the `id` the make answered,
+turns one off and lets its guests out. An administrator turns off anyone's
+under app oversight.
+
+An agent reports a guest as someone at the app's screen does:
+`GET /api/leafen/v1/apps/{installId}/my-guests` lists the guests in the app's
+rooms now (`guest`, `room`, `linkId`, `expiresAt`), and
+`POST …/my-guests/{guest}/report` with `reason` (up to 500 characters) and
+`block` keeps the report for the administrator; `block` also ends the guest's
+session and keeps its address out of that link. Structure scope, asking no
+one; `?tenancy=` names the organization for a person who uses the app in more
+than one.
+
+An agent reads and changes the person's own store for the app — the
 settings its screen keeps in `storage` — with `leafen_app_storage`, or the
 native API's `POST /api/leafen/v1/apps/{installId}/storage` with the person's
-key (`?tenancy=` for a person who uses the app in more than one organization).
+key (`?tenancy=` for a person who uses the app in more than one organization),
+for an app chosen for the connection.
 
 ## Distribution
 
@@ -1032,7 +1100,13 @@ key (`?tenancy=` for a person who uses the app in more than one organization).
   build names none, and an administrator can add it by its address and list
   key.
 - **Built-in apps** — apps shipped inside Leafen appear in "Browse apps" as
-  Leafen's own, none installed at first.
+  Leafen's own, none installed at first. Leafen's other apps, such as the
+  Office Editor for Word, Excel and PowerPoint files and Drive, come from the
+  official catalog (`catalog-apps/`). An app that was built in and moved to
+  the catalog stays installed as it was on a server that had it — its
+  package is kept, so its data, permissions and schedules go on, with or
+  without a way to the catalog — and the catalog's later version shows as its
+  update.
 - **Who installs** — administrators choose: only administrators (the
   default); people ask for a catalog or built-in app on their Apps page and an
   administrator reviews, installs and approves; or people add the apps

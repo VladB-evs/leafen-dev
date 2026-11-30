@@ -9,19 +9,31 @@ function hasExplicitZone(raw: string): boolean {
   return /T.*(Z|[+-]\d{2}:?\d{2})$/.test(raw);
 }
 
+// One clock reader for each time zone, made once: making one costs far more
+// than reading with it, and a sort reads every row's date (null for a zone
+// that is no zone).
+const zoneClocks = new Map<string, Intl.DateTimeFormat | null>();
+function zoneClock(zone: string): Intl.DateTimeFormat | null {
+  let format = zoneClocks.get(zone);
+  if (format === undefined) {
+    try {
+      format = new Intl.DateTimeFormat("en-US", {
+        timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+      });
+    } catch {
+      format = null;
+    }
+    zoneClocks.set(zone, format);
+  }
+  return format;
+}
+
 // A wall-clock "YYYY-MM-DDTHH:MM" on a named time zone as an instant, or NaN.
 function zonedWallInstant(wall: string, zone: string): number {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(wall);
-  if (!m) return Number.NaN;
-  let format: Intl.DateTimeFormat;
-  try {
-    format = new Intl.DateTimeFormat("en-US", {
-      timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit",
-    });
-  } catch {
-    return Number.NaN;
-  }
+  const format = m ? zoneClock(zone) : null;
+  if (!m || !format) return Number.NaN;
   const wallUtc = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
   const offset = (instant: number) => {
     const parts = Object.fromEntries(format.formatToParts(new Date(instant)).map((part) => [part.type, part.value]));
@@ -166,10 +178,15 @@ export function dateEndValue(value: unknown): unknown {
 
 // Sub-day-precise sort key for date-like values, so same-day rows order by time
 // (the day-granular `dateKey` collapses them). Absolute instants resolve to
-// their UTC instant (comparable and environment-independent); zone-less values
-// sort by their literal ISO text, so a day-only "2024-03-15" precedes same-day
-// datetimes (i.e. sorts at the start of that day).
-export function dateSortKey(value: unknown): string {
+// their UTC instant (comparable and environment-independent), and when a
+// `timeZone` is given so do a time kept on no clock of its own — the moment it
+// names on the reader's clock, as its cell shows it — and a day alone, at the
+// moment that day starts on the reader's clock, the day its filters read it on
+// (the server's databaseQueryDateSortKey): Notion's screen in Seoul sorts
+// "2026-12-04" before 12-04T00:30+09:00, tying with 12-04T00:00+09:00 (seen
+// 2026-11-29). Without one both sort by their literal ISO text, so a day
+// sorts at its UTC start.
+export function dateSortKey(value: unknown, timeZone?: string): string {
   if (value == null || value === "") return "";
   if (typeof value === "number") return Number.isFinite(value) ? new Date(value).toISOString() : "";
   if (value && typeof value === "object" && !Array.isArray(value)) {
@@ -177,7 +194,7 @@ export function dateSortKey(value: unknown): string {
     const instant = ownClockInstant(value);
     if (Number.isFinite(instant)) return new Date(instant).toISOString();
     const start = (value as { start?: unknown }).start;
-    return start != null && start !== "" ? dateSortKey(start) : "";
+    return start != null && start !== "" ? dateSortKey(start, timeZone) : "";
   }
   const raw = String(value).trim();
   if (!raw) return "";
@@ -185,7 +202,27 @@ export function dateSortKey(value: unknown): string {
     const t = Date.parse(raw);
     if (Number.isFinite(t)) return new Date(t).toISOString();
   }
+  if (timeZone && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return dayStartKey(raw, timeZone);
+  if (timeZone && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(raw)) {
+    const t = zonedWallInstant(raw, timeZone);
+    if (Number.isFinite(t)) return new Date(t).toISOString();
+  }
   return raw;
+}
+
+// The moment a day starts on a time zone as a sort key, kept for the days a
+// sort meets again (a table's rows share their days), else the day's text.
+const dayStarts = new Map<string, string>();
+function dayStartKey(day: string, timeZone: string): string {
+  const name = `${timeZone} ${day}`;
+  let key = dayStarts.get(name);
+  if (key === undefined) {
+    const t = zonedWallInstant(`${day}T00:00`, timeZone);
+    key = Number.isFinite(t) ? new Date(t).toISOString() : day;
+    if (dayStarts.size >= 8192) dayStarts.clear();
+    dayStarts.set(name, key);
+  }
+  return key;
 }
 
 export function filterReferenceDay(a: QueryAdapters): string {

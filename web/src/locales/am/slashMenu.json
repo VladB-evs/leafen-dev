@@ -18,7 +18,8 @@
     "Apps": "መተግበሪያዎች"
   },
   "itemStatus": "{{label}}፣ ከ{{total}} ውስጥ {{position}}ኛ። ለማስገባት Enter ይጫኑ።",
-  "listStatus": "{{total}} የብሎክ ትዕዛዞች ይገኛሉ",
+  "listStatus_one": "{{count}} የብሎክ ትዕዛዝ ይገኛል",
+  "listStatus_other": "{{count}} የብሎክ ትዕዛዞች ይገኛሉ",
   "noBlocks": "ምንም ብሎኮች አልተገኙም",
   "noBlocksFor": "ለ“{{query}}” ምንም ብሎኮች አልተገኙም",
   "inlineEmoji": "ኢሞጂ",

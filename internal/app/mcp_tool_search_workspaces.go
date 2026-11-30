@@ -41,6 +41,8 @@ type mcpSearchPlace struct {
 // notionMCPSearchWorkspaces are the workspaces a notion-search searches.
 func notionMCPSearchWorkspaces(app core.App, authority mcpAuthority, notion notionMCPSearchInput) ([]workspaceAuthorization, error) {
 	one := func(input mcpWorkspaceInput) ([]workspaceAuthorization, error) {
+		// Each result is judged as the person, as their screen's search does.
+		input.PageChecked = true
 		authorization, err := selectMCPWorkspace(app, authority, input, permissionWorkspaceRead)
 		if err != nil {
 			return nil, err

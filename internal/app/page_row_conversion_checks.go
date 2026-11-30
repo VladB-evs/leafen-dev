@@ -14,7 +14,9 @@ import (
 // checkDatabaseRowToPageParent admits the page the database page moves
 // under: one the mover may add pages to, in the same workspace, in another
 // place only for someone with full access to the database page, outside the
-// trash and not inside the database page, each refused for its reason
+// trash, not inside the database page, not a full-page database and, in the
+// app, not locked for the mover (pageLockedFor; Notion's API moves one under
+// a locked page, seen 2026-11-30), each refused for its reason
 // (page_row_conversion_refusals.go).
 func checkDatabaseRowToPageParent(app core.App, request databaseRowToPageRequest, authority databaseRowPageAuthority) error {
 	if request.ParentID == "" {
@@ -22,7 +24,8 @@ func checkDatabaseRowToPageParent(app core.App, request databaseRowToPageRequest
 	}
 	parent, err := authorizePageBody(app, request.PrincipalID, request.ParentID, permissionWorkspaceWrite)
 	if isPermissionDenied(err) {
-		return rowUnderPageAccessRefused(request.ParentID)
+		return destinationViewOnlyOr(app, request.PrincipalID, request.ParentID, "targetPageId", "the page "+request.ParentID,
+			rowUnderPageAccessRefused(request.ParentID))
 	}
 	if err != nil {
 		return err
@@ -44,8 +47,14 @@ func checkDatabaseRowToPageParent(app core.App, request databaseRowToPageRequest
 	if fenced, err := wikiMutationFenceActive(app, request.ParentID); err != nil || fenced {
 		return errors.Join(err, rowUnderWikiBusyRefused(request.ParentID, fenced))
 	}
-	if parent.Page.GetBool("is_locked") || isFullPageDatabase(parent.Page) {
-		return rowUnderPageRefused(request.ParentID, parent.Page)
+	locked := false
+	if request.Lock == pageLockEnforced {
+		if locked, err = pageLockedFor(app, parent.Page, request.PrincipalID); err != nil {
+			return err
+		}
+	}
+	if locked || isFullPageDatabase(parent.Page) {
+		return rowUnderPageRefused(request.ParentID, locked)
 	}
 	return nil
 }
@@ -89,9 +98,12 @@ func checkDatabaseRowToPagePlace(app core.App, request databaseRowToPageRequest,
 // checkPageToDatabaseRow admits a page into a database: a live page of the
 // database's workspace, from another place only for someone with full
 // access to it, into a database that takes added rows (database_added_rows.go)
-// outside the Trash and outside the page, holding no published site, moved
-// as a locked page's move allows — each refused for its reason
-// (page_row_conversion_refusals.go).
+// outside the Trash and outside the page, holding no published site, and, in
+// the app, not under a page locked for the mover, which keeps it (Notion's
+// offers it no "옮기기" until its parent is unlocked for the reader, seen
+// 2026-11-30 in Chrome; its API moves it all the same) — each refused for its
+// reason (page_row_conversion_refusals.go). No lock on the database refuses
+// it (database_move_lock.go).
 func checkPageToDatabaseRow(
 	app core.App, request pageToDatabaseRowRequest, page, container pageAuthorization,
 ) error {
@@ -124,12 +136,15 @@ func checkPageToDatabaseRow(
 	if published > 0 {
 		return errPageRowConversionShared
 	}
-	locked, err := pageMoveLockConflict(app, page, container.Page)
+	if request.Lock != pageLockEnforced {
+		return nil
+	}
+	locked, err := pageMoveLockConflict(app, request.PrincipalID, page, nil)
 	if err != nil {
 		return err
 	}
 	if locked {
-		return pageIntoDatabaseLockedRefused(record, container.Page)
+		return pageIntoDatabaseLockedRefused(record)
 	}
 	return nil
 }

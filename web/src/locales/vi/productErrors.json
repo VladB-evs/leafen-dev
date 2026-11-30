@@ -14,6 +14,14 @@
         "stateCheckAction": "Làm mới danh sách email và kiểm tra thư xác minh trước khi thử lại."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Lưu ngôn ngữ tài khoản",
+        "deniedEffect": "Ngôn ngữ của bạn chưa được lưu.",
+        "uncertainEffect": "Leafen không thể xác nhận liệu ngôn ngữ của bạn đã được lưu hay chưa.",
+        "stateCheckAction": "Nhấn “Tiếp tục” lần nữa."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Tải cài đặt thông báo",
@@ -677,6 +685,10 @@
     "reference": "Tài liệu tham chiếu"
   },
   "meanings": {
+    "addressNotLeafen": "Địa chỉ này hiện không dẫn đến Leafen: một thứ khác đã trả lời thay vào đó.",
+    "temporaryAddressAskNew": "Đây là địa chỉ tạm thời, thay đổi mỗi khi Leafen khởi động lại. Hãy hỏi quản trị viên để lấy địa chỉ mới.",
+    "askLeafenAddressNow": "Hãy kiểm tra địa chỉ, hoặc hỏi quản trị viên xem địa chỉ của Leafen có thay đổi không.",
+    "safeRetryAtLeafenAddress": "Không có gì đến được Leafen, nên bạn có thể yên tâm làm lại ở địa chỉ của Leafen.",
     "samlAccountCreationOff": "Tổ chức này không tạo tài khoản mới khi đăng nhập bằng tài khoản công ty.",
     "samlAccountCreationOffNext": "Hãy yêu cầu quản trị viên tổ chức của bạn mời bạn.",
     "samlRetryAfterInvite": "Đăng nhập lại sau khi bạn được mời.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Chuyển thư mục dữ liệu sang đĩa lớn hơn.",
     "railwayVolumeAlmostFull": "Volume Railway của máy chủ sắp đầy.",
     "railwayVolumeTooSmall": "Volume Railway của máy chủ quá nhỏ để chứa nội dung này.",
-    "growRailwayVolume": "Trong Railway, mở volume của dịch vụ Leafen và chọn Live Resize. Volume có thể tăng trên gói Hobby và Pro; volume của gói Trial hoặc Free vẫn ở mức 0,5 GB.",
+    "growRailwayVolume": "Trong dự án Railway, hãy mở volume gắn với dịch vụ và chọn Live Resize. Volume có thể tăng trên gói Hobby và Pro; volume của gói Trial hoặc Free vẫn ở mức 0,5 GB.",
     "readDoesNotChangeSavedData": "Thao tác đọc này không thay đổi dữ liệu đã lưu, nên có thể thử lại an toàn.",
     "reloadCurrentBackupBeforeChoosingAnother": "Tải lại bản sao lưu hiện tại trước khi chọn thao tác khác.",
     "reloadCurrentBackupStateBeforeContinuing": "Tải lại trạng thái sao lưu hiện tại trước khi tiếp tục.",
@@ -881,6 +893,9 @@
     "otherWorkspaceCantMoveOrLink": "Không thể di chuyển hoặc liên kết nội dung giữa các không gian làm việc.",
     "makeItAnewInThatWorkspace": "Hãy tạo nội dung đó trong không gian làm việc đó rồi sao chép nội dung sang. Bạn có thể di chuyển hoặc sao chép toàn bộ trang sang đó từ Di chuyển đến bằng cách chọn không gian làm việc.",
     "otherWorkspaceRefusedAgain": "Nếu thử lại, yêu cầu vẫn bị từ chối vì cùng một lý do.",
+    "destinationReadOnly": "Trang mà nó sẽ chuyển đến chỉ cho phép bạn xem hoặc bình luận nên không thể chỉnh sửa.",
+    "chooseEditablePlaceOrAskEdit": "Chọn một địa điểm bạn có thể chỉnh sửa hoặc yêu cầu quyền chỉnh sửa trang đó.",
+    "destinationReadOnlyRefusedAgain": "Thử lại sẽ bị từ chối cho đến khi bạn có thể chỉnh sửa trang đó.",
     "signInEndedForThisBrowser": "Phiên đăng nhập của trình duyệt này đã hết hạn hoặc đã bị kết thúc.",
     "signInEndedForThisApp": "Phiên đăng nhập của ứng dụng này đã hết hạn hoặc đã bị kết thúc.",
     "signInAgainToContinue": "Đăng nhập lại để tiếp tục.",
@@ -908,6 +923,9 @@
     "pageInTrashCantChange": "Không thể thay đổi trang đang ở trong Thùng rác cho đến khi trang được khôi phục.",
     "restorePageThenTryAgain": "Khôi phục trang từ Thùng rác rồi thử lại.",
     "tryAgainOnceRestored": "Thử lại cũng không được cho đến khi trang được khôi phục.",
+    "databaseItemInTrashCantChange": "Mục trong cơ sở dữ liệu ở Thùng rác không thể thay đổi cho đến khi được khôi phục.",
+    "restoreDatabaseItemThenTryAgain": "Khôi phục mục từ Thùng rác rồi thử lại.",
+    "tryAgainOnceDatabaseItemRestored": "Thử lại sẽ không có tác dụng cho đến khi mục được khôi phục.",
     "optionNameHasComma": "Tên tùy chọn không được chứa dấu phẩy (,).",
     "takeCommaOutOrSplitOption": "Hãy bỏ dấu phẩy hoặc tách thành hai tùy chọn.",
     "optionRefusedUntilRenamed": "Thử lại sau khi đổi tên.",

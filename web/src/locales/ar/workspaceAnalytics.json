@@ -16,7 +16,12 @@
     "content": "المحتوى",
     "search": "بحث"
   },
-  "activeMembersChart": "الأعضاء النشطون كل يوم؛ {{count}} اليوم",
+  "activeMembersChart_zero": "الأعضاء النشطون كل يوم؛ {{count}} من الأعضاء النشطين اليوم",
+  "activeMembersChart_one": "الأعضاء النشطون كل يوم؛ {{count}} عضو نشط اليوم",
+  "activeMembersChart_two": "الأعضاء النشطون كل يوم؛ {{count}} من الأعضاء النشطين اليوم",
+  "activeMembersChart_few": "الأعضاء النشطون كل يوم؛ {{count}} من الأعضاء النشطين اليوم",
+  "activeMembersChart_many": "الأعضاء النشطون كل يوم؛ {{count}} من الأعضاء النشطين اليوم",
+  "activeMembersChart_other": "الأعضاء النشطون كل يوم؛ {{count}} من الأعضاء النشطين اليوم",
   "activeMembersOverTime": "الأعضاء النشطون بمرور الوقت",
   "engagement": "تفاعل المستخدم",
   "activeMembersCount_zero": "{{count}} من الأعضاء النشطين",

@@ -31,7 +31,8 @@
     "donut": "ڈونٹ",
     "number": "نمبر"
   },
-  "dateRangeDays": "{{count}} دن",
+  "dateRangeDays_one": "{{count}} دن",
+  "dateRangeDays_other": "{{count}} دن",
   "empty": "خالی",
   "legend": "چارٹ لیجنڈ",
   "missingProperty": "محفوظ شدہ پراپرٹی",

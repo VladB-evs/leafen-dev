@@ -26,6 +26,7 @@
   "editFiles": "{{name}} fájlok szerkesztése",
   "editFilesProperty": "Fájlok tulajdonság szerkesztése",
   "filesSheetTitle": "Fájlok tulajdonság",
+  "notANumber": "Ez nem egy szám",
   "editMultiSelect": "{{name}} többszörös kiválasztás szerkesztése",
   "editMultiSelectProperty": "Többszörös kiválasztás tulajdonság szerkesztése",
   "editPeople": "{{name}} személyek szerkesztése",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Törlés",
   "endTime": "Befejezés ideje",
+  "invalidDate": "Érvénytelen dátum",
+  "invalidTime": "Érvénytelen idő",
   "now": "Most",
   "dateFormat": {
     "label": "Dátumformátum",
@@ -205,7 +208,8 @@
     "archived": "Csak archivált oldalak"
   },
   "pagesPick": "Oldal kiválasztása",
-  "pagesChosen": "{{count}} kiválasztva",
+  "pagesChosen_one": "{{count}} kiválasztva",
+  "pagesChosen_other": "{{count}} kiválasztva",
   "pagesMore": "Továbbiak kiválasztása",
   "pagesChosenOne": "Kiválasztva",
   "pagesChange": "Kiválasztás módosítása",

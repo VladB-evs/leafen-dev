@@ -12,10 +12,12 @@ import (
 )
 
 // POST /v1/data_sources/{id}/query returns the row pages the official filter
-// and sorts select, a page at a time. Each request runs the native query
-// afresh, and a cursor is the next row page's public ID. Rows that are not
-// archived answer by default and archived rows with is_archived; the archive
-// partition applies before filter and sorts. Leafen data sources hold only
+// and sorts select, a page at a time. A request runs the native query afresh
+// unless its cursor goes on through the rows an earlier answer to the same
+// query kept, and a cursor names the row page the next page starts at
+// (notion_data_source_query_cursor.go, notion_data_source_query_snapshot.go). Rows that are not archived answer
+// by default and archived rows with is_archived; the archive partition
+// applies before filter and sorts. Leafen data sources hold only
 // pages, so a query for data source results answers with an empty list.
 
 type notionDataSourceQueryRequest struct {
@@ -87,7 +89,6 @@ func serveNotionDataSourceQuery(event *core.RequestEvent, publicID string) error
 	if err != nil {
 		return notionDataSourceMutationError(event, err)
 	}
-	rows, incomplete := []string{}, false
 	// A row is archived itself or with the archived page holding its
 	// database, which archives every row.
 	wantArchived := input.IsArchived != nil && *input.IsArchived
@@ -101,28 +102,77 @@ func serveNotionDataSourceQuery(event *core.RequestEvent, publicID string) error
 	} else if wantArchived {
 		archiveScope = databaseArchiveScopeArchived
 	}
-	if (wantArchived || !containerArchived) && (input.ResultType == nil || *input.ResultType == "page") {
-		rows, incomplete, err = collectNotionDataSourceRows(
-			event.App, workspace.Identity, authorization.Container.PageID, identity.InternalID,
-			filterGroup, sorts, nil, archiveScope,
+	queriesRows := (wantArchived || !containerArchived) && (input.ResultType == nil || *input.ResultType == "page")
+	// The name the answer goes on under (notion_data_source_query_cursor.go).
+	name, row, query := "", "", notionQuerySnapshotQuery(workspace.Identity, identity.InternalID, input)
+	if input.StartCursor != nil && *input.StartCursor != "" {
+		var refused string
+		var read bool
+		if name, row, refused, read = readNotionQueryCursor(*input.StartCursor); !read {
+			return notionStartCursorRefused(event, refused)
+		}
+	}
+	standing, kept, incomplete, named := heldNotionQuerySnapshot(event.App, name, query, row)
+	answer, next := []string{}, ""
+	if standing == notionQuerySnapshotOwn && queriesRows {
+		// What the name kept, from the row its cursor names.
+		if named == "" {
+			if named, err = notionQueryCursorRowID(event.App, workspace.Identity, row); err != nil {
+				return notionDataSourceReadError(event, err)
+			}
+		}
+		offset := slices.Index(kept, named)
+		if named == "" || offset < 0 {
+			return notionStartCursorRefused(event, row)
+		}
+		answer, next, err = notionQuerySnapshotPage(
+			event.App, workspace.Identity.PrincipalID, authorization.Container.PageID, identity.InternalID,
+			archiveScope, kept, offset, pageSize,
 		)
 		if err != nil {
-			return notionDataSourceMutationError(event, err)
+			return notionDataSourceReadError(event, err)
+		}
+	} else {
+		rows := []string{}
+		incomplete = false
+		if queriesRows {
+			rows, incomplete, err = collectNotionDataSourceRows(
+				event.App, workspace.Identity, authorization.Container.PageID, identity.InternalID,
+				filterGroup, sorts, nil, archiveScope,
+			)
+			if err != nil {
+				return notionDataSourceMutationError(event, err)
+			}
+		}
+		offset := 0
+		if row != "" {
+			start, starts, refused, err := notionDataSourceQueryOffset(event.App, workspace.Identity, rows, name, row)
+			if err != nil {
+				return notionDataSourceReadError(event, err)
+			}
+			if !starts {
+				return notionStartCursorRefused(event, refused)
+			}
+			offset = start
+		}
+		end := min(offset+pageSize, len(rows))
+		answer = rows[offset:end]
+		if end < len(rows) {
+			next = rows[end]
+			if name == "" {
+				name = newNotionQuerySnapshotName()
+				standing = notionQuerySnapshotUnknown
+			}
+			if standing == notionQuerySnapshotUnknown {
+				keepNotionQuerySnapshot(event.App, name, query, rows, incomplete)
+				standing = notionQuerySnapshotOwn
+			}
 		}
 	}
-	offset := 0
-	if input.StartCursor != nil {
-		cursor, err := resolveNotionObjectIdentity(event.App, notionObjectIdentityRowPage, *input.StartCursor)
-		offset = slices.Index(rows, cursor.InternalID)
-		if err != nil || cursor.Workspace != workspace.Identity.WorkspaceID || offset < 0 {
-			return notionStartCursorRefused(event, *input.StartCursor)
-		}
-	}
-	end := min(offset+pageSize, len(rows))
 	wanted := notionDataSourceQueryProperties(event.Request.URL.Query())
-	results := make([]any, 0, end-offset)
-	recordAPIReads(event.App, workspace.Identity, sortedReadIDs("row", contentReadList, rows[offset:end]))
-	pages, err := loadNotionDatabaseRowPageResponses(event, workspace.Identity, rows[offset:end], permissionWorkspaceRead)
+	results := make([]any, 0, len(answer))
+	recordAPIReads(event.App, workspace.Identity, sortedReadIDs("row", contentReadList, answer))
+	pages, err := loadNotionDatabaseRowPageResponses(event, workspace.Identity, answer, permissionWorkspaceRead)
 	if err != nil {
 		return notionDataSourceReadError(event, err)
 	}
@@ -132,18 +182,21 @@ func serveNotionDataSourceQuery(event *core.RequestEvent, publicID string) error
 		}
 		results = append(results, page)
 	}
-	var next any
-	if end < len(rows) {
-		if next, err = ensureNotionObjectIdentity(
-			event.App, notionObjectIdentityRowPage, workspace.Identity.WorkspaceID, rows[end],
-		); err != nil {
+	var nextCursor any
+	if next != "" {
+		publicID, err := ensureNotionObjectIdentity(event.App, notionObjectIdentityRowPage, workspace.Identity.WorkspaceID, next)
+		if err != nil {
 			return notionDataSourceReadError(event, err)
 		}
+		if standing == notionQuerySnapshotOwn {
+			noteNotionQuerySnapshotCursor(event.App, name, publicID, next)
+		}
+		nextCursor = notionDataSourceQueryCursor(name, publicID)
 	}
 	// Notion's answer names a request_status only when it stopped short
 	// (seen 2026-10-04: a complete query answer has none), and its request.
 	response := map[string]any{
-		"object": "list", "results": results, "next_cursor": next, "has_more": next != nil,
+		"object": "list", "results": results, "next_cursor": nextCursor, "has_more": nextCursor != nil,
 		"type": "page_or_data_source", "page_or_data_source": map[string]any{},
 	}
 	if incomplete {

@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import type { GraphBlock } from "@/contentGraph";
+import { isManagedFileBlock, type GraphBlock } from "@/contentGraph";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { blockItemText } from "./blockItemLabels";
 import { NativeTiptapReactContext } from "./nativeTiptapReactContext";
@@ -9,19 +9,18 @@ import { embedOwnService } from "./embedServices";
 import { useBlockFileActions } from "./useBlockFileActions";
 import { safeMediaUrl } from "./mediaBlockUrl";
 import { MediaReplacementDialog } from "./MediaReplacementDialog";
-import { embedBoxWidth, FILE_MENU_TYPES, fileBlockTurnChoices, fileBlockAlignment } from "./blockFileMenuModel";
+import { embedNarrowed, embedWithoutFullScreen, FILE_MENU_TYPES, fileBlockTurnChoices, fileBlockAlignment } from "./blockFileMenuModel";
+import { embedShowsPdf } from "./pdfEmbedRule";
 import { BlockMediaPreviewDialog } from "./BlockMediaPreviewDialog";
 import type { BlockTurnChoice } from "./blockTurnInto";
 import renameStyles from "@/components/page/PageRenamePopover.module.css";
-import { normalizedFileContentType } from "@/lib/fileSecurity";
-import { sandboxedHtmlContentType } from "@/fileSecurityPolicy.generated";
 import { appText } from "@/components/admin/administratorAppsApi";
 import { fileOpenersFor } from "@/components/apps/AppFileOpener";
 import { openAppFile } from "@/components/apps/appFileOpening";
 import { blockAppFile } from "./useBlockDocumentApp";
 import { useUsableAppList } from "@/components/apps/useUsableApps";
 import { useProductPages } from "@/components/product/productPagesContext";
-import { documentKindOf, embedDocumentKind } from "@/lib/documentKinds";
+import { documentKindOf } from "@/lib/documentKinds";
 import { libraryHref, pushRoute } from "@/lib/router";
 import { copyText } from "@/lib/copyText";
 import { openDocumentPreview } from "@/components/apps/DocumentPreview";
@@ -29,7 +28,8 @@ import { readPdfBytes } from "@/lib/pdfPreview";
 import { createUrlMetadataApi } from "@/urlMetadataApi";
 import { useSidebarLayout } from "@/components/shell/AppShell";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
-import { keptBlockWidth, keptSized } from "./frameKeptWidth";
+import { keptFullWidth, keptSized } from "./frameKeptWidth";
+import { openUploadedEmbedPreview } from "./uploadedEmbedPreview";
 
 export type BlockMenuFile = {
   turnChoices: BlockTurnChoice[]; align?: { active: "left" | "center" | "right"; onSelect(value: "left" | "center" | "right"): void };
@@ -44,6 +44,11 @@ export type BlockMenuFile = {
   label?: string;
   /** A file row's original and rename stand under "추가 옵션" whether or not it turns into another block, and its caption too where it does (fileCaptionInMore). */
   groupMore?: boolean;
+  /**
+   * An uploaded embed, or one showing a PDF: its full screen and original go
+   * under "추가 옵션" where it has a fit too, and on a phone with its fit.
+   */
+  embedMore?: boolean;
 };
 
 const RENAME_WIDTH = 380;
@@ -124,7 +129,6 @@ export function useBlockFileMenu(adapter: NativeEditorGraphAdapter, block: Graph
   const [fullScreen, setFullScreen] = useState(false), [rename, setRename] = useState<{ top: number; left: number } | null>(null);
   const live = adapter.graph.blocks.find(candidate => candidate.id === block.id);
   const source = String(block.content.fileId ?? block.content.url ?? "");
-  const html = normalizedFileContentType(String(block.content.contentType ?? "")) === sandboxedHtmlContentType;
   const [previewSource, setPreviewSource] = useState("");
   const { i18n } = useTranslation();
   const productPages = useProductPages();
@@ -153,20 +157,22 @@ export function useBlockFileMenu(adapter: NativeEditorGraphAdapter, block: Graph
   // (seen 2026-11-06: a map, a form, a pen and example.com, each the column wide),
   // as one the block API made in its narrower box has (embedBoxWidth; seen 2026-11-11).
   const external = typeof block.content.fileId !== "string" && typeof block.content.url === "string" && block.content.url !== "";
-  const narrowed = typeof block.content.width === "number" && block.content.width < 100
-    || keptBlockWidth(block.content) !== undefined || embedBoxWidth(block) !== undefined;
+  const narrowed = embedNarrowed(block), pdfEmbed = embedShowsPdf(block), uploadedEmbed = block.type === "embed" && isManagedFileBlock(block);
   const ownService = block.type === "embed" ? embedOwnService(block) : undefined;
   const spansColumn = block.content.columnWide === true && !keptSized(block.content);
   const file: BlockMenuFile = {
     turnChoices: fileBlockTurnChoices(block),
     ...(ownService ? { label: ownService.name } : {}),
+    ...(pdfEmbed || uploadedEmbed ? { embedMore: true } : {}),
     // A touch screen's file row keeps its original and rename under "추가 옵션", a .txt's too, where
     // a desktop shows a row that turns into nothing else with them in the menu (Notion's iPad, seen 2026-11-13).
     ...(touch && block.type === "file" ? { groupMore: true } : {}),
     // A phone's PDF is a row, with nothing to fit (Notion's iPhone and Android sheets, seen 2026-11-14).
     // An upload the block API made spans its column with no box, and no "맞춤" until sized, as Notion's
-    // (seen 2026-11-15: a video's menu at 1440 and its sheet on an A90, a PDF's at 1440; uploadedFrameBox).
-    ...(block.type === "embed" && !html && narrowed || !external && !spansColumn && (block.type === "video" || block.type === "pdf" && !phone) ? {
+    // (seen 2026-11-15: a video's menu at 1440 and its sheet on an A90, a PDF's at 1440; uploadedFrameBox);
+    // one at full width has none either (keptFullWidth).
+    ...(!keptFullWidth(block.content) && (block.type === "embed" && narrowed
+      || !external && !spansColumn && (block.type === "video" || block.type === "pdf" && !phone)) ? {
       align: { active: fileBlockAlignment(block.content.align), onSelect: (value: "left" | "center" | "right") => { update({ align: value }); onDone(); } },
     } : {}),
     onReplace: () => { if (!adapter.readOnly) setReplacing(true); onDone(); },
@@ -183,14 +189,14 @@ export function useBlockFileMenu(adapter: NativeEditorGraphAdapter, block: Graph
     // "페이지에 추가", a linked one, read through the server, with close alone.
     // A phone's PDF is a row that opens it so, and its menu has no "전체 화면" (Notion's iPhone, seen 2026-11-13).
     ...(block.type === "pdf" && adapter.session && !phone ? { onFullScreen: () => { openPdfPreview(adapter, block, actions); onDone(); } } : {}),
-    // An uploaded document's embed opens in Leafen's preview over the page
-    // area, as Notion's "전체화면으로 열기" opens its file preview (seen 2026-11-12, a CSV file).
-    ...(block.type === "embed" ? { onFullScreen: () => {
-      const kind = typeof block.content.fileId === "string" && adapter.session
-        ? embedDocumentKind(String(block.content.name ?? ""), String(block.content.contentType ?? "")) : null;
-      if (kind) openDocumentPreview({ name: String(block.content.name ?? ""), kind, resolve: actions.resolve, download: actions.download,
-        pageId: adapter.pageId, blockId: block.id, workspaceId: adapter.workspaceId });
-      else { setPreviewSource(source); setFullScreen(true); }
+    // An uploaded document's or HTML file's embed opens in Leafen's preview
+    // over the page area (openUploadedEmbedPreview), a PDF's as a PDF block's,
+    // a phone's too (seen 2026-11-29 on an iPhone); a video's or sound's has none.
+    ...(block.type === "embed" && !embedWithoutFullScreen(block) ? { onFullScreen: () => {
+      if (pdfEmbed && adapter.session) openPdfPreview(adapter, block, actions);
+      else if (!openUploadedEmbedPreview(block, { session: adapter.session, actions, pageId: adapter.pageId, workspaceId: adapter.workspaceId })) {
+        setPreviewSource(source); setFullScreen(true);
+      }
       onDone();
     } } : {}),
     // The block is let go of as its rename box opens, as Notion's (seen 2026-11-06).

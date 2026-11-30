@@ -131,65 +131,6 @@ func projectBackupProtection(stored storedScheduledBackup) administratorBackupPr
 	}
 }
 
-// rewrapScheduledBackupKey sets the server's backup key's wrap by one way,
-// making the key the first time; secret "" drops that way while another
-// remains. Nothing already sealed is sealed again.
-func rewrapScheduledBackupKey(app core.App, by, given string) error {
-	backupProtectionMu.Lock()
-	defer backupProtectionMu.Unlock()
-	stored, err := loadScheduledBackup(app)
-	if err != nil {
-		return err
-	}
-	secret, err := scheduledBackupSecretOf(app, stored)
-	if err != nil {
-		return err
-	}
-	master, record := secret.Master, scheduledBackupKeyRecord{}
-	if secret.Record != nil {
-		record = *secret.Record
-	}
-	if len(master) == 0 {
-		if given == "" {
-			return errBackupProtectionLast
-		}
-		if master, record, err = newScheduledBackupMaster(); err != nil {
-			return err
-		}
-	}
-	wraps := []scheduledBackupKeyWrap{}
-	for _, wrap := range record.Wraps {
-		if wrap.By != by {
-			wraps = append(wraps, wrap)
-		}
-	}
-	if given != "" {
-		wrap, err := wrapScheduledBackupKey(master, record.ID, by, given)
-		if err != nil {
-			return err
-		}
-		wraps = append(wraps, wrap)
-	}
-	if len(wraps) == 0 {
-		return errBackupProtectionLast
-	}
-	record.Wraps = wraps
-	masterCipher, err := encryptAdministratorSetting(app, cipherScheduledBackup, hex.EncodeToString(master))
-	if err != nil {
-		return err
-	}
-	encoded, err := json.Marshal(record)
-	if err != nil {
-		return err
-	}
-	_, err = app.DB().NewQuery(`
-		UPDATE {{leafen_scheduled_backups}} SET [[backup_master_cipher]] = {:master}, [[backup_key_record]] = {:record},
-			[[revision]] = [[revision]] + 1
-		WHERE [[id]] = 'default'
-	`).Bind(dbx.Params{"master": masterCipher, "record": string(encoded)}).Execute()
-	return err
-}
-
 // publishBackupKeyRecord writes the server's key record to its backup place
 // at once, so a new recovery code or password opens the backups there, and
 // one dropped or replaced stops, without waiting for the next backup; a

@@ -347,7 +347,7 @@ func updateNotionImportTemplate(
 	if err := replaceDatabaseTemplatePageBody(app, template.Update, job.WorkspaceID, job.Owner, json.RawMessage(`[]`)); err != nil {
 		return err
 	}
-	if err := duplicateDatabaseRowPageBodyFrom(app, rowID, job.WorkspaceID, template.Update, job.Owner); err != nil {
+	if err := duplicateDatabaseRowPageBodyFrom(app, rowID, job.WorkspaceID, template.Update, job.Owner, nil); err != nil {
 		return err
 	}
 	// The sub-pages it made before, which the run passes by, keep their
@@ -415,7 +415,7 @@ func createNotionImportTemplate(
 	}, &state); err != nil {
 		return "", err
 	}
-	if err := duplicateDatabaseRowPageBodyFrom(app, rowID, job.WorkspaceID, templateID, job.Owner); err != nil {
+	if err := duplicateDatabaseRowPageBodyFrom(app, rowID, job.WorkspaceID, templateID, job.Owner, nil); err != nil {
 		return "", err
 	}
 	if payload.MigrationID == "" {

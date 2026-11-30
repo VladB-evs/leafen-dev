@@ -1,17 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useProductPages } from "@/components/product/productPagesContext";
 import type { DialogTeamspace } from "@/components/teamspace/teamspaceDialogModel";
 import { createNativeTeamspaceBrowser } from "@/lib/nativeTeamspaceBrowser";
 import { canAddTeamspacePages, readWorkspaceTeamspaces } from "@/lib/workspaceTeamspaces";
-import type { Session } from "@/types";
+import { ownPrivatePageMovesToTop, takesPrivatePages } from "@/lib/privatePlaces";
+import type { Page, Session } from "@/types";
 import type { MovePlace } from "./pageMoveDialogModel";
 
 /**
- * The tops a page moves to: the reader's private pages and the teamspaces
- * they may add pages to.
+ * The tops a page or blocks move to: the reader's private pages, where they
+ * may move one there (privatePlaces), and the teamspaces they may add pages
+ * to; the server refuses any other move, so it isn't offered. `moving` is the
+ * page moved: one waiting to be a member moves their own private pages to the
+ * top of them.
  */
-export function useMovePlaces(session: Session, workspaceId: string): MovePlace[] {
-  return useTeamspacePlaces(session, workspaceId).places;
+export function useMovePlaces(session: Session, workspaceId: string, moving?: Page): MovePlace[] {
+  const places = useTeamspacePlaces(session, workspaceId).places;
+  const productPages = useProductPages();
+  const workspace = productPages?.workspaces?.find(({ id }) => id === workspaceId);
+  const own = Boolean(moving && moving.workspaceId === workspaceId && !moving.teamspaceId
+    && !productPages?.sharedPageIds?.includes(moving.id) && ownPrivatePageMovesToTop(workspace, moving));
+  const privatePages = takesPrivatePages(workspace) || own;
+  return useMemo(() => (privatePages ? places : places.filter((place) => place.teamspaceId)), [places, privatePages]);
 }
 
 /**

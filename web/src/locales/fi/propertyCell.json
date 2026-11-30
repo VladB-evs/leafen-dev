@@ -26,6 +26,7 @@
   "editFiles": "Muokkaa {{name}}-tiedostoja",
   "editFilesProperty": "Muokkaa tiedosto-ominaisuutta",
   "filesSheetTitle": "Tiedosto-ominaisuus",
+  "notANumber": "Tämä ei ole numero",
   "editMultiSelect": "Muokkaa {{name}}-monivalintaa",
   "editMultiSelectProperty": "Muokkaa monivalintaominaisuutta",
   "editPeople": "Muokkaa {{name}}-henkilöitä",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Tyhjennä",
   "endTime": "Päättymisaika",
+  "invalidDate": "Virheellinen päivämäärä",
+  "invalidTime": "Virheellinen aika",
   "now": "Nyt",
   "dateFormat": {
     "label": "Päivämäärän muoto",
@@ -205,7 +208,8 @@
     "archived": "Vain arkistoidut sivut"
   },
   "pagesPick": "Valitse sivu",
-  "pagesChosen": "{{count}} valittu",
+  "pagesChosen_one": "{{count}} valittu",
+  "pagesChosen_other": "{{count}} valittu",
   "pagesMore": "Valitse lisää",
   "pagesChosenOne": "Valittu",
   "pagesChange": "Muuta valintaa",

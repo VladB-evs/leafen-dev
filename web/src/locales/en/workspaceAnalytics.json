@@ -12,7 +12,8 @@
     "content": "Content",
     "search": "Search"
   },
-  "activeMembersChart": "Active members each day; {{count}} today",
+  "activeMembersChart_one": "Active members each day; {{count}} today",
+  "activeMembersChart_other": "Active members each day; {{count}} today",
   "activeMembersOverTime": "Active members over time",
   "engagement": "User engagement",
   "activeMembersCount_one": "{{count}} active member",

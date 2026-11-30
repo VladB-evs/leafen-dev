@@ -5,6 +5,7 @@ import { CheckIcon, ChevronDown } from "@/icons/leafen";
 import { useWeekStartDay } from "@/lib/displayPreferences";
 import { civilDate, readCivilDate } from "@/lib/nativeDate";
 import { NativeDateCalendar } from "@/lib/nativeDateCalendar";
+import { asciiDigitsText } from "@/lib/typedDigits";
 import { pickerWindowBox, pickerWindowLine, usePickerWindow } from "@/lib/usePickerWindow";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetMenu, PhoneSheetRow, phoneSheetStyles as sheetStyles } from "../shell/PhoneSheet";
 import { databaseAutomationBounds, databaseAutomationScheduleFrequencies } from "@/databaseAutomationWire.generated";
@@ -188,7 +189,7 @@ export function PhoneScheduleSheet({ draft, readOnly, label, head, children, onC
           <input className={styles.interval} inputMode="numeric" value={draft.interval} readOnly={readOnly} data-phone-schedule-interval
             aria-label={t(`databaseView:scheduleEvery.${draft.frequency}`)}
             onChange={(event) => update({ interval: event.currentTarget.value.replace(/\D/gu, "").slice(0, 3) })}
-            onBlur={() => update({ interval: String(Math.min(Math.max(1, Number(draft.interval) || 1), scheduleIntervalLimit(draft.frequency))) })} />
+            onBlur={() => update({ interval: String(Math.min(Math.max(1, Number(asciiDigitsText(draft.interval)) || 1), scheduleIntervalLimit(draft.frequency))) })} />
           {chip("unit", scheduleUnitName(t, draft.frequency, draft.interval))}
         </span>
       </div>
@@ -277,7 +278,7 @@ export function PhoneScheduleSheet({ draft, readOnly, label, head, children, onC
               <input className={styles.interval} inputMode="numeric" value={draft.endsAfter} data-phone-schedule-runs
                 aria-label={t("databaseView:scheduleEndAfterRuns")}
                 onChange={(event) => update({ endsAfter: event.currentTarget.value.replace(/\D/gu, "").slice(0, 3) })}
-                onBlur={() => update({ endsAfter: String(Math.min(Math.max(1, Number(draft.endsAfter) || 1), databaseAutomationBounds.scheduleMaxRuns)) })} />
+                onBlur={() => update({ endsAfter: String(Math.min(Math.max(1, Number(asciiDigitsText(draft.endsAfter ?? "")) || 1), databaseAutomationBounds.scheduleMaxRuns)) })} />
             </label>
           ) : null}
           {draft.endsOn ? <DayCalendar value={draft.endsOn} min={draft.startsOn} label={t("databaseView:scheduleEndsOn")}

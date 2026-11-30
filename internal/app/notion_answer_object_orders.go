@@ -40,7 +40,9 @@ var notionJSONRoles = map[string]*notionJSONRole{
 		keys: []string{"object", "id", "title", "description", "parent", "is_inline", "database_type", "in_trash",
 			"is_locked", "show_data_source_title", "created_time", "last_edited_time", "data_sources", "icon", "cover",
 			"url", "public_url"},
-		members: map[string]string{"parent": "typed", "icon": "typed", "cover": "typed", "data_sources": "data source reference"},
+		// A database at 2022-06-28 holds its properties (notion_api_database_version.go).
+		members: map[string]string{"parent": "typed", "icon": "typed", "cover": "typed", "data_sources": "data source reference",
+			"properties": "schema properties"},
 	},
 	"data source": {
 		keys: []string{"object", "id", "cover", "icon", "created_time", "created_by", "last_edited_by", "last_edited_time",
@@ -72,8 +74,10 @@ var notionJSONRoles = map[string]*notionJSONRole{
 	},
 	// A tool's refusal names its code, class, whether to try again and its
 	// words' template (seen 2026-11-12); a rate limit its reason and wait.
+	// A database of several data sources its kind, the database, its sources and
+	// the version that reads them (seen 2026-11-29).
 	"error data": {keys: []string{"tool_error_code", "tool_error_class", "tool_error_retryable", "tool_error_message_template",
-		"rate_limit_reason", "retry_after"}},
+		"rate_limit_reason", "retry_after", "error_type", "database_id", "child_data_source_ids", "minimum_api_version"}},
 	"property item": {keys: []string{"object", "type", "id", "*"}, members: map[string]string{"*": "value:"}},
 	"view": {
 		keys: []string{"object", "id", "parent", "data_source_id", "name", "type", "created_time", "created_by",

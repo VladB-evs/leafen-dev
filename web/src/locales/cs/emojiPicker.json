@@ -78,6 +78,12 @@
     "added": "Emoji {{name}} bylo přidáno do vašeho pracovního prostoru",
     "addToLibrary": "Přidat do knihovny emoji pracovního prostoru",
     "back": "Zpět",
+    "link": {
+      "or": "nebo",
+      "placeholder": "Vložte odkaz na obrázek…",
+      "next": "Další",
+      "noImage": "Na tomto odkazu nebyl nalezen žádný obrázek."
+    },
     "pasteHint": "nebo {{mod}}+V pro vložení obrázku nebo odkazu",
     "pasteLinkHint": "Vložte odkaz na obrázek pomocí {{mod}}+V",
     "add": {

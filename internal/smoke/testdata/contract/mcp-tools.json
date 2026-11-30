@@ -23,7 +23,7 @@
     {"name":"leafen_services","required":[]},
     {"name":"leafen_sign_in_requests","required":["code"]},
     {"name":"notion-create-attachment","required":[]},
-    {"name":"notion-create-comment","required":["page_id"]},
+    {"name":"notion-create-comment","required":[]},
     {"name":"notion-create-database","required":[]},
     {"name":"notion-create-file-upload","required":["filename"]},
     {"name":"notion-create-pages","required":["pages"]},
@@ -68,7 +68,7 @@
   ],
   "/mcp": [
     {"name":"notion-create-attachment","required":[]},
-    {"name":"notion-create-comment","required":["page_id"]},
+    {"name":"notion-create-comment","required":[]},
     {"name":"notion-create-database","required":[]},
     {"name":"notion-create-file-upload","required":["filename"]},
     {"name":"notion-create-pages","required":["pages"]},

@@ -1,10 +1,9 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
-import { i18next } from "@/i18n";
-import { activeNumberLocale } from "@/lib/i18n";
 import { usePhoneSheetHead } from "../shell/PhoneSheet";
 import { databaseViewLabels } from "./databaseViewLabels";
 import { useSettingsScreenHead } from "./settingsScreenHead";
-import type { TableNumberGrouping } from "./tableGrouping";
+import type { NumberFormat } from "./numberFormat";
+import { numberGroupName, type TableNumberGrouping } from "./tableGrouping";
 import styles from "./GroupNumberRangeFields.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 
@@ -18,15 +17,15 @@ type Range = Pick<TableNumberGrouping, "start" | "end" | "step">;
  * named under it; the fields typed numbers without arrows. A field keeps what
  * was typed when left or on Enter.
  */
-export function GroupNumberRangeScreen({ grouping, sheet, disabled, onBack, onChange }: {
-  grouping: Range; sheet?: boolean; disabled?: boolean; onBack(): void; onChange(range: Range): void;
+export function GroupNumberRangeScreen({ grouping, format, sheet, disabled, onBack, onChange }: {
+  grouping: Range; format: NumberFormat; sheet?: boolean; disabled?: boolean; onBack(): void; onChange(range: Range): void;
 }) {
   const labels = databaseViewLabels();
   const head = { title: labels.groupNumberBy, onBack };
   useSettingsScreenHead(head);
   usePhoneSheetHead(sheet ? head : null);
-  const format = new Intl.NumberFormat(activeNumberLocale());
-  const name = (low: number) => i18next.t("tableView:numberGroup.range", { from: format.format(low), to: format.format(low + grouping.step) });
+  // Named as the groups are, in the property's number format (numberGroupName).
+  const name = (low: number) => numberGroupName(low, format, grouping.step);
   const field = (key: keyof Range, label: string) => (
     <NumberField key={`${key}:${grouping[key]}`} value={grouping[key]} label={label} disabled={disabled}
       onCommit={(value) => {

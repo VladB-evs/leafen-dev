@@ -16,6 +16,7 @@ import { AppFrameBox } from "./AppFrameBox";
 import { AppFrameStopped } from "./AppFrameStopped";
 import styles from "./AppHost.module.css";
 import { randomUUID } from "@/lib/browserCrypto";
+import { appScreenContext } from "@/lib/leafenAppWords";
 
 // A guest's view of an app (docs/app-platform.md 9, T9): someone with a
 // guest link opens the app with no account. The link's token rides after "#"
@@ -130,7 +131,7 @@ export function GuestAppView() {
     return bridgeAppFrame({
       frame: frameRef, nonce: nonceRef.current, port: portRef, answer, onReady: onChannelReady, onHello: onChannelOpened, onFlood: () => setFlooded(true),
       context: () => ({ locale: i18n.language, theme: appFrameTheme(), path: "", app: { slug: app.slug, version: app.version },
-        guest: { room: app.room, expiresAt: app.expiresAt } }),
+        guest: { room: app.room, expiresAt: app.expiresAt }, ...appScreenContext(app) }),
     });
     // The channel lives as long as this app's frame.
     // eslint-disable-next-line react-hooks/exhaustive-deps

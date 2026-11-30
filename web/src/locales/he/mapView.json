@@ -4,6 +4,8 @@
   "roleDescription": "מפה",
   "zoomIn": "הגדלה",
   "zoomOut": "הקטנה",
-  "pinLimit": "מוצגים {{shown}} המקומות הראשונים מתוך {{count}}",
+  "pinLimit_one": "מוצגים {{shown}} המקומות הראשונים מתוך {{count}} מקום",
+  "pinLimit_two": "מוצגים {{shown}} המקומות הראשונים מתוך {{count}} מקומות",
+  "pinLimit_other": "מוצגים {{shown}} המקומות הראשונים מתוך {{count}} מקומות",
   "naturalEarth": "Natural Earth"
 }

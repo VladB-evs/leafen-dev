@@ -80,7 +80,7 @@ func mcpDatabasePageLayout(
 	if writes || input.Reset {
 		permission, role, refused = permissionWorkspaceWrite, pageAccessRoleEdit, errMCPCantChange
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: location.WorkspaceID}, permission)
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true, WorkspaceID: location.WorkspaceID}, permission)
 	if err != nil || workspace.WorkspaceID != location.WorkspaceID {
 		return nil, leafenMCPDatabasePageLayoutOutput{}, mcpRefusedUnlessStorage(errMCPOutsideConnection, err)
 	}

@@ -37,9 +37,9 @@
   "searchPages": "Cari halaman",
   "noPagesFound": "Tiada hasil",
   "noPages": "Halaman yang dicipta oleh {{name}} akan disenaraikan di sini.",
-  "agoMinutes": "{{count}}m",
-  "agoHours": "{{count}}j",
-  "agoDays": "{{count}}h",
+  "agoMinutes_other": "{{count}}m",
+  "agoHours_other": "{{count}}j",
+  "agoDays_other": "{{count}}h",
   "membership": {
     "owner": "Pemilik ruang kerja",
     "member": "Ahli",

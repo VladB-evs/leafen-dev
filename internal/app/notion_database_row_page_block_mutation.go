@@ -47,7 +47,8 @@ func applyNotionDatabaseRowPageCreateContent(
 	}
 	// Its files, placed or uploaded, pass the graph's one check, before its
 	// links as Notion's API refuses them (content_graph_given_body_files.go).
-	if err := checkGivenPageBodyFiles(app, authorization.Container.WorkspaceID, prepared.Operations); err != nil {
+	giver := fileGiver{PrincipalID: authorization.Identity.PrincipalID, WorkspaceID: authorization.Container.WorkspaceID, PageID: authorization.Authority.RowID}
+	if err := checkGivenPageBodyFiles(app, giver, prepared.Operations); err != nil {
 		return err
 	}
 	// Links, synced blocks and custom emoji are checked as a page's are: a

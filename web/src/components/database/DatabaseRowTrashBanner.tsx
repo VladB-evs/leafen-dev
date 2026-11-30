@@ -5,6 +5,7 @@ import { confirmAction } from "../ConfirmActionDialog";
 import { HoverTip } from "../IconTipButton";
 import { actorLabel, personName } from "@/lib/peopleDirectory";
 import { canManageNativeWorkspace } from "@/lib/nativeWorkspaceRolePolicy";
+import { sentenceWithTime } from "@/lib/relativeTime";
 import { useTrashLegalHolds } from "@/lib/trashLegalHolds";
 import { useProductPagesSelect } from "@/components/product/productPagesStore";
 import type { Session } from "@/types";
@@ -122,7 +123,7 @@ export function DatabaseRowTrashBanner({
   return (
     <div className={`${styles.banner} ${styles.trash}`} role="status" data-row-trash-banner>
       <span className={styles.message}>
-        {`${t("rowBanner.movedToTrash", { actor, when })} ${keptByHold ? t("rowBanner.keptByHold") : t("rowBanner.deletedIn", { count: daysLeft(trashedAt) })}`}
+        {`${sentenceWithTime((time) => t("rowBanner.movedToTrash", { actor, when: time }), when)} ${keptByHold ? t("rowBanner.keptByHold") : t("rowBanner.deletedIn", { count: daysLeft(trashedAt) })}`}
       </span>
       {/* Its buttons go as one group: a wider touch screen wraps them under the words together. */}
       <span className={styles.actions}>

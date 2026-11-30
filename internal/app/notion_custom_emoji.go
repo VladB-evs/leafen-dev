@@ -2,7 +2,6 @@ package app
 
 import (
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 
@@ -133,17 +132,18 @@ func serveNotionCustomEmojiList(event *core.RequestEvent) error {
 	results := make([]map[string]any, 0, len(rows))
 	now := time.Now().UTC()
 	for _, row := range rows {
-		token, _, err := sealFileDownloadCapabilityToken(
-			secret, authorization.Identity.PrincipalID, row.FileID, now,
+		token, _, err := sealFileDownloadCapabilityTokenLasting(
+			secret, authorization.Identity.PrincipalID, row.FileID, now, notionHostedFileLifetime,
 		)
 		if err != nil {
 			return notionCompatibilityError(
 				event, http.StatusServiceUnavailable, "service_unavailable", "The request failed on the server.",
 			)
 		}
-		path := strings.Replace(fileTransferDownloadCapabilityPath, "{token}", url.PathEscape(token), 1)
+		// The list names no file after the token: what an emoji's picture
+		// was called is no part of it.
 		results = append(results, map[string]any{
-			"id": row.ID, "name": row.Name, "url": origin + apiRoot + path,
+			"id": row.ID, "name": row.Name, "url": notionHostedFileAddress(origin, token, ""),
 		})
 	}
 	var nextCursor *string

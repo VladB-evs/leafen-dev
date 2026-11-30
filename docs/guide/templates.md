@@ -25,8 +25,8 @@ template makes a database, ready to use:
 | Template | What it is for | Starts with the views |
 | --- | --- | --- |
 | **Tasks Tracker** | "Stay organized with tasks, your way." | **All Tasks**, **By Status**, **My Tasks** (and **Checklist** to add) |
-| **Projects** | "Manage projects start to finish." | **By Status**, **All Projects**, **Gantt** (and **My Projects**) |
-| **Document Hub** | "Collaborate on docs in one hub." | **All Docs**, **My Docs** (and **By Category**) |
+| **Projects** | "Run projects from kickoff to wrap-up." | **By Status**, **All Projects**, **Gantt** (and **My Projects**) |
+| **Document Hub** | "One home for your team’s documents." | **All Docs**, **My Docs** (and **By Category**) |
 | **Brainstorm Session** | "Spark new ideas together." | **All Ideas**, **By category** (and **Top Ideas**) |
 | **Meeting Notes** | "Turn meetings into action." | **Table** |
 
@@ -40,8 +40,9 @@ To use one:
 2. "Choose which views 〈database〉 starts with": turn views on or off, and
    choose **Done**.
 3. The database opens with a few sample pages, their dates set around today.
-   **Get started** at its foot offers **Delete sample pages**, **Tour** (a
-   short walk through its buttons) and **Customize**.
+   **Get started** at its foot offers **Delete sample pages** and
+   **Customize**, and for Tasks Tracker **Tour** too (a short walk through
+   its buttons).
 
 **Add to** at the top of the window chooses where the database goes, and the
 **Search** field filters the window.

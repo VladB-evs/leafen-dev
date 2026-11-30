@@ -31,7 +31,8 @@
     "donut": "ಡೋನಟ್",
     "number": "ಸಂಖ್ಯೆ"
   },
-  "dateRangeDays": "{{count}} ದಿನಗಳು",
+  "dateRangeDays_one": "{{count}} ದಿನ",
+  "dateRangeDays_other": "{{count}} ದಿನಗಳು",
   "empty": "ಖಾಲಿ",
   "legend": "ಚಾರ್ಟ್ ಲೆಜೆಂಡ್",
   "missingProperty": "ಉಳಿಸಿದ ಗುಣಲಕ್ಷಣ",

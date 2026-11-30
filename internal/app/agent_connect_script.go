@@ -116,8 +116,9 @@ func serveAgentConnectScript(event *core.RequestEvent) error {
 	}
 	facts := agentConnectScriptFacts{
 		Origin: origin, MCP: origin + nativeMCPPath, LinesOrigin: agentFacingOrigin(origin), Code: code, Scope: scope,
-		Names: agentEntryNamesHere(event.App, owner), Reach: agentEntryReachHere(event.App, owner, origin),
+		Names: agentEntryNamesHere(event.App, owner),
 	}
+	facts.Reach = agentEntryReachAt(agentEntryReachHere(event.App, owner, origin), facts.Names, origin)
 	return event.Blob(http.StatusOK, "text/plain; charset=utf-8", []byte(script(facts)))
 }
 

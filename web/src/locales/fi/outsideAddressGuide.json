@@ -19,6 +19,10 @@
       "caption": "Puhelimesi, työkaverisi ja tekoälysovellukset kuten Claude avaavat Leafenin tuosta osoitteesta."
     }
   ],
+  "networkScene": {
+    "title": "Toistaiseksi vain tämä verkko",
+    "caption": "Juuri nyt saman verkon puhelimet ja tietokoneet avaavat Leafenin. Verkon ulkopuolelta niillä ei pääse sisään."
+  },
   "mock": {
     "pageTitle": "Aloittaminen",
     "unreachable": "Sivustoa ei voi tavoittaa",

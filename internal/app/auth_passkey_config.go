@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"os"
 	"strings"
@@ -26,6 +27,18 @@ var (
 // retain their ordinary expiry. The expression index and cleanup share this.
 var passkeySessionCleanupTimeSQL = fmt.Sprintf("CASE WHEN [[request_id]] GLOB 'passkey-login:*' THEN max([[expires_at]], [[created_at]] + %d) ELSE [[expires_at]] END", passkeyCeremonyTTLSeconds*1000)
 
+// Why passkeys are unavailable, as the capability says it: the server has
+// no address of its own, only a quick tunnel's that changes when it restarts
+// (a passkey is kept for one address and wouldn't sign in at the next), a
+// number (an IP address can't hold a passkey), or one neither https nor
+// localhost.
+const (
+	passkeyReasonNoAddress        = "no-address"
+	passkeyReasonTemporaryAddress = "temporary-address"
+	passkeyReasonIPAddress        = "ip-address"
+	passkeyReasonNotHTTPS         = "not-https"
+)
+
 // The request Host is never a passkey authority. An operator declares the
 // public origin; the signed client data must name precisely that origin.
 func configuredPasskeyRP() (*webauthn.WebAuthn, passkeyCapability, error) {
@@ -34,18 +47,29 @@ func configuredPasskeyRP() (*webauthn.WebAuthn, passkeyCapability, error) {
 	// The address an administrator chose in the settings declares it as well,
 	// so a server with an address of its own offers passkeys; a quick tunnel's
 	// lasts only until it restarts.
-	if chosen := serverTunnelChosen.Load(); raw == "" && chosen != nil && chosen.Mode != serverTunnelQuick {
+	chosen := serverTunnelChosen.Load()
+	if raw == "" && chosen != nil && chosen.Mode != serverTunnelQuick {
 		raw = chosenServerOrigin()
 	}
-	origin, err := url.Parse(raw)
-	if err != nil || raw == "" || origin.Host == "" || origin.User != nil || origin.Opaque != "" ||
-		(origin.Path != "" && origin.Path != "/") || origin.RawQuery != "" || origin.Fragment != "" ||
-		strings.ContainsAny(raw, "\\\x00\r\n\t ") {
+	if raw == "" {
+		capability.Reason = passkeyReasonNoAddress
+		if chosen != nil && chosen.Mode == serverTunnelQuick {
+			capability.Reason = passkeyReasonTemporaryAddress
+		}
 		return nil, capability, errPasskeyUnavailable
 	}
+	origin, err := url.Parse(raw)
+	if err != nil || origin.Host == "" || origin.User != nil || origin.Opaque != "" ||
+		(origin.Path != "" && origin.Path != "/") || origin.RawQuery != "" || origin.Fragment != "" ||
+		strings.ContainsAny(raw, "\\\x00\r\n\t ") {
+		return nil, passkeyCapability{Reason: passkeyReasonNoAddress}, errPasskeyUnavailable
+	}
 	host := strings.ToLower(origin.Hostname())
+	if net.ParseIP(host) != nil {
+		return nil, passkeyCapability{Reason: passkeyReasonIPAddress}, errPasskeyUnavailable
+	}
 	if origin.Scheme != "https" && !(origin.Scheme == "http" && host == "localhost") {
-		return nil, capability, errPasskeyUnavailable
+		return nil, passkeyCapability{Reason: passkeyReasonNotHTTPS}, errPasskeyUnavailable
 	}
 	origin.Host = strings.ToLower(origin.Host)
 	origin.Path = ""

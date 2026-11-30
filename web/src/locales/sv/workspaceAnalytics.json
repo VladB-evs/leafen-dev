@@ -12,7 +12,8 @@
     "content": "Innehåll",
     "search": "Sök"
   },
-  "activeMembersChart": "Aktiva medlemmar per dag, {{count}} idag",
+  "activeMembersChart_one": "Aktiva medlemmar per dag; {{count}} idag",
+  "activeMembersChart_other": "Aktiva medlemmar per dag; {{count}} idag",
   "activeMembersOverTime": "Aktiva medlemmar över tid",
   "engagement": "Användarnas engagemang",
   "activeMembersCount_one": "{{count}} aktiv medlem",

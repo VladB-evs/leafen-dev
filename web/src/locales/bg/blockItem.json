@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Блокът не може да бъде преместен тук",
   "copyViewLink": "Копиране на връзката към изгледа",
   "deletedBlock": "1 блок е изтрит",
-  "deletedBlocks": "{{count}} изтрити блока",
+  "deletedBlocks_one": "{{count}} блок изтрит",
+  "deletedBlocks_other": "{{count}} блока изтрити",
   "duplicateView": "Дублиране на изглед",
   "editIcon": "Редактиране на иконата",
   "editLayout": "Редактиране на оформлението",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Надпис на изображението",
     "closePreview": "Затваряне на прегледа",
+    "closeKey": "Esc",
     "editLink": "Редактиране на връзката",
     "invalidLink": "Поставете валидна връзка към изображение.",
     "preview": "Преглед на изображението",
@@ -164,7 +166,11 @@
     "cropFailed": "Изображението не можа да бъде изрязано. Текущото изображение се запазва.",
     "loadFailed": "Изображението не можа да се зареди.",
     "notFound": "Файлът с изображението липсва.",
-    "failedAt": "{{host}} (Грешка {{status}})"
+    "failedAt": "{{host}} (Грешка {{status}})",
+    "back": "Назад",
+    "next": "Напред",
+    "place_one": "{{position}} от {{count}}",
+    "place_other": "{{position}} от {{count}}"
   },
   "media": {
     "audioCaption": "Надпис на аудио",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Отваряне на {{fileName}} в {{app}}",
     "previewNamed": "Преглед на {{fileName}}",
     "previewDownload": "Изтегляне",
+    "previewDownloadDocument": "Изтеглете файла",
     "previewFailed": "Този документ не може да се прегледа тук. Изтеглете го, за да го отворите.",
     "previewUnavailable": "Прегледът не може да бъде зареден",
     "previewUnavailableReason": "Файлът не се зареди поради грешка.",
@@ -228,6 +235,7 @@
     "previewAdded": "Добавено към страницата",
     "previewAddFailed": "Не можа да се добави към тази страница",
     "previewAddNoAccess": "Не можа да се добави: не можете да редактирате тази страница",
+    "previewAddLocked": "Не можа да се добави: страницата е заключена. Първо я отключете от „Заключена“ в горната част на страницата.",
     "previewCurrentPage": "Текуща страница",
     "previewNoPages": "Няма резултати",
     "previewNewPrivatePage": "Нова лична страница",

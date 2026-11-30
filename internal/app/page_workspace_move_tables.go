@@ -260,6 +260,7 @@ var pageWorkspaceMoveTables = []pageWorkspaceMoveTable{
 	keptTable("leafen_people_guest_checks", keptWorkspaceOwn),
 	keptTable("leafen_people_guests", keptWorkspaceOwn),
 	keptTable("leafen_people_value_invitees", keptWorkspaceOwn),
+	movedTable("leafen_person_mention_repairs", "page_id", pageWorkspaceMoveItemPage),
 	cutTable("leafen_public_mutation_effects", "page_id", pageWorkspaceMoveItemPage, "publishing of the old workspace's public links, which end"),
 	cutTable("leafen_public_mutation_operations", "page_id", pageWorkspaceMoveItemPage, "publishing of the old workspace's public links, which end"),
 	cutTable("leafen_public_mutation_states", "page_id", pageWorkspaceMoveItemPage, "publishing of the old workspace's public links, which end"),

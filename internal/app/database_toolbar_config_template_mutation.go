@@ -98,7 +98,7 @@ func createDatabaseToolbarTemplate(
 	icon, title := "", ""
 	if operation.Icon != nil {
 		// An uploaded icon is a picture (look_picture_files.go).
-		if err := checkGivenLookFiles(app, authority.WorkspaceID, givenLookFile{Field: "icon", Value: *operation.Icon, File: true}); err != nil {
+		if err := checkGivenLookFiles(app, databaseTemplateFileGiver(authority, state), givenLookFile{Field: "icon", Value: *operation.Icon, File: true}); err != nil {
 			return err
 		}
 		icon = databaseTemplateIconValue(*operation.Icon)
@@ -112,6 +112,9 @@ func createDatabaseToolbarTemplate(
 	}
 	properties, givenSpans, err := keepDatabaseToolbarTemplateValues(app, authority, properties, operation.PropertySpans)
 	if err != nil {
+		return err
+	}
+	if err := checkTemplateValueFileGives(app, databaseTemplateFileGiver(authority, state), properties); err != nil {
 		return err
 	}
 	textProperties, err := databaseTemplateTextProperties(app, authority)
@@ -189,7 +192,7 @@ func updateDatabaseToolbarTemplate(
 		name = *operation.Name
 	}
 	if operation.Icon != nil {
-		if err := checkGivenLookFiles(app, authority.WorkspaceID, givenLookFile{Field: "icon", Value: *operation.Icon, Stored: template.Icon, File: true}); err != nil {
+		if err := checkGivenLookFiles(app, databaseTemplateFileGiver(authority, state), givenLookFile{Field: "icon", Value: *operation.Icon, Stored: template.Icon, File: true}); err != nil {
 			return err
 		}
 		icon = databaseTemplateIconValue(*operation.Icon)
@@ -213,6 +216,13 @@ func updateDatabaseToolbarTemplate(
 	if err != nil {
 		return err
 	}
+	if len(operation.Properties) > 0 {
+		if err := checkTemplateValueFileGives(app, databaseTemplateFileGiver(authority, state), properties); err != nil {
+			return err
+		}
+		// Those it no longer presets can be given back for a while.
+		noteReleasedFiles(app, authority.PageID, templateValueFileIDs(template.Properties)...)
+	}
 	textProperties, err := databaseTemplateTextProperties(app, authority)
 	if err != nil {
 		return err
@@ -229,6 +239,10 @@ func updateDatabaseToolbarTemplate(
 		"name": name, "icon": icon, "title": title, "properties": properties, "spans": keptSpans,
 		"position": position, "now": now, "id": template.ID,
 	}).Execute(); err != nil {
+		return err
+	}
+	// The template page let go of an icon file it no longer shows.
+	if err := letGoTemplateIconFile(app, authority.WorkspaceID, template.ID, template.Icon, icon); err != nil {
 		return err
 	}
 	next := template.AuthorityRevision + 1
@@ -294,6 +308,9 @@ func duplicateDatabaseToolbarTemplate(
 		return err
 	}
 	if err := copyDatabaseToolbarTemplateRepeat(app, authority, source.ID, *operation.TargetTemplateID, state.ActorID); err != nil {
+		return err
+	}
+	if err := copyDatabaseTemplatePageLook(app, source.ID, authority.WorkspaceID, *operation.TargetTemplateID, authority.WorkspaceID, nil); err != nil {
 		return err
 	}
 	// The copy's page takes the source page's body under new IDs, its own

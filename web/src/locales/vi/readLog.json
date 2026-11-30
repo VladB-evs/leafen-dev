@@ -1,6 +1,6 @@
 {
   "title": "Lịch sử đọc",
-  "keeping": "Mọi lượt xem ở đây đều được ghi lại · lưu trong {{days}} ngày",
+  "keeping_other": "Mọi lượt xem ở đây đều được ghi lại · lưu trong {{count}} ngày",
   "keepingAlways": "Mọi lượt xem ở đây đều được ghi lại và lưu giữ",
   "serverOff": "Quản trị viên của máy chủ này đã tắt lịch sử đọc; chỉ những gì được ghi lại trước đó mới hiển thị.",
   "readers": "Ai được xem lịch sử đọc này",

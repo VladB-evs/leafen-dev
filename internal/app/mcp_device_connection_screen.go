@@ -10,8 +10,8 @@ import (
 )
 
 // An agent's request to connect (mcp_device_connections.go) may also be
-// allowed on Leafen's own screen — in its phone app's settings, where a
-// person with no agent connected yet is — with the code the agent showed:
+// allowed on Leafen's own screen — its settings, in the browser or the
+// desktop app, where a person with no agent connected yet is — with the code the agent showed:
 // signed in themselves, never with a key, the screen's confirm is their
 // yes, as for what they do there. The connection reaches all their
 // workspaces with everything they may do, as `leafen connect` makes one.
@@ -26,13 +26,22 @@ type mcpDeviceConnectionScreenInput struct {
 	Allow bool   `json:"allow"`
 }
 
+// The screen words its confirm itself, in the language it reads in, from
+// the parts: which agent, as which account, from where — the address, its
+// country, or that a container's network hid it — and when. The server's
+// own sentences beside them (question, effect) are in Korean or English
+// only, the languages its words have: on a Vietnamese screen the confirm's
+// body read in English (2026-11-29).
 type mcpDeviceConnectionScreenView struct {
-	Name      string `json:"name"`
-	From      string `json:"from"`
-	AskedAt   int64  `json:"askedAt"`
-	ExpiresAt int64  `json:"expiresAt"`
-	Question  string `json:"question"`
-	Effect    string `json:"effect"`
+	Name        string `json:"name"`
+	Account     string `json:"account"`
+	From        string `json:"from"`
+	FromCountry string `json:"fromCountry,omitempty"`
+	FromHidden  bool   `json:"fromHidden,omitzero"`
+	AskedAt     int64  `json:"askedAt"`
+	ExpiresAt   int64  `json:"expiresAt"`
+	Question    string `json:"question"`
+	Effect      string `json:"effect"`
 }
 
 // mcpDeviceConnectionOnScreen is the request with the code typed and what
@@ -70,9 +79,9 @@ func mcpDeviceConnectionOnScreen(event *core.RequestEvent, input *mcpDeviceConne
 	limiter.wrongCodes.refund("person:" + user.Id)
 	limiter.serverWrongs.refund("server")
 	connect, err := planAgentConnection(event.App, request.ClientName, "", user.Id)
-	if errors.Is(err, errAgentConnectNoWorkspace) {
-		return request, mcpDevicePlan{}, personAsk{}, true, mcpDeviceScreenRefused(event, http.StatusConflict, mcpDeviceRefusedNoWorkspace,
-			"You have no workspace for an agent to reach yet.")
+	if _, refused := agentConnectRefusalWords(err); refused {
+		cause, said := mcpDeviceRefusalOf(err)
+		return request, mcpDevicePlan{}, personAsk{}, true, mcpDeviceScreenRefused(event, http.StatusConflict, cause, said)
 	}
 	if err != nil {
 		return request, mcpDevicePlan{}, personAsk{}, true, apiErrorFrom(event, http.StatusInternalServerError, errorCodeMCPDeviceConnectionFailed,
@@ -87,7 +96,7 @@ func mcpDeviceConnectionOnScreen(event *core.RequestEvent, input *mcpDeviceConne
 
 // findMCPDeviceConnectionOnScreen shows the request with the code typed.
 func findMCPDeviceConnectionOnScreen(event *core.RequestEvent) error {
-	request, _, ask, handled, err := mcpDeviceConnectionOnScreen(event, &mcpDeviceConnectionScreenInput{})
+	request, plan, ask, handled, err := mcpDeviceConnectionOnScreen(event, &mcpDeviceConnectionScreenInput{})
 	if handled {
 		return err
 	}
@@ -97,9 +106,15 @@ func findMCPDeviceConnectionOnScreen(event *core.RequestEvent) error {
 	if len(lines) == 2 {
 		effect = lines[1] + " " + effect
 	}
+	view := mcpDeviceConnectionScreenView{Name: request.ClientName, Account: mcpDeviceAccountName(event.App, plan.OwnerID),
+		From: request.RequestIP, AskedAt: request.CreatedAt, ExpiresAt: request.ExpiresAt, Question: lines[0], Effect: effect}
+	if clientAddressHidden(request.RequestIP) {
+		view.FromHidden = true
+	} else if request.RequestIP != "" {
+		view.FromCountry = deviceCountry(request.RequestIP)
+	}
 	event.Response.Header().Set("Cache-Control", "no-store")
-	return event.JSON(http.StatusOK, mcpDeviceConnectionScreenView{Name: request.ClientName, From: request.RequestIP,
-		AskedAt: request.CreatedAt, ExpiresAt: request.ExpiresAt, Question: lines[0], Effect: effect})
+	return event.JSON(http.StatusOK, view)
 }
 
 // decideMCPDeviceConnectionOnScreen keeps the person's answer to it.

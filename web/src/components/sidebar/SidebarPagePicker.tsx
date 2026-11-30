@@ -15,6 +15,8 @@ import { placeAround, placeBeside, POPOVER_MARGIN, popoverPlacementStyle, usePop
   type PopoverRect, type PopoverRequest, type PopoverSize, type PopoverViewport } from "@/lib/popoverPlacement";
 import { readsRightToLeft } from "@/lib/readingDirection";
 import { styles } from "./sidebarStyles";
+import pickerStyles from "./SidebarPagePicker.module.css";
+import { lockRefused } from "@/components/moveRefusedDestinations";
 import { NativePickerOption, useNativeAutocomplete } from "@/lib/nativeAutocomplete";
 import { pageTrashRoot } from "@/lib/pageTrash";
 import { usePathsAboveShown } from "@/lib/usePagePathsAbove";
@@ -61,7 +63,7 @@ export function placeSidebarPickerByRow(row: PopoverRect, size: PopoverSize, vie
  * themselves first (their picture and "비공개"), "검색…" for a page — over
  * the pages visited last, or a search's pages, each with where it sits.
  */
-export function SidebarPagePicker({ anchor, underRow = false, highlightFirst = true, opening, placeholder, rootLabel, rootIcon, pages, session, workspaceId, foundDatabase = "table", onChoose, onClose }: {
+export function SidebarPagePicker({ anchor, underRow = false, highlightFirst = true, opening, placeholder, rootLabel, rootIcon, pages, session, workspaceId, foundDatabase = "table", takesIn = false, onChoose, onClose }: {
   /** Where it opens; a menu row's (`underRow`) is that row's, the row its `contextElement` (popoverAnchorOf). */
   anchor: PopoverRect;
   /**
@@ -87,6 +89,13 @@ export function SidebarPagePicker({ anchor, underRow = false, highlightFirst = t
    * search (MoveDestinationRow).
    */
   foundDatabase?: "table" | "cylinder";
+  /**
+   * The page chosen takes something in — a new document, a view saved on
+   * it: one whose lock keeps it as it is for the reader, a database item's
+   * too, is dimmed with a lock and can't be chosen, by the rule a move's or
+   * "페이지에 추가"'s place is (lockRefused), rather than refused once chosen.
+   */
+  takesIn?: boolean;
   pages: readonly Page[];
   session: Session;
   workspaceId: string;
@@ -143,7 +152,8 @@ export function SidebarPagePicker({ anchor, underRow = false, highlightFirst = t
     ...choices.map((page) => ({ id: page.id, page, place: pagePlace(page, pagesById) })),
   ];
   const keyOf = (row: { id: string; page?: Page }) => row.page ? row.id : "__private_root";
-  const collection = useNativeAutocomplete({ items: rows, query, onQuery: setQuery, inputRef, listRef,
+  const held = (row: { page?: Page }) => takesIn && Boolean(row.page) && lockRefused(row.page!, false);
+  const collection = useNativeAutocomplete({ items: rows, query, onQuery: setQuery, inputRef, listRef, disabledKeys: rows.filter(held).map(keyOf),
     popoverRef: pickerRef, label: placeholder, keyOf, textOf: row => row.page ? pageNames.title(row.page) : rootLabel || "",
     highlightFirst, onPick: row => onChoose(row.id), onClose });
   // It floats over the page beside the sidebar's edge, inside the window.
@@ -161,17 +171,19 @@ export function SidebarPagePicker({ anchor, underRow = false, highlightFirst = t
       </label>
       <div {...collection.listBoxProps} ref={listRef} className={styles.viewPickerList}>
         {rows.map(row => (
-          <NativePickerOption key={keyOf(row)} state={collection.state} itemKey={keyOf(row)}
-            className={styles.viewPickerRow} data-sidebar-page-choice={row.id || "root"} data-described={row.place?.length ? "true" : undefined}>
+          <NativePickerOption key={keyOf(row)} state={collection.state} itemKey={keyOf(row)} disabled={held(row)}
+            className={`${styles.viewPickerRow}${held(row) ? ` ${pickerStyles.held}` : ""}`} data-disabled={held(row) ? "true" : undefined}
+            data-sidebar-page-choice={row.id || "root"} data-described={row.place?.length ? "true" : undefined}>
             {({ labelProps, placeProps }) => <>
             <span className={styles.pagePickerIcon}>
               {row.page ? <PageIconGlyph page={row.page} size={18} database={query.trim() ? foundDatabase : "table"} />
                 : rootIcon ?? <LockIcon size="small" aria-hidden="true" />}
             </span>
             <span className={styles.viewPickerText}>
-              <span {...labelProps}>{row.page ? <PageTitleText page={row.page} /> : rootLabel}</span>
+              <span {...labelProps} className={held(row) ? pickerStyles.heldName : undefined}>{row.page ? <PageTitleText page={row.page} /> : rootLabel}</span>
               {row.place?.length ? <span {...placeProps}><PlaceLine place={row.place} /></span> : null}
             </span>
+            {held(row) ? <LockIcon className={pickerStyles.lock} size="tiny" aria-hidden="true" /> : null}
             </>}
           </NativePickerOption>
         ))}

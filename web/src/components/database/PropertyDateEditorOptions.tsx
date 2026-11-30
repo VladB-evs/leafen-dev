@@ -1,5 +1,5 @@
 import { SwitchInput } from "@/components/Switch";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, SheetChevronRight } from "@/icons/leafen";
 import {
@@ -7,6 +7,7 @@ import {
   type ZoneCities,
 } from "./dateTimeZones";
 import { DateEditorChoices, DateZoneChoices } from "./DateEditorChoices";
+import { DateDraftTip, useRefusedText } from "./DateDraftTip";
 import { CellMenuPortal } from "./PropertyCellMenu";
 import { useSidebarLayout } from "@/components/shell/AppShell";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetRow } from "../shell/PhoneSheet";
@@ -104,18 +105,19 @@ export function DateChoiceRow({ label, choices, selected, disabled, onChoose, da
 }
 
 /**
- * The date editor's time zone row: the zone's short name, and a list to search
- * by city, name or offset, as in Notion.
+ * The date editor's time zone row: the zone's short name as it is now, and a
+ * list to search by city, name or offset, as in Notion. Its name is today's,
+ * whatever day the date is on, as Notion's row (seen 2026-11-29, today in
+ * winter for New York: "EST" for 9:00 on July 15 in New York, "GMT+11" for
+ * July 15 in Sydney, "GMT" for July 15 in London — the zone list's names too).
  */
-export function DateZoneRow({ zone, offset = "", current, at, disabled, label: ownLabel, onChoose }: {
+export function DateZoneRow({ zone, offset = "", current, disabled, label: ownLabel, onChoose }: {
   /** The zone the date keeps its time in. */
   zone: string;
   /** The offset a time is written with instead of a zone, as ":00.000-04:00". */
   offset?: string;
   /** The reader's own zone. */
   current: string;
-  /** The moment whose name the zone shows, as summer time changes it. */
-  at: Date;
   disabled?: boolean;
   /** Its name where a screen names it otherwise, as an automation's schedule ("Timezone", Notion's). */
   label?: string;
@@ -147,7 +149,7 @@ export function DateZoneRow({ zone, offset = "", current, at, disabled, label: o
   const close = () => setOpen(false);
   return (
     <>
-      <ChoiceRowButton rowRef={rowRef} label={label} current={offset ? offsetShortName(offset) : timeZoneShortName(zone, at)} open={open}
+      <ChoiceRowButton rowRef={rowRef} label={label} current={offset ? offsetShortName(offset) : timeZoneShortName(zone)} open={open}
         disabled={disabled} onOpen={() => { setQuery(""); setOpen(true); }} data={{ "data-date-time-zone": zone }} />
       {open && (
         <CellMenuPortal beside triggerRef={rowRef} onClose={close} ariaLabel={label} className={`${styles.choiceMenu} ${styles.zoneMenu}`}
@@ -187,7 +189,8 @@ export function DateSwitchRow({ label, checked, disabled, onChange }: {
 
 /**
  * One of the date editor's inputs for a day or a time: Enter or leaving it
- * takes what was typed, Escape puts back the date as it is.
+ * takes what was typed, Escape puts back the date as it is. Text its commit
+ * refuses (answers false) stays as typed, red with a tip by it (DateDraftTip).
  */
 export function DateDraftInput({ label, value, iso, placeholder, autoFocus, data, active, onChange, onCommit, onReset }: {
   label: string;
@@ -200,13 +203,16 @@ export function DateDraftInput({ label, value, iso, placeholder, autoFocus, data
   /** The end of a range being set, ringed. */
   active?: boolean;
   onChange: (next: string) => void;
-  /** Takes the input's text: on Enter, as asked; on leaving it, as left; or the picked day or time given. */
-  onCommit: (asked: boolean, picked?: string) => void;
+  /** Takes the input's text: on Enter, as asked; on leaving it, as left; or the picked day or time given.
+   *  False when the text reads as no day or time. */
+  onCommit: (asked: boolean, picked?: string) => boolean | void;
   onReset: () => void;
 }) {
   // Opened, its text is chosen to type over, as Notion's (seen 2026-11-02).
   const ref = useRef<HTMLInputElement>(null);
   const { touch } = useSidebarLayout(true);
+  const refused = useRefusedText(value), tipId = useId();
+  const commit = (asked: boolean) => refused.settle(onCommit(asked) !== false, value);
   useEffect(() => { if (autoFocus && !touch) ref.current?.select(); }, [autoFocus, touch]);
   // On a touch screen the field is the system's own date or time field: a press opens the phone's picker,
   // no keyboard, and a pick is written at once, as Notion's phone sheet "날짜" (seen 2026-11-15 on a Galaxy A90).
@@ -216,17 +222,21 @@ export function DateDraftInput({ label, value, iso, placeholder, autoFocus, data
       onChange={(event) => { if (event.target.value) onCommit(true, event.target.value); }} />;
   }
   return (
-    <input ref={ref} className={styles.input} type="text" aria-label={label} autoFocus={autoFocus}
-      placeholder={placeholder} value={value} data-date-input={data} data-active={active ? "true" : undefined}
-      onChange={(event) => onChange(event.target.value)} onBlur={() => onCommit(false)}
-      onKeyDown={(event) => {
-        if (imeComposing(event)) return;
-        if (fieldEnter(event)) {
-          event.preventDefault();
-          onCommit(true);
-        } else if (event.key === "Escape") {
-          onReset();
-        }
-      }} />
+    <>
+      <input ref={ref} className={styles.input} type="text" aria-label={label} autoFocus={autoFocus}
+        placeholder={placeholder} value={value} data-date-input={data} data-active={active ? "true" : undefined}
+        aria-invalid={refused.invalid || undefined} aria-describedby={refused.invalid ? tipId : undefined}
+        onChange={(event) => { refused.typed(event.target.value); onChange(event.target.value); }} onBlur={() => commit(false)}
+        onKeyDown={(event) => {
+          if (imeComposing(event)) return;
+          if (fieldEnter(event)) {
+            event.preventDefault();
+            commit(true);
+          } else if (event.key === "Escape") {
+            onReset();
+          }
+        }} />
+      {refused.invalid ? <DateDraftTip id={tipId} field={ref} time={data.endsWith("time")} /> : null}
+    </>
   );
 }

@@ -8,7 +8,8 @@ import { appendYgoRecoveryUpdate } from "@/offline";
 import type { NativeGraphMutationOutbox } from "@/lib/nativePageMutationBrowser";
 import { tellPagesNotYetMade } from "@/lib/pagesNotYetMade";
 import { serverIdentity } from "@/lib/serverOrigin";
-import { forgetShownGraph, holdShownGraph } from "@/lib/shownGraphs";
+import { forgetShownGraph, holdShownGraph, shownGraph } from "@/lib/shownGraphs";
+import { holdRowPathDatabase, type RowPathGraph } from "@/lib/rowPathDatabaseHere";
 import { notePageMadeHereReach } from "@/lib/usePageOnlyReader";
 import { holdPageTextAhead } from "@/lib/pageTextAhead";
 import type { Session } from "@/types";
@@ -24,8 +25,9 @@ import type { Session } from "@/types";
 // its body's, its room, which were refused before.
 
 // Rows made here the server doesn't have yet: the change that makes each, once
-// it is sent, and the page that change goes to.
+// it is sent, and the page that change goes to; and each row as made.
 const making = new Map<string, { mutationId: string; pageId: string } | null>();
+const rowsMade = new Map<string, GraphRow>();
 const listeners = new Set<() => void>();
 const announce = () => { for (const listener of [...listeners]) listener(); };
 tellPagesNotYetMade({
@@ -150,6 +152,7 @@ function answered(rowIds: readonly string[], made = true) {
   let changed = false;
   for (const rowId of rowIds) {
     changed = making.delete(rowId) || changed;
+    rowsMade.delete(rowId);
     copiesKept.delete(rowId);
     bodiesMadeHere.delete(rowId);
     startsFrom.delete(rowId);
@@ -180,6 +183,7 @@ export function makeRowHere(row: GraphRow, principalId: string | undefined, pers
   template = nextRowFrom) {
   nextRowFrom = undefined;
   making.set(row.id, null);
+  rowsMade.set(row.id, row);
   arrivals.set(row.id, () => {});
   if (template) {
     startsFrom.set(row.id, { ...template, rowId: row.id });
@@ -317,6 +321,23 @@ export function readOverMadeHere(current: DatabaseRowPageSnapshot | null, next: 
     ? { ...next, row: { ...next.row, icon: current.row.icon, iconType: current.row.iconType } } : next;
 }
 
+/**
+ * Makes the page of a row made here that the server doesn't have yet as a
+ * view opens it whole, at its own address (StandaloneRowPage), from the row
+ * as made — unless its maker made it already, as a peek's is: without it
+ * the page waited for the server's read, and with the server out of reach
+ * it stood empty and the letters typed into it went nowhere. `database` is
+ * the view's database as rowPageMadeHere takes it.
+ */
+export function rowPageMadeHereAsOpened(session: Session, rowId: string, properties: readonly GraphProperty[], containerPageId: string,
+  workspaceId: string, database?: RowDatabaseGraph) {
+  const row = rowsMade.get(rowId);
+  if (row && making.has(rowId) && !pagesMadeHere.has(rowId)) rowPageMadeHere(session, row, properties, containerPageId, workspaceId, database);
+}
+
+/** The blocks, sources and views of the page holding a row's database, or as many of them as name that database (rowPathDatabaseHere.ts). */
+export type RowDatabaseGraph = RowPathGraph;
+
 /** A row made here the server doesn't have yet, as its page opens meanwhile; none for any other. */
 export function rowPageWhileNotYetMade(rowId: string) {
   return making.has(rowId) ? pagesMadeHere.get(rowId) ?? null : null;
@@ -326,10 +347,18 @@ export function rowPageWhileNotYetMade(rowId: string) {
  * The page of a row made here, as it opens before the server has it: the
  * row with its database's properties, writable by its maker, its body empty
  * or the template's copied here (keepRowBodyMadeHere); kept as the page's
- * copy here, as a page read is (keptRowPage.ts).
+ * copy here, as a page read is (keptRowPage.ts). Its path draws at once
+ * through its inline database as the page holding it is here — `database`,
+ * its maker's, else that page as shown in this tab (rowPathDatabaseHere.ts):
+ * the server reads its path only once it has the row.
  */
 export function rowPageMadeHere(session: Session, row: GraphRow, properties: readonly GraphProperty[], containerPageId: string,
-  workspaceId: string): DatabaseRowPageSnapshot {
+  workspaceId: string, database?: RowDatabaseGraph): DatabaseRowPageSnapshot {
+  // The page holding the database names it whole where a linked view knew its block alone.
+  for (const graph of [database, shownGraph(session.user.id, containerPageId)?.graph]) {
+    const held = graph && holdRowPathDatabase(session.user.id, containerPageId, row.dataSourceId, graph);
+    if (held && !held.linked) break;
+  }
   // Asked again for the row as it was — its page opened as New made it, then
   // its peek's read asking — it is the same page, so nothing draws it again.
   const kept = pagesMadeHere.get(row.id), from = kept && madeFrom.get(kept);

@@ -65,6 +65,16 @@ function useShownSecret(workspaceId: string) {
 }
 
 /**
+ * The events a new webhook starts with: every one, as Notion's subscription
+ * dialog starts with every current event of its version checked
+ * (page.properties_updated among them). The form starts there each time it
+ * opens — Notion's dialog keeps no earlier choice, cancelled or made.
+ */
+function newWebhookTypes(): EventWebhookType[] {
+  return [...eventWebhookTypes];
+}
+
+/**
  * The workspace's event webhooks under "개발자": each one's address, the
  * events it takes and how its last delivery went, with a test, its recent
  * deliveries and removal, and a form to add one whose signing secret shows
@@ -75,7 +85,7 @@ export function EventWebhookSection({ session, workspace }: { session: Session; 
   const { t } = useTranslation("workspaceSettingsDialog");
   const [webhooks, setWebhooks] = useState<EventWebhook[] | null>(null);
   const [url, setUrl] = useState("");
-  const [types, setTypes] = useState<EventWebhookType[]>(["page.created", "page.content_updated", "comment.created"]);
+  const [types, setTypes] = useState<EventWebhookType[]>(newWebhookTypes);
   // The secret shown once, and which webhook it signs, so it leaves with that webhook.
   const shown = useShownSecret(workspace.id);
   const secret = shown?.secret ?? "", secretFor = shown?.webhookId ?? "";
@@ -206,7 +216,13 @@ export function EventWebhookSection({ session, workspace }: { session: Session; 
         </div>
       ) : (
         <div className={styles.webhookFormActions}>
-          <button type="button" className={settingsStyles.secondaryButton} data-webhook-add onClick={() => { setShownSecret(workspace.id, null); setAdding(true); }}>
+          <button type="button" className={settingsStyles.secondaryButton} data-webhook-add onClick={() => {
+            setShownSecret(workspace.id, null);
+            setUrl("");
+            setTypes(newWebhookTypes());
+            setAddressError("");
+            setAdding(true);
+          }}>
             {t("webhookAdd")}
           </button>
         </div>

@@ -1,8 +1,6 @@
 package app
 
 import (
-	"time"
-
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
@@ -57,43 +55,12 @@ func claimUnprovenAddress(app core.App, user *core.Record, email string) error {
 	if err := markAccountPasswordUnknown(app, user.Id); err != nil {
 		return err
 	}
-	if err := revokeAllBrowserSessions(app, user.Id); err != nil {
-		return err
-	}
 	if _, err := app.DB().NewQuery(`DELETE FROM {{leafen_passkeys}} WHERE [[user_id]] = {:userId}`).
 		Bind(dbx.Params{"userId": user.Id}).Execute(); err != nil {
 		return err
 	}
-	// Its keys and connections, made by whoever held it, end too, with
-	// what they made (mcp_connections.go).
-	now := time.Now().UTC().UnixMilli()
-	if _, err := app.DB().NewQuery(`
-		UPDATE {{leafen_notion_personal_access_tokens}}
-		SET [[status]] = 'revoked', [[revoked_at]] = {:now}, [[updated_at]] = {:now}
-		WHERE [[creator_id]] = {:userId} AND [[status]] = 'active'
-	`).Bind(dbx.Params{"userId": user.Id, "now": now}).Execute(); err != nil {
-		return err
-	}
-	connections := []string{}
-	if err := app.DB().NewQuery(`SELECT [[id]] FROM {{leafen_mcp_connections}}
-		WHERE [[owner_id]] = {:userId} AND [[revoked_at]] = 0`).
-		Bind(dbx.Params{"userId": user.Id}).Column(&connections); err != nil {
-		return err
-	}
-	if len(connections) == 0 {
-		return nil
-	}
-	if _, err := app.DB().NewQuery(`
-		UPDATE {{leafen_mcp_connections}} SET [[revoked_at]] = {:now}, [[retire_after]] = {:retireAfter}
-		WHERE [[owner_id]] = {:userId} AND [[revoked_at]] = 0
-	`).Bind(dbx.Params{
-		"userId": user.Id, "now": now, "retireAfter": now + int64(mcpCredentialRetentionMilliseconds),
-	}).Execute(); err != nil {
-		return err
-	}
-	if err := revokeConnectionChildren(app, connections, now); err != nil {
-		return err
-	}
-	notifyMCPCredentialRegistryAfterCommit(app)
-	return nil
+	// Its logins, keys and connections, made by whoever held it, end too,
+	// with what they made (account_access_end.go).
+	_, err = endAccountAccess(app, user.Id)
+	return err
 }

@@ -12,7 +12,8 @@
     "content": "కంటెంట్",
     "search": "శోధన"
   },
-  "activeMembersChart": "ప్రతిరోజూ క్రియాశీల సభ్యులు; ఈరోజు {{count}}",
+  "activeMembersChart_one": "ప్రతిరోజూ యాక్టివ్ సభ్యులు; ఈరోజు {{count}} మంది",
+  "activeMembersChart_other": "ప్రతిరోజూ యాక్టివ్ సభ్యులు; ఈరోజు {{count}} మంది",
   "activeMembersOverTime": "కాలక్రమంలో క్రియాశీల సభ్యులు",
   "engagement": "వినియోగదారుల నిమగ్నత",
   "activeMembersCount_one": "{{count}} క్రియాశీల సభ్యుడు",

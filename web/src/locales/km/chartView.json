@@ -31,7 +31,7 @@
     "donut": "ដូណាត់",
     "number": "លេខ"
   },
-  "dateRangeDays": "{{count}} ថ្ងៃ",
+  "dateRangeDays_other": "{{count}} ថ្ងៃ",
   "empty": "ទទេ",
   "legend": "កំណត់សម្គាល់គំនូសតាង",
   "missingProperty": "លក្ខណសម្បត្តិដែលបានរក្សាទុក",

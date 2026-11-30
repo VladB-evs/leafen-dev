@@ -18,7 +18,7 @@ import { newId } from "@/lib/ids";
 import { activePersistentGeneratedLabels } from "@/lib/persistentGeneratedLabels";
 import { createDefaultStatusConfig } from "@/lib/statusPropertyDefaults";
 import type { BoardOption } from "@/components/database/boardViewModel";
-import { boardGroupPropertyId, regroupedViewConfig } from "@/components/database/viewLayoutDefaults";
+import { regroupedViewConfig } from "@/components/database/viewLayoutDefaults";
 import { persistGraphOperationRuns, saveShownAtOnce } from "@/lib/nativeGraphAuthority";
 import { rowMoveStep, saveRowMove, stepRowMove, type RowMoveStep } from "@/lib/nativeRowMoveSteps";
 import { newRowStart } from "@/lib/newRowStart";
@@ -114,7 +114,7 @@ export function createNativeBoardProductAdapter({
       type === "status" ? createDefaultStatusConfig(newId, i18next.language) : { options: [] },
     );
     const properties = [...graph.properties.filter((property) => property.dataSourceId === source.id), created.property];
-    const nextView = { ...view, config: regroupedViewConfig(view.config, boardGroupPropertyId(view.config, properties), created.property.id, properties, "board", true) };
+    const nextView = { ...view, config: regroupedViewConfig(view.config, created.property.id, properties, "board", true) };
     if (!await persist([...created.operations, { kind: "upsertView", view: nextView }])) return null;
     if (!isCurrent()) return null;
     setGraph((current) => ({

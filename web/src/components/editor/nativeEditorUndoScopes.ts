@@ -14,6 +14,8 @@ export type NativeEditorHistoryScope = {
   drop(key: string): void;
   latest(key: string): boolean;
   join(step: (forward: boolean) => Promise<boolean>): boolean;
+  /** Takes back the action `step` was joined to, refused while it is still the latest, as if never made. */
+  refuse(step: (forward: boolean) => Promise<boolean>): boolean;
   adopt(key: string, ids: readonly string[]): boolean;
   /** Blocks a server-owned half brings and takes away itself, kept out of the step the page takes them in by. */
   keepOut(ids: readonly string[]): void;

@@ -1,9 +1,10 @@
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { carryLanguageToAddedAccount } from "@/i18n";
 import { loadSession } from "@/lib/authSessionStore";
 import { isPackagedClient } from "@/lib/packagedClient";
 import { knownProfileAt } from "@/lib/addressChangeFollow";
-import { addServerProfile, reachedAt } from "@/lib/profileRegistry";
+import { addServerProfile, profileAt, reachedAt } from "@/lib/profileRegistry";
 import { openProfile } from "@/lib/profileSwitch";
 import { beginAddingAccount, endAddingAccount } from "@/lib/serverAccounts";
 import { startServerConnect } from "@/lib/switcherLists";
@@ -18,7 +19,11 @@ import { styles } from "./sidebarStyles";
  * server itself. The server's address — read as the first install
  * reads one, so it needs no scheme — is checked, kept in the menu, and opened
  * for its sign-in (an invite link at its page); a page a server serves asks
- * there to list that account's workspaces here (lib/switcherLists.ts).
+ * there to list that account's workspaces here (lib/switcherLists.ts). The
+ * address of a server an account here is signed in on already — the one open
+ * now or another in the menu — signs in another account on it, as that
+ * server's own "계정 추가하기" does, and never just opens the account there
+ * (2026-11-29: a known server's address opened its account with no sign-in).
  */
 export function AddServerAccountDialog({ onClose, returnFocusRef }: { onClose: () => void; returnFocusRef?: RefObject<HTMLElement | null> }) {
   const { t } = useTranslation("sidebar");
@@ -54,11 +59,25 @@ export function AddServerAccountDialog({ onClose, returnFocusRef }: { onClose: (
       setError(t(found.failure === "plain" ? "profiles.plainAddressRefused" : "profiles.notLeafen"));
       return;
     }
+    // That server's screens before the account has a language — its sign-in,
+    // an invitation, a setup — read in this account's (lib/firstRunLanguage.ts).
+    carryLanguageToAddedAccount(loadSession()?.user.id ?? "");
     // A server already known, at the address it moved to, is that account (addressChangeFollow.ts).
     const known = await knownProfileAt(found.origin);
     if (known && known === serverIdentity()) {
       onClose();
       beginAddingAccount();
+      return;
+    }
+    // A server in the menu with an account on it (signed in there, or its
+    // list shared with this page): another account signs in there. An invite
+    // or setup link still opens its own page.
+    const listed = profileAt(known || found.origin);
+    if (listed && (listed.email || listed.name || listed.listKey) && !path) {
+      onClose();
+      // A browser leaves this server's page: its "계정 추가" isn't kept to open again on coming back.
+      if (!isPackagedClient()) endAddingAccount();
+      openProfile(listed.id, "", "", false, true);
       return;
     }
     const profile = addServerProfile(known || found.origin);

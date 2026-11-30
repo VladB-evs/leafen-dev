@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { DatabaseRowPageBodyBlock } from "@/databaseRowPageWire.generated";
 import { CaretRightFill, DatabaseCylinderIcon } from "@/icons/leafen";
 import { feedPostBlockText } from "@/lib/feedPostService";
@@ -11,7 +12,7 @@ import { nativeWorkspaceFileLocator } from "@/lib/workspaceFileTransport";
 import { useProductPages } from "../product/productPagesContext";
 import { PageIconGlyph } from "../page/PageIcon";
 import { CreditedPicture } from "../page/CoverCredit";
-import { PageHistoryDatabaseTable } from "../PageHistoryDatabaseTable";
+import { PageHistoryDatabaseName, PageHistoryInlineDatabaseTable } from "../PageHistoryInlineDatabase";
 import cardStyles from "./CardPreviewBlocks.module.css";
 import feedStyles from "./FeedPost.module.css";
 import { FeedPostCallout } from "./FeedPostCallout";
@@ -47,9 +48,12 @@ function blockTree(blocks: readonly DatabaseRowPageBodyBlock[]): Node[] {
  * A feed post's body, as Notion's feed draws it (seen 2026-10-04): the page's
  * first blocks in their order with what is inside them under them — a toggle
  * open or shut as its page holds it (FeedPostToggle) — its sub-pages as links
- * and its databases as their tables, read-only.
+ * and its databases as their tables, read-only; one of several sources under
+ * its tabs, named by the chosen tab's source (seen 2026-11-30). A post's
+ * databases are live where `liveDatabase` draws them (FeedPostDatabase),
+ * their tables as read standing in meanwhile.
  */
-export function FeedPostBlocks({ blocks, databases, look = "feed", saveToggle }: {
+export function FeedPostBlocks({ blocks, databases, look = "feed", saveToggle, liveDatabase }: {
   blocks: readonly DatabaseRowPageBodyBlock[];
   /** The page's databases, by their block, as far as they were read. */
   databases: ReadonlyMap<string, PageHistoryDatabase>;
@@ -57,15 +61,21 @@ export function FeedPostBlocks({ blocks, databases, look = "feed", saveToggle }:
   look?: PostBlocksLook;
   /** Writes a toggle opened or shut in the post on its page (FeedPostToggle); none for a reader who can't. */
   saveToggle?: SaveToggle;
+  /** Draws a database of the post live, by its block, with its table as read until then. */
+  liveDatabase?: LiveDatabase;
 }) {
-  return <>{blockTree(blocks).map((node) => <PostNode key={node.block.id} node={node} databases={databases} look={look} saveToggle={saveToggle} />)}</>;
+  return <>{blockTree(blocks).map((node) => <PostNode key={node.block.id} node={node} databases={databases} look={look} saveToggle={saveToggle}
+    liveDatabase={liveDatabase} />)}</>;
 }
+
+/** Draws a post's database live by its block, `read` its table as read standing in. */
+export type LiveDatabase = (blockId: string, read: ReactNode) => ReactNode;
 
 /** Writes a block's toggle shut (true) or open on its page, from its content as last known; answers the content written. */
 export type SaveToggle = (block: DatabaseRowPageBodyBlock, collapsed: boolean, known: Record<string, unknown>) => Promise<Record<string, unknown>>;
 
-function PostNode({ node, databases, look, saveToggle }: {
-  node: Node; databases: ReadonlyMap<string, PageHistoryDatabase>; look: PostBlocksLook; saveToggle?: SaveToggle;
+function PostNode({ node, databases, look, saveToggle, liveDatabase }: {
+  node: Node; databases: ReadonlyMap<string, PageHistoryDatabase>; look: PostBlocksLook; saveToggle?: SaveToggle; liveDatabase?: LiveDatabase;
 }) {
   // What is inside a callout stands in its box, under its words.
   if (node.block.type === "callout") {
@@ -73,14 +83,16 @@ function PostNode({ node, databases, look, saveToggle }: {
     return (
       <FeedPostCallout block={node.block} text={feedPostBlockText(node.block)}
         className={card ? cardStyles.callout : undefined} textClassName={card ? cardStyles.paragraph : undefined}>
-        {node.children.length ? node.children.map((child) => <PostNode key={child.block.id} node={child} databases={databases} look={look} saveToggle={saveToggle} />) : null}
+        {node.children.length ? node.children.map((child) => <PostNode key={child.block.id} node={child} databases={databases} look={look} saveToggle={saveToggle}
+          liveDatabase={liveDatabase} />) : null}
       </FeedPostCallout>
     );
   }
-  const line = <PostBlock block={node.block} number={node.number} database={databases.get(node.block.id)} look={look} />;
+  const line = <PostBlock block={node.block} number={node.number} database={databases.get(node.block.id)} look={look} liveDatabase={liveDatabase} />;
   const children = node.children.length ? (
     <div className={feedStyles.children} data-feed-block-children={node.block.id}>
-      {node.children.map((child) => <PostNode key={child.block.id} node={child} databases={databases} look={look} saveToggle={saveToggle} />)}
+      {node.children.map((child) => <PostNode key={child.block.id} node={child} databases={databases} look={look} saveToggle={saveToggle}
+        liveDatabase={liveDatabase} />)}
     </div>
   ) : null;
   if (look === "feed" && TOGGLE_BLOCK_TYPES.has(node.block.type as never)) {
@@ -94,8 +106,8 @@ function PostNode({ node, databases, look, saveToggle }: {
   return <>{line}{children}</>;
 }
 
-function PostBlock({ block, number, database, look }: {
-  block: DatabaseRowPageBodyBlock; number?: number; database?: PageHistoryDatabase; look: PostBlocksLook;
+function PostBlock({ block, number, database, look, liveDatabase }: {
+  block: DatabaseRowPageBodyBlock; number?: number; database?: PageHistoryDatabase; look: PostBlocksLook; liveDatabase?: LiveDatabase;
 }) {
   const pages = useProductPages()?.pages;
   const text = feedPostBlockText(block);
@@ -152,13 +164,16 @@ function PostBlock({ block, number, database, look }: {
         </button>
       );
     }
-    case "inline_database":
-      return database ? (
+    case "inline_database": {
+      const read = database ? (
         <div className={styles.database} data-feed-database={block.id}>
-          <p className={styles.databaseTitle}><DatabaseCylinderIcon size="small" aria-hidden="true" />{plainTitleOf(database) || untitledPageDisplayTitle("database")}</p>
-          <PageHistoryDatabaseTable database={database} />
+          <p className={styles.databaseTitle}><DatabaseCylinderIcon size="small" aria-hidden="true" />
+            <PageHistoryDatabaseName database={database} fallback={plainTitleOf(database) || untitledPageDisplayTitle("database")} /></p>
+          <PageHistoryInlineDatabaseTable database={database} live />
         </div>
       ) : null;
+      return liveDatabase ? liveDatabase(block.id, read) : read;
+    }
     default:
       return text ? <p className={styles.paragraph}>{text}</p> : null;
   }

@@ -15,6 +15,7 @@
   "edited": "(szerkesztve)",
   "replyCount_one": "{{count}} válasz",
   "replyCount_other": "{{count}} válasz",
-  "replyCountMore": "{{count}}+ válasz",
+  "replyCountMore_one": "{{count}}+ válasz",
+  "replyCountMore_other": "{{count}}+ válasz",
   "discussion": "Beszélgetés"
 }

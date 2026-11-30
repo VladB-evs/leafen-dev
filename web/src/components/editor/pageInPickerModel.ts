@@ -21,8 +21,8 @@ export type PageInRow = {
   /** A page opens to its sub-pages; a database doesn't. */
   expandable: boolean;
   expanded: boolean;
-  /** Why the blocks can't go in it, if they can't. */
-  reason?: string;
+  /** Why the blocks can't go in it, if they can't; true when it says no word of why. */
+  reason?: string | true;
   /** Listed under "〈이름〉 개인 페이지", which opens its pages apart from "추천". */
   inPrivate?: true;
 };
@@ -39,7 +39,7 @@ export function isPageInPrivateRow(row: PageInListRow | undefined): row is PageI
 type Input = {
   pages: readonly Page[];
   sourcePageId: string;
-  unavailable?: (page: Page) => string | undefined;
+  unavailable?: (page: Page) => string | true | undefined;
 };
 
 /** The pages a place may be: none in the trash or under a page in it (outOfTrashIn), nor the page the blocks leave. */

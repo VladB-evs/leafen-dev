@@ -120,23 +120,44 @@ func notionSpansHaveMention(spans []graphTextSpan) bool {
 	return false
 }
 
-// notionMentionedDateText is a date mention said inside a mentioned title:
-// its long form, with its time when it has one and its end after an arrow.
+// notionMentionedDateText is a date mention said inside a mentioned title,
+// as Notion's public API says one (seen 2026-11-29 on synthetic pages, each
+// form twice): its long form in English, a time with its clock after it — a
+// named zone's short name ("(EST)"), a written offset other than UTC's
+// ("(GMT+5:30)"), none for a time written in UTC — and its end after an
+// arrow, one on its start's day by its time alone ("November 22, 2026 2:00
+// PM (GMT+9) → 4:30 PM").
 func notionMentionedDateText(span graphTextSpan) string {
-	say := func(value string) string {
-		for _, layout := range []string{"2006-01-02T15:04:05.000Z07:00", time.RFC3339, "2006-01-02T15:04:05", "2006-01-02T15:04"} {
-			if at, err := time.Parse(layout, value); err == nil {
-				return at.Format("January 2, 2006 3:04 PM")
-			}
+	start, end := strings.TrimSpace(span.Date), strings.TrimSpace(span.DateEnd)
+	from, to, ok := parseNotionMentionDateRange(start, end, span.DateTimeZone)
+	if !ok {
+		if end == "" {
+			return start
 		}
-		if at, err := time.Parse("2006-01-02", value); err == nil {
+		return start + " → " + end
+	}
+	named := from.timed && (span.DateTimeZone != "" || mcpDateWrittenOffAt(start))
+	say := func(moment notionMentionMoment) string {
+		if !moment.timed {
+			at, err := time.Parse(time.DateOnly, moment.day)
+			if err != nil {
+				return moment.day
+			}
 			return at.Format("January 2, 2006")
 		}
-		return value
+		words := moment.at.Format("January 2, 2006 3:04 PM")
+		if named {
+			words += " (" + databaseFormulaZoneLabel(moment.at, span.DateTimeZone, databaseFormulaLocaleFor(accountLanguageEn)) + ")"
+		}
+		return words
 	}
-	text := say(strings.TrimSpace(span.Date))
-	if end := strings.TrimSpace(span.DateEnd); end != "" {
-		text += " → " + say(end)
+	text := say(from)
+	switch {
+	case to == nil:
+	case dateRangeEndSaysTimeAlone(from.at.Format(time.DateOnly), to.at.Format(time.DateOnly), from.timed && to.timed, ""):
+		text += " → " + to.at.Format("3:04 PM")
+	default:
+		text += " → " + say(*to)
 	}
 	return text
 }

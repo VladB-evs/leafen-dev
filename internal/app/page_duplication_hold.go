@@ -100,13 +100,15 @@ func inventoryPageDuplicationFilesSinceMapping(
 	}).All(&references); err != nil {
 		return false, err
 	}
-	if len(references) == 0 {
-		return false, nil
-	}
-	if err := storePageDuplicationReadableFiles(app, job, references); err != nil {
+	// Those of what the copy doesn't carry stay unnamed, and end no turn.
+	brought, err := pageDuplicationBroughtFiles(app, job, references)
+	if err != nil || len(brought) == 0 {
 		return false, err
 	}
-	_, err := app.DB().NewQuery(`
+	if err := storePageDuplicationFileMappings(app, job.ID, brought); err != nil {
+		return false, err
+	}
+	_, err = app.DB().NewQuery(`
 		UPDATE {{leafen_page_duplication_file_state}} SET [[files_complete]]=0,[[updated_at]]={:now}
 		WHERE [[job_id]]={:jobId}
 	`).Bind(dbx.Params{"jobId": job.ID, "now": now}).Execute()

@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "અહીં બ્લોકને ખસેડી શકાતો નથી",
   "copyViewLink": "વ્યૂની લિંક કૉપી કરો",
   "deletedBlock": "1 બ્લોક કાઢી નાખ્યો",
-  "deletedBlocks": "{{count}} બ્લોક્સ કાઢી નાખ્યા",
+  "deletedBlocks_one": "{{count}} બ્લોક ડિલીટ થયો",
+  "deletedBlocks_other": "{{count}} બ્લોક્સ ડિલીટ થયા",
   "duplicateView": "વ્યૂ ડુપ્લિકેટ કરો",
   "editIcon": "આઇકન સંપાદિત કરો",
   "editLayout": "લેઆઉટ સંપાદિત કરો",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "છબી કૅપ્શન",
     "closePreview": "છબી પૂર્વદર્શન બંધ કરો",
+    "closeKey": "Esc",
     "editLink": "લિંક સંપાદિત કરો",
     "invalidLink": "માન્ય છબી લિંક પેસ્ટ કરો.",
     "preview": "છબી પૂર્વદર્શન",
@@ -164,7 +166,11 @@
     "cropFailed": "છબી ક્રોપ કરી શકાઈ નહીં. વર્તમાન છબી રાખવામાં આવી છે.",
     "loadFailed": "છબી લોડ થઈ શકી નથી.",
     "notFound": "છબીની ફાઇલ મળતી નથી.",
-    "failedAt": "{{host}} (ભૂલ {{status}})"
+    "failedAt": "{{host}} (ભૂલ {{status}})",
+    "back": "પાછળ",
+    "next": "આગળ",
+    "place_one": "{{count}}માંથી {{position}}",
+    "place_other": "{{count}}માંથી {{position}}"
   },
   "media": {
     "audioCaption": "ઑડિયો કૅપ્શન",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{app}}માં {{fileName}} ખોલો",
     "previewNamed": "{{fileName}}નું પૂર્વાવલોકન કરો",
     "previewDownload": "ડાઉનલોડ કરો",
+    "previewDownloadDocument": "ફાઇલ ડાઉનલોડ કરો",
     "previewFailed": "આ દસ્તાવેજનું અહીં પ્રિવ્યૂ કરી શકાતું નથી. તેને ખોલવા માટે ડાઉનલોડ કરો.",
     "previewUnavailable": "પ્રિવ્યૂ લોડ કરી શકાયું નથી",
     "previewUnavailableReason": "ભૂલના કારણે આ ફાઇલ લોડ થઈ શકી નથી.",
@@ -228,6 +235,7 @@
     "previewAdded": "પેજમાં ઉમેર્યું",
     "previewAddFailed": "તેને તે પેજમાં ઉમેરી શકાયું નથી",
     "previewAddNoAccess": "ઉમેરી શકાયું નથી: તમારી પાસે તે પેજ સંપાદિત કરવાની પરવાનગી નથી",
+    "previewAddLocked": "તે ઉમેરી શકાયું નહીં: એ પેજ લૉક છે. પહેલાં પેજની ટોચ પરના “લૉક થયેલું” પરથી લૉક ખોલો.",
     "previewCurrentPage": "વર્તમાન પેજ",
     "previewNoPages": "કોઈ પરિણામ નથી",
     "previewNewPrivatePage": "નવું ખાનગી પેજ",

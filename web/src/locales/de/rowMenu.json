@@ -47,8 +47,6 @@
     "duplicateWithContent": "Mit Daten duplizieren",
     "duplicateWithoutContent": "Ohne Daten duplizieren",
     "duplicateToPrivate": "Duplizieren in Privat",
-    "duplicateToWorkspace": "Duplizieren in",
-    "duplicateTo": "Duplizieren in",
     "unlockForMe": "Für mich entsperren",
     "lockForMeAgain": "Für mich erneut sperren",
     "suggestEdits": "Änderungen vorschlagen",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Leseprotokoll",
     "send": "Senden"
+  },
+  "dimmed": {
+    "copyContents": "Ein Gast ohne Vollzugriff kann die Inhalte dieser Seite nicht kopieren.",
+    "export": "Ein Gast ohne Vollzugriff kann diese Seite nicht exportieren.",
+    "move": "Zum Verschieben dieser Seite ist Vollzugriff nötig.",
+    "trash": "Um diese Seite in den Papierkorb zu verschieben, brauchst du Bearbeitungszugriff auf die übergeordnete Seite."
   },
   "customize": {
     "pageComments": "Seitendiskussionen",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Antworten und @-Erwähnungen abonniert",
     "copiedLink": "Link zur Seite wurde in die Zwischenablage kopiert",
     "couldntChangeIcon": "Das Icon konnte nicht geändert werden",
+    "couldntChangeCover": "Cover konnte nicht geändert werden",
+    "couldntChangePageStyle": "Der Seitenstil konnte nicht geändert werden",
     "couldntCopyLink": "Link konnte nicht kopiert werden",
     "couldntUpdateFavorites": "Favoriten konnten nicht aktualisiert werden",
     "couldntDuplicatePage": "Seite konnte nicht dupliziert werden",
@@ -161,6 +167,7 @@
     "removeTitle": "{{name}} entfernen",
     "removeDetail": "{{name}} wird von dieser Seite getrennt. Fortfahren?",
     "removeConfirm": "Bestätigen",
+    "added": "{{name}} hat jetzt Zugriff auf diese Seite und ihre Unterseiten.",
     "unlinkInheritedTitle": "{{name}} trennen und die Freigabe der übergeordneten Seite nicht mehr übernehmen?",
     "unlinkInheritedDetail": "Diese Seite übernimmt die Freigabeeinstellungen der übergeordneten Seite nicht mehr und behält ihre eigenen. Ein Admin kann die Einstellungen der übergeordneten Seite später wiederherstellen.",
     "unlinkInheritedConfirm": "Verbindung trennen und Verknüpfung aufheben",

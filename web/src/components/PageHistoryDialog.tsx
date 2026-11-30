@@ -12,7 +12,6 @@ import { VersionRestoreIcon, X } from "@/icons/leafen";
 import { activeDateLocale } from "@/lib/i18n";
 import { pageHistoryChangeTarget } from "@/lib/pageHistoryChangeCards";
 import { pageHistoryComparison, pageHistoryEmptyVersion, type PageHistoryComparedVersion } from "@/lib/pageHistoryChanges";
-import { pagePresenceColor } from "@/lib/pagePresenceModel";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import {
   groupPageHistoryVersions,
@@ -41,7 +40,8 @@ import { useMadeWithoutAnswer } from "@/lib/uncertainWrites";
 import { PageHistoryBookmarkDeleteDialog, PageHistoryBookmarkNameDialog, usePageHistoryBookmarks } from "./PageHistoryBookmarks";
 import { PageHistoryChangeList, PageHistoryChangeUnshown, usePageHistoryChanges } from "./PageHistoryChangeList";
 import { PageHistoryPreview } from "./PageHistoryPreview";
-import { blockPreviewText } from "./pageHistoryPreviewText";
+import { pageHistoryMarks, usePageHistoryMakers } from "./usePageHistoryMarks";
+import { blockPreviewText, blockPreviewTextSpans } from "./pageHistoryPreviewText";
 import { PageHistoryRelationTitles, readablePageHistoryValue, type PageHistoryProperty } from "./PageHistoryProperties";
 import { usePageHistoryProperties } from "./usePageHistoryProperties";
 import { announcePageRestored } from "./product/PageRestoredNotice";
@@ -112,6 +112,10 @@ export function PageHistoryDialog({
   // The page's properties as its page shows them, which each version shows with its values.
   const { properties, wiki } = usePageHistoryProperties(session, page, givenProperties);
   const toast = useOptionalProductToast();
+  // What a restore or a revert did is said where the history was opened, or
+  // in the app's toasts where that place says nothing: a database page's
+  // history, closed on a revert of its values, said nothing at all.
+  const say: ProductStatusSink | undefined = onStatus ?? (toast ? (message, tone) => toast.notify(message, tone) : undefined);
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const timelineCloseRef = useRef<HTMLButtonElement>(null);
@@ -264,10 +268,10 @@ export function PageHistoryDialog({
     });
     return () => { current = false; };
   }, [firstVersion, previousVersionId, service]);
-  const comparing = preview && compared?.versionId === previousVersionId && preview.versionId === selectedVersionId
+  const { makers, moved, pending: makersPending } = usePageHistoryMakers(service, groups[heldIndex], preview, compared);
+  const comparing = preview && compared?.versionId === previousVersionId && preview.versionId === selectedVersionId && !makersPending
     ? compared : null;
-  const comparison = useMemo(() => pageHistoryComparison(preview, comparing, blockPreviewText, pageHistoryGroupSources(groups[heldIndex], versions)), [comparing, groups, heldIndex, preview, versions]);
-  const changeActor = groups[heldIndex]?.actorIds[0];
+  const comparison = useMemo(() => pageHistoryComparison(preview, comparing, blockPreviewText, pageHistoryGroupSources(groups[heldIndex], versions), blockPreviewTextSpans, makers, moved), [comparing, groups, heldIndex, makers, moved, preview, versions]);
   const previewBlockIds = useMemo(() => new Set(
     [...(preview?.blocks ?? []), ...(comparison?.removedFrom ?? [])].map(({ id }) => id),
   ), [comparison?.removedFrom, preview?.blocks]);
@@ -360,12 +364,12 @@ export function PageHistoryDialog({
       if (!result) return;
       onPageChange?.(result.page);
       // Notion's iPad shows the page restored with no band (seen 2026-11-14).
-      if (!touch) announcePageRestored(page.id);
+      if (!touch) announcePageRestored(page.id, result.keptDatabases);
       onClose();
     } catch (caught) {
       const message = userErrorText(caught, t("updatesPanel:versions.restoreFailed"));
       setError(message);
-      onStatus?.(message);
+      say?.(message);
     } finally {
       setRestoringVersion(false);
     }
@@ -373,13 +377,12 @@ export function PageHistoryDialog({
 
   if (typeof document === "undefined") return null;
   const appShell = document.querySelector<HTMLElement>("[data-app-main]")?.parentElement ?? document.body;
-  // A database page's title is its title property's value in the version.
+  // A database page's title is its title property's value; a version with none reads untitled, not as now.
   const titleProperty = properties?.find((property) => property.type === "title");
   const versionTitle = titleProperty && preview?.values
     ? readablePageHistoryValue(preview.values[titleProperty.id]?.value)
     : preview?.title;
-  const previewTitle = versionTitle || plainTitleOf(page) || untitledPageDisplayTitle(page);
-  const pageTitle = plainTitleOf(page) || untitledPageDisplayTitle(page);
+  const previewTitle = (preview ? versionTitle : plainTitleOf(page)) || untitledPageDisplayTitle(page);
   const databases = preview?.databases ?? [];
   // A bookmark's version and a change are named to the second.
   const secondsTimeLabel = (createdAt: number) => pageHistoryTimeLabel(createdAt, locale, pageHistoryTimeWords(t), Date.now(), true);
@@ -387,7 +390,7 @@ export function PageHistoryDialog({
   const fullTime = (createdAt: number) => pageHistoryFullTimeLabel(createdAt, locale);
   const selectedTime = selectedBookmark ? bookmarkTime(selectedBookmark)
     : selectedGroup ? timeLabel(selectedGroup.version.createdAt) : "";
-  const failed = (caught: unknown) => setError(userErrorText(caught, t("updatesPanel:versions.changeFailed")));
+  const failed = (caught: unknown) => setError(userErrorText(caught, t("updatesPanel:versions.changeFailed"), true));
   const actorLabel = (actorId: string) => (actorProfiles[actorId]?.app
     ? t("updatesPanel:versions.byApp", { name: actorProfiles[actorId].displayName })
     : actorProfiles[actorId]?.displayName)
@@ -398,17 +401,13 @@ export function PageHistoryDialog({
   // A bookmark shows its version as it read, unmarked, as Notion's (seen 2026-11-07).
   const versionPreview = (marked: boolean) => (
     <PageHistoryRelationTitles.Provider value={preview?.relationRowTitles ?? noRelationTitles}>
-      <PageHistoryPreview preview={preview} title={previewTitle} properties={properties} wiki={wiki}
+      <PageHistoryPreview preview={preview} title={previewTitle} untitled={Boolean(preview) && !versionTitle} properties={properties} wiki={wiki}
         databases={databases} loading={loadingPreview} onLoadMore={() => void loadMorePreview()}
-        changes={marked ? comparison?.changes : undefined} returnedBlocks={marked ? comparison?.returnedBlocks : undefined} rowChanges={marked ? comparison?.rowChanges : undefined}
+        changes={marked ? comparison?.changes : undefined} returnedBlocks={marked ? comparison?.returnedBlocks : undefined} moved={marked ? comparison?.moved : undefined} rowChanges={marked ? comparison?.rowChanges : undefined}
         renamedProperties={marked ? comparison?.renamedProperties : undefined} removedFrom={marked ? comparison?.removedFrom : undefined}
         changedDatabases={marked ? comparison?.changedDatabases : undefined} titleParts={marked ? comparison?.titleParts : undefined} changedValues={marked ? comparison?.changedValues : undefined} fullPageDatabase={fullPageDatabase}
         currentDatabases={!marked && keepsCurrentDatabases && currentDatabases?.versionId === currentVersionId ? currentDatabases.databases : undefined}
-        changeColor={changeActor ? pagePresenceColor(changeActor) : undefined}
-        changeAuthor={marked && changeActor && groups[heldIndex] ? {
-          userId: changeActor, name: actorLabel(changeActor), avatar: actorProfiles[changeActor]?.avatar,
-          bot: actorProfiles[changeActor]?.app, time: timeLabel(groups[heldIndex].version.createdAt),
-        } : undefined} />
+        marks={marked && groups[heldIndex] ? pageHistoryMarks(groups[heldIndex], makers, actorLabel, actorProfiles, timeLabel(groups[heldIndex].version.createdAt)) : undefined} />
     </PageHistoryRelationTitles.Provider>
   );
 
@@ -438,7 +437,7 @@ export function PageHistoryDialog({
               versions={versions} snapshotFrontier={snapshotFrontier} disabled={!canEdit} actorLabel={actorLabel}
               onError={failed} onReverted={(result, connection) => {
                 onPageChange?.(result.page);
-                onStatus?.(pageHistoryRevertStatus(t, result, connection), "default");
+                say?.(pageHistoryRevertStatus(t, result, connection), "default");
                 onClose();
               }} />
           ),
@@ -469,7 +468,7 @@ export function PageHistoryDialog({
       ) : <PageHistoryVersionList
         timelineToggle={timelineToggle(false)}
         titleId={titleId}
-        pageTitle={pageTitle}
+        pageTitle={plainTitleOf(page)}
         groups={groups}
         grouping={grouping}
         onGrouping={(next) => {
@@ -528,7 +527,7 @@ export function PageHistoryDialog({
               versions={versions} snapshotFrontier={snapshotFrontier} disabled={pageLocked || !canEdit} actorLabel={actorLabel}
               onError={failed} onReverted={(result, connection) => {
                 onPageChange?.(result.page);
-                onStatus?.(pageHistoryRevertStatus(t, result, connection), "default");
+                say?.(pageHistoryRevertStatus(t, result, connection), "default");
                 onClose();
               }} />
             <span title={restoreHint}>
@@ -601,7 +600,7 @@ export function PageHistoryDialog({
       ) : null}
       {restoreOpen && !restoreBlocked ? (
         <PageHistoryRestorePanel
-          pageTitle={previewTitle}
+          pageTitle={versionTitle ?? ""}
           timeLabel={selectedTime}
           page={page} versionIcon={preview ?? page} currentTime={groups[0] ? timeLabel(groups[0].version.createdAt) : ""}
           databases={databases}

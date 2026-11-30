@@ -115,10 +115,10 @@
   "viewOptions": "{{name}}瀏覽模式選項",
   "moveView": "移動 {{name}} 瀏覽模式",
   "selection": {
-    "count": "已選取 {{count}} 個",
-    "clear": "清除已選取的 {{count}} 個項目",
+    "count_other": "已選取 {{count}} 個",
+    "clear_other": "清除已選取的 {{count}} 個項目",
     "more": "所選項目的其他動作",
-    "actions": "{{count}} 個所選項目的動作",
+    "actions_other": "已選取 {{count}} 個項目的動作",
     "removeRecent": "從「最近」中移除",
     "copyLinks": "拷貝全部連結",
     "couldntRemoveRecent": "無法從「最近」中移除",
@@ -166,6 +166,7 @@
     "choosePage": "搜尋頁面...",
     "createFailed": "無法建立文件",
     "pageConflict": "無法在該頁面建立文件",
+    "pageLocked": "該頁面已鎖定，因此無法在其中建立文件。請先從頁面上方的「已鎖定」解除鎖定。",
     "untitled": {
       "docx": "無標題文件",
       "xlsx": "無標題試算表",

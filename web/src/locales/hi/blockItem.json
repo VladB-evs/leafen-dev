@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "यहां ब्लॉक ले जाया नहीं जा सकता",
   "copyViewLink": "व्यू का लिंक कॉपी करें",
   "deletedBlock": "1 ब्लॉक हटाया गया",
-  "deletedBlocks": "{{count}} ब्लॉक हटाए गए",
+  "deletedBlocks_one": "{{count}} ब्लॉक हटाया गया",
+  "deletedBlocks_other": "{{count}} ब्लॉक हटाए गए",
   "duplicateView": "व्यू डुप्लिकेट करें",
   "editIcon": "आइकन संपादित करें",
   "editLayout": "लेआउट संपादित करें",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "इमेज कैप्शन",
     "closePreview": "इमेज प्रीव्यू बंद करें",
+    "closeKey": "Esc",
     "editLink": "लिंक संपादित करें",
     "invalidLink": "मान्य इमेज लिंक पेस्ट करें।",
     "preview": "इमेज प्रीव्यू",
@@ -164,7 +166,11 @@
     "cropFailed": "छवि क्रॉप नहीं हो सकी। मौजूदा छवि वैसी ही रखी गई है।",
     "loadFailed": "छवि लोड नहीं हो सकी।",
     "notFound": "छवि फ़ाइल मौजूद नहीं है।",
-    "failedAt": "{{host}} (त्रुटि {{status}})"
+    "failedAt": "{{host}} (त्रुटि {{status}})",
+    "back": "पिछला",
+    "next": "अगला",
+    "place_one": "{{count}} में से {{position}}",
+    "place_other": "{{count}} में से {{position}}"
   },
   "media": {
     "audioCaption": "ऑडियो कैप्शन",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{app}} में {{fileName}} खोलें",
     "previewNamed": "{{fileName}} का प्रीव्यू",
     "previewDownload": "डाउनलोड करें",
+    "previewDownloadDocument": "फ़ाइल डाउनलोड करें",
     "previewFailed": "इस दस्तावेज़ का यहाँ पूर्वावलोकन नहीं किया जा सकता। इसे खोलने के लिए डाउनलोड करें।",
     "previewUnavailable": "पूर्वावलोकन लोड नहीं हो सका",
     "previewUnavailableReason": "त्रुटि के कारण यह फ़ाइल लोड नहीं हो सकी।",
@@ -228,6 +235,7 @@
     "previewAdded": "पेज में जोड़ दिया गया",
     "previewAddFailed": "इसे उस पेज में नहीं जोड़ा जा सका",
     "previewAddNoAccess": "इसे नहीं जोड़ा जा सका: आप उस पेज को संपादित नहीं कर सकते।",
+    "previewAddLocked": "इसे जोड़ा नहीं जा सका: वह पेज लॉक है। पहले पेज के सबसे ऊपर “लॉक” से उसे अनलॉक करें।",
     "previewCurrentPage": "मौजूदा पेज",
     "previewNoPages": "कोई परिणाम नहीं",
     "previewNewPrivatePage": "नया निजी पेज",

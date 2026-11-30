@@ -406,7 +406,7 @@ func (p *pocketBaseYgoPersistence) compactRoomTurn(
 	defer stripe.Unlock()
 	if stream.recoverUnowned {
 		var recovered *ygoStructuralRecovery
-		if err := p.runOperationTransaction(ctx, func(txApp core.App) error {
+		if err := p.runOperationTransaction(ctx, ctx, func(txApp core.App) error {
 			var err error
 			recovered, err = recoverTrailingUnownedStructuralUpdate(txApp, room)
 			return err
@@ -451,7 +451,7 @@ func (p *pocketBaseYgoPersistence) compactRoomTurn(
 	// A page's document kept in memory stays good for the compacted parts,
 	// which hold the same (ygo_structural_document_cache.go).
 	var rekey func()
-	err = p.runOperationTransaction(ctx, func(txApp core.App) error {
+	err = p.runOperationTransaction(ctx, ctx, func(txApp core.App) error {
 		cache := ygoDocumentCacheFor(stream)
 		before, beforeMarked := int64(0), false
 		if cache.holds(room) {

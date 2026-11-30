@@ -13,6 +13,9 @@ const LINES: Record<string, string> = {
   program: "serverConsole:tunnel.failureKinds.program",
   door: "serverConsole:tunnel.failureKinds.door",
   stopped: "serverConsole:tunnel.failureKinds.stopped",
+  // No network out of the server's computer, or an open address that lost its connection: both come back by themselves.
+  offline: "serverConsole:tunnel.failureKinds.offline",
+  dropped: "serverConsole:tunnel.failureKinds.dropped",
   token: "serverConsole:tunnel.failureKinds.token",
   "public-address": "serverConsole:tunnel.failureKinds.publicAddress",
   "certificate-elsewhere": "serverConsole:tunnel.failureKinds.certificateElsewhere",

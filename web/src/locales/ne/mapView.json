@@ -4,6 +4,7 @@
   "roleDescription": "नक्सा",
   "zoomIn": "जुम इन",
   "zoomOut": "जुम आउट",
-  "pinLimit": "{{count}} स्थानमध्ये पहिला {{shown}} स्थान देखाइँदै छ",
+  "pinLimit_one": "{{count}} स्थानमध्ये पहिलो {{shown}} देखाइँदै",
+  "pinLimit_other": "{{count}} स्थानमध्ये पहिला {{shown}} देखाइँदै",
   "naturalEarth": "नेचुरल अर्थ"
 }

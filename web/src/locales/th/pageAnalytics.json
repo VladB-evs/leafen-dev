@@ -17,11 +17,11 @@
     "editedByOne": "<who>{{name}}</who> แก้ไข <page>{{page}}</page> แล้ว",
     "editedByIntegration": "<who>{{name}}</who> แก้ไข <page>{{page}}</page> แล้ว",
     "editedByTwo": "<first>{{first}}</first> และ <who>{{second}}</who> แก้ไข <page>{{page}}</page> แล้ว",
-    "editedByMany": "<first>{{first}}</first> และอีก {{others}} คน แก้ไข <page>{{page}}</page> แล้ว",
+    "editedByMany_other": "<first>{{first}}</first> และอีก {{count}} คนแก้ไข <page>{{page}}</page>",
     "editedThroughBySelf": "คุณแก้ไข <page>{{page}}</page> ผ่าน {{connection}} แล้ว",
     "editedThroughByOne": "<who>{{name}}</who> แก้ไข <page>{{page}}</page> ผ่าน {{connection}} แล้ว",
     "editedThroughByTwo": "<first>{{first}}</first> และ <who>{{second}}</who> แก้ไข <page>{{page}}</page> ผ่าน {{connection}} แล้ว",
-    "editedThroughByMany": "<first>{{first}}</first> และอีก {{others}} คน แก้ไข <page>{{page}}</page> ผ่าน {{connection}} แล้ว",
+    "editedThroughByMany_other": "<first>{{first}}</first> และอีก {{count}} คนแก้ไข <page>{{page}}</page> ผ่าน {{connection}}",
     "lockedBySelf": "คุณล็อค <page>{{page}}</page> แล้ว",
     "lockedByOne": "<who>{{name}}</who> ล็อค <page>{{page}}</page> แล้ว",
     "lockedByIntegration": "<who>{{name}}</who> ล็อค <page>{{page}}</page> แล้ว",
@@ -86,7 +86,7 @@
   "views": "มุมมอง",
   "viewsTotal": "(ทั้งหมด {{total}} รายการ)",
   "chart": {
-    "label": "จำนวนมุมมองรายวัน รวมทั้งสิ้น {{count}} ครั้ง",
+    "label_other": "ยอดเข้าชมรายวัน รวมทั้งหมด {{count}} ครั้ง",
     "on": "เมื่อ {{date}}",
     "total": "มุมมองทั้งหมด {{count}}",
     "unique": "มุมมองที่ไม่ซ้ำกัน {{count}}"

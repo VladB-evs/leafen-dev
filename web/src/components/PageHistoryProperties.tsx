@@ -98,6 +98,13 @@ export function HistoryValue({ property, value, version }: {
     return ids.filter((id) => id in relationTitles)
       .map((id) => relationTitles[id] || untitledPageDisplayTitle("page")).join(", ");
   }
+  // A formula's or a rollup's value as the server worked it out for the version, from its values and its related pages
+  // as they are now, as Notion's version preview shows them (page_history_computed_values.go).
+  if ((property.type === "formula" || property.type === "rollup") && value !== undefined && value !== null) {
+    if (typeof value === "boolean") return value ? "✓" : "";
+    if (typeof value === "number") return formatNumberForProperty(value, { config: property.config ?? {} });
+    return readablePageHistoryValue(value);
+  }
   if (property.type === "formula" && version) {
     // The pages a formula names are read as the page list knows them.
     return historyFormulaText(property, version,

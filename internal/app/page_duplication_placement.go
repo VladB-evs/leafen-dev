@@ -17,9 +17,12 @@ const (
 // in the trash, or under a page in the trash, is not copied, and a copy is not
 // put in the trash, as no page is made there (page_creation_parent_trash.go):
 // both are told as the trash (errPageDuplicationInTrash). A copy is not put
-// inside the page it copies, or, from the app, under another locked page,
-// which fails as its own error. A locked page may be copied, and
-// a page in a locked page copied beside itself, as Notion's (seen
+// inside the page it copies, or, from the app, under another page locked for
+// the one copying (pageLockedFor), which fails as its own error: one who
+// unlocked the page for themselves copies pages into it, as Notion's sidebar
+// copy with ⌥ puts a copy into a page unlocked for the reader alone and not
+// into one locked for them (seen 2026-11-30 in Chrome). A locked page may be
+// copied, and a page in a locked page copied beside itself, as Notion's (seen
 // 2026-10-31); the copy keeps the lock (createPageDuplicationTarget). A sub-page a
 // copied body carries (inPlace) may go inside itself: a page's body copied
 // to a page under it, or to itself, as Notion's template copy does (seen
@@ -27,7 +30,7 @@ const (
 func pageDuplicationPlacementFailure(
 	app core.App,
 	surface pageDuplicationSurface,
-	sourcePageID string,
+	actorID, sourcePageID string,
 	destination *core.Record,
 	inPlace bool,
 ) error {
@@ -35,13 +38,19 @@ func pageDuplicationPlacementFailure(
 	if err != nil || trashed || destination == nil {
 		return pageDuplicationInTrashOr(trashed, err)
 	}
-	if surface == pageDuplicationFromApp && destination.GetBool("is_locked") {
-		source, err := app.FindRecordById(pagesCollection, sourcePageID)
+	if surface == pageDuplicationFromApp {
+		locked, err := pageLockedFor(app, destination, actorID)
 		if err != nil {
 			return err
 		}
-		if source.GetString("parent_id") != destination.Id {
-			return errPageDuplicationDestinationLocked
+		if locked {
+			source, err := app.FindRecordById(pagesCollection, sourcePageID)
+			if err != nil {
+				return err
+			}
+			if source.GetString("parent_id") != destination.Id {
+				return errPageDuplicationDestinationLocked
+			}
 		}
 	}
 	inside, err := pageParentCreatesCycle(app, sourcePageID, destination.Id)

@@ -442,7 +442,8 @@
         { "goName": "ContainerFolder", "jsonName": "containerFolder", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "HomeAddress", "jsonName": "homeAddress", "goType": "string", "tsType": "string", "optional": true },
         { "goName": "CodeGiven", "jsonName": "codeGiven", "goType": "bool", "tsType": "boolean", "optional": true },
-        { "goName": "Platform", "jsonName": "platform", "goType": "string", "tsType": "AdministratorSetupPlatform", "optional": true }
+        { "goName": "Platform", "jsonName": "platform", "goType": "string", "tsType": "AdministratorSetupPlatform", "optional": true },
+        { "goName": "AddressHidden", "jsonName": "addressHidden", "goType": "bool", "tsType": "boolean", "optional": true }
       ]
     },
     {
@@ -507,6 +508,7 @@
         { "goName": "Verified", "jsonName": "verified", "goType": "bool", "tsType": "boolean" },
         { "goName": "Administrator", "jsonName": "administrator", "goType": "bool", "tsType": "boolean" },
         { "goName": "OrganizationSuspended", "jsonName": "organizationSuspended", "goType": "bool", "tsType": "boolean" },
+        { "goName": "TwoStep", "jsonName": "twoStep", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "WorkspaceCount", "jsonName": "workspaceCount", "goType": "int64", "tsType": "number" },
         { "goName": "OrganizationCount", "jsonName": "organizationCount", "goType": "int64", "tsType": "number" },
         { "goName": "OwnedWorkspaceCount", "jsonName": "ownedWorkspaceCount", "goType": "int64", "tsType": "number" },
@@ -544,7 +546,10 @@
       "tsName": "AdministratorAccountMutation",
       "fields": [
         { "goName": "Account", "jsonName": "account", "goType": "administratorManagedAccount", "tsType": "AdministratorManagedAccount" },
-        { "goName": "TemporaryPassword", "jsonName": "temporaryPassword", "goType": "*string", "tsType": "string | null" },
+        { "goName": "FirstLink", "jsonName": "firstLink", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "FirstLinkCode", "jsonName": "firstLinkCode", "goType": "string", "tsType": "string", "optional": true },
+        { "goName": "FirstLinkExpiresAt", "jsonName": "firstLinkExpiresAt", "goType": "int64", "tsType": "number", "optional": true },
+        { "goName": "LinkMailed", "jsonName": "linkMailed", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "Replayed", "jsonName": "replayed", "goType": "bool", "tsType": "boolean" }
       ]
     },
@@ -576,6 +581,7 @@
         { "goName": "LastUsedAt", "jsonName": "lastUsedAt", "goType": "string", "tsType": "string" },
         { "goName": "UserAgent", "jsonName": "userAgent", "goType": "string", "tsType": "string" },
         { "goName": "IP", "jsonName": "ip", "goType": "string", "tsType": "string" },
+        { "goName": "AddressHidden", "jsonName": "addressHidden", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "SecondFactor", "jsonName": "secondFactor", "goType": "string", "tsType": "string" },
         { "goName": "Registered", "jsonName": "registered", "goType": "bool", "tsType": "boolean" }
       ]
@@ -650,6 +656,7 @@
         { "goName": "ReasonCode", "jsonName": "reasonCode", "goType": "string", "tsType": "string" },
         { "goName": "ReasonStatus", "jsonName": "reasonStatus", "goType": "int", "tsType": "number", "optional": true },
         { "goName": "IP", "jsonName": "ip", "goType": "string", "tsType": "string" },
+        { "goName": "AddressHidden", "jsonName": "addressHidden", "goType": "bool", "tsType": "boolean", "optional": true },
         { "goName": "UserAgent", "jsonName": "userAgent", "goType": "string", "tsType": "string" },
         { "goName": "OccurredAt", "jsonName": "occurredAt", "goType": "string", "tsType": "string" }
       ]
@@ -1316,7 +1323,8 @@
         { "goName": "ErrorCode", "jsonName": "errorCode", "goType": "string", "tsType": "string" },
         { "goName": "ErrorReason", "jsonName": "errorReason", "goType": "string", "tsType": "string" },
         { "goName": "ErrorCause", "jsonName": "errorCause", "goType": "string", "tsType": "string", "optional": true },
-        { "goName": "FilesSkipped", "jsonName": "filesSkipped", "goType": "int", "tsType": "number" }
+        { "goName": "FilesSkipped", "jsonName": "filesSkipped", "goType": "int", "tsType": "number" },
+        { "goName": "SnapshotsSealed", "jsonName": "snapshotsSealed", "goType": "int", "tsType": "number", "optional": true }
       ]
     },
     {
@@ -1373,6 +1381,9 @@
         { "goName": "LastAddedBytes", "jsonName": "lastAddedBytes", "goType": "int64", "tsType": "number" },
         { "goName": "Snapshots", "jsonName": "snapshots", "goType": "int", "tsType": "number" },
         { "goName": "ContainerFolder", "jsonName": "containerFolder", "goType": "string", "tsType": "string" },
+        { "goName": "NoKeptFolder", "jsonName": "noKeptFolder", "goType": "bool", "tsType": "boolean" },
+        { "goName": "FolderNotKept", "jsonName": "folderNotKept", "goType": "bool", "tsType": "boolean" },
+        { "goName": "SnapshotsMissing", "jsonName": "snapshotsMissing", "goType": "int", "tsType": "number" },
         { "goName": "RestorePending", "jsonName": "restorePending", "goType": "string", "tsType": "string" },
         { "goName": "RestorePendingSnapshot", "jsonName": "restorePendingSnapshot", "goType": "string", "tsType": "string" },
         { "goName": "RestoreRestart", "jsonName": "restoreRestart", "goType": "string", "tsType": "string" },

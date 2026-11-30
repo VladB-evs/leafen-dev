@@ -318,7 +318,7 @@ export function PagePeek({
             <section className={sheet.rowPeekEditor} data-page-peek-body aria-label={title} {...writeFromRoom}>
               {/* Its block menus suggest edits and present from a block, as the page opened full (presentAs). */}
               <RowPageBodyEditor key={page.id} session={session} rowId={page.id} workspaceId={page.workspaceId}
-                readOnly={readOnly} ownPage tableOfContentsDisplay={page.tableOfContentsDisplay} focusRef={bodyFocus}
+                readOnly={readOnly} lockKeeps={lockedOnly} ownPage tableOfContentsDisplay={page.tableOfContentsDisplay} focusRef={bodyFocus}
                 fullPageDatabase={databasePeek === "database"} wiki={databasePeek === "wiki" ? page : undefined}
                 onDatabaseSource={databasePeek ? setDatabaseSource : undefined}
                 suggesting={suggesting.active} peek={mode} onSuggestingChange={suggesting.control?.onChange}

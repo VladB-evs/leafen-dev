@@ -1,4 +1,5 @@
 import { Activity, memo, useEffect, useRef, useState, type ComponentProps } from "react";
+import { useAheadMenuKey } from "@/lib/aheadMenuKey";
 import { RowMenu } from "@/components/RowMenu";
 import { onDesktopMenuCommand } from "@/lib/desktopMenuCommands";
 import { afterStart } from "@/lib/startSettled";
@@ -6,8 +7,9 @@ import { afterStart } from "@/lib/startSettled";
 type RowMenuProps = ComponentProps<typeof RowMenu>;
 
 // Put away, the menu keeps what it was drawn with: each new drawing of the
-// bar doesn't draw it again too. Shown, it takes the bar's own, and its layer
-// and the focus to give back as it shows (RowMenu's "ahead").
+// bar doesn't draw it again too (a new language draws a new one, aheadMenuKey.ts).
+// Shown, it takes the bar's own, and its layer and the focus to give back as
+// it shows (RowMenu's "ahead").
 const HeldRowMenu = memo(function HeldRowMenu({ shown, ...props }: RowMenuProps & { shown: boolean }) {
   return <RowMenu {...props} ahead={!shown} />;
 }, (_before, next) => !next.shown);
@@ -22,7 +24,7 @@ const HeldRowMenu = memo(function HeldRowMenu({ shown, ...props }: RowMenuProps 
  * nothing: what it reads (notifications, the last edit, apps, connections,
  * offline) is asked as it shows, its place, its layer and the focus it goes
  * back to are taken then, and each opening is a new menu, the one drawn
- * ahead after the last one closed. Opened at the page's updates, or as a
+ * ahead after the last one closed or the screen's language changed. Opened at the page's updates, or as a
  * phone's sheet (which takes its layer as it is made, PhoneSheet), it is
  * made as it opens. A touch screen wider than a phone's draws it as the
  * phone's "작업" sheet in the screen's middle, as Notion's iPad (RowMenu).
@@ -31,12 +33,7 @@ export function TopBarPageMenu({ open, warm, ...props }: Omit<RowMenuProps, "ini
   open: false | "menu" | "updates" | "export";
   warm: boolean;
 }) {
-  const [round, setRound] = useState(0);
-  const [was, setWas] = useState(open);
-  if (was !== open) {
-    setWas(open);
-    if (!open) setRound((count) => count + 1);
-  }
+  const round = useAheadMenuKey(Boolean(open));
   if (!open && !warm) return null;
   const panel = open === "updates" || open === "export" ? open : undefined;
   return (

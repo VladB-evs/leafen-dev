@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} کیلنڈر",
   "cell": {
-    "ariaLabel": "{{date}}، {{count}} آئٹمز",
+    "ariaLabel_one": "{{date}}، {{count}} آئٹم",
+    "ariaLabel_other": "{{date}}، {{count}} آئٹمز",
     "newRowAriaLabel": "{{date}} پر نئی قطار"
   },
   "card": {

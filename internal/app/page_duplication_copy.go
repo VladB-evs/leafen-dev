@@ -10,7 +10,6 @@ import (
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
-	"github.com/google/uuid"
 )
 
 type pageDuplicationSourceBlock struct {
@@ -400,39 +399,6 @@ func mapPageDuplicationBlockWindow(
 	return err
 }
 
-func mapPageDuplicationBlocks(
-	app core.App,
-	job storedPageDuplicationJob,
-	item storedPageDuplicationItem,
-	blocks []pageDuplicationSourceBlock,
-	now int64,
-) error {
-	for _, block := range blocks {
-		targetID := uuid.NewString()
-		if isStoredChildPageBlock(block.ID, block.Type, block.Content) {
-			// A sub-page's block becomes its copy's block, which has the
-			// copy's ID; a sub-page not copied leaves no block.
-			err := app.DB().NewQuery(`
-				SELECT [[target_page_id]] FROM {{leafen_page_duplication_items}}
-				WHERE [[job_id]]={:jobId} AND [[source_page_id]]={:pageId}
-			`).Bind(dbx.Params{"jobId": job.ID, "pageId": block.ID}).Row(&targetID)
-			if errors.Is(err, sql.ErrNoRows) {
-				continue
-			}
-			if err != nil {
-				return err
-			}
-		}
-		if err := mapPageDuplicationIdentity(
-			app, job.ID, "block", block.ID, targetID,
-			item.SourcePageID, item.TargetPageID, now,
-		); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 func copyPageDuplicationBlockWindow(
 	app core.App,
 	job storedPageDuplicationJob,
@@ -474,8 +440,11 @@ func copyPageDuplicationBlockWindow(
 	blocks = slices.DeleteFunc(blocks, func(block pageDuplicationSourceBlock) bool {
 		return block.TargetID == "" || (block.ParentID != "" && block.TargetParentID == "")
 	})
-	// A linked database of one left in another workspace waits there.
-	if err := newPageDuplicationUnlinks(app, job).blocks(blocks); err != nil {
+	if err := standingPageDuplicationBlocks(job, blocks); err != nil {
+		return err
+	}
+	// Without sources in the trash; one left in another workspace waits.
+	if err := pageDuplicationDatabaseBlocks(app, job, blocks); err != nil {
 		return err
 	}
 	if err := remapPageDuplicationBlockContents(app, job.ID, blocks); err != nil {

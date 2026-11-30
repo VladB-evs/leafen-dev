@@ -47,8 +47,6 @@
     "duplicateWithContent": "ከይዘት ጋር አባዛ",
     "duplicateWithoutContent": "ያለ ይዘት አባዛ",
     "duplicateToPrivate": "ወደ ግላዊ ቅጂ አድርግ",
-    "duplicateToWorkspace": "ወደ ሌላ ቦታ ቅጂ አድርግ",
-    "duplicateTo": "ወደ ሌላ ቦታ ቅጂ አድርግ",
     "unlockForMe": "ለእኔ ክፈት",
     "lockForMeAgain": "ለእኔ እንደገና ቆልፍ",
     "suggestEdits": "አርትዖቶችን ጠቁም",
@@ -64,6 +62,12 @@
     "beta": "ቤታ",
     "readLog": "የንባብ መዝገብ",
     "send": "ላኩ"
+  },
+  "dimmed": {
+    "copyContents": "ሙሉ መዳረሻ የሌለው እንግዳ የዚህን ገጽ ይዘት መቅዳት አይችልም።",
+    "export": "ሙሉ መዳረሻ የሌለው እንግዳ ይህን ገጽ መላክ አይችልም።",
+    "move": "ይህን ገጽ ለማንቀሳቀስ ሙሉ መዳረሻ ያስፈልጋል።",
+    "trash": "ይህን ገጽ ወደ ቆሻሻ መጣያ ለመላክ ከላይ ያለውን ገጽ የማርትዕ ፈቃድ ያስፈልጋል።"
   },
   "customize": {
     "pageComments": "የገጽ ውይይቶች",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "ለመልሶች እና @ጠቀሳዎች ተመዝግበዋል",
     "copiedLink": "የገጽ አገናኝ ወደ ቅንጥብ ሰሌዳ ተቀድቷል",
     "couldntChangeIcon": "አዶውን መቀየር አልተቻለም",
+    "couldntChangeCover": "ሽፋኑን መለወጥ አልተቻለም",
+    "couldntChangePageStyle": "የገጹን ዘይቤ መለወጥ አልተቻለም",
     "couldntCopyLink": "አገናኙን መቅዳት አልተቻለም",
     "couldntUpdateFavorites": "ተወዳጆችን ማዘመን አልተቻለም",
     "couldntDuplicatePage": "ገጹን ማባዛት አልተቻለም",
@@ -161,6 +167,7 @@
     "removeTitle": "{{name}}ን ማስወገድ",
     "removeDetail": "{{name}} ከዚህ ገጽ ጋር ያለው ግንኙነት ይቋረጣል። ይቀጥሉ?",
     "removeConfirm": "አረጋግጥ",
+    "added": "{{name}} አሁን ይህን ገጽ እና በእሱ ስር ያሉትን ገጾች ማግኘት ይችላል።",
     "unlinkInheritedTitle": "የ{{name}}ን ግንኙነት ያቋርጡ እና የወላጅ ገጹን ማጋራት መከተል ያቁሙ?",
     "unlinkInheritedDetail": "ይህ ገጽ የወላጅ ገጹን የማጋራት ቅንብሮች መከተል ያቁምና የራሱን ይይዛል። አስተዳዳሪው በኋላ የወላጅ ገጹን ቅንብሮች መመለስ ይችላል።",
     "unlinkInheritedConfirm": "ያቋርጡ እና ይለዩ",

@@ -68,11 +68,13 @@ func oauthAgentConnection(clientID, resource string) bool {
 const appRegistrationClientPrefix = "lapp_"
 
 // agentConnectionWorkspaceIDs are the workspaces an agent connection of the
-// person's reaches: all of theirs it may (userKeyPersonWorkspacesSQL).
+// person's reaches: all of theirs it may, and as a guest the places shared
+// with them (userKeyPersonWorkspaces); with none, why it can't be made
+// (agentConnectNothingToReach).
 func agentConnectionWorkspaceIDs(app core.App, ownerID string) ([]string, error) {
 	workspaceIDs, err := userKeyPersonWorkspaces(app, ownerID)
 	if err == nil && len(workspaceIDs) == 0 {
-		err = errAgentConnectNoWorkspace
+		err = agentConnectNothingToReach(app, ownerID)
 	}
 	return uniqueNonemptyStrings(workspaceIDs), err
 }

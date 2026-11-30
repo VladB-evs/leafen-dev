@@ -52,6 +52,16 @@ func askBeforeActing(event *core.RequestEvent) (bool, error) {
 	return requireUserKeyConfirmation(event, pending.authority, pending.rule, pending.body)
 }
 
+// askingNoOne is where a handler that checked its request found nothing in
+// it that can't be taken back — a hook's first secret, which only a second
+// making ends, as the screen asks only for that one — so a key's call goes
+// on without its person's yes, and nothing acted unasked.
+func askingNoOne(event *core.RequestEvent) {
+	if pending, ok := event.Request.Context().Value(userKeyPendingAskKey{}).(*userKeyPendingAsk); ok {
+		pending.asked = true
+	}
+}
+
 // userKeyAsksWhereItActs says the call is a key's still to ask its person
 // where its handler acts: a handler that must hold something before it
 // rehearses its change (a page's sharing lock) holds it only then.

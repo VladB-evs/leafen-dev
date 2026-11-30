@@ -74,7 +74,9 @@ to connect with Leafen's own program, with no browser. The program is
 `docker compose exec leafen leafen` for Docker, and `dist/leafen` with
 `--dir=<its data folder>` from source, as
 [Installing Leafen: The first run by commands](../install.md#the-first-run-by-commands)
-shows; `leafen` below stands for it.
+shows; `leafen` below stands for it. A server on a hosting platform Leafen
+knows (Railway) leaves this row out: it runs on the platform's computer, where
+no agent of yours does.
 
 1. The agent runs `leafen connect --name "<the agent's name>"`, with nothing
    added. This connects nothing yet and changes none of its settings: it

@@ -17,7 +17,6 @@ import { requestEditorBlockCommand } from "./editorCommands";
 import { requestNativePhoneMenu } from "./nativePhoneMenuEvents";
 import { useSuggestingMode } from "./suggestingMode";
 import { phoneTitleCaretKept, phoneTitleToolsBeside, type PhoneTitleTools } from "./phoneTitleTools";
-import { blockTakesComments } from "./blockMenuShape";
 import { commentOnOwnBlock } from "./blockOwnComment";
 import { chosenWords, usePhoneChosenWords, type PhoneTool } from "./PhoneSelectionTools";
 import { wordsChosenByPerson } from "./inputMethodChoice";
@@ -252,7 +251,7 @@ export function NativePhoneToolbar({ title: withTitle = false }: { title?: boole
   // A line's comment quotes its words, as its block's "댓글" does, but marks
   // none while it is written, as Notion's (seen 2026-11-10 on an iPhone).
   function lineComment() {
-    if (usable() && block && blockTakesComments(block)) commentOnOwnBlock(adapter, block, true);
+    if (usable() && block) commentOnOwnBlock(adapter, block, true);
   }
   // A tool leaves the keyboard as it is, down or up, as Notion's every tool
   // does (seen 2026-11-14 in iPhone Safari with it down: B, "@" and 댓글

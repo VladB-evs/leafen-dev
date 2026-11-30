@@ -26,6 +26,7 @@
   "editFiles": "Уреди датотеке {{name}}",
   "editFilesProperty": "Уреди својство датотека",
   "filesSheetTitle": "Својство датотека",
+  "notANumber": "То није број",
   "editMultiSelect": "Уреди вишеструки избор {{name}}",
   "editMultiSelectProperty": "Уреди својство вишеструког избора",
   "editPeople": "Уреди особе {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Очисти",
   "endTime": "Време завршетка",
+  "invalidDate": "Неважећи датум",
+  "invalidTime": "Неважеће време",
   "now": "Сада",
   "dateFormat": {
     "label": "Формат датума",
@@ -213,7 +216,9 @@
     "archived": "Само архивиране странице"
   },
   "pagesPick": "Изабери страницу",
-  "pagesChosen": "Изабрано: {{count}}",
+  "pagesChosen_one": "{{count}} изабрана",
+  "pagesChosen_few": "{{count}} изабране",
+  "pagesChosen_other": "{{count}} изабраних",
   "pagesMore": "Изабери више",
   "pagesChosenOne": "Изабрано",
   "pagesChange": "Промени избор",

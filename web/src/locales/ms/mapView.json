@@ -4,6 +4,6 @@
   "roleDescription": "peta",
   "zoomIn": "Zum masuk",
   "zoomOut": "Zum keluar",
-  "pinLimit": "Memaparkan {{shown}} tempat pertama daripada {{count}}",
+  "pinLimit_other": "Menunjukkan {{shown}} pertama daripada {{count}} tempat",
   "naturalEarth": "Natural Earth"
 }

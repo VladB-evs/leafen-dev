@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"slices"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -24,11 +25,16 @@ type linkedDatabaseReadScope struct {
 	relationSourcePages map[string]string
 	// trashed is an inline database alone in the trash the read was asked to carry (content_graph_trashed_database.go).
 	trashed *graphTrashedDatabase
+	// sourcesInTrash are the sources its linked databases show whose own
+	// database is in the trash, which they show to read only.
+	sourcesInTrash []string
 }
 
 type linkedDatabaseReadCandidate struct {
 	SourceContainerID string `db:"source_container_id"`
 	SourcePageID      string `db:"source_page_id"`
+	DataSourceID      string `db:"data_source_id"`
+	InTrash           bool   `db:"in_trash"`
 }
 
 func authorizeLinkedDatabaseReadScope(
@@ -37,27 +43,43 @@ func authorizeLinkedDatabaseReadScope(
 	current pageAuthorization,
 	pageID string,
 ) (linkedDatabaseReadScope, error) {
+	// A source database in the trash — its block in the trash of blocks, or
+	// deleted from its page — still shows through the databases linking it, to
+	// read only, until its 30 days end, as Notion's does under "원본
+	// 데이터베이스가 휴지통으로 이동되어 편집할 수 없습니다." (seen 2026-11-30,
+	// its block sent to the trash from its block menu and through the API).
 	candidates := []linkedDatabaseReadCandidate{}
 	if err := app.DB().NewQuery(`
-		SELECT DISTINCT [[membership]].[[source_container_id]], [[source]].[[page_id]] AS [[source_page_id]]
+		SELECT DISTINCT [[membership]].[[source_container_id]],
+			COALESCE([[source]].[[page_id]], [[deleted]].[[page_id]]) AS [[source_page_id]],
+			[[membership]].[[data_source_id]],
+			([[source]].[[id]] IS NULL OR EXISTS (
+				SELECT 1 FROM {{leafen_database_container_trash}} AS [[source_trash]]
+				WHERE [[source_trash]].[[container_id]] = [[source]].[[id]]
+			)) AS [[in_trash]]
 		FROM {{leafen_database_container_sources}} AS [[membership]]
 		JOIN {{leafen_database_containers}} AS [[linked]] ON [[linked]].[[id]] = [[membership]].[[container_id]]
-		JOIN {{leafen_database_containers}} AS [[source]]
+		LEFT JOIN {{leafen_database_containers}} AS [[source]]
 			ON [[source]].[[id]] = [[membership]].[[source_container_id]]
 			AND [[source]].[[owner]] = [[linked]].[[owner]]
 			AND [[source]].[[workspace_id]] = [[linked]].[[workspace_id]]
 			AND [[source]].[[kind]] = 'source'
+		LEFT JOIN {{leafen_deleted_databases}} AS [[deleted]]
+			ON [[source]].[[id]] IS NULL AND [[deleted]].[[block_id]] = [[membership]].[[source_container_id]]
+			AND [[deleted]].[[owner]] = [[linked]].[[owner]]
+			AND [[deleted]].[[workspace_id]] = [[linked]].[[workspace_id]]
+			AND EXISTS (
+				SELECT 1 FROM json_each([[deleted]].[[data_source_ids]]) AS [[deleted_member]]
+				WHERE [[deleted_member]].[[value]] = [[membership]].[[data_source_id]]
+			)
 		WHERE [[linked]].[[owner]] = {:owner} AND [[linked]].[[workspace_id]] = {:workspaceId}
 			AND [[linked]].[[page_id]] = {:pageId} AND [[membership]].[[source_container_id]] != ''
+			AND ([[source]].[[id]] IS NOT NULL OR [[deleted]].[[block_id]] IS NOT NULL)
 			AND NOT EXISTS (
 				SELECT 1 FROM {{leafen_database_container_trash}} AS [[linked_trash]]
 				WHERE [[linked_trash]].[[container_id]] = [[linked]].[[id]]
 			)
-			AND NOT EXISTS (
-				SELECT 1 FROM {{leafen_database_container_trash}} AS [[source_trash]]
-				WHERE [[source_trash]].[[container_id]] = [[source]].[[id]]
-			)
-		ORDER BY [[membership]].[[source_container_id]]
+		ORDER BY [[membership]].[[source_container_id]], [[membership]].[[data_source_id]]
 	`).Bind(dbx.Params{
 		"owner": current.Workspace.OwnerID, "workspaceId": current.Workspace.WorkspaceID,
 		"pageId": pageID,
@@ -79,8 +101,12 @@ func authorizeLinkedDatabaseReadScope(
 				authorized.Workspace.WorkspaceID == current.Workspace.WorkspaceID
 			pageAccess[candidate.SourcePageID] = allowed
 		}
-		if allowed {
-			scope.sourceContainerPages[candidate.SourceContainerID] = candidate.SourcePageID
+		if !allowed {
+			continue
+		}
+		scope.sourceContainerPages[candidate.SourceContainerID] = candidate.SourcePageID
+		if candidate.InTrash && !slices.Contains(scope.sourcesInTrash, candidate.DataSourceID) {
+			scope.sourcesInTrash = append(scope.sourcesInTrash, candidate.DataSourceID)
 		}
 	}
 	relationTargets := []rollupReachedSource{}
@@ -176,7 +202,7 @@ func authorizeLinkedDatabaseReferences(
 		}
 		batchOwners[operation.Block.ID] = owned
 	}
-	authorize := func(sourceContainerID, dataSourceID string) (linkedDatabaseReferenceRow, error) {
+	authorize := func(linkedContainerID, sourceContainerID, dataSourceID string) (linkedDatabaseReferenceRow, error) {
 		if owners, inBatch := batchOwners[sourceContainerID]; inBatch {
 			if _, owned := owners[dataSourceID]; !owned {
 				return linkedDatabaseReferenceRow{}, graphInputError(
@@ -191,6 +217,13 @@ func authorizeLinkedDatabaseReferences(
 		row, err := loadLinkedDatabaseReference(
 			app, current.Workspace.OwnerID, current.Workspace.WorkspaceID, sourceContainerID, dataSourceID,
 		)
+		if errors.Is(err, sql.ErrNoRows) {
+			// A link it holds already to a source in the trash stays through
+			// its database's writes (database_trashed_source_links.go).
+			row, err = loadKeptTrashedSourceLink(
+				app, current.Workspace.OwnerID, current.Workspace.WorkspaceID, linkedContainerID, sourceContainerID, dataSourceID,
+			)
+		}
 		if errors.Is(err, sql.ErrNoRows) {
 			return row, linkedDatabaseNotFound(app, principalID, current, dataSourceID)
 		}
@@ -238,7 +271,7 @@ func authorizeLinkedDatabaseReferences(
 				continue
 			}
 			for dataSourceID, sourceContainerID := range content.linkedSourceContainers() {
-				if _, err := authorize(sourceContainerID, dataSourceID); err != nil {
+				if _, err := authorize(operation.Block.ID, sourceContainerID, dataSourceID); err != nil {
 					return nil, nil, err
 				}
 			}
@@ -249,7 +282,7 @@ func authorizeLinkedDatabaseReferences(
 			if !known || !linked {
 				continue
 			}
-			row, err := authorize(sourceContainerID, operation.View.DataSourceID)
+			row, err := authorize(operation.View.ContainerID, sourceContainerID, operation.View.DataSourceID)
 			if err != nil {
 				return nil, nil, err
 			}

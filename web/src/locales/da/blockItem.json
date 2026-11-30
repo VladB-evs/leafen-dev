@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Blokken kan ikke flyttes her",
   "copyViewLink": "Kopiér link til visning",
   "deletedBlock": "1 blok blev slettet",
-  "deletedBlocks": "{{count}} blokke blev slettet",
+  "deletedBlocks_one": "{{count}} blok blev slettet",
+  "deletedBlocks_other": "{{count}} blokke blev slettet",
   "duplicateView": "Dupliker visning",
   "editIcon": "Rediger ikon",
   "editLayout": "Rediger layout",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Billedtekst",
     "closePreview": "Luk billedforhåndsvisning",
+    "closeKey": "esc",
     "editLink": "Rediger link",
     "invalidLink": "Indsæt et gyldigt billedlink.",
     "preview": "Billedforhåndsvisning",
@@ -164,7 +166,11 @@
     "cropFailed": "Billedet kunne ikke beskæres. Det nuværende billede bevares.",
     "loadFailed": "Billedet kunne ikke indlæses.",
     "notFound": "Billedfilen mangler.",
-    "failedAt": "{{host}} (fejl {{status}})"
+    "failedAt": "{{host}} (fejl {{status}})",
+    "back": "Tilbage",
+    "next": "Næste",
+    "place_one": "{{position}} af {{count}}",
+    "place_other": "{{position}} af {{count}}"
   },
   "media": {
     "audioCaption": "Lydundertekst",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Åbn {{fileName}} i {{app}}",
     "previewNamed": "Forhåndsvisning af {{fileName}}",
     "previewDownload": "Download",
+    "previewDownloadDocument": "Download fil",
     "previewFailed": "Dette dokument kan ikke forhåndsvises her. Download det for at åbne det.",
     "previewUnavailable": "Kan ikke indlæse forhåndsvisning",
     "previewUnavailableReason": "Filen kunne ikke indlæses på grund af en fejl.",
@@ -228,6 +235,7 @@
     "previewAdded": "Tilføjet til siden",
     "previewAddFailed": "Kunne ikke føje den til den pågældende side",
     "previewAddNoAccess": "Kunne ikke tilføje det: du kan ikke redigere den side",
+    "previewAddLocked": "Kunne ikke føje den til: Siden er låst. Lås den op via “Låst” øverst på siden først.",
     "previewCurrentPage": "Nuværende side",
     "previewNoPages": "Ingen resultater",
     "previewNewPrivatePage": "Ny privat side",

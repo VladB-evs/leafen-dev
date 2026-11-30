@@ -505,8 +505,8 @@ func notionBlockMention(
 			return nil, false, nil
 		}
 		// The person reads as a person value does (notionPersonObject).
-		_, emails := notionIdentityReadsPeople(app, authorization.Identity)
-		person, err := notionPersonObject(authorization.Identity, emails, user, inWorkspace, publicID)
+		emailed := notionIdentityEmailed(app, authorization.Identity)
+		person, err := notionPersonObject(authorization.Identity, emailed, user, inWorkspace, publicID)
 		if err != nil {
 			return nil, false, nil
 		}

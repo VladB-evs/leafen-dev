@@ -1,6 +1,6 @@
 // An address a built-in app's screen gives an outside program that takes
 // only https — a Bitwarden app, Windows Explorer, a clipper — and the next
-// step while Leafen has none: an https address comes from Settings › Server ›
+// step while Leafen has none: an https address comes from Settings → Server →
 // Access from outside (Tailscale's free public address needs no domain,
 // certificate or port), and once it is on the app's addresses are at it (its
 // homeUrl, which Leafen gives as the address from outside). Only the
@@ -8,18 +8,9 @@
 // else hears who can; Leafen tells its own apps which the person is
 // (context.administrator), never an app of someone else's.
 
-const words = {
-  ko: {
-    administrator: "설정 › 서버 › 외부에서 접속에서 Tailscale(무료 공개 주소)을 켜면 리펜에 https 주소가 생기고, 이 주소도 그것으로 바뀝니다.",
-    member: "서버 관리자가 설정 › 서버 › 외부에서 접속을 켜면 리펜에 https 주소가 생기고, 이 주소도 그것으로 바뀝니다. 서버 관리자에게 부탁하세요.",
-    turnOn: "외부 접속 켜기",
-  },
-  en: {
-    administrator: "Turn on Tailscale (free public address) under Settings › Server › Access from outside: Leafen gets an https address, and this one changes to it.",
-    member: "Once a server administrator turns on Settings › Server › Access from outside, Leafen has an https address and this one changes to it. Ask them to.",
-    turnOn: "Turn on outside access",
-  },
-};
+// Its words are Leafen's catalogs', handed over with the app's own
+// (screen-words.js).
+import { sharedWords } from "./screen-words.js";
 
 /** Whether an address is https, all these programs take. */
 export function httpsAddress(address) {
@@ -45,7 +36,7 @@ export function publicHttpsAddress(address) {
  * opened over the app and closed back to it.
  */
 export function outsideAddressNote(app, h, takes, attributes = {}) {
-  const w = String(app.context.locale || "").startsWith("ko") ? words.ko : words.en;
+  const w = sharedWords(app.context, "outsideAddress");
   const administrator = app.context.administrator === true;
   const origin = new URL(app.context.homeUrl).origin;
   const setting = `${origin}/admin/settings?section=tunnel&from=${encodeURIComponent(`/apps/${app.context.app.slug}`)}`;

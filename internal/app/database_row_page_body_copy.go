@@ -39,14 +39,16 @@ func duplicateDatabaseRowPageBody(
 
 // duplicateDatabaseRowPageBodyFrom gives a copied database page its source's
 // body, from a source in another workspace when it is: the body is read
-// there, and passed through each rewrite when it is set.
+// there, taken as shown takes it when it is set (a published site's copy
+// leaves its suggestions out), and passed through each rewrite.
 func duplicateDatabaseRowPageBodyFrom(
 	app core.App,
 	sourceRowID, sourceWorkspaceID, targetRowID, actorID string,
+	shown func([]newRowPageBlock) []newRowPageBlock,
 	rewrite ...func([]newRowPageBlock) error,
 ) error {
 	return duplicateDatabaseRowPageBodyRewritten(
-		app, sourceRowID, targetRowID, sourceWorkspaceID, actorID, nil, rowPageBodySyncedNew, rewrite...,
+		app, sourceRowID, targetRowID, sourceWorkspaceID, actorID, nil, rowPageBodySyncedNew, shown, rewrite...,
 	)
 }
 
@@ -61,20 +63,25 @@ func duplicateDatabaseRowPageBodyText(
 	text func([]graphTextSpan) []graphTextSpan,
 	synced rowPageBodySynced,
 ) error {
-	return duplicateDatabaseRowPageBodyRewritten(app, sourceRowID, targetRowID, workspaceID, actorID, text, synced)
+	return duplicateDatabaseRowPageBodyRewritten(app, sourceRowID, targetRowID, workspaceID, actorID, text, synced, nil)
 }
 
 // duplicateDatabaseRowPageBodyRewritten is duplicateDatabaseRowPageBodyText
-// with the copied blocks passed through each rewrite before they are written.
+// with the copied blocks taken as shown takes them, when it is set, and passed
+// through each rewrite before they are written.
 func duplicateDatabaseRowPageBodyRewritten(
 	app core.App,
 	sourceRowID, targetRowID, workspaceID, actorID string,
 	text func([]graphTextSpan) []graphTextSpan,
 	synced rowPageBodySynced,
+	shown func([]newRowPageBlock) []newRowPageBlock,
 	rewrites ...func([]newRowPageBlock) error,
 ) error {
 	copied := func(id string) string { return rowPageBodyCopyBlockID(targetRowID, id) }
 	body, err := readDatabaseRowPageBodyCopy(app, sourceRowID, workspaceID, targetRowID, copied, text, synced)
+	if err == nil && shown != nil {
+		body = shown(body)
+	}
 	if err != nil || len(body) == 0 {
 		return err
 	}
@@ -230,7 +237,7 @@ func duplicateDatabaseRowPagePresentationAndBody(
 	rewrite ...func([]newRowPageBlock) error,
 ) error {
 	return duplicateDatabaseRowPagePresentationAndBodyFrom(
-		app, sourceRowID, workspaceID, targetRowID, workspaceID, actorID, nil, rewrite...,
+		app, sourceRowID, workspaceID, targetRowID, workspaceID, actorID, nil, nil, rewrite...,
 	)
 }
 
@@ -247,11 +254,12 @@ func pointRowPageBodySyncedCopiesAtRows(app core.App, copiedRows map[string]stri
 
 // duplicateDatabaseRowPagePresentationAndBodyFrom copies a row page from a
 // source in another workspace; files, which stay in their workspace, are the
-// copies files names when it is set.
+// copies files names when it is set, and the body is taken as shown takes it.
 func duplicateDatabaseRowPagePresentationAndBodyFrom(
 	app core.App,
 	sourceRowID, sourceWorkspaceID, targetRowID, workspaceID, actorID string,
 	files func(string) string,
+	shown func([]newRowPageBlock) []newRowPageBlock,
 	rewrite ...func([]newRowPageBlock) error,
 ) error {
 	found, err := copyRowPageRecordPresentationFrom(app, sourceRowID, sourceWorkspaceID, targetRowID, workspaceID, false)
@@ -305,5 +313,5 @@ func duplicateDatabaseRowPagePresentationAndBodyFrom(
 	if err := replaceProductFilePageReferences(app, workspaceID, targetRowID, "", "none", presentation.Cover); err != nil {
 		return err
 	}
-	return duplicateDatabaseRowPageBodyFrom(app, sourceRowID, sourceWorkspaceID, targetRowID, actorID, rewrite...)
+	return duplicateDatabaseRowPageBodyFrom(app, sourceRowID, sourceWorkspaceID, targetRowID, actorID, shown, rewrite...)
 }

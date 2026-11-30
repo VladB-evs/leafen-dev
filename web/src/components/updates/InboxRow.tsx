@@ -19,11 +19,14 @@ import { closedMentionLabel, isClosedMentionText, lineWithClosedMentions } from 
 import { dateMentionDisplayText } from "../editor/dateMentions";
 import { RichTextCellText } from "../database/RichTextCellText";
 import { noticeConnectionAuthor } from "../comments/commentModel";
+import { SuggestionSummary } from "../comments/SuggestionSummary";
+import { suggestionFacts } from "../comments/suggestionModel";
 import { PropertyTypeIcon } from "../database/PropertyTypeIcon";
 import { PageIconGlyph, WorkspaceIconGlyph, workspaceIconKind } from "../page/PageIcon";
 import type { useAccessRequestDecisions } from "./useAccessRequestDecisions";
 import { InboxAccessRequest } from "./InboxAccessRequest";
 import { InboxPermissionChange } from "./InboxPermissionChange";
+import { permissionLineContext } from "./permissionLine";
 import type { useDeadlineAcknowledgements } from "./useDeadlineAcknowledgements";
 import {
   accessRequestIdOf, inboxAge, inboxSentenceKey, isAppNotice, isPagelessNotice, isPersonPropertyNotice, isWorkspaceNotice, permissionChangeOf,
@@ -35,6 +38,8 @@ import { useInboxRowGestures } from "./useInboxRowGestures";
 import { InboxRowCard } from "./InboxRowCard";
 import touchStyles from "./InboxRowTouch.module.css";
 import { keysFocusHolder } from "@/lib/lastPress";
+import { nameInitial } from "@/lib/nameInitial";
+import { koreanActorSubject } from "@/lib/koreanParticles";
 
 // A row the keys' focus is in shows its buttons (data-keys-within).
 keysFocusHolder(styles.row);
@@ -54,7 +59,7 @@ function closedMention(span: TextSpan) {
 function spanWords(span: TextSpan) {
   if (closedMention(span)) return closedMentionLabel(span.text);
   return span.mention === "date" && span.date
-    ? dateMentionDisplayText(span.date, span.text, undefined, span.dateEnd, span.dateFormat, span.dateTimeFormat) : span.text;
+    ? dateMentionDisplayText(span.date, span.text, undefined, span.dateEnd, span.dateFormat, span.dateTimeFormat, span.dateTimeZone) : span.text;
 }
 
 /**
@@ -122,7 +127,7 @@ function PageMark({ activity, workspaceIcon, children }: { activity: Notificatio
       {/* An emoji icon is bare text; held in a box it keeps its gap before the title as an icon does (Notion's, seen 2026-11-06). */}
       {activity.page ? <span className={styles.pageMarkIcon}><PageIconGlyph page={activity.page} size={14} /></span>
         : isWorkspaceNotice(activity.notification) ? <span className={styles.pageMarkIcon} data-workspace-letter={letter || undefined}>
-          {letter ? activity.notification.title.trim().slice(0, 1) : <WorkspaceIconGlyph icon={workspaceIcon} size={14} fallback="" />}</span>
+          {letter ? nameInitial(activity.notification.title, { asWritten: true }) : <WorkspaceIconGlyph icon={workspaceIcon} size={14} fallback="" />}</span>
         : isPagelessNotice(activity.notification) ? null
           : <FileText size="tiny" aria-hidden="true" />}
       <span className={styles.pageMarkTitle}>{children}</span>
@@ -190,6 +195,7 @@ export function InboxRow({
   const distinction = profile && notification.actorId ? personDistinction(notification.actorId) : null;
   const name = connection ? connection.name
     : profile?.displayName ? (distinction ? `${profile.displayName} (${distinction})` : profile.displayName) : t("inbox.someone");
+  const subject = koreanActorSubject(connection || profile?.displayName ? "person" : "unnamed");
   const sentence = inboxSentenceKey(notification);
   // A notice about a database item names the item (notification_item_now.go), a
   // deadline its item though the item is gone: never the page holding its database.
@@ -214,7 +220,13 @@ export function InboxRow({
     ? notification.preview === "edit" ? t("rows.requestedEditAccess") : ""
     // The server's new address: what of the person's keeps the old one.
     : sentence === "addressChanged"
-      ? t("rows.addressFixes", { list: notification.preview.split(",").filter(Boolean).map((fix) => t(`addressFixes.${fix}`, { defaultValue: fix })).join(" · ") })
+      // One the old address no longer reaches ("cut") carries no login over.
+      ? t(notification.preview.split(",").includes("cut") ? "rows.addressFixesCut" : "rows.addressFixes",
+        { list: notification.preview.split(",").filter((fix) => fix && fix !== "cut").map((fix) => t(`addressFixes.${fix}`, { defaultValue: fix })).join(" · ") })
+    // A new address the old doesn't reach, to an administrator: what the old one cut off and the way back.
+    : sentence === "quickAddressChanged" ? t("rows.quickAddressCut")
+    : sentence === "addressCut" ? t("rows.addressCut")
+    : sentence === "startAddressUnreached" ? t(notification.preview === "railway" ? "rows.startAddressUnreachedRailway" : "rows.startAddressUnreached")
     : sentence === "wikiExpired" || sentence === "pageEdit" ? "" : lineAsItStands(notification) || lineWithClosedMentions(notification.preview);
   // An automation's message names people, pages and dates as mentions, as Notion's inbox shows it (seen 2026-10-23),
   // and a reminder's line its date as the page does now (seen 2026-11-05).
@@ -222,13 +234,15 @@ export function InboxRow({
     ? sanitizeTextSpans(notification.previewSpans) : undefined;
   // A comment's line marks the reader's own mention; a mention in a page's text reads plain (Notion's, seen 2026-11-06).
   const readerLine = sentence === "comment" ? commentLineWithReader(notification, readerId) : null;
+  // A suggested edit's line says what it suggests as its card does, settled or not.
+  const suggested = sentence === "suggestion" ? suggestionFacts({ body: { suggestion: notification.suggestion }, parentId: "" }) : null;
   const propertyLine = isPersonPropertyNotice(notification) ? personPropertyLineNodes(notification) : null;
   // A line naming a page closed to the reader draws its mention as Notion's inbox does.
   const closedLine = preview && preview === lineAsItStands(notification) ? closedMentionLineNodes(notification) : null;
   // It says who sent it, the automation or the button by name, and while its
   // message names the page it ran for, "1개 보기" opens that page (Notion's, seen 2026-10-24).
   // One left unnamed reads as its maker's, whom the server names as its actor (Notion's "〈사람〉님의 자동화 기능").
-  const sender = notification.title.trim() || (profile ? t("inbox.automationOf", { name }) : t("inbox.automationSender"));
+  const sender = notification.title.trim() || (profile?.displayName ? t("inbox.automationOf", { name }) : t("inbox.automationSender"));
   const viewsRunPage = sentence === "automation" && Boolean(notification.pageId) && Boolean(previewSpans?.some((span) => span.mention === "page" && span.pageId === notification.pageId));
   // A reminder leads with its alarm clock, though it names who set it (Notion's, seen 2026-11-06:
   // it showed the setter's face).
@@ -255,7 +269,8 @@ export function InboxRow({
           <span className={styles.line}>
             <span className={styles.sentence} data-inbox-words>
               {noticeTitle || (
-                <Trans t={t} i18nKey={`inbox.sentences.${sentence}`} values={{ name, title: sentence === "automation" ? sender : title }}
+                <Trans t={t} i18nKey={`inbox.sentences.${sentence}`} values={{ name, subject, title: sentence === "automation" ? sender : title }}
+                  context={sentence === "permission" ? permissionLineContext(notification.actorId, readerId) : undefined}
                   components={{ name: <span className={styles.name} />, page: <PageMark activity={{ ...activity, page: named }} workspaceIcon={workspaceIcon} /> }} />
               )}
             </span>
@@ -270,6 +285,7 @@ export function InboxRow({
             </span>
           ) : null}
           {permission ? <InboxPermissionChange reader={readerName ?? ""} from={permission.from} to={permission.to} />
+            : suggested ? <span className={styles.preview} data-inbox-preview="" data-inbox-suggestion><SuggestionSummary facts={suggested} inline /></span>
             : previewSpans?.length ? <span className={styles.preview} data-inbox-preview="" data-inbox-preview-mentions><RichTextCellText spans={previewSpans} linksAsText /></span>
             : readerLine ? <span className={styles.preview} data-inbox-preview="">{readerLine}</span>
             : propertyLine ? <span className={styles.preview} data-inbox-preview="" data-inbox-property-line>{propertyLine}</span>

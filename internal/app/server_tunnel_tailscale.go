@@ -168,7 +168,7 @@ func (tunnel *serverTunnel) runTailscale(ctx context.Context) tunnelFailure {
 		tunnel.noteAddressChange(current)
 	}
 	tunnel.writeTailscaleStatus("", "", address)
-	<-ctx.Done()
+	tunnel.watchOpenNetwork(ctx, "https://"+address)
 	if !ended.empty() {
 		return ended
 	}
@@ -220,10 +220,11 @@ func listenTailscaleAddress(node *tsnet.Server, options ...tsnet.FunnelOption) (
 	return node.ListenFunnel("tcp", ":443", options...)
 }
 
-// waitTailscaleRunning waits until the device is signed in, showing where
-// the administrator signs in meanwhile; nil once the tunnel ends.
+// waitTailscaleRunning waits until the device is signed in, showing where the administrator
+// signs in meanwhile, or that it waits for this computer's network; nil once the tunnel ends.
 func (tunnel *serverTunnel) waitTailscaleRunning(ctx context.Context, client *local.Client) *ipnstate.Status {
 	for {
+		tunnel.sayStartingNetwork()
 		status, err := client.StatusWithoutPeers(ctx)
 		if err == nil {
 			switch status.BackendState {

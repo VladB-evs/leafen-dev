@@ -80,6 +80,12 @@ jobs:
       - name: The app manifest's schema and types are up to date
         run: go run ./cmd/leafen-app-schema --check
 
+      # Each built-in app's worker is built again with the Go release its
+      # go.mod names (Go fetches that release) and its shared screen files are
+      # copied again; the committed package files must come out the same.
+      - name: The built-in apps' package files are built from their sources
+        run: node scripts/build-builtin-apps.mjs --check
+
       - name: go vet
         run: go vet ./...
 

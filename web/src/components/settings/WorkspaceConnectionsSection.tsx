@@ -34,6 +34,7 @@ import { PersonSteps } from "../admin/PersonSteps";
 import services from "./MCPServices.module.css";
 import menu from "./SidebarPresetsSection.module.css";
 import { ListNotice, RowNotice, TableRowNotice } from "./SettingsRowNotice";
+import { nameInitial } from "@/lib/nameInitial";
 
 type View = "installed" | "manage" | "all-connections" | "all-tokens" | "all-agent-keys";
 
@@ -222,7 +223,7 @@ export function WorkspaceConnectionsSection({
           {state?.items.map((connection) => (
             <Fragment key={connection.id}>
               <div className={styles.row} data-workspace-connection={connection.id}>
-                <span className={styles.icon} aria-hidden="true">{connection.name.slice(0, 1).toUpperCase()}</span>
+                <span className={styles.icon} aria-hidden="true">{nameInitial(connection.name)}</span>
                 <span className={styles.text}>
                   <strong>{connection.name}</strong>
                   <span>{t("connectionAddedBy", { name: connection.installedBy.name || t("connectionUnknownPerson"), date: date(connection.createdAt) })} · {reach(connection)}</span>

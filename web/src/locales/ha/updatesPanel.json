@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> ya ƙara shigarwa",
       "rowEdited": "<name>{{name}}</name> ya gyara shigarwa",
       "rowRemoved": "<name>{{name}}</name> ya cire shigarwa",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Ta {{connection}}"
     },
     "changesAria": "Canje-canje",
     "closeHistory": "Rufe tarihin sigogi",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Canza sunan wannan siga",
     "restoreDatabasesHint": "Database ɗin da ke cikin layi yana dawo da views ɗinsa, da kuma property ɗinsa da shafukansa idan an ƙirƙira shi a wannan shafin. Database ɗin cikakken shafi yana dawowa ko barin wannan shafin kawai; ana barin property ɗinsa, views ɗinsa da shafukansa yadda suke.",
     "databaseShowsCurrent": "Kana ganin wannan database ɗin yadda yake yanzu; mayar da wannan sigar zai bar shi yadda yake.",
+    "linkedDatabaseNotKept": "Tarihin siga ba ya adana abin da ke cikin rumbun bayanai mai haɗi.",
     "restoreDatabases_one": "Mayar da database {{count}} a wannan shafin kuma?",
     "restoreDatabases_other": "Mayar da database {{count}} a wannan shafin kuma?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "Maido zuwa <time>{{time}}</time>",
     "restoredItems": "Abin da za a mayar da shi",
     "restoredPrevious": "An mayar da sigar da ta gabata.",
+    "restoredKeptDatabases_one": "An dawo da tsohon sigar. Rumbun bayanai ɗaya da ya ƙaura zuwa wani rumbun bayanai tun daga lokacin yana riƙe da abin da yake ciki yanzu: {{names}}",
+    "restoredKeptDatabases_other": "An dawo da tsohon sigar. Rumbun bayanai {{count}} da suka ƙaura zuwa wasu rumbun bayanai tun daga lokacin suna riƙe da abin da suke ciki yanzu: {{names}}",
     "restoring": "Ana mayarwa...",
     "showChanges": "Duba duk canje-canje a sigar",
     "startRestore": "Fara mayarwa",
@@ -115,6 +119,8 @@
     "removedContent": "Abun cikin da aka goge",
     "removedCollapse": "Ninka abun cikin da aka goge",
     "removedExpand": "Buɗe abun cikin da aka goge",
+    "movedContent": "An ɗauko abun ciki daga nan",
+    "movedShow": "Nuna sabon wurinsa",
     "byConnection": "{{name}} ta hanyar {{connection}}",
     "revertConnection": "Mayar da canje-canjen {{connection}} baya",
     "revertConnectionBy": "Mayar da canje-canjen {{connection}} na {{name}} baya",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "An mayar da {{count}} canje-canje da aka yi ta hanyar {{connection}} baya",
     "revertedApp_one": "An mayar da {{count}} canjin da {{app}} ya yi baya",
     "revertedApp_other": "An mayar da {{count}} canje-canjen da {{app}} ya yi baya",
-    "revertKept": "{{count}} sun tsaya saboda an canza su daga baya",
-    "revertKeptStructure": "{{count}} sun tsaya saboda shafuka ne ko kuma rumbun bayanai da kansa",
+    "revertKept_one": "An bar {{count}} saboda an canza shi daga baya",
+    "revertKept_other": "An bar {{count}} saboda an canza su daga baya",
+    "revertKeptStructure_one": "An bar {{count}} saboda shafi ne ko ita kanta database ɗin",
+    "revertKeptStructure_other": "An bar {{count}} saboda shafuka ne ko ita kanta database ɗin",
     "revertNothing": "Babu abin mayarwa",
     "byApp": "{{name}} (manhaja)",
     "restoreDatabaseProperties": "Maido da siffofin rumbun bayanai",
@@ -135,6 +143,10 @@
     "removedItemsHint": "An ƙara waɗannan rumbun bayanai bayan wannan sigar — mayarwa za ta cire su daga shafin."
   },
   "rows": {
+    "addressCut": "An katse: na'urori da wayoyin da suka shiga da tsohon adireshin, gayyata da hanyoyin haɗin shafi da aka aika da shi, da wakilai na waje. Ku aika wa mutane sabon adireshin, kuma ku ba waɗanda ba su da kalmar sirri lambar na'ura daga Sabar → Masu amfani; wakilai za su sake haɗawa.",
+    "startAddressUnreached": "Ana yin hanyoyin haɗi, gayyata da lambobin QR da adireshin da ke cikin saitunan fara sabar (LEAFEN_PUBLIC_URL). Ku canza shi zuwa adireshin da kuke buɗewa yanzu a inda ake fara sabar, sannan ku sake tura sabar ɗin.",
+    "startAddressUnreachedRailway": "Ana yin hanyoyin haɗi, gayyata da lambobin QR da adireshin da ke cikin saitunan fara sabar (LEAFEN_PUBLIC_URL). Ku canza shi zuwa adireshin da kuke buɗewa yanzu a cikin Variables na sabis ɗin Railway, sannan ku tura canjin.",
+    "addressFixesCut": "Tsohon adireshin ba ya ƙara isa Leafen, don haka ku sake shiga da sabon adireshin. Ku sabunta zuwa sabon adireshin: {{list}}",
     "bySelf": "Daga gare ka",
     "emptyLine": "Fanko",
     "unreadDot": "Ba a karanta ba",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "An nemi izinin gyara",
     "externalWarning": "Wannan mutum na waje ne — a raba kawai idan an amince da shi.",
     "requestApprovedBy": "Amincewar {{name}} a {{time}}",
+    "requestApprovedBy_self": "Ka amince da shi a {{time}}",
     "requestDeclinedBy": "Ƙin {{name}} a {{time}}",
+    "requestDeclinedBy_self": "Ka ƙi shi a {{time}}",
     "requestDecidedBySelf": "kai",
     "approve": "Amince",
     "viewPages_one": "Duba {{count}}",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "An yarda",
     "acknowledgeFailed": "An kasa yarda. Sake gwadawa.",
     "addressFixes": "Za ka ci gaba da shiga. Sabunta zuwa sabon adireshi: {{list}}",
+    "quickAddressCut": "An katse: na'urori da wayoyin da suka shiga da tsohon adireshin, gayyata da hanyoyin haɗin shafi da aka aika da shi, da wakilai na waje. Ku aika wa mutane sabon adireshin, kuma ku ba waɗanda ba su da kalmar sirri lambar na'ura daga Sabar → Masu amfani; wakilai za su sake haɗawa. Adireshin da aka zaɓa a Sabar → Shiga daga waje ba ya canzawa duk lokacin da aka sake farawa.",
     "permissionRoles": {
       "full_access": "Cikakken izini",
       "edit": "Iya gyara",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} kwanaki"
     },
     "sentences": {
+      "addressCut": "Adireshin Leafen ya canza zuwa <page>{{title}}</page>, kuma tsohon ba ya ƙara isa gare shi",
+      "startAddressUnreached": "Ana yin hanyoyin haɗi har yanzu da <page>{{title}}</page>, wanda ba ya ƙara isa wannan sabar",
       "comment": "<name>{{name}}</name> ya yi sharhi a cikin <page>{{title}}</page>",
+      "suggestion": "Shawarar gyare-gyare daga <name>{{name}}</name> a <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> ya ambace ka a cikin <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> ya gayyace ka zuwa <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> ya nemi izinin shiga <page>{{title}}</page>",
@@ -247,6 +265,7 @@
       "wikiExpired": "Tabbatarwar Wiki ta ƙare don <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> ya aika da saƙo",
       "agentReconnect": "Adireshin jama'a na Leafen ya canza zuwa <page>{{title}}</page>: sake haɗa wakilanka",
+      "quickAddressChanged": "Adireshin jama'a na wucin gadi na Leafen ya canza zuwa <page>{{title}}</page>: abin da aka buɗe ko aka aika da tsohon adireshin ba ya ƙara isa gare shi",
       "addressMoveSoon": "Adireshin jama’a na tsohon Leafen zai daina tura ba da jimawa ba: matsa haɗin da har yanzu ke amfani da shi zuwa <page>{{title}}</page>",
       "addressMoveEnded": "Adireshin jama’a na tsohon Leafen ya daina tura: matsa haɗin da suka yi amfani da shi zuwa <page>{{title}}</page>",
       "addressCertificate": "Takardar shaida ta <page>{{title}}</page> ta bayyana wadda ba a nemi ta a wannan sabar ba: an kashe adireshin jama'a na sabar har sai wani mai gudanarwa ya tabbatar da cewa nasa ne.",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> ya ƙara ka a <page>{{title}}</page>",
       "addressChanged": "An canza adireshin Leafen zuwa <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> ya sabunta izini don <page>{{title}}</page>",
+      "permission_self": "Ka sabunta izini ga <page>{{title}}</page>",
       "permissionRestricted": "<name>{{name}}</name> ya taƙaita damar shiga <page>{{title}}</page>",
-      "permissionRestored": "<name>{{name}}</name> ya maido da damar da aka gada ta shiga <page>{{title}}</page>"
+      "permissionRestricted_self": "Ka taƙaita damar shiga ga <page>{{title}}</page>",
+      "permissionRestored": "<name>{{name}}</name> ya maido da damar da aka gada ta shiga <page>{{title}}</page>",
+      "permissionRestored_self": "Ka mayar da damar shiga da aka gado ga <page>{{title}}</page>"
     },
     "resize": "Canza girma da maɓallan kibiya na hagu da dama",
     "edgeTip": {

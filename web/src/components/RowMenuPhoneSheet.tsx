@@ -11,7 +11,6 @@ import type { usePageConnections } from "./RowMenuSubmenus";
 import { RowMenuPhoneConnections } from "./RowMenuPhoneConnections";
 import { lockedPageRows, phoneActionsUnderLock } from "./lockedPageMenu";
 import { RowMenuPhoneCustomize, type RowMenuPhoneLockForMe } from "./RowMenuPhoneCustomize";
-import type { GuestDuplicateToWorkspace } from "./useGuestDuplicateToWorkspace";
 import type { GuestSidebarRows } from "./useGuestRowMenu";
 import styles from "./RowMenuPhoneSheet.module.css";
 
@@ -43,8 +42,6 @@ export type RowMenuPhoneActions = {
   onDuplicate?: () => void;
   onDuplicateWithoutContent?: () => void;
   onDuplicateToPrivate?: () => void;
-  /** A guest's "페이지 복제 ›", its places in a half sheet as the desktop menu's beside it (useGuestDuplicateToWorkspace). */
-  duplicateToWorkspace?: GuestDuplicateToWorkspace;
   /** "옮기기": opens the move where it is, or lists its places in a half sheet. */
   move?: { onPress(): void } | { sheet(close: () => void): ReactNode };
   /** "옮기기" shown dimmed: a guest without full access, as the desktop menu's (useRowMenuGroups' canMove). */
@@ -82,7 +79,7 @@ export type RowMenuPhoneActions = {
   foot?: ReactNode;
 };
 
-type Opened = "customize" | "notify" | "connections" | "duplicate" | "workspaces" | "move" | null;
+type Opened = "customize" | "notify" | "connections" | "duplicate" | "move" | null;
 
 /**
  * A page's "…" on a phone, as Notion's "작업" sheet (seen 2026-10-27 at
@@ -164,10 +161,6 @@ export function RowMenuPhoneSheet({ actions: given, onClose }: { actions: RowMen
         {ownPage && actions.onCopyContents ? (
           <PhoneSheetRow more={false} icon={<ClipboardIcon size="regular" />} label={t("rowMenu:actions.copyContents")} disabled={!actions.canExport}
             onPress={press(actions.onCopyContents)} />
-        ) : null}
-        {canEdit && actions.duplicateToWorkspace ? (
-          <PhoneSheetRow icon={actions.duplicateToWorkspace.icon} label={actions.duplicateToWorkspace.label} disabled={busy}
-            onPress={() => setOpened("workspaces")} data={{ "data-page-duplicate-to-workspace": "" }} />
         ) : null}
         {canEdit && actions.onDuplicate ? (
           <PhoneSheetRow more={Boolean(actions.onDuplicateWithoutContent)} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicate")}
@@ -254,15 +247,6 @@ export function RowMenuPhoneSheet({ actions: given, onClose }: { actions: RowMen
           </PhoneSheetGroup>
         </PhoneSheet>
       ) : null}
-      {opened === "workspaces" && actions.duplicateToWorkspace ? (
-        <PhoneSheet size="half" title={actions.duplicateToWorkspace.label} onClose={close} onBack={close}>
-          {actions.duplicateToWorkspace.groups.map((choices, at) => choices.length > 0 ? (
-            <PhoneSheetGroup key={at}>
-              {choices.map((choice) => <PhoneSheetRow key={choice.key} more={false} icon={choice.icon} label={choice.label} data={choice.data} onPress={press(choice.run)} />)}
-            </PhoneSheetGroup>
-          ) : null)}
-        </PhoneSheet>
-      ) : null}
       {opened === "move" && move && "sheet" in move ? (
         // The pages' "옮기기" sheet's kind, whole with "완료" closing it all, as Notion's database page's "작업 › 옮기기" (seen 2026-11-17 at 411).
         <PhoneSheet title={t("rowMenu:actions.moveTo")} onClose={onClose} action={{ label: t("common:actions.done"), onPress: onClose }}>{move.sheet(close)}</PhoneSheet>
@@ -292,12 +276,15 @@ export type RowMenuPhoneSidebarActions = {
   /** A guest's leaving the page topping what is shared with them, beside favorite (RowMenuSidebarActions). */
   onLeave?: () => void;
   busy: boolean;
+  /** Whether the page's lock stops the reader's changes: its sheet keeps no duplicate, move or wiki row and dims the trash, as the desktop row menu. */
+  lockedForMe?: boolean;
   /** The favorites' copy of the page, whose menu has no duplicate or trash. */
   favoritesList: boolean;
   favorite: { on: boolean; onToggle(): void };
   onCopyLink(): void;
   onDuplicate(): void;
-  onMove(): void;
+  /** "옮기기"; none under a page locked for the reader (parentLockHolds). */
+  onMove?: () => void;
   onTrash(): void;
   archive?: { label: string; onToggle(): void };
   wiki?: { label: string; onToggle(): void };
@@ -306,17 +293,17 @@ export type RowMenuPhoneSidebarActions = {
 
 /**
  * A sidebar row's "…" on a phone, as Notion's (seen 2026-10-27): the "작업"
- * sheet under "페이지" — favorite | link, duplicate, move, trash | wiki — with
- * who edited it last at its foot. Leafen's archive sits by the trash. A
- * guest's "복제 대상" opens their workspaces in a half sheet, as the page
- * sheet's "페이지 복제".
+ * sheet under "페이지" — favorite | link, duplicate, move, archive, trash |
+ * wiki — with who edited it last at its foot. A page locked for the reader
+ * keeps favorite | link, the trash dimmed | its foot, as Notion's (seen
+ * 2026-11-30 on Android Chrome; unlocked for the reader alone the whole
+ * sheet comes back). A guest's has no copy into another workspace
+ * (pageMenuGuestRows).
  */
 export function RowMenuPhoneSidebarSheet({ actions, onClose }: { actions: RowMenuPhoneSidebarActions; onClose(): void }) {
   const { t } = useTranslation(["rowMenu", "common"]);
-  const { canEdit, busy, favoritesList, guestRows } = actions;
+  const { canEdit, busy, favoritesList, guestRows, lockedForMe = false } = actions;
   const press = (run: () => void) => () => { if (!busy) run(); };
-  const [placesOpen, setPlacesOpen] = useState(false);
-  const duplicateTo = canEdit && !favoritesList ? guestRows?.duplicateTo : undefined;
   return (
     <PhoneSheet title={t("rowMenu:phone.title")} titleLarge onClose={onClose} data={{ "data-sidebar-phone-actions": "" }}
       onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}>
@@ -327,30 +314,21 @@ export function RowMenuPhoneSidebarSheet({ actions, onClose }: { actions: RowMen
       </PhoneSheetGroup>
       <PhoneSheetGroup>
         <PhoneSheetRow more={false} icon={<LinkIcon size="regular" />} label={t("rowMenu:actions.copyLink")} onPress={press(actions.onCopyLink)} />
-        {canEdit && !favoritesList && (guestRows?.duplicate ?? true) ? (
+        {canEdit && !favoritesList && !lockedForMe && (guestRows?.duplicate ?? true) ? (
           <PhoneSheetRow more={false} icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicate")} onPress={press(actions.onDuplicate)} />
-        ) : duplicateTo ? (
-          <PhoneSheetRow icon={<Copy size="regular" />} label={t("rowMenu:actions.duplicateTo")} disabled={busy} onPress={() => setPlacesOpen(true)} />
         ) : null}
-        {canEdit ? <PhoneSheetRow more={false} icon={<ArrowBendUpRightIcon size="regular" />} label={t("rowMenu:actions.moveTo")} disabled={guestRows ? !guestRows.move : false} onPress={press(actions.onMove)} /> : null}
+        {canEdit && actions.onMove && !lockedForMe ? <PhoneSheetRow more={false} icon={<ArrowBendUpRightIcon size="regular" />} label={t("rowMenu:actions.moveTo")} disabled={guestRows ? !guestRows.move : false} onPress={press(actions.onMove)} /> : null}
         {canEdit && actions.archive && !guestRows ? <PhoneSheetRow more={false} icon={<ArchiveIcon size="regular" />} label={actions.archive.label} onPress={press(actions.archive.onToggle)} /> : null}
         {canEdit && !favoritesList ? (
-          <PhoneSheetRow more={false} danger icon={<Trash size="regular" />} label={t("rowMenu:actions.moveToTrash")} disabled={guestRows ? !guestRows.trash : false} onPress={press(actions.onTrash)} />
+          <PhoneSheetRow more={false} danger icon={<Trash size="regular" />} label={t("rowMenu:actions.moveToTrash")} disabled={lockedForMe || (guestRows ? !guestRows.trash : false)} onPress={press(actions.onTrash)} />
         ) : null}
       </PhoneSheetGroup>
-      {canEdit && actions.wiki && (guestRows?.wiki ?? true) ? (
+      {canEdit && actions.wiki && !lockedForMe && (guestRows?.wiki ?? true) ? (
         <PhoneSheetGroup>
           <PhoneSheetRow more={false} icon={<RepeatIcon size="regular" />} label={actions.wiki.label} onPress={press(actions.wiki.onToggle)} />
         </PhoneSheetGroup>
       ) : null}
       {actions.foot ? <PhoneSheetGroup className={styles.foot}>{actions.foot}</PhoneSheetGroup> : null}
-      {placesOpen && duplicateTo ? (
-        <PhoneSheet size="half" title={t("rowMenu:actions.duplicateTo")} onClose={() => setPlacesOpen(false)} onBack={() => setPlacesOpen(false)}>
-          <PhoneSheetGroup>
-            {duplicateTo.map((choice) => <PhoneSheetRow key={choice.key} more={false} icon={choice.icon} label={choice.label} data={choice.data} onPress={press(choice.run)} />)}
-          </PhoneSheetGroup>
-        </PhoneSheet>
-      ) : null}
     </PhoneSheet>
   );
 }

@@ -58,6 +58,11 @@ func setAccountPassword(event *core.RequestEvent) error {
 		if err := setPasswordKeepingSignIns(txApp, current, password); err != nil {
 			return err
 		}
+		// An administrator's new account or reset asked its person for this
+		// one (administrator_account_links.go): chosen, nothing more is asked.
+		if err := clearMustChangePasswordInTransaction(txApp, current.Id); err != nil {
+			return err
+		}
 		return markAccountPasswordKnown(txApp, current.Id)
 	})
 	if errors.Is(err, errAccountPasswordKnown) {
@@ -100,6 +105,11 @@ func forgetAccountPassword(event *core.RequestEvent) error {
 	user, ok := authenticatedUser(event)
 	if !ok {
 		return apiError(event, http.StatusUnauthorized, errorCodeUnauthorized, "Login required.")
+	}
+	// Removing it is confirmed on the screen: a key's call asks its person
+	// first (user_key_acting_ask.go).
+	if asked, err := askBeforeActing(event); asked {
+		return err
 	}
 	unknown := preparePassword(event.App, "users", security.RandomString(48))
 	err := event.App.RunInTransaction(func(txApp core.App) error {

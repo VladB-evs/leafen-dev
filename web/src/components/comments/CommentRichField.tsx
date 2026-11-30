@@ -3,6 +3,7 @@ import type { TextSpan } from "@/lib/types";
 import { RichTextCellEditor, type RichTextCellHandle } from "@/components/database/RichTextCellEditor";
 import { commentBoxSends, useDisplayPreferences } from "@/lib/displayPreferences";
 import { layerOpenOver, routeOverlayKeyDown } from "@/lib/overlayLayer";
+import { phoneScreen } from "@/lib/screenKind";
 import { useCommentMentionSnapshot } from "./commentMentionContext";
 import styles from "../CommentsPanel.module.css";
 
@@ -13,7 +14,10 @@ export type CommentFieldHandle = RichTextCellHandle;
  * ⌘E mark the text, a selection shows the formatting bar, ⌘K links it, and @
  * mentions a date, a person or a page. Enter sends, or Cmd/Ctrl+Enter when
  * the account makes Enter break the line; Shift+Enter breaks it. An edit
- * saves the same way (Notion, seen 2026-10-29).
+ * saves the same way (Notion, seen 2026-10-29). On a phone the keyboard's
+ * return breaks the line in every one, new, reply or edit, and the box's
+ * button sends it (seen 2026-11-29: Notion in iPhone Safari, a title's new
+ * comment, an edit and a line's comment sheet, and on a Galaxy A90).
  */
 export function CommentRichField({
   ariaLabel,
@@ -73,7 +77,7 @@ export function CommentRichField({
       onFocus={onFocus}
       onChange={(change) => onChange(change.spans ?? (change.value ? [{ text: change.value }] : []))}
       onKeyDown={(event) => {
-        if (commentBoxSends(event, enterAddsNewLine)) {
+        if (commentBoxSends(event, enterAddsNewLine || phoneScreen())) {
           event.stopPropagation();
           onSubmit();
           return true;

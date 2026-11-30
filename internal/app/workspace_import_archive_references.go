@@ -160,7 +160,7 @@ func rewriteWorkspaceImportArchiveNode(db *sql.DB, field string, value any, rich
 	switch typed := value.(type) {
 	case string:
 		if strings.HasPrefix(typed, workspaceImportArchiveFileMarkerPrefix) {
-			if field != "icon" && field != "cover" && field != "fileId" &&
+			if field != "icon" && field != "cover" && field != "fileId" && !databaseIconField(field) &&
 				field != "uploadId" && field != "fileUploadId" && field != "attachmentIds" {
 				return nil, workspaceImportInputError()
 			}
@@ -346,7 +346,7 @@ func inventoryWorkspaceImportArchiveFileReferences(tx *sql.Tx, field string, val
 		if !strings.HasPrefix(typed, workspaceImportArchiveFileMarkerPrefix) {
 			return nil
 		}
-		if field != "icon" && field != "cover" && field != "fileId" &&
+		if field != "icon" && field != "cover" && field != "fileId" && !databaseIconField(field) &&
 			field != "uploadId" && field != "fileUploadId" && field != "attachmentIds" {
 			return workspaceImportInputError()
 		}

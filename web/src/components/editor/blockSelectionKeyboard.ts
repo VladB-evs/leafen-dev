@@ -357,7 +357,14 @@ export function blockStateChange(graph: ContentGraph, selection: ReadonlySet<str
   ]);
 }
 
-/** Left and Right close or open the selected toggles; null when none changes. */
+/**
+ * Left and Right close or open the selected toggles; null when none changes.
+ * Left closes and Right opens whichever way the screen or the toggle's line
+ * reads, unlike the arrows that step along a row: Notion's keep their sides
+ * on an Arabic screen, on an English line and on an Arabic one whose triangle
+ * stands on the right and points left while closed (seen 2026-11-29, two
+ * tabs).
+ */
 export function togglesCollapsedChange(graph: ContentGraph, selection: ReadonlySet<string>, collapsed: boolean): EditorGraphChange | null {
   return contentChange(graph, graph.blocks
     .filter((block) => selection.has(block.id) && TOGGLE_BLOCK_TYPES.has(block.type as never)

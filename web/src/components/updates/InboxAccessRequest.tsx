@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { publicMutationRoles, type PublicMutationRole } from "@/publicMutationWire.generated";
 import { displayDateTime } from "@/lib/displayDate";
+import { koreanActorSubject } from "@/lib/koreanParticles";
 import { TopBarSharePermissionPicker } from "../page/TopBarSharePermissionPicker";
 import { ReadFailed } from "../ReadFailed";
 import type { useAccessRequestDecisions } from "./useAccessRequestDecisions";
@@ -17,7 +18,9 @@ type AccessRequests = ReturnType<typeof useAccessRequestDecisions>;
  * the row read. "거부" is Notion's ignore (seen 2026-11-09): the row is read
  * and archived, and the request still waits, approvable from 보관됨 (a
  * member's is in Settings › 요청 too). Once decided it says by whom and when
- * ("승인됨 작성자: 본인, 작성 시간: …").
+ * ("〈사람〉님이 …에 승인함", one's own "내가 …에 승인함"), in Leafen's words
+ * rather than Notion's Korean ("승인됨 작성자: 본인, 작성 시간: …"), which read
+ * as a form's fields.
  */
 export function InboxAccessRequest({ requestId, requests, readerId, unread, onMarkRead, onArchive }: {
   requestId: string;
@@ -39,11 +42,15 @@ export function InboxAccessRequest({ requestId, requests, readerId, unread, onMa
     ) : null;
   }
   if (request.status !== "pending") {
-    const name = request.decidedBy && request.decidedBy === readerId ? t("rows.requestDecidedBySelf") : request.decidedByName || t("inbox.someone");
+    // One's own decision has its own sentence (Korean's "내가 …에 승인함"); a
+    // language without one yet names the reader in it with requestDecidedBySelf.
+    const self = Boolean(request.decidedBy) && request.decidedBy === readerId;
+    const name = self ? t("rows.requestDecidedBySelf") : request.decidedByName || t("inbox.someone");
+    const subject = koreanActorSubject(self ? "reader" : request.decidedByName ? "person" : "unnamed");
     return (
       <div className={styles.requestDecision} role="status" data-access-request-outcome={request.status}>
         {t(request.status === "approved" ? "rows.requestApprovedBy" : "rows.requestDeclinedBy", {
-          name, time: request.decidedAt ? displayDateTime(request.decidedAt) : "",
+          name, subject, time: request.decidedAt ? displayDateTime(request.decidedAt) : "", context: self ? "self" : undefined,
         })}
       </div>
     );

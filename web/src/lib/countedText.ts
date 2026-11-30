@@ -20,7 +20,7 @@ function countedRun(text: string, marks: Marks): string {
   switch (marks.mention) {
     case "date": {
       const date = word(marks.date);
-      return date ? at(dateMentionDisplayText(date, text, undefined, word(marks.dateEnd), word(marks.dateFormat), word(marks.dateTimeFormat))) : text;
+      return date ? at(dateMentionDisplayText(date, text, undefined, word(marks.dateEnd), word(marks.dateFormat), word(marks.dateTimeFormat), word(marks.dateTimeZone))) : text;
     }
     case "page": case "database": case "person": case "template": return at(text);
     case "custom_emoji": return "x";

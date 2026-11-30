@@ -22,29 +22,46 @@ import (
 // Persian, Urdu or Hebrew word is also indexed without the particles joined
 // to its front ("العقد" finds "والعقد", "חוזה" finds "החוזה"). A Latin word
 // joined of others ("Kaufvertrag") isn't split, as search engines don't.
+//
+// Korean is written with spaces between its words, and a Korean reader types
+// a compound joined or spaced as it comes ("주거불평등" for "주거 불평등",
+// "청년세대" for "청년 세대의"): a run of Hangul goes on across the spaces
+// between its letters on a line, so a word of Hangul alone is found there,
+// joined or spaced, in the index (searchLineGrams) and in a text
+// (searchHangulRunsIn) alike. Only spaces join a run: a line's end, a
+// punctuation mark or another script's word ends it.
 
-// foldSearchText is text as search across the workspace (⌘K) compares it,
-// as Notion's compares it, either side (seen 2026-11-16 in two tabs): in
-// its compatibility form ("ｃａｆｅ" is "cafe", "ﬁle" "file"), lower case,
-// the final sigma as σ and ß as ss, without its diacritic marks in any
-// script — accents, the Cyrillic breve ("иод" finds "йод"), Greek tonos,
-// Hebrew points, Arabic vowel marks, the Devanagari virama and nukta, Thai
-// tone marks — but the kana voicing marks ("かくせい" doesn't find
-// "がくせい"), and with the Latin letters that carry a stroke as their letter
-// (ł l, đ d, ø o, ħ h, ŧ t, ı i) and those written as two as their two (æ ae,
-// œ oe, þ th, ð d): "strasse" finds "Straße", "lodz" "Łódź", "aero" "Ærø".
-// A letter can fold to more than one, or none. A database view's search
-// folds otherwise (foldDatabaseViewSearchText).
+// foldSearchText is text as search compares it — across the workspace (⌘K)
+// and for an agent, and a database view's search and its filters'
+// "contains" alike (foldSearchLetters) — its letters composed again.
 func foldSearchText(value string) string {
 	for index := 0; index < len(value); index++ {
 		if value[index] >= utf8.RuneSelf {
-			return foldSearchWideText(value)
+			return norm.NFC.String(foldSearchLetters(value))
 		}
 	}
 	return strings.ToLower(value)
 }
 
-func foldSearchWideText(value string) string {
+// foldSearchLetters is text as search compares it, either side, before its
+// letters are composed again (the screen's foldSearchLetters in
+// web/src/lib/textMatch.ts): in its compatibility form ("ｃａｆｅ" is "cafe",
+// "ﬁle" "file", "ﾘｽﾃｨﾝｸﾞ" "リスティング"), lower case, the final sigma as σ
+// and ß as ss, without its diacritic marks in any script — accents, the
+// Cyrillic breve ("иод" finds "йод"), Greek tonos, Hebrew points, Arabic
+// vowel marks and hamza ("اسعار" finds "أسعار"), the Devanagari virama and
+// nukta, Thai tone marks — but the kana voicing marks ("かくせい" doesn't find
+// "がくせい"), with the Latin letters that carry a stroke as their letter (ł
+// l, đ d, ø o, ħ h, ŧ t, ı i), those written as two as their two (æ ae, œ
+// oe, þ th, ð d), and the Arabic letters written alike as one (ى and ی as
+// ي, ة as ه, ک as ك, the tatweel left out): "strasse" finds "Straße", "lodz"
+// "Łódź", "دبى" "دبي". Notion's search folds forms, case and diacritics so
+// (seen 2026-11-16), its views' search and filters' "contains" accents alone
+// (seen 2026-11-29); Leafen's folds the same everywhere, so full-width
+// letters a Japanese input method writes and Arabic typed without its marks
+// find what they name. Left decomposed, a Hangul syllable finds the
+// syllables it begins, as a view's search does ("해" finds "행").
+func foldSearchLetters(value string) string {
 	decomposed := strings.ToLower(norm.NFKD.String(value))
 	var out strings.Builder
 	out.Grow(len(decomposed))
@@ -55,20 +72,29 @@ func foldSearchWideText(value string) string {
 			out.WriteRune(r)
 		}
 	}
-	return norm.NFC.String(out.String())
+	return out.String()
 }
 
 // searchDroppedMark is a diacritic mark search leaves out: a nonspacing
-// mark of the Diacritic property, but the kana voicing marks.
+// mark of the Diacritic property, but the kana voicing marks; and the
+// Hebrew and Arabic marks that property leaves out — Hebrew points, the
+// hamza and madda an alef, waw or yeh carries ("أ" decomposed is "ا" and a
+// hamza above), the dagger alef and the Quran's marks.
 func searchDroppedMark(r rune) bool {
-	return r >= 0x300 && r != 0x3099 && r != 0x309A && unicode.Is(unicode.Mn, r) && unicode.Is(unicode.Diacritic, r)
+	if r < 0x300 || r == 0x3099 || r == 0x309A || !unicode.Is(unicode.Mn, r) {
+		return false
+	}
+	return unicode.Is(unicode.Diacritic, r) || r >= 0x0591 && r <= 0x05C7 || r >= 0x0610 && r <= 0x061A ||
+		r >= 0x064B && r <= 0x065F || r == 0x0670 || r >= 0x06D6 && r <= 0x06ED || r >= 0x08D3 && r <= 0x08FF
 }
 
 // searchFoldedLetters are the lower-case letters no decomposition takes
-// apart, as search reads them.
+// apart, as search reads them, and the Arabic letters written alike, as
+// search engines read Arabic and Persian (Lucene's normalizers).
 var searchFoldedLetters = map[rune]string{
 	'ß': "ss", 'ς': "σ", 'æ': "ae", 'œ': "oe", 'þ': "th", 'ð': "d",
 	'đ': "d", 'ħ': "h", 'ı': "i", 'ł': "l", 'ø': "o", 'ŧ': "t",
+	'\u0649': "\u064a", '\u06cc': "\u064a", '\u0629': "\u0647", '\u06a9': "\u0643", '\u0640': "",
 }
 
 // searchPairedScript reports a letter of the scripts searched by pairs.
@@ -103,9 +129,76 @@ func searchPairedCluster(cluster string) bool {
 	return searchPairedScript(r)
 }
 
+func searchHangulCluster(cluster string) bool {
+	r, _ := utf8.DecodeRuneInString(cluster)
+	return unicode.Is(unicode.Hangul, r)
+}
+
+// searchLineSpace is a space between words on one line.
+func searchLineSpace(r rune) bool {
+	return r != '\n' && r != '\r' && unicode.IsSpace(r)
+}
+
+// searchHangulWord is whether a word is of Hangul alone, which search finds
+// in a run of Hangul joined across its spaces (above).
+func searchHangulWord(word string) bool {
+	clusters := searchClusters(word)
+	for _, cluster := range clusters {
+		if !searchHangulCluster(cluster) {
+			return false
+		}
+	}
+	return len(clusters) > 0
+}
+
+// searchHangulRun is a run of Hangul on a line with the spaces between its
+// letters left out, and where each of its characters stands in the text the
+// runs were read from, in characters.
+type searchHangulRun struct {
+	text []rune
+	at   []int
+}
+
+// searchHangulRunsIn are a folded text's runs of Hangul, each with the
+// spaces between its letters on a line left out.
+func searchHangulRunsIn(text []rune) []searchHangulRun {
+	runs := []searchHangulRun{}
+	var run searchHangulRun
+	spaced := false
+	end := func() {
+		if len(run.text) > 0 {
+			runs = append(runs, run)
+		}
+		run, spaced = searchHangulRun{}, false
+	}
+	for index, r := range text {
+		switch {
+		case unicode.Is(unicode.Hangul, r), len(run.text) > 0 && !spaced && unicode.IsMark(r):
+			run.text, run.at, spaced = append(run.text, r), append(run.at, index), false
+		case len(run.text) > 0 && searchLineSpace(r):
+			spaced = true
+		default:
+			end()
+		}
+	}
+	end()
+	return runs
+}
+
+// searchHangulJoined are a folded text's runs of Hangul as searchHangulRunsIn
+// reads them, each as one word.
+func searchHangulJoined(text string) []string {
+	joined := []string{}
+	for _, run := range searchHangulRunsIn([]rune(text)) {
+		joined = append(joined, string(run.text))
+	}
+	return joined
+}
+
 // searchTextGrams is what the index adds for folded text: each run of a
 // paired script as its pairs and its last character, so every character
-// starts an indexed word, and the Arabic and Hebrew words without the
+// starts an indexed word (a run of Hangul across the spaces between its
+// letters), and the Arabic and Hebrew words without the
 // particles joined to their front. A run and a word end with their line, so
 // the text's grams are its lines' in turn (searchPageGrams keeps a long
 // page's lines').
@@ -135,11 +228,23 @@ func searchLineGrams(grams *strings.Builder, line string, run []string) []string
 		}
 		run = run[:0]
 	}
+	// A run of Hangul goes on across the spaces between its letters.
+	spaced := false
 	cluster := func(text string) {
 		if searchPairedCluster(text) {
-			run = append(run, text)
+			if spaced && !(searchHangulCluster(text) && len(run) > 0 && searchHangulCluster(run[len(run)-1])) {
+				flush()
+			}
+			run, spaced = append(run, text), false
 			return
 		}
+		if len(run) > 0 && searchHangulCluster(run[len(run)-1]) {
+			if r, _ := utf8.DecodeRuneInString(text); searchLineSpace(r) {
+				spaced = true
+				return
+			}
+		}
+		spaced = false
 		flush()
 	}
 	// Each character with the marks after it, as searchClusters splits them.

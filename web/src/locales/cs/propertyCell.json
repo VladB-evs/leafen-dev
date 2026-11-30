@@ -26,6 +26,7 @@
   "editFiles": "Upravit soubory {{name}}",
   "editFilesProperty": "Upravit vlastnost souborů",
   "filesSheetTitle": "Vlastnost souborů",
+  "notANumber": "To není číslo",
   "editMultiSelect": "Upravit vícenásobný výběr {{name}}",
   "editMultiSelectProperty": "Upravit vlastnost vícenásobného výběru",
   "editPeople": "Upravit osoby {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Vymazat",
   "endTime": "Koncový čas",
+  "invalidDate": "Neplatné datum",
+  "invalidTime": "Neplatný čas",
   "now": "Nyní",
   "dateFormat": {
     "label": "Formát data",
@@ -221,7 +224,10 @@
     "archived": "Pouze archivované stránky"
   },
   "pagesPick": "Vybrat stránku",
-  "pagesChosen": "Vybráno: {{count}}",
+  "pagesChosen_one": "{{count}} vybráno",
+  "pagesChosen_few": "{{count}} vybráno",
+  "pagesChosen_many": "{{count}} vybráno",
+  "pagesChosen_other": "{{count}} vybráno",
   "pagesMore": "Vyberte další",
   "pagesChosenOne": "Vybráno",
   "pagesChange": "Změnit výběr",

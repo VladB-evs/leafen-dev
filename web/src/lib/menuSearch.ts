@@ -121,10 +121,16 @@ const ACTION_IN_ORDER = 900;
 const ACTION_LEAST = 25;
 
 const unaccented = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+// Zhuyin's tone marks, which an input method can show after a syllable's
+// letters before it turns them into a character ("ㄅㄧㄠˇ"): read as not
+// there, so a syllable finds the toneless zhuyin a row's words hold
+// ("ㄅㄧㄠㄍㄜ" for 表格). No Korean or English line or query holds them.
+const ZHUYIN_TONES = /[ˉˊˇˋ˙]/gu;
+const folded = (text: string) => text.normalize("NFKD").replace(ZHUYIN_TONES, "").toLowerCase();
 
 /** How well a line of a row's words answers `query` in Notion's action menus: 0 not at all. */
 export function actionMenuScore(query: string, line: string): number {
-  const needle = query.normalize("NFKD").toLowerCase(), text = line.normalize("NFKD").toLowerCase();
+  const needle = folded(query), text = folded(line);
   if (!needle) return 0;
   const fuzzy = fuzzyRuns(needle, text);
   if (fuzzy < 0) return 0;

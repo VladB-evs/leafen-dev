@@ -3,11 +3,13 @@
 // and hands it to Leafen.
 import { connect } from "./leafen-app-sdk.js";
 import { evernoteBundle } from "./evernote-convert.js";
-import { fill, strings } from "./strings.js";
+import { countsLine, say, strings } from "./strings.js";
+import { nameScreen } from "./screen-words.js";
 import { ZipError } from "./zip.js";
 
 const app = await connect();
-const text = strings(app.context.locale);
+const text = strings(app.context);
+nameScreen(app.context);
 const $ = (id) => document.getElementById(id);
 document.documentElement.dataset.theme = app.context.theme;
 app.onTheme((theme) => { document.documentElement.dataset.theme = theme; });
@@ -30,11 +32,11 @@ $("file").addEventListener("change", async () => {
   made = null;
   $("go").disabled = true;
   $("summary").hidden = true;
-  $("choose").textContent = files.length === 1 ? files[0].name : fill(text.evernoteChosen, { count: files.length });
+  $("choose").textContent = files.length === 1 ? files[0].name : say(app.context, "evernoteChosen", { count: files.length });
   try {
-    made = await evernoteBundle(files, { labels: text, progress: (done) => state(fill(text.evernoteReading, { done })) });
+    made = await evernoteBundle(files, { labels: text, progress: (done) => state(say(app.context, "evernoteReading", { done })) });
     $("summary-title").textContent = "Evernote";
-    $("summary-counts").textContent = fill(text.evernoteCounts, { notebooks: made.notebooks, ...made.counts });
+    $("summary-counts").textContent = countsLine(app.context, [["countNotebooks", made.notebooks], ["countNotes", made.counts.rows], ["countFiles", made.counts.files]]);
     $("summary-again").textContent = text.evernoteAgain;
     $("summary-again").hidden = !(app.context.importSource?.earlier ?? []).includes(made.sourceId);
     $("summary-losses").replaceChildren(...made.losses.map((loss) => {
@@ -47,7 +49,7 @@ $("file").addEventListener("change", async () => {
     state("");
   } catch (error) {
     const reason = error instanceof ZipError ? (error.message === "not-zip" ? text.notZip : error.message) : error.message;
-    state(fill(text.failed, { reason }), "error");
+    state(say(app.context, "failed", { reason }), "error");
   }
 });
 $("go").addEventListener("click", async () => {
@@ -59,7 +61,7 @@ $("go").addEventListener("click", async () => {
     await app.importBundle(made.blob);
     state(text.taken);
   } catch (error) {
-    state(fill(text.failed, { reason: error.message }), "error");
+    state(say(app.context, "failed", { reason: error.message }), "error");
     $("go").disabled = false;
     $("choose").disabled = false;
   }

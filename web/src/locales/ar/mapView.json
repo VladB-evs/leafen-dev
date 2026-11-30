@@ -4,6 +4,11 @@
   "roleDescription": "خريطة",
   "zoomIn": "تكبير",
   "zoomOut": "تصغير",
-  "pinLimit": "يتم عرض أول {{shown}} من أصل {{count}} من الأماكن",
+  "pinLimit_zero": "عرض أول {{shown}} من أصل {{count}} من الأماكن",
+  "pinLimit_one": "عرض أول {{shown}} من أصل {{count}} مكان",
+  "pinLimit_two": "عرض أول {{shown}} من أصل {{count}} من الأماكن",
+  "pinLimit_few": "عرض أول {{shown}} من أصل {{count}} من الأماكن",
+  "pinLimit_many": "عرض أول {{shown}} من أصل {{count}} من الأماكن",
+  "pinLimit_other": "عرض أول {{shown}} من أصل {{count}} من الأماكن",
   "naturalEarth": "Natural Earth"
 }

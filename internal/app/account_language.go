@@ -116,5 +116,7 @@ func saveAccountLanguage(event *core.RequestEvent) error {
 	}
 	// It may be the administrator's, which is the server's language.
 	forgetServerLanguage(event.App)
+	// The person's open screens take it, wherever it was changed.
+	noteAccountPreferencesChanged(event.App, user.Id)
 	return event.JSON(http.StatusOK, accountLanguageState(input.LanguagePreference))
 }

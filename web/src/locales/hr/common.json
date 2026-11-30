@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Ovo je privremena adresa: mijenja se svaki put kad se Leafen ponovno pokrene (nakon ažuriranja ili ponovnog pokretanja ovog računala ili Dockera) te kad se tunel isključi i ponovno uključi, a tada agenti, telefoni i poveznice koji je koriste prestaju raditi. Za stalnu adresu upotrijebite vlastitu domenu, vlastiti Cloudflare tunel ili Tailscale u Postavkama → Poslužitelj → Pristup izvana.",
   "serverBusy": "Poslužitelj je bio previše zauzet da bi to obavio. Pokušajte ponovno za koji trenutak.",
   "retry": "Pokušajte ponovno",
   "actions": {
@@ -134,6 +135,7 @@
       "notGrantedAdd": "Još niste dodali ovu aplikaciju. Možete ju sami dodati na popisu aplikacija.",
       "notGrantedManager": "Još niste među osobama koje smiju koristiti ovu aplikaciju. Odaberite tko ju smije koristiti u odjeljku Poslužitelj → Aplikacije.",
       "otherOrganization": "Ova se aplikacija koristi u drugoj vašoj organizaciji, a ne u ovom radnom prostoru.",
+      "guest": "Ovdje ste gost pa ne možete koristiti aplikacije: one su za članove radnog prostora. Administrator vas može najprije dodati u radni prostor kao člana.",
       "openServerApps": "Otvorite Poslužitelj → Aplikacije",
       "browseApps": "Pregledaj aplikacije"
     },
@@ -294,7 +296,9 @@
       "createFailed": "Nije moguće izraditi lozinku za aplikaciju",
       "revokeFailed": "Nije bilo moguće opozvati lozinku aplikacije.",
       "limit": "Aplikacija može imati najviše 20 lozinki. Opozovite onu koju ne upotrebljavate.",
-      "near": "Za ovu aplikaciju možete izraditi još {{left}} lozinki (najviše {{limit}} po aplikaciji). Opozovite one koje ne upotrebljavate.",
+      "near_one": "Možete stvoriti još {{count}} lozinku za ovu aplikaciju (najviše {{limit}} po aplikaciji). Opozovite one koje ne koristite.",
+      "near_few": "Možete stvoriti još {{count}} lozinke za ovu aplikaciju (najviše {{limit}} po aplikaciji). Opozovite one koje ne koristite.",
+      "near_other": "Možete stvoriti još {{count}} lozinki za ovu aplikaciju (najviše {{limit}} po aplikaciji). Opozovite one koje ne koristite.",
       "full": "Ova je aplikacija dosegnula ograničenje broja lozinki (najviše {{limit}} po aplikaciji). Opozovite onu koju ne upotrebljavate prije izrade nove.",
       "stored": "Datoteke koje čuvate putem ove aplikacije: {{used}}",
       "storedOf": "Datoteke koje čuvate putem ove aplikacije: {{used}} od {{limit}}"
@@ -306,7 +310,9 @@
       "myZone": "vaša vremenska zona",
       "failed": "Nije bilo moguće promijeniti raspored.",
       "cron": {
-        "minutes": "svakih {{count}} minuta",
+        "minutes_one": "svaku {{count}} minutu",
+        "minutes_few": "svake {{count}} minute",
+        "minutes_other": "svakih {{count}} minuta",
         "hourly": "svaki sat u :{{minute}}",
         "daily": "svaki dan u {{time}}",
         "weekdays": "radnim danom u {{time}}",
@@ -325,6 +331,7 @@
     "busy": "Poslužitelj je zauzet pa se aplikacija nije otvorila. Pokušajte ponovno za trenutak.",
     "mark": "Aplikacija",
     "actionDone": "Izvršena je radnja „{{name}}“ ({{app}})",
+    "actionGoesOn": "Nastavite s „{{name}}” u aplikaciji {{app}}",
     "actionRunning": "Izvršava se „{{name}}“…",
     "actionRunningDismiss": "Odbaci",
     "stopped": "Ova je aplikacija trenutačno zaustavljena. Samo je administrator može ponovno pokrenuti.",
@@ -342,6 +349,8 @@
     "closeUnsavedDetail": "Promjene napravljene ovdje od zadnjeg spremanja bit će izgubljene.",
     "closeWithoutSaving": "Zatvori bez spremanja",
     "editingEnded": "Više ne možete uređivati ovu stranicu pa se promjene ovdje neće spremiti.",
+    "pageLocked": "Ova je stranica zaključana pa se ovdje napravljene promjene neće spremiti. Da biste je uređivali, otključajte je u odjeljku „Zaključano“ na vrhu stranice.",
+    "pageLockedKept": "Ova je stranica bila zaključana pa vaše promjene nisu spremljene. Otključajte je u odjeljku „Zaključano“ na vrhu stranice i ponovno spremite ili preuzmite ono što ste pokušali spremiti.",
     "appGone": "Ova je aplikacija uklonjena s poslužitelja pa se promjene ovdje ne mogu spremiti. Spremite u aplikaciji da biste ih preuzeli kao datoteku.",
     "appGoneKept": "Ova je aplikacija uklonjena s poslužitelja pa se promjene ovdje ne mogu spremiti. Ono što ste pokušali spremiti možete preuzeti kao datoteku.",
     "downloadEdits": "Preuzmi kao datoteku",
@@ -403,12 +412,16 @@
     "url": "Unesite puni URL koji započinje s http:// ili https://.",
     "atLeast": "Unesite {{min}} ili više.",
     "atMost": "Unesite {{max}} ili manje.",
-    "tooShort": "Unesite najmanje {{count}} znakova.",
+    "tooShort_one": "Unesite najmanje {{count}} znak.",
+    "tooShort_few": "Unesite najmanje {{count}} znaka.",
+    "tooShort_other": "Unesite najmanje {{count}} znakova.",
     "check": "Provjerite što ste unijeli."
   },
   "dontAskAgain": "Ne pitaj više",
   "listNames": {
     "two": "{{first}} i {{second}}",
-    "more": "{{first}} i još {{others}}"
+    "more_one": "{{first}}, i još {{count}} drugi",
+    "more_few": "{{first}}, i još {{count}} druga",
+    "more_other": "{{first}}, i još {{count}} drugih"
   }
 }

@@ -4,6 +4,7 @@
   "roleDescription": "térkép",
   "zoomIn": "Nagyítás",
   "zoomOut": "Kicsinyítés",
-  "pinLimit": "{{count}} hely közül az első {{shown}} látható",
+  "pinLimit_one": "{{count}} helyből az első {{shown}} látható",
+  "pinLimit_other": "{{count}} helyből az első {{shown}} látható",
   "naturalEarth": "Natural Earth"
 }

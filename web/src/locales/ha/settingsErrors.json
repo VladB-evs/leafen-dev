@@ -3,6 +3,7 @@
   "requestFailed": "Ba mu iya kammala wannan buƙatar ba. Don Allah sake gwadawa.",
   "serverNotAnswering": "Sabar ba ta amsawa",
   "writeUncertain": "Sabar ba ta amsa ba, don haka ba a san ko an adana wannan ba. Za a sake karanta shi da zarar an haɗa ku.",
+  "writeUncertainTryAgain": "Sabar ba ta amsa ba, don haka ba a san ko an gama ba. Sake gwadawa idan an haɗa.",
   "serverUnreachable": "Ba za a iya isa sabar ba. Sake gwadawa da zarar an haɗa ta.",
   "readUnanswered": "Ba za a iya isa sabar ba. Za a sake karanta shi da zarar an haɗa ku.",
   "unreachableOpenPage": "Ba a iya buɗe shafin ba: ba za a iya isa sabar ba.",

@@ -9,7 +9,7 @@
   "whichBoth": "如果你在我的计算机上运行（例如 Claude Code 或 Codex 这样的 CLI 代理），并且能访问第一个地址，就使用它；否则使用第二个。",
   "whichLocal": "只有能访问此地址的代理才能直接连接。互联网上的代理以及 Claude.ai、ChatGPT 等聊天应用需要 Leafen 拥有公开地址。如果你属于这种情况，请告诉我，让我在 Leafen 的 设置 → 功能 → 代理 中点击“开启公开地址”，然后给你一段新的文本。",
   "whichLocalAsk": "只有能访问此地址的代理才能直接连接。互联网上的代理以及 Claude.ai、ChatGPT 等聊天应用需要 Leafen 拥有公开地址。如果你属于这种情况，请告诉我，让我请 Leafen 的服务器管理员开启公开地址，然后给你一段新的文本。",
-  "byCode": "如果你能运行命令（Claude Code、Codex 以及其他能运行命令的代理），现在就使用这个一次性验证码连接 — 无需登录，也无需浏览器。请在你的命令工具所用的 shell 中，原样运行下方你的程序对应的那一行：每一对命令中，第一行用于 POSIX shell（bash 或 zsh：macOS、Linux、Windows 上的 Git Bash），第二行用于 Windows PowerShell；切勿将其中一行改写成另一行。该验证码在 {{minutes}} 分钟内只能使用一次。",
+  "byCode_other": "如果你的程序能运行命令（Claude Code、Codex 以及其他能运行命令的代理），现在就使用这个一次性代码连接——无需登录，也无需浏览器。请在命令工具所用的 shell 中，原样运行下方你程序对应的那一行——每对中的第一行用于 POSIX shell（bash 或 zsh：macOS、Linux、Windows 上的 Git Bash），第二行用于 Windows PowerShell——绝不要把一行改写成另一行。该代码只能使用一次，有效期为 {{count}} 分钟。",
   "commandsFirst": "这些命令行使用第一个地址；如果无法访问该地址，请改为将第二个地址的 origin 写入其中。",
   "inPowerShell": "在 Windows PowerShell 中：",
   "claudeCode": "Claude Code（在终端或 Claude 应用中均相同）：",

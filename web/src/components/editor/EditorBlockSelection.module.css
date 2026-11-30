@@ -61,8 +61,8 @@
    view, each 2px inside its box, from 6px before the text to 2px short of
    the column's end (6px past its toolbar's). */
 .blockGroup:is([data-block-type="image"], [data-block-type="video"], [data-block-type="pdf"], [data-block-type="embed"]) > .selectionHalo {
-  inset-inline-start: calc(var(--picture-left, 0px) + 2px);
-  inset-inline-end: calc(var(--picture-right, 0px) + 2px);
+  inset-inline-start: calc(var(--picture-start, 0px) + 2px);
+  inset-inline-end: calc(var(--picture-end, 0px) + 2px);
 }
 .blockGroup[data-block-type="inline_database"] > .selectionHalo {
   display: none;

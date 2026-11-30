@@ -13,7 +13,9 @@
     "content": "Sadržaj",
     "search": "Pretraga"
   },
-  "activeMembersChart": "Aktivni članovi svakog dana; danas {{count}}",
+  "activeMembersChart_one": "Aktivni članovi po danu; danas {{count}}",
+  "activeMembersChart_few": "Aktivni članovi po danu; danas {{count}}",
+  "activeMembersChart_other": "Aktivni članovi po danu; danas {{count}}",
   "activeMembersOverTime": "Aktivni članovi kroz vrijeme",
   "engagement": "Angažman korisnika",
   "activeMembersCount_one": "{{count}} aktivni član",

@@ -3,6 +3,7 @@ import {
   deadlineOperations, type DeadlineNotice, type DeadlineNoticeAcknowledged, type DeadlineNoticeList, type DeadlineNoticeStates,
 } from "@/deadlineWire.generated";
 import { loadSession } from "@/lib/authSessionStore";
+import { asciiDigitsText } from "@/lib/typedDigits";
 
 // A deadline someone must not miss (the server's deadline_values.go): a
 // database date's "deadline", the days before it its notices go, as
@@ -15,7 +16,8 @@ const MAX_DEADLINE_DAYS = 365;
 /** The days as the server keeps them, the most first; null when they aren't whole days 0–365, at most 8. */
 export function canonicalDeadlineDays(text: string): string | null {
   const days = new Set<number>();
-  for (const part of text.split(/[,\s]+/u).filter(Boolean)) {
+  // Its digits in any script or full-width, as a number cell reads them (asciiDigitsText).
+  for (const part of asciiDigitsText(text).split(/[,\s]+/u).filter(Boolean)) {
     if (!/^\d+$/u.test(part)) return null;
     const day = Number(part);
     if (day > MAX_DEADLINE_DAYS) return null;

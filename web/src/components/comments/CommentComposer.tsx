@@ -10,6 +10,7 @@ import { useCommentDraft, type CommentDraftSource } from "./commentDraftStore";
 import { commentDraftEmpty } from "./commentModel";
 import { commentFieldToolsShown } from "./commentFieldTools";
 import { CommentRichField, type CommentFieldHandle } from "./CommentRichField";
+import { leaveCommentBoxOnPhone } from "./phoneCommentSend";
 import toolStyles from "./CommentTools.module.css";
 
 export function CommentComposer({
@@ -118,7 +119,7 @@ export function CommentComposer({
             <button type="button" className={sendLook} data-comment-send
               aria-label={inline ? t("commentsPanel:composer.submit") : undefined}
               disabled={(commentDraftEmpty(draft) && !attachments?.fileIds.length) || attachments?.uploading || submitting}
-              onClick={() => { fieldRef.current?.publish(); onSubmit(); }}>
+              onClick={(event) => { fieldRef.current?.publish(); onSubmit(); leaveCommentBoxOnPhone(event.currentTarget); }}>
               {inline ? <SendCircleIcon /> : t("commentsPanel:composer.submit")}
             </button>
           </div>

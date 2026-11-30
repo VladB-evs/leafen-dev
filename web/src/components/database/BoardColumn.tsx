@@ -1,9 +1,6 @@
 "use client";
 
-import type {
-  KeyboardEvent as ReactKeyboardEvent,
-  MouseEvent as ReactMouseEvent,
-} from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from "react";
 import { Fragment, memo, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { drawArrivalsWhole } from "@/lib/arrivingWhole";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
@@ -51,6 +48,7 @@ import { TemplateIconGlyph } from "./databaseViewShared";
 import { arrowAlongRow } from "@/lib/readingDirection";
 import { useNewPageExtra } from "./tableNewRowExtra";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { cappedCount } from "@/lib/countCap";
 
 type SubitemPresentation = Pick<CardViewSubitemPresentation, "childCountByParent" | "childrenPropertyId" | "mode" | "scope">;
 
@@ -497,7 +495,7 @@ export function BoardColumn(props: BoardColumnProps) {
         ) : (
           <span className={styles.boardNoGroup}>{column.label}</span>
         )}
-        {!props.countHidden && <span className={styles.boardCount}>{column.rows.length + (props.drafting ? 1 : 0)}</span>}
+        {!props.countHidden && <span className={styles.boardCount}>{cappedCount(column.rows.length + (props.drafting ? 1 : 0))}</span>}
         {/* At the head's end "⋯" and then "+", as Notion's board (seen 2026-10-25). */}
         {!readOnly && (
           <button type="button" className={styles.boardGroupMore} data-board-group-actions aria-label={t("groupActions", { groupName: column.label })} onClick={(event) => onGroupMenu({ id: column.key, name: column.label, color: column.color }, event.currentTarget)}><DotsHorizontal size="small" aria-hidden="true" /></button>

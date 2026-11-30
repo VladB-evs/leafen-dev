@@ -189,7 +189,7 @@ func keepNotionMarkdownTextPieces(ctx context.Context, app core.App, page *core.
 			return err
 		}
 		if isDatabaseRowPageRecord(page) {
-			return noteDatabaseRowBodyChange(txApp, page.Id, "")
+			return noteDatabaseRowBodyChange(txApp, page.Id, "", changes)
 		}
 		return ctx.Err()
 	})

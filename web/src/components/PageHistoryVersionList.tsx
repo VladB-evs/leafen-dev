@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, ChevronDown } from "@/icons/leafen";
 import { activeOwnDigitsLocale } from "@/lib/i18n";
-import { pageHistoryGroupings, pageHistoryGroupingSpan, type PageHistoryGroup, type PageHistoryGrouping } from "@/lib/pageHistoryGroups";
+import { pageHistoryAuthorKey, pageHistoryGroupings, pageHistoryGroupingSpan, type PageHistoryGroup, type PageHistoryGrouping } from "@/lib/pageHistoryGroups";
 import { pagePresenceColor } from "@/lib/pagePresenceModel";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { usePopoverAppear } from "@/lib/popoverAppear";
@@ -12,6 +12,7 @@ import type { PageHistoryBookmark } from "@/pageHistoryWire.generated";
 import { pageHistoryBookmarkItemClass, PageHistoryBookmarkedMark, PageHistoryBookmarkRow, PageHistoryBookmarkVersionButton } from "./PageHistoryBookmarks";
 import { PageHistoryAuthorName, PageHistoryShowChangesButton } from "./PageHistoryChangeList";
 import styles from "./PageHistoryVersionList.module.css";
+import { sentenceGap } from "@/lib/sentenceGap";
 
 const groupingLabelKey = {
   minute: "updatesPanel:versions.groupMinute",
@@ -63,7 +64,7 @@ export function PageHistoryVersionList({
   onLoadMore: () => void;
   bookmarks: PageHistoryListBookmarks;
 }) {
-  const { t } = useTranslation(["updatesPanel", "wikiView"]);
+  const { t } = useTranslation(["updatesPanel", "wikiView", "common"]);
   const [menuOpen, setMenuOpen] = useState(false);
   const groupRow = (group: PageHistoryGroup, index: number, bookmarked: boolean) => {
     const selected = !bookmarks.selectedId && selectedId === group.version.id;
@@ -83,7 +84,7 @@ export function PageHistoryVersionList({
             <span className={styles.versionActors}>
               {group.authors.map((author, actorIndex) => (
                 <span key={`${author.actorId}:${author.connectionName}`} className={styles.versionActor}>
-                  <span className={styles.versionActorDot} style={{ background: pagePresenceColor(author.actorId) }} aria-hidden="true" />
+                  <span className={styles.versionActorDot} style={{ background: pagePresenceColor(pageHistoryAuthorKey(author)) }} aria-hidden="true" />
                   <PageHistoryAuthorName author={author} actorLabel={actorLabel} />{actorIndex < group.authors.length - 1 ? "," : ""}
                 </span>
               ))}
@@ -119,7 +120,8 @@ export function PageHistoryVersionList({
       <div className={styles.historyVersionHeader}>
         {timelineToggle}
         <div id={titleId} className={styles.historyVersionLabel}>{t("updatesPanel:versions.versionHistory")}</div>
-        <div className={styles.historyVersionPageTitle}>{pageTitle}</div>
+        {/* An untitled page or database reads "제목 없음" here, as Notion's (seen twice 2026-11-30). */}
+        <div className={styles.historyVersionPageTitle}>{pageTitle || t("common:labels.untitled")}</div>
         <div className={styles.historyGroupBy}>
           <button
             ref={buttonRef}
@@ -130,7 +132,7 @@ export function PageHistoryVersionList({
             data-page-history-group-by={grouping}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <span className={styles.historyGroupByLabel}>{t("updatesPanel:versions.groupBy")}</span>{" "}
+            <span className={styles.historyGroupByLabel}>{t("updatesPanel:versions.groupBy")}</span>{sentenceGap(t("updatesPanel:versions.groupBy"))}
             <span>{grouping === "bookmark" ? t(groupingLabelKey.bookmark) : pageHistoryGroupingSpan(grouping, activeOwnDigitsLocale())}</span>
             <ChevronDown size="tiny" aria-hidden="true" />
           </button>

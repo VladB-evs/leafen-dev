@@ -37,3 +37,7 @@
   font-size: 13px;
   cursor: pointer;
 }
+
+.retry:disabled {
+  cursor: default;
+}

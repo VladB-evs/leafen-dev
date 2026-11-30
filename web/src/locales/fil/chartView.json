@@ -31,7 +31,8 @@
     "donut": "Donut",
     "number": "Numero"
   },
-  "dateRangeDays": "{{count}} araw",
+  "dateRangeDays_one": "{{count}} araw",
+  "dateRangeDays_other": "{{count}} araw",
   "empty": "Blangko",
   "legend": "Legend ng chart",
   "missingProperty": "ang naka-save na property",

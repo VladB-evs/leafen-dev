@@ -279,32 +279,6 @@ func importDatabasePropertyTrashState(app core.App, propertyID, actorID, deleted
 	return err
 }
 
-// copyDatabasePropertyTrashState keeps a copied property in Deleted
-// properties when its source property is there.
-func copyDatabasePropertyTrashState(app core.App, jobID, actorID string, operations []graphOperation) error {
-	for _, operation := range operations {
-		if operation.Kind != graphOperationKindUpsertProperty || operation.Property == nil {
-			continue
-		}
-		if _, err := app.DB().NewQuery(`
-			INSERT INTO {{leafen_database_property_trash}}
-				([[property_id]], [[owner]], [[workspace_id]], [[deleted_by]], [[deleted_at]], [[deleting]])
-			SELECT [[target]].[[id]], [[target]].[[owner]], [[target]].[[workspace_id]], {:actorId}, [[trash]].[[deleted_at]], 0
-			FROM {{leafen_page_duplication_identity_map}} AS [[mapping]]
-			JOIN {{leafen_database_property_trash}} AS [[trash]] ON [[trash]].[[property_id]] = [[mapping]].[[source_id]]
-			JOIN {{leafen_database_properties}} AS [[target]] ON [[target]].[[id]] = [[mapping]].[[target_id]]
-			WHERE [[mapping]].[[job_id]] = {:jobId} AND [[mapping]].[[kind]] = 'property'
-				AND [[mapping]].[[target_id]] = {:propertyId} AND [[trash]].[[deleting]] = 0
-			ON CONFLICT ([[property_id]]) DO NOTHING
-		`).Bind(dbx.Params{
-			"jobId": jobID, "actorId": actorID, "propertyId": operation.Property.ID,
-		}).Execute(); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 func databaseTaskRoleProperty(app core.App, dataSourceID, propertyID string) (bool, error) {
 	roles, err := loadDatabaseTaskRoles(app, dataSourceID)
 	if err != nil || !roles.Enabled {

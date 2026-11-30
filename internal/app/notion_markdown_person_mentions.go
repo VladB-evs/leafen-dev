@@ -58,10 +58,19 @@ func notionIdentityReadsPeople(app core.App, identity notionOAuthBearerIdentity)
 	return true, capabilities.UserInfo == "email"
 }
 
-// notionIdentityEmail is a person's email as a token reads it: none for one
-// that may not read people's emails.
-func notionIdentityEmail(app core.App, identity notionOAuthBearerIdentity, email string) string {
-	if _, emails := notionIdentityReadsPeople(app, identity); !emails {
+// notionIdentityEmailed says whose emails a token reads: none for one that
+// may not read people's emails (notionIdentityReadsPeople), and for one that
+// may, those its person's screen shows them (readerEmails) — everyone's for
+// the workspace's owner and full members, their own alone for a restricted
+// member, whose screen shows no one else's address.
+func notionIdentityEmailed(app core.App, identity notionOAuthBearerIdentity) func(userID string) bool {
+	_, emails := notionIdentityReadsPeople(app, identity)
+	return readerEmails(app, emails, identity.PrincipalID, identity.WorkspaceID, nil)
+}
+
+// notionIdentityEmail is a person's email as a token reads it (notionIdentityEmailed).
+func notionIdentityEmail(app core.App, identity notionOAuthBearerIdentity, userID, email string) string {
+	if !notionIdentityEmailed(app, identity)(userID) {
 		return ""
 	}
 	return email
@@ -72,6 +81,7 @@ func notionIdentityEmail(app core.App, identity notionOAuthBearerIdentity, email
 // in failed.
 func (reader notionMarkdownReader) person(app core.App, workspaceID string, failed *error) func(string, string) (string, string, bool) {
 	people := map[string]storedNotionDirectoryUser{}
+	emailed := reader.emailsOf(app, workspaceID, failed)
 	return func(userID, text string) (string, string, bool) {
 		if userID == "" {
 			return "", "", false
@@ -88,6 +98,8 @@ func (reader notionMarkdownReader) person(app core.App, workspaceID string, fail
 			}
 			return "user://" + strings.TrimSpace(userID), name, true
 		}
+		// One kept by the public ID of someone now the workspace's reads as them (personMentionUserID).
+		userID = personMentionUserID(userID)
 		if reader.InternalIDs && !reader.APIForm && !reader.Version2 {
 			return "user://" + userID, "", true
 		}
@@ -123,11 +135,22 @@ func (reader notionMarkdownReader) person(app core.App, workspaceID string, fail
 			}
 			people[userID] = person
 		}
-		if email := strings.TrimSpace(person.Email); reader.PeopleEmails && email != "" {
+		if email := strings.TrimSpace(person.Email); email != "" && emailed(userID) {
 			address += "/" + email
 		}
 		return address, strings.TrimSpace(person.Name), true
 	}
+}
+
+// emailsOf says whose emails the reader's person mentions write: none for a
+// reader that may not read people's emails (PeopleEmails), and for a person
+// reading, those their screen shows them (readerEmails) — everyone's while
+// they are one of the workspace's owner and full members, their own alone
+// while they are a restricted member or only a guest of a page there, and
+// their agent reads people as they do (mcpPersonAsReader). A failure to tell
+// is kept in failed.
+func (reader notionMarkdownReader) emailsOf(app core.App, workspaceID string, failed *error) func(string) bool {
+	return readerEmails(app, reader.PeopleEmails, reader.PrincipalID, workspaceID, failed)
 }
 
 // notionMarkdownBotMentionName is the name of the workspace's connection's

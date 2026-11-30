@@ -331,7 +331,7 @@ func mcpCreatePagesDataSource(app core.App, parent notionMCPCreatePagesParent) (
 
 // createMCPDatabasePages makes database pages in one data source, each with
 // its values, icon, cover and body. Every page's values are checked before
-// the first is made; the pages are then made one by one.
+// any is made; the pages are then made in one change, their bodies after.
 func createMCPDatabasePages(
 	ctx context.Context, app core.App, authority mcpAuthority, dataSourceID string,
 	definitions []notionMCPCreatePageDefinition,
@@ -344,7 +344,7 @@ func createMCPDatabasePages(
 	if err != nil {
 		return notionMCPCreatePagesOutput{}, mcpRefusedUnlessStorage(errMCPPageMissing, err)
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: location.WorkspaceID,
 	}, permissionWorkspaceWrite)
 	if err != nil || workspace.WorkspaceID != location.WorkspaceID {
@@ -403,52 +403,10 @@ func createMCPDatabasePages(
 	}); err != nil {
 		return notionMCPCreatePagesOutput{}, sent.pageError(err)
 	}
-	output := notionMCPCreatePagesOutput{Pages: make([]notionMCPCreatedPage, 0, len(definitions))}
-	for index, definition := range definitions {
-		rowID := newPageID()
-		if err := createNotionDatabaseRowPage(ctx, persistence, notionDatabaseRowPageCreation{
-			Parent: parent, RowID: rowID, MutationID: "mcp-row-create:" + newDiagnosticReference(),
-			Template: templates[index], Presentation: presentations[index],
-			Properties: func(txApp core.App, current notionDatabaseRowPageAuthorization) (notionRequestProperties, error) {
-				values, err := mcpDatabasePageProperties(txApp, authority, current, definition.Properties, sent, nil)
-				return sortedNotionRequestProperties(values), err
-			},
-		}); err != nil {
-			return output, sent.pageError(err)
-		}
-		output.said(index, said[index].answer())
-		if definition.Content != "" {
-			warnings, err := writeMCPCreatedBody(ctx, app, rowID, definition, moved[index])
-			if err != nil {
-				return output, err
-			}
-			output.said(index, warnings)
-		}
-		output.Pages = append(output.Pages, notionMCPCreatedPage{ID: rowID, URL: mcpPageURL(authority, rowID)})
-	}
-	// They share the call's time, as Notion's (mcp_database_pages_created.go).
-	return output, shareMCPCreatedRowsTime(app, output.Pages)
-}
-
-// mcpSentReferences keeps how an agent wrote each page or person a write
-// names, by the Public API ID the planner reads it by, so what stops the
-// write names it as the agent wrote it, as Notion's MCP does (seen
-// 2026-11-10: "not-a-page", mcpInvalidReference).
-type mcpSentReferences map[string]string
-
-// note keeps how the agent wrote what the planner reads as id.
-func (sent mcpSentReferences) note(id, written string) {
-	if sent != nil {
-		sent[id] = strings.TrimSpace(written)
-	}
-}
-
-// as is id as the agent wrote it.
-func (sent mcpSentReferences) as(id string) string {
-	if written, ok := sent[id]; ok && written != "" {
-		return written
-	}
-	return id
+	// All of them in one change, their bodies after (mcp_database_pages_rows.go).
+	return makeMCPDatabaseRows(ctx, app, persistence, authority, parent, location.ID, definitions, mcpDatabaseRowsPlan{
+		templates: templates, presentations: presentations, moved: moved, sent: sent, said: said,
+	})
 }
 
 // mcpToolErrorKind is whether err is one of the kinds an MCP tool answers

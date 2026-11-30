@@ -26,6 +26,7 @@
   "editFiles": "แก้ไขไฟล์ {{name}}",
   "editFilesProperty": "แก้ไขพร็อพเพอร์ตี้ไฟล์",
   "filesSheetTitle": "พร็อพเพอร์ตี้ไฟล์",
+  "notANumber": "ค่านี้ไม่ใช่ตัวเลข",
   "editMultiSelect": "แก้ไขแบบเลือกหลายรายการ {{name}}",
   "editMultiSelectProperty": "แก้ไขพร็อพเพอร์ตี้แบบเลือกหลายรายการ",
   "editPeople": "แก้ไขผู้คน {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "ล้าง",
   "endTime": "เวลาสิ้นสุด",
+  "invalidDate": "วันที่ไม่ถูกต้อง",
+  "invalidTime": "เวลาไม่ถูกต้อง",
   "now": "ตอนนี้",
   "dateFormat": {
     "label": "รูปแบบวันที่",
@@ -197,7 +200,7 @@
     "archived": "หน้าที่เก็บถาวรเท่านั้น"
   },
   "pagesPick": "เลือกหน้า",
-  "pagesChosen": "เลือกแล้ว {{count}}",
+  "pagesChosen_other": "เลือกแล้ว {{count}}",
   "pagesMore": "เลือกอีก",
   "pagesChosenOne": "เลือกแล้ว",
   "pagesChange": "เปลี่ยนแปลงตัวเลือก",

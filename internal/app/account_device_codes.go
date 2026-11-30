@@ -20,7 +20,10 @@ import (
 // until it is cut off — its token changes as it is used, out of sight, so an
 // old copy of it stops working (auth_session_token_rotation.go) — and
 // carries the second factor of the device that made its code. Failed tries are limited by address and across the server,
-// so no code can be guessed in its ten minutes.
+// so no code can be guessed while it lasts: ten minutes, or the week of an
+// administrator's link for a person to choose their password, whose 200
+// failed tries an hour across the server come to one in about 30 million of
+// the codes there are.
 
 const (
 	// Digits only, so that a phone opens its number pad for them: a page
@@ -162,10 +165,18 @@ func createAccountDeviceCode(event *core.RequestEvent) error {
 // for the server's command line) and carrying secondFactor. Its address is
 // at origin, or none where the server's address isn't known.
 func issueAccountDeviceCode(app core.App, ownerID, issuedBy, secondFactor, origin string) (accountDeviceCodeResponse, error) {
+	return issueAccountDeviceCodeLasting(app, ownerID, issuedBy, secondFactor, origin, deviceCodeLifetime)
+}
+
+// issueAccountDeviceCodeLasting is issueAccountDeviceCode's code lasting
+// lifetime: an administrator's link for a person to choose their password
+// lasts a week (administrator_account_links.go), as handing a link over by
+// mail or a message takes longer than ten minutes.
+func issueAccountDeviceCodeLasting(app core.App, ownerID, issuedBy, secondFactor, origin string, lifetime time.Duration) (accountDeviceCodeResponse, error) {
 	code := security.RandomStringWithAlphabet(deviceCodeLength, deviceCodeAlphabet)
 	now := time.Now().UTC()
 	response := accountDeviceCodeResponse{
-		ID: "ldc_" + security.RandomString(20), Code: deviceCodeShown(code), ExpiresAt: now.Add(deviceCodeLifetime).UnixMilli(),
+		ID: "ldc_" + security.RandomString(20), Code: deviceCodeShown(code), ExpiresAt: now.Add(lifetime).UnixMilli(),
 	}
 	if origin != "" {
 		response.URL = origin + deviceCodePagePath + deviceCodeShown(code)
@@ -217,7 +228,8 @@ func joinWithDeviceCode(event *core.RequestEvent) error {
 	}
 	metadata := browserSessionMetadataFromEvent(event)
 	limiter := deviceCodeLimiterOf(event.App)
-	address := "address:" + requestLimitAddress(event.RealIP())
+	// Behind an address a container hides, by browser: one person's wrong codes don't stop the office's (request_limits.go).
+	address := requestLimitClient(event)
 	now := time.Now()
 	if admitted, _ := limiter.byAddress.admit(address, now); !admitted {
 		return deviceCodeAPIError(event, errDeviceCodeLimited)
@@ -237,8 +249,11 @@ func joinWithDeviceCode(event *core.RequestEvent) error {
 				ID           string `db:"id"`
 				OwnerID      string `db:"owner_id"`
 				SecondFactor string `db:"second_factor"`
+				IssuedBy     string `db:"issued_by"`
+				Lifetime     int64  `db:"lifetime"`
 			}{}
-			err := txApp.DB().NewQuery(`SELECT [[id]], [[owner_id]], [[second_factor]] FROM {{leafen_account_device_codes}}
+			err := txApp.DB().NewQuery(`SELECT [[id]], [[owner_id]], [[second_factor]], [[issued_by]],
+				[[expires_at]] - [[created_at]] AS [[lifetime]] FROM {{leafen_account_device_codes}}
 				WHERE [[code_hash]] = {:hash} AND [[used_at]] = 0 AND [[expires_at]] > {:now}`).
 				Bind(dbx.Params{"hash": mcpTokenHash(code), "now": nowMillis}).One(&stored)
 			if errors.Is(err, sql.ErrNoRows) {
@@ -252,9 +267,14 @@ func joinWithDeviceCode(event *core.RequestEvent) error {
 				return refusedUnlessStorage(errDeviceCodeInvalid, err)
 			}
 			ownerID = user.Id
+			// An administrator's first link signs in where only a registered device is refused (account_link_sign_in.go).
+			method, err := deviceCodeSignInMethod(txApp, user.Id, stored.IssuedBy, stored.Lifetime)
+			if err != nil {
+				return err
+			}
 			session, err = issueAuthenticatedBrowserSessionInTransaction(
 				// At its account's limit, the person may end its oldest sign-in for this one, as signing in by password does.
-				txApp, user, metadata, input.ReplaceOldestSession, authSessionMethodDevice, "", stored.SecondFactor,
+				txApp, user, metadata, input.ReplaceOldestSession, method, "", stored.SecondFactor,
 			)
 			if err != nil {
 				return err

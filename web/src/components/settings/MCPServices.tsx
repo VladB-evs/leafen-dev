@@ -11,6 +11,7 @@ import table from "./DeveloperSettings.module.css";
 import styles from "./SettingsItemRows.module.css";
 import { openServiceSignInWindow, signInServiceIn } from "./mcpServiceSignIn";
 import { RowNotice } from "./SettingsRowNotice";
+import { nameInitial } from "@/lib/nameInitial";
 
 // The person's own outside services in the settings' "연결": each connected
 // once to Leafen by its remote MCP address — as Notion's "사용자 지정 MCP
@@ -175,7 +176,7 @@ export function MCPServiceRows({ session, services, onChanged, onReconnect, onMa
       {services.map((service) => (
         <Fragment key={service.id}>
           <div className={styles.row} data-mcp-service={service.id} data-status={service.status}>
-            <span className={styles.icon} aria-hidden="true">{serviceName(service).slice(0, 1).toUpperCase()}</span>
+            <span className={styles.icon} aria-hidden="true">{nameInitial(serviceName(service))}</span>
             <span className={styles.text}>
               <strong>{serviceName(service)}</strong>
               <span>{[t("mcpService.kind"), shortAddress(service.url), status(service)].join(" · ")}</span>

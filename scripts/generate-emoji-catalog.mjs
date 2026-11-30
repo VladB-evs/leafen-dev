@@ -2,10 +2,14 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { eachOnce, emoticonsOf, tagsOf } from './emoji-search-words.mjs'
+
 // The emoji picker's catalog, drawn from emojibase-data (MIT; Unicode CLDR
 // names): every emoji up to the version Notion's picker offers, in Notion's
 // picker groups and order, with its Korean and English names and search
-// words and, where it has them, its five skin tones. Notion's English words
+// words and, where it has them, its five skin tones. The other screen
+// languages' names and words are tables of their own
+// (generate-emoji-names.mjs), each read only on its own screen. Notion's English words
 // beyond CLDR's are iamcal's emoji-data name and short names
 // (emoji-datasource, MIT: "tornado", "tornado_cloud") and emojilib's name
 // and keywords (MIT). Notion's picker finds by emojilib 3.0.0's (read
@@ -15,20 +19,21 @@ import { fileURLToPath } from 'node:url'
 // 103 to its 68, "ok" 85 to its 73), Korean ones the same: a difference on
 // purpose, as the latest emoji set is the one kept. Each
 // emoji's words are listed in the order Notion's emoji search ranks by (its
-// code, read 2026-11-02, and its lists, 2026-11-16 and 2026-11-17): the
-// Korean name and words, emoticons, iamcal's name, the short names, the
-// English name and words, emoticons, emojilib's name, the few Notion has
-// that no list here gives (NOTION_WORDS), then emojilib's other words — so
-// a filter finds what Notion's finds in its order (typed 2026-11-17: "sun"
-// 23, "rain" 26, "heart" 37, "ok" 73, "blue" 94, "tt" 166, "flag" 275,
-// "man" 258, "t_" 1741, "o" 1732, "a" 1808, each in Notion's order). As
-// Notion's own lists are (its Korean and English emoji words, read
-// 2026-11-16), the Korean words are the name, its words in the root
-// collation's order (a jamo word such as "ㅎㅎ" among the syllables it
-// spells, Latin first) and the emoticons; the English ones, kept as its
-// search reads a filter ("upside down face", "- -"), repeat the emoticons
-// after the English words; each list holds a word once. The picker loads it only
-// when it opens.
+// code, read 2026-11-02, and its lists, 2026-11-16 and 2026-11-17): on a
+// Korean screen the Korean name and words, emoticons, then iamcal's name,
+// the short names, the English name and words, emoticons, emojilib's name,
+// the few Notion has that no list here gives (NOTION_WORDS), then emojilib's
+// other words — so a filter finds what Notion's finds in its order (typed
+// 2026-11-17: "sun" 23, "rain" 26, "heart" 37, "ok" 73, "blue" 94, "tt" 166,
+// "flag" 275, "man" 258, "t_" 1741, "o" 1732, "a" 1808, each in Notion's
+// order). The two lists are kept apart: an English screen reads the English
+// one alone, another language's screen its own before it. As Notion's own
+// lists are (its Korean and English emoji words, read 2026-11-16), the
+// Korean words are the name, its words in the root collation's order (a jamo
+// word such as "ㅎㅎ" among the syllables it spells, Latin first) and the
+// emoticons; the English ones, kept as its search reads a filter ("upside
+// down face", "- -"), repeat the emoticons after the English words; each
+// list holds a word once. The picker loads it only when it opens.
 //
 // Usage: node scripts/generate-emoji-catalog.mjs [--check]
 
@@ -166,59 +171,13 @@ function iamcalNames() {
   return new Map(data.map((entry) => [entry.unified.replaceAll('-FE0F', ''), { name: entry.name?.toLowerCase(), shortNames: entry.short_names }]))
 }
 
-// Notion's emoticons are emojibase's, except that ":D" is 😀's rather than
-// 😄's (its Korean and English words, read 2026-11-16).
-const EMOTICON_OWNERS = new Map([[':D', '1F600']])
-const rootOrder = new Intl.Collator('en')
-
-function emoticonsOf(entry) {
-  const own = (Array.isArray(entry.emoticon) ? entry.emoticon : entry.emoticon ? [entry.emoticon] : [])
-    .filter((emoticon) => (EMOTICON_OWNERS.get(emoticon) ?? entry.hexcode) === entry.hexcode)
-  const given = [...EMOTICON_OWNERS].filter(([, owner]) => owner === entry.hexcode).map(([emoticon]) => emoticon)
-  return [...own, ...given.filter((emoticon) => !own.includes(emoticon))]
-}
-
-// A word as Notion's lists keep it, and as its search reads a filter
-// (emojiSearchText in emojiCatalogModel.ts): lowercase, each "_" a space, a
-// "-" before a letter a space ("upside down face"), one ending a word after
-// a letter or number dropped, spaces run together ("-_-": "- -").
-function searchText(word) {
-  return word.toLowerCase().replace(/_/g, ' ').replace(/([a-z0-9])-$/g, '$1').replace(/-([a-z])/g, ' $1')
-    .replace(/\s+/g, ' ').trim()
-}
-
-// Words as Notion's lists keep them, each once, in their order.
-function eachOnce(words) {
-  return [...new Set(words.filter(Boolean).map(searchText).filter(Boolean))]
-}
-
-// A flag's region code, which emojibase gives a country's or region's flag
-// as a word ("AC" for 🇦🇨, "gbeng" for 🏴󠁧󠁢󠁥󠁮󠁧󠁿): its regional indicator or tag
-// letters.
-function regionCode(entry) {
-  return String.fromCodePoint(...entry.hexcode.split('-').map((hex) => Number.parseInt(hex, 16)).flatMap((point) => {
-    if (point >= 0x1F1E6 && point <= 0x1F1FF) return [point - 0x1F1E6 + 0x61]
-    if (point >= 0xE0061 && point <= 0xE007A) return [point - 0xE0000]
-    return []
-  }))
-}
-
-// An emoji's words in the root collation's order, a flag's region code left
-// out as Notion's lists leave it (read 2026-11-17; typed: "tt" finds 🇹🇹
-// beside 🇰🇳 and 🇾🇹 in their order, "flag" every country's flag but the
-// ten with a short name of their own ("jp") at one rank).
-function tagsOf(entry) {
-  const code = regionCode(entry)
-  return (entry.tags ?? []).filter((tag) => !code || tag.toLowerCase() !== code).sort(rootOrder.compare)
-}
-
-// An emoji's search words in their ranking order: its Korean list, then its
-// English one — iamcal's name and short names (around them the few names
-// NOTION_FIRST and NOTION_NAMES give), the English name, its words in the
-// root collation's order ("o’clock" before "one", as Notion's), the
-// emoticons, emojilib's name, Notion's own words, then emojilib's other
-// words. A short name reads as a filter does ("tornado cloud", "flag us",
-// and "-1" kept).
+// An emoji's search words in their ranking order, its Korean list and its
+// English one apart — the English: iamcal's name and short names (around
+// them the few names NOTION_FIRST and NOTION_NAMES give), the English name,
+// its words in the root collation's order ("o’clock" before "one", as
+// Notion's), the emoticons, emojilib's name, Notion's own words, then
+// emojilib's other words. A short name reads as a filter does ("tornado
+// cloud", "flag us", and "-1" kept).
 function searchWords(entry, en, iamcal, lib) {
   const plain = entry.emoji.replaceAll('\uFE0F', '')
   const emoticons = emoticonsOf(entry)
@@ -229,7 +188,7 @@ function searchWords(entry, en, iamcal, lib) {
     en.label, ...tagsOf(en), ...emoticons, ...(NOTION_EMOTICONS.get(plain) ?? []), lib?.name,
     ...(NOTION_WORDS.get(plain) ?? []), ...(lib?.keywords ?? []).filter((word) => !leftOut.includes(word)),
   ]
-  return [...eachOnce(korean), ...eachOnce(english)]
+  return [eachOnce(korean), eachOnce(english)]
 }
 
 // emojibase writes U+FE0F after emoji that show as emoji anyway (👍️).
@@ -262,7 +221,7 @@ function catalog() {
       .sort((left, right) => left.tone - right.tone)
     const row = [
       qualified(entry.emoji), group, entry.label, en.label,
-      searchWords(entry, en, iamcal.get(entry.hexcode.replaceAll('-FE0F', '')), keywords.get(entry.emoji.replaceAll('\uFE0F', ''))),
+      ...searchWords(entry, en, iamcal.get(entry.hexcode.replaceAll('-FE0F', '')), keywords.get(entry.emoji.replaceAll('\uFE0F', ''))),
     ]
     if (tones.length === 5 && tones.every((skin, index) => skin.tone === index + 1)) {
       row.push(tones.map((skin) => qualified(skin.emoji)))

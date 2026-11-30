@@ -116,14 +116,14 @@
   margin-top: 4px;
 }
 
-.endpointOpen > span {
+.endpointOpenText {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
-.endpointOpen > span > span {
+.endpointOpenText > span {
   color: var(--text-secondary);
   font-size: 12px;
 }

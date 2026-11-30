@@ -17,6 +17,8 @@
   "replyCount_one": "{{count}} תשובה",
   "replyCount_two": "{{count}} תשובות",
   "replyCount_other": "{{count}} תשובות",
-  "replyCountMore": "{{count}}+ תשובות",
+  "replyCountMore_one": "{{count}}+ תשובות",
+  "replyCountMore_two": "{{count}}+ תשובות",
+  "replyCountMore_other": "{{count}}+ תשובות",
   "discussion": "דיון"
 }

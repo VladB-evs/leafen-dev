@@ -184,22 +184,9 @@ func (r *durableJobRunner) createWorkspaceArchivePages(
 			page.Id = definition.ID
 			page.Set("owner", authorization.OwnerID)
 			page.Set("workspace", authorization.WorkspaceID)
-			teamspaceID := ""
-			if definition.ParentID != "" {
-				parent, err := txApp.FindRecordById(pagesCollection, definition.ParentID)
-				if err != nil || parent.GetString("workspace") != authorization.WorkspaceID {
-					if err != nil {
-						return err
-					}
-					return workspaceImportStateError()
-				}
-				teamspaceID = parent.GetString("teamspace_id")
-			} else if definition.TeamspaceID != "" {
-				if teamspaceID, err = workspaceImportArchivePageTeamspaceID(
-					txApp, authorization.WorkspaceID, definition, teamspaces,
-				); err != nil {
-					return err
-				}
+			teamspaceID, err := workspaceImportArchivePagePlace(txApp, current.Owner, authorization.WorkspaceID, definition, teamspaces)
+			if err != nil {
+				return err
 			}
 			page.Set("teamspace_id", teamspaceID)
 			page.Set("title", definition.Title)

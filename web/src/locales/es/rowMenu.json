@@ -47,8 +47,6 @@
     "duplicateWithContent": "Duplicar con contenido",
     "duplicateWithoutContent": "Duplicar sin contenido",
     "duplicateToPrivate": "Duplicar en Privado",
-    "duplicateToWorkspace": "Duplicar a",
-    "duplicateTo": "Duplicar a",
     "unlockForMe": "Desbloquear para mí",
     "lockForMeAgain": "Bloquear de nuevo para mí",
     "suggestEdits": "Sugerir ediciones",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Registro de lecturas",
     "send": "Enviar"
+  },
+  "dimmed": {
+    "copyContents": "Un invitado sin acceso completo no puede copiar el contenido de esta página.",
+    "export": "Un invitado sin acceso completo no puede exportar esta página.",
+    "move": "Mover esta página requiere acceso completo a ella.",
+    "trash": "Mover esta página a la Papelera requiere acceso de edición a la página que está encima."
   },
   "customize": {
     "pageComments": "Debates de la página",
@@ -92,6 +96,8 @@
     "subscribedRepliesAndMentions": "Suscrito a respuestas y menciones",
     "copiedLink": "El enlace de la página se copió al portapapeles",
     "couldntChangeIcon": "No se pudo cambiar el ícono",
+    "couldntChangeCover": "No se pudo cambiar la portada",
+    "couldntChangePageStyle": "No se pudo cambiar el estilo de la página",
     "couldntCopyLink": "No se pudo copiar el enlace",
     "couldntUpdateFavorites": "No se pudieron actualizar los favoritos",
     "couldntDuplicatePage": "No se pudo duplicar la página",
@@ -162,6 +168,7 @@
     "removeTitle": "Eliminar {{name}}",
     "removeDetail": "{{name}} se desconectará de esta página. ¿Continuar?",
     "removeConfirm": "Confirmar",
+    "added": "Ahora {{name}} se aplica a esta página y a las páginas que contiene.",
     "unlinkInheritedTitle": "¿Desconectar {{name}} y dejar de seguir el uso compartido de la página principal?",
     "unlinkInheritedDetail": "Esta página dejará de seguir los ajustes de uso compartido de la página principal y mantendrá los suyos. Un administrador aún puede restaurar los de la página principal más adelante.",
     "unlinkInheritedConfirm": "Desconectar y desvincular",

@@ -18,7 +18,8 @@
     "Apps": "Uygulamalar"
   },
   "itemStatus": "{{label}}, {{total}} öğeden {{position}}. Eklemek için Enter tuşuna basın.",
-  "listStatus": "{{total}} blok komutu kullanılabilir",
+  "listStatus_one": "{{count}} blok komutu mevcut",
+  "listStatus_other": "{{count}} blok komutu mevcut",
   "noBlocks": "Blok bulunamadı",
   "noBlocksFor": "“{{query}}” için blok bulunamadı",
   "inlineEmoji": "Emoji",

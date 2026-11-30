@@ -48,17 +48,9 @@ func newCredentialBroker() *CredentialBroker {
 // that server's address can change.
 const localProfile = "local"
 
-// profileAccount checks that a profile is an http(s) origin, or the app's
-// own server's, and names its item. A development build pointed at other
-// data keeps its own server's sign-in apart.
-func profileAccount(profile string) (string, error) {
-	if profile == localProfile {
-		if dir := os.Getenv(localDataDirEnvironment); dir != "" {
-			sum := sha256.Sum256([]byte(dir))
-			return localProfile + ":" + hex.EncodeToString(sum[:6]), nil
-		}
-		return localProfile, nil
-	}
+// profileOrigin checks that a profile is a Leafen server's http(s) origin
+// and gives it as one.
+func profileOrigin(profile string) (string, error) {
 	parsed, err := url.Parse(profile)
 	if err != nil || len(profile) > 512 || (parsed.Scheme != "https" && parsed.Scheme != "http") ||
 		parsed.Host == "" || parsed.User != nil || (parsed.Path != "" && parsed.Path != "/") ||
@@ -66,6 +58,34 @@ func profileAccount(profile string) (string, error) {
 		return "", errCredentialProfile
 	}
 	return parsed.Scheme + "://" + parsed.Host, nil
+}
+
+// profileAccount checks that a profile is an http(s) origin, or the app's
+// own server's, and names its item.
+func profileAccount(profile string) (string, error) {
+	if profile == localProfile {
+		return appItemAccount(localProfile), nil
+	}
+	origin, err := profileOrigin(profile)
+	if err != nil {
+		return "", err
+	}
+	return appItemAccount(origin), nil
+}
+
+// appItemAccount names one of the app's items in the platform's secret
+// storage. A development build pointed at other data keeps all of its items
+// apart — its own server's sign-in, other servers' and its proxy's password —
+// by the data folder's digest after the name: two such builds of one person,
+// on one computer, otherwise shared another server's sign-in, and each
+// signed the other out. The person's own app sets no data folder, so its
+// items keep their plain names.
+func appItemAccount(name string) string {
+	if dir := os.Getenv(localDataDirEnvironment); dir != "" {
+		sum := sha256.Sum256([]byte(dir))
+		return name + ":" + hex.EncodeToString(sum[:6])
+	}
+	return name
 }
 
 // Load gives a profile's kept sign-in, or "" when none is kept.

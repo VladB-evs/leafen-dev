@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { i18next } from "@/i18n";
 import { logProductError } from "@/lib/safeErrorLog";
 import { enterpriseDLPErrorCodes } from "@/enterpriseDLPWire.generated";
@@ -9,6 +10,7 @@ import { isDiagnosticReference, messageWithDiagnosticReference } from "./diagnos
 import { isSignedOutResponse } from "@/lib/signedOutResponse";
 import { isPageBusyRefusal, pageBusyNoticeKey } from "./pageBusy";
 import { optionRefusalText } from "./productErrorOptionMeaning";
+import { heldRefusalText } from "./productErrorHeldMeaning";
 import { serverDiskRefusalText } from "./serverDiskRefusal";
 import { errorField } from "./errorField";
 
@@ -108,10 +110,13 @@ export function isServerUnreachable(error: unknown) {
  * message is the transport's English with a reference ("Leafen request
  * failed (409).", the reference going to the log where it was made) or a
  * script's, so it shows only when it was written for them (LocalizedError);
- * else the caller's line for what failed.
+ * else the caller's line for what failed. A change the server didn't answer
+ * promises to show what it holds once connected only where the caller's
+ * screen reads it again then (`readsAgain`, settingsNoAnswerText); else it
+ * says to try again once connected.
  */
-export function userErrorText(error: unknown, fallback: string) {
-  const known = knownErrorText(error);
+export function userErrorText(error: unknown, fallback: string, readsAgain = false) {
+  const known = knownErrorText(error, readsAgain);
   if (known !== null) return known;
   const code = errorField(error, "code");
   if (!(typeof code === "string" && code.startsWith("LEAFEN_")) && messageText(error).trim()) {
@@ -121,9 +126,9 @@ export function userErrorText(error: unknown, fallback: string) {
 }
 
 /** What the failure was, when it is one known to say in the reader's words. */
-function knownErrorText(error: unknown): string | null {
+function knownErrorText(error: unknown, readsAgain = false): string | null {
   if (error instanceof LocalizedError) return error.message;
-  const noAnswer = settingsNoAnswerText(error);
+  const noAnswer = settingsNoAnswerText(error, i18next.t, readsAgain);
   if (noAnswer !== null) return noAnswer;
   // Refused for now — busy, short of memory — once asked again long enough: no limit of the reader's (lib/serverBusy.ts).
   if (isRefusedForNow(error)) return i18next.t("common:serverBusy");
@@ -141,6 +146,9 @@ function knownErrorText(error: unknown): string | null {
   // A refused change of a column's options says why, as the product's errors say it.
   const optionRefusal = optionRefusalText(code);
   if (optionRefusal) return optionRefusal;
+  // What it changes is in the trash or locked: restore or unlock it, then try again (productErrorHeldMeaning.ts).
+  const held = heldRefusalText(code);
+  if (held) return held;
   // A refusal for the server's disk says which — too full or too small — and what to do, to whoever asked.
   const disk = serverDiskRefusalText(error);
   if (disk !== null) return disk;
@@ -173,13 +181,24 @@ export function onSettingsNoAnswer(listener: (said: SettingsNoAnswer) => void) {
  * (its control what the server last said); a read is said in place of what
  * it would have shown. The window reads the section again once the server
  * answers, and the words say so. Without the window, the caller says it as
- * before. Null for any other failure.
+ * before, and a change's words promise that read only where the caller's
+ * screen does it (`readsAgain`): one that doesn't — a first setup's restore,
+ * the account's first steps, and most screens outside the settings window
+ * (its apps, developer and import pages, the share window's guest links and
+ * page rules, a teamspace's settings) — says to try again once connected, as
+ * a read's does (2026-11-30: the setup's restore promised a read it never
+ * made, and most screens outside the window that say a change's failure
+ * read nothing again once the server answers, so none promises it unless it
+ * says it does). Null for any other failure.
  */
-export function settingsNoAnswerText(error: unknown): string | null {
+export function settingsNoAnswerText(error: unknown, t: TFunction = i18next.t, readsAgain = false): string | null {
   const write = isUncertainWrite(error);
   if (!write && !isServerUnreachable(error)) return null;
-  if (noAnswerListeners.size === 0) return i18next.t(write ? "settingsErrors:writeUncertain" : "settingsErrors:serverUnreachable");
-  const text = i18next.t(write ? "settingsErrors:writeUncertain" : "settingsErrors:readUnanswered");
+  if (noAnswerListeners.size === 0) {
+    if (!write) return String(t("settingsErrors:serverUnreachable"));
+    return String(t(readsAgain ? "settingsErrors:writeUncertain" : "settingsErrors:writeUncertainTryAgain"));
+  }
+  const text = String(t(write ? "settingsErrors:writeUncertain" : "settingsErrors:readUnanswered"));
   for (const listener of [...noAnswerListeners]) listener({ text, write });
   return write ? "" : text;
 }
@@ -194,8 +213,9 @@ export function userFailureText(
   error: unknown,
   fallback: string,
   referenceLabel = i18next.t("productErrors:labels.reference"),
+  readsAgain = false,
 ) {
-  const text = userErrorText(error, fallback);
+  const text = userErrorText(error, fallback, readsAgain);
   // A change the settings window says has nothing here (settingsNoAnswerText).
   if (!text) return text;
   const reference = errorField(error, "reference");
@@ -226,8 +246,8 @@ export function dlpWriteRefusal(error: unknown): string | null {
 }
 
 /** userErrorText for a refused write: a DLP refusal says what dlpWriteRefusal does. */
-export function writeRefusalText(error: unknown, fallback: string) {
-  return dlpWriteRefusal(error) ?? userErrorText(error, fallback);
+export function writeRefusalText(error: unknown, fallback: string, readsAgain = false) {
+  return dlpWriteRefusal(error) ?? userErrorText(error, fallback, readsAgain);
 }
 
 export function userErrorToast(error: unknown, fallback: string) {
@@ -237,8 +257,8 @@ export function userErrorToast(error: unknown, fallback: string) {
   return isServerUnreachable(error) ? null : userErrorText(error, fallback);
 }
 
-export function settingsErrorMessage(error: unknown, fallback: string) {
-  return userErrorText(error, fallback);
+export function settingsErrorMessage(error: unknown, fallback: string, readsAgain = false) {
+  return userErrorText(error, fallback, readsAgain);
 }
 
 /**
@@ -252,5 +272,5 @@ export function writeUncertainMark(text: string | null | undefined) {
 
 /** Whether words shown are those of a change whose outcome isn't known. */
 export function isWriteUncertainText(text: string | null | undefined) {
-  return Boolean(text) && text === i18next.t("settingsErrors:writeUncertain");
+  return Boolean(text) && (text === i18next.t("settingsErrors:writeUncertain") || text === i18next.t("settingsErrors:writeUncertainTryAgain"));
 }

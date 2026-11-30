@@ -59,7 +59,7 @@ export function PeopleDatabaseMenu({ anchor, session, workspaceId, pageId, updat
       <div ref={ref} className={`${rowMenuStyles.menu} ${rowMenuStyles.hangingMenu}`} data-people-actions-menu onPointerMove={pageMenu.onPointerMove}
         style={{ width: 256, ...(place ? popoverPlacementStyle(place) : { visibility: "hidden" }) } as CSSProperties}>
         <NativeActionMenu aria-label={t("topBar:moreActions", { pageTitle: title })}
-          renderEmptyState={() => <p className={rowMenuStyles.menuEmpty}>{t("rowMenu:noResults")}</p>}>
+          nothingFound={<p className={rowMenuStyles.menuEmpty}>{t("rowMenu:noResults")}</p>}>
           <NativeMenuSection aria-label={t("rowMenu:searchActions")}><NativeMenuHeader>
             <PageActionSearch className={rowMenuStyles.actionSearch} label={t("rowMenu:searchPageActions")} value={query} inputRef={searchRef}
               marker="people-menu-search" onChange={setQuery} />

@@ -26,6 +26,7 @@
   "editFiles": "ویرایش فایل‌های {{name}}",
   "editFilesProperty": "ویرایش ویژگی فایل‌ها",
   "filesSheetTitle": "ویژگی فایل‌ها",
+  "notANumber": "این یک عدد نیست",
   "editMultiSelect": "ویرایش انتخاب چندگانه {{name}}",
   "editMultiSelectProperty": "ویرایش ویژگی انتخاب چندگانه",
   "editPeople": "ویرایش افراد {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "پاک کردن",
   "endTime": "زمان پایان",
+  "invalidDate": "تاریخ نامعتبر",
+  "invalidTime": "زمان نامعتبر",
   "now": "اکنون",
   "dateFormat": {
     "label": "قالب تاریخ",
@@ -205,7 +208,8 @@
     "archived": "فقط صفحه‌های بایگانی‌شده"
   },
   "pagesPick": "انتخاب صفحه",
-  "pagesChosen": "{{count}} انتخاب‌شده",
+  "pagesChosen_one": "{{count}} انتخاب شده",
+  "pagesChosen_other": "{{count}} انتخاب شده",
   "pagesMore": "انتخاب بیشتر",
   "pagesChosenOne": "انتخاب شد",
   "pagesChange": "تغییر انتخاب",

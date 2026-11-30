@@ -392,6 +392,7 @@ func slackNotificationText(app core.App, userID string, item storedNotificationE
 	if err != nil {
 		return "", err
 	}
+	item = notificationItemSuggested(app, item)
 	lines := []string{notificationEmailHeadline(language, item, notificationEmailItemActor(language, actors, item))}
 	if preview := notificationEmailLine(notificationLineAsItStands(item.Preview, item.PreviewSpans, language, accountLocation(app, userID), time.Now()), notificationEmailPreviewRunes); preview != "" {
 		lines = append(lines, preview)

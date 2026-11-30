@@ -208,6 +208,10 @@ func validateBrowserSession(event *core.RequestEvent) error {
 			"session-validation", "SESSION_AUTHORITY_READ_FAILED", err,
 		)
 	}
+	// An account's first link reaches only its first steps until they're done (account_link_sign_in.go).
+	if refused, err := refuseHeldAccountLinkCall(event, token.Method); refused {
+		return err
+	}
 	event.Set(authSessionRequestKey, sessionID)
 	// A failed renewal leaves the sign-in as it was; the request goes on.
 	if err := renewBrowserSession(event, sessionID, token); err != nil {
@@ -377,15 +381,17 @@ func listAuthSessions(event *core.RequestEvent) error {
 	result := make([]authSessionResponse, 0, len(rows))
 	for _, row := range rows {
 		result = append(result, authSessionResponse{
-			ID:           row.ID,
-			CreatedAt:    time.UnixMilli(row.CreatedAt).UTC().Format(time.RFC3339Nano),
-			LastUsedAt:   time.UnixMilli(row.LastUsedAt).UTC().Format(time.RFC3339Nano),
-			UserAgent:    row.UserAgent,
-			IP:           row.IP,
-			Country:      deviceCountry(row.IP),
-			Current:      row.ID == currentID,
-			SecondFactor: row.SecondFactor,
-			Registered:   row.SignInMethod == authSessionMethodDevice,
+			ID:         row.ID,
+			CreatedAt:  time.UnixMilli(row.CreatedAt).UTC().Format(time.RFC3339Nano),
+			LastUsedAt: time.UnixMilli(row.LastUsedAt).UTC().Format(time.RFC3339Nano),
+			UserAgent:  row.UserAgent,
+			IP:         row.IP,
+			// A container's gateway: the person's address was hidden (container_gateway_address.go).
+			AddressHidden: clientAddressHidden(row.IP),
+			Country:       deviceCountry(row.IP),
+			Current:       row.ID == currentID,
+			SecondFactor:  row.SecondFactor,
+			Registered:    row.SignInMethod == authSessionMethodDevice,
 		})
 	}
 	return event.JSON(http.StatusOK, result)

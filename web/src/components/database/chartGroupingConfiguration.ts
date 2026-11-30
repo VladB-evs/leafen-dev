@@ -5,6 +5,7 @@ import { formulaPropertyTypes } from "./formulaPropertyTypes";
 import { CHART_DATE_TYPES } from "./chartViewSettings";
 import { isRollupDateResult } from "./computedDateValue";
 import { NUMERIC_ROLLUP_FUNCTIONS } from "./databaseFilterLabels";
+import { rollupShowsValues } from "./rollupPolicy";
 
 /** What a formula gives, a list's items' kind for a list: "number", "date", "text", "checkbox" and the like. */
 export function chartFormulaValueType(property: DbProperty, properties: readonly DbProperty[]) {
@@ -36,7 +37,8 @@ export function chartNumberAxis(property: DbProperty | undefined, properties: re
   if (property.type === "number") return true;
   if (property.type === "formula") return chartFormulaValueType(property, properties) === "number";
   const rollupFunction = (property.config as { rollupFunction?: unknown } | undefined)?.rollupFunction;
-  return property.type === "rollup" && typeof rollupFunction === "string" && NUMERIC_ROLLUP_FUNCTIONS.has(rollupFunction);
+  return property.type === "rollup" && typeof rollupFunction === "string" && NUMERIC_ROLLUP_FUNCTIONS.has(rollupFunction)
+    && !rollupShowsValues(property.config as Parameters<typeof rollupShowsValues>[0]);
 }
 
 /**

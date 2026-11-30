@@ -294,6 +294,15 @@ func readLibraryPagesRoute(event *core.RequestEvent) error {
 			if row.Row.UntitledName, err = databaseUntitledRowNameFor(event.Request.Context(), event.App, user.Id, authority.DataSourceID); err != nil {
 				return pageVisitFailure(event, err)
 			}
+			// A row whose database the reader doesn't open — one shared with
+			// them alone — opens at its own address, not in its database.
+			if !authority.Template {
+				_, closed := pageAccessDespiteHold(authorizePageAccessRole(event.App, user.Id, authority.ContainerPageID, pageAccessRoleView))
+				if closed != nil && !isPermissionDenied(closed) {
+					return pageVisitFailure(event, closed)
+				}
+				row.Row.DatabaseClosed = closed != nil
+			}
 			// A People row names its person, whose profile it opens as from the
 			// first frame, not through People's own page (usePersonRowPage).
 			if !authority.Template {

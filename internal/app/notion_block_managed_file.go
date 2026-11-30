@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 
@@ -17,6 +16,9 @@ type notionBlockFileCapabilityIssuer struct {
 	origin      string
 	secret      string
 	issuedAt    time.Time
+	// lifetime is how long what it issues lasts: the public API's an hour
+	// (notionHostedFileLifetime); 0, the download capability's own.
+	lifetime    time.Duration
 	initialized bool
 }
 
@@ -86,7 +88,7 @@ func newNotionBlockFileCapabilityIssuer(
 	identity notionOAuthBearerIdentity,
 ) *notionBlockFileCapabilityIssuer {
 	return &notionBlockFileCapabilityIssuer{
-		request: request, principalID: identity.PrincipalID, issuedAt: time.Now().UTC(),
+		request: request, principalID: identity.PrincipalID, issuedAt: time.Now().UTC(), lifetime: notionHostedFileLifetime,
 	}
 }
 
@@ -193,17 +195,14 @@ func (issuer *notionBlockFileCapabilityIssuer) managedFileCapability(
 	if err := issuer.initialize(app); err != nil {
 		return "", "", err
 	}
-	token, expiresAt, err := sealFileDownloadCapabilityToken(
-		issuer.secret, issuer.principalID, record.Id, issuer.issuedAt,
+	token, expiresAt, err := sealFileDownloadCapabilityTokenLasting(
+		issuer.secret, issuer.principalID, record.Id, issuer.issuedAt, issuer.lifetime,
 	)
 	if err != nil {
 		return "", "", err
 	}
-	path := strings.Replace(
-		fileTransferDownloadCapabilityPath, "{token}", url.PathEscape(token), 1,
-	)
-	return issuer.origin + apiRoot + path,
-		time.UnixMilli(expiresAt).UTC().Format(time.RFC3339Nano), nil
+	return notionHostedFileAddress(issuer.origin, token, record.GetString("original_name")),
+		notionHostedFileExpiryTime(expiresAt), nil
 }
 
 func (issuer *notionBlockFileCapabilityIssuer) customEmojiPayload(

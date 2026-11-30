@@ -15,8 +15,10 @@ import { AppSelect } from "@/components/AppSelect";
 import { SettingsSectionTitle } from "@/components/settings/SettingsSectionTitle";
 import { displayDateTime } from "@/lib/displayDate";
 import { useOutsideOpener } from "@/lib/outsideOpener";
+import { useServerSettingsFollow } from "@/lib/serverSettingsEvents";
 import { useCopyNotice } from "@/lib/copyNotice";
 import { ReadFailed } from "../ReadFailed";
+import { QuickAddressNote } from "../remoteAccess/QuickAddressNote";
 
 type TunnelMode = "off" | "tailscale" | "address" | "quick" | "token";
 
@@ -33,6 +35,7 @@ type TunnelStatus = {
   since?: number;
   configured?: string;
   configuredInUse?: boolean;
+  configuredUnreached?: boolean;
   stage?: string;
   /** The packaged app's own server, which answers only its window. */
   localOnly?: boolean;
@@ -59,6 +62,8 @@ type TunnelStatus = {
   addressCheck?: { names?: string[]; notAfter?: number; trusted: boolean; problem?: string };
   /** Off: the outside addresses the server was opened at all the same, through a proxy or forward in front of it. */
   reachedFrom?: { origin: string; lastAt: string }[];
+  /** The hosting platform the server knows it runs on, which serves it from outside while Leafen's own way is off. */
+  platform?: "railway";
   /** Earlier addresses forwarding to the current one, until when. */
   forwards?: {
     from: string; to: string; until: number; kind: "tailscale" | "tls" | "proxy";
@@ -122,6 +127,23 @@ export function AdministratorTunnel({ session }: { session: Session }) {
     });
   }, [read]);
   useEffect(() => { readFirst(); }, [readFirst]);
+
+  // Remote access changed elsewhere while this is open — by an agent, in
+  // another tab, from the command line, or coming up or going down by itself
+  // (lib/serverSettingsEvents.ts): its state is read again in place, and the
+  // way and address too unless the person is choosing others here.
+  const shown = useRef({ status, mode, address, busy });
+  shown.current = { status, mode, address, busy };
+  useServerSettingsFollow(() => {
+    const before = shown.current;
+    if (before.busy) return;
+    void read().then((next) => {
+      const untouched = !before.status || (before.mode === before.status.mode && before.address === before.status.address);
+      if (!next || !untouched || shown.current.busy) return;
+      setMode(next.mode);
+      setAddress(next.address);
+    });
+  });
 
   // The address the server is reached at changed — turned on, given, off:
   // the page takes it at once, for its links and what waits on one
@@ -217,8 +239,16 @@ export function AdministratorTunnel({ session }: { session: Session }) {
   }
 
   const localOnly = Boolean(status?.localOnly);
+  const openedFrom = status?.reachedFrom?.[0]?.origin;
+  // On a platform it knows, "off" is the platform's own address: the
+  // platform serves the server from outside, Leafen opens nothing of its
+  // own (2026-11-29: on Railway it read "끔" and a router's port forward).
+  // The start settings' address is said in its own line under it.
+  const off: [TunnelMode, string, string] = status?.platform === "railway"
+    ? ["off", t("tunnel.offRailway"), !status.configured && openedFrom ? t("tunnel.offRailwayAt", { origin: openedFrom }) : t("tunnel.offRailwayDescription")]
+    : ["off", t("tunnel.off"), openedFrom ? t("tunnel.offReached", { origin: openedFrom }) : t("tunnel.offDescription")];
   const choices: Array<[TunnelMode, string, string]> = [
-    ["off", t("tunnel.off"), status?.reachedFrom?.length ? t("tunnel.offReached", { origin: status.reachedFrom[0].origin }) : t("tunnel.offDescription")],
+    off,
     ["tailscale", t("tunnel.tailscale"), t("tunnel.tailscaleDescription")],
     ["address", t("tunnel.ownAddress"), t("tunnel.ownAddressDescription")],
     ["quick", t("tunnel.quick"), t("tunnel.quickDescription")],
@@ -265,6 +295,9 @@ export function AdministratorTunnel({ session }: { session: Session }) {
         {localOnly ? <p className={styles.settingNote} data-tunnel-local-only>{t("tunnel.localOnly")}</p> : null}
         {status.configured ? <p className={styles.settingNote} data-tunnel-configured={status.configuredInUse ? "in-use" : "kept"}>
           {t(status.configuredInUse ? "tunnel.configured" : "tunnel.configuredKept", { address: status.configured })}</p> : null}
+        {/* That address reaching nothing any more (a platform renamed it): links made with it lead nowhere. */}
+        {status.configured && status.configuredUnreached ? <p className={styles.errorText} role="alert" data-tunnel-configured-unreached>
+          {t("tunnel.configuredUnreached", { address: status.configured })}</p> : null}
       </div> : null}
       {mode === "address" ? (
         <div className={styles.settingRows}>
@@ -404,7 +437,7 @@ export function AdministratorTunnel({ session }: { session: Session }) {
           </p>
         );
       })() : null}
-      {running && status.mode === "quick" ? <p className={styles.organizationMeta}>{t("tunnel.quickChanges")}</p> : null}
+      {running ? <QuickAddressNote address={status.url} className={styles.organizationMeta} block /> : null}
       {/* Why the address isn't open, in the screen's words; the tunnel's own words folded (tunnelFailureLine.ts). */}
       {status?.failure || status?.failureKind ? <>
         <p className={styles.errorText} role={tunnelHeld(status.failureKind) ? "status" : "alert"} data-tunnel-failure={status.failureKind || "unknown"}>

@@ -3,6 +3,7 @@
 import { useProductPagesSelect } from "@/components/product/productPagesStore";
 import { usePageFullAccess, usePageHeldBy } from "@/lib/pageActionAccessContext";
 import { requestReadLogDialog } from "@/lib/readLog";
+import { pageChangeLanded, sayPageChangeFailure } from "@/lib/pageChangeFailureWords";
 import type { ProductStatusSink } from "@/lib/productStatus";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +11,7 @@ import { pageHref } from "@/lib/navigation";
 import { readDatabasePageViews } from "@/lib/databasePageLink";
 import type { NativePageMetadataChange } from "@/lib/nativePageMetadata";
 import { pageDuplicationRefusal, type PageDuplicationOptions } from "@/lib/pageDuplicationService";
-import { offlinePagePinService } from "@/lib/offlinePagePins";
+import { offlinePagePinService } from "@/lib/offlinePagePins"; import { lockedForMeHere } from "@/lib/pageUnlockSession";
 import { pageArchiveRoot, pageLookup } from "@/lib/pageArchive";
 import { createPageAnalyticsPanelService, opensPageUpdates } from "@/lib/pageAnalyticsPanelService";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
@@ -165,7 +166,7 @@ function PageRowMenu({
   const [busy, setBusy] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const databaseBlock = useRowMenuDatabaseBlock({ blockId: inlineDatabase, canEdit, menuRef, onClose, notify });
-  const lockedForMe = databaseBlock ? databaseBlock.lockedForMe : (page.isLocked && !lockForMe?.unlockedForMe) || !canEdit;
+  const lockedForMe = databaseBlock ? databaseBlock.lockedForMe : (lockedForMeHere(page) && !lockForMe?.unlockedForMe) || !canEdit;
   // Moving asks the page's full access, as Notion's does (2026-10-31).
   const fullAccess = usePageFullAccess(page.id, canEdit);
   const [offlinePinned, setOfflinePinned] = useState(false);
@@ -189,8 +190,8 @@ function PageRowMenu({
   // The page's own menu on a page in the trash keeps its updates, export and foot alone (useRowMenuGroups).
   const trashed = variant === "page" && Boolean(pageTrashRoot(page, pageLookup(pages)));
   const archiveState = !archiveRoot ? "active" : archiveRoot.id === page.id ? "archived" : "inherited";
-  // A locked page offers no 보관, as Notion's (seen 2026-11-05); an archived one can still come back.
-  const archiveHiddenByLock = page.isLocked && !lockForMe?.unlockedForMe && archiveState === "active";
+  // A locked page offers no 보관, its sidebar menus neither, as Notion's (seen 2026-11-05, 2026-11-30); an archived one can still come back.
+  const archiveHiddenByLock = lockedForMeHere(page) && !lockForMe?.unlockedForMe && archiveState === "active";
   // A page open in a peek counts the body shown there (pageBodyStats.ts).
   const stats = readDocumentStats?.(page) ?? openPageBodyStats(page.id)
     ?? rowMenuDocumentStats([page.content], page.content ? 1 : 0);
@@ -209,7 +210,7 @@ function PageRowMenu({
     onClose();
   }, [onClose]);
   const { copyLink, copyContents, openMove, moveOpen, setMoveOpen, moveAnchor, openInNewTab, rename, wiki } = useRowMenuSharedHandlers({
-    page, session, anchor, menuRef, hangsFrom, close, notify, runOperation, runPastMenu, onPageChange, onRename,
+    page, pages, session, anchor, menuRef, hangsFrom, close, notify, runOperation, runPastMenu, onPageChange, onRename,
   });
   // "업데이트와 애널리틱스" is for one who may open them (opensPageUpdates) — a page in the trash keeps it, its menu edited by no one — and
   // opens on its updates, as Notion's (seen 2026-10-04): beside the open page from its own menu, else in a window.
@@ -310,8 +311,8 @@ function PageRowMenu({
     const database = exportDatabase && { id: exportDatabase.id, title: exportDatabase.title, workspaceId: page.workspaceId,
       inline: Boolean(inlineDatabase) || exportDatabase.linked === true };
     await adapter.exportMenuChoice(page, database || null, choice, { session, signal });
-    // A file comes down as Notion's does, its window closing with no notice (seen 2026-11-07); a PDF says its print window opened.
-    if (choice.format === "pdf") notify(t("pageExport:printing"), "success");
+    // A file comes down as Notion's does, its window closing with no notice (seen 2026-11-07); a PDF says its print window opened, if one did.
+    if (choice.format === "pdf" && adapter.pdfOpensPrintWindow()) notify(t("pageExport:printing"), "success");
   }
 
   // A database may be duplicated without its rows.
@@ -369,13 +370,12 @@ function PageRowMenu({
     if (next) onPageChange?.({ ...page, inTrash: true, trashedAt: new Date().toISOString() });
     if (next) pushRoute(next);
     runPastMenu(async (signal) => {
-      const result = await onTrashChange(page, true, signal);
-      if (result === false) throw new Error("Page trash mutation failed.");
+      const result = pageChangeLanded(await onTrashChange(page, true, signal));
       await Promise.all(withIt.map((other) => onTrashChange(other, true, signal)));
       return result;
     }, {
-      onFailure: () => {
-        notify(t("rowMenu:toast.couldntMoveToTrash"), "error");
+      onFailure: (error) => {
+        sayPageChangeFailure(notify, error, t("rowMenu:toast.couldntMoveToTrash"));
         if (left) { onPageChange?.(page); pushRoute(left); }
       },
       onSuccess: (result) => {
@@ -387,10 +387,8 @@ function PageRowMenu({
             const controller = new AbortController();
             const restored = await onTrashChange(trashedPage, false, controller.signal);
             await Promise.all(withIt.map((other) => onTrashChange({ ...other, inTrash: true }, false, controller.signal)));
-            if (restored === false) {
-              notify(t("rowMenu:toast.couldntRestorePage"), "error");
-              return;
-            }
+            // Refused, it said why (changePageMetadata).
+            if (restored === false) return;
             if (typeof restored === "object") onPageChange?.(restored);
             if (left) pushRoute(left);
           },
@@ -421,13 +419,9 @@ function PageRowMenu({
     if (!onPageMetadataChange) return;
     const archiving = archiveState === "active";
     runPastMenu(async (signal) => {
-      const result = await onPageMetadataChange(page, { isArchived: archiving }, signal);
-      if (result === false) throw new Error("Page archive mutation failed.");
-      return result;
+      return pageChangeLanded(await onPageMetadataChange(page, { isArchived: archiving }, signal));
     }, {
-      onFailure: () => notify(t(archiving
-        ? "rowMenu:toast.couldntArchivePage"
-        : "rowMenu:toast.couldntUnarchivePage"), "error"),
+      onFailure: (error) => sayPageChangeFailure(notify, error, t(archiving ? "rowMenu:toast.couldntArchivePage" : "rowMenu:toast.couldntUnarchivePage")),
       // An archived page leaves the sidebar, so its notice offers it back as
       // "보관 취소", as Notion's (seen 2026-10-11).
       onSuccess: (result) => {
@@ -438,10 +432,7 @@ function PageRowMenu({
           label: t("rowMenu:actions.unarchive"),
           onClick: async () => {
             const restored = await onPageMetadataChange(archived, { isArchived: false }, new AbortController().signal);
-            if (restored === false) {
-              notify(t("rowMenu:toast.couldntUnarchivePage"), "error");
-              return;
-            }
+            if (restored === false) return;
             if (typeof restored === "object") onPageChange?.(restored);
           },
         });
@@ -494,7 +485,7 @@ function PageRowMenu({
   // Only whether the reader is a guest there: the whole list, new with each edit's time, drew the bar's
   // menu put away again with each line made (2026-11-15, its React Aria menu new each time).
   const guest = useProductPagesSelect((pages) => pages?.workspaces?.find(({ id }) => id === page.workspaceId)?.guest === true);
-  const { editsAbove, copy: guestCopy, leave, rows: guestRows } = useGuestRowMenu({ session, page, pages, guest, canEdit, fullAccess, busy, favoritesList, close });
+  const { editsAbove, leave, rows: guestRows } = useGuestRowMenu({ session, page, pages, guest, canEdit, fullAccess, favoritesList, close });
   const groups = useRowMenuGroups({
     guest,
     archiveState,
@@ -510,7 +501,6 @@ function PageRowMenu({
     onDuplicateWithoutContent: databasePage ? () => duplicatePage({ withoutContent: true }) : undefined,
     // A wiki's page also goes to one's private pages, as Notion's (seen 2026-10-15).
     onDuplicateToPrivate: page.wikiDataSourceId && !page.isWiki ? () => duplicatePage({ toPrivatePages: true }) : undefined,
-    duplicateToWorkspace: guestCopy,
     onExport: () => setExportOpen(true),
     onHistory: () => { setHistoryVersionId(undefined); setHistoryOpen(true); },
     onAnalytics: openAnalytics,
@@ -551,10 +541,10 @@ function PageRowMenu({
       onShare,
       onCopyLink: copyLink,
       onCopyContents: copyContents,
-      onDuplicate: editsAbove ? () => duplicatePage() : undefined, duplicateToWorkspace: guest && !databasePage && !wikiRoot ? guestCopy : undefined,
+      onDuplicate: editsAbove ? () => duplicatePage() : undefined,
       onDuplicateWithoutContent: databasePage ? () => duplicatePage({ withoutContent: true }) : undefined,
       onDuplicateToPrivate: page.wikiDataSourceId && !page.isWiki ? () => duplicatePage({ toPrivatePages: true }) : undefined,
-      move: { onPress: openMove }, moveDisabled: !(fullAccess ?? canEdit),
+      move: openMove && { onPress: openMove }, moveDisabled: !(fullAccess ?? canEdit),
       onTrash: () => void trashPage(), trashDisabled: !editsAbove,
       onCustomizeLayout: databasePage ? () => { close(); requestPageLayoutBuilder({ pageId: page.id }); } : undefined,
       lock: {
@@ -594,7 +584,7 @@ function PageRowMenu({
       {showMenu && phoneSheet && variant === "page" ? <RowMenuPhoneSheet actions={{ ...phoneActions(), ...databaseBlock?.phone }} onClose={close} /> : null}
       {showMenu && phoneSheet && variant === "sidebar" ? (
         <RowMenuPhoneSidebarSheet onClose={close} actions={{
-          canEdit, busy, favoritesList, guestRows, onLeave: leave, favorite: { on: Boolean(favorite), onToggle: toggleFavorite },
+          canEdit, busy, favoritesList, guestRows, lockedForMe, onLeave: leave, favorite: { on: Boolean(favorite), onToggle: toggleFavorite },
           onCopyLink: copyLink, onDuplicate: () => duplicatePage(), onMove: openMove, onTrash: () => void trashPage(),
           archive: archivesPages(guest) && onPageMetadataChange && archiveState !== "inherited" && !archiveHiddenByLock
             ? { label: t(archiveState === "archived" ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onToggle: toggleArchive } : undefined,
@@ -608,7 +598,7 @@ function PageRowMenu({
         onPointerMove={variant === "page" ? pageMenu.onPointerMove : undefined} after={variant === "page" ? pageMenu.overlay(groups) : null}>
         {variant === "sidebar" ? (
           <RowMenuSidebarActions busy={busy} canEdit={canEdit} heldBy={held ? t(pageBusyNoticeKey(held)) : ""} restricted={accessKnown && !canEdit} favorite={favorite} favoritesList={favoritesList}
-            archiveState={archiveState} onArchive={toggleArchive}
+            archiveState={archiveState} onArchive={archiveHiddenByLock ? undefined : toggleArchive}
             edited={{ name: editorName(edited.lastEditedBy || page.createdBy, session.user.id), at: edited.updatedAt,
               editorId: lastEditorId, via, activity: pageEditedActivity({ ...page, ...edited }, session.user.id) }}
             lockedForMe={lockedForMe} page={page} guest={guest} guestRows={guestRows} onLeave={leave}
@@ -619,7 +609,7 @@ function PageRowMenu({
         ) : (
           <>
           <NativeActionMenu aria-label={t("rowMenu:aria.pageActionsFor", { title })}
-            renderEmptyState={() => <p className={styles.menuEmpty}>{t("rowMenu:noResults")}</p>}>
+            nothingFound={<p className={styles.menuEmpty}>{t("rowMenu:noResults")}</p>}>
           {/* The search keeps its letters while its arrows move the menu's highlight, as Notion's. */}
           <NativeMenuSection aria-label={t("rowMenu:searchActions")}><NativeMenuHeader>
             <PageActionSearch className={styles.actionSearch} label={t("rowMenu:searchPageActions")} value={query} inputRef={searchRef}

@@ -30,7 +30,8 @@ var (
 // mcpCallSeed names one tool call for the IDs its change takes. Every call is
 // a change of its own, as Notion's tools are: a progress token restarts with
 // each client, and the server keeps no session to tell a resend from a new
-// call.
+// call — but a creating tool given idempotency_key, whose seed comes from the
+// key (mcpKeyedCallSeed).
 func mcpCallSeed() string {
 	return security.RandomString(32)
 }
@@ -39,6 +40,12 @@ type mcpWorkspaceInput struct {
 	WorkspaceID   string
 	TeamspaceID   string
 	AllowImplicit bool
+	// PageChecked says the call's page — or its row, block or database, or
+	// the one person it names (mcpPersonAsReader) — is judged as the person
+	// in this call: a guest's place the connection reaches then admits it as
+	// the guest, as their screen does, where a workspace's own lists (people,
+	// groups, teamspaces) stay its members'.
+	PageChecked bool
 }
 
 type mcpToolSurface uint8
@@ -205,6 +212,9 @@ func selectMCPWorkspace(
 		return workspaceAuthorization{}, mcpDenied("workspace %s isn't one this connection was given: %s", workspaceID, mcpWorkspacesListedOn(authority))
 	}
 	authorization, err := authorizeWorkspace(app, authority.PrincipalID, workspaceID, requirement)
+	if isPermissionDenied(err) && input.PageChecked && requirement != permissionWorkspaceOwner {
+		authorization, err = authorizePageSetGrantWorkspace(app, authority.PrincipalID, workspaceID)
+	}
 	if err != nil {
 		if isPermissionDenied(err) {
 			return workspaceAuthorization{}, mcpDenied("this account doesn't have the access this needs in that workspace")

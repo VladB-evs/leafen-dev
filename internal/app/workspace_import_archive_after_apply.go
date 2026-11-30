@@ -119,28 +119,9 @@ func workspaceImportArchiveAfterApply(
 			); err != nil {
 				return err
 			}
-			if presentation.Cover != "" {
-				position := presentation.CoverPosition
-				if _, err := setRowPageRecordCover(
-					txApp, presentation.RowID, job.WorkspaceID, job.Owner, presentation.Cover, &position,
-				); err != nil {
-					return err
-				}
-				if err := replaceProductFilePageReferences(
-					txApp, job.WorkspaceID, presentation.RowID, "", "none", presentation.Cover,
-				); err != nil {
-					return err
-				}
-			}
-			if presentation.Font != "" && presentation.Font != pageFontDefault || presentation.SmallText || presentation.FullWidth {
-				font := databaseRowPageFont(presentation.Font)
-				if _, err := setRowPageRecordStyle(
-					txApp, presentation.RowID, job.WorkspaceID, job.Owner, &font, &presentation.SmallText, &presentation.FullWidth,
-				); err != nil {
-					return err
-				}
-			}
-			if _, err := setRowPageRecordCustomization(txApp, presentation.RowID, job.WorkspaceID, job.Owner, &presentation.TableOfContentsDisplay, &presentation.InlineCommentsDisplay); err != nil {
+			if err := applyWorkspaceImportPageLook(
+				txApp, presentation.RowID, job.WorkspaceID, job.Owner, presentation.workspaceImportStagedPageLook,
+			); err != nil {
 				return err
 			}
 			if err := insertWorkspaceImportPageReactions(

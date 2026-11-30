@@ -278,7 +278,7 @@ export function AdministratorApps({ session, appInstall, appRow, currentTenancy 
     const name = appText(install.name, i18n.language);
     const confirmed = await confirmAction({
       message: t("apps.removeConfirmTitle", { name }),
-      detail: preview.workspaces.length ? t("apps.removeConfirmTrash", { days: preview.keepDays }) : t("apps.removeConfirmBody"), confirmLabel: t("apps.remove"), danger: true,
+      detail: preview.workspaces.length ? t("apps.removeConfirmTrash", { count: preview.keepDays, days: preview.keepDays }) : t("apps.removeConfirmBody"), confirmLabel: t("apps.remove"), danger: true,
     });
     if (confirmed && preview.workspaces.length) await confirmRemoval("trash", install);
     else if (confirmed) await change(() => removeInstalledApp(session, install.installId), install.installId, t("apps.removedToast", { name }));

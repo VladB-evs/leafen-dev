@@ -17,11 +17,11 @@
     "editedByOne": "<who>{{name}}</who> បានកែសម្រួល <page>{{page}}</page>",
     "editedByIntegration": "<who>{{name}}</who> បានកែសម្រួល <page>{{page}}</page>",
     "editedByTwo": "<first>{{first}}</first> និង <who>{{second}}</who> បានកែសម្រួល <page>{{page}}</page>",
-    "editedByMany": "<first>{{first}}</first> និង {{others}} នាក់ទៀតបានកែសម្រួល <page>{{page}}</page>",
+    "editedByMany_other": "<first>{{first}}</first> និង {{count}} នាក់ផ្សេងទៀតបានកែសម្រួល <page>{{page}}</page>",
     "editedThroughBySelf": "អ្នកបានកែសម្រួល <page>{{page}}</page> តាមរយៈ {{connection}}",
     "editedThroughByOne": "<who>{{name}}</who> បានកែសម្រួល <page>{{page}}</page> តាមរយៈ {{connection}}",
     "editedThroughByTwo": "<first>{{first}}</first> និង <who>{{second}}</who> បានកែសម្រួល <page>{{page}}</page> តាមរយៈ {{connection}}",
-    "editedThroughByMany": "<first>{{first}}</first> និង {{others}} នាក់ទៀតបានកែសម្រួល <page>{{page}}</page> តាមរយៈ {{connection}}",
+    "editedThroughByMany_other": "<first>{{first}}</first> និង {{count}} នាក់ផ្សេងទៀតបានកែសម្រួល <page>{{page}}</page> តាមរយៈ {{connection}}",
     "lockedBySelf": "អ្នកបានចាក់សោ <page>{{page}}</page>",
     "lockedByOne": "<who>{{name}}</who> បានចាក់សោ <page>{{page}}</page>",
     "lockedByIntegration": "<who>{{name}}</who> បានចាក់សោ <page>{{page}}</page>",
@@ -86,7 +86,7 @@
   "views": "ចំនួនមើល",
   "viewsTotal": "(សរុប {{total}})",
   "chart": {
-    "label": "ចំនួនមើលតាមថ្ងៃ សរុបទាំងអស់ {{count}}",
+    "label_other": "ចំនួនមើលតាមថ្ងៃ សរុប {{count}}",
     "on": "នៅថ្ងៃ {{date}}",
     "total": "ចំនួនមើលសរុប {{count}}",
     "unique": "ចំនួនមើលតែមួយ {{count}}"

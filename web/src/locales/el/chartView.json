@@ -31,7 +31,8 @@
     "donut": "Δακτύλιος",
     "number": "Αριθμός"
   },
-  "dateRangeDays": "{{count}} ημέρες",
+  "dateRangeDays_one": "{{count}} ημέρα",
+  "dateRangeDays_other": "{{count}} ημέρες",
   "empty": "Κενό",
   "legend": "Υπόμνημα γραφήματος",
   "missingProperty": "η αποθηκευμένη ιδιότητα",

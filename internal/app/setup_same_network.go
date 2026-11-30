@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
@@ -27,6 +28,20 @@ import (
 // code (setup_code.go), and its screen names where the setup link is. The
 // headers are read where every request's address is (client_address.go);
 // this rule is the stricter reading of them.
+//
+// A server in a container behind a port mapping sees every visitor — the
+// office's and, through a forwarded port, the internet's — come from its
+// container network's gateway (container_gateway_address.go), and the
+// mapping passes on whatever headers the visitor wrote. Such a visitor
+// counts as the network's only in the first twelve hours after the server
+// first started, which a NAS's first setup falls in; after them, a server
+// still not set up takes the setup link, and its screen says why and where
+// the link is (setupAddressUnproven).
+
+// setupContainerGatewaySpan is how long after the server first starts a
+// visitor through its container network's gateway sets it up with a name
+// alone.
+const setupContainerGatewaySpan = 12 * time.Hour
 
 // tunnelClientUnknownKey marks a request that came through Leafen's own
 // tunnel door with no person's address (server_tunnel_door.go): it came from
@@ -48,6 +63,13 @@ func requestFromNetwork(request *http.Request) bool {
 		}
 	}
 	return true
+}
+
+// setupAddressUnproven says whether a request the network rule above lets
+// in came through the container network's gateway after the span in which
+// such a visitor still sets the server up with a name alone.
+func setupAddressUnproven(app core.App, request *http.Request) bool {
+	return requestThroughContainerGateway(request) && time.Since(serverFirstStarted(app)) >= setupContainerGatewaySpan
 }
 
 // markTunnelClientUnknown keeps on a request that it came through the door

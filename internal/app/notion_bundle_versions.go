@@ -5,7 +5,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"net/url"
-	"strings"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -142,15 +141,12 @@ func (ids notionBundleIDs) fileDigest(address string) string {
 	if err != nil {
 		return ""
 	}
-	prefix := apiRoot + strings.Replace(fileTransferDownloadCapabilityPath, "{token}", "", 1)
-	if !strings.HasPrefix(parsed.Path, prefix) {
+	// The file's name may follow its token (notion_hosted_file_address.go).
+	token, _, found := fileCapabilityInPath(parsed.Path)
+	if !found {
 		return ""
 	}
 	secret, err := fileDownloadCapabilitySecret(ids.app)
-	if err != nil {
-		return ""
-	}
-	token, err := url.PathUnescape(strings.TrimPrefix(parsed.Path, prefix))
 	if err != nil {
 		return ""
 	}

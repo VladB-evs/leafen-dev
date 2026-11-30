@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Over Leafen",
+      "preferences": "Voorkeuren…",
+      "restartToUpdate": "Opnieuw opstarten om update toe te passen",
+      "checkForUpdates": "Controleer op updates…",
+      "downloadingUpdate": "Update wordt gedownload ({{percent}}%)",
+      "services": "Voorzieningen",
+      "hide": "Verberg Leafen",
+      "hideOthers": "Verberg andere",
+      "showAll": "Toon alles",
+      "quitWithoutSavingTabs": "Stop zonder tabbladen op te slaan",
+      "quit": "Stop",
+      "exitWithoutSavingTabs": "Afsluiten zonder tabbladen op te slaan",
+      "exit": "Afsluiten"
+    },
+    "file": {
+      "title": "Bestand",
+      "newTab": "Nieuw tabblad",
+      "newWindow": "Nieuw venster",
+      "reopenClosedTab": "Laatst gesloten tabblad opnieuw openen",
+      "closeTab": "Tabblad sluiten",
+      "print": "Afdrukken…"
+    },
+    "edit": {
+      "title": "Bewerken",
+      "undo": "Ongedaan maken",
+      "redo": "Opnieuw",
+      "cut": "Knippen",
+      "copy": "Kopiëren",
+      "copyPageLink": "Link naar huidige pagina kopiëren",
+      "copyPageName": "Naam van huidige pagina kopiëren",
+      "paste": "Plakken",
+      "pasteAndMatchStyle": "Plak en pas stijl aan",
+      "selectAll": "Alles selecteren",
+      "speech": "Spraak",
+      "startSpeaking": "Begin met spreken",
+      "stopSpeaking": "Stop met spreken"
+    },
+    "view": {
+      "title": "Weergave",
+      "reload": "Opnieuw laden",
+      "forceReload": "Geforceerd opnieuw laden",
+      "developerTools": "Ontwikkelaarstools in-/uitschakelen",
+      "sidebar": "Zijbalk weergeven/verbergen",
+      "zoomIn": "Inzoomen",
+      "zoomOut": "Uitzoomen",
+      "actualSize": "Ware grootte",
+      "fullScreen": "Volledig scherm in-/uitschakelen"
+    },
+    "history": {
+      "title": "Geschiedenis",
+      "back": "Terug",
+      "forward": "Volgende"
+    },
+    "window": {
+      "title": "Venster",
+      "minimize": "Minimaliseren",
+      "zoom": "Zoom",
+      "maximize": "Maximaliseren",
+      "previousTab": "Vorig tabblad weergeven",
+      "nextTab": "Volgend tabblad weergeven",
+      "bringAllToFront": "Alles naar voorgrond"
+    },
+    "help": {
+      "title": "Help",
+      "troubleshooting": "Problemen oplossen",
+      "showLogsInFinder": "Logboeken weergeven in Finder",
+      "showLogsInExplorer": "Logboeken weergeven in Verkenner",
+      "openConsole": "Console openen",
+      "documentation": "Help en documentatie openen",
+      "whatsNewMac": "Wat is er nieuw in Leafen voor macOS openen",
+      "whatsNewWindows": "Wat is er nieuw in Leafen voor Windows openen"
+    }
+  },
+  "update": {
+    "noConnection": "Kon de updateserver niet bereiken. Controleer je internetverbinding en probeer het even later opnieuw.",
+    "latest": "Deze versie van Leafen is de nieuwste.",
+    "downloading": "Er wordt op de achtergrond een nieuwere versie van Leafen gedownload. Zodra deze klaar is, kun je via het app-menu opnieuw starten om deze te gebruiken.",
+    "available": "Er is een nieuwe versie van Leafen beschikbaar. Werk deze bij via de Microsoft Store of download de nieuwe zip.",
+    "openDownloadPage": "De downloadpagina openen?"
+  },
+  "tray": {
+    "serving": "Deze workspace actief",
+    "toggleCommandSearch": "Zoekopdrachten aan/uit",
+    "changeCommandSearchKey": "Snelkoppeling Zoekopdrachten wijzigen",
+    "menuBarIcon": "Toon Leafen in de menubalk",
+    "quit": "Leafen afsluiten",
+    "launch": "Voorkeuren openen",
+    "openAtLogin": "Leafen openen bij inloggen",
+    "quickSearch": "Snel zoeken inschakelen",
+    "keepInBackground": "Op de achtergrond blijven",
+    "showImmediately": "Meteen tonen"
+  },
+  "tabs": {
+    "newTab": "Nieuw tabblad",
+    "back": "Terug",
+    "forward": "Vooruit",
+    "openSidebar": "Zijbalk openen",
+    "closeSidebar": "Zijbalk sluiten",
+    "closeTab": "Tabblad sluiten, {{title}}",
+    "untitled": "Tabblad",
+    "appMenu": "App-menu",
+    "inbox": "Inbox",
+    "compose": "Nieuw",
+    "untitledGroup": "Naamloze groep",
+    "groupHead_one": "{{name}}, {{count}} tabblad",
+    "groupHead_other": "{{name}}, {{count}} tabbladen",
+    "expandGroup": "{{name}} uitvouwen",
+    "collapseGroup": "{{name}} samenvouwen"
+  },
+  "caption": {
+    "minimize": "Minimaliseren",
+    "maximize": "Maximaliseren",
+    "restore": "Herstellen",
+    "close": "Sluiten"
+  },
+  "text": {
+    "addToDictionary": "Toevoegen aan woordenboek",
+    "disableSpellCheck": "Spellingscontrole uitschakelen",
+    "enableSpellCheck": "Spellingscontrole inschakelen",
+    "openLinkInNewTab": "Link openen in nieuw tabblad",
+    "openLinkInNewWindow": "Link openen in nieuw venster",
+    "openLinkInBrowser": "Link in browser openen",
+    "copyEmail": "Kopieer e-mailadres",
+    "copyLink": "Link kopiëren",
+    "copyImage": "Kopieer afbeelding",
+    "copyImageAddress": "Kopieer afbeeldingsadres",
+    "lookUp": "“{{text}}” opzoeken",
+    "searchWithGoogle": "Zoeken met Google"
+  },
+  "panel": {
+    "imageFiles": "Afbeeldingsbestanden",
+    "audioFiles": "Audiobestanden",
+    "videoFiles": "Videobestanden",
+    "customFiles": "Aangepaste bestanden",
+    "extensionFile": "{{kind}}-bestand (.{{extension}})",
+    "format": "Indeling:",
+    "allFiles": "Alle bestanden"
+  },
+  "fatal": {
+    "windowFailed": "Leafen kon het venster niet openen: {{error}}",
+    "webviewMissing": "Leafen heeft de Microsoft Edge WebView2 Runtime nodig om het venster te openen. Kies OK om de pagina te openen waar je deze kunt downloaden, installeer de runtime en open Leafen opnieuw."
+  }
+}

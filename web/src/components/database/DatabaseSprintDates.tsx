@@ -10,6 +10,7 @@ import { pickInRange, rangeCalendarMarks, type DateRangeEnd } from "./dateRangeC
 import { dateKey, formatDateDraft, parseDate, parseDateDraftIn } from "./dateUtils";
 import { CellMenuPortal } from "./PropertyCellMenu";
 import { DateDraftInput } from "./PropertyDateEditorOptions";
+import { refusedText } from "./DateDraftTip";
 import cellStyles from "./databaseSheet";
 import editorStyles from "./PropertyDateEditor.module.css";
 import styles from "./DatabaseSprintComplete.module.css";
@@ -43,10 +44,10 @@ export function DatabaseSprintDates({ label, start, end, disabled, onChange }: {
     setDrafts({ start: draft(nextStart), end: draft(nextEnd) });
     onChange(nextStart, nextEnd);
   };
-  // A typed day replaces its end; one past the other end moves both.
+  // A typed day replaces its end; one past the other end moves both. Text that reads as none stays, refused (DateDraftTip).
   const commit = (side: DateRangeEnd) => {
     const typed = parseDateDraftIn(drafts[side]);
-    if (!typed) return setDrafts({ start: draft(start), end: draft(end) });
+    if (!typed) return refusedText(drafts[side], () => setDrafts({ start: draft(start), end: draft(end) }));
     const day = dateKey(typed);
     if (side === "start") set(day, end && end >= day ? end : day);
     else set(start && start <= day ? start : day, day);

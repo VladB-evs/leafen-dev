@@ -15,6 +15,8 @@ import dialogStyles from "../TeamspaceDialog.module.css";
 import { copyText } from "@/lib/copyText";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 import { ReadFailed } from "@/components/ReadFailed";
+import { sentenceGap } from "@/lib/sentenceGap";
+import { nameInitial } from "@/lib/nameInitial";
 
 const keyOf = (item: { principalType: string; principalId: string }) => `${item.principalType}:${item.principalId}`;
 
@@ -75,7 +77,7 @@ export function TeamspaceInviteDialog({ controller, skippable = false, onClose }
           </button>
         ) : null}
         <h2 id={titleId} className={styles.inviteTitle}>
-          <span className={styles.inviteLabel}>{t("inviteDialog.title")}</span>{" "}
+          <span className={styles.inviteLabel}>{t("inviteDialog.title")}</span>{sentenceGap(t("inviteDialog.title"))}
           {selected ? <span className={styles.inviteGlyph} aria-hidden="true">{teamspaceGlyph(selected)}</span> : null}{" "}
           <span className={styles.inviteName} title={selected?.name}>{selected?.name}</span>
         </h2>
@@ -116,7 +118,7 @@ export function TeamspaceInviteDialog({ controller, skippable = false, onClose }
             onMouseDown={(event) => event.preventDefault()} onClick={() => choose(option)}>
             {option.principalType === "user"
               ? <PersonAvatar className={styles.avatar} userId={option.principalId} name={option.label} size={26} />
-              : <span className={styles.avatar} aria-hidden="true">{option.label.trim().slice(0, 1).toUpperCase() || "?"}</span>}
+              : <span className={styles.avatar} aria-hidden="true">{nameInitial(option.label)}</span>}
             <span>{option.label}</span>
           </div>) : controller.managementRead ? <div className={styles.empty}>{t("inviteDialog.noMatch")}</div>
             // Who may be chosen comes from the members' read: its failure, not "no match", with a way to read again.

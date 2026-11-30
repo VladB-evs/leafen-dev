@@ -35,6 +35,8 @@
     "serviceToken": "ဝင်ရောက်ခွင့်တိုကင်",
     "servicePassword": "စကားဝှက်",
     "serviceKeyValue": "API ကီး",
-    "temporaryPassword": "ယာယီ စကားဝှက်"
+    "temporaryPassword": "ယာယီ စကားဝှက်",
+    "firstLink": "စကားဝှက်ရွေးချယ်ရန် လင့်",
+    "firstLinkCode": "လင့်ကုဒ်"
   }
 }

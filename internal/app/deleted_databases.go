@@ -104,38 +104,52 @@ func recordDeletedDatabase(app core.App, blockID, actorID string) error {
 // reviveDeletedDatabases takes out of the trash the databases a block shows
 // again, and tells whether there were any. A data source stays in its
 // workspace, so only that workspace's trash is looked through for it. One
-// shown again under another block — restored under a new ID, its source
+// shown again under another block — restored under a new ID, its sources
 // shown by another block — lets its own public ID go, as one deleted
-// forever does: no database stands under it.
+// forever does: no database stands under it. One another block shows only
+// some sources of leaves them to it and stays in the trash with the rest
+// (leaveDeletedDatabaseSources); taken out whole, the rest were in no
+// database and no trash, their rows out of reach.
 func reviveDeletedDatabases(app core.App, workspaceID, blockID string, dataSourceIDs []string) (bool, error) {
 	members, err := json.Marshal(dataSourceIDs)
 	if err != nil {
 		return false, err
 	}
-	params := dbx.Params{"blockId": blockID, "workspaceId": workspaceID, "members": string(members)}
-	where := `[[block_id]]={:blockId} OR ([[workspace_id]]={:workspaceId} AND EXISTS (
+	found := []storedDeletedDatabase{}
+	if err := app.DB().NewQuery(`
+		SELECT [[block_id]],[[owner]],[[workspace_id]],[[page_id]],[[data_source_ids]],[[block_content]],[[title]],
+			[[deleted_at]],[[expires_at]]
+		FROM {{leafen_deleted_databases}} WHERE [[block_id]]={:blockId} OR ([[workspace_id]]={:workspaceId} AND EXISTS (
 			SELECT 1 FROM json_each([[data_source_ids]]) [[member]]
-			WHERE [[member]].[[value]] IN (SELECT [[value]] FROM json_each({:members}))))`
-	revived := []struct {
-		BlockID     string `db:"block_id"`
-		WorkspaceID string `db:"workspace_id"`
-	}{}
-	if err := app.DB().NewQuery(`SELECT [[block_id]],[[workspace_id]] FROM {{leafen_deleted_databases}} WHERE ` + where).
-		Bind(params).All(&revived); err != nil || len(revived) == 0 {
+			WHERE [[member]].[[value]] IN (SELECT [[value]] FROM json_each({:members}))))
+		ORDER BY [[block_id]]
+	`).Bind(dbx.Params{"blockId": blockID, "workspaceId": workspaceID, "members": string(members)}).All(&found); err != nil {
 		return false, err
 	}
-	if _, err := app.DB().NewQuery(`DELETE FROM {{leafen_deleted_databases}} WHERE ` + where).Bind(params).Execute(); err != nil {
-		return false, err
-	}
-	for _, other := range revived {
-		if other.BlockID == blockID {
+	revived := false
+	for _, stored := range found {
+		if stored.BlockID != blockID {
+			left, err := leaveDeletedDatabaseSources(app, stored, dataSourceIDs)
+			if err != nil {
+				return revived, err
+			}
+			if left {
+				continue
+			}
+		}
+		if _, err := app.DB().NewQuery(`DELETE FROM {{leafen_deleted_databases}} WHERE [[block_id]]={:id}`).
+			Bind(dbx.Params{"id": stored.BlockID}).Execute(); err != nil {
+			return revived, err
+		}
+		revived = true
+		if stored.BlockID == blockID {
 			continue
 		}
-		if err := dropDeletedDatabasePublicID(app, other.WorkspaceID, other.BlockID); err != nil {
-			return false, err
+		if err := dropDeletedDatabasePublicID(app, stored.WorkspaceID, stored.BlockID); err != nil {
+			return revived, err
 		}
 	}
-	return true, nil
+	return revived, nil
 }
 
 // purgeDeletedDatabase deletes a database in the trash forever, with its
@@ -157,9 +171,12 @@ func purgeDeletedDatabase(app core.App, stored storedDeletedDatabase) error {
 		return errDeletedDatabaseRelated
 	}
 	for _, sourceID := range members {
-		// A source a block shows again was revived meanwhile; it stays.
+		// A source a block shows again as its own was revived meanwhile; it
+		// stays. One a database only links goes, leaving that link empty
+		// (database_gone_links_live.go).
 		var shown int
-		if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_database_container_sources}} WHERE [[data_source_id]]={:id}`).
+		if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_database_container_sources}}
+			WHERE [[data_source_id]]={:id} AND [[source_container_id]]=''`).
 			Bind(dbx.Params{"id": sourceID}).Row(&shown); err != nil {
 			return err
 		}
@@ -358,7 +375,8 @@ func restoreDeletedDatabase(event *core.RequestEvent) error {
 
 // restoreDeletedDatabaseBlock puts a deleted database's block back at the
 // end of its page, under its own ID unless a block has it now, which takes
-// the database out of the trash; it answers the block's ID.
+// the database out of the trash, the databases linking it following it to a
+// new ID; it answers the block's ID.
 func restoreDeletedDatabaseBlock(
 	ctx context.Context, app core.App, persistence *pocketBaseYgoPersistence, actorID string,
 	stored storedDeletedDatabase, authorize func(core.App) (pageAuthorization, error),
@@ -383,7 +401,7 @@ func restoreDeletedDatabaseBlock(
 			ResolveRequestHash: func(core.App, pageAuthorization, *crdt.Doc) (string, error) {
 				return hex.EncodeToString(digest[:]), nil
 			},
-			Prepare: func(_ core.App, _ pageAuthorization, doc *crdt.Doc) (contentGraphMutationPreparation, error) {
+			Prepare: func(txApp core.App, _ pageAuthorization, doc *crdt.Doc) (contentGraphMutationPreparation, error) {
 				// After the page's last block, as a new database goes.
 				order := doc.GetArray(blockOrderRoot(""))
 				var afterID *string
@@ -394,6 +412,8 @@ func restoreDeletedDatabaseBlock(
 					}
 					afterID = &tail
 				}
+				// Under a new ID, the databases linking it follow it, as the
+				// change's own step has them (database_source_membership.go).
 				return contentGraphMutationPreparation{Operations: []graphOperation{{
 					Kind: graphOperationKindUpsertBlock, Block: &graphBlock{
 						ID: newBlockID, AfterID: afterID, Position: "p0000000000",

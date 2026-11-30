@@ -12,6 +12,8 @@ export type PublicFileSource = { kind: "share" | "site" | "view"; key: string };
 export type PublicFileUrl = ((fileId: string) => string) & {
   /** The picture of a workspace emoji the page shows, by the token its text carries. */
   emoji?: (token: string) => string;
+  /** The linked PDF a block of a shown page draws, which the server reads from the address the block holds. */
+  linkedPdf?: (blockId: string) => string;
 };
 
 export const PublicFileUrlContext = createContext<PublicFileUrl | null>(null);
@@ -35,6 +37,9 @@ export function publicFileUrlsFor(source: PublicFileSource): PublicFileUrl {
   const fileUrl: PublicFileUrl = (fileId) => publicContentFileUrl(source, fileId);
   fileUrl.emoji = (token) => serverPath(
     `${API_ROOT}/public-content/${source.kind}/${encodeURIComponent(source.key)}/emoji/${encodeURIComponent(token)}`,
+  );
+  fileUrl.linkedPdf = (blockId) => serverPath(
+    `${API_ROOT}/public-content/${source.kind}/${encodeURIComponent(source.key)}/blocks/${encodeURIComponent(blockId)}/linked-pdf`,
   );
   shownEmojiUrl = fileUrl.emoji;
   return fileUrl;

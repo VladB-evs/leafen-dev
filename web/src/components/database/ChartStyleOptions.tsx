@@ -7,6 +7,7 @@ import {
 } from "@/icons/leafen";
 import type { PopoverRect } from "@/lib/popoverPlacement";
 import { useDragReorder } from "@/lib/useDragReorder";
+import { asciiDigitsText } from "@/lib/typedDigits";
 import { ChartChoiceList, ChartChoiceRow, ChartMenuStaysOpen, ChartPopover, ChartSwitchRow, ChartTextField, type ChartChoice } from "./ChartPanelMenus";
 import { CHART_HEIGHTS, chartHeightOf, type ChartType } from "./chartViewModel";
 import { CHART_COLOR_THEMES, chartInkColor, chartThemeSwatches } from "./chartViewPalette";
@@ -206,7 +207,7 @@ export function ChartNumberColorMenu({ settings, disabled, onChange, onPicked }:
           <input key={`rule:${rule.value}`} className={styles.input} inputMode="decimal" defaultValue={rule.value} aria-label={t("chartView:ruleValue")}
             placeholder={t("chartView:ruleValuePlaceholder")}
             disabled={disabled} data-chart-rule-value
-            onBlur={(event) => { const value = Number(event.currentTarget.value); if (event.currentTarget.value.trim() && Number.isFinite(value)) change(index, { value }); }} />
+            onBlur={(event) => { const typed = asciiDigitsText(event.currentTarget.value), value = Number(typed); if (typed.trim() && Number.isFinite(value)) change(index, { value }); }} />
           <button type="button" className={styles.ruleColor} disabled={disabled} data-chart-rule-color
             aria-expanded={open?.what === "color" && open.index === index}
             onClick={(event) => setOpen({ index, what: "color", anchor: event.currentTarget.getBoundingClientRect() })}>

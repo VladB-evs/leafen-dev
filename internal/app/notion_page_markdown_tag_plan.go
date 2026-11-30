@@ -165,6 +165,12 @@ func planNotionMarkdownTags(
 		var message strings.Builder
 		fmt.Fprintf(&message, "This change would delete %d page(s), database(s) or meeting note(s) inside the page:\n", len(missing))
 		for _, reference := range missing {
+			// A linked view goes alone, its source database staying where it is:
+			// told "database", a person asked for a yes feared for its rows.
+			if reference.Tag == "database" && reference.Inline && !reference.Several && !reference.OwnSource {
+				fmt.Fprintf(&message, "- linked view of database %q (id: %s): only this view goes; its database and rows stay\n", reference.Title, reference.ID)
+				continue
+			}
 			fmt.Fprintf(&message, "- %s: %q (id: %s)\n", reference.Tag, reference.Title, reference.ID)
 		}
 		message.WriteString("\nTo go on, do one of these:\n1. Keep them in the content with <page url=\"...\"> or " +
@@ -211,10 +217,14 @@ func matchNotionMarkdownReference(
 	return notionMarkdownReference{}, false
 }
 
-// renameNotionMarkdownSubPages gives sub-pages the titles their tags gave.
+// renameNotionMarkdownSubPages gives sub-pages the titles their tags gave,
+// all of them in one transaction (in the body's change, when given its).
 func renameNotionMarkdownSubPages(app core.App, principalID string, renames []notionMarkdownRename) error {
-	for _, rename := range renames {
-		err := app.RunInTransaction(func(txApp core.App) error {
+	if len(renames) == 0 {
+		return nil
+	}
+	return app.RunInTransaction(func(txApp core.App) error {
+		for _, rename := range renames {
 			page, err := txApp.FindRecordById(pagesCollection, rename.PageID)
 			if err != nil {
 				return err
@@ -234,11 +244,10 @@ func renameNotionMarkdownSubPages(app core.App, principalID string, renames []no
 			if err == nil && status != pageMetadataApplied {
 				return graphConflictError(errorCodeGraphRevisionConflict, "A sub-page could not be renamed in its current state.")
 			}
-			return err
-		})
-		if err != nil {
-			return err
+			if err != nil {
+				return err
+			}
 		}
-	}
-	return nil
+		return nil
+	})
 }

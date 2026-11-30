@@ -7,6 +7,7 @@ import type { usePageConnections } from "./RowMenuSubmenus";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetRow } from "./shell/PhoneSheet";
 import styles from "./RowMenuPhoneSheet.module.css";
 import { SearchClearButton } from "./PageActionSearch";
+import { nameInitial } from "@/lib/nameInitial";
 
 /**
  * "연결 ›" on a phone, as Notion's (seen 2026-11-13 at 402pt): a whole sheet
@@ -41,7 +42,7 @@ export function RowMenuPhoneConnections({ connections, onLeave, onBack }: {
     if (await lists.disconnect(item) !== false) toList();
     else setDetail(null);
   }
-  const glyph = (item: ListedConnection) => <span className={styles.connectionGlyph}>{item.name.slice(0, 1).toUpperCase()}</span>;
+  const glyph = (item: ListedConnection) => <span className={styles.connectionGlyph}>{nameInitial(item.name)}</span>;
   const mark = (item: ListedConnection) => item.app ? { "data-page-app": item.app.appId } : { "data-page-notion-connection": item.notion!.grantId };
   const creator = (item: ListedConnection) => item.creator ? t("rowMenu:connections.creator", { name: item.creator }) : undefined;
   const done = t("common:actions.done");

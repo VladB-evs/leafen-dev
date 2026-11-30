@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} ਕੈਲੰਡਰ",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} ਆਈਟਮਾਂ",
+    "ariaLabel_one": "{{date}}, {{count}} ਆਈਟਮ",
+    "ariaLabel_other": "{{date}}, {{count}} ਆਈਟਮਾਂ",
     "newRowAriaLabel": "{{date}} 'ਤੇ ਨਵੀਂ ਕਤਾਰ"
   },
   "card": {

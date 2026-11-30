@@ -149,7 +149,7 @@ func readMCPOAuthConsent(event *core.RequestEvent) error {
 			return err
 		}
 		cursor.MembershipSnapshot = membershipSnapshot
-		rows, done, err := loadBootstrapWorkspaces(txApp, user.Id, bootstrapCursor{
+		rows, done, err := loadMCPConsentWorkspaces(txApp, user.Id, bootstrapCursor{
 			WorkspaceCreated: cursor.WorkspaceCreated, WorkspaceID: cursor.WorkspaceID,
 		}, maxMCPOAuthConsentPage)
 		if err != nil {
@@ -183,13 +183,9 @@ func readMCPOAuthConsent(event *core.RequestEvent) error {
 			Resource: request.Resource, Scopes: []string{request.Scope}, Workspaces: []workspaceResponse{},
 			ExpiresAt: request.ExpiresAt, MembershipSnapshot: membershipSnapshot,
 		}
-		// The person's own connections, so the screen says when they near
-		// the limit; an app acting as itself counts under its own account.
-		if !integration {
-			if response.ActiveConnections, err = countActiveMCPConnections(txApp, user.Id, time.Now().UnixMilli()); err != nil {
-				return err
-			}
-			response.ConnectionLimit = maxActiveMCPConnectionsPerOwner
+		// The connections the person has left, and why an agent's can't be made (mcp_oauth_consent_standing.go).
+		if err := mcpConsentStanding(txApp, user.Id, client.ID, request.Resource, integration, &response); err != nil {
+			return err
 		}
 		// An app's workspace and one an import is staging in say so, for
 		// the screen to set them apart from the person's own (2026-10-16:
@@ -210,7 +206,7 @@ func readMCPOAuthConsent(event *core.RequestEvent) error {
 			}
 			_, staged := staging[row.ID]
 			response.Workspaces = append(response.Workspaces, workspaceResponse{
-				ID: row.ID, OrganizationID: row.OrganizationID, Name: row.Name, Role: role,
+				ID: row.ID, OrganizationID: row.OrganizationID, Name: row.Name, Role: role, Guest: role == organizationRoleGuest,
 				AppInstallID: row.AppInstallID, AppSlug: row.AppSlug, Staging: staged,
 			})
 		}
@@ -264,7 +260,7 @@ func approveMCPOAuthConsent(event *core.RequestEvent) error {
 	connectionsFull := false
 	waitingFull := false
 	err = event.App.RunInTransaction(func(txApp core.App) error {
-		if err := authorizeWorkspaceSet(txApp, user.Id, workspaceIDs, permissionWorkspaceRead); isPermissionDenied(err) {
+		if err := authorizeGuestConnectionWorkspaces(txApp, user.Id, workspaceIDs); isPermissionDenied(err) {
 			denied = true
 			return nil
 		} else if err != nil {

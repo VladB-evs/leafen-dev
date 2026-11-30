@@ -91,10 +91,29 @@ func accessRequestRoleFromName(name string) pageAccessRole {
 	return pageAccessRoleNone
 }
 
+// authorizeRequestedPageRole is a person's role on a page asked for, as its
+// Share menu decides it (authorizePublicMutationAccess): a database's page
+// past reading by its own sharing authority — its database's page or its own
+// shares — which reading a page as a page doesn't give. Without it a request
+// for a database's page reached no one who could decide it, though the asker
+// heard it was sent, and its Share menu didn't list it.
+func authorizeRequestedPageRole(app core.App, principalID, pageID string, minimum pageAccessRole) (pageAuthorization, error) {
+	if minimum > pageAccessRoleView {
+		page, err := app.FindRecordById(pagesCollection, pageID)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return pageAuthorization{}, err
+		}
+		if err == nil && isDatabaseRowPageRecord(page) {
+			return authorizeRowPageRecord(app, principalID, page, minimum)
+		}
+	}
+	return authorizePageAccessRole(app, principalID, pageID, minimum)
+}
+
 // pageAccessRoleOf is the widest role the person has on the page now, an operation holding it aside (page_access_hold.go).
 func pageAccessRoleOf(app core.App, principalID, pageID string) (pageAccessRole, error) {
 	for _, role := range []pageAccessRole{pageAccessRoleFullAccess, pageAccessRoleEdit, pageAccessRoleComment, pageAccessRoleView} {
-		_, err := pageAccessDespiteHold(authorizePageAccessRole(app, principalID, pageID, role))
+		_, err := pageAccessDespiteHold(authorizeRequestedPageRole(app, principalID, pageID, role))
 		if err == nil {
 			return role, nil
 		}
@@ -208,7 +227,7 @@ func requestPageAccess(app core.App, requesterID, pageID, roleName string) (acce
 	if err != nil {
 		return accessRequestResponse{}, err
 	}
-	if page.GetBool("in_trash") || page.GetBool("notion_import_staging") {
+	if page.GetBool("notion_import_staging") { // one in the trash is asked for as any page (page_login_wall.go)
 		return accessRequestResponse{}, errAccessRequestNotFound
 	}
 	workspaceID := page.GetString("workspace")
@@ -239,6 +258,16 @@ func requestPageAccess(app core.App, requesterID, pageID, roleName string) (acce
 	if err != nil {
 		return accessRequestResponse{}, err
 	}
+	// Asked again, a request no one was told of — one for a database's page
+	// before its deciders were found — is told now.
+	if !fresh {
+		var told int
+		if err := app.DB().NewQuery(`SELECT COUNT(*) FROM {{leafen_notifications}} WHERE [[page_id]]={:page} AND [[activity_key]]={:key}`).
+			Bind(dbx.Params{"page": pageID, "key": "access-request:" + stored.ID}).Row(&told); err != nil {
+			return accessRequestResponse{}, err
+		}
+		fresh = told == 0
+	}
 	if fresh {
 		if err := notifyPageAccessRequest(app, page, stored); err != nil {
 			return accessRequestResponse{}, err
@@ -268,7 +297,7 @@ func requestGuestInvite(app core.App, requesterID, pageID string, input accessRe
 			return accessRequestResponse{}, refuse(errAccessRequestInvalid, "principalId isn't an email address")
 		}
 	}
-	authorization, err := authorizePageAccessRole(app, requesterID, pageID, pageAccessRoleFullAccess)
+	authorization, err := authorizeGuestInviteRequester(app, requesterID, pageID)
 	if err != nil {
 		return accessRequestResponse{}, err
 	}
@@ -338,7 +367,7 @@ func pageAccessRequestApprovers(app core.App, page *core.Record, requesterID str
 	}
 	approvers := []string{}
 	for id := range candidates {
-		if _, err := pageAccessDespiteHold(authorizePageAccessRole(app, id, page.Id, pageAccessRoleFullAccess)); err == nil {
+		if _, err := pageAccessDespiteHold(authorizeRequestedPageRole(app, id, page.Id, pageAccessRoleFullAccess)); err == nil {
 			approvers = append(approvers, id)
 		} else if !isPermissionDenied(err) {
 			return nil, err

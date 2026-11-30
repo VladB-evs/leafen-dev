@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Page } from "@/lib/types";
 import { DotsHorizontal, Pencil, SidePeekIcon } from "@/icons/leafen";
@@ -14,9 +14,12 @@ import { keysLedFocus } from "@/lib/lastPress";
 
 /** A card's pencil edits its title in place. Enter, Escape and leaving the
  * field keep the title, as Notion's board does (seen 2026-10-09); focus goes
- * back to the pencil only when the keyboard started the edit — a row made in
- * place or a pencil clicked leaves nothing chosen, as Notion's (seen
- * 2026-11-03). The caller
+ * back only when the keyboard started the edit and Enter or Escape ends it —
+ * a row made in place or a pencil clicked leaves nothing chosen, as Notion's
+ * (seen 2026-11-03). Notion's pencil is not reached with Tab, so where the
+ * keys' edit gives it back is Leafen's own: where it began, the pencil drawn
+ * again in the place the side view button held while typing, or the card if
+ * it has none, so the next Tab and Enter go on from there. The caller
  * keys this surface by its view context and owns the guarded row write. An
  * unrelated refreshed row must not discard the title being typed. A row just
  * made in place opens its title for typing (editNow), as Notion's list. */
@@ -44,6 +47,8 @@ export function CardRowTitle({ row, icon, editingIcon, className, readOnly, inli
   const [busy, setBusy] = useState(false);
   const finished = useRef(false), fromKeyboard = useRef(false), editRef = useRef<HTMLButtonElement>(null), fieldRef = useRef<HTMLInputElement>(null);
   const typed = useRef<string | null>(null), caretAt = useRef<number | undefined>(undefined);
+  // The card a keyboard's edit, just ended, gives the focus back to once its pencil is drawn again.
+  const giveBack = useRef<{ card: HTMLElement | null } | null>(null);
   typed.current = draft;
   const title = useRowDisplayTitle()(row);
   const writable = !readOnly && !row.isLocked;
@@ -78,11 +83,19 @@ export function CardRowTitle({ row, icon, editingIcon, className, readOnly, inli
     return () => document.removeEventListener("pointerdown", press, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- finish reads refs and state setters
   }, [editing, holdRef]);
+  // While typed, the pencil's place holds the side view button, so the focus waits for the pencil drawn again with the title.
+  useLayoutEffect(() => {
+    const back = giveBack.current;
+    if (draft !== null || !back) return;
+    giveBack.current = null;
+    const place = editRef.current ?? back.card;
+    if (place?.isConnected) place.focus({ preventScroll: true });
+  }, [draft]);
   async function finish(value: string, returnFocus = false) {
     if (finished.current) return;
     finished.current = true;
+    giveBack.current = returnFocus && fromKeyboard.current ? { card: fieldRef.current?.closest<HTMLElement>("[data-row-card]") ?? null } : null;
     setDraft(null);
-    if (returnFocus && fromKeyboard.current) editRef.current?.focus();
     if (!writable || value === shown) return;
     setBusy(true);
     try { await onCommit(value); } finally { setBusy(false); }
@@ -94,7 +107,9 @@ export function CardRowTitle({ row, icon, editingIcon, className, readOnly, inli
       onMouseDown={event => event.preventDefault()} onClick={() => { if (draft === null) onOpenSide(); else void finish(draft).finally(onOpenSide); }}>
       <SidePeekIcon size="small" aria-hidden="true" /></button>
     : writable && <button ref={editRef} type="button" aria-label={t("editRowTitle", { title })}
-      title={t("editTitle")} disabled={busy} data-row-title-edit onClick={event => {
+      // Not pressed again while the title is saved, yet still able to hold the focus given back to it.
+      title={t("editTitle")} aria-disabled={busy || undefined} data-row-title-edit onClick={event => {
+        if (busy) return;
         finished.current = false; fromKeyboard.current = keysLedFocus(event.currentTarget); caretAt.current = undefined; setDraft(shown);
       }}><Pencil size="small" aria-hidden="true" /></button>}
     {!inline && onMenu && <button type="button" aria-label={t("rowMenu", { title })}

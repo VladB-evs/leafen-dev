@@ -124,6 +124,10 @@ func confirmPasswordReset(event *core.RequestEvent) error {
 		if err := markAccountPasswordKnown(txApp, user.Id); err != nil {
 			return err
 		}
+		// The person chose it: an administrator's earlier ask for a new one is answered.
+		if err := clearMustChangePasswordInTransaction(txApp, user.Id); err != nil {
+			return err
+		}
 		// The new password renews the account's token key, which ends every
 		// sign-in; their sessions end too, so the devices list shows none of
 		// them (2026-10-25: a reset left them listed, with "로그아웃").

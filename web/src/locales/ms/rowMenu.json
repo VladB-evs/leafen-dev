@@ -47,8 +47,6 @@
     "duplicateWithContent": "Duplikasi dengan kandungan",
     "duplicateWithoutContent": "Duplikasi tanpa kandungan",
     "duplicateToPrivate": "Duplikasi ke Peribadi",
-    "duplicateToWorkspace": "Duplikasi ke",
-    "duplicateTo": "Duplikasi ke",
     "unlockForMe": "Buka kunci untuk saya",
     "lockForMeAgain": "Kunci semula untuk saya",
     "suggestEdits": "Cadangkan pengeditan",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Log bacaan",
     "send": "Hantar"
+  },
+  "dimmed": {
+    "copyContents": "Tetamu tanpa akses penuh tidak boleh menyalin kandungan halaman ini.",
+    "export": "Tetamu tanpa akses penuh tidak boleh mengeksport halaman ini.",
+    "move": "Memindahkan halaman ini memerlukan akses penuh.",
+    "trash": "Memindahkan halaman ini ke tong sampah memerlukan akses edit pada halaman di atasnya."
   },
   "customize": {
     "pageComments": "Perbincangan halaman",
@@ -90,6 +94,8 @@
     "subscribedRepliesAndMentions": "Anda telah melanggan balasan dan @sebutan",
     "copiedLink": "Pautan halaman disalin ke papan keratan",
     "couldntChangeIcon": "Tidak dapat menukar ikon",
+    "couldntChangeCover": "Tidak dapat menukar kulit",
+    "couldntChangePageStyle": "Tidak dapat menukar gaya halaman",
     "couldntCopyLink": "Tidak dapat menyalin pautan",
     "couldntUpdateFavorites": "Tidak dapat mengemas kini Kegemaran",
     "couldntDuplicatePage": "Tidak dapat menduplikasi halaman",
@@ -160,6 +166,7 @@
     "removeTitle": "Alih keluar {{name}}",
     "removeDetail": "{{name}} akan diputuskan daripada halaman ini. Teruskan?",
     "removeConfirm": "Sahkan",
+    "added": "{{name}} kini disambungkan ke halaman ini dan halaman di bawahnya.",
     "unlinkInheritedTitle": "Putuskan sambungan {{name}} dan berhenti mengikut perkongsian halaman induk?",
     "unlinkInheritedDetail": "Halaman ini akan berhenti mengikut tetapan perkongsian induknya dan mengekalkan tetapannya sendiri. Pentadbir masih boleh memulihkan tetapan induk itu kemudian.",
     "unlinkInheritedConfirm": "Putuskan sambungan dan nyahpaut",

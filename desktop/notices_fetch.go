@@ -64,7 +64,7 @@ var errNoticeIdentity = errors.New("the server didn't show the identity the app 
 // fetchNotices asks the watched server for what came after the watch, oldest
 // first, with the unread count and where to ask after next.
 func fetchNotices(ctx context.Context, watch noticeWatch, token string) (phoneNotices, error) {
-	profile, err := profileAccount(watch.Profile)
+	profile, err := profileOrigin(watch.Profile)
 	if err != nil || token == "" || len(watch.Workspaces) == 0 {
 		return phoneNotices{}, errors.New("nothing to ask")
 	}
@@ -114,7 +114,7 @@ func answerNotice(ctx context.Context, notice phoneNotice, action, text string) 
 	if !noticeTakes(notice.Actions, answer, action, text) || !strings.HasPrefix(answer.URL, "/api/") {
 		return noticeUnsent
 	}
-	profile, err := profileAccount(notice.Profile)
+	profile, err := profileOrigin(notice.Profile)
 	if err != nil {
 		return noticeUnsent
 	}

@@ -23,7 +23,9 @@ import (
 // schema and runs its worker function — as the app's account in the
 // caller's organization, or with the person's own app token — passing who
 // called. An action that needs approval runs only after the person approves
-// it in Leafen itself: the screen, which holds only the app token, can't.
+// it in Leafen itself: the screen, which holds only the app token, can't. A
+// session a key opened is held as that connection's app tools are
+// (app_platform_session_opener.go).
 
 const appApprovalHeader = "X-Leafen-Approval"
 
@@ -64,7 +66,8 @@ func requestAppApproval(app core.App, install storedAppInstall, action appManife
 	now := time.Now()
 	request := appApprovalRequest{ApprovalID: security.RandomString(24), Action: action.Key, ActionName: action.Name, Risk: action.Risk,
 		ExpiresAt: now.Add(appApprovalSeconds * time.Second).UnixMilli(), Fields: appApprovalFields(app, install.ID, action, input, tenancy, personID),
-		AllowHour: appApprovalHourAllowed(app, tenancy, appApprovalChannelScreen), ExternalEffect: action.ExternalEffect}
+		AllowHour: appApprovalHourAllowed(app, tenancy, appApprovalChannelScreen), ExternalEffect: action.ExternalEffect,
+		PressApproves: approvalAtPress(app, action, tenancy)}
 	preview := string(input)
 	if len(preview) > 600 {
 		preview = preview[:600] + "…"
@@ -157,7 +160,7 @@ func runAppKVRoute(event *core.RequestEvent) error {
 }
 
 func runAppActionRoute(event *core.RequestEvent) error {
-	install, manifest, personID, ok, failure := appTokenInstall(event)
+	install, manifest, personID, ok, failure := appCallerInstall(event)
 	if !ok {
 		return failure
 	}
@@ -188,37 +191,36 @@ func runAppActionRoute(event *core.RequestEvent) error {
 	canonical, _ := json.Marshal(body.Input)
 	digest := sha256.Sum256(canonical)
 	inputHash := hex.EncodeToString(digest[:])
-	ref := action.Key
-	required, err := appApprovalRequired(event.App, install, action, personID, appApprovalChannelScreen, authority.TenancyKey)
-	if err != nil {
-		return appPlatformFailure(event, err)
-	}
-	token := event.Request.Header.Get(appApprovalHeader)
-	if required && token == "" {
-		request, err := requestAppApproval(event.App, install, action, personID, inputHash, canonical, authority.TenancyKey)
-		if err != nil {
-			return appPlatformFailure(event, err)
+	call := map[string]any{"action": action.Key, "input": body.Input, "person": personID, "tenancy": authority.TenancyKey}
+	// A session a key opened is that connection's, held as its app tools are;
+	// any other is the person at the app's screen.
+	var opener *mcpAuthority
+	if authority.AppOpenedBy != "" {
+		connection, handled, failure := gateOpenerAppAction(event, install, manifest, action, authority, canonical)
+		if handled {
+			return failure
 		}
-		return event.JSON(http.StatusPreconditionRequired, map[string]any{
-			"error":    map[string]string{"code": errorCodeAppApprovalRequired, "message": "The person approves this action first."},
-			"approval": request,
-		})
+		opener = &connection
+		call["via"] = map[string]string{"kind": "agent", "connection": connection.ConnectionID, "name": connection.ClientName}
+	} else if handled, failure := gateScreenAppAction(event, install, action, personID, inputHash, canonical, authority.TenancyKey); handled {
+		return failure
 	}
-	// An approval given is spent even when the hour it was given for
-	// already lets the call run.
-	if token != "" {
-		if err := consumeAppApproval(event.App, install.ID, action.Key, personID, inputHash, token); err != nil && required {
-			return apiError(event, http.StatusForbidden, errorCodeAppApprovalInvalid, "The approval isn't for this call, was used or ran out.")
-		}
-	}
-	input, _ := json.Marshal(withAppActionCaller(event.App, map[string]any{"action": action.Key, "input": body.Input, "person": personID,
-		"tenancy": authority.TenancyKey}, personID, authority.TenancyKey))
-	run := appRun{Trigger: "action", Ref: ref, Subject: personID, Worker: action.Worker, Function: action.Function, Input: input,
+	input, _ := json.Marshal(withAppActionCaller(event.App, call, personID, authority.TenancyKey))
+	run := appRun{Trigger: "action", Ref: action.Key, Subject: personID, Worker: action.Worker, Function: action.Function, Input: input,
 		Tenancy: authority.TenancyKey}
 	if action.RunAs == "person" {
-		run.Person = &authority
+		// The call passed the checks above; its worker runs the app's code as a
+		// tool's does (appAgentPersonAuthority), not as a session a key opened.
+		person := authority
+		person.AppOpenedBy = ""
+		run.Person = &person
 	}
 	output, runID, err := runAppWorkerFunction(event.Request.Context(), event.App, install, manifest, run)
+	if opener != nil {
+		if failure := recordAppAgentRun(event.App, install, *opener, action.Key, runID, personID, err); failure != nil {
+			return appPlatformFailure(event, failure)
+		}
+	}
 	if err != nil {
 		if errors.Is(err, errAppWorkerBusy) {
 			return apiError(event, http.StatusServiceUnavailable, errorCodeAppActionFailed, "The app is busy; try again in a moment.")
@@ -244,6 +246,37 @@ func runAppActionRoute(event *core.RequestEvent) error {
 		result.Output = decoded
 	}
 	return event.JSON(http.StatusOK, result)
+}
+
+// gateScreenAppAction holds an action run on the app's screen to its
+// approval: asked in Leafen's window where it asks and the person hasn't
+// allowed it for the hour, and spent with the approval the screen sends back;
+// handled says it answered the call.
+func gateScreenAppAction(event *core.RequestEvent, install storedAppInstall, action appManifestAction,
+	personID, inputHash string, input []byte, tenancy string) (handled bool, failure error) {
+	required, err := appApprovalRequired(event.App, install, action, personID, appApprovalChannelScreen, tenancy)
+	if err != nil {
+		return true, appPlatformFailure(event, err)
+	}
+	token := event.Request.Header.Get(appApprovalHeader)
+	if required && token == "" {
+		request, err := requestAppApproval(event.App, install, action, personID, inputHash, input, tenancy)
+		if err != nil {
+			return true, appPlatformFailure(event, err)
+		}
+		return true, event.JSON(http.StatusPreconditionRequired, map[string]any{
+			"error":    map[string]string{"code": errorCodeAppApprovalRequired, "message": "The person approves this action first."},
+			"approval": request,
+		})
+	}
+	// An approval given is spent even when the hour it was given for
+	// already lets the call run.
+	if token != "" {
+		if err := consumeAppApproval(event.App, install.ID, action.Key, personID, inputHash, token); err != nil && required {
+			return true, apiError(event, http.StatusForbidden, errorCodeAppApprovalInvalid, "The approval isn't for this call, was used or ran out.")
+		}
+	}
+	return false, nil
 }
 
 // decideAppApprovalRoute is the person, in Leafen itself, answering an

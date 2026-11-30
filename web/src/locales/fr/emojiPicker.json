@@ -78,6 +78,12 @@
     "added": "L’émoji {{name}} a été ajouté à votre espace de travail",
     "addToLibrary": "Ajouter à la bibliothèque d’émojis de l’espace de travail",
     "back": "Retour",
+    "link": {
+      "or": "ou",
+      "placeholder": "Collez un lien vers une image…",
+      "next": "Suivant",
+      "noImage": "Aucune image trouvée sur ce lien."
+    },
     "pasteHint": "ou {{mod}}+V pour coller une image ou un lien",
     "pasteLinkHint": "Collez le lien d’une image avec {{mod}}+V",
     "add": {

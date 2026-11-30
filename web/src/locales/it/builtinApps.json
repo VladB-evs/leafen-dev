@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Web clip",
+    "description": "Conserva le pagine web inviate dal tuo clipper — MarkSnip o qualsiasi strumento che effettua un POST a un webhook — come pagine nel tuo database Web clip.",
+    "endpoints": {
+      "clip": {
+        "name": "Dove i clipper inviano le clip"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Cerca web clip",
+        "description": "Le clip dell'utente, prima le più recenti, in base alle parole nel titolo, nell'indirizzo o nel riepilogo.",
+        "inputLabels": {
+          "query": "Parole",
+          "limit": "Quante"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "Documenti PDF",
+    "description": "Apre i file PDF nelle pagine per leggerli, compilare i moduli e aggiungere testo, disegni ed evidenziazioni, salvandoli di nuovo in formato PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Documenti PDF"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Documenti Hangul",
+    "description": "Apre i documenti Hangul (HWP e HWPX) nelle pagine per leggerli e modificarli senza Hancom Office, salvandoli nel loro formato originale.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Documenti Hangul",
+          "newFiles": {
+            "0": {
+              "name": "Documento Hangul"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Strumenti di importazione",
+    "description": "Sposta spazi e appunti da altri strumenti in Leafen con il piano e il report della migrazione: esportazioni Confluence, Evernote, Logseq, SiYuan e Markdown.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Uno spazio dal tuo account o la sua esportazione HTML"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Taccuini dalla loro esportazione ENEX"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Una cartella del grafo, in formato ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "La cartella data o l'esportazione .sy.zip di un taccuino"
+        },
+        "markdown": {
+          "name": "Strumenti Markdown",
+          "description": "Esportazione Markdown da Bear, Joplin, Craft o Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Account Confluence",
+        "help": "L'email del tuo account Atlassian e un token API creato su id.atlassian.com › Sicurezza › Token API (va bene anche un token con ambiti limitati che può leggere Confluence) — non la tua password.",
+        "fields": {
+          "email": {
+            "name": "Email"
+          },
+          "token": {
+            "name": "Token API"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Approvazioni",
+    "description": "Richiedi un'approvazione, decidi cosa attende una tua decisione e vedi a che punto è ogni richiesta.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Sintesi delle approvazioni"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Promemoria nei giorni feriali delle approvazioni in attesa"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Richiedi approvazione",
+        "description": "Invia una richiesta alla persona che la approva.",
+        "inputLabels": {
+          "requestId": "Richiesta",
+          "title": "Titolo",
+          "approver": "Approvatore",
+          "amount": "Importo",
+          "reason": "Motivo",
+          "pageId": "Pagina"
+        }
+      },
+      "draft": {
+        "name": "Avvia una richiesta da qui"
+      },
+      "discard": {
+        "name": "Elimina bozza",
+        "description": "Elimina una delle proprie bozze non inviate.",
+        "inputLabels": {
+          "requestId": "Richiesta"
+        }
+      },
+      "approve": {
+        "name": "Approva",
+        "inputLabels": {
+          "requestId": "Richiesta",
+          "note": "Nota"
+        }
+      },
+      "reject": {
+        "name": "Rifiuta",
+        "inputLabels": {
+          "requestId": "Richiesta",
+          "note": "Nota"
+        }
+      },
+      "pending": {
+        "name": "Cosa attende una mia decisione",
+        "description": "Richieste in attesa che tu decida."
+      },
+      "overview": {
+        "name": "Panoramica"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Sintesi delle approvazioni"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Richiedi approvazione"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Riepilogo giornaliero",
+    "description": "Le tue attività aperte scadute, in scadenza oggi e questa settimana, e le menzioni non lette, con un avviso al mattino all'ora che scegli.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Attività di oggi"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Briefing giornaliero all'ora che scegli"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Briefing di oggi",
+        "description": "Le attività aperte della persona per data di scadenza e le sue menzioni non lette."
+      }
+    }
+  },
+  "mail": {
+    "name": "Posta",
+    "description": "La tua casella di posta sul server di posta della tua organizzazione o in Gmail: la posta in arrivo, ogni messaggio e la posta che invii dopo averla approvata, con un avviso quando arriva nuova posta.",
+    "settings": {
+      "imap": {
+        "name": "Server di posta in arrivo (IMAP)",
+        "help": "Il suo indirizzo TLS, di solito la porta 993."
+      },
+      "smtp": {
+        "name": "Server di posta in uscita (SMTP)",
+        "help": "Il suo indirizzo TLS, di solito la porta 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Account di posta",
+        "help": "Il tuo account sul server di posta dell'organizzazione. Il nome utente è spesso il tuo indirizzo email.",
+        "fields": {
+          "address": {
+            "name": "Indirizzo email"
+          },
+          "user": {
+            "name": "Nome utente"
+          },
+          "password": {
+            "name": "Password"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail con password per le app",
+        "help": "Il tuo indirizzo Gmail e una password per le app creata nel tuo account Google (Sicurezza → Verifica in due passaggi → Password per le app, su myaccount.google.com/apppasswords), non la tua password Google.",
+        "fields": {
+          "address": {
+            "name": "Indirizzo Gmail"
+          },
+          "password": {
+            "name": "Password per le app"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Avviso nuova posta"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Posta in arrivo",
+        "description": "I messaggi più recenti nella posta in arrivo della persona."
+      },
+      "read": {
+        "name": "Leggi un messaggio",
+        "description": "Il testo di un messaggio, contrassegnato come letto."
+      },
+      "send": {
+        "name": "Invia e-mail",
+        "description": "Invia un messaggio dall'account di posta della persona.",
+        "inputLabels": {
+          "to": "A",
+          "cc": "Cc",
+          "subject": "Oggetto",
+          "body": "Messaggio",
+          "inReplyTo": "In risposta a"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Editor Office",
+    "description": "Apre i file Word, Excel e PowerPoint (docx, xlsx, pptx) presenti nelle pagine per modificarli nel browser con WordCraft, GridCraft e DeckCraft, salvandoli nel formato originale.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Editor Office",
+          "newFiles": {
+            "0": {
+              "name": "Documento Word"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Editor Office",
+          "newFiles": {
+            "0": {
+              "name": "Foglio di calcolo Excel"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Editor Office",
+          "newFiles": {
+            "0": {
+              "name": "Presentazione PowerPoint"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Quiz del team",
+    "description": "Un quiz a un tavolo per il team e i suoi ospiti, con le domande aggiunte dal team.",
+    "guests": {
+      "names": {
+        "table-1": "Tavolo 1",
+        "table-2": "Tavolo 2",
+        "table-3": "Tavolo 3",
+        "table-4": "Tavolo 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Cassaforte",
+    "description": "Una cassaforte delle password che le app di Bitwarden usano come server: crittografata sui tuoi dispositivi, così nemmeno Leafen può leggerla. Le cassaforti condivise (beta) seguono i gruppi della tua organizzazione.",
+    "endpoints": {
+      "bw": {
+        "name": "Server per le app Bitwarden"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Riordino notturno delle cassaforti chiuse e inutilizzate"
+      },
+      "follow": {
+        "name": "Le cassaforti condivise seguono i loro gruppi"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "La mia cassaforte"
+      },
+      "prepare": {
+        "name": "Prepara la mia cassaforte",
+        "inputLabels": {
+          "email": "Email per Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Esci da tutti i dispositivi"
+      },
+      "reset": {
+        "name": "Elimina la mia cassaforte e ricomincia da capo"
+      },
+      "shared": {
+        "name": "Le mie cassaforti condivise"
+      },
+      "orgVaults": {
+        "name": "Le cassaforti condivise dell'organizzazione"
+      },
+      "link": {
+        "name": "Collega un gruppo a una cassaforte condivisa",
+        "inputLabels": {
+          "vault": "Cassaforte condivisa",
+          "group": "Gruppo"
+        }
+      },
+      "unlink": {
+        "name": "Scollega un gruppo da una cassaforte condivisa",
+        "inputLabels": {
+          "vault": "Cassaforte condivisa",
+          "link": "Gruppo"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drive",
+    "description": "Apre le pagine e i file di Leafen come cartelle in Finder, Windows Explorer e Office tramite WebDAV, con uno spazio per i tuoi file e quelli condivisi.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Una cassaforte sincronizzata con il drive o il file ZIP di una cassaforte"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "Drive WebDAV"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Cassaforti Obsidian",
+        "description": "Le cassaforti Obsidian dell'utente sincronizzate nelle cartelle del drive."
+      },
+      "notes": {
+        "name": "Trova appunti",
+        "description": "Appunti in un archivio, cercabili per parole nei loro nomi o nel loro testo.",
+        "inputLabels": {
+          "vault": "Archivio",
+          "query": "Parole nel nome",
+          "text": "Parole nel testo",
+          "limit": "Quantità"
+        }
+      },
+      "note": {
+        "name": "Leggi una nota",
+        "description": "Una nota così com'è scritta, con il suo front matter, i link e i tag.",
+        "inputLabels": {
+          "path": "Percorso"
+        }
+      }
+    }
+  }
+}

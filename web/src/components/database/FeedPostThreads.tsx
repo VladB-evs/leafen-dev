@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, type CSSProperties } from "react";
+import { useCallback, useEffect, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { placeAround, popoverPlacementStyle, popoverRectOf, usePopoverPlacement } from "@/lib/popoverPlacement";
+import type { ProductStatusSink } from "@/lib/productStatus";
+import { useOptionalProductToast } from "@/lib/productToast";
 import type { Session } from "@/types";
 import { CommentComposer } from "../comments/CommentComposer";
 import { CommentThreadCard } from "../comments/CommentThreadCard";
@@ -35,7 +37,10 @@ export function FeedPostThreads({ rowId, holderPageId, workspaceId, session, can
   onClose(): void;
 }) {
   const { t } = useTranslation("feedPost");
-  const controller = useCommentsPanelController({ pageId: holderPageId, rowId, session, workspaceId });
+  // What the server refuses — a comment, or a file for one — says so, as a page's discussion does.
+  const toast = useOptionalProductToast();
+  const onStatus = useCallback<ProductStatusSink>((message, tone) => toast?.notify(message, tone === "error" ? "error" : "default"), [toast]);
+  const controller = useCommentsPanelController({ pageId: holderPageId, rowId, session, workspaceId, onStatus });
   const { panelRef } = controller;
   const place = usePopoverPlacement(panelRef, (size, viewport) => placeAround(popoverRectOf(anchor) ?? anchor.getBoundingClientRect(),
     size, viewport, { gap: GAP, align: "center" }), [anchor], undefined, { kind: "menu", onEscape: onClose, onOutsidePress: onClose, inside: () => [anchor], returnFocusRef: { current: anchor } });

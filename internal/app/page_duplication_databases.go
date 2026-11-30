@@ -196,14 +196,21 @@ func mapPageDuplicationDatabaseWindow(
 	}
 	rows := []pageDuplicationDatabaseSourceID{}
 	visibility := ""
-	// A source the page's database keeps in the trash where it stands comes
-	// with the database that shows it (database_source_trash_in_place.go).
-	if state.Kind == "data_source" {
-		visibility = " AND " + databaseSourceShownSQL("[[item]].[[id]]")
-	} else if state.Kind == "view" || state.Kind == "property" || state.Kind == "row" {
-		visibility = " AND " + databaseSourceShownSQL("[[item]].[[data_source_id]]")
+	// A copy takes nothing in the trash (database_copy_trash.go): no source,
+	// deleted property or item, but the tabs a database keeps for a source in
+	// the trash stay, linked to it.
+	switch state.Kind {
+	case "data_source":
+		visibility = " AND " + databaseSourceNotTrashedSQL("[[item]].[[id]]")
+	case "view":
+		visibility = " AND " + databaseSourceShownSQL("[[item]].[[data_source_id]]") +
+			" AND ([[item]].[[container_id]] != '' OR " + databaseSourceNotTrashedSQL("[[item]].[[data_source_id]]") +
+			" OR " + databaseCopyTrashedTabSQL("item") + ")"
+	case "property":
+		visibility = " AND " + databaseCopyPropertySQL("[[item]].[[id]]", "[[item]].[[data_source_id]]")
+	case "row":
+		visibility = " AND " + databaseSourceNotTrashedSQL("[[item]].[[data_source_id]]")
 	}
-	// A copy leaves out the rows in trash, as Notion does.
 	switch state.Kind {
 	case "row":
 		visibility += " AND " + databaseRowNotTrashedSQL("[[item]].[[id]]")
@@ -263,7 +270,7 @@ func mapPageDuplicationDatabaseWindow(
 	}
 	if state.Kind == "data_source" && len(rows) == 0 && state.MapCursor == "" {
 		// A page without its own sources may still hold linked databases,
-		// whose views are copied with the page.
+		// or tabs of a source in the trash, whose views are copied with it.
 		_, err = app.DB().NewQuery(`
 			UPDATE {{leafen_page_duplication_entity_states}}
 			SET [[mapped]]=1,[[copied]]=1,[[updated_at]]={:updatedAt}
@@ -271,7 +278,8 @@ func mapPageDuplicationDatabaseWindow(
 				AND ([[kind]] != 'view' OR NOT EXISTS (
 					SELECT 1 FROM {{leafen_database_views}} AS [[owned]]
 					WHERE [[owned]].[[owner]]={:ownerId} AND [[owned]].[[workspace_id]]={:workspaceId}
-						AND [[owned]].[[page_id]]={:sourcePageId} AND [[owned]].[[container_id]]!=''
+						AND [[owned]].[[page_id]]={:sourcePageId}
+						AND ([[owned]].[[container_id]]!='' OR ` + databaseCopyTrashedTabSQL("owned") + `)
 				))
 		`).Bind(dbx.Params{
 			"jobId": job.ID, "sourcePageId": state.SourcePageID, "updatedAt": now,
@@ -417,9 +425,6 @@ func copyPageDuplicationDatabaseWindow(
 			return err
 		}
 		if err := duplicatePageDuplicationRowPages(app, job, operations); err != nil {
-			return err
-		}
-		if err := copyDatabasePropertyTrashState(app, job.ID, job.ActorID, operations); err != nil {
 			return err
 		}
 		if err := recordWorkspaceDatabaseCopyActivities(app, job, state.TargetPageID, operations); err != nil {

@@ -3,6 +3,7 @@
   "requestFailed": "Nous n’avons pas pu traiter cette demande. Réessayez.",
   "serverNotAnswering": "Le serveur ne répond pas",
   "writeUncertain": "Le serveur n’a pas répondu : impossible de savoir si la modification a été enregistrée. Les données seront relues une fois la connexion rétablie.",
+  "writeUncertainTryAgain": "Le serveur n’a pas répondu, impossible de savoir si l’opération a abouti. Réessayez une fois la connexion rétablie.",
   "serverUnreachable": "Impossible de se connecter au serveur. Réessayez une fois la connexion rétablie.",
   "readUnanswered": "Impossible de se connecter au serveur. Les données seront relues une fois la connexion rétablie.",
   "unreachableOpenPage": "Impossible d’ouvrir la page : le serveur est injoignable.",

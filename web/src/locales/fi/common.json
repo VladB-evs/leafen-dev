@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Tämä on väliaikainen osoite: se vaihtuu joka kerta, kun Leafen käynnistyy uudelleen (päivityksen jälkeen tai kun tämä tietokone tai Docker käynnistetään uudelleen) sekä kun tunneli suljetaan ja avataan, ja silloin sitä käyttävät palvelijat, puhelimet ja linkit lakkaavat toimimasta. Jos haluat pysyvän osoitteen, käytä omaa verkkotunnusta, omaa Cloudflare-tunnelia tai Tailscalea kohdassa Asetukset → Palvelin → Yhteys ulkopuolelta.",
   "serverBusy": "Palvelin oli liian varattu tekemään tätä. Yritä uudelleen hetken kuluttua.",
   "retry": "Yritä uudelleen",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Et ole vielä lisännyt tätä sovellusta. Voit lisätä sen itse sovellusluettelossa.",
       "notGrantedManager": "Et vielä kuulu niihin, jotka voivat käyttää tätä sovellusta. Valitse kohdassa Palvelin → Sovellukset, ketkä voivat käyttää sitä.",
       "otherOrganization": "Tätä sovellusta käytetään toisessa organisaatiossasi, ei tässä työtilassa.",
+      "guest": "Olet täällä vieras, joten et voi käyttää sovelluksia: ne ovat työtilan jäsenille. Ylläpitäjä voi lisätä sinut ensin työtilaan jäsenenä.",
       "openServerApps": "Avaa Palvelin → Sovellukset",
       "browseApps": "Selaa sovelluksia"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Sovelluksen salasanan luominen epäonnistui.",
       "revokeFailed": "Sovelluksen salasanan peruuttaminen epäonnistui.",
       "limit": "Sovelluksella voi olla enintään 20 salasanaa. Peruuta salasana, jota et käytä.",
-      "near": "Voit luoda tälle sovellukselle vielä {{left}} salasanaa (enintään {{limit}} salasanaa sovellusta kohden). Peruuta salasanat, joita et käytä.",
+      "near_one": "Voit luoda tälle sovellukselle vielä {{count}} salasanan (enintään {{limit}} sovellusta kohden). Mitätöi ne, joita et käytä.",
+      "near_other": "Voit luoda tälle sovellukselle vielä {{count}} salasanaa (enintään {{limit}} sovellusta kohden). Mitätöi ne, joita et käytä.",
       "full": "Tämä sovellus on saavuttanut salasanojen enimmäismäärän (enintään {{limit}} salasanaa sovellusta kohden). Peruuta salasana, jota et käytä, ennen kuin luot uuden.",
       "stored": "Tämän sovelluksen kautta säilytetyt tiedostot: {{used}}",
       "storedOf": "Tämän sovelluksen kautta säilytetyt tiedostot: {{used}} / {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "aikavyöhykkeesi",
       "failed": "Aikataulua ei voitu muuttaa",
       "cron": {
-        "minutes": "{{count}} minuutin välein",
+        "minutes_one": "joka {{count}}. minuutti",
+        "minutes_other": "joka {{count}}. minuutti",
         "hourly": "joka tunti klo :{{minute}}",
         "daily": "joka päivä klo {{time}}",
         "weekdays": "arkipäivisin klo {{time}}",
@@ -322,6 +326,7 @@
     "busy": "Palvelin on varattu, joten sovellusta ei voitu avata. Yritä hetken kuluttua uudelleen.",
     "mark": "Sovellus",
     "actionDone": "Suoritettiin ”{{name}}” ({{app}})",
+    "actionGoesOn": "Jatka ”{{name}}” sovelluksessa {{app}}",
     "actionRunning": "Suoritetaan ”{{name}}”…",
     "actionRunningDismiss": "Hylkää",
     "stopped": "Tämä sovellus on tällä hetkellä pysäytetty. Vain ylläpitäjä voi ottaa sen uudelleen käyttöön.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Viimeisen tallennuksen jälkeen täällä tehdyt muutokset menetetään.",
     "closeWithoutSaving": "Sulje tallentamatta",
     "editingEnded": "Et voi enää muokata tätä sivua, joten täällä tehtyjä muutoksia ei tallenneta.",
+    "pageLocked": "Tämä sivu on lukittu, joten tänne tehtyjä muutoksia ei tallenneta. Jos haluat muokata, poista lukitus sivun yläosassa olevasta “Lukittu”-kohdasta.",
+    "pageLockedKept": "Tämä sivu oli lukittu, joten muutoksiasi ei tallennettu. Poista lukitus sivun yläosassa olevasta “Lukittu”-kohdasta ja tallenna uudelleen tai lataa se, mitä yritit tallentaa.",
     "appGone": "Tämä sovellus poistettiin palvelimelta, joten täällä tehtyjä muutoksia ei voi tallentaa. Tallenna sovelluksessa, niin ne voi ladata tiedostona.",
     "appGoneKept": "Tämä sovellus poistettiin palvelimelta, joten täällä tehtyjä muutoksia ei voi tallentaa. Voit ladata tiedostona sen, mitä yritit tallentaa.",
     "downloadEdits": "Lataa tiedostona",
@@ -399,12 +406,14 @@
     "url": "Syötä täydellinen URL-osoite, joka alkaa merkkijonolla http:// tai https://.",
     "atLeast": "Syötä vähintään {{min}}.",
     "atMost": "Syötä enintään {{max}}.",
-    "tooShort": "Syötä vähintään {{count}} merkkiä.",
+    "tooShort_one": "Syötä vähintään {{count}} merkki.",
+    "tooShort_other": "Syötä vähintään {{count}} merkkiä.",
     "check": "Tarkista antamasi tiedot."
   },
   "dontAskAgain": "Älä kysy uudelleen",
   "listNames": {
     "two": "{{first}} ja {{second}}",
-    "more": "{{first}} ja {{others}} muuta"
+    "more_one": "{{first}} ja {{count}} muu",
+    "more_other": "{{first}} ja {{count}} muuta"
   }
 }

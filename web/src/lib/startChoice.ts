@@ -15,6 +15,11 @@ export function setStartChoosing(next: boolean) {
   for (const listener of [...listeners]) listener();
 }
 
+/** Whether the start page is still being chosen, read once. */
+export function startChoosingNow() {
+  return choosing;
+}
+
 export function useStartChoosing() {
   return useSyncExternalStore(
     (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; },

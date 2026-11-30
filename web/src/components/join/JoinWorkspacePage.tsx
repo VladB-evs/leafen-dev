@@ -12,6 +12,7 @@ import { invitationEndedText, personalInvitation, readSignupInvitation } from "@
 import styles from "./JoinWorkspacePage.module.css";
 import { KeptIconGlyph } from "@/components/teamspace/KeptIconGlyph";
 import { errorField } from "@/lib/errorField";
+import { nameInitial } from "@/lib/nameInitial";
 
 type JoinState =
   | { kind: "loading" }
@@ -137,7 +138,7 @@ export default function JoinWorkspacePage() {
               : <button type="button" className={styles.primary} disabled={busy} data-join-teamspace="request" onClick={() => void join()}>{t("request")}</button>}
           </div>
         </> : teamspace ? <>
-          <div className={styles.icon} aria-hidden="true"><KeptIconGlyph icon={teamspace.teamspaceIcon} fallback={teamspace.teamspaceName?.trim().charAt(0) || "T"} /></div>
+          <div className={styles.icon} aria-hidden="true"><KeptIconGlyph icon={teamspace.teamspaceIcon} fallback={nameInitial(teamspace.teamspaceName, { asWritten: true })} /></div>
           <h1 className={styles.title}>{t("teamspaceTitle", { name: teamspace.teamspaceName })}</h1>
           {teamspace.member && teamspace.teamspaceMember ? <>
             <p className={styles.text} data-join-teamspace="member" role={joined ? "status" : undefined}>

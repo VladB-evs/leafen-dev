@@ -16,6 +16,11 @@ const TIMELINE_TABLE_TITLE_WIDTH = 280;
 const TIMELINE_TABLE_MIN_WIDTH = 60;
 const TIMELINE_TABLE_MAX_WIDTH = 2000;
 
+/** A column's width nobody resized, which Home on its handle puts back. */
+export function timelineTableColumnWidth(type: string | undefined) {
+  return type === "title" ? TIMELINE_TABLE_TITLE_WIDTH : TIMELINE_TABLE_COLUMN_WIDTH;
+}
+
 type PropertyLike = { id: string; name: string; type: string };
 
 /** The panel settings a view config holds, without unusable entries. */
@@ -73,7 +78,7 @@ export function timelineTableColumns<Property extends PropertyLike>(
     .map((item) => ({
       property: item.property,
       title: item.property.type === "title",
-      width: item.entry.width ?? (item.property.type === "title" ? TIMELINE_TABLE_TITLE_WIDTH : TIMELINE_TABLE_COLUMN_WIDTH),
+      width: item.entry.width ?? timelineTableColumnWidth(item.property.type),
       wrap: item.entry.wrap === true,
     }));
 }

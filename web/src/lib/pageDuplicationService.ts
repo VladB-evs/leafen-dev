@@ -49,7 +49,10 @@ export function pageCopyTitle(title: string) {
  * The copy of a page as the list shows it until the server has made it
  * (a press answers on the next frame): named and
  * placed as the server makes it, right after its page beside it, or last in
- * the page it goes in, under an ID of its own until the server's.
+ * the page it goes in, under an ID of its own until the server's. A
+ * full-page database the server's copy keeps the name of (copyNaming) keeps
+ * it here too, an untitled one of several sources read by its sources'
+ * names numbered as the copy's are.
  */
 export function shownPageCopy(page: Page, pages: readonly Page[], parentId = page.parentId): Page {
   const siblings = pages.filter((other) => other.workspaceId === page.workspaceId && other.parentId === parentId);
@@ -60,7 +63,9 @@ export function shownPageCopy(page: Page, pages: readonly Page[], parentId = pag
     : Math.max(0, ...siblings.map((other) => other.position)) + 1;
   const now = new Date().toISOString();
   return {
-    ...page, id: newId(), title: pageCopyTitle(page.title), titleSpans: undefined,
+    ...page, id: newId(), title: page.copyNaming ? page.title : pageCopyTitle(page.title),
+    titleSpans: page.copyNaming ? page.titleSpans : undefined,
+    sourceTitles: page.copyNaming === "sources" ? page.sourceTitles?.map((name) => typeof name === "string" ? pageCopyTitle(name) : name) : page.sourceTitles,
     parentId, position, inTrash: false, trashedAt: undefined, archivedAt: undefined, archivedBy: undefined,
     teamspaceId: beside ? page.teamspaceId : pages.find((other) => other.id === parentId)?.teamspaceId ?? page.teamspaceId,
     isWiki: false, wikiRootId: undefined, createdAt: now, updatedAt: now, cursor: 0, revision: 0,

@@ -268,7 +268,7 @@ func insertWorkspaceImportCommentReactions(app core.App, ownerID string, comment
 			VALUES ({:commentId},{:userId},{:emoji},{:at})
 		`).Bind(dbx.Params{
 			"commentId": comment.ID, "userId": reaction.UserID, "emoji": reaction.Emoji,
-			"at": base.Add(time.Duration(index) * time.Microsecond).Format("2006-01-02T15:04:05.000000000Z07:00"),
+			"at": base.Add(time.Duration(index) * time.Microsecond).Format(reactionTimeLayout),
 		}).Execute(); err != nil {
 			return err
 		}

@@ -18,13 +18,16 @@ import {
   createRollupBudget,
   reserveStringCharacters,
   reserveValuePieces,
+  canonicalRollupFunction,
   rollupShownFunction,
+  rollupStatusGroupOf,
   valueAsIdsWithin,
   type RollupBounds,
   type RollupBudget,
   type RollupResult,
 } from "./rollupPolicy";
 import { valueAsRead } from "./valueAsRead";
+import { textCellValueNow } from "./textCellValueNow";
 
 export type { RollupBounds, RollupResult } from "./rollupPolicy";
 
@@ -105,12 +108,12 @@ function minuteOf(value: string | null | undefined) {
 }
 
 function rawValue(row: Page, prop: DbProperty): unknown {
-  if (prop.type === "title") return row.title;
   if (prop.type === "created_time") return minuteOf(row.createdAt);
   if (prop.type === "last_edited_time") return minuteOf(row.updatedAt);
   if (prop.type === "created_by") return row.createdBy;
   if (prop.type === "last_edited_by") return row.lastEditedBy;
-  return valueAsRead(row, prop);
+  // A title or text cell's person mention reads by the person's name now.
+  return textCellValueNow(row, prop);
 }
 
 export function displayPropertyValue(
@@ -303,6 +306,23 @@ function evaluateRollupValueWithin<T = RollupResult>(
 
 export function evaluateRollupValue(options: EvaluateRollupOptions): RollupResult {
   return evaluateRollupValueWithin(options, createRollupBudget(options.bounds));
+}
+
+const SHARES = new Set(["percent_empty", "percent_not_empty", "percent_checked", "percent_unchecked", "percent_per_group"]);
+
+/**
+ * A rollup's worked-out value as a value — what a formula's prop() reads,
+ * what a filter, a sort or a chart's sum compares — not as its cell shows it:
+ * a share is its fraction ("50.00%" is 0.5), as the server and Notion's API
+ * keep it. 2026-11-29: a filter "< 0.5" on a share of Complete kept no row,
+ * and a formula reading the share gave text an average over it couldn't add.
+ */
+export function rollupValueAsNumber(config: DbProperty["config"] | undefined, value: unknown): unknown {
+  if (typeof value !== "string" || !value.endsWith("%")) return value;
+  const fn = canonicalRollupFunction(config?.rollupFunction);
+  if (!fn || !SHARES.has(fn) || (fn === "percent_per_group" && !rollupStatusGroupOf(config))) return value;
+  const share = Number(value.slice(0, -1)) / 100;
+  return Number.isFinite(share) ? share : value;
 }
 
 /** Group consumers retain original value members rather than splitting display text. */

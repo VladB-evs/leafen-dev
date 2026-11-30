@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Блокты мұнда жылжытуға болмайды",
   "copyViewLink": "Көрініс сілтемесін көшіру",
   "deletedBlock": "1 блок жойылды",
-  "deletedBlocks": "{{count}} блок жойылды",
+  "deletedBlocks_one": "{{count}} блок жойылды",
+  "deletedBlocks_other": "{{count}} блок жойылды",
   "duplicateView": "Көріністі көшіру",
   "editIcon": "Белгішені өңдеу",
   "editLayout": "Макетті өңдеу",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Сурет тақырыпшасы",
     "closePreview": "Суретті қарауды жабу",
+    "closeKey": "Esc",
     "editLink": "Сілтемені өңдеу",
     "invalidLink": "Жарамды сурет сілтемесін енгізіңіз.",
     "preview": "Суретті қарау",
@@ -164,7 +166,11 @@
     "cropFailed": "Суретті қию мүмкін болмады. Ағымдағы сурет сақталады.",
     "loadFailed": "Сурет жүктелмеді.",
     "notFound": "Сурет файлы табылмады.",
-    "failedAt": "{{host}} (Қате {{status}})"
+    "failedAt": "{{host}} (Қате {{status}})",
+    "back": "Артқа",
+    "next": "Келесі",
+    "place_one": "{{count}} ішінен {{position}}",
+    "place_other": "{{count}} ішінен {{position}}"
   },
   "media": {
     "audioCaption": "Аудио тақырыпшасы",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{fileName}} файлын {{app}} ішінде ашу",
     "previewNamed": "{{fileName}} файлын алдын ала қарау",
     "previewDownload": "Жүктеп алу",
+    "previewDownloadDocument": "Файлды жүктеу",
     "previewFailed": "Бұл құжатты мұнда алдын ала қарау мүмкін емес. Оны ашу үшін жүктеп алыңыз.",
     "previewUnavailable": "Алдын ала қарауды жүктеу мүмкін емес",
     "previewUnavailableReason": "Бұл файл қатеге байланысты жүктелмеді.",
@@ -228,6 +235,7 @@
     "previewAdded": "Бетке қосылды",
     "previewAddFailed": "Оны сол бетке қосу мүмкін болмады",
     "previewAddNoAccess": "Оны қосу мүмкін болмады: сол бетті өңдей алмайсыз.",
+    "previewAddLocked": "Оны қосу мүмкін болмады: ол бет құлыпталған. Алдымен беттің жоғарғы жағындағы “Құлыпталған” түймесінен құлыпты ашыңыз.",
     "previewCurrentPage": "Ағымдағы бет",
     "previewNoPages": "Нәтиже жоқ",
     "previewNewPrivatePage": "Жаңа жеке бет",

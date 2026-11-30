@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> hozzáadott egy bejegyzést",
       "rowEdited": "<name>{{name}}</name> szerkesztett egy bejegyzést",
       "rowRemoved": "<name>{{name}}</name> eltávolított egy bejegyzést",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "{{connection}} útján"
     },
     "changesAria": "Változások",
     "closeHistory": "Verzióelőzmények bezárása",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Verzió átnevezése",
     "restoreDatabasesHint": "Egy beágyazott adatbázis visszakapja a nézeteit, valamint a tulajdonságait és az oldalait, ha ezen az oldalon hozták létre. A teljes oldalas adatbázis csak visszakerül erre az oldalra vagy elhagyja azt; a tulajdonságai, nézetei és oldalai változatlanok maradnak.",
     "databaseShowsCurrent": "Ezt az adatbázist úgy látja, ahogy most van; a verzió visszaállítása nem változtat rajta.",
+    "linkedDatabaseNotKept": "A verzióelőzmények nem őrzik meg a csatolt adatbázis tartalmát.",
     "restoreDatabases_one": "A(z) {{count}} adatbázist is visszaállítja ezen az oldalon?",
     "restoreDatabases_other": "A(z) {{count}} adatbázist is visszaállítja ezen az oldalon?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "<time>{{time}}</time> időpontra",
     "restoredItems": "Mi fog visszaállni",
     "restoredPrevious": "Korábbi verzió visszaállítva.",
+    "restoredKeptDatabases_one": "Korábbi verzió visszaállítva. Egy olyan adatbázis, amely azóta másik adatbázisba került, megtartja jelenlegi tartalmát: {{names}}",
+    "restoredKeptDatabases_other": "Korábbi verzió visszaállítva. {{count}} olyan adatbázis, amely azóta másik adatbázisba került, megtartja jelenlegi tartalmát: {{names}}",
     "restoring": "Visszaállítás…",
     "showChanges": "A verzió összes módosításának megtekintése",
     "startRestore": "Visszaállítás indítása",
@@ -115,6 +119,8 @@
     "removedContent": "Törölt tartalom",
     "removedCollapse": "Törölt tartalom összecsukása",
     "removedExpand": "Törölt tartalom kibontása",
+    "movedContent": "Innen áthelyezett tartalom",
+    "movedShow": "Új helyének megjelenítése",
     "byConnection": "{{name}} ({{connection}})",
     "revertConnection": "{{connection}} módosításainak visszavonása",
     "revertConnectionBy": "{{name}} ({{connection}}) módosításainak visszavonása",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{connection}} révén {{count}} módosítást vont vissza.",
     "revertedApp_one": "{{app}} {{count}} módosítását vonta vissza.",
     "revertedApp_other": "{{app}} {{count}} módosítását vonta vissza.",
-    "revertKept": "{{count}} módosítás maradt meg, mert később megváltozott.",
-    "revertKeptStructure": "{{count}} elem maradt meg, mert oldal vagy maga az adatbázis.",
+    "revertKept_one": "{{count}} elem maradt, mert később módosult",
+    "revertKept_other": "{{count}} elem maradt, mert később módosultak",
+    "revertKeptStructure_one": "{{count}} elem maradt, mert oldal vagy maga az adatbázis",
+    "revertKeptStructure_other": "{{count}} elem maradt, mert oldalak vagy maga az adatbázis",
     "revertNothing": "Nincs mit visszavonni.",
     "byApp": "{{name}} (alkalmazás)",
     "restoreDatabaseProperties": "Adatbázis-tulajdonságok visszaállítása",
@@ -135,6 +143,10 @@
     "removedItemsHint": "E verzió után lettek hozzáadva – a visszaállítás eltávolítja ezeket az adatbázisokat az oldalról."
   },
   "rows": {
+    "addressCut": "Megszakadt: a régi címen bejelentkezett eszközök és telefonok, a vele kiküldött meghívók és oldalhivatkozások, valamint a külső ügynökök. Küldje el mindenkinek az új címet, a jelszó nélkülieknek pedig egy eszközkódot a Szerver → Felhasználók menüből; az ügynökök újra csatlakoznak.",
+    "startAddressUnreached": "A hivatkozások, meghívók és QR-kódok a szerver indítási beállításaiban megadott címmel (LEAFEN_PUBLIC_URL) készülnek. A szerver indítási helyén módosítsa ezt arra a címre, amelyet most megnyit, majd telepítse újra.",
+    "startAddressUnreachedRailway": "A hivatkozások, meghívók és QR-kódok a szerver indítási beállításaiban megadott címmel (LEAFEN_PUBLIC_URL) készülnek. Módosítsa ezt a Railway-szolgáltatás Variables szakaszában arra a címre, amelyet most megnyit, majd telepítse a módosítást.",
+    "addressFixesCut": "A régi címről már nem érhető el a Leafen, ezért jelentkezzen be újra az új címen. Frissítse a következőket az új címre: {{list}}",
     "bySelf": "Ön által",
     "emptyLine": "Üres",
     "unreadDot": "Olvasatlan",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Szerkesztési hozzáférést kért",
     "externalWarning": "Ez egy külső személy – csak akkor osszon meg vele, ha megbízik benne",
     "requestApprovedBy": "Jóváhagyta: {{name}}, {{time}}",
+    "requestApprovedBy_self": "Ön jóváhagyta: {{time}}",
     "requestDeclinedBy": "Elutasította: {{name}}, {{time}}",
+    "requestDeclinedBy_self": "Ön elutasította: {{time}}",
     "requestDecidedBySelf": "Ön",
     "approve": "Jóváhagyás",
     "viewPages_one": "{{count}} megtekintése",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Nyugtázva",
     "acknowledgeFailed": "Nem sikerült nyugtázni. Próbálja újra.",
     "addressFixes": "Bejelentkezve marad. Váltson az új címre: {{list}}",
+    "quickAddressCut": "Megszakadt: a régi címen bejelentkezett eszközök és telefonok, a vele kiküldött meghívók és oldalhivatkozások, valamint a külső ügynökök. Küldje el mindenkinek az új címet, a jelszó nélkülieknek pedig egy eszközkódot a Szerver → Felhasználók menüből; az ügynökök újra csatlakoznak. A Szerver → Külső hozzáférés menüben kiválasztott rögzített cím az újraindítások után is ugyanaz marad.",
     "permissionRoles": {
       "full_access": "Teljes hozzáférés",
       "edit": "Szerkeszthet",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} nap"
     },
     "sentences": {
+      "addressCut": "A Leafen címe erre változott: <page>{{title}}</page>, a régi címről pedig már nem érhető el",
+      "startAddressUnreached": "A hivatkozások továbbra is <page>{{title}}</page> címen mennek ki, amelyről ez a szerver már nem érhető el",
       "comment": "<name>{{name}}</name> hozzászólt ehhez: <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> szerkesztési javaslatokat tett a(z) <page>{{title}}</page> oldalon",
       "mention": "<name>{{name}}</name> megemlítette Önt ebben: <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> meghívta Önt ide: <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> hozzáférést kért ehhez: <page>{{title}}</page>",
@@ -247,6 +265,7 @@
       "wikiExpired": "A wiki ellenőrzése lejárt: <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> üzenetet küldött",
       "agentReconnect": "A Leafen nyilvános címe erre változott: <page>{{title}}</page> – csatlakoztassa újra az ügynökeit",
+      "quickAddressChanged": "A Leafen ideiglenes nyilvános címe erre változott: <page>{{title}}</page> – a régi címen megnyitott vagy elküldött dolgok már nem érhetők el rajta",
       "addressMoveSoon": "A Leafen régi nyilvános címe hamarosan nem továbbít többé: a még rá épülő kapcsolatokat helyezze át ide – <page>{{title}}</page>",
       "addressMoveEnded": "A Leafen régi nyilvános címe már nem továbbít: a korábban rá épülő kapcsolatokat helyezze át ide – <page>{{title}}</page>",
       "addressCertificate": "Megjelent egy tanúsítvány a következőhöz: <page>{{title}}</page>, amelyet ez a kiszolgáló nem kért: a nyilvános címe ki van kapcsolva, amíg egy rendszergazda meg nem erősíti, hogy az az övé",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> hozzáadta Önt a(z) <page>{{title}}</page> elemhez",
       "addressChanged": "A Leafen címe erre változott: <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> frissítette a(z) <page>{{title}}</page> jogosultságait",
+      "permission_self": "Frissítetted a(z) <page>{{title}}</page> jogosultságait",
       "permissionRestricted": "<name>{{name}}</name> korlátozta a(z) <page>{{title}}</page> hozzáférését",
-      "permissionRestored": "<name>{{name}}</name> visszaállította a(z) <page>{{title}}</page> örökölt hozzáférését"
+      "permissionRestricted_self": "Korlátoztad a(z) <page>{{title}}</page> oldalhoz való hozzáférést",
+      "permissionRestored": "<name>{{name}}</name> visszaállította a(z) <page>{{title}}</page> örökölt hozzáférését",
+      "permissionRestored_self": "Visszaállítottad a(z) <page>{{title}}</page> örökölt hozzáférését"
     },
     "resize": "Méretezés a bal és jobb nyílbillentyűvel",
     "edgeTip": {

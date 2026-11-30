@@ -32,10 +32,6 @@
   cursor: default;
 }
 
-.field[data-invalid="true"] input {
-  box-shadow: 0 0 0 1px var(--danger);
-}
-
 .error {
   margin-top: 4px;
   color: var(--danger);

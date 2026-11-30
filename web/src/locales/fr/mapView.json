@@ -4,6 +4,8 @@
   "roleDescription": "Carte",
   "zoomIn": "Zoomer",
   "zoomOut": "Dézoomer",
-  "pinLimit": "Affichage des {{shown}} premiers lieux sur {{count}}",
+  "pinLimit_one": "Affichage des {{shown}} premiers lieux sur {{count}}",
+  "pinLimit_many": "Affichage des {{shown}} premiers lieux sur {{count}}",
+  "pinLimit_other": "Affichage des {{shown}} premiers lieux sur {{count}}",
   "naturalEarth": "Natural Earth"
 }

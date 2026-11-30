@@ -208,7 +208,10 @@ export function AdministratorScheduledBackup({ session, part = "backup", onSelec
     setError("");
     // On what is there now, not this render's copy: a key pressed before the
     // last one was drawn kept its letter (2026-11-05: typing a long folder fast lost one).
-    setDraft((current) => current ? { ...current, ...next } : current);
+    // Turned on, or to a folder, a container's own backup folder fills an empty field (withContainerFolder).
+    const turned = next.enabled === true || next.target === "folder";
+    setDraft((current) => !current ? current
+      : turned ? withContainerFolder({ ...current, ...next }, schedule.containerFolder) : { ...current, ...next });
   };
 
   async function save(from: ScheduleInput | null = draft) {
@@ -383,7 +386,7 @@ export function AdministratorScheduledBackup({ session, part = "backup", onSelec
       </section>
     );
   }
-  const folderWords = scheduledBackupFolderWords(t, schedule.containerFolder);
+  const folderWords = scheduledBackupFolderWords(t, schedule.containerFolder, schedule.noKeptFolder);
   const placeHelp = s3 ? t("schedule.s3Help") : webdav ? t("schedule.webdavHelp") : folderWords.help;
   return (
     <>
@@ -467,6 +470,17 @@ export function AdministratorScheduledBackup({ session, part = "backup", onSelec
 
 // A save that turns backups on, or sends them elsewhere, backs up at once
 // (scheduled_backup_settings.go): said before it is pressed.
+/**
+ * A container's server has one place to keep backups in a folder, the one
+ * Leafen's image mounts (containerFolder): turned on to a folder with none
+ * written, that place is filled in, so the save is ready rather than waiting
+ * on the field's example (2026-11-29: the field showed "/backups" greyed and
+ * the save stayed off until it was typed). Backups stay off until turned on.
+ */
+function withContainerFolder(draft: ScheduleInput, containerFolder: string): ScheduleInput {
+  return draft.enabled && draft.target === "folder" && containerFolder && !draft.folder.trim() ? { ...draft, folder: containerFolder } : draft;
+}
+
 function startsOnSave(draft: ScheduleInput, schedule: Schedule) {
   if (!draft.enabled) return false;
   if (!schedule.enabled || draft.target !== schedule.target) return true;

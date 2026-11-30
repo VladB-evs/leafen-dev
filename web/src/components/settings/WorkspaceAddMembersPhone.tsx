@@ -5,6 +5,7 @@ import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { ChevronLeft, ChevronRight, EnvelopeLetterIcon } from "@/icons/leafen";
 import styles from "./WorkspaceAddMembersDialog.module.css";
 import phoneCss from "./WorkspaceAddMembersPhone.module.css";
+import { nameInitial } from "@/lib/nameInitial";
 
 /** One person or address the field found (WorkspaceAddMembersDialog). */
 export type AddMembersTouchSuggestion = {
@@ -104,7 +105,7 @@ export function WorkspaceAddMembersTouch({
               <div key={suggestion.key} role="option" className={`${phoneCss.row} ${phoneCss.person}`} aria-disabled={suggestion.here || undefined}
                 aria-selected={!suggestion.here && activeKey === suggestion.key} data-add-members-suggestion={suggestion.key}
                 onMouseDown={(event) => event.preventDefault()} onClick={() => onPick(suggestion)}>
-                {suggestion.address ? <span className={phoneCss.letter} aria-hidden="true">{suggestion.label.slice(0, 1).toUpperCase()}</span>
+                {suggestion.address ? <span className={phoneCss.letter} aria-hidden="true">{nameInitial(suggestion.label)}</span>
                   : <PersonAvatar userId={suggestion.userId ?? suggestion.email} avatar={suggestion.avatar} name={suggestion.label} size={wide ? 20 : 28} />}
                 <span className={phoneCss.personName}>{suggestion.label}</span>
                 {suggestion.here ? <span className={phoneCss.personHere}>{t("addMembersHere")}</span> : null}

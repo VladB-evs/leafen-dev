@@ -26,6 +26,7 @@
   "editFiles": "{{name}} ফাইল সম্পাদনা করুন",
   "editFilesProperty": "ফাইল প্রপার্টি সম্পাদনা করুন",
   "filesSheetTitle": "ফাইল প্রপার্টি",
+  "notANumber": "এটি কোনো সংখ্যা নয়",
   "editMultiSelect": "{{name}} মাল্টি-সিলেক্ট সম্পাদনা করুন",
   "editMultiSelectProperty": "মাল্টি-সিলেক্ট প্রপার্টি সম্পাদনা করুন",
   "editPeople": "{{name}} ব্যক্তিদের সম্পাদনা করুন",
@@ -101,6 +102,8 @@
   },
   "clearDate": "মুছুন",
   "endTime": "শেষের সময়",
+  "invalidDate": "অবৈধ তারিখ",
+  "invalidTime": "অবৈধ সময়",
   "now": "এখন",
   "dateFormat": {
     "label": "তারিখের বিন্যাস",
@@ -205,7 +208,8 @@
     "archived": "শুধু আর্কাইভ করা পৃষ্ঠা"
   },
   "pagesPick": "পৃষ্ঠা নির্বাচন করুন",
-  "pagesChosen": "{{count}}টি নির্বাচিত",
+  "pagesChosen_one": "{{count}}টি নির্বাচিত",
+  "pagesChosen_other": "{{count}}টি নির্বাচিত",
   "pagesMore": "আরও নির্বাচন করুন",
   "pagesChosenOne": "নির্বাচিত",
   "pagesChange": "নির্বাচন পরিবর্তন করুন",

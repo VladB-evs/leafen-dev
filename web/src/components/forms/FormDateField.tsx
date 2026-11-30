@@ -13,6 +13,7 @@ import { dateKey, formatDateDraft, formatDateForProperty, formatTimeDraft, parse
 import { CellMenuPortal } from "../database/PropertyCellMenu";
 import { DateEditorSheet } from "../database/DateEditorFrame";
 import { DateDraftInput } from "../database/PropertyDateEditorOptions";
+import { refusedText } from "../database/DateDraftTip";
 import cellStyles from "../database/databaseSheet";
 import editorStyles from "../database/PropertyDateEditor.module.css";
 import styles from "./FormSurface.module.css";
@@ -74,10 +75,14 @@ export function FormDateField({ property, question, value, disabled, label, plac
   };
   // A typed day or time replaces its end; one past the other end moves both. A touch screen's own
   // picker gives its day or time at once (picked), as Notion's phone form (seen 2026-11-15 on a Galaxy A90).
-  const commit = (side: DateRangeEnd, picked: { day?: string; time?: string } = {}) => {
-    const day = parseDateDraftIn(picked.day ?? (side === "start" ? drafts.start : drafts.end), dateFormat);
-    const time = parseTimeDraft(picked.time ?? (side === "start" ? drafts.startTime : drafts.endTime)) ?? timeOf(side === "start" ? start : end);
-    if (!day) return setDrafts(drafted());
+  // Typed text that reads as none stays, refused (DateDraftTip).
+  const commit = (side: DateRangeEnd, typedIn: "day" | "time", picked: { day?: string; time?: string } = {}) => {
+    const dayText = picked.day ?? (side === "start" ? drafts.start : drafts.end);
+    const timeText = picked.time ?? (side === "start" ? drafts.startTime : drafts.endTime);
+    const day = parseDateDraftIn(dayText, dateFormat, parseDate(side === "start" ? dayOf(start) || today : dayOf(end) || dayOf(start) || today)), readTime = parseTimeDraft(timeText);
+    if (typedIn === "time" && !readTime) return refusedText(timeText, () => setDrafts(drafted()));
+    const time = readTime ?? timeOf(side === "start" ? start : end);
+    if (!day) return refusedText(typedIn === "day" ? dayText : "", () => setDrafts(drafted()));
     const typed = part(dateKey(day), time);
     if (side === "start") return send(typed, withEnd ? (end && end >= typed ? end : typed) : "");
     const from = start || part(today, MIDNIGHT);
@@ -112,12 +117,12 @@ export function FormDateField({ property, question, value, disabled, label, plac
         <DateDraftInput label={dayLabel} value={drafts[dayKey]} data={side} autoFocus={autoFocus} active={ringed && !withTime}
           iso={dayOf(side === "start" ? start : end || start) || today}
           onChange={(next) => setDrafts((current) => ({ ...current, [dayKey]: next }))}
-          onCommit={(_asked, day) => commit(side, { day })} onReset={() => setDrafts(drafted())} />
+          onCommit={(_asked, day) => commit(side, "day", { day })} onReset={() => setDrafts(drafted())} />
         {withTime ? <span className={editorStyles.pairRule} aria-hidden="true" /> : null}
         {withTime ? (
           <DateDraftInput label={timeLabel} value={drafts[timeKey]} data={`${side}-time`} iso={timeOf(side === "start" ? start : end || start)}
             onChange={(next) => setDrafts((current) => ({ ...current, [timeKey]: next }))}
-            onCommit={(_asked, time) => commit(side, { time })} onReset={() => setDrafts(drafted())} />
+            onCommit={(_asked, time) => commit(side, "time", { time })} onReset={() => setDrafts(drafted())} />
         ) : null}
       </>
     );

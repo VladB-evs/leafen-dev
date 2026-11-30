@@ -20,7 +20,9 @@ import (
 // given English words it finds them in each one's name, summary and
 // keywords (native_operation_find.go). Which group each operation and tool
 // is in, its one-line summary and the few other names it goes by are data
-// kept beside the operations (native_operation_groups.json), not rules.
+// kept beside the operations (native_operation_groups.json), not rules; the
+// server starts only while each group holds thirty at most
+// (native_operation_group_room.go).
 
 //go:embed native_operation_groups.json
 var nativeOperationGroupsJSON []byte

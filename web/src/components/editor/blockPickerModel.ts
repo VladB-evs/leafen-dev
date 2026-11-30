@@ -7,7 +7,9 @@ import type { PagePresencePeerView } from "@/lib/pagePresenceView";
 import { pageTrashRoot } from "@/lib/pageTrash";
 import { pageEditedTime, pageSearchRank, searchAnswerOrder } from "@/lib/pageSearchRank";
 import { searchLetters } from "@/lib/menuSearch";
+import { foldSearchText } from "@/lib/textMatch";
 import type { DatabaseSourceTitle } from "@/components/editor/databaseTitles";
+import { nameInitial } from "@/lib/nameInitial";
 
 export type MentionTrigger = "mention" | "page_link";
 
@@ -182,7 +184,8 @@ export type InlineMenuAnchor = Pick<DOMRect, "left" | "top" | "bottom">;
 /** How well a page or person answers an inline menu's search, by its name alone (pageSearchRank). */
 export function mentionSearchRank(label: string, query: string) {
   if (!query) return 0;
-  return pageSearchRank(label.toLowerCase(), query);
+  // Either side folded as search folds it (foldSearchText): "ＬＩＮＥ" finds "LINE", "اسعار" "أسعار".
+  return pageSearchRank(foldSearchText(label), foldSearchText(query));
 }
 
 /**
@@ -194,7 +197,9 @@ export function mentionSearchRank(label: string, query: string) {
  */
 function personSearchRank(label: string, query: string) {
   if (!query) return 0;
-  const name = searchLetters(label), typed = searchLetters(query);
+  // Either side read as search reads it (foldSearchText): "nguyen" finds
+  // "Nguyễn Văn An", as the server finds people (organization_people_match.go).
+  const name = searchLetters(foldSearchText(label)), typed = searchLetters(foldSearchText(query));
   if (name === typed) return 0;
   if (name.startsWith(typed)) return 1;
   return name.includes(typed) ? 2 : Number.POSITIVE_INFINITY;
@@ -213,6 +218,7 @@ type MentionPerson = {
 };
 
 export function collectMentionPeople({
+  answered,
   collaboratorDescription,
   currentUserId,
   currentUserLabel,
@@ -224,6 +230,8 @@ export function collectMentionPeople({
   query,
   searchedPeople,
 }: {
+  /** Those the search found for exactly these words (peopleAnsweredFor), who stand, after the names holding them. */
+  answered?: ReadonlySet<string>;
   collaboratorDescription: string;
   currentUserId: string;
   /** What the person themself is called: their name, or "나" while it is not known. */
@@ -272,7 +280,7 @@ export function collectMentionPeople({
     .map((profile, index) => ({
       ...profile,
       index,
-      rank: personSearchRank(profile.label, q),
+      rank: Math.min(personSearchRank(profile.label, q), answered?.has(profile.userId) ? 3 : Number.POSITIVE_INFINITY),
     }))
     .filter((candidate) => Number.isFinite(candidate.rank))
     .sort((left, right) => left.rank - right.rank ||
@@ -282,7 +290,7 @@ export function collectMentionPeople({
       const distinction = personDistinction(userId);
       return {
         description,
-        icon: label.slice(0, 1).toUpperCase(),
+        icon: nameInitial(label),
         id: `person:${userId}`,
         kind: "person" as const,
         label,
@@ -304,7 +312,7 @@ export function collectMentionPeople({
   );
   const current = Number.isFinite(currentRank) ? [{
     description: collaboratorDescription,
-    icon: currentUserLabel.slice(0, 1).toUpperCase(),
+    icon: nameInitial(currentUserLabel),
     id: `person:${currentUserId}`,
     kind: "person" as const,
     label: currentUserLabel,

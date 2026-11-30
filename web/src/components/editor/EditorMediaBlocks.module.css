@@ -296,6 +296,7 @@ iframe.videoPlayer {
    rgb(25, 25, 25) in dark, inside the 1px line): the document is cut to that
    round (Notion's inner 10px box clips nothing). */
 .documentEmbedBox {
+  min-height: 0;
   border-radius: 6px;
   background: var(--bg-default);
 }
@@ -349,6 +350,45 @@ iframe.videoPlayer {
   margin-inline-end: 8px;
   margin-inline-start: auto;
 }
+/* In the block API's box (embedBoxWidth) they stand as a link's embed does. */
+.embedBlock:is([data-managed-embed="text"], [data-managed-embed="file"])[data-boxed] {
+  margin: 3px 2px;
+}
+.embedBlock:is([data-managed-embed="text"], [data-managed-embed="file"])[data-boxed][data-align="center"] {
+  margin-inline: auto;
+}
+.embedBlock:is([data-managed-embed="text"], [data-managed-embed="file"])[data-boxed][data-align="right"] {
+  margin-inline-start: auto;
+}
+/* An uploaded picture, video or sound is as high as it, a picture at its own
+   size no wider than the frame at its start, a video across it, as Notion's
+   (seen 2026-11-30 at 1440: in the block API's box a 100px picture 100 wide,
+   a 160px video 384, a sound 54 high; dragged to 912, a 640px picture 640);
+   a picture's handles and tools hug what it draws. */
+.embedFrame.mediaEmbedFrame {
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+.mediaEmbedShape {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.mediaEmbedShape[data-fill] {
+  width: 100%;
+}
+.mediaEmbedShape > img,
+.mediaEmbedShape > video,
+.mediaEmbedShape > audio {
+  display: block;
+  max-width: 100%;
+}
+.mediaEmbedShape > video,
+.mediaEmbedShape > audio {
+  width: 100%;
+}
 /* A text file's embed shows its words as the browser's plain text does in
    Notion's frame of one (seen 2026-11-12): 13px monospace on 15px lines,
    8px in, wrapped, scrolled in the frame, drawn as a frame's text is. */
@@ -384,6 +424,9 @@ iframe.videoPlayer {
 .videoFrame:hover .imageResizeHandle,
 .videoBlock[data-resizing] .imageResizeHandle,
 .webEmbedFrame:hover .imageResizeHandle,
+.mediaEmbedShape:hover > .imageResizeHandle,
+.mediaEmbedShape:hover > .bottomHandle,
+.documentEmbedBox:hover > .bottomHandle,
 .embedBlock[data-resizing] .imageResizeHandle,
 .embedBlock:hover .cornerHandle,
 .embedBlock[data-resizing] .cornerHandle,

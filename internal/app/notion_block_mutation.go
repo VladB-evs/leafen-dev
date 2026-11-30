@@ -290,7 +290,7 @@ func deleteNotionBlock(
 			),
 			BeforeApplyOperations: anchors.noting(captureRecoverableBlockTrash(authorization.Block.ID, authorization.Identity.PrincipalID)),
 			AfterApply:            anchors.settling(nil),
-			SearchFromNamedBlocks: true,
+			SearchFromNamedBlocks: true, KeepsEditTime: true,
 		},
 	)
 	if err != nil {

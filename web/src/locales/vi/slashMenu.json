@@ -18,7 +18,7 @@
     "Apps": "Ứng dụng"
   },
   "itemStatus": "{{label}}, {{position}} trên {{total}}. Nhấn Enter để chèn.",
-  "listStatus": "Có {{total}} lệnh thành phần nội dung",
+  "listStatus_other": "Có {{count}} lệnh thành phần nội dung",
   "noBlocks": "Không tìm thấy thành phần nội dung nào",
   "noBlocksFor": "Không tìm thấy thành phần nội dung nào cho \"{{query}}\"",
   "inlineEmoji": "Biểu tượng cảm xúc",

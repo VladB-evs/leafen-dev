@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -23,7 +24,8 @@ import (
 // which the page shows read only, with their views, properties and rows.
 // Asked otherwise, the graph leaves it out as before.
 
-// graphTrashedDatabase is the database a page's graph is asked to carry.
+// graphTrashedDatabase is the database a page's graph is asked to carry, and
+// the sources in the trash its linked databases show (graphTrashed).
 type graphTrashedDatabase struct {
 	containerID string
 	sourceIDs   []string
@@ -99,6 +101,21 @@ func loadGraphTrashedDatabase(app core.App, owner, pageID, containerID string) (
 	return trashed, nil
 }
 
+// graphTrashed is what a page's graph read carries of the trash: the database
+// alone in the trash it was asked for, and the sources its linked databases
+// show whose own database is in the trash, each read as a source in the trash.
+func (scope linkedDatabaseReadScope) graphTrashed() *graphTrashedDatabase {
+	if len(scope.sourcesInTrash) == 0 {
+		return scope.trashed
+	}
+	read := graphTrashedDatabase{}
+	if scope.trashed != nil {
+		read = *scope.trashed
+	}
+	read.sourceIDs = append(slices.Clone(read.sourceIDs), scope.sourcesInTrash...)
+	return &read
+}
+
 // bind names its container and sources to the graph read's queries.
 func (trashed *graphTrashedDatabase) bind(params dbx.Params) {
 	if trashed == nil {
@@ -112,7 +129,7 @@ func (trashed *graphTrashedDatabase) bind(params dbx.Params) {
 
 // containerSQL holds for its container.
 func (trashed *graphTrashedDatabase) containerSQL(expression string) string {
-	if trashed == nil {
+	if trashed == nil || trashed.containerID == "" {
 		return "0"
 	}
 	return expression + " = {:trashedContainerId}"
@@ -139,14 +156,22 @@ func (trashed *graphTrashedDatabase) sourceShownSQL(expression string) string {
 }
 
 // sourceInTrashSQL is when a source the page shows reads as in the trash: kept
-// in its database there (databaseSourceTrashedInPlaceSQL), or one of its.
+// in its database there (databaseSourceTrashedInPlaceSQL), one of its, or
+// one of a database deleted from this page. Such a database's sources stay
+// in its page's graph — what its linked views there read, and what an undo
+// of its deletion shows again at once — marked, so that no list of the
+// page's databases offers it alive: a new relation's list offered it as a
+// database to relate to (2026-11-30).
 func (trashed *graphTrashedDatabase) sourceInTrashSQL(expression string) string {
-	return "(" + databaseSourceTrashedInPlaceSQL(expression) + " OR " + trashed.sourceSQL(expression) + ")"
+	return "(" + databaseSourceTrashedInPlaceSQL(expression) + " OR " + trashed.sourceSQL(expression) + ` OR EXISTS (
+		SELECT 1 FROM {{leafen_deleted_databases}} AS [[deleted_holder]], json_each([[deleted_holder]].[[data_source_ids]]) AS [[deleted_member]]
+		WHERE [[deleted_holder]].[[page_id]] = {:pageId} AND [[deleted_holder]].[[owner]] = {:owner}
+			AND [[deleted_member]].[[value]] = ` + expression + `))`
 }
 
 // readBlock puts its block in the window, first of the page's blocks.
 func (trashed *graphTrashedDatabase) readBlock(window *graphWindowRead, keys []string) {
-	if trashed == nil || keys != nil || window.room <= 0 {
+	if trashed == nil || trashed.block == "" || keys != nil || window.room <= 0 {
 		return
 	}
 	window.items = append(window.items, storedGraphReadItem{

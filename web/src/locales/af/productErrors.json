@@ -14,6 +14,14 @@
         "stateCheckAction": "Herlaai die e-poslys en kyk vir die verifikasieboodskap voordat jy weer probeer."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Stoor die rekeningtaal",
+        "deniedEffect": "Jou taal is nie gestoor nie.",
+        "uncertainEffect": "Leafen kon nie bevestig of jou taal gestoor is nie.",
+        "stateCheckAction": "Druk weer op “Gaan voort”."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Laai kennisgewinginstellings",
@@ -677,6 +685,10 @@
     "reference": "Verwysing"
   },
   "meanings": {
+    "addressNotLeafen": "Hierdie adres bereik nie nou vir Leafen nie: iets anders het in sy plek geantwoord.",
+    "temporaryAddressAskNew": "Dit is ’n tydelike adres wat elke keer verander wanneer Leafen weer begin. Vra ’n administrateur vir die nuwe een.",
+    "askLeafenAddressNow": "Gaan die adres na, of vra ’n administrateur of Leafen se adres verander het.",
+    "safeRetryAtLeafenAddress": "Niks het Leafen bereik nie, so dit is veilig om dit weer by Leafen se adres te doen.",
     "samlAccountCreationOff": "Hierdie organisasie skep nie nuwe rekeninge by maatskappyaanmelding nie.",
     "samlAccountCreationOffNext": "Vra jou organisasie se administrateur om jou uit te nooi.",
     "samlRetryAfterInvite": "Meld weer aan sodra jy genooi is.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Skuif die datagids na 'n groter skyf.",
     "railwayVolumeAlmostFull": "Die bediener se Railway-volume is amper vol.",
     "railwayVolumeTooSmall": "Die bediener se Railway-volume is te klein om dit te berg.",
-    "growRailwayVolume": "In Railway, maak die Leafen-diens se volume oop en kies Live Resize. Volumes groei op die Hobby- en Pro-planne; 'n Trial- of Free-plan se volume bly op 0,5 GB.",
+    "growRailwayVolume": "Maak in die Railway-projek die volume oop wat aan die diens gekoppel is en kies Live Resize. Volumes groei op die Hobby- en Pro-planne; ’n volume op die Trial- of Free-plan bly op 0.5 GB.",
     "readDoesNotChangeSavedData": "Hierdie leesbewerking verander nie gestoorde data nie, dus is dit veilig om weer te probeer.",
     "reloadCurrentBackupBeforeChoosingAnother": "Laai die huidige rugsteun weer voordat jy 'n ander aksie kies.",
     "reloadCurrentBackupStateBeforeContinuing": "Laai die huidige rugsteuntoestand weer voordat jy voortgaan.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Dinge kan nie tussen werkruimtes geskuif of gekoppel word nie.",
     "makeItAnewInThatWorkspace": "Skep dit in daardie werkruimte en kopieer die inhoud daarheen. 'n Hele bladsy word daarheen geskuif of gekopieer vanuit Skuif na, deur die werkruimte te kies.",
     "otherWorkspaceRefusedAgain": "Om weer te probeer word om dieselfde rede geweier.",
+    "destinationReadOnly": "Die bladsy waarheen dit sou gaan, laat jou net sien of kommentaar lewer, so dit kan nie geredigeer word nie.",
+    "chooseEditablePlaceOrAskEdit": "Kies ’n plek wat jy kan redigeer, of vra redigeertoegang tot daardie bladsy.",
+    "destinationReadOnlyRefusedAgain": "Weer probeer word geweier totdat jy daardie bladsy kan redigeer.",
     "signInEndedForThisBrowser": "Hierdie blaaier se aanmelding het verval of is beëindig.",
     "signInEndedForThisApp": "Hierdie app se aanmelding het verval of is beëindig.",
     "signInAgainToContinue": "Teken weer in om voort te gaan.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "’n Bladsy in die asblik kan nie verander word voordat dit herstel is nie.",
     "restorePageThenTryAgain": "Herstel die bladsy uit die asblik en probeer dan weer.",
     "tryAgainOnceRestored": "Weer probeer sal nie werk voordat die bladsy herstel is nie.",
+    "databaseItemInTrashCantChange": "’n Databasisitem in die asblik kan nie verander word voordat dit herstel is nie.",
+    "restoreDatabaseItemThenTryAgain": "Herstel die item uit die asblik en probeer dan weer.",
+    "tryAgainOnceDatabaseItemRestored": "Weer probeer sal nie werk voordat die item herstel is nie.",
     "optionNameHasComma": "'n Opsie se naam kan nie 'n komma (,) hê nie.",
     "takeCommaOutOrSplitOption": "Haal die komma uit, of maak dit twee opsies.",
     "optionRefusedUntilRenamed": "Probeer weer sodra die naam verander is.",

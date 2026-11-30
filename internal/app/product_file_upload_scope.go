@@ -1,6 +1,9 @@
 package app
 
 import (
+	"database/sql"
+	"errors"
+
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
@@ -56,6 +59,9 @@ func authorizeProductFileUpload(
 	}
 	page, pageErr := authorizePageAccessRole(app, actorID, scope.PageID, role)
 	if isPermissionDenied(pageErr) {
+		page, pageErr = authorizeProductFileUploadRowPage(app, actorID, scope)
+	}
+	if isPermissionDenied(pageErr) {
 		return workspaceAuthorization{}, err
 	}
 	if pageErr != nil {
@@ -65,6 +71,50 @@ func authorizeProductFileUpload(
 		return workspaceAuthorization{}, permissionDenied()
 	}
 	return page.Workspace, nil
+}
+
+// authorizeProductFileUploadRowPage authorizes an upload for a database
+// row's or template's own page as the work it serves is, which a page's role
+// leaves to the row's paths (decidePageAccessRole): a comment's file as the
+// row's comments are taken (authorizeDatabaseRowCommentTarget), a file for
+// its content as its page is edited, a template's as its body is
+// (2026-11-29: a guest who may comment on a database's rows, or edit them,
+// had every file for a row refused as a workspace not found, and the
+// comment went without it). Any other page, and a row they may not so
+// change, is refused.
+func authorizeProductFileUploadRowPage(app core.App, actorID string, scope productFileUploadScope) (pageAuthorization, error) {
+	record, err := findRecordRemembered(app, pagesCollection, scope.PageID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return pageAuthorization{}, permissionDenied()
+	}
+	if err != nil {
+		return pageAuthorization{}, err
+	}
+	template := isDatabaseTemplatePageRecord(record)
+	if !template && !isDatabaseRowPageRecord(record) {
+		return pageAuthorization{}, permissionDenied()
+	}
+	if scope.Purpose == fileUploadPurposeComment {
+		authorization, _, err := authorizeDatabaseRowCommentTarget(app, actorID, scope.PageID, permissionWorkspaceWrite)
+		return authorization.Page, rowRefusalAsDenied(err)
+	}
+	if template {
+		return authorizeDatabaseTemplateBody(app, actorID, scope.PageID, pageAccessRoleEdit)
+	}
+	row, err := authorizeDatabaseRowPage(app, actorID, scope.PageID, permissionWorkspaceWrite)
+	if err != nil {
+		return pageAuthorization{}, rowRefusalAsDenied(err)
+	}
+	return authorizeDatabaseRowPageRecord(app, actorID, row, pageAccessRoleEdit)
+}
+
+// rowRefusalAsDenied is a row page's refusal told as the upload's: a row
+// not found, read only or in the trash is no place for the file.
+func rowRefusalAsDenied(err error) error {
+	if errors.Is(err, errDatabaseRowPageNotFound) || errors.Is(err, errDatabaseRowPageInTrash) {
+		return permissionDenied()
+	}
+	return err
 }
 
 // authorizeUploadedProductFileRead lets the person who sent a file for a

@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Web-Clips",
+    "description": "Speichert die Webseiten, die dein Clipper sendet – MarkSnip oder jedes andere Tool, das an einen Webhook sendet – als Seiten in deiner eigenen Web-Clips-Datenbank.",
+    "endpoints": {
+      "clip": {
+        "name": "Wohin Clipper ihre Clips senden"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Web-Clips suchen",
+        "description": "Die Clips der Person, neueste zuerst, nach Wörtern in Titel, Adresse oder Zusammenfassung.",
+        "inputLabels": {
+          "query": "Wörter",
+          "limit": "Anzahl"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF-Dokumente",
+    "description": "Öffnet PDF-Dateien auf Seiten, um sie zu lesen, ihre Formulare auszufüllen und Text, Zeichnungen und Markierungen hinzuzufügen, und speichert sie wieder als PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF-Dokumente"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Hangul-Dokumente",
+    "description": "Öffnet Hangul-Dokumente (HWP und HWPX) auf Seiten, um sie ohne Hancom Office zu lesen und zu bearbeiten, und speichert sie in ihrem eigenen Format.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Hangul-Dokumente",
+          "newFiles": {
+            "0": {
+              "name": "Hangul-Dokument"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Import-Toolbox",
+    "description": "Verschiebt Bereiche und Notizen aus anderen Tools über Plan und Bericht der Migration nach Leafen: Confluence-, Evernote-, Logseq-, SiYuan- und Markdown-Exporte.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Ein Bereich aus deinem Konto oder sein HTML-Export"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Notizbücher aus ihrem ENEX-Export"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Ein Graph-Ordner als ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "Der Datenordner oder der .sy.zip-Export eines Notizbuchs"
+        },
+        "markdown": {
+          "name": "Markdown-Tools",
+          "description": "Markdown-Export von Bear, Joplin, Craft oder Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence-Konto",
+        "help": "Die E-Mail-Adresse deines Atlassian-Kontos und ein API-Token, das du unter id.atlassian.com › Sicherheit › API-Token erstellst (ein Token mit eingeschränktem Geltungsbereich, das Confluence lesen kann, funktioniert auch) – nicht dein Passwort.",
+        "fields": {
+          "email": {
+            "name": "E-Mail-Adresse"
+          },
+          "token": {
+            "name": "API-Token"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Genehmigungen",
+    "description": "Fordere eine Genehmigung an, entscheide, was auf dich wartet, und sieh, wo jede Anfrage steht.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Genehmigungen auf einen Blick"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Wochentägliche Erinnerung an wartende Genehmigungen"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Genehmigung anfordern",
+        "description": "Sendet eine Anfrage an die Person, die sie genehmigt.",
+        "inputLabels": {
+          "requestId": "Anfrage",
+          "title": "Titel",
+          "approver": "Genehmiger",
+          "amount": "Betrag",
+          "reason": "Grund",
+          "pageId": "Seite"
+        }
+      },
+      "draft": {
+        "name": "Von hier aus eine Anfrage starten"
+      },
+      "discard": {
+        "name": "Entwurf löschen",
+        "description": "Löscht einen der eigenen, noch nicht gesendeten Entwürfe der Person.",
+        "inputLabels": {
+          "requestId": "Anfrage"
+        }
+      },
+      "approve": {
+        "name": "Genehmigen",
+        "inputLabels": {
+          "requestId": "Anfrage",
+          "note": "Notiz"
+        }
+      },
+      "reject": {
+        "name": "Ablehnen",
+        "inputLabels": {
+          "requestId": "Anfrage",
+          "note": "Notiz"
+        }
+      },
+      "pending": {
+        "name": "Was auf mich wartet",
+        "description": "Anfragen, die auf eine Entscheidung warten."
+      },
+      "overview": {
+        "name": "Überblick"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Genehmigungen auf einen Blick"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Genehmigung anfordern"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Tägliches Briefing",
+    "description": "Deine offenen Aufgaben – überfällig, heute fällig und diese Woche – sowie ungelesene Erwähnungen, mit einer Benachrichtigung am Morgen zu der Uhrzeit, die du wählst.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Heutige Aufgaben"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Tägliches Briefing zur gewählten Uhrzeit"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Heutiges Briefing",
+        "description": "Die offenen Aufgaben der jeweiligen Person nach Fälligkeitsdatum und ihre ungelesenen Erwähnungen."
+      }
+    }
+  },
+  "mail": {
+    "name": "E-Mail",
+    "description": "Dein Postfach auf dem Mailserver deiner Organisation oder in Gmail: der Posteingang, jede einzelne Nachricht und E-Mails, die du nach der Freigabe sendest – mit einer Benachrichtigung, wenn neue E-Mail eintrifft.",
+    "settings": {
+      "imap": {
+        "name": "Eingehender Mailserver (IMAP)",
+        "help": "Seine TLS-Adresse, in der Regel Port 993."
+      },
+      "smtp": {
+        "name": "Ausgehender Mailserver (SMTP)",
+        "help": "Seine TLS-Adresse, in der Regel Port 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "E-Mail-Konto",
+        "help": "Dein Konto auf dem Mailserver der Organisation. Der Benutzername ist oft deine E-Mail-Adresse.",
+        "fields": {
+          "address": {
+            "name": "E-Mail-Adresse"
+          },
+          "user": {
+            "name": "Benutzername"
+          },
+          "password": {
+            "name": "Passwort"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail mit App-Passwort",
+        "help": "Deine Gmail-Adresse und ein App-Passwort, das du in deinem Google-Konto erstellst (Sicherheit → Bestätigung in zwei Schritten → App-Passwörter, unter myaccount.google.com/apppasswords) – nicht dein Google-Passwort.",
+        "fields": {
+          "address": {
+            "name": "Gmail-Adresse"
+          },
+          "password": {
+            "name": "App-Passwort"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Benachrichtigung bei neuer E-Mail"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Posteingang",
+        "description": "Die neuesten Nachrichten im Posteingang der jeweiligen Person."
+      },
+      "read": {
+        "name": "Nachricht lesen",
+        "description": "Der Text einer Nachricht, als gelesen markiert."
+      },
+      "send": {
+        "name": "E-Mail versenden",
+        "description": "Sendet eine Nachricht aus dem E-Mail-Konto der jeweiligen Person.",
+        "inputLabels": {
+          "to": "An",
+          "cc": "CC",
+          "subject": "Betreff",
+          "body": "Nachricht",
+          "inReplyTo": "Als Antwort auf"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Office-Editor",
+    "description": "Öffnet Word-, Excel- und PowerPoint-Dateien (docx, xlsx, pptx) auf Seiten, um sie im Browser mit WordCraft, GridCraft und DeckCraft zu bearbeiten und im eigenen Format zu speichern.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Office-Editor",
+          "newFiles": {
+            "0": {
+              "name": "Word-Dokument"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Office-Editor",
+          "newFiles": {
+            "0": {
+              "name": "Excel-Tabelle"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Office-Editor",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint-Präsentation"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Team-Quiz",
+    "description": "Ein Quiz an einem Tisch für das Team und seine Gäste, mit Fragen, die das Team hinzufügt.",
+    "guests": {
+      "names": {
+        "table-1": "Tabelle 1",
+        "table-2": "Tabelle 2",
+        "table-3": "Tabelle 3",
+        "table-4": "Tabelle 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Tresor",
+    "description": "Ein Passwort-Tresor, den die Apps von Bitwarden als ihren Server nutzen: auf deinen Geräten verschlüsselt, sodass nicht einmal Leafen ihn lesen kann. Gemeinsame Tresore (Beta) folgen den Gruppen deiner Organisation.",
+    "endpoints": {
+      "bw": {
+        "name": "Server für Bitwarden-Apps"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Nächtliches Aufräumen geschlossener und ungenutzter Tresore"
+      },
+      "follow": {
+        "name": "Geteilte Tresore folgen ihren Gruppen"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Mein Tresor"
+      },
+      "prepare": {
+        "name": "Tresor vorbereiten",
+        "inputLabels": {
+          "email": "E-Mail für Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Auf allen Geräten abmelden"
+      },
+      "reset": {
+        "name": "Mein Tresor löschen und neu anfangen"
+      },
+      "shared": {
+        "name": "Meine geteilten Tresore"
+      },
+      "orgVaults": {
+        "name": "Die geteilten Tresore der Organisation"
+      },
+      "link": {
+        "name": "Gruppe mit einem geteilten Tresor verknüpfen",
+        "inputLabels": {
+          "vault": "Geteilter Tresor",
+          "group": "Gruppe"
+        }
+      },
+      "unlink": {
+        "name": "Gruppe von einem geteilten Tresor trennen",
+        "inputLabels": {
+          "vault": "Geteilter Tresor",
+          "link": "Gruppe"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drive",
+    "description": "Öffnet die Seiten und Dateien von Leafen über WebDAV als Ordner im Finder, im Windows-Explorer und in Office – mit einem Platz für deine eigenen und geteilten Dateien.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Ein mit dem Drive synchronisierter Tresor oder das ZIP eines Tresors"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV-Laufwerk"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian-Tresore",
+        "description": "Die Obsidian-Tresore der Person, in die Ordner des Laufwerks synchronisiert."
+      },
+      "notes": {
+        "name": "Notizen suchen",
+        "description": "Findet Notizen in einem Vault über Wörter in ihren Namen oder in ihrem Text.",
+        "inputLabels": {
+          "vault": "Vault",
+          "query": "Wörter im Namen",
+          "text": "Wörter im Text",
+          "limit": "Anzahl"
+        }
+      },
+      "note": {
+        "name": "Notiz lesen",
+        "description": "Eine Notiz, wie geschrieben, mit ihrem Front Matter, Links und Tags.",
+        "inputLabels": {
+          "path": "Pfad"
+        }
+      }
+    }
+  }
+}

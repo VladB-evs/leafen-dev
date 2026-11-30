@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Veb kliplar",
+    "description": "Kliperingiz yuborgan veb-sahifalarni — MarkSnip yoki webhook'ga yuboradigan har qanday vosita — o'zingizning Veb kliplar bazangizda sahifa sifatida saqlaydi.",
+    "endpoints": {
+      "clip": {
+        "name": "Kliperlar klip yuboradigan manzil"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Veb kliplarni topish",
+        "description": "Foydalanuvchining kliplari — sarlavhasi, manzili yoki qisqacha mazmunidagi so'zlar bo'yicha, eng yangilari birinchi.",
+        "inputLabels": {
+          "query": "So'zlar",
+          "limit": "Nechta"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF hujjatlar",
+    "description": "Sahifalardagi PDF fayllarni ochib o‘qish, shakllarini to‘ldirish, matn, chizmalar va belgilashlar qo‘shish hamda ularni PDF sifatida qayta saqlash imkonini beradi.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF hujjatlar"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Hangul hujjatlar",
+    "description": "Sahifalardagi Hangul (HWP va HWPX) hujjatlarini Hancom Office’siz ochib o‘qish va tahrirlash, ularni o‘z formatida saqlash imkonini beradi.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Hangul hujjatlar",
+          "newFiles": {
+            "0": {
+              "name": "Hangul hujjat"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Import vositalari",
+    "description": "Boshqa vositalardagi bo‘shliqlar va eslatmalarni migratsiya rejasi va hisoboti orqali Leafen’ga ko‘chiradi: Confluence, Evernote, Logseq, SiYuan va Markdown eksportlari.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Hisobingizdagi bo‘shliq yoki uning HTML eksporti"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "ENEX eksportidagi daftarlar"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Graf papkasi, ZIP sifatida"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "data papkasi yoki daftarning .sy.zip eksporti"
+        },
+        "markdown": {
+          "name": "Markdown vositalari",
+          "description": "Bear, Joplin, Craft yoki Roam’ning Markdown eksporti"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence hisobi",
+        "help": "Atlassian hisobingizning elektron pochta manzili va id.atlassian.com › Xavfsizlik › API tokenlar bo‘limida yaratgan API tokeningiz (Confluence’ni o‘qiy oladigan cheklangan token ham bo‘ladi) — parolingiz emas.",
+        "fields": {
+          "email": {
+            "name": "Email"
+          },
+          "token": {
+            "name": "API token"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Tasdiqlashlar",
+    "description": "Tasdiqlash so‘rang, sizni kutayotgan so‘rovlar bo‘yicha qaror qabul qiling va har bir so‘rov qaysi bosqichda ekanini ko‘ring.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Tasdiqlashlar bir qarashda"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Ish kunlari kutilayotgan tasdiqlashlar eslatmasi"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Tasdiqlash so‘rash",
+        "description": "So‘rovni tasdiqlovchiga yuboradi.",
+        "inputLabels": {
+          "requestId": "So‘rov",
+          "title": "Sarlavha",
+          "approver": "Tasdiqlovchi",
+          "amount": "Summa",
+          "reason": "Sabab",
+          "pageId": "Sahifa"
+        }
+      },
+      "draft": {
+        "name": "Bu yerdan so'rov boshlash"
+      },
+      "discard": {
+        "name": "Qoralamani o‘chirish",
+        "description": "Foydalanuvchining o‘z yuborilmagan qoralamalaridan birini o‘chiradi.",
+        "inputLabels": {
+          "requestId": "So‘rov"
+        }
+      },
+      "approve": {
+        "name": "Tasdiqlash",
+        "inputLabels": {
+          "requestId": "So'rov",
+          "note": "Izoh"
+        }
+      },
+      "reject": {
+        "name": "Rad etish",
+        "inputLabels": {
+          "requestId": "So'rov",
+          "note": "Izoh"
+        }
+      },
+      "pending": {
+        "name": "Meni kutayotganlar",
+        "description": "Qaror qilishni kutayotgan so'rovlar."
+      },
+      "overview": {
+        "name": "Umumiy ko'rinish"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Tasdiqlashlar bir qarashda"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Tasdiqlashni so'rash"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Kunlik brifing",
+    "description": "Muddati o'tgan, bugun va shu haftada bajarilishi kerak bo'lgan ochiq vazifalaringiz, o'qilmagan mentionlaringiz — tanlagan soatingizda ertalabki bildirishnoma bilan.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Bugungi vazifalar"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Tanlagan soatingizda kunlik brifing"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Bugungi brifing",
+        "description": "Ochiq vazifalaringiz muddati bo'yicha va o'qilmagan mentionlaringiz."
+      }
+    }
+  },
+  "mail": {
+    "name": "Pochta",
+    "description": "Tashkilotingiz pochta serveridagi yoki Gmail'dagi pochta qutingiz: kiruvchi xatlar, har bir xabar va tasdiqlaganingizdan keyin yuboradigan xatlaringiz — yangi xat kelganda bildirishnoma bilan.",
+    "settings": {
+      "imap": {
+        "name": "Kiruvchi pochta serveri (IMAP)",
+        "help": "TLS manzili, odatda 993-port."
+      },
+      "smtp": {
+        "name": "Chiquvchi pochta serveri (SMTP)",
+        "help": "TLS manzili, odatda 465-port."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Pochta hisobi",
+        "help": "Tashkilot pochta serveridagi hisobingiz. Foydalanuvchi nomi odatda elektron pochta manzilingizga to'g'ri keladi.",
+        "fields": {
+          "address": {
+            "name": "Pochta manzili"
+          },
+          "user": {
+            "name": "Foydalanuvchi nomi"
+          },
+          "password": {
+            "name": "Parol"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail ilova paroli bilan",
+        "help": "Gmail manzilingiz va Google hisobingizda yaratgan ilova parolingiz (Xavfsizlik → Ikki bosqichli tekshiruv → Ilova parollari, myaccount.google.com/apppasswords) — Google parolingiz emas.",
+        "fields": {
+          "address": {
+            "name": "Gmail manzili"
+          },
+          "password": {
+            "name": "Ilova paroli"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Yangi xat bildirishnomasi"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Kiruvchi xatlar",
+        "description": "Foydalanuvchining kiruvchi xatlaridagi eng yangi xabarlar."
+      },
+      "read": {
+        "name": "Xatni o'qish",
+        "description": "Bitta xatning matni, o'qilgan deb belgilanadi."
+      },
+      "send": {
+        "name": "Xat yuborish",
+        "description": "Foydalanuvchining pochta hisobidan xat yuboradi.",
+        "inputLabels": {
+          "to": "Kimga",
+          "cc": "Nusxa",
+          "subject": "Mavzu",
+          "body": "Xabar",
+          "inReplyTo": "Javob sifatida"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Ofis tahrirlovchisi",
+    "description": "Sahifalardagi Word, Excel va PowerPoint (docx, xlsx, pptx) fayllarini brauzerda WordCraft, GridCraft va DeckCraft yordamida tahrirlash uchun ochadi va ularni oʻz formatida saqlaydi.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Ofis tahrirlovchisi",
+          "newFiles": {
+            "0": {
+              "name": "Word hujjati"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Ofis tahrirlovchisi",
+          "newFiles": {
+            "0": {
+              "name": "Excel jadvali"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Ofis tahrirlovchisi",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint taqdimoti"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Jamoa viktorinasi",
+    "description": "Jamoa qo‘shgan savollar asosida jamoa va uning mehmonlari bitta stolda bellashadigan viktorina.",
+    "guests": {
+      "names": {
+        "table-1": "1-stol",
+        "table-2": "2-stol",
+        "table-3": "3-stol",
+        "table-4": "4-stol"
+      }
+    }
+  },
+  "vault": {
+    "name": "Seyf",
+    "description": "Bitwarden ilovalari server sifatida ishlatadigan parollar seyfi: qurilmalaringizda shifrlanadi, shuning uchun hatto Leafen ham uni o'qiy olmaydi. Umumiy seyflar (beta) tashkilotingiz guruhlariga amal qiladi.",
+    "endpoints": {
+      "bw": {
+        "name": "Bitwarden ilovalari uchun server"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Yopilgan va ishlatilmayotgan seyflarni har kecha tartibga solish"
+      },
+      "follow": {
+        "name": "Umumiy seyflar o'z guruhlariga amal qiladi"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Mening seyfim"
+      },
+      "prepare": {
+        "name": "Seyfimni tayyorlash",
+        "inputLabels": {
+          "email": "Bitwarden uchun pochta"
+        }
+      },
+      "signout": {
+        "name": "Barcha qurilmalardan chiqish"
+      },
+      "reset": {
+        "name": "Seyfimni o'chirib, qaytadan boshlash"
+      },
+      "shared": {
+        "name": "Umumiy seyflarim"
+      },
+      "orgVaults": {
+        "name": "Tashkilotning umumiy omborlari"
+      },
+      "link": {
+        "name": "Guruhni umumiy omborga ulash",
+        "inputLabels": {
+          "vault": "Umumiy ombor",
+          "group": "Guruh"
+        }
+      },
+      "unlink": {
+        "name": "Guruhni umumiy ombordan uzish",
+        "inputLabels": {
+          "vault": "Umumiy ombor",
+          "link": "Guruh"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drayv",
+    "description": "Leafen sahifalari va fayllarini WebDAV orqali Finder, Windows Explorer va Office'da papkalar sifatida ochadi; o'zingizning va umumiy fayllaringiz uchun ham joy bor.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Drayvga sinxronlangan ombor yoki omborning ZIP fayli"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV drayvi"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian omborlari",
+        "description": "Foydalanuvchining drayv papkalariga sinxronlangan Obsidian omborlari."
+      },
+      "notes": {
+        "name": "Notlarni topish",
+        "description": "Ombordagi notlarni nomlari yoki matnidagi so'zlar bo'yicha topadi.",
+        "inputLabels": {
+          "vault": "Ombor",
+          "query": "Nomdagi so'zlar",
+          "text": "Matndagi so'zlar",
+          "limit": "Nechta"
+        }
+      },
+      "note": {
+        "name": "Notni o'qish",
+        "description": "Not yozilganidek, bosh qismi, havolalari va teglari bilan.",
+        "inputLabels": {
+          "path": "Yo'l"
+        }
+      }
+    }
+  }
+}

@@ -85,7 +85,7 @@ func (r *durableJobRunner) startWorkspaceImport(
 		if authErr != nil {
 			return authErr
 		}
-		if placeErr := authorizeWorkspaceImportPlace(txApp, ownerID, workspaceID, input); placeErr != nil {
+		if placeErr := authorizeWorkspaceImportAdmissionPlace(txApp, ownerID, workspaceID, admission); placeErr != nil {
 			return placeErr
 		}
 		return enforceOrganizationDLPContent(
@@ -96,7 +96,12 @@ func (r *durableJobRunner) startWorkspaceImport(
 		return "", false, &workspaceImportAdmitError{stage: "policy-preflight", err: err}
 	}
 	jobID := security.RandomString(15)
-	items, mergeRows, err := parseWorkspaceImportAdmission(app, ownerID, jobID, admission)
+	dayOrders := []workspaceImportCSVDayOrderNote{}
+	reading := &workspaceImportCSVReading{
+		unread: &workspaceImportCSVUnread{}, clock: personLocation(app, ownerID),
+		screenDayFirst: input.CSVDayFirst, dayOrders: &dayOrders,
+	}
+	items, mergeRows, err := parseWorkspaceImportAdmission(app, ownerID, jobID, admission, reading)
 	if err != nil {
 		return "", false, &workspaceImportAdmitError{stage: "existing-page-own", err: err}
 	}
@@ -140,6 +145,8 @@ func (r *durableJobRunner) startWorkspaceImport(
 		ReplaceExistingPage: admission.Replace,
 		MergeDataSourceID:   admission.MergeDataSourceID, MergeRows: mergeRows,
 		MergeNewPropertyIDs: workspaceCSVMergeNewPropertyIDs(admission.MergeNewProperties),
+		CSVUnread:           reading.unread.list(),
+		CSVDayOrders:        dayOrders,
 		PageIDs:             true,
 		BatchJobID:          admission.BatchJobID, ReservedRootPageID: admission.ReservedRootPageID,
 		FillsPlace: admission.FillsPlace, PlaceTitle: placeTitle, InlineDatabases: inline,
@@ -151,7 +158,7 @@ func (r *durableJobRunner) startWorkspaceImport(
 		if authErr != nil {
 			return authErr
 		}
-		if placeErr := authorizeWorkspaceImportPlace(txApp, ownerID, workspaceID, input); placeErr != nil {
+		if placeErr := authorizeWorkspaceImportAdmissionPlace(txApp, ownerID, workspaceID, admission); placeErr != nil {
 			return placeErr
 		}
 		if admission.TargetPageID != "" && !admission.Replace {

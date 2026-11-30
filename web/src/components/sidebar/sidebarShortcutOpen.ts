@@ -1,7 +1,7 @@
 import { pageHref } from "@/lib/navigation";
 import { pagePeekHref } from "@/lib/pagePeek";
 import { pushRoute } from "@/lib/router";
-import { collectAuthenticatedContentGraph } from "@/lib/authenticatedContentGraph";
+import { collectContentGraphToFirstRow } from "@/lib/authenticatedContentGraph";
 import { holdTypingForField, holdTypingWhile, requestPageTitleFocus } from "@/lib/pageTitleFocus";
 import type { Page, Session } from "@/types";
 import type { SidebarLayoutShortcut, SidebarOpenMode } from "@/workspaceMembershipWire.generated";
@@ -21,7 +21,10 @@ export type SidebarShortcutActions = {
   openMyTasks(): void;
   /** Opens a page as a full page. */
   openPage(page: Page): void;
-  /** Makes a page at the top of the private pages without opening it; a database starts as one. */
+  /**
+   * Makes a page among the private pages without opening it: "새 페이지"'s
+   * last, as Notion's shortcut puts it; a database, which starts as one, first.
+   */
   createRootPage(database: boolean): Promise<Page | null>;
   /** Makes a page in a page without opening it. */
   createSubpage(parentId: string): Promise<Page | null>;
@@ -61,11 +64,12 @@ export async function openSidebarShortcut(shortcut: SidebarLayoutShortcut, actio
     const session = actions.session;
     if (!session) return;
     await holdTypingForField(async () => {
-      const held = actions.workspaceId ? heldSidebarGraph(session, shortcut.pageId) : undefined;
-      const read = held ?? await collectAuthenticatedContentGraph(session, shortcut.pageId, null, () => true).catch(() => null);
+      const view = sidebarShortcutView(shortcut);
+      const held = actions.workspaceId ? heldSidebarGraph(session, view.pageId, view.dataSourceId) : undefined;
+      const read = held ?? await collectContentGraphToFirstRow(session, view.pageId, view.dataSourceId).catch(() => null);
       if (!read?.canEdit) return false;
       const here = held && actions.workspaceId ? { workspaceId: actions.workspaceId, shown: () => {} } : undefined;
-      const made = await createSidebarViewRow(session, sidebarShortcutView(shortcut), read.graph, here).catch(() => null);
+      const made = await createSidebarViewRow(session, view, read.graph, here, true).catch(() => null);
       // One kept for a server out of reach waits to be sent; its page can't open meanwhile.
       if (!made || made.kept) return false;
       const { rowId } = made;

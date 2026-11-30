@@ -17,6 +17,11 @@ type PropertyLike = Pick<GraphProperty, "id" | "type" | "position" | "publicOrde
 /** Properties in the order a view picks its first of a kind in: their API's (inPublicOrder), then their own. */
 const pickOrder = <T extends PropertyLike>(properties: readonly T[]) => inPublicOrder([...properties].sort(compareGraphOrder));
 
+/** What a grouping says beyond its property that a pick starts without (regroupedViewConfig). */
+const GROUPING_AFRESH = [
+  "groupSort", "groupOrder", "groupByMode", "hiddenGroups", "pinnedGroups", "numberGroupBy", "numberGroupRange", "dateGroupBy", "textGroupBy",
+] as const;
+
 /**
  * A view's settings once it is grouped from a pick, wherever that is (the
  * grouping screen, a board's layout settings, a property made for it), as
@@ -28,10 +33,16 @@ const pickOrder = <T extends PropertyLike>(properties: readonly T[]) => inPublic
  * layout's option groups as a new board's do (boardOptionGroupOrder; a new
  * table by select or tags, 2026-11-07), none hidden (seen 2026-11-08:
  * a group hidden by hand showed again once grouped by another and back).
- * `from` is the property it groups by now, a board's default when it names none.
+ * A pick starts the grouping afresh, the property grouped by already too
+ * (GROUPING_AFRESH): its sort, its groups' order, hidden and pinned, how its
+ * numbers, dates and texts group (seen 2026-11-30 in Chrome: N1 by ranges
+ * from 100 by 50 picked again, or N2 picked, read "고유" and 0–1000 by 100;
+ * 연도별 dates and 알파벳순 texts read 상대적 날짜 and 특정 단어별 on another
+ * property; S picked again sorted 수동 with B shown again, a board's pins
+ * gone), its column colors, counts and week's first day kept.
  */
 export function regroupedViewConfig(
-  config: ViewConfig, from: string | undefined, to: string, properties: readonly PropertyLike[], layout: GraphViewType,
+  config: ViewConfig, to: string, properties: readonly PropertyLike[], layout: GraphViewType,
   made = false,
 ): Record<string, unknown> {
   const property = properties.find((candidate) => candidate.id === to);
@@ -43,8 +54,7 @@ export function regroupedViewConfig(
     // A board's people added from "+ 신규 그룹" go with it, the same person picked again too (Notion's, seen 2026-11-12).
     if (layout === "board") delete next.keptGroups;
   }
-  if (to === from) return next;
-  for (const key of ["groupSort", "groupOrder", "groupByMode", "hiddenGroups"]) delete next[key];
+  for (const key of GROUPING_AFRESH) delete next[key];
   // A status shows its options at first, "내 작업"'s — its sources' statuses
   // together — its groups, whatever the view showed before, as Notion's (seen
   // 2026-11-24 in two tabs: "내 작업"'s list grouped by status from none and

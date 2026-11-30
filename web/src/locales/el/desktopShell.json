@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Σχετικά με το Leafen",
+      "preferences": "Ρυθμίσεις…",
+      "restartToUpdate": "Επανεκκίνηση για εφαρμογή της ενημέρωσης",
+      "checkForUpdates": "Έλεγχος για ενημερώσεις…",
+      "downloadingUpdate": "Λήψη ενημέρωσης ({{percent}}%)",
+      "services": "Υπηρεσίες",
+      "hide": "Απόκρυψη Leafen",
+      "hideOthers": "Απόκρυψη άλλων",
+      "showAll": "Εμφάνιση όλων",
+      "quitWithoutSavingTabs": "Τερματισμός χωρίς αποθήκευση καρτελών",
+      "quit": "Τερματισμός",
+      "exitWithoutSavingTabs": "Έξοδος χωρίς αποθήκευση καρτελών",
+      "exit": "Έξοδος"
+    },
+    "file": {
+      "title": "Αρχείο",
+      "newTab": "Νέα καρτέλα",
+      "newWindow": "Νέο παράθυρο",
+      "reopenClosedTab": "Επανάνοιγμα της τελευταίας κλειστής καρτέλας",
+      "closeTab": "Κλείσιμο καρτέλας",
+      "print": "Εκτύπωση…"
+    },
+    "edit": {
+      "title": "Επεξεργασία",
+      "undo": "Αναίρεση",
+      "redo": "Επανάληψη",
+      "cut": "Αποκοπή",
+      "copy": "Αντιγραφή",
+      "copyPageLink": "Αντιγραφή συνδέσμου στην τρέχουσα σελίδα",
+      "copyPageName": "Αντιγραφή ονόματος τρέχουσας σελίδας",
+      "paste": "Επικόλληση",
+      "pasteAndMatchStyle": "Επικόλληση και αντιστοίχιση στυλ",
+      "selectAll": "Επιλογή όλων",
+      "speech": "Ομιλία",
+      "startSpeaking": "Έναρξη ομιλίας",
+      "stopSpeaking": "Διακοπή ομιλίας"
+    },
+    "view": {
+      "title": "Προβολή",
+      "reload": "Επαναφόρτωση",
+      "forceReload": "Αναγκαστική επαναφόρτωση",
+      "developerTools": "Εργαλεία για προγραμματιστές",
+      "sidebar": "Εμφάνιση/Απόκρυψη πλαϊνής στήλης",
+      "zoomIn": "Μεγέθυνση",
+      "zoomOut": "Σμίκρυνση",
+      "actualSize": "Πραγματικό μέγεθος",
+      "fullScreen": "Εναλλαγή πλήρους οθόνης"
+    },
+    "history": {
+      "title": "Ιστορικό",
+      "back": "Πίσω",
+      "forward": "Μπροστά"
+    },
+    "window": {
+      "title": "Παράθυρο",
+      "minimize": "Ελαχιστοποίηση",
+      "zoom": "Ζουμ",
+      "maximize": "Μεγιστοποίηση",
+      "previousTab": "Εμφάνιση προηγούμενης καρτέλας",
+      "nextTab": "Εμφάνιση επόμενης καρτέλας",
+      "bringAllToFront": "Μεταφορά όλων στο προσκήνιο"
+    },
+    "help": {
+      "title": "Βοήθεια",
+      "troubleshooting": "Αντιμετώπιση προβλημάτων",
+      "showLogsInFinder": "Εμφάνιση αρχείων καταγραφής στο Finder",
+      "showLogsInExplorer": "Εμφάνιση αρχείων καταγραφής στην Εξερεύνηση",
+      "openConsole": "Άνοιγμα κονσόλας",
+      "documentation": "Άνοιγμα βοήθειας και τεκμηρίωσης",
+      "whatsNewMac": "Άνοιγμα του «Τι νέο υπάρχει» στο Leafen για macOS",
+      "whatsNewWindows": "Τι νέο υπάρχει στο Leafen για Windows"
+    }
+  },
+  "update": {
+    "noConnection": "Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή ενημερώσεων. Ελέγξτε τη σύνδεση στο διαδίκτυο και δοκιμάστε ξανά λίγο αργότερα.",
+    "latest": "Αυτό το αντίγραφο του Leafen είναι η πιο πρόσφατη έκδοση.",
+    "downloading": "Μια νεότερη έκδοση του Leafen γίνεται λήψη στο παρασκήνιο. Όταν είναι έτοιμη, το μενού της εφαρμογής θα σας προτείνει να κάνετε επανεκκίνηση για να τη χρησιμοποιήσετε.",
+    "available": "Μια νέα έκδοση του Leafen είναι διαθέσιμη. Ενημερώστε την εφαρμογή από το Microsoft Store ή κάντε λήψη του νέου zip.",
+    "openDownloadPage": "Να ανοίξει η σελίδα λήψης;"
+  },
+  "tray": {
+    "serving": "Παροχή αυτού του χώρου εργασίας",
+    "toggleCommandSearch": "Εναλλαγή αναζήτησης εντολών",
+    "changeCommandSearchKey": "Αλλαγή συντόμευσης αναζήτησης εντολών",
+    "menuBarIcon": "Εμφάνιση του Leafen στη γραμμή μενού",
+    "quit": "Τερματισμός Leafen",
+    "launch": "Άνοιγμα προτιμήσεων",
+    "openAtLogin": "Άνοιγμα του Leafen κατά τη σύνδεση",
+    "quickSearch": "Ενεργοποίηση γρήγορης αναζήτησης",
+    "keepInBackground": "Διατήρηση στο παρασκήνιο",
+    "showImmediately": "Εμφάνιση αμέσως"
+  },
+  "tabs": {
+    "newTab": "Νέα καρτέλα",
+    "back": "Πίσω",
+    "forward": "Εμπρός",
+    "openSidebar": "Άνοιγμα πλαϊνής στήλης",
+    "closeSidebar": "Κλείσιμο πλαϊνής στήλης",
+    "closeTab": "Κλείσιμο καρτέλας, {{title}}",
+    "untitled": "Καρτέλα",
+    "appMenu": "Μενού εφαρμογής",
+    "inbox": "Εισερχόμενα",
+    "compose": "Νέο",
+    "untitledGroup": "Ομάδα χωρίς τίτλο",
+    "groupHead_one": "{{name}}, {{count}} καρτέλα",
+    "groupHead_other": "{{name}}, {{count}} καρτέλες",
+    "expandGroup": "Ανάπτυξη {{name}}",
+    "collapseGroup": "Σύμπτυξη {{name}}"
+  },
+  "caption": {
+    "minimize": "Ελαχιστοποίηση",
+    "maximize": "Μεγιστοποίηση",
+    "restore": "Επαναφορά",
+    "close": "Κλείσιμο"
+  },
+  "text": {
+    "addToDictionary": "Προσθήκη στο λεξικό",
+    "disableSpellCheck": "Απενεργοποίηση ορθογραφικού ελέγχου",
+    "enableSpellCheck": "Ενεργοποίηση ορθογραφικού ελέγχου",
+    "openLinkInNewTab": "Άνοιγμα συνδέσμου σε νέα καρτέλα",
+    "openLinkInNewWindow": "Άνοιγμα συνδέσμου σε νέο παράθυρο",
+    "openLinkInBrowser": "Άνοιγμα συνδέσμου στο πρόγραμμα περιήγησης",
+    "copyEmail": "Αντιγραφή διεύθυνσης email",
+    "copyLink": "Αντιγραφή συνδέσμου",
+    "copyImage": "Αντιγραφή εικόνας",
+    "copyImageAddress": "Αντιγραφή διεύθυνσης εικόνας",
+    "lookUp": "Αναζήτηση «{{text}}»",
+    "searchWithGoogle": "Αναζήτηση με Google"
+  },
+  "panel": {
+    "imageFiles": "Αρχεία εικόνων",
+    "audioFiles": "Αρχεία ήχου",
+    "videoFiles": "Αρχεία βίντεο",
+    "customFiles": "Προσαρμοσμένα αρχεία",
+    "extensionFile": "Αρχείο {{kind}} (.{{extension}})",
+    "format": "Μορφότυπο:",
+    "allFiles": "Όλα τα αρχεία"
+  },
+  "fatal": {
+    "windowFailed": "Το Leafen δεν μπόρεσε να ανοίξει το παράθυρό του: {{error}}",
+    "webviewMissing": "Το Leafen χρειάζεται το Microsoft Edge WebView2 Runtime για να ανοίξει το παράθυρό του. Επιλέξτε OK για να ανοίξει η σελίδα που το προσφέρει, εγκαταστήστε το και ανοίξτε ξανά το Leafen."
+  }
+}

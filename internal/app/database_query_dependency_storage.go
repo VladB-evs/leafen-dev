@@ -152,8 +152,8 @@ func databaseQueryDependencyRows(
 		return nil, err
 	}
 	rows := make(map[string]storedDatabaseQueryRow, len(ids))
-	for _, id := range ids {
-		row := headers[id]
+	// A trashed row, or one off the pages read, has no header and is none, as for a row read alone (loadDatabaseQueryRowsByID).
+	for id, row := range headers {
 		row.ID, row.Values, row.Computed = id, values[id], map[string]databaseComputedValue{}
 		rows[id] = row
 	}

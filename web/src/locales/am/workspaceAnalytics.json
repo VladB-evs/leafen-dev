@@ -12,7 +12,8 @@
     "content": "ይዘት",
     "search": "ፍለጋ"
   },
-  "activeMembersChart": "በየቀኑ ንቁ አባላት፤ ዛሬ {{count}}",
+  "activeMembersChart_one": "በየቀኑ ንቁ አባላት፤ ዛሬ {{count}} አባል",
+  "activeMembersChart_other": "በየቀኑ ንቁ አባላት፤ ዛሬ {{count}} አባላት",
   "activeMembersOverTime": "በጊዜ ሂደት ንቁ አባላት",
   "engagement": "የተጠቃሚ ተሳትፎ",
   "activeMembersCount_one": "{{count}} ንቁ አባል",

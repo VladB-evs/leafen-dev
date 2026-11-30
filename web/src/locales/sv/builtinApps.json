@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Webbklipp",
+    "description": "Sparar webbsidorna som din klippare skickar – MarkSnip eller vilket verktyg som helst som skickar till en webhook – som sidor i din egen webbklippsdatabas.",
+    "endpoints": {
+      "clip": {
+        "name": "Där klippare skickar klipp"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Hitta webbklipp",
+        "description": "Personens klipp, nyaste först, efter ord i titeln, adressen eller sammanfattningen.",
+        "inputLabels": {
+          "query": "Ord",
+          "limit": "Antal"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF-dokument",
+    "description": "Öppnar PDF-filer på sidor så att du kan läsa dem, fylla i formulären och lägga till text, ritningar och markeringar, och sparar dem som PDF igen.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF-dokument"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Hangul-dokument",
+    "description": "Öppnar Hangul-dokument (HWP och HWPX) på sidor så att du kan läsa och redigera dem utan Hancom Office, och sparar dem i deras eget format.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Hangul-dokument",
+          "newFiles": {
+            "0": {
+              "name": "Hangul-dokument"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Importverktyg",
+    "description": "Flyttar utrymmen och anteckningar från andra verktyg till Leafen via migreringens plan och rapport: Confluence, Evernote, Logseq, SiYuan och Markdown-exporter.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Ett utrymme från ditt konto eller dess HTML-export"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Anteckningsböcker från deras ENEX-export"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "En grafmapp som ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "Datamappen eller en anteckningsboks .sy.zip-export"
+        },
+        "markdown": {
+          "name": "Markdown-verktyg",
+          "description": "Markdown-export från Bear, Joplin, Craft eller Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence-konto",
+        "help": "E-postadressen till ditt Atlassian-konto och en API-token som du skapar på id.atlassian.com › Säkerhet › API-tokens (en begränsad token som kan läsa Confluence fungerar också) – inte ditt lösenord.",
+        "fields": {
+          "email": {
+            "name": "E-post"
+          },
+          "token": {
+            "name": "API-token"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Godkännanden",
+    "description": "Be om godkännande, bestäm vad som väntar på dig och se var varje förfrågan står.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Godkännanden i korthet"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Påminnelse om väntande godkännanden på vardagar"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Begär godkännande",
+        "description": "Skickar en förfrågan till den som godkänner den.",
+        "inputLabels": {
+          "requestId": "Förfrågan",
+          "title": "Titel",
+          "approver": "Godkännare",
+          "amount": "Belopp",
+          "reason": "Orsak",
+          "pageId": "Sida"
+        }
+      },
+      "draft": {
+        "name": "Starta en förfrågan härifrån"
+      },
+      "discard": {
+        "name": "Radera utkast",
+        "description": "Raderar ett av personens egna utkast som inte har skickats.",
+        "inputLabels": {
+          "requestId": "Förfrågan"
+        }
+      },
+      "approve": {
+        "name": "Godkänn",
+        "inputLabels": {
+          "requestId": "Förfrågan",
+          "note": "Anteckning"
+        }
+      },
+      "reject": {
+        "name": "Avvisa",
+        "inputLabels": {
+          "requestId": "Förfrågan",
+          "note": "Anteckning"
+        }
+      },
+      "pending": {
+        "name": "Det som väntar på mig",
+        "description": "Förfrågningar som väntar på att någon fattar beslut."
+      },
+      "overview": {
+        "name": "Översikt"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Godkännanden i korthet"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Begär godkännande"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Daglig genomgång",
+    "description": "Dina öppna uppgifter som är försenade, förfaller idag eller den här veckan, samt olästa omnämnanden – med en morgonavisering vid den tid du väljer.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Dagens uppgifter"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Daglig genomgång vid den tid du väljer"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Dagens genomgång",
+        "description": "Personens öppna uppgifter sorterade efter förfallodatum och personens olästa omnämnanden."
+      }
+    }
+  },
+  "mail": {
+    "name": "Mail",
+    "description": "Din brevlåda på organisationens e-postserver eller i Gmail: inkorgen, varje meddelande och e-post du skickar efter att ha godkänt den – med en avisering när ny e-post kommer.",
+    "settings": {
+      "imap": {
+        "name": "Inkommande e-postserver (IMAP)",
+        "help": "Dess TLS-adress, vanligtvis port 993."
+      },
+      "smtp": {
+        "name": "Utgående e-postserver (SMTP)",
+        "help": "Dess TLS-adress, vanligtvis port 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "E-postkonto",
+        "help": "Ditt konto på organisationens e-postserver. Användarnamnet är ofta din e-postadress.",
+        "fields": {
+          "address": {
+            "name": "E-postadress"
+          },
+          "user": {
+            "name": "Användarnamn"
+          },
+          "password": {
+            "name": "Lösenord"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail med applösenord",
+        "help": "Din Gmail-adress och ett applösenord som du skapar i ditt Google-konto (Säkerhet → Tvåstegsverifiering → Applösenord, på myaccount.google.com/apppasswords) – inte ditt Google-lösenord.",
+        "fields": {
+          "address": {
+            "name": "Gmail-adress"
+          },
+          "password": {
+            "name": "Applösenord"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Avisering om ny e-post"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Inkorg",
+        "description": "De nyaste meddelandena i personens inkorg."
+      },
+      "read": {
+        "name": "Läs ett meddelande",
+        "description": "Texten i ett meddelande, markerat som läst."
+      },
+      "send": {
+        "name": "Skicka e-postmeddelande",
+        "description": "Skickar ett meddelande från personens e-postkonto.",
+        "inputLabels": {
+          "to": "Till",
+          "cc": "Kopia",
+          "subject": "Ämne",
+          "body": "Meddelande",
+          "inReplyTo": "Svar på"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Office-redigerare",
+    "description": "Öppnar Word-, Excel- och PowerPoint-filer (docx, xlsx, pptx) på sidor för att redigera dem i webbläsaren med WordCraft, GridCraft och DeckCraft och spara dem i deras eget format.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Office-redigerare",
+          "newFiles": {
+            "0": {
+              "name": "Word-dokument"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Office-redigerare",
+          "newFiles": {
+            "0": {
+              "name": "Excel-kalkylark"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Office-redigerare",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint-presentation"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Teamfrågesport",
+    "description": "En frågesport vid ett bord för teamet och dess gäster, med frågor som teamet lägger till.",
+    "guests": {
+      "names": {
+        "table-1": "Bord 1",
+        "table-2": "Bord 2",
+        "table-3": "Bord 3",
+        "table-4": "Bord 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Valv",
+    "description": "Ett lösenordsvalv som Bitwardens appar använder som server: krypterat på dina enheter, så inte ens Leafen kan läsa det. Delade valv (beta) följer organisationens grupper.",
+    "endpoints": {
+      "bw": {
+        "name": "Server för Bitwarden-appar"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Nattlig städning av stängda och oanvända valv"
+      },
+      "follow": {
+        "name": "Delade valv följer sina grupper"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Mitt valv"
+      },
+      "prepare": {
+        "name": "Förbered mitt valv",
+        "inputLabels": {
+          "email": "E-post för Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Logga ut på alla enheter"
+      },
+      "reset": {
+        "name": "Radera mitt valv och börja om"
+      },
+      "shared": {
+        "name": "Mina delade valv"
+      },
+      "orgVaults": {
+        "name": "Organisationens delade valv"
+      },
+      "link": {
+        "name": "Länka en grupp till ett delat valv",
+        "inputLabels": {
+          "vault": "Delat valv",
+          "group": "Grupp"
+        }
+      },
+      "unlink": {
+        "name": "Avlänka en grupp från ett delat valv",
+        "inputLabels": {
+          "vault": "Delat valv",
+          "link": "Grupp"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drive",
+    "description": "Öppnar Leafens sidor och filer som mappar i Finder, Windows Explorer och Office via WebDAV, med en plats för dina egna och delade filer.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Ett valv som synkroniserats till driven, eller ett valvs ZIP"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV-enhet"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian-valv",
+        "description": "Personens Obsidian-valv synkroniserade till drivens mappar."
+      },
+      "notes": {
+        "name": "Sök anteckningar",
+        "description": "Hittar anteckningar i ett valv med ord i namnen eller i texten.",
+        "inputLabels": {
+          "vault": "Valv",
+          "query": "Ord i namnet",
+          "text": "Ord i texten",
+          "limit": "Hur många"
+        }
+      },
+      "note": {
+        "name": "Läs en anteckning",
+        "description": "En anteckning precis som den skrevs, med front matter, länkar och taggar.",
+        "inputLabels": {
+          "path": "Sökväg"
+        }
+      }
+    }
+  }
+}

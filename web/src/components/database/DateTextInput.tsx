@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { SearchClearButton } from "@/components/PageActionSearch";
 
 import { dateKey, formatDateInput, parseDate, parseDateDraft } from "./dateUtils";
+import { DateDraftTip, useRefusedText } from "./DateDraftTip";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 
 export function DateTextInput({
@@ -37,6 +38,8 @@ export function DateTextInput({
   const formatted = formatDateInput(parsed);
   const [draftState, setDraftState] = useState({ source: formatted, draft: formatted });
   const draft = draftState.source === formatted ? draftState.draft : formatted;
+  const field = useRef<HTMLInputElement>(null);
+  const refused = useRefusedText(draft), tipId = useId();
 
   function setDraft(next: string) {
     setDraftState({ source: formatted, draft: next });
@@ -45,17 +48,17 @@ export function DateTextInput({
   function commit(raw = draft) {
     // A field left as it was writes nothing: its blur as a calendar's day is
     // pressed would write the old day first and lose the press.
+    if (raw === formatted || !raw.trim()) refused.settle(true, raw);
     if (raw === formatted) return;
     if (!raw.trim()) {
       onChange(null);
       setDraftState({ source: "", draft: "" });
       return;
     }
+    // Text that reads as no day stays, red with its tip (DateDraftTip), as Notion's date filter's.
     const next = parseDateDraft(raw, parsed?.getFullYear());
-    if (!next) {
-      setDraft(formatted);
-      return;
-    }
+    refused.settle(Boolean(next), raw);
+    if (!next) return;
     onChange(dateKey(next));
     const nextFormatted = formatDateInput(next);
     setDraftState({ source: nextFormatted, draft: nextFormatted });
@@ -63,13 +66,16 @@ export function DateTextInput({
 
   const input = (
     <input
+      ref={field}
       className={className}
       type="text"
       value={draft}
       placeholder={visiblePlaceholder}
       aria-label={ariaLabel}
+      aria-invalid={refused.invalid || undefined}
+      aria-describedby={refused.invalid ? tipId : undefined}
       disabled={disabled}
-      onChange={(e) => setDraft(e.target.value)}
+      onChange={(e) => { refused.typed(e.target.value); setDraft(e.target.value); }}
       onFocus={onFocus}
       onBlur={() => commit()}
       onKeyDown={(e) => {
@@ -84,10 +90,11 @@ export function DateTextInput({
       }}
     />
   );
-  if (!clear || !draft) return input;
+  const tip = refused.invalid ? <DateDraftTip id={tipId} field={field} gap={0} /> : null;
+  if (!clear || !draft) return tip ? <>{input}{tip}</> : input;
   return (
     <>
-      {input}
+      {input}{tip}
       <SearchClearButton value={draft} className={clear.className} over label={clear.label} onClear={() => {
         setDraftState({ source: formatted, draft: "" });
         if (formatted) onChange(null);

@@ -1,4 +1,4 @@
-/* The document preview's page, on Leafen's colors; the light view's own rules are the Office app's (light.css, a copy). */
+/* The document preview's page, on Leafen's colors; the light view's own rules are light.css, which the Office Editor shares. */
 :root { color-scheme: light; --ink: #191919; --muted: #6b6b6b; --line: #e3e2e0; --back: #f1f1ef; --bar: rgba(247, 247, 245, .94); }
 :root[data-theme="dark"] { color-scheme: dark; --ink: #e6e6e6; --muted: #9b9b9b; --line: #373737; --back: #202020; --bar: rgba(37, 37, 37, .94);
   --zoom-back: #191919; --zoom-line: #2c2c2b; --zoom-outline: rgba(255, 255, 235, .1); }
@@ -27,8 +27,10 @@ body { display: flex; flex-direction: column; }
    shadow, as Notion's (measured 2026-11-06: an A4 page's white at 56 to 827
    under a 48px head). Above pdf.js's own rule, which comes in after this file. */
 .light.pdf .pdfViewer .page { box-shadow: none; border: 0; border-bottom: 8px solid #fff; margin: 8px auto 0; }
-/* The PDF's zoom bar, as Notion's: 44px, its four controls 8px apart in the middle. */
+/* The PDF's zoom bar, as Notion's: 44px, its four controls 8px apart in the middle; no words of it are chosen by a
+   finger held on it, as none of a window's own are on a touch screen (2026-11-29, iPhone Safari 402). */
 .zoom[hidden] { display: none; }
+.zoom { -webkit-user-select: none; user-select: none; }
 /* Dark, on the page's own ground under Notion's 1px line (measured 2026-11-06: #191919, #2c2c2b). */
 .zoom { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; box-sizing: border-box;
   background: var(--zoom-back, var(--bar)); border-top: 1px solid var(--zoom-line, var(--line)); --press: rgba(55, 53, 47, .06); }

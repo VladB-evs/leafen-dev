@@ -38,6 +38,7 @@ func pageHistoryLaterBlocks(
 		if err := leavePageHistoryDatabasesAway(app, target, now, then); err != nil {
 			return nil, err
 		}
+		keepPageHistoryDatabasesAsNow(target, now, then)
 	}
 	order, err := structuralOrder(current, "")
 	if err != nil {
@@ -144,6 +145,35 @@ func leavePageHistoryDatabasesAway(
 		}
 	})
 	return nil
+}
+
+// keepPageHistoryDatabasesAsNow writes into the version's blocks the
+// content of the page's database blocks as they stand now, each where the
+// version has it, so that a restore leaving the databases as they are
+// doesn't give them the sources, links or selected tab they had then, as
+// Notion's restore lists them "변경 없이 유지될 항목" and leaves a data source
+// moved since to another database on the page where it stands (seen
+// 2026-11-30 twice, in different tabs). Taken back as the version had them,
+// the source went back to the database it had left.
+func keepPageHistoryDatabasesAsNow(target pageHistoryMaterializedState, now, then map[string]structuralBlockMetadata) {
+	kept := []string{}
+	for id, entry := range then {
+		if current, there := now[id]; there && entry.Type == graphBlockTypeInlineDatabase &&
+			current.Type == graphBlockTypeInlineDatabase {
+			kept = append(kept, id)
+		}
+	}
+	if len(kept) == 0 {
+		return
+	}
+	target.Structural.Transact(func(transaction *crdt.Transaction) {
+		metadata := transaction.GetMap(ygoBlockMetadataRoot)
+		for _, id := range kept {
+			metadata.Set(transaction, id, map[string]any{
+				"parentId": then[id].ParentID, "type": graphBlockTypeInlineDatabase, "content": now[id].Content,
+			})
+		}
+	})
 }
 
 // isPageHistoryDatabaseBlock is whether a block is a database: an inline one (a

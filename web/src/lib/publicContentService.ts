@@ -1,9 +1,11 @@
 import { api } from "@/api";
+import { addLookedUpPeople, directoryPeopleCount } from "@/lib/peopleDirectory";
 import {
   publicContentActions,
   publicContentSourceKinds,
   type PublicContentSearchRequest,
   type PublicContentSnapshotRequest,
+  type PublicContentSnapshotResult,
 } from "@/publicContentWire.generated";
 
 type RequestOptions = { signal?: AbortSignal };
@@ -12,6 +14,22 @@ type SnapshotWindow = Omit<
   "action" | "sourceKind" | "token" | "siteSlug"
 >;
 type SiteSearchWindow = Omit<PublicContentSearchRequest, "action" | "siteSlug">;
+
+/**
+ * A published read with the people its rows name known by name and picture:
+ * a visitor's app reads no list of people, so a person property, who made or
+ * last edited a page and who verified it read "알 수 없는 사용자" (2026-11-29).
+ */
+async function withItsPeople(read: Promise<PublicContentSnapshotResult>) {
+  const snapshot = await read;
+  const people = snapshot.people ?? [];
+  if (people.length) {
+    addLookedUpPeople(directoryPeopleCount() + people.length, people.map((person) => ({
+      userId: person.userId, displayName: person.displayName, avatar: person.avatar, bot: person.app === true,
+    })));
+  }
+  return snapshot;
+}
 
 export function createSharedPageContentService(token: string) {
   return {
@@ -24,7 +42,7 @@ export function createSharedPageContentService(token: string) {
         ...(cursor ? { cursor } : {}),
       }, options)
     ),
-    snapshot: (input: SnapshotWindow = {}, options: RequestOptions = {}) => (
+    snapshot: (input: SnapshotWindow = {}, options: RequestOptions = {}) => withItsPeople(
       api.publicContentSnapshot({
         action: publicContentActions.snapshot,
         sourceKind: publicContentSourceKinds.share,
@@ -43,7 +61,7 @@ export function createViewLinkContentService(token: string, secret = "") {
       api.checkPublicContent({ action: publicContentActions.check, sourceKind: publicContentSourceKinds.view, token, pageId },
         { ...options, viewSecret: secret })
     ),
-    snapshot: (input: SnapshotWindow = {}, options: RequestOptions = {}) => (
+    snapshot: (input: SnapshotWindow = {}, options: RequestOptions = {}) => withItsPeople(
       api.publicContentSnapshot({
         action: publicContentActions.snapshot,
         sourceKind: publicContentSourceKinds.view,
@@ -60,7 +78,7 @@ export function createPublicSiteContentService(siteSlug?: string) {
     check: (pageId: string, options: RequestOptions = {}) => (
       api.checkPublicContent({ action: publicContentActions.check, sourceKind: publicContentSourceKinds.site, ...siteRoute, pageId }, options)
     ),
-    snapshot: (input: SnapshotWindow = {}, options: RequestOptions = {}) => (
+    snapshot: (input: SnapshotWindow = {}, options: RequestOptions = {}) => withItsPeople(
       api.publicContentSnapshot({
         action: publicContentActions.snapshot,
         sourceKind: publicContentSourceKinds.site,

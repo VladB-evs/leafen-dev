@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} நாட்காட்டி",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} உருப்படிகள்",
+    "ariaLabel_one": "{{date}}, {{count}} உருப்படி",
+    "ariaLabel_other": "{{date}}, {{count}} உருப்படிகள்",
     "newRowAriaLabel": "{{date}} அன்று புதிய வரிசை"
   },
   "card": {

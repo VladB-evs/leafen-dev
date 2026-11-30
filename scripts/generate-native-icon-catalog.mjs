@@ -1,8 +1,8 @@
-import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gofmt } from './gofmt.mjs'
 
 // The built-in icon catalog holds the official internal names, picker tooltip
 // aliases and colors. It carries no glyph assets; Leafen draws its own glyphs.
@@ -89,7 +89,7 @@ function renderGo(contract, digest) {
     lines.push(`\t${JSON.stringify(icon.name)}: ${JSON.stringify(icon.alias ?? '')},`)
   }
   lines.push('}')
-  const formatted = spawnSync('gofmt', [], { input: `${lines.join('\n')}\n`, encoding: 'utf8' })
+  const formatted = gofmt(`${lines.join('\n')}\n`)
   if (formatted.status !== 0) throw new Error(formatted.stderr || 'gofmt failed')
   return formatted.stdout
 }

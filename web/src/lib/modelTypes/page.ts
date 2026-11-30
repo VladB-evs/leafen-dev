@@ -93,6 +93,12 @@ export interface Page extends Timestamped {
   viewBlock?: boolean;
   /** An untitled full-page database's sources' titles while it holds several, which name it (untitledPageDisplayTitle). */
   sourceTitles?: DatabaseSourceTitle[];
+  /**
+   * How this full-page database's copy is named, where it isn't numbered as
+   * any page's: it keeps its name, its own sources all in the trash ("kept"),
+   * or keeps it and numbers each of its several sources ("sources").
+   */
+  copyNaming?: "kept" | "sources";
   /** A page read on its own that is a database's page, not a wiki's: it opens as its row's page (pagesOutsideList.ts). */
   databaseRow?: boolean;
   icon?: string;
@@ -128,6 +134,8 @@ export interface Page extends Timestamped {
   databaseFeaturesRevision?: number;
   /** Server-owned monotonic generation for bounded block continuations. */
   blockRevision?: number;
+  /** A database row page's body revision, which each change to its body moves on. */
+  bodyRevision?: number;
   /** Server-owned monotonic generation for bounded comment continuations. */
   commentRevision?: number;
   /** Exact live count of non-integration direct grants for Shared placement. */

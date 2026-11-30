@@ -202,6 +202,10 @@ func loadFullPageDatabaseBlock(app core.App, pageID string) (string, error) {
 // it (databaseAppAddress) — for a reader who may read its page.
 func loadDatabaseAddress(app core.App, userID, id string) (databaseAddress, error) {
 	found, err := databaseAddressRecord(app, id)
+	if err == nil && found.PageID == "" {
+		// One deleted from its page opens alone from the trash (deleted_database_opened_alone.go).
+		found, err = deletedDatabaseAddressRecord(app, id)
+	}
 	if err != nil || found.PageID == "" {
 		return databaseAddress{}, err
 	}

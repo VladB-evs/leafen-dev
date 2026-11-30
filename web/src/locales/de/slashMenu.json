@@ -18,7 +18,8 @@
     "Apps": "Apps"
   },
   "itemStatus": "{{label}}, {{position}} von {{total}}. Drücke die Eingabetaste, um einzufügen.",
-  "listStatus": "{{total}} Blockbefehle verfügbar",
+  "listStatus_one": "{{count}} Blockbefehl verfügbar",
+  "listStatus_other": "{{count}} Blockbefehle verfügbar",
   "noBlocks": "Keine Blöcke gefunden",
   "noBlocksFor": "Keine Blöcke für „{{query}}“ gefunden",
   "inlineEmoji": "Emoji",

@@ -14,9 +14,11 @@ import (
 
 // A batch of several files or a ZIP leaves a page saying what became of each
 // file, among the person's private pages wherever the files went, as Notion's
-// "Import Log" and "Zip Import" do (seen 2026-11-04). A batch of several files
-// opens on it. A file brought in alone needs none. The page reads in the
-// language the person imported in, where Notion's is English on any screen.
+// "Import Log" and "Zip Import" do (seen 2026-11-04); for one who may make no
+// private page, where the files went (workspaceImportBatchLogPlaces). A batch
+// of several files opens on it. A file brought in alone needs none. The page
+// reads in the language the person imported in, where Notion's is English on
+// any screen.
 
 var workspaceImportBatchLogText = map[string]map[string]string{
 	accountLanguageKo: {
@@ -55,6 +57,29 @@ func workspaceImportBatchLogEscape(value string) string {
 	return notionMarkdownUnlinkedText(workspaceImportBatchLogCell.ReplaceAllString(strings.TrimSpace(value), " "), func(words string) string {
 		return workspaceImportBatchLogMarks.ReplaceAllString(words, `\$0`)
 	})
+}
+
+// workspaceImportBatchLogPlaces are where a batch's log page may go, the
+// first that takes it: the person's private pages; for one kept from making
+// them (privateTopClosed), beside their files — under the page or at the top
+// of the teamspace they chose — else, as for a database, which takes only
+// rows, inside the first page the batch made that holds one.
+func workspaceImportBatchLogPlaces(
+	payload workspaceImportJobPayload, items []workspaceImportBatchLogItem,
+) []pageCreationAdmissionInput {
+	places := []pageCreationAdmissionInput{{}}
+	if payload.ParentPageID != "" {
+		places = append(places, pageCreationAdmissionInput{ParentID: payload.ParentPageID})
+	}
+	if payload.TeamspaceID != "" {
+		places = append(places, pageCreationAdmissionInput{TeamspaceID: payload.TeamspaceID})
+	}
+	for _, item := range items {
+		if item.ParentPosition < 0 && item.State == workspaceImportBatchItemImported && item.PageID != "" {
+			places = append(places, pageCreationAdmissionInput{ParentID: item.PageID})
+		}
+	}
+	return places
 }
 
 // writeWorkspaceImportBatchLog makes the page and, for several files, opens
@@ -117,17 +142,26 @@ func (r *durableJobRunner) writeWorkspaceImportBatchLog(job storedJob, payload w
 	} else {
 		r.writeWorkspaceImportBatchFileTable(&body, text, items, files, imported, failed)
 	}
-	pageID := ""
+	pageID, inside := "", false
 	if err := r.app.RunInTransaction(func(tx core.App) error {
-		response, status, err := admitPageCreationTransactionWithLock(tx, job.Owner, normalizePageCreationAdmissionInput(pageCreationAdmissionInput{
-			RequestID: "workspace-import-log:" + job.ID, WorkspaceID: job.WorkspaceID, Title: title,
-		}), pageLockIgnored)
-		if err == nil && status == pageCreationApplied {
-			pageID = response.Page.ID
+		for _, place := range workspaceImportBatchLogPlaces(payload, items) {
+			place.RequestID, place.WorkspaceID, place.Title = "workspace-import-log:"+job.ID, job.WorkspaceID, title
+			response, status, err := admitPageCreationTransactionWithLock(
+				tx, job.Owner, normalizePageCreationAdmissionInput(place), pageLockIgnored)
+			if err != nil || status == pageCreationApplied {
+				pageID, inside = response.Page.ID, place.ParentID != ""
+				return err
+			}
 		}
-		return err
+		return nil
 	}); err != nil || pageID == "" {
 		return err
+	}
+	// Under a wiki's page it is the wiki's, as a page made there is.
+	if inside {
+		if _, err := r.ygo.adoptPageTreeIntoWiki(context.Background(), job.Owner, pageID); err != nil {
+			return err
+		}
 	}
 	markdown := body.String()
 	digest := sha256.Sum256([]byte("workspace-import-log\x00" + job.ID + "\x00" + markdown))

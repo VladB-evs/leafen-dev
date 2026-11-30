@@ -2,8 +2,12 @@
 // picker's weekday heads, a day in a date editor's field, a date's time and
 // the words a typed time may carry. Seen 2026-11-19 in Notion's ar, de, ja,
 // he, en and ko on one date property (time format unset), side by side.
+import { BuddhistCalendar, CalendarDate, GregorianCalendar, toCalendar } from "@internationalized/date";
 import { i18next } from "@/i18n";
 import { activeDateLocale } from "@/lib/i18n";
+import { dayOrderOf, type DayOrder } from "@/lib/dayOrder";
+export type { DayOrder };
+import { asciiDigitsText } from "@/lib/typedDigits";
 
 // Notion's pickers head their weeks with date-fns's "short" day names in
 // Notion's own locales ('cccccc': "Su Mo …", "So Mo …", "أحد اثنين …", "א׳ ב׳ …"),
@@ -74,10 +78,198 @@ export function dayFieldText(date: Date): string {
     : format("dayNumeric", { year: "numeric", month: "numeric", day: "numeric" }).format(date);
 }
 
-/** Whether a typed numeric day reads day first in the language, as "1.11.2026" does. */
-export function readsDayFirst(): boolean {
-  const parts = format("dayNumeric", { year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(2000, 10, 22));
-  return parts.find((part) => part.type !== "literal")?.type === "day";
+// The calendar other than the Gregorian that a language's day field writes
+// in (dayFieldText): Thai counts the Buddhist era on the Gregorian months
+// ("24/11/2569" is 2026-11-24, as Notion's Thai field writes it). A calendar
+// of other months is never written (activeDateLocale).
+const LANGUAGE_CALENDARS: Readonly<Record<string, () => BuddhistCalendar>> = {
+  buddhist: () => new BuddhistCalendar(),
+};
+
+/**
+ * A day typed as the language's day field writes one (dayFieldText) as its
+ * Gregorian year, month and day: in Thai "24/11/2569" is 2026-11-24, as the
+ * field shows it — read as a Gregorian year, Enter in an unchanged field
+ * moved the day 543 years on. Notion's Thai field reads a typed year as a
+ * Gregorian one (25/11/2569 became 25/11/3112 there, seen 2026-11-29); here
+ * a day reads as the field writes it. Null for a day that calendar hasn't,
+ * or a calendar this doesn't know.
+ */
+export function languageCalendarDay(year: number, month: number, day: number): [number, number, number] | null {
+  const calendar = format("dayNumeric", { year: "numeric", month: "numeric", day: "numeric" }).resolvedOptions().calendar;
+  if (isEnglish() || calendar === "gregory" || calendar === "iso8601") return [year, month, day];
+  const own = LANGUAGE_CALENDARS[calendar];
+  if (!own || ![year, month, day].every(Number.isInteger) || year < 1) return null;
+  const written = new CalendarDate(own(), year, month, day);
+  if (written.year !== year || written.month !== month || written.day !== day) return null;
+  const gregorian = toCalendar(written, new GregorianCalendar());
+  return [gregorian.year, gregorian.month, gregorian.day];
+}
+
+
+type LanguageDayWords = { months: Array<[string, number]>; literals: Set<string>; monthMark: string; dayEnd: string };
+const dayWordsByLocale = new Map<string, LanguageDayWords>();
+const plainWord = (text: string) => withoutDirectionMarks(text).toLowerCase().replace(/[\s\p{P}]+/gu, "");
+
+// The language's month names as its dates write them, long and short, alone
+// and beside a day ("декабря"), and English's, which Notion's date field reads
+// in any language ("Mar 5" in Korean, seen 2026-11-29), the longest first; the
+// words its long date writes between them ("年", "de", "г"); the word a month
+// written as its number carries ("11월"), and the one its long date ends on
+// after the day ("일", "日").
+function languageDayWords(): LanguageDayWords {
+  const locale = activeDateLocale();
+  let words = dayWordsByLocale.get(locale);
+  if (words) return words;
+  const months = new Map<string, number>();
+  // Each Gregorian month by its mid-month day, numbered as the language's
+  // dates count it.
+  for (let gregorian = 1; gregorian <= 12; gregorian += 1) {
+    const day = new Date(2000, gregorian - 1, 15);
+    const month = Number(asciiDigitsText(new Intl.DateTimeFormat(locale, { month: "numeric" }).format(day)).replace(/\D/gu, ""));
+    for (const [names, options] of [locale, "en"].flatMap((each) => ([{ month: "long" }, { month: "short" }, { month: "long", day: "numeric" },
+      { month: "short", day: "numeric" }] as const).map((option) => [each, option] as const))) {
+      const name = new Intl.DateTimeFormat(names, options).formatToParts(day).find((part) => part.type === "month")?.value ?? "";
+      const plain = plainWord(name);
+      if (plain && !/\p{Nd}/u.test(plain) && !months.has(plain)) months.set(plain, names === locale ? month : gregorian);
+    }
+  }
+  const long = format("dayLong", { year: "numeric", month: "long", day: "numeric" }).formatToParts(new Date(2000, 10, 22));
+  const literals = new Set(long.filter((part) => part.type === "literal").map((part) => plainWord(part.value)).filter(Boolean));
+  const monthPart = asciiDigitsText(long.find((part) => part.type === "month")?.value ?? ""), dayAt = long.findIndex((part) => part.type === "day");
+  const monthMark = /\d/u.test(monthPart) ? monthPart.replace(/\P{L}/gu, "").toLowerCase() : "";
+  const dayEnd = long.slice(dayAt + 1).every((part) => part.type === "literal") ? plainWord(long.slice(dayAt + 1).map((part) => part.value).join("")) : "";
+  words = { months: [...months].sort((a, b) => b[0].length - a[0].length), literals, monthMark, dayEnd };
+  dayWordsByLocale.set(locale, words);
+  return words;
+}
+
+/**
+ * A day typed in a date field as the language writes one, read by one rule
+ * wherever a person types a day (a date cell, a form, a date mention's
+ * editor): its numbers in the language's order ("3/12/2026" and "3/12" are
+ * December 3 in Arabic, German or French, March 12 in English), or in
+ * `order`, a property's numeric format; a four-digit first number its year;
+ * its month by name in the language ("4 ديسمبر 2026", "4. Dezember 2026",
+ * "4 de diciembre de 2026") or with the words its dates write ("2026年12月4日",
+ * "12月4日", "2026년 7월 9일", "3월 5일" — a month by its number and word ends
+ * on the day's word, as Notion's field reads "3월 5일" and not "3월 5"). A day
+ * without its year is in `fallbackYear`, or the year it gives for the month
+ * and day. Undefined for text that isn't a day so written (the caller reads it
+ * otherwise); null for one the calendar hasn't. Its year, month and day are
+ * the language's calendar's (languageCalendarDay) unless `order` is given.
+ */
+export function readTypedDay(text: string, order?: DayOrder,
+  fallbackYear: number | ((month: number, day: number) => number) = new Date().getFullYear()): [number, number, number] | null | undefined {
+  const { months, literals, monthMark, dayEnd } = languageDayWords();
+  let rest = withoutDirectionMarks(text).toLowerCase(), month: number | undefined;
+  for (const [name, number] of months) {
+    if (!rest.includes(name)) continue;
+    month = number;
+    rest = rest.replace(name, " ");
+    break;
+  }
+  const marked = month === undefined && monthMark ? new RegExp(`(\\d{1,2})\\s*${monthMark}`, "u").exec(rest) : null;
+  if (marked) {
+    if (dayEnd && !plainWord(rest).endsWith(dayEnd)) return undefined;
+    month = Number(marked[1]);
+    rest = rest.replace(marked[0], " ");
+  }
+  const numbers = Array.from(rest.matchAll(/\d+/gu), (match) => match[0]);
+  const leftover = rest.replace(/\d+/gu, " ").split(/[\s\p{P}]+/u).filter((word) => word && !literals.has(plainWord(word)));
+  if (leftover.length || !numbers.length || numbers.length > 3 || (month === undefined && numbers.length < 2)) return undefined;
+  const values = numbers.map(Number), dayOrder = order ?? dayOrderOf(activeDateLocale());
+  let year: number | undefined, day: number;
+  if (month !== undefined) {
+    if (numbers.length > 2) return undefined;
+    const yearAt = numbers.length < 2 ? -1 : numbers[0].length > 2 ? 0 : numbers[1].length > 2 || dayOrder !== "ymd" ? 1 : 0;
+    year = yearAt < 0 ? undefined : values[yearAt];
+    day = values[yearAt === 0 ? 1 : 0];
+  } else if (numbers.length === 2) {
+    [month, day] = dayOrder === "dmy" ? [values[1], values[0]] : [values[0], values[1]];
+  } else {
+    // A four-digit first number is a year ("2026/12/4"), and a four-digit
+    // last one after a year-first language's month and day ("12/4/2026").
+    const shape = numbers[0].length > 2 ? "ymd" : dayOrder === "ymd" ? "mdy" : dayOrder;
+    const [first, second, third] = values;
+    [year, month, day] = shape === "ymd" ? [first, second, third] : shape === "dmy" ? [third, second, first] : [third, first, second];
+    if (year < 100 && numbers[shape === "ymd" ? 0 : 2].length <= 2) year += 2000;
+  }
+  const yearless = typeof fallbackYear === "number" ? fallbackYear : fallbackYear(month, day);
+  if (order) return [year ?? yearless, month, day];
+  return languageCalendarDay(year ?? languageCalendarYear(yearless), month, day);
+}
+
+/**
+ * The year a day typed without one is in for a date field: the one that puts
+ * it nearest today, as Notion's field reads "3월 5일" and "3/5" late in
+ * November 2026 as March 2027 and "11/20" as this November (seen 2026-11-29).
+ */
+export function nearestYear(month: number, day: number, today = new Date()): number {
+  const now = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const away = (year: number) => Math.abs(new Date(year, month - 1, day).getTime() - now);
+  return [today.getFullYear(), today.getFullYear() - 1, today.getFullYear() + 1].reduce((best, year) => away(year) < away(best) ? year : best);
+}
+
+/**
+ * A day typed in a date field, as Notion's reads one past its format's own
+ * shape (seen 2026-11-29 in each format): a day named from today ("내일"); else
+ * as readTypedDay reads it in the format's `order`, or as the language writes
+ * one where that order makes no day ("11/20" in a day/month/year field), a day
+ * without its year in the year nearest today (nearestYear). Undefined for text
+ * that isn't a day so written; null for one the calendar hasn't.
+ */
+export function readFieldDay(text: string, order?: DayOrder, today = new Date()): [number, number, number] | null | undefined {
+  const fromToday = relativeTypedDay(text);
+  if (fromToday !== undefined) {
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + fromToday);
+    return [day.getFullYear(), day.getMonth() + 1, day.getDate()];
+  }
+  const near = (month: number, day: number) => nearestYear(month, day, today), day = readTypedDay(text, order, near);
+  const real = (found: [number, number, number]) => new Date(found[0], found[1] - 1, found[2]).getDate() === found[2] && found[1] >= 1 && found[1] <= 12;
+  return day && order && !real(day) ? readTypedDay(text, undefined, near) ?? null : day;
+}
+
+/**
+ * A day typed as its name from today in the language or in English ("내일",
+ * "tomorrow"; Notion's field takes "내일", seen 2026-11-29): how many days from
+ * today, or undefined for other text.
+ */
+export function relativeTypedDay(text: string): number | undefined {
+  const typed = plainWord(text);
+  for (const locale of new Set([activeDateLocale(), "en"])) {
+    const names = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+    const days = [-1, 0, 1].find((each) => plainWord(names.format(each, "day")) === typed);
+    if (days !== undefined) return days;
+  }
+  return undefined;
+}
+
+/**
+ * A day typed as a property's short format writes one ("3월 5", "Mar 5",
+ * "thg 3 5", Japanese "3 5"; shortMonthDay): the month's own part as the
+ * language writes it beside a day, then the day — read by that shape, as
+ * Notion's field reads its format ('MMM d', its code and screen 2026-11-29).
+ * Its month and day, or null for other text.
+ */
+export function readShortMonthDay(text: string): [number, number] | null {
+  const typed = plainDateDraft(text).trim().toLowerCase();
+  let found: [number, number] | null = null;
+  for (let month = 1, longest = 0; month <= 12; month += 1) {
+    const part = format("shortDay", { month: "short", day: "numeric" }).formatToParts(new Date(2000, month - 1, 15)).find((each) => each.type === "month");
+    const name = plainDateDraft(part?.value ?? "").toLowerCase();
+    const day = name.length > longest && typed.startsWith(name) ? /^\s+(\d{1,2})$/u.exec(typed.slice(name.length)) : null;
+    if (day) [found, longest] = [[month, Number(day[1])], name.length];
+  }
+  return found;
+}
+
+// A Gregorian year as the language's calendar counts it (2026 is 2569 in
+// Thai).
+function languageCalendarYear(year: number) {
+  const calendar = format("dayNumeric", { year: "numeric", month: "numeric", day: "numeric" }).resolvedOptions().calendar;
+  const own = isEnglish() ? undefined : LANGUAGE_CALENDARS[calendar];
+  return own ? toCalendar(new CalendarDate(year, 7, 1), own()).year : year;
 }
 
 const DIRECTION_MARKS = /[‎‏؜]/gu;
@@ -87,9 +279,22 @@ export function withoutDirectionMarks(value: string): string {
   return value.replace(DIRECTION_MARKS, "");
 }
 
-/** A typed time with the language's day period words ("ص", "午前", "ap.") read as "am" or "pm" after it. */
+/**
+ * A typed day as its readers take it: without direction marks, its digits in
+ * any script or full-width as ASCII ("٢٤/١١/٢٠٢٦", "２０２６／１２／４";
+ * asciiDigitsText), as a number cell reads them.
+ */
+export function plainDateDraft(value: string): string {
+  return asciiDigitsText(withoutDirectionMarks(value));
+}
+
+/**
+ * A typed time with the language's day period words ("ص", "午前", "ap.") read
+ * as "am" or "pm" after it, its digits in any script or full-width as ASCII
+ * ("١٠:٣٠", "１０：３０"; asciiDigitsText).
+ */
 export function plainTimeDraft(value: string): string {
-  let text = withoutDirectionMarks(value).trim().toLowerCase();
+  let text = asciiDigitsText(withoutDirectionMarks(value)).trim().toLowerCase();
   for (const [hour, mark] of [[9, "am"], [21, "pm"]] as const) {
     const word = format("time12", { hour: "numeric", minute: "2-digit", hourCycle: "h12" }).formatToParts(clock(hour, 0))
       .find((part) => part.type === "dayPeriod")?.value.toLowerCase();

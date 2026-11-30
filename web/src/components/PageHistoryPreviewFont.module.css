@@ -25,6 +25,12 @@
   font-family: var(--history-font);
 }
 
+/* A version with no name reads as the page's title placeholder, as Notion's
+   preview (seen 2026-11-30 dark: "새 페이지" in rgb(55,55,55)). */
+.font > h1[data-history-untitled] {
+  color: var(--text-title-placeholder);
+}
+
 /* The words' spacing is 0.055em of the text's own size, 0.825px, kept by
    every block under the title, headings too, as the page's editor does. */
 .font[data-font="mono"] > [data-history-preview-blocks] {

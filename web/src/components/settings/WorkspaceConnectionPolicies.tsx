@@ -15,6 +15,7 @@ import tags from "./WorkspaceAllowedEmailDomains.module.css";
 import { styles as settingsStyles } from "./workspaceSettingsOverviewStyles";
 import { ListNotice } from "./SettingsRowNotice";
 import { AppSelect } from "@/components/AppSelect";
+import { PendingCheckbox } from "@/components/PendingCheckbox";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 
 /**
@@ -119,10 +120,10 @@ export function WorkspaceConnectionPoliciesSection({ session, workspace, heading
               const chosen = policies.personalAccessTokenGroups.includes(group.id);
               return (
                 <label key={group.id}>
-                  <input
-                    type="checkbox"
+                  <PendingCheckbox
                     checked={chosen}
-                    disabled={busy || !policies.canManage}
+                    busy={busy}
+                    disabled={!policies.canManage}
                     onChange={() => void change({
                       personalAccessTokenGroups: chosen
                         ? policies.personalAccessTokenGroups.filter((id) => id !== group.id)

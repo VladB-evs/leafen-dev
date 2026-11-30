@@ -8,7 +8,8 @@ import { displayDate } from "@/lib/displayDate";
  * People's requests for apps waiting on the administrators (docs/app-platform.md
  * 3): who asked, in which organization, for which app and why. Approving an
  * app not yet installed opens its review first; installing then lets the
- * person use it.
+ * person use it. One whose app has left the app lists without being installed
+ * says so and can only be declined.
  */
 export function AppRequestsPanel({ requests, busy, onApprove, onDecline }: {
   requests: AppRequest[];
@@ -21,20 +22,22 @@ export function AppRequestsPanel({ requests, busy, onApprove, onDecline }: {
   return (
     <div className={styles.requests} data-app-requests>
       <h3 className={styles.permissionsTitle}>{t("apps.requests.title", { count: requests.length })}</h3>
-      {requests.map((request) => (
-        <div key={request.id} className={`${styles.jobRow} ${styles.requestRow}`} data-app-request={request.id}>
+      {requests.map((request) => {
+        const gone = !request.installedId && !request.listed;
+        return <div key={request.id} className={`${styles.jobRow} ${styles.requestRow}`} data-app-request={request.id}>
           <span className={styles.secretName}>
             <strong>{appText(request.appName, i18n.language)}</strong>
             <span>{[request.personName, request.tenancyName,
               displayDate(request.created)].filter(Boolean).join(" · ")}</span>
             {request.reason ? <span className={styles.requestReason}>{request.reason}</span> : null}
+            {gone ? <span data-app-request-unlisted>{t("apps.requests.unlisted")}</span> : null}
           </span>
           <button type="button" className={styles.secondary} disabled={busy} data-app-request-decline
             onClick={() => onDecline(request)}>{t("apps.requests.decline")}</button>
-          <button type="button" className={styles.primary} disabled={busy} data-app-request-approve
-            onClick={() => onApprove(request)}>{t(request.installedId ? "apps.requests.approve" : "apps.requests.review")}</button>
-        </div>
-      ))}
+          {gone ? null : <button type="button" className={styles.primary} disabled={busy} data-app-request-approve
+            onClick={() => onApprove(request)}>{t(request.installedId ? "apps.requests.approve" : "apps.requests.review")}</button>}
+        </div>;
+      })}
     </div>
   );
 }

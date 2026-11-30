@@ -1,10 +1,10 @@
 import { flushSync } from "react-dom";
 import type { ContentGraph, GraphBlock, GraphBlockMove } from "@/contentGraph";
 import type { TextSpan } from "@/lib/types";
-import { i18next } from "@/i18n";
 import { createBlockMoveService, moveBlocksInOrder } from "@/lib/blockMoveService";
 import { sendContentGraphChange } from "@/lib/contentGraphSend";
 import { blockTextsNow, showBlockTextAhead } from "@/lib/blockTextAhead";
+import { keepBlockTexts, type KeptBlockTextsBack } from "@/lib/blockTextKept";
 import type { PageGraphStore } from "@/lib/pageGraphStore";
 import { afterPageMade } from "@/lib/pagesNotYetMade";
 import { tellPageEditedHere } from "@/lib/pageEditedHere";
@@ -12,10 +12,18 @@ import { holdRowsShown } from "@/lib/rowsShownAtPress";
 import { selectedRootsInOrder } from "./blockSelectionKeyboard";
 import { editorBlockChildren } from "./editorBlockIndex";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
+import { pageTitleContent } from "./pageBlock";
 import { askMovedOffCaret, landMovedOffCaret, type MovedOffCaret } from "./blockMoveCaret";
 import { type CaretLanding, caretMayGoOnceAnswered, caretOnceAnswered, focusEditableNextFrame } from "./focus";
 import { joinCommittedNativeEditorCommand, landingNativeEditorCommand, startNativeEditorCommand } from "./nativeEditorUndoOwner";
+import type { CommandAhead } from "./nativeEditorCommandSteps";
 import { choosePageBlocks } from "./pageUndo";
+import { blockMoveRefusal, putTurnedLinesBack } from "./turnedLinesBack";
+import { placingBack } from "./blockPlacedBack";
+import { hidePassingPages, pagesCarried, showPagesCarriedAhead, type PagesCarriedAhead } from "./pagesCarriedAhead";
+
+// What a refused move says (turnedLinesBack.ts), for the moves this file starts.
+export { blockMoveRefusal };
 
 /** Where each block stands: after the one before it, which goes back first. */
 export function blockPlaces(graph: ContentGraph, blockIds: readonly string[]) {
@@ -89,8 +97,9 @@ export function showBlocksGone(store: PageGraphStore | null | undefined, adapter
     stop();
     release();
   });
+  // Refused, they are drawn back at once, so what follows reads the page with them (putTurnedLinesBack).
   return {
-    refused: () => { stop(); release(true); },
+    refused: () => { stop(); flushSync(() => release(true)); },
     moved: () => { stop(); release(); },
   };
 }
@@ -114,7 +123,7 @@ function shownBack(adapter: NativeEditorGraphAdapter, blockIds: readonly string[
  * the move's ⌘Z and its notice's "실행 취소" (a
  * press answers on the next frame — they came back once the server had moved
  * each back, 0.7 s on a NAS): as `drawn` before the move, each after the
- * block it stood after (`places`, placedBack), over every graph the page
+ * block it stood after (`places`, placingBack), over every graph the page
  * takes meanwhile, without the `hidden` blocks (pages made around them, on
  * their way back) — while this page's editor shows it (showBlocksGone).
  * `rows` changes the databases drawn here and beside the page with them, and
@@ -134,7 +143,8 @@ export function showBlocksBack(store: PageGraphStore | null | undefined, adapter
   rows?: { shown: (graph: ContentGraph) => ContentGraph; undo: (graph: ContentGraph) => ContentGraph }) {
   if (!store) return () => undefined;
   const here = () => adapter.isCurrent();
-  const placed = placedBack(store.get(), drawn, places);
+  // After the blocks they follow as each graph numbers them (placingBack).
+  const placed = placingBack(drawn, places);
   const ids = new Set(drawn.map(({ id }) => id));
   const taken = (block: GraphBlock) => ids.has(block.id) || hidden.has(block.id);
   const before = store.get().blocks.filter(taken);
@@ -157,38 +167,17 @@ export function showBlocksBack(store: PageGraphStore | null | undefined, adapter
   // In the press's own frame: behind it, a page's block came back 150 ms
   // after the key (NAS, CPU ×2), drawn behind the editor's own.
   const release = holdRowsShown(store,
-    (now) => (rows?.shown ?? same)(here() ? withBlocks(now, placed) : now),
+    (now) => (rows?.shown ?? same)(here() ? withBlocks(now, placed(now)) : now),
     (now) => (rows?.undo ?? same)(here() ? withBlocks(now, before) : now), true);
   return (end: boolean | readonly GraphBlock[] = false) => {
     uncount();
     release(end === true);
     if (typeof end === "boolean") return;
-    // Where they were shown, a line off once the server numbered the list again (placedBack).
-    const at = new Map(placed.map((block) => [block.id, block.position]));
+    // Where they are shown, after the blocks they follow as the page numbers them now (placingBack).
+    const at = new Map(placed(store.get()).map((block) => [block.id, block.position]));
     const asMoved = end.map((block) => ({ ...block, position: at.get(block.id) ?? block.position }));
     flushSync(() => store.set((now) => here() ? withBlocks(now, asMoved) : now));
   };
-}
-
-/**
- * Blocks taken back, each block a move took out of its list placed right
- * after the one it stood after (`places`) as the page holds it now, or first
- * in the list: the server numbers a list's blocks again as some leave it, so
- * at the place it was drawn at a block tied with the one after it and came
- * one line off by its ID, until the page was read again (seen 2026-11-13).
- */
-function placedBack(now: ContentGraph, drawn: readonly GraphBlock[], places: readonly GraphBlockMove[]): GraphBlock[] {
-  const shownAt = new Map<string, string>();
-  const positionOf = (id: string | null) => id === null ? "" : shownAt.get(id) ?? now.blocks.find((block) => block.id === id)?.position;
-  for (const place of places) {
-    const after = positionOf(place.afterId);
-    // Right after it and before the block that follows it: a position it starts.
-    if (after !== undefined) shownAt.set(place.blockId, `${after}\u0000`);
-  }
-  return drawn.map((block) => {
-    const position = shownAt.get(block.id);
-    return position === undefined ? block : { ...block, position };
-  });
 }
 
 /**
@@ -221,10 +210,20 @@ function pageMove(adapter: NativeEditorGraphAdapter, blockIds: readonly string[]
   const leaveAtOnce = !ownPage && Boolean(store) && blockIds.some((id) => store!.get().blocks.some((block) => block.id === id));
   // The blocks as they were drawn and their text as they went, which their ⌘Z shows back (showMovedBack).
   let went: ShownBack | null = null;
+  // The pages they carry, reckoned as they first go, listed where they go from each press (pagesCarriedAhead.ts).
+  let carriedIds: readonly string[] | null = null, carried: PagesCarriedAhead | null = null;
+  const carry = (toPageId: string | null) => {
+    carriedIds ??= ownPage ? [] : pagesCarried(adapter.graph, blockIds);
+    carried = toPageId ? showPagesCarriedAhead(context, carriedIds, toPageId) : null;
+  };
+  // The lines' text the move takes, kept for the undo of what was typed in them (blockTextKept.ts).
+  let keptText: KeptBlockTextsBack | null = null;
   // The blocks move once the page they go to is made, one made here first included (pagesNotYetMade).
   const moveThere = async (signal?: AbortSignal) => {
+    if (!ownPage) keptText = keepBlockTexts(adapter.collaborationDocument, (turned?.drawn ?? blocksDrawn(adapter.graph, blockIds)).map(({ id }) => id));
     if (leaveAtOnce) went = turned ?? shownBack(adapter, blockIds);
     const shown = leaveAtOnce ? showBlocksGone(store, adapter, blockIds) : null;
+    carry(destinationPageId);
     try {
       if (sync && !(await sync.flush())) throw new Error("The page's changes could not be saved.");
       await afterPageMade(destinationPageId, signal);
@@ -254,8 +253,19 @@ function pageMove(adapter: NativeEditorGraphAdapter, blockIds: readonly string[]
     // Lines made pages go back to lines by the page's own history once this
     // step is done, from their pages and links as they went (showBlocksBack):
     // shown till then, their pages coming back and then their links going
-    // were drawn on the way, 0.3–0.7 s after the key (NAS, CPU ×2).
-    return { moved: () => release(turned ? turned.asMoved : false), refused: () => { release(true); texts(); } };
+    // were drawn on the way, 0.3–0.7 s after the key (NAS, CPU ×2). The move
+    // not done after all (letGo), they stand as the page has them.
+    return { moved: () => release(turned ? turned.asMoved : false), refused: () => { release(true); texts(); }, letGo: () => { release(); texts(); } };
+  };
+  // A ⌘Z pressed before the move has landed shows them back at its key, its caret asked for then, and the step,
+  // once the move has landed, takes them back from there (landingNativeEditorCommand's `ahead`).
+  type StepAhead = { asked: MovedOffCaret; back: NonNullable<ReturnType<typeof showMovedBack>> };
+  const ahead: CommandAhead<StepAhead> = {
+    show: (forward) => {
+      const back = forward || ownPage ? null : showMovedBack();
+      return back && { asked: askMovedOffCaret(false, arrivesWithCaret), back };
+    },
+    drop: (shown) => shown.back.letGo(),
   };
   // The caret's place once the blocks are there is asked for as what moves
   // them begins (`land`), what is typed till then typed there (caretOnceAnswered).
@@ -299,19 +309,26 @@ function pageMove(adapter: NativeEditorGraphAdapter, blockIds: readonly string[]
     arrived,
     caretAtTitle,
     leaveAtOnce,
+    ahead,
     scope: `${adapter.workspaceId}/${sourcePageId}/${session.user.id}`,
     go: async (signal?: AbortSignal) => {
-      const shown = await moveThere(signal);
+      // The pages they carry show as the list read after the move, or its refusal, has them.
+      let shown: Awaited<ReturnType<typeof moveThere>>;
+      try { shown = await moveThere(signal); } finally { carried?.done(context.onPagesChanged?.()); }
       // Read again without them, they are no longer held gone; the read failing, they stay gone.
       if (shown) void (sync?.reread() ?? Promise.resolve(false)).then((read) => { if (read) shown.moved(); });
     },
-    // `there`, once the server has them on the page the step takes them to, before they are placed and read again.
-    step: async (forward: boolean, there?: () => void) => {
+    // `there`, once the server has them on the page the step takes them to, before they are placed and read again;
+    // `shown`, what its key showed before the move had landed (ahead).
+    step: async (forward: boolean, there?: () => void, shown?: StepAhead) => {
       // The caret it leaves, asked for at its key (askMovedOffCaret); taken back on their own page, a line's at the title.
-      const asked: MovedOffCaret = ownPage && !forward
+      const asked: MovedOffCaret = shown?.asked ?? (ownPage && !forward
         ? { forward, land: chosen ? null : caretOnceAnswered(), mayGo: caretMayGoOnceAnswered() }
-        : askMovedOffCaret(forward, arrivesWithCaret);
-      const back = forward || ownPage ? null : showMovedBack();
+        : askMovedOffCaret(forward, arrivesWithCaret));
+      const back = shown ? shown.back : forward || ownPage ? null : showMovedBack();
+      // Taken back, the pages they carry are listed on this page again from the key; lines made pages go back to lines, listed nowhere till they have.
+      if (!forward && turned) carried = hidePassingPages(context, blockIds, async () => sync?.flush());
+      else if (!forward) carry(ownPage ? null : sourcePageId);
       try {
         const shown = forward ? await moveThere() : null;
         if (!forward) for (const [index, place] of places.entries()) {
@@ -321,19 +338,24 @@ function pageMove(adapter: NativeEditorGraphAdapter, blockIds: readonly string[]
           await sendContentGraphChange(session, sourcePageId, [{ kind: "moveBlock", move: place }]);
         }
         const read = await sync?.reread();
+        // Lines made pages are back with the step; what was inside them comes as they turn back.
+        if (!forward) await keptText?.(turned ? blockIds : undefined);
         if (!turned) back?.moved();
         if (read) shown?.moved();
-        await context.onPagesChanged?.();
+        const listed = context.onPagesChanged?.();
+        carried?.done(listed);
+        await listed;
         // Done again, as the move landed (arrived); on their own page chosen blocks are let go of too; taken back,
         // chosen blocks are chosen again.
         if (forward) void (ownPage ? landed(asked.land) : arrived(asked));
         else landMovedOffCaret(asked, caretAtTitle, chosen ? { pageId: sourcePageId, blockIds } : undefined);
         if (turned) back?.moved();
         return true;
-      } catch {
+      } catch (error) {
         asked.land?.(null);
         back?.refused();
-        context.onStatus?.(i18next.t("blockMoveToDialog:toast.moveFailed"), "error");
+        carried?.done(context.onPagesChanged?.());
+        context.onStatus?.(blockMoveRefusal(error), "error");
         await sync?.reread();
         return false;
       }
@@ -359,9 +381,9 @@ export async function moveBlocksToPage(
     return () => move.arrived(asked);
   }
   // Gone from the page at the press, the caret where the move leaves it as
-  // what asked closes; refused, they are back where they stood and it says so.
-  void moving.catch(() => {
-    adapter.moveContext?.onStatus?.(i18next.t("blockMoveToDialog:toast.moveFailed"), "error");
+  // what asked closes; refused, they are back where they stood and it says why.
+  void moving.catch((error: unknown) => {
+    adapter.moveContext?.onStatus?.(blockMoveRefusal(error), "error");
     void adapter.graphSync?.reread();
   });
   return () => move.arrived(asked);
@@ -382,26 +404,29 @@ export async function moveBlocksToPageUndoable(
 
 /** The move goes as one step of the page's ⌘Z from its start, a ⌘Z meanwhile waiting for it (startNativeEditorCommand). */
 async function recordedFromStart(move: ReturnType<typeof pageMove>, signal?: AbortSignal) {
-  const command = startNativeEditorCommand(move.scope, `move-blocks:${move.blockIds[0]}:${Date.now()}`);
+  const command = startNativeEditorCommand(move.scope, `move-blocks:${move.blockIds[0]}:${Date.now()}`, move.ahead);
   try {
     await move.go(signal);
   } catch (error) {
     command.fail();
     throw error;
   }
-  command.land(move.step);
+  command.land((forward, shown) => move.step(forward, undefined, shown));
 }
 
 /**
  * "페이지 위치:": each block becomes a page inside the page picked, and a
  * link to it stays where it was, as Notion's does (seen 2026-10-01). The
  * blocks turn into pages here first, taking their blocks inside, and are
- * saved; then the pages move there. When the move fails the links go and
- * the pages stay here. All of it is one ⌘Z (seen 2026-11-05).
+ * saved; then the pages move there. All of it is one ⌘Z (seen 2026-11-05).
+ * Refused, the lines are back as they were, no page nor link left here
+ * (putTurnedLinesBack), and the caller says why (blockMoveRefusal).
+ * `omit`, the "/" command typed in the line, stays in it and out of the
+ * page's title: ⌘Z brings the line back with it, as Notion's.
  */
 export async function turnBlocksIntoPageIn(
   adapter: NativeEditorGraphAdapter, blockIds: readonly string[], chosen: boolean, destinationPageId: string,
-  store?: PageGraphStore | null,
+  store?: PageGraphStore | null, omit?: string,
 ) {
   const roots = selectedRootsInOrder(adapter.graph, new Set(blockIds));
   const ids = roots.map(({ id }) => id);
@@ -417,25 +442,28 @@ export async function turnBlocksIntoPageIn(
   const move = pageMove(adapter, ids, chosen, destinationPageId, undefined, store, { turned });
   const links = roots
     .map((root) => adapter.insertAfter(root.id, "link_to_page", {
-      childPageId: root.id, childPageTitle: adapter.text(root), childPageKind: "page",
+      childPageId: root.id, childPageTitle: pageTitleContent(adapter.text(root), omit).childPageTitle, childPageKind: "page",
     }))
     .filter((link): link is GraphBlock => link !== null);
   for (const link of links) turned.links.add(link.id);
-  adapter.changeType(ids, "child_page");
+  adapter.changeType(ids, "child_page", { omit });
   turned.asMoved = blocksDrawn(adapter.graph, [...ids, ...turned.links]);
-  // A ⌘Z before the pages are there waits for them (landingNativeEditorCommand);
-  // pages that didn't move have only their blocks' change to take back.
-  const command = landingNativeEditorCommand(() => Promise.resolve(true));
+  // A ⌘Z before the pages are there shows the lines back at its key and waits for them (landingNativeEditorCommand);
+  // pages that didn't move have only their blocks' change to take back. The title's caret comes once they are there,
+  // what is typed meanwhile, that ⌘Z too, held till then (caretOnceAnswered): put at the title as the move began, a
+  // ⌘Z at once took back the line typed just before instead in 2 to 4 of 8 tries (NAS, a line typed, then
+  // "/페이지 위치:" and ⌘Z at once, seen 2026-11-30).
+  const command = landingNativeEditorCommand(() => Promise.resolve(true), move.ahead);
   joinCommittedNativeEditorCommand(move.scope, command.step);
   try {
     await move.go();
   } catch (error) {
     land(null);
     command.fail();
-    if (links.length > 0) adapter.remove(links.map(({ id }) => id));
+    putTurnedLinesBack(adapter, move.scope, command.step, turned.drawn, [...turned.links]);
     throw error;
   }
-  command.land(move.step);
+  command.land((forward, shown) => move.step(forward, undefined, shown));
   return () => move.caretAtTitle(land);
 }
 

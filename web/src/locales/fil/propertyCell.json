@@ -26,6 +26,7 @@
   "editFiles": "I-edit ang mga file ng {{name}}",
   "editFilesProperty": "I-edit ang property ng mga file",
   "filesSheetTitle": "Property ng mga file",
+  "notANumber": "Hindi iyan isang numero.",
   "editMultiSelect": "I-edit ang multi-select ng {{name}}",
   "editMultiSelectProperty": "I-edit ang property ng multi-select",
   "editPeople": "I-edit ang mga tao ng {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "I-clear",
   "endTime": "Oras ng pagtatapos",
+  "invalidDate": "Di-wastong petsa",
+  "invalidTime": "Di-wastong oras",
   "now": "Ngayon",
   "dateFormat": {
     "label": "Format ng petsa",
@@ -205,7 +208,8 @@
     "archived": "Mga naka-archive na page lang"
   },
   "pagesPick": "Pumili ng page",
-  "pagesChosen": "{{count}} napili",
+  "pagesChosen_one": "{{count}} napili",
+  "pagesChosen_other": "{{count}} napili",
   "pagesMore": "Pumili ng higit pa",
   "pagesChosenOne": "Napili",
   "pagesChange": "Palitan ang napili",

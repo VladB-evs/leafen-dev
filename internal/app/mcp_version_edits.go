@@ -228,6 +228,12 @@ func mcpVersionMadeWith(edits map[string]*mcpVersionEdits, made pageHistoryVersi
 // page's title, its own state (mcpVersionPageStateKey), a row, a view, or a
 // database's data source.
 func mcpVersionEditKey(change pageHistoryChangeWire) string {
+	// A page's or block's own change (page_history_block_list_changes.go) is
+	// no edit of words: its making and its block list are read on their own
+	// (mcpVersionMadeWith, mcpVersionBlockListEdits).
+	if change.Itself != "" {
+		return ""
+	}
 	switch change.Kind {
 	case pageHistoryChangeRenamed:
 		return "title"

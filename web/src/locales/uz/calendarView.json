@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} kalendari",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} ta element",
+    "ariaLabel_one": "{{date}}, {{count}} ta element",
+    "ariaLabel_other": "{{date}}, {{count}} ta element",
     "newRowAriaLabel": "{{date}}ga yangi qator"
   },
   "card": {

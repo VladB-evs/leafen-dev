@@ -19,6 +19,13 @@ const (
 	// The program ran and stopped, or never connected: often a network that
 	// blocks it.
 	tunnelFailureStopped = "stopped"
+	// This computer has no network to reach outside with (no route out of
+	// it): the way comes back by itself as soon as the network does
+	// (server_tunnel_retry.go).
+	tunnelFailureOffline = "offline"
+	// An open way lost its connection while its program keeps running to
+	// get it back, at the same address.
+	tunnelFailureDropped = "dropped"
 	// The administrator's own tunnel's token can't be read: it is entered again.
 	tunnelFailureToken = "token"
 	// Tailscale's public address didn't open, or couldn't be kept.
@@ -52,4 +59,19 @@ func failedTunnel(kind, text string) tunnelFailure {
 
 func (failure tunnelFailure) empty() bool {
 	return failure.text == "" && failure.kind == ""
+}
+
+// offlineFailure is the failure said as the network's when this computer has
+// no route out: a program that couldn't be fetched, stopped or lost its
+// connection then failed for that. Failures of its own — a token, a
+// certificate from elsewhere, a hold, outside connections turned off — stay.
+func offlineFailure(failure tunnelFailure, network tunnelNetwork) tunnelFailure {
+	if network.routed {
+		return failure
+	}
+	switch failure.kind {
+	case tunnelFailureProgram, tunnelFailureStopped, tunnelFailurePublicAddress, tunnelFailureDropped:
+		return failedTunnel(tunnelFailureOffline, failure.text)
+	}
+	return failure
 }

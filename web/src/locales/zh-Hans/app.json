@@ -21,6 +21,8 @@
     "accept": "接受新密钥"
   },
   "serverMoved": {
+    "addressNotLeafen": "此地址目前无法访问 Leafen：有别的服务替代它作出了回应。请检查地址，或询问管理员 Leafen 的地址是否已更改。",
+    "addressNotLeafenQuick": "此临时地址已无法访问 Leafen：Leafen 每次重新启动时该地址都会变化。请向管理员索取新地址。",
     "text": "此服务器的数据已移到另一台服务器。此处所做的更改不会被保留。",
     "textNoAddress": "此服务器的数据已移到另一台服务器。此处所做的更改不会被保留。请通过接管数据的服务器地址打开 Leafen。",
     "open": "打开新服务器",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "此服务器现在有一个永久地址 {{address}}。此地址在这里仍然可用；请到该地址继续，以便在任何地方使用它。",
     "goOn": "在永久地址继续",
+    "temporaryOffer": "此服务器现在有一个临时地址 {{address}}。每次 Leafen 重新启动，该地址都会变化，而此地址在这里仍可继续使用；若要暂时从任何位置使用，请在该临时地址继续。",
+    "temporaryGoOn": "在临时地址继续",
     "dismiss": "关闭",
     "failed": "无法转移登录。请重试，或在该地址使用登录码登录。"
   },
@@ -54,9 +58,12 @@
     "addToHome": "添加到主屏幕"
   },
   "localReach": {
-    "loopbackOnly": "只有此计算机能打开该地址",
+    "unreached": "链接是使用 {{address}} 生成的，但该地址已无法访问此服务器：在管理员更改服务器的启动地址（LEAFEN_PUBLIC_URL）之前，这些链接无法打开。",
+    "fixAddress": "更改地址",
+    "loopbackOnly": "只有这台计算机能打开此地址。",
     "homeOnly": "只有同一网络中的设备才能打开该地址。",
-    "turnOn": "开启外部访问"
+    "turnOn": "开启外部访问",
+    "keepAddress": "设置固定地址"
   },
   "startupRecovery": {
     "slowTitle": "Leafen 启动时间比平时更长",

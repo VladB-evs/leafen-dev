@@ -196,6 +196,9 @@ func runSetupStatus(out io.Writer, dir string, asJSON bool) error {
 		if state.Facts.Here != "" {
 			addresses["here"] = state.Facts.Here + nativeMCPPath
 		}
+		if state.Facts.Network != "" {
+			addresses["network"] = state.Facts.Network + nativeMCPPath
+		}
 		if state.Facts.Outside != "" {
 			addresses["outside"] = state.Facts.Outside + nativeMCPPath
 		}
@@ -249,6 +252,10 @@ func writeSetupFacts(out io.Writer, state setupState) {
 	}
 	if facts.Here != "" {
 		fmt.Fprintf(out, "Address on this computer: %s  (MCP: %s%s)\n", facts.Here, facts.Here, nativeMCPPath)
+	}
+	if facts.Network != "" && facts.Network != facts.Here {
+		fmt.Fprintf(out, "Address on this network: %s  (MCP: %s%s) — phones, computers and agents on the same network open it there\n",
+			facts.Network, facts.Network, nativeMCPPath)
 	}
 	outside := "none"
 	if facts.Outside != "" {

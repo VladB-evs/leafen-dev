@@ -357,7 +357,7 @@ export function pageUpdateMadeAt(changes: readonly PageHistoryChange[], typed: (
     if (change.kind === "renamed") title ??= key;
     else if (change.kind === "moved" && change.blockId) {
       moved.set(version, (moved.get(version) ?? new Set()).add(change.blockId));
-    } else if ((change.kind === "edited" || change.kind === "typeChanged") && change.blockId && !blocks.has(change.blockId)) {
+    } else if ((change.kind === "edited" || change.kind === "typeChanged") && change.blockId && !change.itself && !blocks.has(change.blockId)) {
       blocks.set(change.blockId, key);
       madeIn.set(change.blockId, version);
     }

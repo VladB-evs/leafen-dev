@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Kan nie die blok hierheen skuif nie",
   "copyViewLink": "Kopieer skakel na aansig",
   "deletedBlock": "1 blok verwyder",
-  "deletedBlocks": "{{count}} blokke verwyder",
+  "deletedBlocks_one": "{{count}} blok geskrap",
+  "deletedBlocks_other": "{{count}} blokke geskrap",
   "duplicateView": "Dupliseer aansig",
   "editIcon": "Wysig ikoon",
   "editLayout": "Wysig uitleg",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Beeldbyskrif",
     "closePreview": "Sluit beeldvoorskou",
+    "closeKey": "esc",
     "editLink": "Wysig skakel",
     "invalidLink": "Plak 'n geldige beeldskakel.",
     "preview": "Beeldvoorskou",
@@ -164,7 +166,11 @@
     "cropFailed": "Kon nie die beeld sny nie. Die huidige beeld word behou.",
     "loadFailed": "Die beeld kon nie laai nie.",
     "notFound": "Die beeldlêer ontbreek.",
-    "failedAt": "{{host}} (Fout {{status}})"
+    "failedAt": "{{host}} (Fout {{status}})",
+    "back": "Terug",
+    "next": "Volgende",
+    "place_one": "{{position}} van {{count}}",
+    "place_other": "{{position}} van {{count}}"
   },
   "media": {
     "audioCaption": "Oudio-byskrif",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Maak {{fileName}} in {{app}} oop",
     "previewNamed": "Voorskou van {{fileName}}",
     "previewDownload": "Laai af",
+    "previewDownloadDocument": "Laai lêer af",
     "previewFailed": "Hierdie dokument kan nie hier voorskou word nie. Laai dit af om dit oop te maak.",
     "previewUnavailable": "Voorskou kan nie gelaai word nie",
     "previewUnavailableReason": "Hierdie lêer kon weens ’n fout nie laai nie.",
@@ -228,6 +235,7 @@
     "previewAdded": "By die bladsy gevoeg",
     "previewAddFailed": "Kon dit nie by daardie bladsy voeg nie",
     "previewAddNoAccess": "Kon dit nie byvoeg nie: jy kan nie daardie bladsy wysig nie",
+    "previewAddLocked": "Kon dit nie byvoeg nie: daardie bladsy is gesluit. Maak dit eers oop via “Gesluit” boaan die bladsy.",
     "previewCurrentPage": "Huidige bladsy",
     "previewNoPages": "Geen resultate",
     "previewNewPrivatePage": "Nuwe privaat bladsy",

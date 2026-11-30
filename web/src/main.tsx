@@ -9,6 +9,7 @@ import { ProductLoadingScreen } from "@/components/loading/ProductLoadingScreen"
 import { ServerKeyChangedScreen } from "@/components/loading/ServerKeyChangedScreen";
 import { StartupRecoveryScreen } from "@/components/loading/StartupRecoveryScreen";
 import { loadSession } from "@/lib/authSessionStore";
+import { loadAuthenticatedSession } from "@/components/auth/authenticatedModules";
 import { takeAddressHandoff } from "@/lib/addressHandoff";
 import { initI18n } from "@/i18n";
 import { AppLocale } from "@/lib/appLocale";
@@ -36,6 +37,7 @@ import { followDesktopMenuKeys } from "@/lib/desktopMenuKeys";
 import { settleViewportKeys } from "@/lib/iosViewport";
 import { watchSoftKeyboard } from "@/lib/softKeyboard";
 import { watchKeyboardDownEndsEditing } from "@/lib/keyboardDownEndsEditing";
+import { watchCommentBoxInSight } from "@/lib/commentBoxInSight";
 import { forgetRetiredGenerationValues } from "@/lib/browserStorage";
 import { absorbSwitcherAddress } from "@/lib/switcherLists";
 import { absorbRemoteSignOutAddress, takeRemoteSignOutRequest } from "@/lib/remoteSignOut";
@@ -59,6 +61,7 @@ import "./app/touchHoverCells.css";
 import "./app/iconPalette.css";
 import "./app/optionColors.css";
 import "./app/reds.css";
+import "./app/fieldRefusal.css";
 import "./app/tabGroupColors.css";
 import "./styles.css";
 import "./app/print.css";
@@ -148,6 +151,13 @@ function boot() {
       <StrictMode><App initialSession={initialSession} /></StrictMode>,
     );
     void initI18n(initialSession?.user.id ?? "").then(renderApp, renderApp);
+    // Signed in, the product's code is asked for right behind the words the
+    // first screen is drawn in, not once they have come: after the English
+    // words stopped bringing the reading view with them (start-chunks.mjs),
+    // a database page's rows showed 0.5 s later over an 11 Mbps link, and the
+    // product came 0.2 s later from this device's copy (2026-11-29). Asked
+    // after the words, it doesn't hold up the loading screen they draw.
+    if (initialSession) void loadAuthenticatedSession().catch(() => undefined);
   });
 }
 
@@ -242,5 +252,6 @@ followDesktopMenuKeys();
 settleViewportKeys();
 watchSoftKeyboard();
 watchKeyboardDownEndsEditing();
+watchCommentBoxInSight();
 // What the generation before Leafen kept here goes.
 forgetRetiredGenerationValues();

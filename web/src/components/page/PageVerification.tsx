@@ -199,7 +199,7 @@ export function PageVerifyControl({
   };
   const periods = ["90", "30", "7", "indefinite", "choose"];
   const periodText = (key: string) => key === "indefinite" ? t("verify.indefinitely")
-    : key === "choose" ? t("verify.pickDate") : t("verify.forDays", { days: Number(key) });
+    : key === "choose" ? t("verify.pickDate") : t("verify.forDays", { count: Number(key), days: Number(key) });
   const picker = useNativeMenu({ items: periods, open: open && !verified, menuRef: periodsRef, quietOnPointer: true,
     label: t("verify.title"), keyOf: key => key, textOf: periodText, onAction: key => {
       if (key === "choose") setChoosing(current => !current);
@@ -225,7 +225,7 @@ export function PageVerifyControl({
                 data-verify-period={days}>{({ labelProps, descriptionProps }) => <>
                 <MenuGlyph name="alarm" />
                 <span className={styles.periodText}>
-                  <span {...labelProps}>{t("verify.forDays", { days })}</span>
+                  <span {...labelProps}>{t("verify.forDays", { count: days, days })}</span>
                   <span {...descriptionProps} className={styles.periodNote}>{t("verify.verifiedUntil", { date: formatMenuDay(day) })}</span>
                 </span>
               </>}</NativeMenuItem>

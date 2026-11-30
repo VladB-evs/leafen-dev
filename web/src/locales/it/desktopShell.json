@@ -1,0 +1,148 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Informazioni su Leafen",
+      "preferences": "Preferenze…",
+      "restartToUpdate": "Riavvia per applicare l'aggiornamento",
+      "checkForUpdates": "Verifica aggiornamenti…",
+      "downloadingUpdate": "Download dell'aggiornamento in corso ({{percent}}%)",
+      "services": "Servizi",
+      "hide": "Nascondi Leafen",
+      "hideOthers": "Nascondi altri",
+      "showAll": "Mostra tutto",
+      "quitWithoutSavingTabs": "Esci senza salvare le schede",
+      "quit": "Esci",
+      "exitWithoutSavingTabs": "Esci senza salvare le schede",
+      "exit": "Esci"
+    },
+    "file": {
+      "title": "File",
+      "newTab": "Nuova scheda",
+      "newWindow": "Nuova finestra",
+      "reopenClosedTab": "Riapri ultima scheda chiusa",
+      "closeTab": "Chiudi scheda",
+      "print": "Stampa…"
+    },
+    "edit": {
+      "title": "Modifica",
+      "undo": "Annulla",
+      "redo": "Ripeti",
+      "cut": "Taglia",
+      "copy": "Copia",
+      "copyPageLink": "Copia link alla pagina corrente",
+      "copyPageName": "Copia nome della pagina corrente",
+      "paste": "Incolla",
+      "pasteAndMatchStyle": "Incolla e adatta lo stile",
+      "selectAll": "Seleziona tutto",
+      "speech": "Voce",
+      "startSpeaking": "Inizia a parlare",
+      "stopSpeaking": "Interrompi la lettura"
+    },
+    "view": {
+      "title": "Vista",
+      "reload": "Ricarica",
+      "forceReload": "Ricarica forzatamente",
+      "developerTools": "Attiva/disattiva gli strumenti per sviluppatori",
+      "sidebar": "Mostra/Nascondi barra laterale",
+      "zoomIn": "Ingrandisci",
+      "zoomOut": "Riduci",
+      "actualSize": "Dimensioni reali",
+      "fullScreen": "Attiva/disattiva schermo intero"
+    },
+    "history": {
+      "title": "Cronologia",
+      "back": "Indietro",
+      "forward": "Inoltra"
+    },
+    "window": {
+      "title": "Finestra",
+      "minimize": "Riduci",
+      "zoom": "Zoom",
+      "maximize": "Massimizza",
+      "previousTab": "Mostra scheda precedente",
+      "nextTab": "Mostra scheda successiva",
+      "bringAllToFront": "Porta tutto in primo piano"
+    },
+    "help": {
+      "title": "Aiuto",
+      "troubleshooting": "Risoluzione dei problemi",
+      "showLogsInFinder": "Mostra i log nel Finder",
+      "showLogsInExplorer": "Mostra i log in Explorer",
+      "openConsole": "Apri Console",
+      "documentation": "Apri guida e documentazione",
+      "whatsNewMac": "Apri le novità di Leafen per macOS",
+      "whatsNewWindows": "Apri le novità di Leafen per Windows"
+    }
+  },
+  "update": {
+    "noConnection": "Impossibile raggiungere il server di aggiornamento. Controlla la connessione internet, quindi riprova tra qualche istante.",
+    "latest": "Questa copia di Leafen è la versione più recente.",
+    "downloading": "Il download di una nuova versione di Leafen è in corso in background. Quando sarà pronta, dal menu dell'app potrai riavviare per usarla.",
+    "available": "È disponibile una nuova versione di Leafen. Aggiornala da Microsoft Store oppure scarica il nuovo file ZIP.",
+    "openDownloadPage": "Aprire la pagina di download?"
+  },
+  "tray": {
+    "serving": "Spazio di lavoro attivo",
+    "toggleCommandSearch": "Attiva/disattiva ricerca comandi",
+    "changeCommandSearchKey": "Cambia scorciatoia ricerca comandi",
+    "menuBarIcon": "Mostra Leafen nella barra dei menu",
+    "quit": "Esci da Leafen",
+    "launch": "Apri preferenze",
+    "openAtLogin": "Apri Leafen all'accesso",
+    "quickSearch": "Attiva ricerca rapida",
+    "keepInBackground": "Mantieni in background",
+    "showImmediately": "Mostra subito"
+  },
+  "tabs": {
+    "newTab": "Nuova scheda",
+    "back": "Indietro",
+    "forward": "Avanti",
+    "openSidebar": "Apri barra laterale",
+    "closeSidebar": "Chiudi barra laterale",
+    "closeTab": "Chiudi scheda, {{title}}",
+    "untitled": "Scheda",
+    "appMenu": "Menu dell'app",
+    "inbox": "Posta in arrivo",
+    "compose": "Nuovo",
+    "untitledGroup": "Gruppo senza titolo",
+    "groupHead_one": "{{name}}, {{count}} scheda",
+    "groupHead_many": "{{name}}, {{count}} schede",
+    "groupHead_other": "{{name}}, {{count}} schede",
+    "expandGroup": "Espandi {{name}}",
+    "collapseGroup": "Riduci {{name}}"
+  },
+  "caption": {
+    "minimize": "Riduci a icona",
+    "maximize": "Ingrandisci",
+    "restore": "Ripristina",
+    "close": "Chiudi"
+  },
+  "text": {
+    "addToDictionary": "Aggiungi al dizionario",
+    "disableSpellCheck": "Disattiva controllo ortografico",
+    "enableSpellCheck": "Attiva controllo ortografico",
+    "openLinkInNewTab": "Apri link in una nuova scheda",
+    "openLinkInNewWindow": "Apri link in una nuova finestra",
+    "openLinkInBrowser": "Apri link nel browser",
+    "copyEmail": "Copia indirizzo e-mail",
+    "copyLink": "Copia link",
+    "copyImage": "Copia immagine",
+    "copyImageAddress": "Copia indirizzo immagine",
+    "lookUp": "Cerca “{{text}}”",
+    "searchWithGoogle": "Cerca con Google"
+  },
+  "panel": {
+    "imageFiles": "File immagine",
+    "audioFiles": "File audio",
+    "videoFiles": "File video",
+    "customFiles": "File personalizzati",
+    "extensionFile": "File {{kind}} (.{{extension}})",
+    "format": "Formato:",
+    "allFiles": "Tutti i file"
+  },
+  "fatal": {
+    "windowFailed": "Impossibile aprire la finestra di Leafen: {{error}}",
+    "webviewMissing": "Leafen richiede Microsoft Edge WebView2 Runtime per aprire la propria finestra. Scegli OK per aprire la pagina che lo mette a disposizione, installalo e riapri Leafen."
+  }
+}

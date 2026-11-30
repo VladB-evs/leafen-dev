@@ -4,7 +4,7 @@
   "cantMoveBlockHere": "ဘလောက်ကို ဤနေရာသို့ ရွှေ့၍ မရပါ",
   "copyViewLink": "မြင်ကွင်းလင့်ခ်ကို ကူးယူရန်",
   "deletedBlock": "ဘလောက် 1 ခု ဖျက်ပြီး",
-  "deletedBlocks": "ဘလောက် {{count}} ခု ဖျက်ပြီး",
+  "deletedBlocks_other": "ဘလောက် {{count}} ခု ဖျက်ပြီးပါပြီ",
   "duplicateView": "မြင်ကွင်း ပုံတူကူးရန်",
   "editIcon": "အိုင်ကွန် တည်းဖြတ်ရန်",
   "editLayout": "အပြင်အဆင် တည်းဖြတ်ရန်",
@@ -128,6 +128,7 @@
   "image": {
     "caption": "ပုံ ဖော်ပြချက်",
     "closePreview": "ပုံ အစမ်းကြည့်ရှုမှု ပိတ်ရန်",
+    "closeKey": "Esc",
     "editLink": "လင့်ခ် တည်းဖြတ်ရန်",
     "invalidLink": "မှန်ကန်သော ပုံလင့်ခ်ကို ကူးထည့်ပါ။",
     "preview": "ပုံ အစမ်းကြည့်ရှုမှု",
@@ -160,7 +161,10 @@
     "cropFailed": "ပုံကို ဖြတ်တောက်၍ မရပါ။ လက်ရှိပုံကို ဆက်လက်ထားရှိထားပါသည်။",
     "loadFailed": "ပုံကို ဖွင့်၍ မရပါ။",
     "notFound": "ပုံဖိုင် မရှိပါ။",
-    "failedAt": "{{host}} (အမှား {{status}})"
+    "failedAt": "{{host}} (အမှား {{status}})",
+    "back": "နောက်သို့",
+    "next": "ရှေ့သို့",
+    "place_other": "{{count}} ပုံအနက် {{position}} ပုံ"
   },
   "media": {
     "audioCaption": "အသံစာတန်း",
@@ -215,6 +219,7 @@
     "openNamedInApp": "{{app}} တွင် {{fileName}} ဖွင့်ရန်",
     "previewNamed": "{{fileName}} အစမ်းကြည့်ရန်",
     "previewDownload": "ဒေါင်းလုဒ်လုပ်ရန်",
+    "previewDownloadDocument": "ဖိုင်ဒေါင်းလုဒ်လုပ်ပါ",
     "previewFailed": "ဤစာတမ်းကို ဤနေရာတွင် အစမ်းကြည့်၍ မရပါ။ ဖွင့်ရန် ဒေါင်းလုဒ်လုပ်ပါ။",
     "previewUnavailable": "အစမ်းကြည့်ကို ဖွင့်၍ မရပါ",
     "previewUnavailableReason": "အမှားတစ်ခုကြောင့် ဤဖိုင်ကို မဖွင့်နိုင်ခဲ့ပါ။",
@@ -224,6 +229,7 @@
     "previewAdded": "စာမျက်နှာသို့ ထည့်ပြီးပါပြီ",
     "previewAddFailed": "ထိုစာမျက်နှာသို့ ထည့်၍ မရပါ",
     "previewAddNoAccess": "ထည့်၍ မရပါ။ ထိုစာမျက်နှာကို တည်းဖြတ်ခွင့် မရှိပါ။",
+    "previewAddLocked": "ထည့်၍မရပါ။ ထိုစာမျက်နှာသည် လော့ခ်ချထားသည်။ ဦးစွာ စာမျက်နှာထိပ်ရှိ “လော့ခ်ချထားသည်” မှ လော့ခ်ဖွင့်ပါ။",
     "previewCurrentPage": "လက်ရှိ စာမျက်နှာ",
     "previewNoPages": "ရလဒ်မရှိပါ",
     "previewNewPrivatePage": "သီးသန့် စာမျက်နှာအသစ်",

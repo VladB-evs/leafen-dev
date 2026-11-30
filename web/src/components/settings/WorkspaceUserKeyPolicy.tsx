@@ -18,7 +18,8 @@ function policyPath(path: string, organizationId: string) {
 
 /**
  * The organization's rule for its members' keys, above the keys: whether
- * they may make them, the widest scope and how soon they must expire. Only
+ * they may make them, whether guests may connect agents (which work on the
+ * pages shared with them), the widest scope and how soon they must expire. Only
  * those who manage the organization's security see it; the server tells,
  * by answering, who that is. As the settings' other rows, a change saves as
  * it is made, and the scope and expiry show once keys are allowed
@@ -69,6 +70,10 @@ export function WorkspaceUserKeyPolicy({ session, organizationId }: { session: S
         disabled={saving} attributes={{ "data-key-policy-allowed": "" }}
         onChange={(keysAllowed) => void change({ ...policy, keysAllowed })} />
       {policy.keysAllowed ? <>
+        {/* A guest's agent works on the pages shared with them; on unless turned off here. */}
+        <SettingsSwitchRow title={t("keyPolicyGuestAgents")} description={t("keyPolicyGuestAgentsDesc")} checked={policy.guestAgents}
+          disabled={saving} attributes={{ "data-key-policy-guest-agents": "" }}
+          onChange={(guestAgents) => void change({ ...policy, guestAgents })} />
         <div className={styles.securityRow}>
           <div className={styles.securityInstruction}><strong>{t("keyPolicyMaxScope")}</strong></div>
           <AppSelect look="setting" aria-label={t("keyPolicyMaxScope")} value={policy.maxScope} disabled={saving} data-key-policy-scope

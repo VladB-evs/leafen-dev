@@ -163,7 +163,8 @@ func parseGraphFileBlockContentOf(raw json.RawMessage, fromFile bool) (graphFile
 
 // validGraphImagePresentation admits how an uploaded image is shown, as the
 // editor sets it for a linked image too: the width its side handles keep, the
-// block's in px as Notion keeps it (sizedWidth, frameKeptWidth.ts) or, as kept
+// block's in px as Notion keeps it (sizedWidth, frameKeptWidth.ts) or full
+// width (fullWidth) where a drag took it to its widest, or, as kept
 // before, a share of the column from the least the editor keeps to the most a
 // picture past its column goes (MediaBlockContent.tsx), its alignment, its alt
 // text and the web link it opens.
@@ -176,6 +177,7 @@ const (
 func validGraphImagePresentation(content graphFileBlockContent) bool {
 	return (content.Width == 0 || content.Width >= 1 && content.Width <= 1000) &&
 		(content.SizedWidth == 0 || content.SizedWidth > 16 && content.SizedWidth <= maxGraphImagePixelSide) &&
+		(content.BlockWidth == 0 || content.BlockWidth > 16 && content.BlockWidth <= maxGraphImagePixelSide) &&
 		validGraphImagePixelSize(content.PixelWidth, content.PixelHeight) &&
 		(content.Height == 0 || content.Height >= minGraphBlockBoxHeight && content.Height <= maxGraphBlockBoxHeight) &&
 		(content.Align == "" || content.Align == "left" || content.Align == "center" || content.Align == "right") &&
@@ -422,14 +424,17 @@ func validateAndCanonicalizeGraphFileReferences(
 			canonicalContent.NaturalSize = requested.NaturalSize && kept.Natural
 			canonicalContent.SizeHidden = requested.SizeHidden && block.Type == graphBlockTypeFile
 			canonicalContent.ColumnWide = requested.ColumnWide && kept.Column
-			if !kept.Width && (requested.Width != 0 || requested.SizedWidth != 0 || requested.Align != "") {
+			if kept.Box {
+				canonicalContent.BlockWidth = requested.BlockWidth
+			}
+			if !kept.Width && (requested.Width != 0 || requested.SizedWidth != 0 || requested.FullWidth || requested.Align != "") {
 				return graphInputError(errorCodeGraphInvalid, "Only visual media keeps a size or alignment.")
 			}
 			if requested.Height != 0 && !kept.Height {
 				return graphInputError(errorCodeGraphInvalid, "Only a PDF or an embed keeps a height.")
 			}
 			canonicalContent.Width, canonicalContent.Height, canonicalContent.Align = requested.Width, requested.Height, requested.Align
-			canonicalContent.SizedWidth = requested.SizedWidth
+			canonicalContent.SizedWidth, canonicalContent.FullWidth = requested.SizedWidth, requested.FullWidth
 			// A file can be explicitly turned back into its media kind. Keep
 			// bounded presentation with the same image bytes across that turn.
 			if strings.HasPrefix(strings.ToLower(canonicalContent.ContentType), "image/") {

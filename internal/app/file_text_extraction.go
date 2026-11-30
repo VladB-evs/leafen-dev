@@ -464,7 +464,7 @@ func readStoredFileText(app core.App, record *core.Record, kind string) (string,
 		return "", false, err
 	}
 	defer reader.Close()
-	temporary, err := os.CreateTemp("", "leafen-file-text-")
+	temporary, err := serverSpoolFile(app.DataDir(), "file-text")
 	if err != nil {
 		return "", false, err
 	}

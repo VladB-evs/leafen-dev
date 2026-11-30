@@ -11,7 +11,7 @@
     "content": "အကြောင်းအရာ",
     "search": "ရှာဖွေမှု"
   },
-  "activeMembersChart": "နေ့စဉ် လှုပ်ရှားအဖွဲ့ဝင်များ၊ ယနေ့ {{count}} ဦး",
+  "activeMembersChart_other": "နေ့စဉ် တက်ကြွသော အဖွဲ့ဝင်များ၊ ယနေ့ {{count}} ဦး",
   "activeMembersOverTime": "ကာလအလိုက် လှုပ်ရှားအဖွဲ့ဝင်များ",
   "engagement": "အသုံးပြုသူ ပါဝင်မှု",
   "activeMembersCount_other": "လှုပ်ရှားအဖွဲ့ဝင် {{count}} ဦး",

@@ -35,6 +35,8 @@
     "serviceToken": "యాక్సెస్ టోకెన్",
     "servicePassword": "పాస్‌వర్డ్",
     "serviceKeyValue": "API కీ",
-    "temporaryPassword": "తాత్కాలిక పాస్వర్డ్"
+    "temporaryPassword": "తాత్కాలిక పాస్వర్డ్",
+    "firstLink": "పాస్వర్డ్ ఎంచుకునే లింక్",
+    "firstLinkCode": "లింక్ కోడ్"
   }
 }

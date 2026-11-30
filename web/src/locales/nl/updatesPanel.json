@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> heeft een item toegevoegd",
       "rowEdited": "<name>{{name}}</name> heeft een item bewerkt",
       "rowRemoved": "<name>{{name}}</name> heeft een item verwijderd",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Via {{connection}}"
     },
     "changesAria": "Wijzigingen",
     "closeHistory": "Versiegeschiedenis sluiten",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Deze versie hernoemen",
     "restoreDatabasesHint": "Een inline database krijgt zijn weergaven terug; als hij op deze pagina is gemaakt, komen ook zijn eigenschappen en pagina's terug. Een database op een volledige pagina komt alleen terug naar deze pagina of verdwijnt ervan; de eigenschappen, weergaven en pagina's blijven ongewijzigd.",
     "databaseShowsCurrent": "Je ziet deze database zoals hij nu is; als je deze versie herstelt, blijft hij ongewijzigd.",
+    "linkedDatabaseNotKept": "De versiegeschiedenis bewaart niet wat een gekoppelde database bevat.",
     "restoreDatabases_one": "De {{count}} database op deze pagina ook herstellen?",
     "restoreDatabases_other": "De {{count}} databases op deze pagina ook herstellen?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "Naar <time>{{time}}</time>",
     "restoredItems": "Wat wordt hersteld",
     "restoredPrevious": "Eerdere versie hersteld.",
+    "restoredKeptDatabases_one": "Eerdere versie hersteld. Eén database die sindsdien naar een andere database is verplaatst, behoudt de huidige inhoud: {{names}}",
+    "restoredKeptDatabases_other": "Eerdere versie hersteld. {{count}} databases die sindsdien naar andere databases zijn verplaatst, behouden de huidige inhoud: {{names}}",
     "restoring": "Aan het herstellen...",
     "showChanges": "Alle wijzigingen in de versie bekijken",
     "startRestore": "Herstellen starten",
@@ -115,6 +119,8 @@
     "removedContent": "Verwijderde content",
     "removedCollapse": "Verwijderde content inklappen",
     "removedExpand": "Verwijderde content uitklappen",
+    "movedContent": "Content hiervandaan verplaatst",
+    "movedShow": "Nieuwe plaats tonen",
     "byConnection": "{{name}} via {{connection}}",
     "revertConnection": "Wijzigingen van {{connection}} ongedaan maken",
     "revertConnectionBy": "Wijzigingen van {{name}} via {{connection}} ongedaan maken",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{count}} wijzigingen via {{connection}} ongedaan gemaakt",
     "revertedApp_one": "{{count}} wijziging van {{app}} ongedaan gemaakt",
     "revertedApp_other": "{{count}} wijzigingen van {{app}} ongedaan gemaakt",
-    "revertKept": "{{count}} niet ongedaan gemaakt, omdat ze daarna zijn gewijzigd",
-    "revertKeptStructure": "{{count}} niet ongedaan gemaakt, omdat het pagina's of de database zelf betreft",
+    "revertKept_one": "{{count}} is behouden omdat het daarna is gewijzigd",
+    "revertKept_other": "{{count}} zijn behouden omdat ze daarna zijn gewijzigd",
+    "revertKeptStructure_one": "{{count}} is gebleven omdat het een pagina of de database zelf is",
+    "revertKeptStructure_other": "{{count}} zijn gebleven omdat het pagina's of de database zelf zijn",
     "revertNothing": "Er is niets om ongedaan te maken",
     "byApp": "{{name}} (app)",
     "restoreDatabaseProperties": "Database-eigenschappen herstellen",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Na deze versie toegevoegd: als je herstelt, verdwijnen deze databases van de pagina."
   },
   "rows": {
+    "addressCut": "Verbroken: apparaten en telefoons die op het oude adres zijn ingelogd, uitnodigingen en paginalinks die ermee zijn verzonden, en externe agents. Stuur mensen het nieuwe adres, en een apparaatcode uit Server → Gebruikers naar wie geen wachtwoord hebben; agents maken opnieuw verbinding.",
+    "startAddressUnreached": "Links, uitnodigingen en QR-codes worden gemaakt met het adres uit de startinstellingen van de server (LEAFEN_PUBLIC_URL). Wijzig het in het adres dat je nu opent waar de server wordt gestart, en deploy opnieuw.",
+    "startAddressUnreachedRailway": "Links, uitnodigingen en QR-codes worden gemaakt met het adres uit de startinstellingen van de server (LEAFEN_PUBLIC_URL). Wijzig het in het adres dat je nu opent in de Variables van de Railway-service en deploy de wijziging.",
+    "addressFixesCut": "Het oude adres bereikt Leafen niet meer, dus log opnieuw in op het nieuwe. Bijwerken naar het nieuwe adres: {{list}}",
     "bySelf": "door jou",
     "emptyLine": "Leeg",
     "unreadDot": "Ongelezen",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Bewerkingstoegang is aangevraagd",
     "externalWarning": "Dit is een externe persoon. Deel alleen als je diegene vertrouwt.",
     "requestApprovedBy": "Goedgekeurd door {{name}} op {{time}}",
+    "requestApprovedBy_self": "Goedgekeurd door jou op {{time}}",
     "requestDeclinedBy": "Geweigerd door {{name}} op {{time}}",
+    "requestDeclinedBy_self": "Geweigerd door jou op {{time}}",
     "requestDecidedBySelf": "jou",
     "approve": "Goedkeuren",
     "viewPages_one": "{{count}} bekijken",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Bevestigd",
     "acknowledgeFailed": "Kan niet bevestigen. Probeer het opnieuw.",
     "addressFixes": "Je blijft ingelogd. Werk bij naar het nieuwe adres: {{list}}",
+    "quickAddressCut": "Verbroken: apparaten en telefoons die op het oude adres zijn ingelogd, uitnodigingen en paginalinks die ermee zijn verzonden, en externe agents. Stuur mensen het nieuwe adres, en een apparaatcode uit Server → Gebruikers naar wie geen wachtwoord hebben; agents maken opnieuw verbinding. Een vast adres dat je kiest in Server → Toegang van buiten blijft gelijk na herstarts.",
     "permissionRoles": {
       "full_access": "Volledige toegang",
       "edit": "Kan bewerken",
@@ -237,7 +252,10 @@
       "days_other": "{{count}}d"
     },
     "sentences": {
+      "addressCut": "Het adres van Leafen is gewijzigd naar <page>{{title}}</page> en het oude adres bereikt het niet meer",
+      "startAddressUnreached": "Links gaan nog uit van <page>{{title}}</page>, dat deze server niet meer bereikt",
       "comment": "<name>{{name}}</name> heeft een opmerking geplaatst in <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> stelde bewerkingen voor in <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> heeft je vermeld in <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> heeft je uitgenodigd voor <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> heeft toegang aangevraagd tot <page>{{title}}</page>",
@@ -247,6 +265,7 @@
       "wikiExpired": "Wiki-verificatie verlopen voor <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> heeft een bericht gestuurd",
       "agentReconnect": "Het openbare adres van Leafen is gewijzigd in <page>{{title}}</page>: koppel je agents opnieuw",
+      "quickAddressChanged": "Het tijdelijke openbare adres van Leafen is gewijzigd naar <page>{{title}}</page>: wat via het oude adres is geopend of verzonden, bereikt het niet meer",
       "addressMoveSoon": "Het oude openbare adres van Leafen stuurt binnenkort niet meer door: verplaats de koppelingen die het nog gebruiken naar <page>{{title}}</page>",
       "addressMoveEnded": "Het oude openbare adres van Leafen stuurt niet meer door: verplaats de koppelingen die het gebruikten naar <page>{{title}}</page>",
       "addressCertificate": "Er is een certificaat voor <page>{{title}}</page> verschenen dat deze server niet heeft aangevraagd: het openbare adres staat uit totdat een beheerder bevestigt dat het van hen is",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> heeft je toegevoegd aan <page>{{title}}</page>",
       "addressChanged": "Het adres van Leafen is gewijzigd in <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> heeft de machtiging voor <page>{{title}}</page> bijgewerkt",
+      "permission_self": "Je hebt de machtiging voor <page>{{title}}</page> bijgewerkt",
       "permissionRestricted": "<name>{{name}}</name> heeft de toegang tot <page>{{title}}</page> beperkt",
-      "permissionRestored": "<name>{{name}}</name> heeft de overgenomen toegang tot <page>{{title}}</page> hersteld"
+      "permissionRestricted_self": "Je hebt de toegang tot <page>{{title}}</page> beperkt",
+      "permissionRestored": "<name>{{name}}</name> heeft de overgenomen toegang tot <page>{{title}}</page> hersteld",
+      "permissionRestored_self": "Je hebt de overgenomen toegang tot <page>{{title}}</page> hersteld"
     },
     "resize": "Formaat aanpassen met pijltoetsen links en rechts",
     "edgeTip": {

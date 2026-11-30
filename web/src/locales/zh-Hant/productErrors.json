@@ -14,6 +14,14 @@
         "stateCheckAction": "重新嘗試前，請先重新整理電子郵件列表並查看驗證郵件。"
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "儲存帳號語言",
+        "deniedEffect": "你的語言未儲存。",
+        "uncertainEffect": "Leafen 無法確認你的語言是否已儲存。",
+        "stateCheckAction": "請再按一次「繼續」。"
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "載入通知設定",
@@ -677,6 +685,10 @@
     "reference": "參照"
   },
   "meanings": {
+    "addressNotLeafen": "這個地址目前無法連上 Leafen：有其他服務代為回應。",
+    "temporaryAddressAskNew": "這是臨時地址，每次 Leafen 重新啟動時都會變更。請向管理員索取新的地址。",
+    "askLeafenAddressNow": "請檢查地址，或向管理員確認 Leafen 的地址是否已變更。",
+    "safeRetryAtLeafenAddress": "沒有任何內容送達 Leafen，因此可以放心在 Leafen 的地址再試一次。",
     "samlAccountCreationOff": "此組織不會在公司登入時建立新帳號。",
     "samlAccountCreationOffNext": "請你的組織管理員邀請你。",
     "samlRetryAfterInvite": "收到邀請後，請再次登入。",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "將存放資料的資料夾移到更大的磁碟。",
     "railwayVolumeAlmostFull": "伺服器的 Railway 磁碟區即將用滿。",
     "railwayVolumeTooSmall": "伺服器的 Railway 磁碟區太小，無法容納此內容。",
-    "growRailwayVolume": "在 Railway 中，打開 Leafen 服務的磁碟區並選擇 Live Resize。Hobby 和 Pro 方案的磁碟區可以擴充；Trial 或 Free 方案的磁碟區則維持在 0.5 GB。",
+    "growRailwayVolume": "在 Railway 專案中，開啟附加至服務的磁碟區並選擇 Live Resize。Hobby 和 Pro 方案可以擴充磁碟區；試用版或免費版的磁碟區則維持 0.5 GB。",
     "readDoesNotChangeSavedData": "此讀取不會變更已儲存的資料，因此可以安全地重新嘗試。",
     "reloadCurrentBackupBeforeChoosingAnother": "請先重新載入目前的備份，再選擇其他動作。",
     "reloadCurrentBackupStateBeforeContinuing": "請先重新載入目前的備份狀態再繼續。",
@@ -881,6 +893,9 @@
     "otherWorkspaceCantMoveOrLink": "項目無法在工作空間之間移動或連結。",
     "makeItAnewInThatWorkspace": "請在該工作空間中重新建立，並將內容複製過去。如要移動或複製整頁，請從「移動到」選擇該工作空間。",
     "otherWorkspaceRefusedAgain": "重新嘗試仍會因相同原因遭到拒絕。",
+    "destinationReadOnly": "目標頁面只允許檢視或留言，因此無法編輯。",
+    "chooseEditablePlaceOrAskEdit": "請選擇你能編輯的位置，或要求該頁面的編輯權限。",
+    "destinationReadOnlyRefusedAgain": "在你取得該頁面的編輯權限前，重新嘗試都會遭到拒絕。",
     "signInEndedForThisBrowser": "此瀏覽器的登入已過期或已結束。",
     "signInEndedForThisApp": "此應用程式的登入已過期或已結束。",
     "signInAgainToContinue": "請再次登入以繼續。",
@@ -908,6 +923,9 @@
     "pageInTrashCantChange": "垃圾桶中的頁面在還原之前無法變更。",
     "restorePageThenTryAgain": "還原「垃圾桶」中的頁面，然後重新嘗試。",
     "tryAgainOnceRestored": "在頁面還原之前，再次嘗試不會成功。",
+    "databaseItemInTrashCantChange": "垃圾桶中的資料庫項目在還原之前無法變更。",
+    "restoreDatabaseItemThenTryAgain": "請從垃圾桶還原該項目，然後重新嘗試。",
+    "tryAgainOnceDatabaseItemRestored": "在項目還原之前，重新嘗試也不會成功。",
     "optionNameHasComma": "選項名稱不能含有逗號 (,)。",
     "takeCommaOutOrSplitOption": "請移除逗號，或將其分成兩個選項。",
     "optionRefusedUntilRenamed": "請先變更名稱，再重新嘗試。",

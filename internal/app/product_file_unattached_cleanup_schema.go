@@ -86,6 +86,10 @@ func backfillProductFileNeverAttachedCleanups(
 	if limit <= 0 || limit > fileReferenceCleanupTurnLimit {
 		limit = fileReferenceCleanupTurnLimit
 	}
+	// A candidate is one nothing holds, by the holders every rule asks
+	// (productFileHeldSQL): one held for good — an upload a Notion API call
+	// attached, a workspace's icon, a kept database value — kept among the
+	// candidates, a window full of them was taken again turn after turn.
 	candidates := []storedProductFileNeverAttachedCandidate{}
 	err = app.DB().NewQuery(`SELECT [[upload]].[[file_id]],
 		[[upload]].[[workspace_id]],[[upload]].[[completed_at]]
@@ -96,15 +100,13 @@ func backfillProductFileNeverAttachedCleanups(
 			AND [[file]].[[workspace]]=[[upload]].[[workspace_id]]
 		WHERE [[upload]].[[status]]={:completed}
 			AND [[upload]].[[completed_at]]>0 AND [[upload]].[[file_id]]!=''
-			AND NOT EXISTS (SELECT 1 FROM {{leafen_file_references}} AS [[reference]]
-				WHERE [[reference]].[[file_id]]=[[upload]].[[file_id]])
-			AND NOT EXISTS (SELECT 1 FROM {{leafen_custom_emojis}} AS [[emoji]]
-				WHERE [[emoji]].[[file_id]]=[[upload]].[[file_id]])
 			AND NOT EXISTS (SELECT 1 FROM {{leafen_file_delete_receipts}} AS [[deletion]]
 				WHERE [[deletion]].[[file_id]]=[[upload]].[[file_id]]
 				AND [[deletion]].[[status]]={:deletePending})
 			AND NOT EXISTS (SELECT 1 FROM {{leafen_file_reference_cleanups}} AS [[cleanup]]
 				WHERE [[cleanup]].[[file_id]]=[[upload]].[[file_id]])
+			AND NOT ` + productFileHeldSQL("[[upload]].[[file_id]]",
+		"'"+productFilePresentationPrefix+"' || [[upload]].[[file_id]]", "[[upload]].[[workspace_id]]", true) + `
 		ORDER BY [[upload]].[[completed_at]],[[upload]].[[file_id]]
 		LIMIT {:candidateLimit}`).WithContext(ctx).Bind(dbx.Params{
 		"completed":      fileUploadStatusCompleted,
@@ -129,6 +131,9 @@ func backfillProductFileNeverAttachedCleanups(
 			result.Processed++
 		}
 	}
+	// A window that scheduled none is read the same next turn: the pass rests
+	// until something wakes it, should a holder the candidates miss appear.
+	result.HasMore = result.HasMore && result.Processed > 0
 	return result, nil
 }
 

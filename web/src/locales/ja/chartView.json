@@ -31,7 +31,7 @@
     "donut": "ドーナツ",
     "number": "数値"
   },
-  "dateRangeDays": "{{count}}日",
+  "dateRangeDays_other": "{{count}}日",
   "empty": "未設定",
   "legend": "チャートの凡例",
   "missingProperty": "保存済みのプロパティ",

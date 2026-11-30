@@ -14,6 +14,14 @@
         "stateCheckAction": "Sasisha orodha ya barua pepe na uangalie ujumbe wa uthibitishaji kabla ya kujaribu tena."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Hifadhi lugha ya akaunti",
+        "deniedEffect": "Lugha yako haikuhifadhiwa.",
+        "uncertainEffect": "Leafen haikuweza kuthibitisha kama lugha yako imehifadhiwa.",
+        "stateCheckAction": "Bonyeza “Endelea” tena."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Pakia mipangilio ya arifa",
@@ -677,6 +685,10 @@
     "reference": "Rejeleo"
   },
   "meanings": {
+    "addressNotLeafen": "Anwani hii haifikii Leafen sasa: kitu kingine kimejibu badala yake.",
+    "temporaryAddressAskNew": "Ni anwani ya muda ambayo hubadilika kila Leafen inapoanza upya. Mwulize msimamizi akupatie mpya.",
+    "askLeafenAddressNow": "Angalia anwani, au mwulize msimamizi ikiwa anwani ya Leafen imebadilika.",
+    "safeRetryAtLeafenAddress": "Hakuna kilichofikia Leafen, kwa hiyo ni salama kuifanya tena kwenye anwani ya Leafen.",
     "samlAccountCreationOff": "Shirika hili halitengenezi akaunti mpya wakati wa kuingia kwa kampuni.",
     "samlAccountCreationOffNext": "Omba msimamizi wa shirika lako akualike.",
     "samlRetryAfterInvite": "Ingia tena baada ya kualikwa.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Hamisha folda ya data kwenye diski kubwa zaidi.",
     "railwayVolumeAlmostFull": "Volumu ya Railway ya seva imekaribia kujaa.",
     "railwayVolumeTooSmall": "Volumu ya Railway ya seva ni ndogo mno kuhifadhi hili.",
-    "growRailwayVolume": "Kwenye Railway, fungua volumu ya huduma ya Leafen na uchague Live Resize. Volumu hukua kwenye mipango ya Hobby na Pro; volumu ya mpango wa Trial au Free hubaki 0.5 GB.",
+    "growRailwayVolume": "Katika mradi wa Railway, fungua volume iliyounganishwa na huduma na uchague Live Resize. Volume hukua katika mipango ya Hobby na Pro; volume ya mpango wa Trial au Free hubaki 0.5 GB.",
     "readDoesNotChangeSavedData": "Usomaji huu haubadilishi data iliyohifadhiwa, kwa hivyo ni salama kujaribu tena.",
     "reloadCurrentBackupBeforeChoosingAnother": "Pakia upya nakala rudufu ya sasa kabla ya kuchagua kitendo kingine.",
     "reloadCurrentBackupStateBeforeContinuing": "Pakia upya hali ya nakala rudufu ya sasa kabla ya kuendelea.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Vitu havivezi kuhamishwa au kuunganishwa kati ya nafasi za kazi.",
     "makeItAnewInThatWorkspace": "Unde kipya katika nafasi hiyo ya kazi na unakili maudhui yake. Ukurasa mzima huhamishwa au kunakiliwa huko kutoka Hamisha kwenda, kwa kuchagua nafasi ya kazi.",
     "otherWorkspaceRefusedAgain": "Kujaribu tena kunakataliwa kwa sababu hiyo hiyo.",
+    "destinationReadOnly": "Ukurasa unaolengwa unakuruhusu kutazama au kutoa maoni pekee, kwa hivyo hauwezi kuhaririwa.",
+    "chooseEditablePlaceOrAskEdit": "Chagua mahali unapoweza kuhariri, au omba ruhusa ya kuhariri ukurasa huo.",
+    "destinationReadOnlyRefusedAgain": "Kujaribu tena kutakataliwa hadi uweze kuhariri ukurasa huo.",
     "signInEndedForThisBrowser": "Kuingia kwa kivinjari hiki kumeisha muda au kumemalizika.",
     "signInEndedForThisApp": "Kuingia kwa programu hii kumeisha muda au kumemalizika.",
     "signInAgainToContinue": "Ingia tena ili uendelee.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "Ukurasa ulio kwenye Tupio hauwezi kubadilishwa hadi urejeshwe.",
     "restorePageThenTryAgain": "Rejesha ukurasa kutoka Tupio, kisha ujaribu tena.",
     "tryAgainOnceRestored": "Kujaribu tena hakutafanya kazi hadi ukurasa urejeshwe.",
+    "databaseItemInTrashCantChange": "Kipengee cha hifadhidata kilichopo kwenye Tupio hakiwezi kubadilishwa hadi kirejeshwe.",
+    "restoreDatabaseItemThenTryAgain": "Rejesha kipengee kutoka Tupio, kisha ujaribu tena.",
+    "tryAgainOnceDatabaseItemRestored": "Kujaribu tena hakutasaidia hadi kipengee kirejeshwe.",
     "optionNameHasComma": "Jina la chaguo haliwezi kuwa na koma (,).",
     "takeCommaOutOrSplitOption": "Ondoa koma, au gawanya kuwa chaguo mbili.",
     "optionRefusedUntilRenamed": "Jaribu tena baada ya jina kubadilishwa.",

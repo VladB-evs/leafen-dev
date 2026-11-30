@@ -26,6 +26,7 @@
   "editFiles": "{{name}} کی فائلوں میں ترمیم کریں",
   "editFilesProperty": "فائلز پراپرٹی میں ترمیم کریں",
   "filesSheetTitle": "فائلز پراپرٹی",
+  "notANumber": "یہ عدد نہیں ہے",
   "editMultiSelect": "{{name}} ملٹی سلیکٹ میں ترمیم کریں",
   "editMultiSelectProperty": "ملٹی سلیکٹ پراپرٹی میں ترمیم کریں",
   "editPeople": "{{name}} افراد میں ترمیم کریں",
@@ -101,6 +102,8 @@
   },
   "clearDate": "صاف کریں",
   "endTime": "اختتامی وقت",
+  "invalidDate": "غلط تاریخ",
+  "invalidTime": "غلط وقت",
   "now": "ابھی",
   "dateFormat": {
     "label": "تاریخ کا فارمیٹ",
@@ -205,7 +208,8 @@
     "archived": "صرف آرکائیو شدہ صفحات"
   },
   "pagesPick": "صفحہ منتخب کریں",
-  "pagesChosen": "{{count}} منتخب",
+  "pagesChosen_one": "{{count}} منتخب",
+  "pagesChosen_other": "{{count}} منتخب",
   "pagesMore": "مزید منتخب کریں",
   "pagesChosenOne": "منتخب",
   "pagesChange": "انتخاب تبدیل کریں",

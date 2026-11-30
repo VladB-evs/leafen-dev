@@ -47,8 +47,6 @@
     "duplicateWithContent": "Duplica con contenuto",
     "duplicateWithoutContent": "Duplica senza contenuto",
     "duplicateToPrivate": "Duplica in Privato",
-    "duplicateToWorkspace": "Duplica in",
-    "duplicateTo": "Duplica in",
     "unlockForMe": "Sblocca per me",
     "lockForMeAgain": "Blocca di nuovo per me",
     "suggestEdits": "Suggerisci modifiche",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Registro di lettura",
     "send": "Invia"
+  },
+  "dimmed": {
+    "copyContents": "Un ospite senza accesso completo non può copiare il contenuto di questa pagina.",
+    "export": "Un ospite senza accesso completo non può esportare questa pagina.",
+    "move": "Spostare questa pagina richiede l'accesso completo.",
+    "trash": "Per spostare questa pagina nel cestino serve l'accesso in modifica alla pagina superiore."
   },
   "customize": {
     "pageComments": "Discussioni sulla pagina",
@@ -92,6 +96,8 @@
     "subscribedRepliesAndMentions": "Notifiche attivate per risposte e @menzioni",
     "copiedLink": "Link alla pagina copiato negli appunti",
     "couldntChangeIcon": "Impossibile cambiare l'icona",
+    "couldntChangeCover": "Impossibile modificare la copertina",
+    "couldntChangePageStyle": "Impossibile modificare lo stile della pagina",
     "couldntCopyLink": "Impossibile copiare il link",
     "couldntUpdateFavorites": "Impossibile aggiornare i preferiti",
     "couldntDuplicatePage": "Impossibile duplicare la pagina",
@@ -162,6 +168,7 @@
     "removeTitle": "Rimuovi {{name}}",
     "removeDetail": "{{name}} verrà disconnesso da questa pagina. Continuare?",
     "removeConfirm": "Conferma",
+    "added": "{{name}} ora ha accesso a questa pagina e alle pagine sottostanti.",
     "unlinkInheritedTitle": "Disconnettere {{name}} e smettere di seguire la condivisione della pagina principale?",
     "unlinkInheritedDetail": "Questa pagina smetterà di seguire le impostazioni di condivisione della pagina principale e manterrà le proprie. Un amministratore potrà ripristinarle più tardi.",
     "unlinkInheritedConfirm": "Disconnetti e scollega",

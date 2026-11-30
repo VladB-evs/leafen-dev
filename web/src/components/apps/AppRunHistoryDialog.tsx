@@ -149,7 +149,7 @@ export function AppRunHistoryDialog({ session, usable, name, onClose }: {
       const title = row.title || untitledPageDisplayTitle("page");
       return row.database ? `${row.database} › ${title}` : title;
     });
-    // Every row it changed is counted, past the few named.
+    // Every row it changed is counted, past the few named, grouped as a count (countText).
     const count = page.rowCount ?? page.rows.length;
     return count > 3 ? `${named.join(", ")} ${t("appHost.did.more", { count: count - 3 })}` : named.join(", ");
   };

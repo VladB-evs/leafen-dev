@@ -14,6 +14,14 @@
         "stateCheckAction": "Aktualisiere die E-Mail-Liste und überprüfe die Bestätigungsnachricht, bevor du es erneut versuchst."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Kontosprache speichern",
+        "deniedEffect": "Deine Sprache wurde nicht gespeichert.",
+        "uncertainEffect": "Leafen konnte nicht bestätigen, ob deine Sprache gespeichert wurde.",
+        "stateCheckAction": "Drücke erneut auf „Weiter“."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Benachrichtigungseinstellungen laden",
@@ -677,6 +685,10 @@
     "reference": "Referenz"
   },
   "meanings": {
+    "addressNotLeafen": "Diese Adresse erreicht Leafen gerade nicht: An ihrer Stelle hat etwas anderes geantwortet.",
+    "temporaryAddressAskNew": "Es ist eine temporäre Adresse, die sich bei jedem Neustart von Leafen ändert. Frage eine/-n Administrator/-in nach der neuen.",
+    "askLeafenAddressNow": "Überprüfe die Adresse oder frage eine/-n Administrator/-in, ob sich Leafens Adresse geändert hat.",
+    "safeRetryAtLeafenAddress": "Bei Leafen ist nichts angekommen, du kannst es also unter Leafens Adresse bedenkenlos erneut versuchen.",
     "samlAccountCreationOff": "Diese Organisation erstellt beim Unternehmens-Login keine neuen Konten.",
     "samlAccountCreationOffNext": "Bitte den Admin deiner Organisation, dich einzuladen.",
     "samlRetryAfterInvite": "Melde dich erneut an, sobald du eingeladen wurdest.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Verschiebe den Datenordner auf eine größere Festplatte.",
     "railwayVolumeAlmostFull": "Das Railway-Volumen des Servers ist fast voll.",
     "railwayVolumeTooSmall": "Das Railway-Volumen des Servers ist zu klein, um das zu speichern.",
-    "growRailwayVolume": "Öffne in Railway das Volumen des Leafen-Service und wähle Live Resize. Volumes wachsen in den Plänen Hobby und Pro; im Trial- oder Free-Plan bleibt das Volumen bei 0,5 GB.",
+    "growRailwayVolume": "Öffne im Railway-Projekt das dem Service zugeordnete Volume und wähle Live Resize. Volumes lassen sich in den Plänen Hobby und Pro vergrößern; in einem Trial- oder Free-Plan bleibt das Volume bei 0,5 GB.",
     "readDoesNotChangeSavedData": "Dieser Lesevorgang ändert keine gespeicherten Daten, daher ist ein erneuter Versuch sicher.",
     "reloadCurrentBackupBeforeChoosingAnother": "Lade das aktuelle Backup neu, bevor du eine andere Aktion auswählst.",
     "reloadCurrentBackupStateBeforeContinuing": "Lade den aktuellen Backup-Status neu, bevor du fortfährst.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Inhalte können nicht zwischen Workspaces verschoben oder verknüpft werden.",
     "makeItAnewInThatWorkspace": "Erstelle es in diesem Workspace und kopiere den Inhalt hinüber. Eine ganze Seite wird über „Verschieben nach“ dorthin verschoben oder kopiert, indem du den Workspace auswählst.",
     "otherWorkspaceRefusedAgain": "Ein erneuter Versuch wird aus demselben Grund abgelehnt.",
+    "destinationReadOnly": "Die Zielseite erlaubt nur Anzeigen oder Kommentieren, daher kann sie nicht bearbeitet werden.",
+    "chooseEditablePlaceOrAskEdit": "Wähle einen Ort, den du bearbeiten kannst, oder bitte um Bearbeitungszugriff auf diese Seite.",
+    "destinationReadOnlyRefusedAgain": "Ein erneuter Versuch wird abgelehnt, bis du diese Seite bearbeiten kannst.",
     "signInEndedForThisBrowser": "Die Anmeldung in diesem Browser ist abgelaufen oder wurde beendet.",
     "signInEndedForThisApp": "Die Anmeldung in dieser App ist abgelaufen oder wurde beendet.",
     "signInAgainToContinue": "Melde dich erneut an, um fortzufahren.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "Eine Seite im Papierkorb kann nicht geändert werden, bis sie wiederhergestellt ist.",
     "restorePageThenTryAgain": "Stelle die Seite aus dem Papierkorb wieder her und versuche es dann erneut.",
     "tryAgainOnceRestored": "Ein erneuter Versuch funktioniert erst, wenn die Seite wiederhergestellt ist.",
+    "databaseItemInTrashCantChange": "Ein Datenbankeintrag im Papierkorb kann erst nach der Wiederherstellung geändert werden.",
+    "restoreDatabaseItemThenTryAgain": "Stelle den Eintrag aus dem Papierkorb wieder her und versuche es dann erneut.",
+    "tryAgainOnceDatabaseItemRestored": "Ein erneuter Versuch ist erst möglich, wenn der Eintrag wiederhergestellt ist.",
     "optionNameHasComma": "Der Name einer Option darf kein Komma (,) enthalten.",
     "takeCommaOutOrSplitOption": "Entferne das Komma oder mache zwei Optionen daraus.",
     "optionRefusedUntilRenamed": "Versuche es erneut, sobald der Name geändert wurde.",

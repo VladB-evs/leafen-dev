@@ -7,12 +7,10 @@ import { blockItemText } from "./blockItemLabels";
 import { blockUploadProgressLabel, type BlockUploadProgress, type DroppedFileBlockType } from "./fileDrop";
 import { useMediaBlockUpload } from "./mediaBlockUpload";
 import { safeMediaUrl } from "./mediaBlockUrl";
-import { fetchRuntimeConfig } from "@/lib/runtimeConfigService";
-import { phoneScreen } from "@/lib/screenKind";
-import { PageCoverUnsplash, UnsplashTabMark } from "../page/PageCoverUnsplash";
+import { UnsplashTabMark } from "../page/PageCoverUnsplash";
 import emptyStyles from "./BlockEmptyPopover.module.css";
 import { emptyRowMark } from "./emptyRowMarks";
-import phoneStyles from "./BlockEmptyPhoneSheet.module.css";
+import { BlockUnsplashPane, useUnsplashEnabled } from "./BlockUnsplashPane";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import styles from "./editorStyles.generated.module.css";
 
@@ -157,38 +155,15 @@ export function MediaUploadForm({
         <BlockEmptyUploadPane accept={accept} choose={text.choose} progress={progress} outlined={image} kind={kind}
           onFile={upload} />
       ) : tab === "unsplash" ? (
-        // The cover's Unsplash search; the picked photo, its credit in the
-        // address, becomes the image (CoverCredit names its photographer and
-        // Unsplash on it). On a phone's sheet its search is the sheet's row,
-        // as Notion's.
-        <div className={emptyStyles.unsplash} data-block-empty-pane="unsplash" data-sheet={phoneScreen() ? "true" : undefined}>
-          <PageCoverUnsplash currentCover="" busy={false} sheet={phoneScreen() ? { row: phoneStyles.row, field: phoneStyles.field } : undefined}
-            onApplyCover={async (cover) => {
-              if (!safeMediaUrl(cover)) return false;
-              adapter.updateBlock(block, { url: cover });
-              return true;
-            }} />
-        </div>
+        <BlockUnsplashPane onPick={(url) => {
+          if (!safeMediaUrl(url)) return false;
+          adapter.updateBlock(block, { url });
+          return true;
+        }} />
       ) : (
         <BlockEmptyLinkPane placeholder={text.placeholder} submit={text.submit} hint={text.hint} initial={initialLink}
           onLink={onLink} />
       )}
     </BlockEmptyPopover>
   );
-}
-
-/**
- * Whether an image's window offers Unsplash (2026-10-18, Notion's tab): only
- * on a server whose operator gave it an Unsplash key, as the cover picker
- * does: the operator opts in, and there is no central key.
- */
-function useUnsplashEnabled(image: boolean) {
-  const [enabled, setEnabled] = useState(false);
-  useEffect(() => {
-    if (!image) return;
-    let cancelled = false;
-    void fetchRuntimeConfig().then(({ config }) => { if (!cancelled) setEnabled(config.unsplashCoverEnabled === true); });
-    return () => { cancelled = true; };
-  }, [image]);
-  return enabled;
 }

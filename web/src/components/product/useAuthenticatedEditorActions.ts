@@ -16,7 +16,7 @@ import {
 import { DEFAULT_DATABASE_TITLE } from "@/components/editor/databaseTitles";
 import { moveEditorBlock, placeNewDatabase, type EditorDatabaseChoice } from "@/components/editor/editorGraphModel";
 import type { EditorDatabaseStartActions, EditorPageStarterActions } from "@/components/editor/editorRuntimeTypes";
-import { focusEditable, getEditable, selectEditableContents } from "@/components/editor/focus";
+import { caretAsks, focusEditable, getEditable, selectEditableContents } from "@/components/editor/focus";
 import { changeReached } from "@/components/editor/editorPagesMadeHere";
 import { loadInlineDatabase } from "@/components/editor/InlineDatabaseBlock";
 import { requestDatabaseStartPanel } from "@/lib/databaseStartPanel";
@@ -29,7 +29,7 @@ import { sendTypedPageTitles } from "@/lib/pageKindChange";
 import { createStartedDatabase, slashViewName } from "@/lib/databaseViewStart";
 import { newDatabaseNames, pageDatabaseStartHere, type FullPageDatabaseStart } from "@/lib/fullPageDatabase";
 import { sendContentGraphChange } from "@/lib/contentGraphSend";
-import type { PageDatabaseChoice } from "@/lib/databaseStarterCreation";
+import { databaseStartTrashesPage, type PageDatabaseChoice } from "@/lib/databaseStarterCreation";
 import { databaseStartMade } from "@/lib/databaseStartKept";
 import { databaseStartFollowed } from "@/lib/databaseStartRefusal";
 import { overlayPendingGraphOperations } from "./pendingGraphOverlay";
@@ -132,10 +132,15 @@ export function useAuthenticatedEditorActions({
   // A fresh page's body is built again as its document arrives, a moment
   // after its first line (2026-11-01: in a center peek the window then took
   // the caret to its first button): the line takes it back, once, if its
-  // editable was replaced.
+  // editable was replaced — while no other caret was asked for since; one put
+  // elsewhere stays (2026-11-30: a line sent off by "/페이지 위치:" then ⌘Z
+  // and a letter, within that moment, the letter went before the title, and
+  // the ⌘Z's redraw took the caret to the first line's end, the next key there).
   function keepCaretThroughRebuild(blockId: string) {
     let editable: HTMLElement | undefined, frames = 0;
+    const asked = caretAsks();
     const watch = () => {
+      if (caretAsks() !== asked) return;
       const now = getEditable(blockId);
       if (editable && !editable.isConnected && now && now !== editable) {
         focusEditable(blockId, "end");
@@ -286,10 +291,11 @@ export function useAuthenticatedEditorActions({
     const titleBefore = typedPageTitle(pageId, selectedPage.title ?? "") ?? selectedPage.title ?? "";
     sendTypedPageTitles();
     const here = () => currentPage.current === pageId && signedIn.current.user.id === session.user.id;
-    // A source's page goes by "〈source〉 보기", a template's by its name over the page's (Notion's, seen 2026-11-18), an
-    // untitled form's by "새 폼" (fullPageDatabase.ts). The page as it was goes to the trash (database_start_page_trash.go).
+    // A source's page goes by "〈source〉 보기", an untitled one's template by its name — a title typed stays (Notion's,
+    // seen 2026-11-29) — an untitled form's by "새 폼" (fullPageDatabase.ts). A source's page as it was goes to the
+    // trash (databaseStartTrashesPage).
     const named: { title?: string } = choice.kind === "source" ? { title: i18next.t("editor:starter.linkedTitle", { title: choice.source.title }) }
-      : choice.kind === "template" && templateName ? { title: templateName }
+      : choice.kind === "template" && templateName && !titleBefore.trim() ? { title: templateName }
       : choice.kind === "view" && choice.view === "form" && !titleBefore.trim() ? { title: i18next.t("editor:starter.formDefaults.newForm") } : {};
     const listed = (change: (page: Page) => Page) =>
       setData?.(current => ({ ...current, pages: current.pages.map(item => item.id === pageId ? change(item) : item) }));
@@ -297,7 +303,7 @@ export function useAuthenticatedEditorActions({
     listed(item => ({ ...item, kind: "database", ...named }));
     setGraph(current => ({ ...current, blocks: current.blocks.filter(({ id }) => !gone.has(id)) }));
     void graphWrites.commit(pageId, []);
-    const made = databaseStartMade(session, pageId, { choice, lineIds, replacesPage: true });
+    const made = databaseStartMade(session, pageId, { choice, lineIds, replacesPage: choice.kind === "template" || databaseStartTrashesPage(choice) });
     // A page list read meanwhile lists it as the database it will be.
     showPageAhead(pageId, { kind: "database", ...named }, made);
     void made.then(async (done) => {
@@ -326,7 +332,7 @@ export function useAuthenticatedEditorActions({
     void graphWrites.commit(pageId, []);
     // Kept for a server out of reach, it becomes one once the outbox sent the change (changeReached).
     const made = databaseStartFollowed(pageId, changeReached(session, pageId, () => sendContentGraphChange(session, pageId, started.operations,
-      { pageKind: "database", replacesPage: true }).then(() => true)).catch(() => false));
+      { pageKind: "database", ...(databaseStartTrashesPage({ kind: "view", view }) ? { replacesPage: true as const } : {}) }).then(() => true)).catch(() => false));
     showPageAhead(pageId, { kind: "database" }, made);
     void made.then(async (done) => {
       if (!done && currentPage.current === pageId) setMessage(i18next.t("syncStatusBadge:status.databaseStartFailed"), "error");

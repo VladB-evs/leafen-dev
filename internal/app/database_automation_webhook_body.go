@@ -73,7 +73,10 @@ func databaseAutomationWebhookPage(
 	// Its links go where a mail's would: the address this server knows is
 	// its own, with no request to go by.
 	origin := mailServerOrigin(app, &http.Request{})
-	fileIssuer := &notionBlockFileCapabilityIssuer{origin: origin, principalID: principalID, issuedAt: time.Now().UTC()}
+	// The page as the public API answers it, its files' addresses lasting as long.
+	fileIssuer := &notionBlockFileCapabilityIssuer{
+		origin: origin, principalID: principalID, issuedAt: time.Now().UTC(), lifetime: notionHostedFileLifetime,
+	}
 	rowID := candidate.RowID
 	if rowID == "" && interactiveAutomationButtonDelivery(candidate.DefinitionID) {
 		page, err := app.FindRecordById(pagesCollection, candidate.PageID)

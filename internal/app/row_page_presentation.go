@@ -111,22 +111,29 @@ func copyRowPageRecordPresentation(app core.App, sourceRowID, targetRowID, works
 	return copyRowPageRecordPresentationFrom(app, sourceRowID, workspaceID, targetRowID, workspaceID, archive)
 }
 
+// rowPageRecordStyleSet copies a database page's cover and style, its look
+// but its icon, from [[source]], whose columns rowPageRecordStyleColumns
+// reads: a copied database page's and a copied template's.
+const rowPageRecordStyleSet = `[[cover]]=[[source]].[[cover]], [[cover_position]]=[[source]].[[cover_position]],
+	[[font]]=[[source]].[[font]], [[small_text]]=[[source]].[[small_text]], [[full_width]]=[[source]].[[full_width]],
+	[[table_of_contents_display]]=[[source]].[[table_of_contents_display]],
+	[[inline_comments_display]]=[[source]].[[inline_comments_display]]`
+
+const rowPageRecordStyleColumns = `[[cover]], [[cover_position]], [[font]], [[small_text]], [[full_width]],
+	[[table_of_contents_display]], [[inline_comments_display]]`
+
 // copyRowPageRecordPresentationFrom is copyRowPageRecordPresentation from a
 // source in another workspace.
 func copyRowPageRecordPresentationFrom(
 	app core.App, sourceRowID, sourceWorkspaceID, targetRowID, workspaceID string, archive bool,
 ) (bool, error) {
-	set := `[[icon]]=[[source]].[[icon]], [[icon_type]]=[[source]].[[icon_type]],
-		[[cover]]=[[source]].[[cover]], [[cover_position]]=[[source]].[[cover_position]],
-		[[font]]=[[source]].[[font]], [[small_text]]=[[source]].[[small_text]], [[full_width]]=[[source]].[[full_width]], [[table_of_contents_display]]=[[source]].[[table_of_contents_display]],
-		[[inline_comments_display]]=[[source]].[[inline_comments_display]]`
+	set := `[[icon]]=[[source]].[[icon]], [[icon_type]]=[[source]].[[icon_type]], ` + rowPageRecordStyleSet
 	if archive {
 		set = `[[archived_at]]=[[source]].[[archived_at]], [[archived_by]]=[[source]].[[archived_by]]`
 	}
 	result, err := app.DB().NewQuery(`
 		UPDATE {{leafen_pages}} SET ` + set + `
-		FROM (SELECT [[icon]], [[icon_type]], [[cover]], [[cover_position]], [[font]], [[small_text]], [[full_width]], [[table_of_contents_display]], [[inline_comments_display]],
-				[[archived_at]], [[archived_by]]
+		FROM (SELECT [[icon]], [[icon_type]], ` + rowPageRecordStyleColumns + `, [[archived_at]], [[archived_by]]
 			FROM {{leafen_pages}}
 			WHERE [[id]]={:sourceRowId} AND [[workspace]]={:sourceWorkspaceId} AND [[data_source_id]]!=''
 				AND ({:archive}=0 OR trim([[archived_at]])!='')) AS [[source]]

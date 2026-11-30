@@ -1,7 +1,7 @@
 import { useId, useMemo, useState, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { chosenTimeZone } from "@/lib/dateReminders";
-import { activeDateLocale, activeNumberLocale } from "@/lib/i18n";
+import { activeDateLocale, countText } from "@/lib/i18n";
 import type { PageAnalyticsDay } from "@/pageAnalyticsWire.generated";
 import styles from "./PageAnalyticsPanel.module.css";
 
@@ -89,7 +89,7 @@ export function PageAnalyticsChart({ days, range, today, made }: {
   // Three dates, the last a few days before today, as Notion's axis.
   const every = Math.max(1, Math.round(points.length * 6 / 28));
   const labels = [0, 1, 2].map((index) => points.length - 1 - (every - 1) - index * every).filter((index) => index >= 0);
-  const dateLocale = activeDateLocale(), numberLocale = activeNumberLocale();
+  const dateLocale = activeDateLocale();
   const axisDate = new Intl.DateTimeFormat(dateLocale, { month: "short", day: "numeric", timeZone: "UTC" });
   const tipDate = new Intl.DateTimeFormat(dateLocale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   const total = points.reduce((sum, point) => sum + point.total, 0);
@@ -111,7 +111,7 @@ export function PageAnalyticsChart({ days, range, today, made }: {
           <g key={value}>
             <line className={styles.chartAxis} x1={LEFT - 5} x2={LEFT} y1={y(value)} y2={y(value)} />
             <text className={styles.chartTick} x={LEFT - 8} y={y(value)} textAnchor="end" dominantBaseline="middle">
-              {value.toLocaleString(numberLocale)}
+              {countText(value)}
             </text>
           </g>
         ))}

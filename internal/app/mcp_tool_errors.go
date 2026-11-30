@@ -157,6 +157,7 @@ func mcpToolReasons(app core.App) mcp.Middleware {
 				return result, err
 			}
 			text.Text = mcpOwnWords(text.Text)
+			keepMCPPartAnswer(ctx, text.Text)
 			text.Text = mcpStoppedFailure(app, text.Text)
 			if text.Text != errorCodeMCPServerStopped {
 				text.Text = mcpBusyFailure(done.GetError(), text.Text)

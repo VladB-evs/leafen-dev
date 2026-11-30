@@ -48,10 +48,15 @@ type mcpActionChange struct {
 // ended, a token, an internal connection, a group, an app's secret or the
 // credentials given it deleted, the server's data replaced or sent away, an account's cleanup
 // finished or the person's own account deleted, a workspace moved out, a
-// private page opened to its workspace's owner. Sharing, permissions, members and settings are set back as they
-// were set, and the words don't call them final.
+// private page opened to its workspace's owner, a password reset or taken
+// away, 2-step verification turned off or its recovery codes made again, a
+// way backups are protected taken away, a key, connection, webhook or guest
+// link ended or made again.
+// Sharing, permissions, members and settings (a public page closed, which opens
+// again at its address) are set back as they were set: the words don't call them final.
 var mcpActionsFinal = map[string]bool{
 	"POST /admin/accounts/{accountId}/sessions/revoke": true, "POST /admin/accounts/{accountId}/sessions/{sessionId}/revoke": true,
+	"DELETE /admin/accounts/{accountId}/two-step":             true,
 	"POST /admin/accounts/{accountId}/cleanup/{jobId}/commit": true, "POST /admin/backups/replica/restore": true,
 	"PUT /admin/backups/standby/join": true, "POST /admin/backups/standby/takeover": true, "POST /admin/server-move/out": true,
 	"POST /admin/workspaces/{workspaceId}/pages/{pageId}/take-over": true, "POST /workspaces/{workspaceId}/move-out": true,
@@ -60,6 +65,15 @@ var mcpActionsFinal = map[string]bool{
 	"DELETE /admin/apps/installs/{installId}/credentials": true, "DELETE /admin/apps/installs/{installId}/secrets/{name}": true,
 	"POST /workspaces/{workspaceId}/personal-access-tokens/{tokenId}/revoke": true, "POST /organizations/{organizationId}/notion-admin-tokens/{tokenId}/revoke": true,
 	"DELETE /workspaces/{workspaceId}/groups/{groupId}": true, "DELETE /workspaces/{workspaceId}/internal-connections/{connectionId}": true,
+	"PUT /admin/accounts/{accountId}/password": true, "DELETE /account/password": true, "DELETE /account/app-passwords/{passwordId}": true,
+	"DELETE /mcp/connections/{id}": true, "POST /mcp/connections/{id}/token": true, "DELETE /mcp-services/{serviceId}": true,
+	"POST /admin/apps/installs/{installId}/guests/links/{linkId}/revoke": true, "POST /admin/apps/installs/{installId}/hooks/{hook}/secret": true,
+	"DELETE /admin/apps/installs/{installId}/hooks/{hook}/orgs/{organizationId}": true, "DELETE /apps/{appId}": true,
+	"POST /workspaces/{workspaceId}/connections/{grantId}/disconnect": true, "DELETE /organizations/{organizationId}/scim/tokens/{tokenId}": true,
+	"POST /workspaces/{workspaceId}/internal-connections/{connectionId}/token": true, "DELETE /workspaces/{workspaceId}/apps/{appId}": true,
+	"DELETE /workspaces/{workspaceId}/webhooks/{webhookId}": true, "DELETE /workspaces/{workspaceId}/internal-connections/{connectionId}/webhooks/{webhookId}": true,
+	"DELETE /admin/backups/protection/{way}": true, "POST /admin/server-move/in": true, "DELETE /account/mfa/totp": true, "POST /account/mfa/recovery-codes": true,
+	"POST /organizations/{organizationId}/managed-users/password-reset": true, "POST /organizations/{organizationId}/managed-users/{userId}/password-reset": true,
 }
 
 // mcpActionFinalBodyActions are the body actions of a route that can't be
@@ -369,8 +383,8 @@ func (namer *mcpActionNamer) named(field, id string, values [][2]string) (string
 			return namer.column(`SELECT [[email]] FROM {{leafen_workspace_invitations}} WHERE [[id]] = {:id}`, id)
 		})
 	case "installId":
-		// An app installed on the server, by its address name, for its administrator.
-		if !namer.admin {
+		// An app installed on the server, by its address name, for its administrator or user.
+		if !namer.admin && !appUsedBy(namer.app, namer.personID, id) {
 			return "", false
 		}
 		return namer.remembered("app", id, func() (string, bool) {

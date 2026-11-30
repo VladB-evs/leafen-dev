@@ -12,7 +12,8 @@
     "content": "ਸਮੱਗਰੀ",
     "search": "ਖੋਜ"
   },
-  "activeMembersChart": "ਹਰ ਦਿਨ ਸਰਗਰਮ ਮੈਂਬਰ; ਅੱਜ {{count}}",
+  "activeMembersChart_one": "ਹਰ ਰੋਜ਼ ਸਰਗਰਮ ਮੈਂਬਰ; ਅੱਜ {{count}}",
+  "activeMembersChart_other": "ਹਰ ਰੋਜ਼ ਸਰਗਰਮ ਮੈਂਬਰ; ਅੱਜ {{count}}",
   "activeMembersOverTime": "ਸਮੇਂ ਨਾਲ ਸਰਗਰਮ ਮੈਂਬਰ",
   "engagement": "ਉਪਭੋਗਤਾ ਸ਼ਮੂਲੀਅਤ",
   "activeMembersCount_one": "{{count}} ਸਰਗਰਮ ਮੈਂਬਰ",

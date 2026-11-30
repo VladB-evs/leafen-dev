@@ -135,7 +135,7 @@ export type SlashMenuAnchor = {
 export function SlashMenu({
   anchor,
   bounds,
-  query,
+  query, composing = false,
   templateMode = false,
   ownerBlockId,
   onPick,
@@ -148,6 +148,12 @@ export function SlashMenu({
   anchor?: SlashMenuAnchor;
   bounds: { search: BlockSearchBounds };
   query: string;
+  /**
+   * An input method is composing the query's last letters: a reading being
+   * turned into words ("いんよう" before "引用"), which close nothing; the
+   * words it commits are then judged as typed ones (fieldKeyBoundary.ts).
+   */
+  composing?: boolean;
   templateMode?: boolean;
   ownerBlockId?: string;
   onPick: (def: BlockDef) => void;
@@ -228,7 +234,11 @@ export function SlashMenu({
     });
   }, [listedItems, sections, visibleItems.length]);
   // "페이지 위치:" opens the pages beside its row, the menu staying open, as
-  // Notion's (seen 2026-10-25); the rest act on the line at once.
+  // Notion's (seen 2026-10-25); the rest act on the line at once. Enter, a
+  // press or → on it, lit, opens them, their search taking the next letters
+  // (Notion's, measured 2026-11-29 in Chrome at 1440 in two tabs at different
+  // times, judged by the letters typed after the key); resting the pointer on
+  // it opened nothing there (seen once).
   const [pageInAt, setPageInAt] = useState<{ row: DOMRect; menu: DOMRect } | null>(null);
   const pageInShown = useRef(false);
   const pick = useCallback((chosen: MenuDef) => {
@@ -254,7 +264,7 @@ export function SlashMenu({
   const pickerState = useCaretPicker({ items: listedItems, query, id: menuId,
     label: t("slashMenu:blockCommands"), listRef, keyOf: defKey, textOf: blockDefLabel,
     onPick: pick, onClose, ownerBlockId, onOwnerMismatch: () => onClose("owner_mismatch"), closeEmptyEnter: true, tab: "close",
-    wrap: "throughNone" });
+    wrap: "throughNone", beside: (def) => Boolean(def.pageIn) });
   // Escape or a press outside closes it, but while "페이지 위치:" has the keys.
   const slashRef = useRef<HTMLDivElement>(null);
   const { atCaret, place, fixedStyle } = useSlashMenuPlace(slashRef, stripped ? undefined : anchor, { phone, templateMode,
@@ -269,11 +279,17 @@ export function SlashMenu({
   // open and empty; the fourth letter typed after the last find closes it.
   // App rows still being read are not "nothing": it waits for them, then
   // closes only if the query finds none (2026-11-17, an app's row typed fast).
+  // Letters an input method still composes are not typed yet: they close
+  // nothing, nor count as a find — a reading's first kana find rows by their
+  // readings (あ, あっぷろーど) and its whole may find none — and what it
+  // commits is counted then, from the last find before it (2026-11-30: a
+  // committed あいうえ left the menu open and empty).
   const foundAt = useRef(0);
   useEffect(() => {
+    if (composing) return;
     if (visibleItems.length > 0) foundAt.current = query.length;
     else if (!appRowsReading && query.length - foundAt.current >= 4) onClose();
-  }, [appRowsReading, onClose, query, visibleItems.length]);
+  }, [appRowsReading, composing, onClose, query, visibleItems.length]);
 
   // The chosen row's description follows that row, and goes while the row
   // is scrolled out of the menu.
@@ -387,7 +403,7 @@ export function SlashMenu({
               position: active + 1,
               total: visibleItems.length,
             })
-          : t("slashMenu:listStatus", { total: visibleItems.length })}
+          : t("slashMenu:listStatus", { count: visibleItems.length, total: visibleItems.length })}
       </div>
       {listedSections.map((section) => {
         const firstIndex = visibleItems.indexOf(section.items[0]);

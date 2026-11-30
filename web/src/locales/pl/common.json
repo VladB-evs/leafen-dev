@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "To adres tymczasowy: zmienia się przy każdym ponownym uruchomieniu Leafen (po aktualizacji albo restarcie tego komputera lub Dockera) oraz po wyłączeniu i włączeniu tunelu; wtedy agenci, telefony i linki korzystające z tego adresu przestają działać. Aby uzyskać stały adres, użyj własnej domeny, własnego tunelu Cloudflare lub Tailscale w Ustawieniach → Serwer → Dostęp z zewnątrz.",
   "serverBusy": "Serwer był zbyt zajęty, aby to zrobić. Spróbuj ponownie za chwilę.",
   "retry": "Spróbuj ponownie",
   "actions": {
@@ -136,6 +137,7 @@
       "notGrantedAdd": "Ta aplikacja nie została jeszcze dodana. Możesz ją dodać samodzielnie na liście aplikacji.",
       "notGrantedManager": "Nie należysz jeszcze do osób, które mogą używać tej aplikacji. Wybierz, kto może jej używać w sekcji Serwer → Aplikacje.",
       "otherOrganization": "Ta aplikacja jest używana w innej z Twoich organizacji, a nie w tej przestrzeni roboczej.",
+      "guest": "Jesteś tu gościem, więc nie możesz korzystać z aplikacji: są one przeznaczone dla członków przestrzeni roboczej. Administrator może najpierw dodać Cię do przestrzeni roboczej jako członka.",
       "openServerApps": "Otwórz Serwer → Aplikacje",
       "browseApps": "Przeglądaj aplikacje"
     },
@@ -297,7 +299,10 @@
       "createFailed": "Nie udało się utworzyć hasła aplikacji",
       "revokeFailed": "Nie udało się unieważnić hasła aplikacji",
       "limit": "Aplikacja może mieć maksymalnie 20 haseł. Unieważnij hasło, którego nie używasz.",
-      "near": "Pozostało haseł do utworzenia dla tej aplikacji: {{left}} (maksymalnie {{limit}} na aplikację). Unieważnij te, których nie używasz.",
+      "near_one": "Możesz utworzyć jeszcze {{count}} hasło dla tej aplikacji (do {{limit}} na aplikację). Odwołaj te, których nie używasz.",
+      "near_few": "Możesz utworzyć jeszcze {{count}} hasła dla tej aplikacji (do {{limit}} na aplikację). Odwołaj te, których nie używasz.",
+      "near_many": "Możesz utworzyć jeszcze {{count}} haseł dla tej aplikacji (do {{limit}} na aplikację). Odwołaj te, których nie używasz.",
+      "near_other": "Możesz utworzyć jeszcze {{count}} hasła dla tej aplikacji (do {{limit}} na aplikację). Odwołaj te, których nie używasz.",
       "full": "Ta aplikacja osiągnęła limit haseł (maksymalnie {{limit}} na aplikację). Unieważnij hasło, którego nie używasz, zanim utworzysz kolejne.",
       "stored": "Pliki, które przechowujesz w tej aplikacji: {{used}}",
       "storedOf": "Pliki, które przechowujesz w tej aplikacji: {{used}} z {{limit}}"
@@ -309,7 +314,10 @@
       "myZone": "Twoja strefa czasowa",
       "failed": "Nie udało się zmienić harmonogramu",
       "cron": {
-        "minutes": "co {{count}} min",
+        "minutes_one": "co {{count}} minutę",
+        "minutes_few": "co {{count}} minuty",
+        "minutes_many": "co {{count}} minut",
+        "minutes_other": "co {{count}} minuty",
         "hourly": "co godzinę o :{{minute}}",
         "daily": "codziennie o {{time}}",
         "weekdays": "w dni robocze o {{time}}",
@@ -328,6 +336,7 @@
     "busy": "Serwer jest zajęty, więc aplikacja się nie otworzyła. Spróbuj ponownie za chwilę.",
     "mark": "Aplikacja",
     "actionDone": "Uruchomiono „{{name}}” ({{app}})",
+    "actionGoesOn": "Kontynuuj „{{name}}” w {{app}}",
     "actionRunning": "Uruchamianie „{{name}}”…",
     "actionRunningDismiss": "Zamknij",
     "stopped": "Ta aplikacja jest teraz zatrzymana. Tylko administrator może ją ponownie uruchomić.",
@@ -345,6 +354,8 @@
     "closeUnsavedDetail": "Zmiany wprowadzone tutaj od ostatniego zapisu zostaną utracone.",
     "closeWithoutSaving": "Zamknij bez zapisywania",
     "editingEnded": "Nie możesz już edytować tej strony, więc zmiany wprowadzone tutaj nie zostaną zapisane.",
+    "pageLocked": "Ta strona jest zablokowana, więc zmiany tutaj nie zostaną zapisane. Aby edytować, odblokuj ją, wybierając „Zablokowana” u góry strony.",
+    "pageLockedKept": "Ta strona była zablokowana, więc Twoje zmiany nie zostały zapisane. Odblokuj ją, wybierając „Zablokowana” u góry strony, i zapisz ponownie albo pobierz to, co próbowano zapisać.",
     "appGone": "Ta aplikacja została usunięta z serwera, więc zmian tutaj nie można zapisać. Zapisz w aplikacji, aby pobrać je jako plik.",
     "appGoneKept": "Ta aplikacja została usunięta z serwera, więc zmian tutaj nie można zapisać. Możesz pobrać to, co próbowano zapisać, jako plik.",
     "downloadEdits": "Pobierz jako plik",
@@ -407,12 +418,18 @@
     "url": "Wpisz pełny adres URL zaczynający się od http:// lub https://.",
     "atLeast": "Wpisz {{min}} lub więcej.",
     "atMost": "Wpisz {{max}} lub mniej.",
-    "tooShort": "Wpisz co najmniej {{count}} znaków.",
+    "tooShort_one": "Wpisz co najmniej {{count}} znak.",
+    "tooShort_few": "Wpisz co najmniej {{count}} znaki.",
+    "tooShort_many": "Wpisz co najmniej {{count}} znaków.",
+    "tooShort_other": "Wpisz co najmniej {{count}} znaku.",
     "check": "Sprawdź wprowadzone dane."
   },
   "dontAskAgain": "Nie pytaj ponownie",
   "listNames": {
     "two": "{{first}} i {{second}}",
-    "more": "{{first}} i {{others}} innych"
+    "more_one": "{{first}} i {{count}} inny",
+    "more_few": "{{first}} i {{count}} inne",
+    "more_many": "{{first}} i {{count}} innych",
+    "more_other": "{{first}} i {{count}} innych"
   }
 }

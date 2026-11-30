@@ -11,7 +11,7 @@
     "content": "Kandungan",
     "search": "Cari"
   },
-  "activeMembersChart": "Ahli aktif setiap hari; {{count}} hari ini",
+  "activeMembersChart_other": "Ahli aktif setiap hari; {{count}} hari ini",
   "activeMembersOverTime": "Ahli aktif mengikut masa",
   "engagement": "Penglibatan pengguna",
   "activeMembersCount_other": "{{count}} ahli aktif",

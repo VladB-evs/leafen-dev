@@ -31,7 +31,8 @@
     "donut": "ડોનટ",
     "number": "સંખ્યા"
   },
-  "dateRangeDays": "{{count}} દિવસ",
+  "dateRangeDays_one": "{{count}} દિવસ",
+  "dateRangeDays_other": "{{count}} દિવસ",
   "empty": "ખાલી",
   "legend": "ચાર્ટની લેજેન્ડ",
   "missingProperty": "સાચવેલી પ્રોપર્ટી",

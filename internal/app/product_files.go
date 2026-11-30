@@ -43,6 +43,13 @@ func registerProductFileRoutes(event *core.ServeEvent) {
 		apiRoot+fileTransferDownloadCapabilityPath,
 		downloadFileWithCapability,
 	)
+	// The same, as a Notion-compatible answer names it: the file's name after
+	// its token (notion_hosted_file_address.go).
+	event.Router.Route(
+		fileTransferDownloadCapabilityMethod,
+		apiRoot+fileTransferDownloadCapabilityNamedPath,
+		downloadFileWithCapability,
+	)
 	event.Router.Route(fileDeleteMethod, apiRoot+fileDeletePath, deleteFile).
 		Bind(apis.BodyLimit(fileDeleteMaxBodyBytes))
 }

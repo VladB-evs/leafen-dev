@@ -47,8 +47,6 @@
     "duplicateWithContent": "Kopioi sisällön kanssa",
     "duplicateWithoutContent": "Kopioi ilman sisältöä",
     "duplicateToPrivate": "Kopioi yksityiseksi",
-    "duplicateToWorkspace": "Kopioi kohteeseen",
-    "duplicateTo": "Kopioi kohteeseen",
     "unlockForMe": "Avaa lukitus puolestani",
     "lockForMeAgain": "Lukitse uudelleen itselleni",
     "suggestEdits": "Ehdota muokkauksia",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Lukuloki",
     "send": "Lähetä"
+  },
+  "dimmed": {
+    "copyContents": "Vieras, jolla ei ole täysiä käyttöoikeuksia, ei voi kopioida tämän sivun sisältöä.",
+    "export": "Vieras, jolla ei ole täysiä käyttöoikeuksia, ei voi viedä tätä sivua.",
+    "move": "Tämän sivun siirtäminen edellyttää täysiä käyttöoikeuksia siihen.",
+    "trash": "Tämän sivun siirtäminen roskakoriin vaatii muokkausoikeuden yläpuolella olevaan sivuun."
   },
   "customize": {
     "pageComments": "Sivun keskustelut",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Vastaukset ja @maininnat tilattu",
     "copiedLink": "Sivun linkki on kopioitu leikepöydälle",
     "couldntChangeIcon": "Kuvakkeen vaihtaminen epäonnistui",
+    "couldntChangeCover": "Kannen vaihtaminen epäonnistui",
+    "couldntChangePageStyle": "Sivun tyylin vaihtaminen epäonnistui",
     "couldntCopyLink": "Linkin kopiointi epäonnistui",
     "couldntUpdateFavorites": "Suosikkien päivittäminen epäonnistui",
     "couldntDuplicatePage": "Sivun kopioiminen epäonnistui",
@@ -161,6 +167,7 @@
     "removeTitle": "Poista {{name}}",
     "removeDetail": "{{name}} katkaistaan tältä sivulta. Jatketaanko?",
     "removeConfirm": "Vahvista",
+    "added": "{{name}} voi nyt käyttää tätä sivua ja sen alisivuja.",
     "unlinkInheritedTitle": "Katkaistaanko {{name}} ja lopetetaanko ylätason sivun jakamisen seuraaminen?",
     "unlinkInheritedDetail": "Tämä sivu lakkaa seuraamasta ylätason sivun jakamisasetuksia ja säilyttää omat asetuksensa. Ylläpitäjä voi silti palauttaa ylätason asetukset myöhemmin.",
     "unlinkInheritedConfirm": "Katkaise yhteys ja poista linkitys",

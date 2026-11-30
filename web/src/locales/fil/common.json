@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Ito ay pansamantalang address: nagbabago ito tuwing muling magsisimula ang Leafen (pagkatapos ng update, o kapag ni-restart ang computer na ito o ang Docker) at kapag pinatay at binuksan ang tunnel, at pagkatapos ay hindi na gagana ang mga agent, telepono, at link na gumagamit nito. Para sa address na mananatili, gamitin ang sarili mong domain, sarili mong Cloudflare tunnel o Tailscale sa Mga Setting → Server → Access mula sa labas.",
   "serverBusy": "Masyadong abala ang server para gawin ito. Subukan muli pagkalipas ng ilang sandali.",
   "retry": "Subukan muli",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Hindi mo pa naidagdag ang app na ito. Maaari mong idagdag ito mismo sa listahan ng mga app.",
       "notGrantedManager": "Hindi ka pa kabilang sa mga taong maaaring gumamit ng app na ito. Piliin kung sino ang maaaring gumamit nito sa Server → Apps.",
       "otherOrganization": "Ginagamit ang app na ito sa isa pang organisasyon mo, hindi sa organisasyon ng workspace na ito.",
+      "guest": "Guest ka rito, kaya hindi ka makakagamit ng mga app: para sa mga miyembro ng workspace ang mga ito. Maaaring idagdag ka muna ng administrator sa isang workspace bilang miyembro.",
       "openServerApps": "Buksan ang Server → Apps",
       "browseApps": "Mag-browse ng mga app"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Hindi magawa ang password ng app",
       "revokeFailed": "Hindi mabawi ang password ng app",
       "limit": "Maaaring magkaroon ang isang app ng hanggang 20 na password. Bawiin ang isang hindi mo ginagamit.",
-      "near": "Makakagawa ka pa ng {{left}} password para sa app na ito (hanggang {{limit}} bawat app). Bawiin ang mga hindi mo ginagamit.",
+      "near_one": "Makakagawa ka pa ng {{count}} pang password para sa app na ito (hanggang {{limit}} bawat app). I-revoke ang mga hindi mo na ginagamit.",
+      "near_other": "Makakagawa ka pa ng {{count}} pang password para sa app na ito (hanggang {{limit}} bawat app). I-revoke ang mga hindi mo na ginagamit.",
       "full": "Naabot na ng app na ito ang limitasyon sa password (hanggang {{limit}} bawat app). Bawiin ang isang hindi mo ginagamit bago gumawa ng bago.",
       "stored": "Mga file na iniimbak mo sa app na ito: {{used}}",
       "storedOf": "Mga file na iniimbak mo sa app na ito: {{used}} sa {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "time zone mo",
       "failed": "Hindi mabago ang iskedyul",
       "cron": {
-        "minutes": "bawat {{count}} minuto",
+        "minutes_one": "bawat {{count}} minuto",
+        "minutes_other": "bawat {{count}} minuto",
         "hourly": "bawat oras sa :{{minute}}",
         "daily": "araw-araw sa {{time}}",
         "weekdays": "Lunes–Biyernes sa {{time}}",
@@ -322,6 +326,7 @@
     "busy": "Abala ang server, kaya hindi bumukas ang app. Subukan muli sa ilang sandali.",
     "mark": "App",
     "actionDone": "Naisagawa ang “{{name}}” ({{app}})",
+    "actionGoesOn": "Ituloy ang “{{name}}” sa {{app}}",
     "actionRunning": "Tumatakbo ang “{{name}}”…",
     "actionRunningDismiss": "Isara",
     "stopped": "Nakapahinto ang app na ito sa ngayon. Administrator lang ang makakapagpatakbo muli nito.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Mawawala ang mga pagbabagong ginawa dito mula noong huling pag-save.",
     "closeWithoutSaving": "Isara nang hindi nagse-save",
     "editingEnded": "Hindi mo na ma-edit ang pahinang ito, kaya hindi mai-save ang mga pagbabago rito.",
+    "pageLocked": "Naka-lock ang page na ito, kaya hindi mase-save ang mga pagbabago rito. Para mag-edit, i-unlock ito mula sa “Naka-lock” sa itaas ng page.",
+    "pageLockedKept": "Naka-lock ang page na ito, kaya hindi na-save ang mga pagbabago mo. I-unlock ito mula sa “Naka-lock” sa itaas ng page at i-save muli, o i-download ang sinusubukan mong i-save.",
     "appGone": "Inalis ang app na ito mula sa server, kaya hindi ma-save ang mga pagbabago rito. Mag-save sa app para i-download ang mga ito bilang file.",
     "appGoneKept": "Inalis ang app na ito mula sa server, kaya hindi ma-save ang mga pagbabago rito. Mada-download mo bilang file ang sinubukan mong i-save.",
     "downloadEdits": "I-download bilang file",
@@ -399,12 +406,14 @@
     "url": "Maglagay ng kumpletong URL na nagsisimula sa http:// o https://.",
     "atLeast": "Ilagay ang {{min}} o higit pa.",
     "atMost": "Ilagay ang {{max}} o mas mababa.",
-    "tooShort": "Maglagay ng hindi bababa sa {{count}} character.",
+    "tooShort_one": "Maglagay ng hindi bababa sa {{count}} karakter.",
+    "tooShort_other": "Maglagay ng hindi bababa sa {{count}} karakter.",
     "check": "Suriin ang inilagay mo."
   },
   "dontAskAgain": "Huwag nang itanong",
   "listNames": {
     "two": "{{first}} at {{second}}",
-    "more": "{{first}}, at {{others}} pang iba"
+    "more_one": "{{first}}, at {{count}} iba pa",
+    "more_other": "{{first}}, at {{count}} iba pa"
   }
 }

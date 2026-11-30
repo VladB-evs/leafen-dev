@@ -10,6 +10,8 @@ import {
 } from "../../notionImportWire.generated";
 import type { Session } from "../../types";
 import styles from "./ImportDialog.module.css";
+import { countText } from "@/lib/i18n";
+import { joinSentences } from "@/lib/sentenceGap";
 
 /**
  * The files a finished migration's run couldn't bring because Notion no
@@ -31,7 +33,7 @@ export function notionMigrationFilesOmittedText(t: TFunction, migration: NativeN
   const { run, earlier } = notionMigrationFilesOmitted(migration);
   // Those earlier runs couldn't copy are said besides this run's, or alone.
   const before = earlier ? t(run ? "importDialog:migration.filesOmittedBesides" : "importDialog:migration.filesOmittedEarlier", { count: earlier }) : "";
-  return [run ? t("importDialog:migration.filesOmitted", { count: run }) : "", before].filter(Boolean).join(" ");
+  return joinSentences([run ? t("importDialog:migration.filesOmitted", { count: run }) : "", before]);
 }
 
 /**
@@ -76,7 +78,7 @@ export function NotionMigrationOmittedFiles({ migration, job, session, workspace
         cursor = page.hasMore ? page.nextCursor : "";
       } while (cursor);
       setRead(await api.notionMigration(session, workspaceId, current.id));
-      setSaid(t("fileRetryFinished", { copied, skipped: left }));
+      setSaid(t("fileRetryFinished", { copied: countText(copied), skipped: countText(left) }));
     } catch {
       setSaid(t("cantRetryFiles"));
     } finally {

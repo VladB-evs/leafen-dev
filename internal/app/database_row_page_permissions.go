@@ -188,8 +188,23 @@ func changeDatabaseRowPagePermissionNotifying(
 }
 
 // databaseRowPagePermissionChange is the change of who a row's page is
-// shared with, made in one transaction.
+// shared with, made in one transaction, which the webhooks that hear of a
+// page's permissions are told with it.
 func databaseRowPagePermissionChange(
+	principalID, rowID string, input databaseRowPagePermissionInput, now time.Time, invite bool,
+) func(txApp core.App) error {
+	write := databaseRowPagePermissionWrite(principalID, rowID, input, now, invite)
+	return func(txApp core.App) error {
+		if err := write(txApp); err != nil {
+			return err
+		}
+		recordPagePermissionsWebhookEvent(txApp, rowID, principalID)
+		return nil
+	}
+}
+
+// databaseRowPagePermissionWrite makes that change's shares.
+func databaseRowPagePermissionWrite(
 	principalID, rowID string, input databaseRowPagePermissionInput, now time.Time, invite bool,
 ) func(txApp core.App) error {
 	return func(txApp core.App) error {

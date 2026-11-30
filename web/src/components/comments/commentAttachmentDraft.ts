@@ -1,21 +1,45 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { confirmAction } from "@/components/ConfirmActionDialog";
 import { i18next } from "@/i18n";
 import { newId } from "@/lib/ids";
 import { uploadWorkspaceFile, type UploadProgress } from "@/lib/storage";
 import { uploadRefusalReason } from "@/lib/uploadRefusal";
 
-/** A comment holds up to three files, as Notion's comments do (2026-09-30). */
-const COMMENT_ATTACHMENT_LIMIT = 3;
+/**
+ * A comment holds up to ten files, as Notion's comment field does (seen
+ * 2026-11-29 in Chrome in two tabs at different times: four pictures and six
+ * files went up in one comment and were sent; Notion's API alone takes three,
+ * which the Notion-shaped API and the agent tools keep).
+ */
+const COMMENT_ATTACHMENT_LIMIT = 10;
+
+/**
+ * Files chosen past what a comment holds are refused together, nothing of
+ * them added, and a window says how many it holds over a lone "OK", as
+ * Notion's does (seen 2026-11-29: four held and seven chosen, or eleven chosen
+ * at once, added none and asked for its "확인"); the files already there stay.
+ */
+function tellCommentAttachmentLimit() {
+  void confirmAction({
+    message: i18next.t("commentsPanel:attachments.limit", { count: COMMENT_ATTACHMENT_LIMIT }),
+    confirmLabel: i18next.t("commentsPanel:attachments.limitOk"),
+    cancelLabel: null,
+  });
+}
 
 export type CommentDraftAttachment = {
   key: string;
   name: string;
   size: number;
   contentType: string;
+  /** A picture's own pixels, shown at once while it goes up (CommentPendingAttachments). */
+  preview?: string;
   /** Set once the file is in the workspace. */
   fileId?: string;
   /** The server hasn't answered its upload for a while; it goes on once it answers (lib/storage.ts). */
   waiting?: boolean;
+  /** It couldn't go up: it stays, said so on its card, and holds the comment back till it is removed. */
+  failed?: boolean;
 };
 
 export type CommentAttachmentDraft = ReturnType<typeof useCommentAttachmentDraft>;
@@ -35,20 +59,27 @@ export function useCommentAttachmentDraft({ workspaceId, pageId, held = 0, onErr
   const [items, setItems] = useState<CommentDraftAttachment[]>([]);
   const count = useRef(0);
   const uploads = useRef(new Map<string, AbortController>());
+  const previews = useRef(new Map<string, string>());
   const report = useRef(onError);
   report.current = onError;
 
   useEffect(() => {
     const running = uploads.current;
+    const shown = previews.current;
     return () => {
       for (const controller of running.values()) controller.abort();
       running.clear();
+      for (const url of shown.values()) URL.revokeObjectURL(url);
+      shown.clear();
     };
   }, []);
 
   const drop = useCallback((key: string) => {
     uploads.current.get(key)?.abort();
     uploads.current.delete(key);
+    const preview = previews.current.get(key);
+    if (preview) URL.revokeObjectURL(preview);
+    previews.current.delete(key);
     setItems((current) => {
       const next = current.filter((item) => item.key !== key);
       count.current = next.length;
@@ -58,13 +89,17 @@ export function useCommentAttachmentDraft({ workspaceId, pageId, held = 0, onErr
 
   const add = useCallback((files: readonly File[]) => {
     if (!workspaceId) return;
-    const room = COMMENT_ATTACHMENT_LIMIT - held - count.current;
-    if (files.length > room) report.current?.(i18next.t("commentsPanel:attachments.limit", { count: COMMENT_ATTACHMENT_LIMIT }));
-    const picked = files.slice(0, Math.max(0, room)).map((file) => ({
-      file,
-      item: { key: newId(), name: file.name, size: file.size, contentType: file.type } satisfies CommentDraftAttachment,
-    }));
-    if (picked.length === 0) return;
+    if (files.length === 0) return;
+    if (held + count.current + files.length > COMMENT_ATTACHMENT_LIMIT) {
+      tellCommentAttachmentLimit();
+      return;
+    }
+    const picked = files.map((file) => {
+      const key = newId();
+      const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined;
+      if (preview) previews.current.set(key, preview);
+      return { file, item: { key, name: file.name, size: file.size, contentType: file.type, preview } satisfies CommentDraftAttachment };
+    });
     count.current += picked.length;
     setItems((current) => [...current, ...picked.map(({ item }) => item)]);
     for (const { file, item } of picked) {
@@ -84,7 +119,10 @@ export function useCommentAttachmentDraft({ workspaceId, pageId, held = 0, onErr
           : candidate));
       }, (error: unknown) => {
         if (controller.signal.aborted) return;
-        drop(item.key);
+        // Kept where it was picked, said so there, rather than dropped: the
+        // comment would go without it, unseen where no message is shown.
+        uploads.current.delete(item.key);
+        setItems((current) => current.map((candidate) => candidate.key === item.key ? { ...candidate, waiting: false, failed: true } : candidate));
         report.current?.(uploadRefusalReason(error) ?? i18next.t("commentsPanel:attachments.uploadFailed", { name: item.name }));
       });
     }
@@ -93,6 +131,8 @@ export function useCommentAttachmentDraft({ workspaceId, pageId, held = 0, onErr
   const clear = useCallback(() => {
     for (const controller of uploads.current.values()) controller.abort();
     uploads.current.clear();
+    for (const url of previews.current.values()) URL.revokeObjectURL(url);
+    previews.current.clear();
     count.current = 0;
     // Holding none, it stays as it was (useMemo below).
     setItems((current) => current.length ? [] : current);
@@ -109,7 +149,7 @@ export function useCommentAttachmentDraft({ workspaceId, pageId, held = 0, onErr
     clear,
     /** The workspace files of the files that are up. */
     fileIds: items.flatMap((item) => (item.fileId ? [item.fileId] : [])),
+    /** A file not up, going up or failed: the comment waits, never sent without it. */
     uploading: items.some((item) => !item.fileId),
-    full: held + items.length >= COMMENT_ATTACHMENT_LIMIT,
-  }), [add, clear, drop, held, items, workspaceId]);
+  }), [add, clear, drop, items, workspaceId]);
 }

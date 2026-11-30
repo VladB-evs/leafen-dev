@@ -53,7 +53,7 @@ func readMCPDataSource(ctx context.Context, app core.App, dataSourceID string) (
 		if !mcpAuthorityReachesPage(txApp, authority, page.Page) {
 			return errMCPOutsideTokenPages
 		}
-		workspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{
+		workspace, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{PageChecked: true,
 			WorkspaceID: location.WorkspaceID,
 		}, permissionWorkspaceRead)
 		if err != nil || workspace.WorkspaceID != location.WorkspaceID {

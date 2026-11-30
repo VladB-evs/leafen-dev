@@ -5,8 +5,8 @@ import { focusWhenFree } from "@/lib/focusThroughWaits";
 import { besideRowOffset } from "@/lib/besideRowOffset";
 import { NativeMenuItem, useNativeMenu, useNativeSubmenu } from "@/lib/nativeMenu";
 import { menuTakesFocus } from "@/lib/menuTakesFocus";
-import { placeAround, placeBeside, popoverRectOf, popoverPlacementStyle, usePopoverPlacement } from "@/lib/popoverPlacement";
-import { useHoverTip } from "@/components/IconTipButton";
+import { placeAround, placeAtPoint, placeBeside, popoverRectOf, popoverPlacementStyle, usePopoverPlacement } from "@/lib/popoverPlacement";
+import { dimmedRowTip } from "@/lib/dimmedRowTips";
 import { SwitchMark } from "@/components/Switch";
 import { useMenuEscape } from "./sidebarMenuEscape";
 import { sidebarPickerSearchFirst, useSidebarPickerOpened, type SidebarPickerSearch } from "./sidebarPickerSearch";
@@ -64,7 +64,7 @@ function menuWidth(width: number | undefined, search: boolean, fit?: number, con
   return width === undefined || search ? { width } : { minWidth: width, width: "max-content", maxWidth: width + FONT_SLACK };
 }
 
-export function SidebarActionMenu({ button, label, width, fit, contentWidth = false, rows, backdropLabel, close, search, shift = 0, gap = 4, heading, highlightFirst = false, current, pastWindow = false, data }: {
+export function SidebarActionMenu({ button, label, width, fit, contentWidth = false, rows, backdropLabel, close, search, shift = 0, gap = 4, heading, highlightFirst = false, current, pastWindow = false, data, at: pressedAt }: {
   button: RefObject<HTMLButtonElement | null>; label: string; width?: number; rows: SidebarMenuRow[];
   /** As wide as its rows, up to this (Notion's person's teamspaces, 350px — its code, 2026-11-09). */
   fit?: number;
@@ -88,16 +88,14 @@ export function SidebarActionMenu({ button, label, width, fit, contentWidth = fa
   current?: string;
   /** Opens from the button's start even past its window's edge, to the screen's, as Notion's settings teamspace "…" (seen 2026-11-11). */
   pastWindow?: boolean;
+  /** Opens at this point, a row's right press, rather than by its button. */
+  at?: { x: number; y: number; pressed?: boolean } | null;
 }) {
   const menu = useRef<HTMLDivElement>(null), shade = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  // Why a dim row is dim, in the dark tip before it, level with it and
-  // wrapped at its width, 6px off, once the pointer has stayed on it a
-  // moment; where that side has no room it goes after the row (Notion's
-  // teamspace "…", seen 2026-11-11: about 0.18s).
-  const reason = useHoverTip({ delay: 180, maxWidth: "anchor", placement: "left" });
   // Its shade is its own: a press outside a picker beside it closes it too (sidebarPickerBesideRow).
   const position = usePopoverPlacement(menu, (size, viewport) => {
+    if (pressedAt) return placeAtPoint(pressedAt, size, viewport);
     const at = popoverRectOf(button.current)!;
     // In a window (the settings window's tables) the menu stays inside it:
     // where it would run past the window's right edge it ends at the
@@ -105,7 +103,7 @@ export function SidebarActionMenu({ button, label, width, fit, contentWidth = fa
     const holder = button.current?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]')?.getBoundingClientRect();
     const align = !pastWindow && holder && at.left - shift + size.width > holder.right - 8 ? "end" : "start";
     return placeAround({ ...at, left: at.left - shift, right: at.right - (align === "end" ? 0 : shift) }, size, viewport, { gap, align });
-  }, [gap, pastWindow], undefined, { kind: "menu", restoreFocus: false, modalOwned: () => [shade.current] });
+  }, [gap, pastWindow, pressedAt], undefined, { kind: "menu", restoreFocus: false, modalOwned: () => [shade.current] });
   // The open menu takes focus, as Notion's do, so what is typed goes to it
   // and not to the page behind (2026-10-16: typing with the new-page menu open
   // went into the editor).
@@ -161,8 +159,8 @@ export function SidebarActionMenu({ button, label, width, fit, contentWidth = fa
               <NativeMenuItem state={picker.state} itemKey={row.key} className={styles.sectionMenuItem} {...row.data}
                 role={row.checked === undefined ? undefined : "menuitemcheckbox"} aria-checked={row.checked}
                 title={row.disabled ? undefined : row.title}
-                onMouseEnter={row.disabled && row.title ? (event) => reason.enter(event.currentTarget, row.title!) : undefined}
-                onMouseLeave={row.disabled && row.title ? reason.leave : undefined}
+                // Why a dim row is dim, beside it and wrapped at its width (Notion's teamspace "…", seen 2026-11-11; dimmedRowTips.ts).
+                {...(row.disabled ? dimmedRowTip(row.title, "row") : {})}
                 data-described={row.description ? "true" : undefined} data-danger={row.danger ? "true" : undefined}>
                 {({ labelProps, descriptionProps }) => <>
                   {row.icon}
@@ -180,7 +178,6 @@ export function SidebarActionMenu({ button, label, width, fit, contentWidth = fa
           </Fragment>
         ))}
       </div>
-      {reason.tip}
     </>
   );
 }

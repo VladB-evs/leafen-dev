@@ -8,8 +8,10 @@ import { routeOverlayKeyDown } from "./overlayLayer";
 import { PickerRow, type PickerRowParts, drawPickerRows, drawsPickerRows, rowNameProps } from "./pickerRow";
 import { keysMovedHighlight, movedPointerHover } from "./pointerHover";
 import { fieldEnter, imeComposing } from "./fieldKeyBoundary";
+import { useKeptRowPlace } from "./keptRowPlace";
 
 const NO_KEYS: Set<Key> = new Set();
+const NO_GROUPS: readonly string[] = [];
 
 /**
  * The popover Aria's combobox is told it opens in. While its list is open it
@@ -33,14 +35,19 @@ const WHOLE_PAGE: RefObject<HTMLElement | null> = { get current() { return typeo
  * authority. */
 export function useNativeAutocomplete<T>({ items, query, onQuery, keyOf, textOf, onPick, onClose, inputRef, listRef, popoverRef,
   label, open = true, disabledKeys = [], firstKey, commitTab = true, highlightFirst = true, wrap = "round", onEnterNone,
-  dimmedRowsTakeKeys = false }: {
+  dimmedRowsTakeKeys = false, rowGroup, rowsReading = NO_GROUPS }: {
   items: T[]; query: string; onQuery(value: string): void; keyOf(item: T): string; textOf(item: T): string;
   onPick(item: T): void; onClose?: () => void; inputRef: RefObject<HTMLInputElement | null>;
   listRef: RefObject<HTMLElement | null>; label: string; open?: boolean; disabledKeys?: string[];
   popoverRef?: RefObject<HTMLElement | null>;
   firstKey?: string; commitTab?: boolean;
-  /** Whether a row is highlighted before the arrows move: a picker whose rows Notion leaves plain says no. */
-  highlightFirst?: boolean;
+  /**
+   * Whether a row is highlighted before the arrows move: a picker whose rows
+   * Notion leaves plain says no. "searched": none as it opens; once its search
+   * changes, the first row it then lists, a search's or, the search cleared,
+   * the unsearched list's (Notion's "페이지 위치:" and move window).
+   */
+  highlightFirst?: boolean | "searched";
   /** How the arrows go on past an end, as the picker's Notion list does:
    * round to the other end ("round", the people lists), round through no
    * row lit, the field's own step ("throughNone", the link and invite
@@ -54,6 +61,10 @@ export function useNativeAutocomplete<T>({ items, query, onQuery, keyOf, textOf,
    * where the other pickers' arrows pass over it (the move list's,
    * MOVE_LIST_KEYS). */
   dimmedRowsTakeKeys?: boolean;
+  /** Names each row's group: the lit row then keeps its place in its group as the rows change, ringed as the
+   * arrows left it (`useKeptRowPlace`); `rowsReading` names the groups whose rows are still being read. */
+  rowGroup?: (key: Key) => string;
+  rowsReading?: readonly string[];
 }) {
   // The rows' collection is made again only when the rows are new (a picker
   // keeps its rows while its highlight moves), each row's node as it is read
@@ -75,8 +86,11 @@ export function useNativeAutocomplete<T>({ items, query, onQuery, keyOf, textOf,
   useKeyWalkScroll(popoverRef ?? listRef, state.selectionManager.focusedKey);
   // A row's press selects it, as Aria's option's, which picks it (`onChange`).
   drawPickerRows(state, listBoxProps, key => state.selectionManager.replaceSelection(key));
+  // The search it opened with, and whether it changed since ("searched").
+  const opened = useRef({ query, searched: false });
   useEffect(() => {
-    if (open) state.open(highlightFirst ? "first" : null, "manual"); else state.setOpen(false);
+    if (open) opened.current = { query, searched: false };
+    if (open) state.open(highlightFirst === true ? "first" : null, "manual"); else state.setOpen(false);
   }, [open]);
   // Results that come in later move the highlight to the new first row
   // until the person moves it (`caretPicker`).
@@ -84,28 +98,36 @@ export function useNativeAutocomplete<T>({ items, query, onQuery, keyOf, textOf,
   // The arrows that went past an end to the field's own step leave no row
   // lit until they move again or the search changes ("throughNone").
   const restsAtNone = useRef(false);
+  // Whether the person moved the highlight (the arrows, the pointer) since the list last lit a row itself.
+  const personMoved = useRef(false);
   useEffect(() => {
-    if (!open || !highlightFirst) return;
+    if (query !== opened.current.query) opened.current.searched = true;
+    if (!open || !(highlightFirst === true || highlightFirst === "searched" && opened.current.searched)) return;
     if (restsAtNone.current && previous.current?.query === query) return;
     restsAtNone.current = false;
     const focused = state.selectionManager.focusedKey;
     const key = firstKey && state.collection.getItem(firstKey) && !state.disabledKeys.has(firstKey)
       ? firstKey : delegate.getFirstKey();
-    if (previous.current?.query === query && previous.current.firstKey === firstKey
+    // The row it lit gone with results come in (a page's row taken by the database it is), the list moved the highlight
+    // to the row after it, not the person: the new first row takes it ("문헌 DB" Enter went to the page under it).
+    const litGone = !personMoved.current && previous.current?.chosen != null && !state.collection.getItem(previous.current.chosen as string);
+    if (previous.current?.query === query && previous.current.firstKey === firstKey && !litGone
       && state.collection.getItem(focused!) && !(focused === previous.current.chosen && focused !== key)) return;
     state.selectionManager.setFocused(true); state.selectionManager.setFocusedKey(key);
     previous.current = { query, firstKey, chosen: key };
+    personMoved.current = false;
   }, [open, query, firstKey, highlightFirst, state.collection, state.disabledKeys, delegate]);
+  const keepPlace = useKeptRowPlace(state, rowGroup, rowsReading);
   // Whether the arrows moved the highlight last, since the list opened or its
   // search changed: the list says so (`data-keyed`) for the lists Notion
   // rings the arrows' row in (select options, search, link field, CSV place,
   // filter properties); the pointer taking the highlight ends it.
   const [keyed, setKeyed] = useState(false);
-  useEffect(() => setKeyed(false), [open, query]);
+  useEffect(() => setKeyed(false), [open, rowGroup ? "" : query]);
   function inputKeys(event: KeyboardEvent<HTMLInputElement>) {
     if (event.defaultPrevented || imeComposing(event) || event.altKey || event.ctrlKey || event.metaKey) return;
     if (["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(event.key)) {
-      setKeyed(true); keysMovedHighlight(listRef.current); restsAtNone.current = false;
+      setKeyed(true); keysMovedHighlight(listRef.current); restsAtNone.current = false; personMoved.current = true; keepPlace();
     }
     const manager = state.selectionManager, lit = manager.isFocused && manager.focusedKey != null
       && state.collection.getItem(manager.focusedKey) ? manager.focusedKey : null;
@@ -134,7 +156,7 @@ export function useNativeAutocomplete<T>({ items, query, onQuery, keyOf, textOf,
   // Hover highlights only where the pointer really moves, after the arrows
   // only once it moves into another row (`pointerHover`).
   return { state, inputProps: { ...inputProps, onKeyDown: inputKeys }, keyed,
-    listBoxProps: { ...mergeProps(listBoxProps, { onPointerMove: movedPointerHover(state, () => setKeyed(false)) }),
+    listBoxProps: { ...mergeProps(listBoxProps, { onPointerMove: movedPointerHover(state, () => { personMoved.current = true; setKeyed(false); keepPlace(); }) }),
       "data-keyed": keyed ? "true" : undefined },
     activeKey: state.selectionManager.focusedKey, active: collection.indexOf(state.selectionManager.focusedKey) };
 }

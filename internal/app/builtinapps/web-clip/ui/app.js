@@ -2,13 +2,14 @@
 // and the person's newest clips. Clips arrive at the endpoint, signed in
 // with the person's app password; the screen only shows and guides.
 import { connect } from "./leafen-app-sdk.js";
+import { nameScreen } from "./screen-words.js";
 import { applyTheme, element as h, wordsFor } from "./i18n.js";
 import { outsideAddressNote, publicHttpsAddress } from "./outside-address.js";
 
 const app = await connect();
-const w = wordsFor(app.context.locale);
+const w = wordsFor(app.context);
 applyTheme(app);
-document.title = w.title;
+nameScreen(app.context, w.title);
 const root = document.getElementById("app");
 const origin = new URL(app.context.homeUrl).origin;
 const address = `${origin}/app-endpoints/web-clip/clip/`;

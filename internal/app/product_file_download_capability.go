@@ -111,6 +111,11 @@ func serveAuthorizedProductFile(
 	}
 	defer read.Filesystem.Close()
 	record := read.Record
+	// A capability with a name after its token opens only the file of that
+	// name (notion_hosted_file_address.go).
+	if capability && !fileCapabilityNameFits(event.Request.PathValue("name"), record) {
+		return writeProductFileReadError(event, permissionDenied(), capability)
+	}
 	serving := setStoredFileServing(event.Response.Header(), event.Request, record.GetString("original_name"), record.GetString("content_type"))
 	if capability {
 		event.Response.Header().Set("Cache-Control", "private, no-store")
@@ -253,7 +258,22 @@ func sealFileDownloadCapabilityToken(
 	fileID string,
 	now time.Time,
 ) (string, int64, error) {
-	expiresAt := now.Add(time.Duration(fileDownloadCapabilityTTLSeconds) * time.Second).UnixMilli()
+	return sealFileDownloadCapabilityTokenLasting(secret, userID, fileID, now, 0)
+}
+
+// sealFileDownloadCapabilityTokenLasting seals a capability that lasts
+// lifetime, or the download capability's own when lifetime is 0.
+func sealFileDownloadCapabilityTokenLasting(
+	secret string,
+	userID string,
+	fileID string,
+	now time.Time,
+	lifetime time.Duration,
+) (string, int64, error) {
+	if lifetime <= 0 {
+		lifetime = time.Duration(fileDownloadCapabilityTTLSeconds) * time.Second
+	}
+	expiresAt := now.Add(lifetime).UnixMilli()
 	payload, err := json.Marshal(fileDownloadCapabilityPayload{
 		FormatVersion: fileDownloadCapabilityFormatVersion,
 		UserID:        userID, FileID: fileID, ExpiresAt: expiresAt,

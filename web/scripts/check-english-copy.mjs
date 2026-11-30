@@ -19,11 +19,12 @@ import { fileURLToPath } from 'node:url'
 const directory = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'locales', 'en')
 
 // Lines whose straight " is code: the device code command, the restore API
-// body and the recipient formula.
+// body and the recipient formula; and the quote block's search words, which
+// hold the " a person types for it.
 const CODE_QUOTED = new Set([
   'authGate.deviceCodeNoDeviceCommand',
   'authGate.setupRestoreAgentPromptApi', 'databaseView.recipientFormulaHelp',
-  'workspaceSettingsDialog.apiKeyDesc',
+  'slashMenu.searchWords.quote', 'workspaceSettingsDialog.apiKeyDesc',
 ])
 
 // Lines whose "… copied" is Notion's same line word for word: the signed-in
@@ -64,7 +65,10 @@ function visit(value, path, key) {
   }
 }
 
-for (const file of readdirSync(directory).filter((name) => name.endsWith('.json') && !name.startsWith('_')).sort()) {
+// Leafen's own apps' words are their manifests' (scripts/generate-builtin-app-words.mjs
+// writes them here); an app's words change with its next version.
+const APP_WORDS = 'builtinApps.json'
+for (const file of readdirSync(directory).filter((name) => name.endsWith('.json') && !name.startsWith('_') && name !== APP_WORDS).sort()) {
   const namespace = file.replace(/\.json$/u, '')
   visit(JSON.parse(readFileSync(join(directory, file), 'utf8')), namespace, namespace)
 }

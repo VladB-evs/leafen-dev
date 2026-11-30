@@ -1,6 +1,7 @@
 {
   "title": "Rekodi ya usomaji",
-  "keeping": "Kila mwonekano hapa hurekodiwa · huhifadhiwa kwa siku {{days}}",
+  "keeping_one": "Kila mwonekano hapa hurekodiwa · huhifadhiwa kwa siku {{count}}",
+  "keeping_other": "Kila mwonekano hapa hurekodiwa · huhifadhiwa kwa siku {{count}}",
   "keepingAlways": "Kila mwonekano hapa hurekodiwa na huhifadhiwa",
   "serverOff": "Wasimamizi wa seva hii wamezima rekodi ya usomaji; kinaonekana tu kile kilichorekodiwa kabla.",
   "readers": "Nani anasoma rekodi hii",

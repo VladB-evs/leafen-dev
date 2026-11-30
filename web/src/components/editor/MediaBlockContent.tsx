@@ -31,9 +31,11 @@ import { useBlockDocumentApp } from "./useBlockDocumentApp";
 import { emptyText, MediaUploadForm, missingFileRow, UploadingMedia } from "./MediaUploadForm";
 import { blockUploadRunning, useBlockUploadJob, useTakeFinishedBlockUpload } from "./mediaBlockUpload";
 import { PdfBlock } from "./PdfBlock";
+import { PdfEmbed } from "./PdfEmbed";
+import { embedShowsPdf } from "./pdfEmbedRule";
 import { fileBlockAlignment, uploadedFrameBox } from "./blockFileMenuModel";
 import { imageAlignPlaces, uploadSpansColumn } from "./imagePlacement";
-import { keptWidthPatch, useKeptFrameShare } from "./frameKeptWidth";
+import { keptFullWidth, keptWidthPatch, useKeptFrameShare } from "./frameKeptWidth";
 import { blockTypeForPastedAssetUrl, PROVIDER_FRAME_ALLOW, providerFrameSrc, streamingVideoEmbed, WEB_FRAME_REFERRER, webFrameSandbox } from "./mediaEmbeds";
 import { useStreamedVideoShape } from "./streamedVideoShape";
 import { useVideoPoster } from "./videoPoster";
@@ -48,7 +50,7 @@ import { requestEditorBlockCommand } from "./editorCommands";
 import { useCaptionUnder } from "./mediaCaptionPlace";
 import { useBlockFileActions } from "./useBlockFileActions";
 import { BlockEmptyRow } from "./BlockEmptyPopover";
-import { ReaderImagePreview } from "./BlockImagePreview";
+import { BlockImagePreview } from "./BlockImagePreview";
 import { BookmarkBlock, LinkPreviewBlock } from "./BookmarkBlock";
 export { safeMediaUrl, useMediaBlockUrl } from "./mediaBlockUrl";
 
@@ -81,7 +83,8 @@ export function ImageBlock({ adapter, block, nested = false }: { adapter: Native
   // The photo comes at the size its share of the column shows it, not as the
   // original's megabytes (2026-10-17).
   const shown = Boolean(isManagedFileBlock(block) ? block.content.fileId : safeMediaUrl(block.content.url));
-  const previewWidth = useColumnPreviewWidth(figureRef, storedWidth ?? 100, shown);
+  // At full width the page caps its drawn width, so about twice the column's is asked for.
+  const previewWidth = useColumnPreviewWidth(figureRef, keptFullWidth(block.content) ? 200 : storedWidth ?? 100, shown);
   const { managed, url, refused } = useMediaBlockUrl(block, previewWidth);
   const failure = useImageLoadFailure(url, refused);
   const imageWidth = draggedWidth ?? storedWidth ?? (uploadSpansColumn(block, managed, naturalWidth) ? 100 : undefined);
@@ -193,7 +196,7 @@ export function ImageBlock({ adapter, block, nested = false }: { adapter: Native
           if (live) adapter.updateBlock(live, { altText: text.trim() || undefined });
         }} /> : null}
       {image && !failure.failed ? <CoverCredit cover={url} /> : null}
-      {readerPreview && url && adapter.readOnly ? <ReaderImagePreview block={block} session={adapter.session} url={url}
+      {readerPreview && url && adapter.readOnly ? <BlockImagePreview adapter={adapter} block={block} opener={() => figureRef.current} url={url}
         onClose={() => setReaderPreview(false)} /> : null}
       {url && !adapter.readOnly ? <>
         {/* Its side pills size it, its block's px kept once the drag ends (BlockCornerHandles, keptBlockWidth);
@@ -479,6 +482,7 @@ export function MediaBlockContent({ adapter, block, nested = false }: { adapter:
   if (block.type === "embed") {
     // An app's block.
     if (block.content.service === "app") return <AppEmbedBlock adapter={adapter} block={block} />;
+    if (embedShowsPdf(block)) return <PdfEmbed adapter={adapter} block={block} nested={nested} />;
     // An uploaded HTML file, or an empty "HTML" block.
     if (isManagedFileBlock(block)) {
       return normalizedFileContentType(String(block.content.contentType ?? "")) === sandboxedHtmlContentType

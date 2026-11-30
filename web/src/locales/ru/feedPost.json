@@ -19,6 +19,9 @@
   "replyCount_few": "{{count}} ответа",
   "replyCount_many": "{{count}} ответов",
   "replyCount_other": "{{count}} ответа",
-  "replyCountMore": "{{count}}+ ответов",
+  "replyCountMore_one": "{{count}}+ ответ",
+  "replyCountMore_few": "{{count}}+ ответа",
+  "replyCountMore_many": "{{count}}+ ответов",
+  "replyCountMore_other": "{{count}}+ ответа",
   "discussion": "Обсуждение"
 }

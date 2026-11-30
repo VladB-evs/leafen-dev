@@ -226,7 +226,7 @@ func createMCPLinkedView(
 	if !ok || persistence == nil {
 		return nil, notionMCPViewOutput{}, errMCPToolFailed
 	}
-	seed := mcpCallSeed()
+	seed, _ := mcpKeyedCallSeed(ctx, "notion-create-view") // sent again with its key, its change's receipt answers
 	blockID := mcpViewEntityID(authority.ConnectionID, seed, "linked-block")
 	viewID := mcpViewEntityID(authority.ConnectionID, seed, "view")
 	content, err := json.Marshal(map[string]any{
@@ -304,6 +304,22 @@ func mcpViewFetchSettings(
 			}
 		}
 	}
+	// One whose conditions are kept as a list — a template's "My tasks", a
+	// wiki's — reads them as its query does (databaseViewQueryTerms): left
+	// out, fetch showed such a view unfiltered beside a query that filtered
+	// it (2026-11-29).
+	if _, grouped := settings["advancedFilter"]; !grouped {
+		encoded, _ := json.Marshal(config["filters"])
+		group := databaseQueryFilterGroup{Conjunction: databaseQueryConjunctionAnd}
+		if config["filterConjunction"] == databaseQueryConjunctionOr {
+			group.Conjunction = databaseQueryConjunctionOr
+		}
+		if json.Unmarshal(encoded, &group.Filters) == nil && len(group.Filters) > 0 {
+			if filter := mcpFilterGroupTerm(group, byID); len(filter["filters"].([]any)) > 0 {
+				settings["advancedFilter"] = filter
+			}
+		}
+	}
 	if quick, ok := config["quickFilters"].([]any); ok && len(quick) > 0 {
 		terms := make([]any, 0, len(quick))
 		for _, item := range quick {
@@ -341,8 +357,11 @@ func mcpViewFetchSettings(
 			settings[key] = value
 		}
 	}
-	if config["coverProperty"] == notionViewCardPreviews["page_content"] {
-		settings["cover"] = "page_content"
+	// The card previews that name no property, in the words COVER takes back (mcp_view_card_preview.go).
+	for word, preview := range mcpViewCardPreviewShown {
+		if config["coverProperty"] == preview {
+			settings["cover"] = word
+		}
 	}
 	if widths, ok := config["propertyWidths"].(map[string]any); ok && len(widths) > 0 {
 		named := map[string]any{}

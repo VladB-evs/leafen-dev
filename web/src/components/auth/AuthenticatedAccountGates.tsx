@@ -1,7 +1,7 @@
 import { type FormEvent, type ReactNode, startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAttemptNotice } from "@/lib/useNoticeFor";
 import { takeFreshAccount } from "@/lib/freshAccount";
-import { firstRunLanguage, forgetFirstRunLanguage } from "@/lib/firstRunLanguage";
+import { carriedLanguage, firstRunLanguage, forgetFirstRunLanguage } from "@/lib/firstRunLanguage";
 import { firstRunSetupState, hearFirstRun, readFirstRunStepsAhead, type FirstRunState } from "@/lib/firstRunSteps";
 import { followAcrossTabs, hearTabs, tellTabs } from "@/lib/followAcrossTabs";
 import { wakeTabsBehind } from "@/lib/desktopTabs";
@@ -16,6 +16,8 @@ import {
   signedOutLanguage,
 } from "@/i18n";
 import { createAccountLanguageService } from "@/lib/accountLanguageService";
+import { useAccountLanguageFollow } from "@/lib/accountLanguageFollow";
+import { agentSignedInJustNow } from "@/lib/agentCodeSignIn";
 import { settleAccountLanguage } from "@/lib/accountLanguageSettled";
 import { useAccountDisplayPreferenceSync } from "@/lib/displayPreferences";
 import { accountPasswordService } from "@/lib/accountPasswordService";
@@ -26,7 +28,7 @@ import {
   readAuthenticatedAccountGateState,
   type AuthenticatedAccountGateState,
 } from "@/lib/authenticatedAccountGateState";
-import { authErrorMessage } from "@/lib/authErrorPresentation";
+import { productErrorLine, type AuthLine } from "@/lib/authErrorPresentation";
 import { productErrorMessage } from "@/lib/productErrorPresentation";
 import { resetDocumentChrome } from "@/lib/documentChrome";
 import { prepareInitialWorkspace } from "@/lib/initialWorkspaceSetup";
@@ -36,10 +38,11 @@ import { ProductLoadingScreen } from "@/components/loading/ProductLoadingScreen"
 import type { Session } from "@/types";
 import styles from "../AuthGate.module.css";
 import { LanguageStep, LeafenBrand } from "./LanguageStep";
+import { TwoStepEnrolmentStep } from "./TwoStepEnrolmentStep";
 import { passwordAcceptable } from "@/lib/passwordRule";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
 
-type Gate = "checking" | "clear" | "password" | "language";
+type Gate = "checking" | "clear" | "password" | "twoStep" | "language";
 
 const accountGateTransport = {
   readPasswordState: (session: Session, signal?: AbortSignal) => api.readAccountState(session, signal),
@@ -72,6 +75,8 @@ export function AuthenticatedAccountGates({
   // The account's display preferences, as this device last saw them and
   // then as the server keeps them.
   useAccountDisplayPreferenceSync(session);
+  // Its language, changed elsewhere while it is open, moves the page to it.
+  useAccountLanguageFollow(session);
   // The first run's steps are known before the workspace opens on them.
   useEffect(() => { readFirstRunStepsAhead(session); }, [session]);
   const cachedLanguage = hasCachedLanguagePreference(session.user.id);
@@ -80,11 +85,22 @@ export function AuthenticatedAccountGates({
   // (lib/freshAccount.ts); null when it wasn't made here.
   const [fresh] = useState(() => (cachedLanguage ? null : takeFreshAccount(session.user.id)));
   const freshAccount = fresh !== null;
-  const [gate, setGate] = useState<Gate>(cachedLanguage ? "clear" : fresh === "" ? "language" : "checking");
+  // One whose language was chosen ahead takes the one its step would offer
+  // without the step, when the step's turn comes: one an agent signed the app
+  // in to a moment ago (lib/agentCodeSignIn.ts), and one being added from the
+  // person's account here, which carried its language to it — signed in,
+  // made by an invitation's name or by an administrator — as its first setup
+  // does (lib/firstRunLanguage.ts languageChosenAhead).
+  const [chosenAhead] = useState(() => !cachedLanguage && (agentSignedInJustNow(session.user.id) || carriedLanguage() !== ""));
+  const [gate, setGate] = useState<Gate>(cachedLanguage ? "clear" : fresh === "" && !chosenAhead ? "language" : "checking");
   const [languageRequired, setLanguageRequired] = useState(!cachedLanguage);
+  // Its organization asks for 2-step verification, which it hasn't turned on yet.
+  const [twoStepRequired, setTwoStepRequired] = useState(false);
   // The temporary password typed at sign-in a moment ago, not asked again.
   const [currentPassword, setCurrentPassword] = useState(() => readSignInPassword(session.user.id));
   const [currentPasswordHanded, setCurrentPasswordHanded] = useState(() => currentPassword !== "");
+  // Nobody knows the password yet: the person chooses one, typing none first.
+  const [choosing, setChoosing] = useState(false);
   const [nextPassword, setNextPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   // The device's language, or the one chosen on the first screen before signing in here.
@@ -93,7 +109,10 @@ export function AuthenticatedAccountGates({
     () => (firstRunLanguage() || recommendedLanguage) as AccountLanguagePreference,
   );
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useAttemptNotice<string>(currentPassword, nextPassword, confirmPassword, selectedLanguage);
+  const [error, setError] = useAttemptNotice<string>(currentPassword, nextPassword, confirmPassword);
+  // The language step's red line, held as what to say: the step says it in
+  // the language chosen on it, which the page may not read in yet.
+  const [languageError, setLanguageError] = useAttemptNotice<AuthLine>(selectedLanguage);
   // The field a refused change is about, marked invalid and read with the red line.
   const [rejectedField, setRejectedField] = useState<"current" | "next" | "confirm">("next");
   const rejection = (field: typeof rejectedField, help?: string) => error && rejectedField === field
@@ -132,7 +151,7 @@ export function AuthenticatedAccountGates({
         if (chosen) forgetFirstRunLanguage();
         const hiddenChoice = Boolean(chosen) && !isSelectableLanguagePreference(chosen);
         const carried = chosen ? (hiddenChoice ? null : chosen) : isSelectableLanguagePreference(fresh) ? fresh : null;
-        if (freshAccount && carried && !state.mustChangePassword) {
+        if (freshAccount && carried && !state.mustChangePassword && !state.twoStepRequired) {
           void saveLanguage(carried as AccountLanguagePreference);
           return;
         }
@@ -141,23 +160,29 @@ export function AuthenticatedAccountGates({
         // administrator chose it on the setup's first screen (2026-11-19).
         const language = freshAccount && hiddenChoice ? "required" : await applyLanguageState(session.user.id, state);
         if (controller.signal.aborted || generation !== operationGeneration.current) return;
+        if (language === "required" && chosenAhead && !state.mustChangePassword && !state.twoStepRequired) {
+          void saveLanguage(selectedLanguage);
+          return;
+        }
         if (!state.mustChangePassword) forgetSignInPassword();
+        setChoosing(state.choosePassword);
         // A reload brings the account's language: the gate stays as it is till then.
         if (language === "reloading") return;
         // Here, it stays for this load; one still to be chosen settles once chosen (goOn).
         if (language === "here") settleAccountLanguage();
         const nextLanguageRequired = language === "required";
         setLanguageRequired(nextLanguageRequired);
+        setTwoStepRequired(state.twoStepRequired);
         setGate(state.mustChangePassword
           ? "password"
-          : nextLanguageRequired ? "language" : "clear");
+          : state.twoStepRequired ? "twoStep" : nextLanguageRequired ? "language" : "clear");
       });
     return () => {
       operationGeneration.current += 1;
       languageSubmission.current?.abort();
       controller.abort();
     };
-  }, [cachedLanguage, fresh, freshAccount, session]);
+  }, [cachedLanguage, chosenAhead, fresh, freshAccount, session]);
 
   // A language an agent chose from the terminal (`leafen setup language`)
   // finishes the step while it shows, as choosing it here does. It is looked
@@ -255,19 +280,20 @@ export function AuthenticatedAccountGates({
     setBusy(true);
     setError("");
     try {
-      const nextSession = await accountPasswordService.change(session, {
-        currentPassword,
-        newPassword: nextPassword,
-        newPasswordConfirm: confirmPassword,
-      });
+      const passwords = { currentPassword: choosing ? "" : currentPassword, newPassword: nextPassword, newPasswordConfirm: confirmPassword };
+      const nextSession = choosing
+        ? await accountPasswordService.choose(session, passwords)
+        : await accountPasswordService.change(session, passwords);
       if (generation !== operationGeneration.current) return;
       forgetSignInPassword();
       onSession(nextSession);
-      setGate(languageRequired ? "language" : "clear");
+      if (twoStepRequired) setGate("twoStep");
+      else if (languageRequired) languageTurn(nextSession);
+      else setGate("clear");
     } catch (caught) {
       if (generation !== operationGeneration.current) return;
       // A wrong current password reads as that, not as a failed sign-in.
-      setRejectedField("current");
+      setRejectedField(choosing ? "next" : "current");
       setError(productErrorMessage(caught, "accountSecurity.password"));
       // A handed-over password the server no longer takes is asked for.
       if (currentPasswordHanded) {
@@ -280,20 +306,21 @@ export function AuthenticatedAccountGates({
     }
   }
 
-  async function saveLanguage(selectedLanguage: AccountLanguagePreference) {
+  // `signedIn`: the account's sign-in now, which a password just changed replaces before the next render.
+  async function saveLanguage(selectedLanguage: AccountLanguagePreference, signedIn: Session = session) {
     const generation = ++operationGeneration.current;
     languageSubmission.current?.abort();
     const controller = new AbortController();
     languageSubmission.current = controller;
     setBusy(true);
-    setError("");
+    setLanguageError(null);
     try {
       const resolved = resolvedLanguageForPreference(selectedLanguage);
-      const initial = await prepareInitialWorkspace({ session, language: resolved,
+      const initial = await prepareInitialWorkspace({ session: signedIn, language: resolved,
         requestId: initialWorkspaceRequest.current, signal: controller.signal,
         isCurrent: () => generation === operationGeneration.current });
       if (controller.signal.aborted || generation !== operationGeneration.current) return;
-      await createAccountLanguageService(session).save(selectedLanguage);
+      await createAccountLanguageService(signedIn).save(selectedLanguage);
       if (generation !== operationGeneration.current) return;
       const settled = { page: initial.page?.id ?? null, restricted: initial.restricted, joinable: initial.joinable };
       // The tabs behind go where this one went, awake (wakeTabsBehind).
@@ -303,7 +330,10 @@ export function AuthenticatedAccountGates({
       goOn(selectedLanguage, settled);
     } catch (caught) {
       if (generation === operationGeneration.current) {
-        setError(authErrorMessage(caught));
+        // Said as the step's own work, saving the account's language — the
+        // person is signed in, so never as a sign-in that failed (it told
+        // them to log in again).
+        setLanguageError(productErrorLine(caught, "accountLanguage.save"));
         // A language carried from the first start that couldn't be saved is chosen here.
         setLanguageRequired(true);
         setGate("language");
@@ -311,6 +341,13 @@ export function AuthenticatedAccountGates({
     } finally {
       if (generation === operationGeneration.current && !cleared.current) setBusy(false);
     }
+  }
+
+  // The language step's turn: one chosen ahead is saved without it, the account loading meanwhile.
+  function languageTurn(signedIn: Session = session) {
+    if (!chosenAhead) return setGate("language");
+    setGate("checking");
+    void saveLanguage(selectedLanguage, signedIn);
   }
 
   // The step done, in this tab or another of the person's: on to where it went.
@@ -340,6 +377,12 @@ export function AuthenticatedAccountGates({
   if (gate === "clear") return <>{children}</>;
   if (gate === "checking") return <ProductLoadingScreen source="auth" />;
 
+  // An organization asking for 2-step verification: turned on, the steps go on.
+  if (gate === "twoStep") {
+    return <TwoStepEnrolmentStep session={session} onSignOut={() => void signOut()}
+      onDone={() => { setTwoStepRequired(false); if (languageRequired) languageTurn(); else setGate("clear"); }} />;
+  }
+
   if (gate === "password") {
     return (
       <main className={styles.screen}>
@@ -347,22 +390,23 @@ export function AuthenticatedAccountGates({
           <LeafenBrand />
           <form className={styles.form} onSubmit={(event) => void submitPassword(event)} data-testid="must-change-password">
             <div className={styles.notice}>
-              <strong>{t("authGate:mustChangeTitle")}</strong>
-              <p>{t(currentPasswordHanded ? "authGate:mustChangeBodyHanded" : "authGate:mustChangeBody")}</p>
+              <strong>{t(choosing ? "authGate:choosePasswordTitle" : "authGate:mustChangeTitle")}</strong>
+              <p>{t(choosing ? "authGate:choosePasswordBody" : currentPasswordHanded ? "authGate:mustChangeBodyHanded" : "authGate:mustChangeBody",
+                { email: session.user.email })}</p>
             </div>
-            {currentPasswordHanded ? null : <>
+            {currentPasswordHanded || choosing ? null : <>
               <label className={styles.label} htmlFor="must-change-current">{t("authGate:temporaryPassword")}</label>
               <input id="must-change-current" className={styles.input} type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} disabled={busy} required
                 autoFocus={fieldFocusOnOpen()} {...rejection("current")} />
             </>}
             <label className={styles.label} htmlFor="must-change-next">{t("authGate:newPassword")}</label>
             <input id="must-change-next" className={styles.input} type="password" autoComplete="new-password" value={nextPassword} onChange={(event) => setNextPassword(event.target.value)} disabled={busy} required
-              autoFocus={currentPasswordHanded && fieldFocusOnOpen()} {...rejection("next", "must-change-password-help")} />
+              autoFocus={(currentPasswordHanded || choosing) && fieldFocusOnOpen()} {...rejection("next", "must-change-password-help")} />
             <p id="must-change-password-help" className={styles.fieldHelp}>{t("authGate:passwordRequirements", { count: authBounds.minimumPasswordLength })}</p>
             <label className={styles.label} htmlFor="must-change-confirm">{t("authGate:confirmPassword")}</label>
             <input id="must-change-confirm" className={styles.input} type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} disabled={busy} required
               {...rejection("confirm")} />
-            <button className={styles.primary} type="submit" disabled={busy}>{t("authGate:changePasswordCta")}</button>
+            <button className={styles.primary} type="submit" disabled={busy}>{t(choosing ? "authGate:choosePasswordCta" : "authGate:changePasswordCta")}</button>
             {error ? <p id="must-change-error" className={styles.error} role="alert" aria-live="assertive">{error}</p> : null}
             <button className={styles.linkButton} type="button" onClick={() => void signOut()} disabled={busy} data-must-change-sign-out>
               {t("authGate:signOutInstead")}
@@ -374,7 +418,7 @@ export function AuthenticatedAccountGates({
   }
 
   return (
-    <LanguageStep value={selectedLanguage} recommended={recommendedLanguage} busy={busy} error={error ?? ""} testId="language-onboarding"
+    <LanguageStep value={selectedLanguage} recommended={recommendedLanguage} busy={busy} error={languageError ?? ""} testId="language-onboarding"
       onChange={setSelectedLanguage} onSubmit={() => void saveLanguage(selectedLanguage)} />
   );
 }

@@ -84,3 +84,8 @@ export function useOfflineMarkHost(active: boolean) {
     };
   }, [active]);
 }
+
+/** Whether the connection is known lost (offlineShown), drawn again as that changes. */
+export function useConnectionKnownLost() {
+  return useSyncExternalStore(subscribe, () => lost, () => false);
+}

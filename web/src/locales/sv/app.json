@@ -21,6 +21,8 @@
     "accept": "Ta den nya nyckeln"
   },
   "serverMoved": {
+    "addressNotLeafen": "Den här adressen når inte Leafen längre: något annat svarade i stället. Kontrollera adressen eller fråga en administratör om Leafens adress har ändrats.",
+    "addressNotLeafenQuick": "Den här tillfälliga adressen når inte Leafen längre: den ändras varje gång Leafen startas igen. Fråga en administratör efter den nya adressen.",
     "text": "Den här serverns data har flyttats till en annan server. Ändringar som görs här sparas inte.",
     "textNoAddress": "Den här serverns data har flyttats till en annan server. Ändringar som görs här sparas inte. Öppna Leafen på adressen till servern som tog över data.",
     "open": "Öppna den nya servern",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Den här servern har nu en permanent adress, {{address}}. Den här adressen fungerar fortfarande här; fortsätt där för att använda den varifrån som helst.",
     "goOn": "Fortsätt på den permanenta adressen",
+    "temporaryOffer": "Den här servern har nu en tillfällig adress, {{address}}. Den ändras varje gång Leafen startas igen, medan den här adressen fortsätter att fungera här. Fortsätt där för att använda den varifrån som helst tills vidare.",
+    "temporaryGoOn": "Fortsätt på den tillfälliga adressen",
     "dismiss": "Stäng",
     "failed": "Det gick inte att överföra inloggningen. Försök igen eller logga in där med en kod."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Lägg till på hemskärmen"
   },
   "localReach": {
-    "loopbackOnly": "Endast den här datorn kan öppna den här adressen",
+    "unreached": "Länkar skapas med {{address}}, som inte längre når den här servern: tills en administratör ändrar serverns startadress (LEAFEN_PUBLIC_URL) kommer de inte att öppnas.",
+    "fixAddress": "Ändra adressen",
+    "loopbackOnly": "Endast den här datorn kan öppna den här adressen.",
     "homeOnly": "Endast enheter i samma nätverk kan öppna den här adressen.",
-    "turnOn": "Aktivera extern åtkomst"
+    "turnOn": "Aktivera extern åtkomst",
+    "keepAddress": "Ange en adress som består"
   },
   "startupRecovery": {
     "slowTitle": "Leafen tar längre tid än vanligt att starta",

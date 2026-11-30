@@ -85,17 +85,10 @@ type workspaceImportStagedPage struct {
 }
 
 type workspaceImportStagedRowPresentation struct {
-	RowID         string `json:"rowId"`
-	Icon          string `json:"icon"`
-	IconType      string `json:"iconType"`
-	Cover         string `json:"cover,omitempty"`
-	CoverPosition int    `json:"coverPosition,omitempty"`
-	// Font, SmallText and FullWidth are the row page's style, as a page's.
-	Font                   string `json:"font,omitempty"`
-	SmallText              bool   `json:"smallText,omitempty"`
-	FullWidth              bool   `json:"fullWidth,omitempty"`
-	TableOfContentsDisplay string `json:"tableOfContentsDisplay,omitempty"`
-	InlineCommentsDisplay  string `json:"inlineCommentsDisplay,omitempty"`
+	RowID    string `json:"rowId"`
+	Icon     string `json:"icon"`
+	IconType string `json:"iconType"`
+	workspaceImportStagedPageLook
 	// ArchivedAt keeps when the row page was archived; the importer becomes
 	// its archiver, as for pages.
 	ArchivedAt *string `json:"archivedAt,omitempty"`
@@ -141,6 +134,8 @@ type workspaceImportStagedTemplate struct {
 	IsDefault     bool            `json:"isDefault"`
 	Position      string          `json:"position"`
 	CreatedAt     string          `json:"createdAt"`
+	// The look of its page (workspace_archive_page_look.go).
+	workspaceImportStagedPageLook
 }
 
 type workspaceImportStagedCustomEmoji struct {
@@ -297,24 +292,18 @@ type archivePropertyValue struct {
 }
 
 type archiveRowValue struct {
-	ID                     string                   `json:"id"`
-	PageID                 string                   `json:"pageId"`
-	DataSourceID           string                   `json:"dataSourceId"`
-	SubitemParentID        *string                  `json:"subitemParentId"`
-	Position               string                   `json:"position"`
-	Values                 map[string]graphRowValue `json:"values"`
-	Icon                   string                   `json:"icon"`
-	IconType               string                   `json:"iconType"`
-	Cover                  string                   `json:"cover"`
-	CoverPosition          int                      `json:"coverPosition"`
-	Font                   *string                  `json:"font,omitempty"`
-	SmallText              *bool                    `json:"smallText,omitempty"`
-	FullWidth              *bool                    `json:"fullWidth,omitempty"`
-	TableOfContentsDisplay *string                  `json:"tableOfContentsDisplay,omitempty"`
-	InlineCommentsDisplay  *string                  `json:"inlineCommentsDisplay,omitempty"`
-	ArchivedAt             *string                  `json:"archivedAt,omitempty"`
-	TrashedAt              *string                  `json:"trashedAt,omitempty"`
-	TrashRootID            *string                  `json:"trashRootId,omitempty"`
+	ID              string                   `json:"id"`
+	PageID          string                   `json:"pageId"`
+	DataSourceID    string                   `json:"dataSourceId"`
+	SubitemParentID *string                  `json:"subitemParentId"`
+	Position        string                   `json:"position"`
+	Values          map[string]graphRowValue `json:"values"`
+	Icon            string                   `json:"icon"`
+	IconType        string                   `json:"iconType"`
+	archivePageLookValue
+	ArchivedAt  *string `json:"archivedAt,omitempty"`
+	TrashedAt   *string `json:"trashedAt,omitempty"`
+	TrashRootID *string `json:"trashRootId,omitempty"`
 	// Reactions are the row page's own, as a feed post's.
 	Reactions []workspaceImportArchiveReaction `json:"reactions,omitempty"`
 	// CustomEmoji is its workspace emoji icon's picture, in a page's archive
@@ -422,6 +411,8 @@ type archiveTemplateValue struct {
 	// CustomEmoji is its workspace emoji icon's picture, in a page's archive
 	// (workspace_archive_custom_emoji_icon.go).
 	CustomEmoji *archiveCustomEmojiPicture `json:"customEmoji,omitempty"`
+	// The look of its page (workspace_archive_page_look.go).
+	archivePageLookValue
 }
 
 type archiveCustomEmojiValue struct {

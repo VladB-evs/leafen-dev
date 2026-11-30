@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "A blokk nem helyezhető át ide",
   "copyViewLink": "Nézet hivatkozásának másolása",
   "deletedBlock": "1 blokk törölve",
-  "deletedBlocks": "{{count}} blokk törölve",
+  "deletedBlocks_one": "{{count}} blokk törölve",
+  "deletedBlocks_other": "{{count}} blokk törölve",
   "duplicateView": "Nézet duplikálása",
   "editIcon": "Ikon szerkesztése",
   "editLayout": "Elrendezés szerkesztése",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Képaláírás",
     "closePreview": "Képelőnézet bezárása",
+    "closeKey": "esc",
     "editLink": "Hivatkozás szerkesztése",
     "invalidLink": "Illesszen be egy érvényes képhivatkozást.",
     "preview": "Képelőnézet",
@@ -164,7 +166,11 @@
     "cropFailed": "A képet nem sikerült kivágni. A jelenlegi kép megmarad.",
     "loadFailed": "Nem sikerült betölteni a képet.",
     "notFound": "A képfájl hiányzik.",
-    "failedAt": "{{host}} (hiba: {{status}})"
+    "failedAt": "{{host}} (hiba: {{status}})",
+    "back": "Vissza",
+    "next": "Következő",
+    "place_one": "{{position}} / {{count}}",
+    "place_other": "{{position}} / {{count}}"
   },
   "media": {
     "audioCaption": "Hang felirata",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{fileName}} megnyitása a(z) {{app}} alkalmazásban",
     "previewNamed": "{{fileName}} előnézete",
     "previewDownload": "Letöltés",
+    "previewDownloadDocument": "Fájl letöltése",
     "previewFailed": "Ez a dokumentum itt nem tekinthető meg előnézetben. Töltse le a megnyitásához.",
     "previewUnavailable": "Az előnézet nem tölthető be",
     "previewUnavailableReason": "Ez a fájl hiba miatt nem töltődött be.",
@@ -228,6 +235,7 @@
     "previewAdded": "Hozzáadva az oldalhoz",
     "previewAddFailed": "Nem sikerült hozzáadni ahhoz az oldalhoz",
     "previewAddNoAccess": "Nem sikerült hozzáadni: nem szerkesztheti azt az oldalt",
+    "previewAddLocked": "Nem sikerült hozzáadni: az az oldal zárolva van. Előbb oldja fel a zárolást az oldal tetején lévő „Zárolt” elemmel.",
     "previewCurrentPage": "Jelenlegi oldal",
     "previewNoPages": "Nincs találat",
     "previewNewPrivatePage": "Új privát oldal",

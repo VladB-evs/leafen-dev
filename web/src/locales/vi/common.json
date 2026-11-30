@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Đây là địa chỉ tạm thời: địa chỉ này thay đổi mỗi khi Leafen khởi động lại (sau khi cập nhật, hoặc khi khởi động lại máy tính này hay Docker) và khi tắt rồi bật lại đường hầm, khi đó các trợ lý, điện thoại và liên kết dùng địa chỉ này sẽ ngừng hoạt động. Để có địa chỉ cố định, hãy dùng tên miền của bạn, đường hầm Cloudflare của bạn hoặc Tailscale trong Cài đặt → Máy chủ → Truy cập từ bên ngoài.",
   "serverBusy": "Máy chủ đang quá bận nên không thể thực hiện thao tác này. Hãy thử lại trong giây lát.",
   "retry": "Thử lại",
   "actions": {
@@ -130,6 +131,7 @@
       "notGrantedAdd": "Bạn chưa thêm ứng dụng này. Bạn có thể tự thêm trong danh sách ứng dụng.",
       "notGrantedManager": "Bạn chưa nằm trong số những người được phép sử dụng ứng dụng này. Hãy chọn người được phép sử dụng trong Máy chủ → Ứng dụng.",
       "otherOrganization": "Ứng dụng này được sử dụng trong một tổ chức khác của bạn, không phải trong không gian làm việc này.",
+      "guest": "Bạn là khách ở đây, nên không thể dùng ứng dụng: ứng dụng dành cho thành viên không gian làm việc. Quản trị viên có thể thêm bạn vào không gian làm việc với vai trò thành viên trước.",
       "openServerApps": "Mở Máy chủ → Ứng dụng",
       "browseApps": "Duyệt tìm ứng dụng"
     },
@@ -288,7 +290,7 @@
       "createFailed": "Không thể tạo mật khẩu ứng dụng.",
       "revokeFailed": "Không thể thu hồi mật khẩu ứng dụng.",
       "limit": "Mỗi ứng dụng có thể có tối đa 20 mật khẩu. Hãy thu hồi mật khẩu bạn không dùng.",
-      "near": "Bạn có thể tạo thêm {{left}} mật khẩu cho ứng dụng này (tối đa {{limit}} mỗi ứng dụng). Hãy thu hồi những mật khẩu bạn không dùng.",
+      "near_other": "Bạn có thể tạo thêm {{count}} mật khẩu cho ứng dụng này (tối đa {{limit}} mỗi ứng dụng). Hãy thu hồi những mật khẩu bạn không dùng.",
       "full": "Ứng dụng này đã đạt giới hạn mật khẩu (tối đa {{limit}} mỗi ứng dụng). Hãy thu hồi mật khẩu bạn không dùng trước khi tạo mật khẩu mới.",
       "stored": "Tệp bạn lưu qua ứng dụng này: {{used}}",
       "storedOf": "Tệp bạn lưu qua ứng dụng này: {{used}} trên {{limit}}"
@@ -300,7 +302,7 @@
       "myZone": "múi giờ của bạn",
       "failed": "Không thể thay đổi lịch trình.",
       "cron": {
-        "minutes": "mỗi {{count}} phút",
+        "minutes_other": "mỗi {{count}} phút",
         "hourly": "mỗi giờ lúc :{{minute}}",
         "daily": "mỗi ngày lúc {{time}}",
         "weekdays": "ngày trong tuần lúc {{time}}",
@@ -319,6 +321,7 @@
     "busy": "Máy chủ đang bận nên ứng dụng không mở được. Vui lòng thử lại sau giây lát.",
     "mark": "Ứng dụng",
     "actionDone": "Đã chạy “{{name}}” ({{app}})",
+    "actionGoesOn": "Tiếp tục “{{name}}” trong {{app}}",
     "actionRunning": "Đang chạy “{{name}}”…",
     "actionRunningDismiss": "Bỏ qua",
     "stopped": "Ứng dụng này hiện đang dừng. Chỉ quản trị viên mới có thể bật lại.",
@@ -336,6 +339,8 @@
     "closeUnsavedDetail": "Những thay đổi thực hiện ở đây kể từ lần lưu gần nhất sẽ bị mất.",
     "closeWithoutSaving": "Đóng mà không lưu",
     "editingEnded": "Bạn không thể chỉnh sửa trang này nữa, nên các thay đổi ở đây sẽ không được lưu.",
+    "pageLocked": "Trang này đã bị khóa nên các thay đổi tại đây sẽ không được lưu. Để chỉnh sửa, hãy mở khóa từ “Đã khóa” ở đầu trang.",
+    "pageLockedKept": "Trang này đã bị khóa nên các thay đổi của bạn không được lưu. Hãy mở khóa từ “Đã khóa” ở đầu trang rồi lưu lại, hoặc tải xuống nội dung bạn muốn lưu.",
     "appGone": "Ứng dụng này đã bị xóa khỏi máy chủ, nên không thể lưu các thay đổi ở đây. Hãy lưu trong ứng dụng để tải chúng xuống dưới dạng tệp.",
     "appGoneKept": "Ứng dụng này đã bị xóa khỏi máy chủ, nên không thể lưu các thay đổi ở đây. Bạn có thể tải xuống nội dung bạn đã cố lưu dưới dạng tệp.",
     "downloadEdits": "Tải xuống dạng tệp",
@@ -395,12 +400,12 @@
     "url": "Nhập URL đầy đủ bắt đầu bằng http:// hoặc https://.",
     "atLeast": "Nhập {{min}} trở lên.",
     "atMost": "Nhập {{max}} trở xuống.",
-    "tooShort": "Nhập ít nhất {{count}} ký tự.",
+    "tooShort_other": "Nhập ít nhất {{count}} ký tự.",
     "check": "Kiểm tra nội dung bạn đã nhập."
   },
   "dontAskAgain": "Không hỏi lại",
   "listNames": {
     "two": "{{first}} và {{second}}",
-    "more": "{{first}} và {{others}} người khác"
+    "more_other": "{{first}} và {{count}} người khác"
   }
 }

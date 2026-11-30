@@ -104,8 +104,6 @@ func notificationInboxHiddenItems(
 		FROM {{leafen_notifications}}
 		INDEXED BY [[idx_leafen_notifications_user_activity]]
 		WHERE [[workspace_id]]={:workspaceId} AND [[user_id]]={:userId}
-			AND ` + notificationShownSQL("") + `
-			AND ({:personalOnly} = 0 OR [[personal]] = 1)
 			AND ` + notificationInboxStateCondition(state) + `
 			AND ` + notificationGroupedAwaySQL() + `
 	`).Bind(dbx.Params{"workspaceId": workspaceID, "userId": principalID, "personalOnly": personalOnly}).All(&rows); err != nil {

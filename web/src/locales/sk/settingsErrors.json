@@ -3,6 +3,7 @@
   "requestFailed": "Požiadavku sa nepodarilo dokončiť. Skúste to znova.",
   "serverNotAnswering": "Server neodpovedá",
   "writeUncertain": "Server neodpovedal, preto nie je známe, či sa zmena uložila. Po obnovení pripojenia sa znova načíta.",
+  "writeUncertainTryAgain": "Server neodpovedal, takže nie je jasné, či sa to podarilo. Keď bude pripojený, skúste to znova.",
   "serverUnreachable": "Server je nedostupný. Skúste to znova po obnovení pripojenia.",
   "readUnanswered": "Server je nedostupný. Po obnovení pripojenia sa znova načíta.",
   "unreachableOpenPage": "Stránku sa nepodarilo otvoriť: server je nedostupný.",

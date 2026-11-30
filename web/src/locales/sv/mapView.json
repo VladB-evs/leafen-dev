@@ -4,6 +4,7 @@
   "roleDescription": "Karta",
   "zoomIn": "Zooma in",
   "zoomOut": "Zooma ut",
-  "pinLimit": "Visar de första {{shown}} av {{count}} platser",
+  "pinLimit_one": "Visar den första platsen ({{shown}} av {{count}})",
+  "pinLimit_other": "Visar de första platserna ({{shown}} av {{count}})",
   "naturalEarth": "Natural Earth"
 }

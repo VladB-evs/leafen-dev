@@ -9,6 +9,7 @@ import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useProductPages } from "@/components/product/productPagesContext";
 import { ArrowUp, ChevronLeft, ChevronRight, Copy, DotsHorizontal as More, GlobeIcon, PageLinkIcon, Settings } from "@/icons/leafen";
 import { titleWithClosedMentions } from "@/lib/closedMentions";
+import { usePageSharingRevision } from "@/lib/pageSharingEvents";
 import { pageHref } from "@/lib/navigation";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { usePopoverAppear } from "@/lib/popoverAppear";
@@ -96,6 +97,18 @@ export function PublicPagesSection({
     api.workspaceMoveOut(session, workspace.id, controller.signal).then((move) => setMoved(move.state === "moved"), () => undefined);
     return () => controller.abort();
   }, [readTurn, session, t, workspace.id]);
+
+  // A page published, taken down, or its link turned on or off elsewhere — another tab, device or agent — shows here as it is,
+  // the list open and its sort staying (lib/pageSharingEvents.ts).
+  const sharing = usePageSharingRevision();
+  const sharingRead = useRef(sharing);
+  useEffect(() => {
+    if (sharingRead.current === sharing) return;
+    sharingRead.current = sharing;
+    const controller = new AbortController();
+    listAllWorkspacePublicContent(session, workspace.id, controller.signal).then(setContent, () => undefined);
+    return () => controller.abort();
+  }, [sharing, session, workspace.id]);
 
   // A moved workspace's site taken down, or its link turned off, here alone.
   async function turnOff(item: PublicContentItem, kind: Kind) {

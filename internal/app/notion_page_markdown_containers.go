@@ -152,9 +152,9 @@ func notionMarkdownFlow(lines []string, depth int) []string {
 				continue
 			}
 		}
-		// A pipe table reads as a <table> with a header row, its cells as Notion's text.
-		if strings.HasPrefix(trimmed, "|") && index+1 < len(lines) &&
-			workspaceImportTableSeparatorPattern.MatchString(strings.TrimSpace(lines[index+1])) {
+		// A pipe table reads as a <table> with a header row, its cells as
+		// Notion's text, as wide as its header (notionMarkdownPipeTableColumns).
+		if columns := notionMarkdownPipeTableColumns(trimmed, lines[index+1:]); columns > 0 {
 			out = append(out, tabs(level)+`<table header-row="true">`)
 			for row := index; row < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[row]), "|"); row++ {
 				index = row
@@ -163,7 +163,7 @@ func notionMarkdownFlow(lines []string, depth int) []string {
 					continue
 				}
 				out = append(out, tabs(level)+"<tr>")
-				for _, cell := range workspaceImportTableCells(lines[row]) {
+				for _, cell := range notionMarkdownPipeTableRow(lines[row], columns) {
 					out = append(out, tabs(level)+"<td>"+cell+"</td>")
 				}
 				out = append(out, tabs(level)+"</tr>")

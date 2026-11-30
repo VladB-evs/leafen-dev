@@ -11,7 +11,7 @@
     "content": "コンテンツ",
     "search": "検索"
   },
-  "activeMembersChart": "日別のアクティブメンバー、今日は{{count}}名",
+  "activeMembersChart_other": "日別のアクティブメンバー、今日は{{count}}名",
   "activeMembersOverTime": "アクティブメンバー推移",
   "engagement": "ユーザーエンゲージメント",
   "activeMembersCount_other": "{{count}}名のアクティブメンバー",

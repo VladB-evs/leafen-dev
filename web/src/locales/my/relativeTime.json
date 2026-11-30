@@ -13,12 +13,12 @@
   "hoursAgo_other": "{{count}} နာရီက",
   "daysAgo_other": "{{count}} ရက်က",
   "now": "ယခုလေးတင်",
-  "minutesShort": "{{count}} မိနစ်",
-  "hoursShort": "{{count}} နာရီ",
-  "daysShort": "{{count}} ရက်",
+  "minutesShort_other": "{{count}} မိနစ်",
+  "hoursShort_other": "{{count}} နာရီ",
+  "daysShort_other": "{{count}} ရက်",
   "createdAt": "ဖန်တီးချိန် {{date}}",
-  "libraryMinutesAgo": "{{count}} မိနစ်က",
-  "libraryHoursAgo": "{{count}} နာရီက",
-  "libraryDaysAgo": "{{count}} ရက်က",
-  "libraryWeeksAgo": "{{count}} ပတ်က"
+  "libraryMinutesAgo_other": "{{count}} မိနစ်က",
+  "libraryHoursAgo_other": "{{count}} နာရီက",
+  "libraryDaysAgo_other": "{{count}} ရက်က",
+  "libraryWeeksAgo_other": "{{count}} ပတ်က"
 }

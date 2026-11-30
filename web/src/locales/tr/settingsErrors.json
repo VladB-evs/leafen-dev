@@ -3,6 +3,7 @@
   "requestFailed": "Bu isteği tamamlayamadık. Lütfen tekrar deneyin.",
   "serverNotAnswering": "Sunucu yanıt vermiyor",
   "writeUncertain": "Sunucu yanıt vermedi, bu nedenle kaydedilip kaydedilmediği bilinmiyor. Bağlantı kurulduğunda yeniden okunur.",
+  "writeUncertainTryAgain": "Sunucu yanıt vermedi, bu yüzden bu işlemin gerçekleşip gerçekleşmediği bilinmiyor. Bağlantı kurulduğunda yeniden deneyin.",
   "serverUnreachable": "Sunucuya ulaşılamıyor. Bağlantı kurulduğunda tekrar deneyin.",
   "readUnanswered": "Sunucuya ulaşılamıyor. Bağlantı kurulduğunda yeniden okunur.",
   "unreachableOpenPage": "Sayfa açılamadı: sunucuya ulaşılamıyor.",

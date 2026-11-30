@@ -1,4 +1,4 @@
-/* global AbortController, addEventListener, Boolean, clearTimeout, Date, document, fetch, localStorage, location, Math, matchMedia, navigator, Number, performance, sessionStorage, setTimeout, String */
+/* global AbortController, addEventListener, Boolean, clearTimeout, Date, document, encodeURIComponent, fetch, Intl, JSON, localStorage, location, Math, matchMedia, navigator, Number, performance, sessionStorage, setTimeout, String */
 
 // Every page of the app runs this first, an older build's page too, before
 // any of the app's code: what it does can't wait for that code to come.
@@ -48,8 +48,9 @@
 // stalled, seen 2026-11-25 for 90 s). Past NOTICE_AFTER_MS with nothing
 // drawn, or at once when one of the app's files fails, it says "연결 중…" or,
 // the server not answering, "연결할 수 없음", with "다시 시도" — in the
-// browser's language, as the app's words aren't here yet. It asks the server
-// again by itself, and once it answers after none, the page loads again.
+// language the app would start in, as far as the page knows it before the
+// app's words come (bootLanguage). It asks the server again by itself, and
+// once it answers after none, the page loads again.
 //
 // A page a browser kept (a tab Chrome put away and opens again) can be an
 // older build's, naming modules this server no longer has: the app never
@@ -70,9 +71,71 @@
   // A load again by itself goes once in this time (a press goes at once).
   const RELOAD_KEY = "leafen:older-build-reload";
   const RELOAD_ONCE_MS = 30000;
-  const WORDS = /^ko\b/i.test(navigator.language || "")
-    ? { connecting: "연결 중…", away: "연결할 수 없음", retry: "다시 시도" }
-    : { connecting: "Connecting…", away: "Can’t connect", retry: "Try again" };
+  // Each language the app speaks with its words for this screen, in
+  // WORD_ORDER, which the build puts in from the translations
+  // (src/locales/<language>/bootScreen.json, scripts/page-own-parts.mjs);
+  // a language listed with none, or without one of them, says English's.
+  const BOOT_WORDS = /*__LEAFEN_BOOT_WORDS__*/ {};
+  const WORD_ORDER = ["connecting", "away", "retry"];
+  const RTL_BASES = /^(ar|dv|fa|he|ku|ps|ur|yi)(-|$)/u;
+
+  // A language the app speaks for a browser's or a kept tag, matched as
+  // the app matches it (i18n/index.ts, supportedLanguageForCandidate), or "".
+  const byLower = new Map(Object.keys(BOOT_WORDS).map((language) => [language.toLowerCase(), language]));
+  const spoken = (candidate) => {
+    if (typeof candidate !== "string" || !candidate.trim()) return "";
+    let tag = candidate.trim().replace(/_/gu, "-");
+    try {
+      tag = Intl.getCanonicalLocales(tag)[0] || tag;
+    } catch {
+      // Matched as written.
+    }
+    const lower = tag.toLowerCase();
+    if (byLower.has(lower)) return byLower.get(lower);
+    const [base, ...rest] = lower.split("-");
+    if (base === "zh") {
+      const traditional = rest.some((part) => part === "hant" || part === "tw" || part === "hk" || part === "mo");
+      return byLower.get(traditional ? "zh-hant" : "zh-hans") || "";
+    }
+    if (base === "pt" && rest.length === 0) return byLower.get("pt-br") || byLower.get("pt") || "";
+    return byLower.get(base) || "";
+  };
+
+  // The language the app would start in (i18n/index.ts initI18n): the
+  // signed-in account's, kept in this browser by the app — a share's page
+  // follows the browser — else the one chosen here before any account, or
+  // carried by someone adding one in this tab, else the browser's, else
+  // English. The Mac and Windows app keep a tab's account in its own
+  // storage (lib/tabSignIn.ts), not the session's.
+  const bootLanguage = () => {
+    const asked = [];
+    try {
+      let user = "";
+      try {
+        const session = JSON.parse(localStorage.getItem("leafen:v2:session") || "null");
+        if (typeof session?.token === "string" && typeof session.user?.id === "string") user = session.user.id;
+        else user = JSON.parse(sessionStorage.getItem("leafen:v2:tab-sign-in") || "null")?.user || "";
+      } catch {
+        user = "";
+      }
+      if (user && !/^\/share\/[^/?#]+\/?$/u.test(location.pathname)) {
+        asked.push(localStorage.getItem(`leafen:language:${encodeURIComponent(String(user).trim())}`));
+      }
+      asked.push(localStorage.getItem("leafen:first-run-language"), sessionStorage.getItem("leafen:added-account-language"));
+    } catch {
+      // The browser's own, where nothing is kept.
+    }
+    asked.push(...(navigator.languages || []), navigator.language);
+    for (const candidate of asked) {
+      const language = spoken(candidate);
+      if (language) return language;
+    }
+    return "en";
+  };
+  const chosen = bootLanguage();
+  // The language the words are in, which the screen names for reading out.
+  const language = BOOT_WORDS[chosen]?.length ? chosen : "en";
+  const WORDS = Object.fromEntries(WORD_ORDER.map((what, at) => [what, BOOT_WORDS[chosen]?.[at] || BOOT_WORDS.en?.[at] || ""]));
 
   let said = "";
   let lookTimer = 0;
@@ -131,7 +194,9 @@
       retry.textContent = WORDS.retry;
       retry.addEventListener("click", press);
       line.append(status, retry);
-      // Read out and reached once it says something.
+      // Read out and reached once it says something, in its language.
+      screen.lang = language;
+      screen.dir = RTL_BASES.test(language.toLowerCase()) ? "rtl" : "ltr";
       screen.removeAttribute("aria-hidden");
       line.setAttribute("role", "status");
     }

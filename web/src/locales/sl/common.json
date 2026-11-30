@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "To je začasni naslov: spremeni se vsakič, ko se Leafen znova zažene (po posodobitvi ali po ponovnem zagonu tega računalnika ali Dockerja), in ko tunel izklopite in znova vklopite; takrat agenti, telefoni in povezave, ki ga uporabljajo, prenehajo delovati. Za trajni naslov uporabite svojo domeno, svoj tunel Cloudflare ali Tailscale v razdelku Nastavitve → Strežnik → Dostop od zunaj.",
   "serverBusy": "Strežnik je bil preveč obremenjen, da bi to izvedel. Poskusite znova čez trenutek.",
   "retry": "Poskusi znova",
   "actions": {
@@ -136,6 +137,7 @@
       "notGrantedAdd": "Te aplikacije še niste dodali. Sami jo lahko dodate na seznamu aplikacij.",
       "notGrantedManager": "Še niste med ljudmi, ki smejo uporabljati to aplikacijo. V Strežnik → Aplikacije izberite, kdo jo sme uporabljati.",
       "otherOrganization": "Ta aplikacija se uporablja v drugi vaši organizaciji, ne v tem delovnem prostoru.",
+      "guest": "Tu ste gost, zato ne morete uporabljati aplikacij: te so namenjene članom delovnega prostora. Skrbnik vas lahko najprej doda v delovni prostor kot člana.",
       "openServerApps": "Odpri Strežnik → Aplikacije",
       "browseApps": "Prebrskaj aplikacije"
     },
@@ -297,7 +299,10 @@
       "createFailed": "Gesla aplikacije ni bilo mogoče ustvariti",
       "revokeFailed": "Aplikacijskega gesla ni bilo mogoče preklicati",
       "limit": "Aplikacija ima lahko največ 20 gesel. Prekličite tisto, ki ga ne uporabljate.",
-      "near": "Število gesel, ki jih lahko še ustvarite za to aplikacijo: {{left}} (največ {{limit}} na aplikacijo). Prekličite neuporabljena gesla.",
+      "near_one": "Za to aplikacijo lahko ustvarite še {{count}} geslo (največ {{limit}} na aplikacijo). Prekličite tista, ki jih ne uporabljate.",
+      "near_two": "Za to aplikacijo lahko ustvarite še {{count}} gesli (največ {{limit}} na aplikacijo). Prekličite tista, ki jih ne uporabljate.",
+      "near_few": "Za to aplikacijo lahko ustvarite še {{count}} gesla (največ {{limit}} na aplikacijo). Prekličite tista, ki jih ne uporabljate.",
+      "near_other": "Za to aplikacijo lahko ustvarite še {{count}} gesel (največ {{limit}} na aplikacijo). Prekličite tista, ki jih ne uporabljate.",
       "full": "Ta aplikacija je dosegla omejitev števila gesel (največ {{limit}} na aplikacijo). Preden ustvarite novo geslo, prekličite tisto, ki ga ne uporabljate.",
       "stored": "Datoteke, ki jih hranite prek te aplikacije: {{used}}",
       "storedOf": "Datoteke, ki jih hranite prek te aplikacije: {{used}} od {{limit}}"
@@ -309,7 +314,10 @@
       "myZone": "vaš časovni pas",
       "failed": "Razporeda ni bilo mogoče spremeniti",
       "cron": {
-        "minutes": "vsakih {{count}} minut",
+        "minutes_one": "vsako {{count}} minuto",
+        "minutes_two": "vsaki {{count}} minuti",
+        "minutes_few": "vsake {{count}} minute",
+        "minutes_other": "vsakih {{count}} minut",
         "hourly": "vsako uro ob :{{minute}}",
         "daily": "vsak dan ob {{time}}",
         "weekdays": "vsak delavnik ob {{time}}",
@@ -328,6 +336,7 @@
     "busy": "Strežnik je zaseden, zato se aplikacija ni odprla. Poskusite znova čez trenutek.",
     "mark": "Aplikacija",
     "actionDone": "Izvedba »{{name}}« je končana ({{app}})",
+    "actionGoesOn": "Nadaljuj „{{name}}“ v {{app}}",
     "actionRunning": "Izvajanje »{{name}}«…",
     "actionRunningDismiss": "Zapri",
     "stopped": "Ta aplikacija je trenutno ustavljena. Znova jo lahko zažene le skrbnik.",
@@ -345,6 +354,8 @@
     "closeUnsavedDetail": "Spremembe, ki ste jih tukaj naredili od zadnjega shranjevanja, bodo izgubljene.",
     "closeWithoutSaving": "Zapri brez shranjevanja",
     "editingEnded": "Te strani ne morete več urejati, zato se spremembe tukaj ne bodo shranile.",
+    "pageLocked": "Ta stran je zaklenjena, zato spremembe tukaj ne bodo shranjene. Za urejanje jo odklenite v razdelku »Zaklenjeno« na vrhu strani.",
+    "pageLockedKept": "Ta stran je bila zaklenjena, zato vaše spremembe niso bile shranjene. Odklenite jo v razdelku »Zaklenjeno« na vrhu strani in znova shranite ali prenesite, kar ste želeli shraniti.",
     "appGone": "Ta aplikacija je bila odstranjena s strežnika, zato tukajšnjih sprememb ni mogoče shraniti. Shranite v aplikaciji, da jih prenesete kot datoteko.",
     "appGoneKept": "Ta aplikacija je bila odstranjena s strežnika, zato tukajšnjih sprememb ni mogoče shraniti. Kar ste poskušali shraniti, lahko prenesete kot datoteko.",
     "downloadEdits": "Prenesi kot datoteko",
@@ -407,12 +418,18 @@
     "url": "Vnesite celoten URL, ki se začne s http:// ali https://.",
     "atLeast": "Vnesite {{min}} ali več.",
     "atMost": "Vnesite {{max}} ali manj.",
-    "tooShort": "Vnesite vsaj {{count}} znakov.",
+    "tooShort_one": "Vnesite vsaj {{count}} znak.",
+    "tooShort_two": "Vnesite vsaj {{count}} znaka.",
+    "tooShort_few": "Vnesite vsaj {{count}} znake.",
+    "tooShort_other": "Vnesite vsaj {{count}} znakov.",
     "check": "Preverite vnesene podatke."
   },
   "dontAskAgain": "Ne vprašaj več",
   "listNames": {
     "two": "{{first}} in {{second}}",
-    "more": "{{first}} in {{others}} drugih"
+    "more_one": "{{first}} in še {{count}} drug",
+    "more_two": "{{first}} in še {{count}} druga",
+    "more_few": "{{first}} in še {{count}} drugi",
+    "more_other": "{{first}} in še {{count}} drugih"
   }
 }

@@ -108,7 +108,7 @@ import { useDrawnPage, useDrawnPageSync } from "./useDrawnPage";
 import { localBodySearch } from "./localBodySearch";
 import { useProductTopNotice } from "./useProductTopNotice";
 import { usePendingShareLinkJoin } from "./usePendingShareLinkJoin";
-import { useDatabasePageLocks } from "./databasePageLocks"; import { AuthenticatedPageEditor, usePageEditorMoveContext } from "./AuthenticatedPageArea";
+import { useDatabasePageLocks } from "./databasePageLocks"; import { AuthenticatedPageEditor } from "./AuthenticatedPageArea"; import { useEditorPageMenu, usePageEditorMoveContext } from "./editorPageMenu";
 import { workspacePageListsOf } from "@/lib/pageIndex";
 
 // What the first screen does not draw — routes other than a page, dialogs,
@@ -202,12 +202,9 @@ export default function AuthenticatedProduct({
   const noWorkspaceOffer = useNoWorkspaceOffer(session, data.snapshotRevision > 0 && data.workspaces.length === 0);
   const linkAsked = usePageLinkRoute(session, pathname, data.pages, listSettled);
   const { databaseFavorites, setDatabaseFavorite } = useDatabaseFavorites({ data, refresh, session, setData });
-  const { favoritePageIds, pageFavoriteService } = usePageFavorites({
-    data,
-    refresh,
-    session,
-    setData,
-  });
+  const { favoritePageIds, pageFavoriteService } = usePageFavorites({ data, refresh, session, setData });
+  // Every body's page blocks' menus do what the page menu does (editorPageMenu.ts); its actions are read below.
+  const editorPageMenu = useEditorPageMenu(favoritePageIds, pageFavoriteService, () => pageMenuActions);
   const route = routeInfoFromPath(pathname);
   const settingsWindow = useSettingsWindow(pathname, data.snapshotRevision > 0);
   openSettingsImport.current = (source, destination) => settingsWindow.open("import", { importSource: source, importPlace: destination ?? undefined });
@@ -300,9 +297,9 @@ export default function AuthenticatedProduct({
     workspaceWidePageIds: data.workspaceWidePageIds, organizationId: selectedWorkspace?.organizationId, workspaceId: selectedWorkspace?.id, session, setData, onStatus: announce, refreshPages, recordDateCommand,
     openImport: (destination: ImportDestination) => openImport("file", destination), mutationOutbox: pageMutationOutbox,
     workspacePeople: peopleWorkspaceId ? (signal: AbortSignal) => loadWorkspacePeople(session, peopleWorkspaceId, signal) : undefined,
-    databaseFavorites, setDatabaseFavorite, inlineDatabases: data.inlineDatabases,
+    databaseFavorites, setDatabaseFavorite, inlineDatabases: data.inlineDatabases, pageLinks: data.pageLinks, pageMenu: editorPageMenu,
   }), [
-    databaseFavorites, setDatabaseFavorite, data.inlineDatabases,
+    databaseFavorites, setDatabaseFavorite, data.inlineDatabases, data.pageLinks, editorPageMenu,
     data.pages, data.sharedPageIds, data.workspaceWidePageIds, data.workspaces, openImport, pageMutationOutbox, peopleWorkspaceId, refreshPages, session,
     selectedWorkspace?.id, selectedWorkspace?.organizationId, selectedWorkspaceTreePages, setData, announce, recordDateCommand,
   ]);
@@ -447,7 +444,7 @@ export default function AuthenticatedProduct({
     void openStartPage(workspace, openWorkspaceHome);
   }
 
-  const moveContext = usePageEditorMoveContext(editorBridge, favoritePageIds, pageMenuActions, pageFavoriteService);
+  const moveContext = usePageEditorMoveContext(editorBridge, editorPageMenu);
   const renderPageEditor = (page: Page, pickGraph: (graph: ContentGraph) => ContentGraph, onlyBlockId?: string) => (
     <AuthenticatedPageEditor page={page} pickGraph={pickGraph} onlyBlockId={onlyBlockId} body={pageBody} pages={data.pages} session={session} graphStore={graphStore}
       lockedForMe={pageLock.lockedForMe} suggesting={suggesting} databasePageLock={databasePageLock} inlineDatabaseBlockId={inlineDatabase?.block.id} moveContext={moveContext} />);
@@ -557,7 +554,7 @@ export default function AuthenticatedProduct({
             />
           </Suspense>}</WithProductWindow>}
           <AuthenticatedSettingsWindow settingsWindow={settingsWindow} session={session} onSession={onSession}
-            localLockSettings={localLockSettings} workspace={selectedWorkspace} workspaces={data.workspaces}
+            localLockSettings={localLockSettings} workspace={selectedWorkspace} workspaces={data.workspaces} workspacesRead={data.snapshotRevision > 0}
             refresh={() => refresh(session)} onWorkspaceChange={mergeWorkspace} administrator={administrator}
             onWorkspaceDeleted={deletedWorkspaces.leaveDeleted} />
           <WithProductWindow store={shortcutsWindowStore}>{(shortcuts) => shortcuts && (
@@ -596,7 +593,7 @@ export default function AuthenticatedProduct({
           creatingPage={creatingPage}
           onCreatePage={(teamspaceId, options) => void createRootPage(teamspaceId, options)}
           loadDatabaseSources={loadAddDatabaseSources}
-          onCreateRootPage={(database, place) => createRootPage(place?.teamspaceId, { open: "asker", database, title: place?.title, databaseChoice: place?.databaseChoice })}
+          onCreateRootPage={(database, place) => createRootPage(place?.teamspaceId, { open: "asker", database, title: place?.title, databaseChoice: place?.databaseChoice, atEnd: place?.atEnd })}
           onCreateSubpage={sidebarPageTree.createSubpage}
           onDuplicatePage={pageMenuActions.duplicatePage}
           onFavoriteChange={(pageId, favorite) => pageFavoriteService.setFavorite(pageId, favorite).then(() => undefined)}

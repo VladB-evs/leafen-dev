@@ -16,10 +16,12 @@ import (
 // person can't sign in or hear of anything until unsuspended, while their
 // content, comments and the connections they set up stay as they are and
 // others may still share pages with them and add them to workspaces. In
-// Leafen their sessions end, their personal access tokens and AI connections
-// stop and no notification email or digest reaches them; a connection,
-// which answers as its own bot, goes on. An organization lifts only its own
-// suspension, even once the person's email leaves its domains.
+// Leafen every way they had in ends — their sessions, personal access tokens
+// and AI connections, none of which comes back when the suspension is lifted
+// (internal/app/account_access_end.go) — and no notification email or digest
+// reaches them; a connection, which answers as its own bot, goes on. An
+// organization lifts only its own suspension, even once the person's email
+// leaves its domains.
 
 func suspendOrganizationManagedUser(event *core.RequestEvent) error {
 	authorization, ok := authorizeManagedUsers(event)
@@ -54,7 +56,8 @@ func suspendOrganizationManagedUser(event *core.RequestEvent) error {
 		if changed, err := result.RowsAffected(); err != nil || changed == 0 {
 			return err
 		}
-		revoked, err := leafen.RevokeAllBrowserSessionsCount(txApp, userID)
+		// Every way in ends, its AI connections too, and none comes back when the suspension is lifted.
+		revoked, err := leafen.EndAccountAccess(txApp, userID)
 		if err != nil {
 			return err
 		}

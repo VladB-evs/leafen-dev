@@ -31,7 +31,7 @@
     "donut": "Donat",
     "number": "Angka"
   },
-  "dateRangeDays": "{{count}} hari",
+  "dateRangeDays_other": "{{count}} hari",
   "empty": "Kosong",
   "legend": "Legenda bagan",
   "missingProperty": "properti tersimpan",

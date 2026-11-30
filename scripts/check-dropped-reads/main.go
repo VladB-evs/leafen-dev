@@ -208,7 +208,10 @@ func (known *set) settle(all []*function) {
 
 // direct is whether a body reads, and whether it writes, by its own calls or
 // the package's functions it calls (closures included: what they do, the body
-// does when it calls them).
+// does when it calls them). A method is known by its name alone, the same way
+// reads knows a flagged call: a call of it reads only when every method so
+// named reads — one type's set reaching the database does not make every
+// caller of another type's set a read — and writes when any of them writes.
 func (known *set) direct(body *ast.BlockStmt) (reads, writes bool) {
 	ast.Inspect(body, func(node ast.Node) bool {
 		call, ok := node.(*ast.CallExpr)
@@ -221,13 +224,18 @@ func (known *set) direct(body *ast.BlockStmt) (reads, writes bool) {
 		if known.directRead(call) {
 			reads = true
 		}
-		for _, callee := range known.callees(call) {
-			if known.reading[callee] {
-				reads = true
+		callees := known.callees(call)
+		every := len(callees) > 0
+		for _, callee := range callees {
+			if !known.reading[callee] {
+				every = false
 			}
 			if known.writing[callee] {
 				writes = true
 			}
+		}
+		if every {
+			reads = true
 		}
 		return true
 	})

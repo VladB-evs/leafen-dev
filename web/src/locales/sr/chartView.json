@@ -31,7 +31,9 @@
     "donut": "Прстен",
     "number": "Број"
   },
-  "dateRangeDays": "{{count}} дана",
+  "dateRangeDays_one": "{{count}} дан",
+  "dateRangeDays_few": "{{count}} дана",
+  "dateRangeDays_other": "{{count}} дана",
   "empty": "Празно",
   "legend": "Легенда графикона",
   "missingProperty": "сачувано својство",

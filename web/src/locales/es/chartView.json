@@ -31,7 +31,9 @@
     "donut": "Anillo",
     "number": "Número"
   },
-  "dateRangeDays": "{{count}} días",
+  "dateRangeDays_one": "{{count}} día",
+  "dateRangeDays_many": "{{count}} días",
+  "dateRangeDays_other": "{{count}} días",
   "empty": "Vacío",
   "legend": "Leyenda del gráfico",
   "missingProperty": "la propiedad guardada",

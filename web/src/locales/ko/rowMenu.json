@@ -47,8 +47,6 @@
     "duplicateWithContent": "콘텐츠 포함 복제",
     "duplicateWithoutContent": "콘텐츠 제외 복제",
     "duplicateToPrivate": "개인 페이지로 복제",
-    "duplicateToWorkspace": "페이지 복제",
-    "duplicateTo": "복제 대상",
     "unlockForMe": "잠금 해제",
     "lockForMeAgain": "나에게도 다시 잠금",
     "suggestEdits": "편집 제안",
@@ -64,6 +62,12 @@
     "beta": "베타",
     "readLog": "열람 기록",
     "send": "보내기"
+  },
+  "dimmed": {
+    "copyContents": "전체 허용 권한이 없는 게스트는 이 페이지의 내용을 복사할 수 없습니다.",
+    "export": "전체 허용 권한이 없는 게스트는 이 페이지를 내보낼 수 없습니다.",
+    "move": "이 페이지를 옮기려면 전체 허용 권한이 있어야 합니다.",
+    "trash": "이 페이지를 휴지통으로 보내려면 상위 페이지를 편집할 수 있어야 합니다."
   },
   "customize": {
     "pageComments": "페이지 댓글",
@@ -90,6 +94,8 @@
     "subscribedRepliesAndMentions": "답글과 @멘션 구독",
     "copiedLink": "클립보드에 페이지 링크 복사됨",
     "couldntChangeIcon": "아이콘을 바꾸지 못했습니다",
+    "couldntChangeCover": "커버를 바꾸지 못했습니다",
+    "couldntChangePageStyle": "페이지 스타일을 바꾸지 못했습니다",
     "couldntCopyLink": "링크를 복사하지 못했습니다",
     "couldntUpdateFavorites": "즐겨찾기를 업데이트하지 못했습니다",
     "couldntDuplicatePage": "페이지를 복제하지 못했습니다",
@@ -160,6 +166,7 @@
     "removeTitle": "{{name}} 제거",
     "removeDetail": "{{name}} 연결이 이 페이지에서 끊어집니다. 계속할까요?",
     "removeConfirm": "확인",
+    "added": "{{name}}을(를) 이 페이지와 하위 페이지에 연결했습니다.",
     "unlinkInheritedTitle": "{{name}} 연결을 끊고 상위 페이지의 공유 설정에서 떼어 낼까요?",
     "unlinkInheritedDetail": "이 페이지는 상위 페이지의 공유 설정을 더 이상 따르지 않고 따로 설정을 갖게 됩니다. 관리자는 나중에 상위 페이지의 설정을 복원할 수 있습니다.",
     "unlinkInheritedConfirm": "연결 해제 및 링크 해제하기",

@@ -15,6 +15,7 @@
   "edited": "(muokattu)",
   "replyCount_one": "{{count}} vastaus",
   "replyCount_other": "{{count}} vastausta",
-  "replyCountMore": "{{count}}+ vastausta",
+  "replyCountMore_one": "{{count}}+ vastausta",
+  "replyCountMore_other": "{{count}}+ vastausta",
   "discussion": "Keskustelu"
 }

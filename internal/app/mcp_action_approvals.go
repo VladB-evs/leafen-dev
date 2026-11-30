@@ -91,7 +91,7 @@ func mcpActionFamily(operation string) string {
 		ends("/owner-transfer"):
 		return "members"
 	case strings.Contains(path, "/access-requests/") || ends("/permissions", "/public-mutations", "/share-inheritance",
-		"/app-connections", "/agent-grant-scope", "/page-rules", "/access", "/page-guest-links"):
+		"/app-connections", "/agent-grant-scope", "/page-rules", "/access", "/page-guest-links", "/my-guest-links"):
 		return "sharing"
 	}
 	return ""
@@ -112,16 +112,36 @@ func mcpActionAuthority(event *core.RequestEvent, key userKeyAuthority) mcpAutho
 	return authority
 }
 
+// What a token's switch asks about, as its person reads it — what the screen
+// confirms because it can't be taken back — and what it doesn't, which an
+// agent's person could take for the same: an account's or a backup's making
+// and an app's install go ahead, as the screen asks nothing for them, while
+// the safeguards over what an app may do are asked every time. Said alike in every ask and
+// in the switch's own question (mcp_token_hand_over.go); the asked, kind by
+// kind, in mcp_asked_kinds.go.
+var (
+	mcpAskedActionsKo = mcpAskedActions(0)
+	mcpAskedActionsEn = mcpAskedActions(1)
+)
+
+const (
+	mcpUnaskedActionsKo = "계정·백업 만들기와 앱 설치는 묻지 않습니다."
+	mcpUnaskedActionsEn = "Making an account or a backup, or installing an app, doesn’t ask."
+)
+
 var (
 	mcpActionAskDo      = mcpWords{"에이전트가 리펜에서 이 작업을 하려고 합니다: ", "An agent wants to do this in Leafen: "}
 	mcpActionAskDoFinal = mcpWords{"에이전트가 리펜에서 되돌릴 수 없는 작업을 하려고 합니다: ", "An agent wants to do this in Leafen, and it can’t be undone: "}
-	mcpActionAskEffect  = mcpWords{"이 MCP 토큰은 ‘모두 맡기기(묻지 않음)’가 꺼져 있어 영구 삭제, 공유·공개·권한 바꾸기, 멤버·게스트 바꾸기, 계정·백업·조직 관리를 하기 전에 묻습니다.",
-		"This MCP token asks before deleting for good, changing sharing, publishing, permissions, members or guests, and managing accounts, backups or the organization, as its “Hand it all over (don’t ask)” is off."}
+	mcpActionAskEffect  = mcpWords{"이 MCP 토큰은 ‘모두 맡기기(묻지 않음)’가 꺼져 있어 " + mcpAskedActionsKo + "를 하기 전에 묻습니다. " + mcpUnaskedActionsKo,
+		"This MCP token asks before " + mcpAskedActionsEn + ", as its “Hand it all over (don’t ask)” is off. " + mcpUnaskedActionsEn}
+	// The same for an agent connection, which isn't an MCP token: told it was one, its person looked for a token they never made.
+	mcpActionAskEffectAgent = mcpWords{"이 에이전트 연결은 ‘모두 맡기기(묻지 않음)’가 꺼져 있어 " + mcpAskedActionsKo + "를 하기 전에 묻습니다. " + mcpUnaskedActionsKo,
+		"This agent connection asks before " + mcpAskedActionsEn + ", as its “Hand it all over (don’t ask)” is off. " + mcpUnaskedActionsEn}
 	mcpActionAskForHour = mcpWords{"이 연결에서 이 작업을 1시간 동안 묻지 않고 합니다.", "This connection does this action without asking for an hour."}
 	// The fields a request sends as they already are, counted after what it changes.
 	mcpActionAskUnchanged = mcpWords{"그대로 두는 칸: %d개", "Fields left as they are: %d"}
 	// A route asked every time, however the token is set: an administrator's safeguard.
-	mcpActionAskEffectEveryTime = mcpWords{"관리자 안전장치라 에이전트가 바꿀 때는 ‘모두 맡기기’를 켠 토큰이어도 언제나 사람에게 묻습니다.",
+	mcpActionAskEffectEveryTime = mcpWords{"관리자 안전장치라 에이전트가 바꿀 때는 ‘모두 맡기기’를 켜 두었어도 언제나 사람에게 묻습니다.",
 		"This is an administrator’s safeguard: an agent changing it always asks its person, even with “Hand it all over” on."}
 	// What a yes lets happen, for a route asked every time that says more.
 	mcpActionAskEffects = func() map[string]mcpWords {
@@ -198,6 +218,9 @@ func requireMCPActionApproval(event *core.RequestEvent, key userKeyAuthority, ru
 		}
 	}
 	ask := mcpActionAsk(app, current, authority.owner(), operation, preview)
+	if authority.Agent {
+		ask.Effect = mcpActionAskEffectAgent.in(ask.Language)
+	}
 	if rule.everyTime {
 		ask.Effect, ask.ForHour = mcpActionAskEffectEveryTime.in(ask.Language), ""
 		if effect, found := mcpActionAskEffects[operation]; found {

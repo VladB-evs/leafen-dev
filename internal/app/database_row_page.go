@@ -70,6 +70,8 @@ type databaseRowPageAuthority struct {
 	TrashRootID string `db:"trash_root_id"`
 	// A template opened as a row page (database_template_row_page.go).
 	Template bool `db:"template"`
+	// mover is whom a move of the row is for (database_move_lock.go).
+	mover databaseMover
 }
 
 type databaseRowPageCursor struct {

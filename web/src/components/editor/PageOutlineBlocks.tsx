@@ -4,6 +4,7 @@ import { PageIconGlyph } from "@/components/page/PageIcon";
 import { databasePageHref } from "@/lib/databasePageLink";
 import { PageTitleText } from "@/components/page/TitleWithCustomEmoji";
 import { pushRoute } from "@/lib/router";
+import { ownWords } from "@/lib/textDirection";
 import { blockItemText } from "./blockItemLabels";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { PageOutlineLink, usePageOutlineNavigation } from "./usePageOutlineNavigation";
@@ -23,7 +24,7 @@ export function BreadcrumbBlock({ adapter, block }: { adapter?: NativeEditorGrap
   if (pages.length === 0) {
     const segments = Array.isArray(block.content.segments) ? block.content.segments.map(String) : [];
     return <nav className={styles.breadcrumbBlock} aria-label={blockItemText("breadcrumb.label")}>{segments.length ? segments.map((segment, index) => (
-      <span className={styles.breadcrumbSegment} key={`${segment}-${index}`}><span className={styles.breadcrumbItem}>{segment}</span>
+      <span className={styles.breadcrumbSegment} key={`${segment}-${index}`}><span className={styles.breadcrumbItem} {...ownWords()}>{segment}</span>
         {index < segments.length - 1 ? <span className={styles.breadcrumbSeparator}>/</span> : null}</span>
     )) : <span className={styles.breadcrumbEmpty}>{blockItemText("breadcrumb.empty")}</span>}</nav>;
   }
@@ -44,7 +45,7 @@ export function BreadcrumbBlock({ adapter, block }: { adapter?: NativeEditorGrap
         <PageIconGlyph page={{ icon: page.icon, iconType: page.iconType, workspaceId: page.workspaceId }} size={16} fallback="none" /></span> : null;
       return <span key={page.id} className={styles.breadcrumbSegment}>
         <a className={styles.breadcrumbItem} data-current={last ? "true" : undefined} data-has-icon={icon ? "true" : undefined}
-          href={databasePageHref(page, userId)} onClick={(event) => open(databasePageHref(page, userId), event)}>{icon}<span><PageTitleText page={page} /></span></a>
+          href={databasePageHref(page, userId)} onClick={(event) => open(databasePageHref(page, userId), event)}>{icon}<span {...ownWords()}><PageTitleText page={page} /></span></a>
         {last ? null : <span className={styles.breadcrumbSeparator}>/</span>}
       </span>;
     })}

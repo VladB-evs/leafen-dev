@@ -324,7 +324,7 @@ func populateMCPCommentMention(
 		if err != nil {
 			return mcpInvalid("that user ID isn't one notion-get-users gives")
 		}
-		person, found, err := loadNotionUserDirectoryUser(app, actorID, workspaceID, internalID)
+		person, found, err := mcpPersonAsReader(app, authority, workspaceID, internalID)
 		if err != nil || !found {
 			return mcpInvalid("that user isn't in this workspace")
 		}

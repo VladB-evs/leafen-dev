@@ -13,12 +13,12 @@
   "hoursAgo_other": "{{count}} ម៉ោងមុន",
   "daysAgo_other": "{{count}} ថ្ងៃមុន",
   "now": "អម្បាញ់មិញ",
-  "minutesShort": "{{count}} នាទី",
-  "hoursShort": "{{count}} ម៉ោង",
-  "daysShort": "{{count}} ថ្ងៃ",
+  "minutesShort_other": "{{count}} នាទី",
+  "hoursShort_other": "{{count}} ម៉ោង",
+  "daysShort_other": "{{count}} ថ្ងៃ",
   "createdAt": "បានបង្កើត {{date}}",
-  "libraryMinutesAgo": "{{count}} នាទីមុន",
-  "libraryHoursAgo": "{{count}} ម៉ោងមុន",
-  "libraryDaysAgo": "{{count}} ថ្ងៃមុន",
-  "libraryWeeksAgo": "{{count}} សប្តាហ៍មុន"
+  "libraryMinutesAgo_other": "{{count}} នាទីមុន",
+  "libraryHoursAgo_other": "{{count}} ម៉ោងមុន",
+  "libraryDaysAgo_other": "{{count}} ថ្ងៃមុន",
+  "libraryWeeksAgo_other": "{{count}} សប្តាហ៍មុន"
 }

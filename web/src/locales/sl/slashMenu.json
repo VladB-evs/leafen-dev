@@ -18,7 +18,10 @@
     "Apps": "Aplikacije"
   },
   "itemStatus": "{{label}}, {{position}} od {{total}}. Za vstavitev pritisnite Enter.",
-  "listStatus": "Na voljo je {{total}} blokovnih ukazov",
+  "listStatus_one": "Na voljo je {{count}} blokovni ukaz.",
+  "listStatus_two": "Na voljo sta {{count}} blokovna ukaza.",
+  "listStatus_few": "Na voljo so {{count}} blokovni ukazi.",
+  "listStatus_other": "Na voljo je {{count}} blokovnih ukazov.",
   "noBlocks": "Ni najdenih blokov",
   "noBlocksFor": "Za „{{query}}“ ni najdenih blokov.",
   "inlineEmoji": "Emoji",

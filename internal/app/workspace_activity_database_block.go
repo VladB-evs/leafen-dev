@@ -46,7 +46,11 @@ func retractWorkspaceActivityDatabaseStart(app core.App, page *core.Record, acto
 // 2026-11-16: the database's name opens /p/〈its block〉, a view's /p/〈its
 // block〉?v=〈view〉, never the page holding it): the container on the page
 // the line is read from that holds the view, or the source, its own
-// database before a linked one. A full-page database is its page, so none.
+// database before one that shows it from there: a linked database, or the
+// tab of another database of its own sources that shows it as a linked
+// member (one with its source's container named), as Notion's line about a
+// source names the database it is a source of. A full-page database is its
+// page, so none.
 func workspaceActivityDatabaseBlock(app core.App, entityType, entityID, sourceID string, holder *core.Record) (string, error) {
 	if holder == nil || holder.GetString("kind") == pageKindDatabase {
 		return "", nil
@@ -66,7 +70,7 @@ func workspaceActivityDatabaseBlock(app core.App, entityType, entityID, sourceID
 			SELECT [[container]].[[block_id]] FROM {{leafen_database_container_sources}} [[place]]
 			JOIN {{leafen_database_containers}} [[container]] ON [[container]].[[id]]=[[place]].[[container_id]]
 			WHERE [[place]].[[data_source_id]]={:source} AND [[place]].[[page_id]]={:page}
-			ORDER BY [[container]].[[kind]]='linked', [[container]].[[position]], [[container]].[[id]]
+			ORDER BY [[container]].[[kind]]='linked' OR [[place]].[[source_container_id]]!='', [[container]].[[position]], [[container]].[[id]]
 			LIMIT 1
 		`).Bind(dbx.Params{"source": sourceID, "page": holder.Id}).Row(&blockID)
 	default:

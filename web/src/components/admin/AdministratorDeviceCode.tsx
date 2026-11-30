@@ -5,9 +5,12 @@ import { api } from "../../api";
 import type { Session } from "../../types";
 import { readAndFollow } from "@/lib/followAcrossTabs";
 import { useQRCode } from "@/lib/useQRCode";
+import { LocalAddressHint } from "@/components/product/LocalAddressHint";
+import { styles } from "../account/accountSettingsStyles";
 import devices from "../account/AccountDevices.module.css";
 import { administratorUserStyles as userStyles } from "./administratorUserManagementStyles";
 import { useCopyNotice } from "@/lib/copyNotice";
+import { leftOnServer } from "@/lib/serverClock";
 
 /**
  * A member's one-time device code an administrator made
@@ -17,12 +20,17 @@ import { useCopyNotice } from "@/lib/copyNotice";
  * sentence in small type and broke at its hyphen). Once a device of
  * that account comes in, or the ten minutes pass, the code is no longer
  * shown as one to use (2026-10-26: it stayed after the member came in).
+ * The same shows a new or reset account's link to choose its password
+ * (link: a week long, mailed to the account too where the server sends mail;
+ * administrator_account_links.go).
  */
-export function AdministratorDeviceCode({ session, accountId, label, code }: {
+export function AdministratorDeviceCode({ session, accountId, label, code, link = false, mailed = false }: {
   session: Session;
   accountId: string;
   label: string;
   code: AccountDeviceCode;
+  link?: boolean;
+  mailed?: boolean;
 }) {
   const { t } = useTranslation("serverConsole");
   const copy = useCopyNotice();
@@ -44,14 +52,14 @@ export function AdministratorDeviceCode({ session, accountId, label, code }: {
         else if ((value as string[]).some((id) => !seen?.has(id))) setState("used");
       });
     // The code ends when it expires, asked or not.
-    const ends = window.setTimeout(() => setState((current) => current === "waiting" ? "expired" : current), Math.max(0, code.expiresAt - Date.now()));
+    const ends = window.setTimeout(() => setState((current) => current === "waiting" ? "expired" : current), Math.max(0, leftOnServer(code.expiresAt)));
     return () => { stop(); window.clearTimeout(ends); controller.abort(); };
   }, [state, code.expiresAt, session, accountId]);
 
   if (state !== "waiting") {
     return (
       <div className={userStyles.notice} data-tone="neutral" data-administrator-device-code={state} role="status">
-        {t(state === "used" ? "users.deviceCodeUsed" : "users.deviceCodeExpired", { email: label })}
+        {t(state === "used" ? (link ? "users.firstLinkUsed" : "users.deviceCodeUsed") : (link ? "users.firstLinkExpired" : "users.deviceCodeExpired"), { email: label })}
       </div>
     );
   }
@@ -61,7 +69,8 @@ export function AdministratorDeviceCode({ session, accountId, label, code }: {
         {picture ? <img src={picture} alt={t("users.deviceCodeQRAlt")} width={176} height={176} /> : null}
       </div>
       <div className={devices.addDeviceSteps}>
-        <p>{t("users.deviceCodeIssued", { email: label })}</p>
+        <p>{t(link ? "users.firstLinkIssued" : "users.deviceCodeIssued", { email: label })}</p>
+        {link && mailed ? <p>{t("users.firstLinkMailed", { email: label })}</p> : null}
         <code className={devices.addDeviceCode}>{code.code}</code>
         {code.url ? (
           <div>
@@ -70,6 +79,8 @@ export function AdministratorDeviceCode({ session, accountId, label, code }: {
             </button>
           </div>
         ) : null}
+        {/* What can open the code's link: a local address, or a quick tunnel's that changes each time Leafen starts. */}
+        {code.url ? <LocalAddressHint session={session} address={code.url} className={styles.organizationMeta} /> : null}
       </div>
     </div>
   );

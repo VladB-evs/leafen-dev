@@ -20,25 +20,29 @@ export { useSetupStart } from "./SetupCodePlace";
  * that prints only it, where to click on a NAS or a desktop — or the words
  * to ask an agent for it (no person is sent to read the server's log for it).
  * Typing the code is one of the other ways. A server
- * on a hosting platform it knows has no home network around it
- * (2026-11-27): the setup link is the way, where that platform shows it, in
- * its words. A server given a code at its start shows the code field
+ * on a hosting platform it knows has no home network around it: the setup
+ * link is the way, where that platform shows it, in
+ * its words. So it is in a container whose port mapping hides who comes,
+ * past the first twelve hours: it can't tell its own network from the
+ * internet, so the screen says that, not "open it from your network", and
+ * where the setup link shows. A server given a code at its start shows the code field
  * instead (SetupCodePlace.tsx). Leafen's own screen: Notion has no server to set up.
  */
 export function SetupOutsideGuide({ onEnterCode }: { onEnterCode(): void }) {
   const { t } = useTranslation("authGate");
   const home = useSeenSetupStatus()?.homeAddress ?? "";
-  const { platform } = useSetupStart();
+  const { platform, addressHidden } = useSetupStart();
+  const linkWay = platform !== "" || addressHidden;
   return (
-    <div className={styles.form} data-setup-outside={platform || "home"}>
+    <div className={styles.form} data-setup-outside={platform || (addressHidden ? "hidden" : "home")}>
       <div className={styles.notice}>
         <strong>{t("setupOutsideTitle")}</strong>
-        <p>{t(platform ? "setupPlatformLinkBody" : "setupOutsideBody")}</p>
-        {home ? <p data-setup-home-address>{t("setupOutsideHome")} <a href={home}>{home}</a></p> : null}
+        <p>{t(platform ? "setupPlatformLinkBody" : addressHidden ? "setupHiddenLinkBody" : "setupOutsideBody")}</p>
+        {home && !linkWay ? <p data-setup-home-address>{t("setupOutsideHome")} <a href={home}>{home}</a></p> : null}
       </div>
-      <section className={guide.away} aria-labelledby={platform ? undefined : "setup-outside-away"}>
-        {platform ? null : <h2 id="setup-outside-away" className={guide.head}>{t("setupOutsideAwayTitle")}</h2>}
-        {platform ? <p>{t("setupPlatformLinkWhere")}</p> : (
+      <section className={guide.away} aria-labelledby={linkWay ? undefined : "setup-outside-away"}>
+        {linkWay ? null : <h2 id="setup-outside-away" className={guide.head}>{t("setupOutsideAwayTitle")}</h2>}
+        {linkWay ? <p>{t("setupPlatformLinkWhere")}</p> : (
           <>
             <p>{t("setupLinkInWindow")}</p>
             <p>{t("setupLinkAgain")}</p>

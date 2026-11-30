@@ -81,6 +81,10 @@ type contentGraphMutationHooks struct {
 	WorkspaceImportReplaceJobID    string
 	WorkspaceImportReplaceRollback bool
 	AllowBlockUpdateBeforeDelete   bool
+	// StoredFiles marks a write of files the server holds itself: a history's
+	// restore or revert of what a version kept, a Notion import's recovered
+	// file, kept as the workspace owner's.
+	StoredFiles bool
 	// StoredBlocks marks a change bringing back blocks as they were stored —
 	// an export's import, a trash entry's restore, a history revert — whose
 	// blocks a write left under a synced copy before 2026-11-21 come back
@@ -129,6 +133,11 @@ type contentGraphMutationHooks struct {
 	// discussion left on them (comment_cell_anchors.go): the page's and its
 	// rows' histories keep it as no edit (pageHistoryVersionCommentMarks).
 	CommentMarks bool
+	// KeepsEditTime marks a block taken out of a page or brought back from the
+	// trash through the Notion-compatible API, a request doing nothing else:
+	// the page's last edited time and editor stay as they were, a database
+	// page's and its table's too, as Notion's API leaves them (noteGraphPageEdited).
+	KeepsEditTime bool
 	// PagesMadeRows are the pages a change makes its database's pages as they
 	// are — a page's pages turned into its wiki's (wiki_database_job.go):
 	// none is made, so none is a made line in the workspace's updates
@@ -204,10 +213,14 @@ type contentGraphMutationPreparation struct {
 }
 
 // beforeOperations runs a change's steps just before its operations apply:
-// its check (CheckOperations), then its own step (BeforeApplyOperations).
+// the files it may give (checkGivenFiles), its check (CheckOperations), then
+// its own step (BeforeApplyOperations).
 func (hooks *contentGraphMutationHooks) beforeOperations(
 	app core.App, authorization pageAuthorization, doc *crdt.Doc, operations []graphOperation,
 ) error {
+	if err := hooks.checkGivenFiles(app, authorization, operations); err != nil {
+		return err
+	}
 	if hooks.CheckOperations != nil {
 		if err := hooks.CheckOperations(app, authorization, doc, operations); err != nil {
 			return err
@@ -217,4 +230,21 @@ func (hooks *contentGraphMutationHooks) beforeOperations(
 		return nil
 	}
 	return hooks.BeforeApplyOperations(app, authorization, doc, operations)
+}
+
+// checkGivenFiles holds a person's or an agent's change to the files they may
+// give (given_file_access.go). The system's own writes and those bringing
+// back what is stored — imports, restores, rewrites, mirrored relations —
+// name files checked where they came from or that the server brought, as a
+// form's answer names its own uploads.
+func (hooks *contentGraphMutationHooks) checkGivenFiles(
+	app core.App, authorization pageAuthorization, operations []graphOperation,
+) error {
+	if hooks.FormResponse || hooks.StoredFiles || hooks.AllowTrashedPage || hooks.StoredBlocks || hooks.PreserveRowEditStamps ||
+		hooks.LeafenOwn || hooks.MirrorsRelationPair || hooks.WorkspaceImportReplaceRollback ||
+		hooks.WorkspaceImportReplaceJobID != "" {
+		return nil
+	}
+	return checkGraphFileGives(app, authorization.Workspace.PrincipalID, authorization.Page.GetString("workspace"),
+		authorization.Page.Id, operations)
 }

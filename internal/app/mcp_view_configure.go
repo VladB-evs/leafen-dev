@@ -414,9 +414,9 @@ func (change *mcpViewConfigure) grouping(words *mcpViewWords, key string) error 
 			delete(config, "chartHiddenGroups")
 			delete(config, "chartGroupSort")
 		case "groupBy":
-			delete(config, "groupSort")
-			delete(config, "groupOrder")
-			delete(config, "hiddenGroups")
+			for _, setting := range mcpViewGroupingAfresh {
+				delete(config, setting)
+			}
 		case "subGroupBy":
 			// Another property's sub-groups start afresh, as a person's pick does.
 			delete(config, "subGroup")

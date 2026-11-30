@@ -4,8 +4,6 @@ package app
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -174,7 +172,7 @@ func appAgentSummary(app core.App, person string, usable usableApp) appAgentApp 
 	for _, action := range usable.Manifest.Actions {
 		if action.offeredToAgents() {
 			summary.Tools++
-			if action.RequiresApproval || action.Risk == "high" {
+			if action.asksBeforeOthersRun() {
 				summary.NeedApproval = append(summary.NeedApproval, action.Key)
 			}
 		}
@@ -209,7 +207,7 @@ func listAppAgentTools(app core.App, authority mcpAuthority, input appAgentTools
 			continue
 		}
 		tool := appAgentTool{Name: action.Key, Title: appEnglish(action.Name), Description: appEnglish(action.Description), RunsAs: action.RunAs,
-			Risk: action.Risk, RequiresApproval: action.RequiresApproval || action.Risk == "high", ExternalEffect: action.ExternalEffect}
+			Risk: action.Risk, RequiresApproval: action.asksBeforeOthersRun(), ExternalEffect: action.ExternalEffect}
 		if len(action.Input) > 0 {
 			_ = json.Unmarshal(action.Input, &tool.InputSchema)
 		}
@@ -281,36 +279,17 @@ func runAppAgentAction(ctx context.Context, app core.App, authority mcpAuthority
 	if input == nil {
 		input = map[string]any{}
 	}
-	// A high-risk action a person confirms on the app's screen an agent asks
-	// them for, as with an approval.
-	if action.Risk == "high" {
-		action.RequiresApproval = true
-	}
 	if err := validateAppActionInput(action, input); err != nil {
 		return appAgentCallOutput{}, fmt.Errorf("the input doesn't fit the tool: %w", err)
 	}
-	required, err := appApprovalRequired(app, usable.Install, action, authority.owner(), authority.ConnectionID, usable.TenancyKey)
+	canonical, _ := json.Marshal(input)
+	answer, err := askAppAgentAction(app, usable, action, authority, canonical, approval,
+		"call leafen_app_call again with the same input and approval set to %s.")
 	if err != nil {
 		return appAgentCallOutput{}, err
 	}
-	canonical, _ := json.Marshal(input)
-	digest := sha256.Sum256(canonical)
-	inputHash := hex.EncodeToString(digest[:])
-	if required {
-		// Asked by the agent inside the conversation (app_platform_agent_ask.go).
-		ask := appAgentAsk(app, usable, action, authority, canonical)
-		outcome, err := askPerson(appApprovalRequests{app: app, usable: usable, action: action, authority: authority, inputHash: inputHash,
-			input: canonical}, personAskCall{PassedOn: approval}, ask)
-		switch {
-		case err != nil:
-			return appAgentCallOutput{}, err
-		case outcome.Declined:
-			return appAgentCallOutput{Status: "declined"}, nil
-		case !outcome.Proceed:
-			message := personAskConversation(ask, "call leafen_app_call again with the same input and approval set to "+outcome.ID+".")
-			return appAgentCallOutput{Status: "approval_pending",
-				Approval: &appAgentPending{ApprovalID: outcome.ID, ExpiresAt: outcome.ExpiresAt, Ask: ask, Message: message}}, nil
-		}
+	if answer != nil {
+		return *answer, nil
 	}
 	personID := authority.owner()
 	if _, err := prepareAppForPerson(app, usable, personID); err != nil {
@@ -331,13 +310,7 @@ func runAppAgentAction(ctx context.Context, app core.App, authority mcpAuthority
 		run.Person = &person
 	}
 	output, runID, runErr := runAppWorkerFunction(ctx, app, usable.Install, usable.Manifest, run)
-	status := "ok"
-	if runErr != nil {
-		status = "failed"
-	}
-	if err := recordAppAudit(app, usable.Install, "agent-tool", personID, map[string]any{
-		"connection": authority.ConnectionID, "client": authority.ClientName, "tool": action.Key, "run": runID, "status": status,
-	}); err != nil {
+	if err := recordAppAgentRun(app, usable.Install, authority, action.Key, runID, personID, runErr); err != nil {
 		return appAgentCallOutput{}, err
 	}
 	if errors.Is(runErr, errAppWorkerBusy) {
@@ -361,6 +334,17 @@ func runAppAgentAction(ctx context.Context, app core.App, authority mcpAuthority
 		result.Output = decoded
 	}
 	return result, nil
+}
+
+// recordAppAgentRun keeps an agent's run of an action in the app's audit.
+func recordAppAgentRun(app core.App, install storedAppInstall, authority mcpAuthority, action, runID, personID string, runErr error) error {
+	status := "ok"
+	if runErr != nil {
+		status = "failed"
+	}
+	return recordAppAudit(app, install, "agent-tool", personID, map[string]any{
+		"connection": authority.ConnectionID, "client": authority.ClientName, "tool": action, "run": runID, "status": status,
+	})
 }
 
 // appAgentNoApp says why a name finds no app: one this connection would reach

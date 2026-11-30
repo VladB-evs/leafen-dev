@@ -4,7 +4,9 @@
   "cantMoveBlockHere": "Није могуће преместити блок овде",
   "copyViewLink": "Копирај линк ка приказу",
   "deletedBlock": "1 блок је избрисан",
-  "deletedBlocks": "Избрисани блокови: {{count}}",
+  "deletedBlocks_one": "Избрисан {{count}} блок",
+  "deletedBlocks_few": "Избрисана {{count}} блока",
+  "deletedBlocks_other": "Избрисано {{count}} блокова",
   "duplicateView": "Дуплирај приказ",
   "editIcon": "Уреди икону",
   "editLayout": "Уреди распоред",
@@ -136,6 +138,7 @@
   "image": {
     "caption": "Натпис слике",
     "closePreview": "Затвори преглед слике",
+    "closeKey": "Esc",
     "editLink": "Уреди линк",
     "invalidLink": "Налепите исправан линк до слике.",
     "preview": "Преглед слике",
@@ -168,7 +171,12 @@
     "cropFailed": "Није могуће исећи слику. Тренутна слика је задржана.",
     "loadFailed": "Слика није успела да се учита.",
     "notFound": "Недостаје датотека слике.",
-    "failedAt": "{{host}} (грешка {{status}})"
+    "failedAt": "{{host}} (грешка {{status}})",
+    "back": "Назад",
+    "next": "Даље",
+    "place_one": "{{position}} од {{count}}",
+    "place_few": "{{position}} од {{count}}",
+    "place_other": "{{position}} од {{count}}"
   },
   "media": {
     "audioCaption": "Натпис аудио записа",
@@ -223,6 +231,7 @@
     "openNamedInApp": "Отворите {{fileName}} у {{app}}",
     "previewNamed": "Преглед {{fileName}}",
     "previewDownload": "Преузми",
+    "previewDownloadDocument": "Преузмите датотеку",
     "previewFailed": "Овај документ не може да се прикаже овде. Преузмите га да бисте га отворили.",
     "previewUnavailable": "Није могуће учитати преглед",
     "previewUnavailableReason": "Ова датотека није учитана због грешке.",
@@ -232,6 +241,7 @@
     "previewAdded": "Додато на страницу",
     "previewAddFailed": "Није могуће додати на ту страницу",
     "previewAddNoAccess": "Није могуће додати: не можете да уређујете ту страницу",
+    "previewAddLocked": "Није могуће додати: та страница је закључана. Прво откључајте страницу преко опције „Закључано“ на врху странице.",
     "previewCurrentPage": "Тренутна страница",
     "previewNoPages": "Нема резултата",
     "previewNewPrivatePage": "Нова приватна страница",

@@ -8,7 +8,7 @@ import type { TextSpan } from "@/lib/types";
 import { clipboardHtmlForEngine } from "@/lib/clipboardHtml";
 import { LEAFEN_WORDS_MIME, readTextWithMime } from "@/lib/clipboard";
 import { EDITOR_CLIPBOARD_BOUNDS, EDITOR_PASTE_BOUNDS } from "./editorClipboardPolicy";
-import { parseInternalPastedBlocks, parsePastedHtml, parsePastedMarkdown, type PastedBlock } from "./markdownPaste";
+import { parseInlineMarkdown, parseInternalPastedBlocks, parsePastedHtml, parsePastedMarkdown, type PastedBlock } from "./markdownPaste";
 import { nativeTiptapBody } from "./nativeTiptapBody";
 import { nativeTiptapInstance, newNativeTiptapAttrs } from "./nativeTiptapIdentity";
 import { admitNativeTiptapClipboard, admitNativeTiptapSlice } from "./nativeTiptapPasteBudget";
@@ -63,11 +63,24 @@ function captionTakes(state: EditorState, slice: Slice) {
 }
 
 /**
- * What this paste read itself goes in as this, not as "paste": Tiptap's
- * Markdown paste rules then read only what ProseMirror pastes as it is, a
- * plain line, as Notion's (seen 2026-11-05: a plain "*ii*" line pasted there
- * is italic; its own HTML "<code>*c*</code>" keeps the asterisks, which here
- * became italic again on an empty line).
+ * The paste rules the body's editor runs (its enablePasteRules). A paste's
+ * Markdown is read once, by this paste's own reader, as Notion's paste reads
+ * it: a line's marks by pastedLine.ts, several lines' by markdownPaste.ts.
+ * Tiptap's bold, italic, strike and code rules read again what that reader
+ * left as words, by patterns of their own, and took the characters they
+ * matched: "*「重要」**を読む", "a * b * c", "x ~~ d ~~ y" and "a **(b)**c"
+ * pasted came in with marks and fewer stars or tildes (a drop of words ran
+ * the same rules), where Notion's paste keeps them as written (real ⌘V, seen
+ * 2026-11-29). The link rule stays: it links a mail address among pasted
+ * words ("write foo@example.com now"), as Notion's paste does (seen
+ * 2026-11-29).
+ */
+export const NATIVE_PASTE_RULES = ["link"];
+
+/**
+ * What this paste read itself goes in as this, not as "paste": the link
+ * paste rule then reads only what ProseMirror pastes as it is, never what
+ * the reader has read.
  */
 const READ_PASTE = "paste-read";
 
@@ -248,6 +261,19 @@ export const NativeTiptapClipboard = Extension.create<{ onRefused(error: RangeEr
           // "---" anywhere but an empty line is words that end as typing them would.
           if (read?.kind === "divider") { if (pasteDivider(view, read.rest, instance)) return true; typed = true; return false; }
           if (field) {
+            // Several lines of outside text in a cell or a caption have their
+            // Markdown read as a line's is, one line break between them, as
+            // Notion's cell takes them (seen 2026-11-29: "x **a** y⏎z *b*" bold
+            // and italic in one cell); the link rule links its addresses there,
+            // as Notion's (a mail address and "example.com", the same paste).
+            if (!internal.length && !html && text.trim()) {
+              const spans = parseInlineMarkdown(text.replace(/\r\n?/gu, "\n").replace(/\n+$/u, ""), EDITOR_PASTE_BOUNDS);
+              const slice = inlineFieldSlice(new Slice(nativeRichTextToFragment(spans, view.state.schema), 0, 0), view.state.schema,
+                point.parent.type.name === "nativeCaption");
+              if (!captionTakes(view.state, slice)) { refuse(new RangeError("The caption can't hold the paste.")); return true; }
+              view.dispatch(view.state.tr.replaceSelection(slice).setMeta("uiEvent", "paste").scrollIntoView());
+              return true;
+            }
             if (!internal.length) return false;
             const slice = new Slice(Fragment.fromArray(internal.map(block => pastedNode(view.state.schema, block, instance))), 0, 0);
             const words = inlineFieldSlice(slice, view.state.schema, point.parent.type.name === "nativeCaption");

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Office Editor</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./light.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="bar" id="bar" hidden><span class="status" id="status" role="status"></span><button class="edit" id="editInstead" type="button" hidden></button><button class="edit" id="save" type="button" hidden></button></div>
+  <p class="state" id="state"></p>
+  <div class="views">
+    <div class="stage" id="stage" hidden><canvas id="engine"></canvas></div>
+    <main class="light" id="light" aria-live="polite" hidden></main>
+    <nav class="sheets" id="sheets" hidden></nav>
+  </div>
+</body>
+</html>

@@ -10,6 +10,7 @@ import {
   sameSessionSignIn,
   switchToOtherSession,
 } from "./authSessionStore";
+import { carryLanguageToAddedAccount } from "@/i18n";
 import { startPageOverAt } from "./packagedClient";
 import {
   appOf,
@@ -181,7 +182,14 @@ function setAdding(adding: boolean): void {
   announce();
 }
 
-export function beginAddingAccount(): void { setAdding(true); }
+/**
+ * Starts signing in another account in this tab; its screens before it has
+ * a language read in the one the account signed in now chose (carryLanguageToAddedAccount).
+ */
+export function beginAddingAccount(): void {
+  carryLanguageToAddedAccount(loadSession()?.user.id ?? "");
+  setAdding(true);
+}
 export function endAddingAccount(): void { setAdding(false); }
 
 /** Takes the sign-in of the account being added; the one signed in now stays beside it. */

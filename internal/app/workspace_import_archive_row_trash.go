@@ -244,7 +244,7 @@ func insertWorkspaceImportArchiveRowFormTrash(
 	if err != nil {
 		return err
 	}
-	files, err := recoverableBlockTrashManagedFiles(snapshot)
+	files, err := recoverableBlockTrashManagedFiles(txApp, stored.WorkspaceID, snapshot)
 	if err != nil {
 		return err
 	}
@@ -338,7 +338,7 @@ func insertWorkspaceImportArchiveBlockTrash(
 		)
 	}
 	if err == nil {
-		files, fileErr := recoverableBlockTrashManagedFiles(snapshot)
+		files, fileErr := recoverableBlockTrashManagedFiles(app, row.WorkspaceID, snapshot)
 		if fileErr != nil {
 			return workspaceImportInputError()
 		}

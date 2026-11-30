@@ -356,7 +356,7 @@ func pageHistoryAsRead(app core.App, readerID string, version *pageHistorySnapsh
 		if title, marked := historyValuesAsRead(version.Values, closer); marked && title != nil {
 			version.Title = *title
 		}
-		for _, database := range version.Databases {
+		for _, database := range version.databaseTables() {
 			for _, row := range database.Rows {
 				historyValuesAsRead(row.Values, closer)
 			}

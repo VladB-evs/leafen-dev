@@ -209,6 +209,12 @@ func deleteAppRegistration(event *core.RequestEvent) error {
 			return apiError(event, http.StatusNotFound, errorCodeAppRegistrationNotFound, "App not found.")
 		})
 	}
+	// Every connection made with it ends at once, as the screen's
+	// confirmation says: a key's call asks its person once the app is found
+	// (user_key_acting_ask.go).
+	if asked, askErr := askBeforeActing(event); asked {
+		return askErr
+	}
 	err = event.App.RunInTransaction(func(txApp core.App) error {
 		now := time.Now().UnixMilli()
 		if _, err := txApp.DB().NewQuery(`UPDATE {{leafen_mcp_connections}}

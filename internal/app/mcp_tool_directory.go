@@ -68,7 +68,7 @@ func registerMCPDirectoryTools(
 	})
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "notion-get-users", Title: "Get Leafen users",
-		Description: "Read one fixed-scope workspace user directory with bounded continuation.",
+		Description: "Read one fixed-scope workspace user directory with bounded continuation, or one user by user_id. An agent working as a guest reads people one at a time, by user_id (the IDs comments and pages name them by), each by name and picture without others' emails; one working as a restricted member reads others without their emails too, as its person's screen shows them.",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, input notionMCPGetUsersInput) (*mcp.CallToolResult, notionMCPGetUsersOutput, error) {
 		return getMCPUsers(ctx, app, input)
@@ -84,11 +84,15 @@ func getMCPUsers(
 	if err != nil {
 		return nil, notionMCPGetUsersOutput{}, err
 	}
+	userID := strings.TrimSpace(input.UserID)
+	// One person asked for by user_id is read as the connection's person
+	// reads them (mcpPersonAsReader), a guest's agent too; the workspace's
+	// list stays its members' (mcpGuestPeopleListRefusal).
 	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
-		TeamspaceID: strings.TrimSpace(input.TeamspaceID), AllowImplicit: true,
+		TeamspaceID: strings.TrimSpace(input.TeamspaceID), AllowImplicit: true, PageChecked: userID != "",
 	}, permissionWorkspaceRead)
 	if err != nil {
-		return nil, notionMCPGetUsersOutput{}, err
+		return nil, notionMCPGetUsersOutput{}, mcpGuestPeopleListRefusal(app, authority, err, userID == "")
 	}
 	query := strings.ToLower(strings.TrimSpace(input.Query))
 	if utf8.RuneCountInString(query) > mcpDirectoryQueryMaxRunes {
@@ -101,7 +105,6 @@ func getMCPUsers(
 	if limit < 1 || limit > mcpUserDirectoryMaximumPageSize {
 		return nil, notionMCPGetUsersOutput{}, mcpInvalid("page_size is from 1 to %d", mcpUserDirectoryMaximumPageSize)
 	}
-	userID := strings.TrimSpace(input.UserID)
 	if userID != "" {
 		if input.StartCursor != "" {
 			return nil, notionMCPGetUsersOutput{}, mcpInvalid("user_id asks for one user: leave start_cursor out")
@@ -115,9 +118,7 @@ func getMCPUsers(
 				return nil, notionMCPGetUsersOutput{}, mcpInvalid("user_id is an ID notion-get-users gives, or self")
 			}
 		}
-		user, found, err := loadNotionUserDirectoryUser(
-			app, authority.PrincipalID, workspace.WorkspaceID, internalID,
-		)
+		user, found, err := mcpPersonAsReader(app, authority, workspace.WorkspaceID, internalID)
 		if err == nil && !found {
 			// One a copy brought into the workspace reads by the name it kept (workspace_carried_people.go).
 			user, found, err = carriedNotionDirectoryUser(app, authority.PrincipalID, workspace.WorkspaceID, internalID)
@@ -148,7 +149,7 @@ func getMCPUsers(
 	if err != nil {
 		return nil, notionMCPGetUsersOutput{}, mcpInvalid("start_cursor is the next_cursor this tool gave for the same query")
 	}
-	rows, err := loadNotionUserDirectoryRows(
+	rows, err := loadMCPUserDirectoryMatches(
 		ctx, app, authority.PrincipalID, workspace.WorkspaceID,
 		cursor.AfterUserID, limit+1, query,
 	)
@@ -161,6 +162,10 @@ func getMCPUsers(
 	}
 	results := make([]map[string]any, 0, limit)
 	internalIDs := make([]string, 0, limit+1)
+	// Each with their email as the connection's person is shown it: a
+	// restricted member's agent their own alone (readerEmails).
+	var failed error
+	emailed := readerEmails(app, true, authority.PrincipalID, workspace.WorkspaceID, &failed)
 	for _, row := range rows {
 		if !row.ID.Valid || !row.Email.Valid || !row.EmailVerified.Valid {
 			continue
@@ -169,8 +174,15 @@ func getMCPUsers(
 		if len(results) == limit {
 			continue
 		}
+		email, verified := row.Email.String, row.EmailVerified.Bool
+		if !emailed(row.ID.String) {
+			email, verified = "", false
+		}
+		if failed != nil {
+			return nil, notionMCPGetUsersOutput{}, failedBecause(errMCPToolFailed, failed)
+		}
 		user, err := notionUserObjectFromFields(
-			row.ID.String, row.Name.String, row.Avatar.String, row.Email.String, row.EmailVerified.Bool,
+			row.ID.String, row.Name.String, row.Avatar.String, email, verified,
 			requestOriginFromContext(ctx),
 		)
 		if err != nil {
@@ -198,10 +210,57 @@ func getMCPUsers(
 	}, nil
 }
 
+// mcpDirectoryUserMatches reports whether a person answers a query: their
+// name, email or ID holds it, either side read as search reads it
+// (foldSearchText) — "nguyen" finds "Nguyễn", as the "@" menu finds people
+// (organizationPersonHolds).
 func mcpDirectoryUserMatches(user storedNotionDirectoryUser, query string) bool {
-	return query == "" || strings.Contains(strings.ToLower(
+	typed := peopleSearchTyped(query)
+	return typed == "" || strings.Contains(foldSearchText(
 		user.Name+"\n"+user.Email+"\n"+user.ID,
-	), query)
+	), typed)
+}
+
+// loadMCPUserDirectoryMatches reads want of the workspace's people past
+// afterUserID who answer query (mcpDirectoryUserMatches), a window at a time
+// of those who may (loadNotionUserDirectoryRows), with the workspace's
+// permission cursor: the cursor's row alone when none do.
+func loadMCPUserDirectoryMatches(
+	ctx context.Context, app core.App, principalID, workspaceID, afterUserID string, want int, query string,
+) ([]storedNotionDirectoryPageRow, error) {
+	if peopleSearchTyped(query) == "" {
+		return loadNotionUserDirectoryRows(ctx, app, principalID, workspaceID, afterUserID, want, "")
+	}
+	kept := []storedNotionDirectoryPageRow{}
+	var frontier *storedNotionDirectoryPageRow
+	for size := want; ; size = min(size*2, max(want, windowFillLargest)) {
+		rows, err := loadNotionUserDirectoryRows(ctx, app, principalID, workspaceID, afterUserID, size, query)
+		if err != nil || len(rows) == 0 {
+			return rows, err
+		}
+		if frontier == nil {
+			frontier = &storedNotionDirectoryPageRow{PermissionCursor: rows[0].PermissionCursor}
+		}
+		read := 0
+		for _, row := range rows {
+			if !row.ID.Valid {
+				continue
+			}
+			read, afterUserID = read+1, row.ID.String
+			if len(kept) < want && mcpDirectoryUserMatches(storedNotionDirectoryUser{
+				ID: row.ID.String, Name: row.Name.String, Email: row.Email.String,
+			}, query) {
+				kept = append(kept, row)
+			}
+		}
+		if len(kept) == want || read < size {
+			break
+		}
+	}
+	if len(kept) == 0 {
+		return []storedNotionDirectoryPageRow{*frontier}, nil
+	}
+	return kept, nil
 }
 
 func mcpDirectoryQueryHash(query string) string {

@@ -14,6 +14,14 @@
         "stateCheckAction": "Sabunta jerin imel ka duba saƙon tabbatarwa kafin sake gwadawa."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Ajiye harshen asusu",
+        "deniedEffect": "Ba a adana harshenka ba.",
+        "uncertainEffect": "Leafen bai iya tabbatar ko an adana harshenka ba.",
+        "stateCheckAction": "Sake danna “Ci gaba”."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Loda saitunan sanarwa",
@@ -677,6 +685,10 @@
     "reference": "Tushe"
   },
   "meanings": {
+    "addressNotLeafen": "Wannan adireshin ba ya isa Leafen yanzu: wani abu ne ya amsa a madadinsa.",
+    "temporaryAddressAskNew": "Adireshin na wucin gadi ne wanda yake canzawa duk lokacin da Leafen ya sake tashi. Ku nemi sabon adireshin daga mai gudanarwa.",
+    "askLeafenAddressNow": "Duba adireshin, ko ku tambayi mai gudanarwa ko adireshin Leafen ya canza.",
+    "safeRetryAtLeafenAddress": "Babu abin da ya isa Leafen, don haka ba laifi a sake yin shi a adireshin Leafen.",
     "samlAccountCreationOff": "Wannan ƙungiya ba ta ƙirƙirar sabbin asusu a lokacin shiga da asusun kamfani ba.",
     "samlAccountCreationOffNext": "Ku nemi mai gudanar da ƙungiyar ku ya gayyace ku.",
     "samlRetryAfterInvite": "Sake shiga bayan an gayyace ku.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "A matsar da foldar bayanai zuwa babban disk.",
     "railwayVolumeAlmostFull": "Volume ɗin Railway na sabar ya kusan cika.",
     "railwayVolumeTooSmall": "Volume ɗin Railway na sabar ya yi ƙanƙanta don ɗaukar wannan.",
-    "growRailwayVolume": "A cikin Railway, a buɗe volume ɗin sabis ɗin Leafen sannan a zaɓi Live Resize. Volumes suna girma a kan tsare-tsaren Hobby da Pro; volume ɗin Trial ko Free yana tsayawa a 0.5 GB.",
+    "growRailwayVolume": "A cikin aikin Railway, buɗe volume ɗin da ke makale da sabis ɗin sannan zaɓi Live Resize. Volume ɗin suna girma a kan tsare-tsaren Hobby da Pro; volume ɗin tsarin Trial ko Free yana tsayawa a 0.5 GB.",
     "readDoesNotChangeSavedData": "Wannan karatu ba ya canza bayanan da aka adana, don haka sake gwadawa ba shi da haɗari.",
     "reloadCurrentBackupBeforeChoosingAnother": "Sake loda kwafin ajiyar yanzu kafin zaɓar wani aiki.",
     "reloadCurrentBackupStateBeforeContinuing": "Sake loda yanayin kwafin ajiyar yanzu kafin ci gaba.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Ba a iya motsa abubuwa ko haɗa su tsakanin wuraren aiki ba.",
     "makeItAnewInThatWorkspace": "Ƙirƙira shi a wancan wurin aiki sannan kwafa abin da ke ciki zuwa gare shi. Ana iya motsa ko kwafin shafi gaba ɗaya zuwa wurin ta hanyar zaɓar wurin aiki a cikin Motsa zuwa.",
     "otherWorkspaceRefusedAgain": "Sake gwadawa ana ƙi shi saboda wannan dalili ɗaya.",
+    "destinationReadOnly": "Shafin da za a kai shi yana ba ka damar dubawa ko yin sharhi kawai, don haka ba za a iya gyara shi ba.",
+    "chooseEditablePlaceOrAskEdit": "Zaɓi wurin da za ka iya gyarawa, ko ka nemi damar gyara wannan shafin.",
+    "destinationReadOnlyRefusedAgain": "Ba za a yarda a sake gwadawa ba har sai ka iya gyara wannan shafin.",
     "signInEndedForThisBrowser": "Zaman shiga na wannan burauza ya ƙare ko an kawo ƙarshensa.",
     "signInEndedForThisApp": "Zaman shiga na wannan manhaja ya ƙare ko an kawo ƙarshensa.",
     "signInAgainToContinue": "Sake shiga don ci gaba.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "Ba za a iya canza shafin da ke cikin Kwandon shara ba har sai an maido da shi.",
     "restorePageThenTryAgain": "A maido da shafin daga Kwandon shara, sannan a sake gwadawa.",
     "tryAgainOnceRestored": "Sake gwadawa ba zai yi aiki ba har sai an maido da shafin.",
+    "databaseItemInTrashCantChange": "Ba za a iya canza abin da ke cikin rumbun bayanai da ke Kwandon shara ba har sai an dawo da shi.",
+    "restoreDatabaseItemThenTryAgain": "Dawo da abin daga Kwandon shara, sannan ka sake gwadawa.",
+    "tryAgainOnceDatabaseItemRestored": "Sake gwadawa ba zai yi aiki ba har sai an dawo da abin.",
     "optionNameHasComma": "Sunan zaɓi ba zai iya ɗaukar waƙafi (,) ba.",
     "takeCommaOutOrSplitOption": "Cire waƙafin, ko raba shi zuwa zaɓuɓɓuka biyu.",
     "optionRefusedUntilRenamed": "Sake gwadawa da zarar an canza sunan.",

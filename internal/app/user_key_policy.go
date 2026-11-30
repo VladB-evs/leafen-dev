@@ -29,15 +29,16 @@ type userKeyPolicyError struct{ reason string }
 
 func (err userKeyPolicyError) Error() string { return err.reason }
 
-var defaultOrganizationUserKeyPolicy = organizationUserKeyPolicy{KeysAllowed: true, MaxScope: "admin", MaxDays: 0}
+var defaultOrganizationUserKeyPolicy = organizationUserKeyPolicy{KeysAllowed: true, MaxScope: "admin", MaxDays: 0, GuestAgents: true}
 
 func loadOrganizationUserKeyPolicy(app core.App, organizationID string) (organizationUserKeyPolicy, error) {
 	stored := struct {
 		KeysAllowed int    `db:"keys_allowed"`
 		MaxScope    string `db:"max_scope"`
 		MaxDays     int    `db:"max_days"`
+		GuestAgents int    `db:"guest_agents"`
 	}{}
-	err := app.DB().NewQuery(`SELECT [[keys_allowed]], [[max_scope]], [[max_days]]
+	err := app.DB().NewQuery(`SELECT [[keys_allowed]], [[max_scope]], [[max_days]], [[guest_agents]]
 		FROM {{leafen_organization_user_key_policies}} WHERE [[organization_id]] = {:id}`).
 		Bind(dbx.Params{"id": organizationID}).One(&stored)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -46,7 +47,8 @@ func loadOrganizationUserKeyPolicy(app core.App, organizationID string) (organiz
 	if err != nil {
 		return organizationUserKeyPolicy{}, err
 	}
-	return organizationUserKeyPolicy{KeysAllowed: stored.KeysAllowed == 1, MaxScope: stored.MaxScope, MaxDays: stored.MaxDays}, nil
+	return organizationUserKeyPolicy{KeysAllowed: stored.KeysAllowed == 1, MaxScope: stored.MaxScope, MaxDays: stored.MaxDays,
+		GuestAgents: stored.GuestAgents == 1}, nil
 }
 
 // userKeyPolicyDenial says why the organizations of the workspaces a call
@@ -136,6 +138,13 @@ func saveOrganizationUserKeyPolicy(event *core.RequestEvent) error {
 		return nil
 	}
 	var input organizationUserKeyPolicy
+	// Guests' agents stay as they were when a change leaves them out, as one
+	// written before guests could connect them does.
+	current, err := loadOrganizationUserKeyPolicy(event.App, authorization.OrganizationID)
+	if err != nil {
+		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeUserKeyFailed, "Couldn't read the key policy.", err)
+	}
+	input.GuestAgents = current.GuestAgents
 	if err := event.BindBody(&input); err != nil {
 		return apiError(event, http.StatusBadRequest, errorCodeOrganizationUserKeyPolicyInput, "Check the key policy.")
 	}
@@ -146,27 +155,30 @@ func saveOrganizationUserKeyPolicy(event *core.RequestEvent) error {
 	if asked, err := askBeforeActing(event); asked {
 		return err
 	}
-	allowed := 0
+	allowed, guestAgents := 0, 0
 	if input.KeysAllowed {
 		allowed = 1
 	}
+	if input.GuestAgents {
+		guestAgents = 1
+	}
 	if _, err := event.App.DB().NewQuery(`
 		INSERT INTO {{leafen_organization_user_key_policies}}
-			([[organization_id]], [[keys_allowed]], [[max_scope]], [[max_days]], [[updated_at]], [[updated_by]])
-		VALUES ({:organization}, {:allowed}, {:scope}, {:days}, {:now}, {:by})
+			([[organization_id]], [[keys_allowed]], [[max_scope]], [[max_days]], [[guest_agents]], [[updated_at]], [[updated_by]])
+		VALUES ({:organization}, {:allowed}, {:scope}, {:days}, {:guestAgents}, {:now}, {:by})
 		ON CONFLICT ([[organization_id]]) DO UPDATE SET [[keys_allowed]] = excluded.[[keys_allowed]],
-			[[max_scope]] = excluded.[[max_scope]], [[max_days]] = excluded.[[max_days]],
+			[[max_scope]] = excluded.[[max_scope]], [[max_days]] = excluded.[[max_days]], [[guest_agents]] = excluded.[[guest_agents]],
 			[[updated_at]] = excluded.[[updated_at]], [[updated_by]] = excluded.[[updated_by]]
 	`).Bind(dbx.Params{
 		"organization": authorization.OrganizationID, "allowed": allowed, "scope": input.MaxScope,
-		"days": input.MaxDays, "now": time.Now().UnixMilli(), "by": authorization.PrincipalID,
+		"days": input.MaxDays, "guestAgents": guestAgents, "now": time.Now().UnixMilli(), "by": authorization.PrincipalID,
 	}).Execute(); err != nil {
 		return apiErrorFrom(event, http.StatusInternalServerError, errorCodeUserKeyFailed, "Couldn't save the key policy.", err)
 	}
 	if err := insertOrganizationAuditEvent(event.App, organizationAuditEvent{
 		OrganizationID: authorization.OrganizationID, ActorID: authorization.PrincipalID,
 		Action: "user_key_policy.update", TargetType: "organization", TargetID: authorization.OrganizationID,
-		Metadata: map[string]any{"keysAllowed": input.KeysAllowed, "maxScope": input.MaxScope, "maxDays": input.MaxDays},
+		Metadata: map[string]any{"keysAllowed": input.KeysAllowed, "maxScope": input.MaxScope, "maxDays": input.MaxDays, "guestAgents": input.GuestAgents},
 	}); err != nil {
 		event.App.Logger().Warn("leafen key policy audit failed", "error", err)
 	}

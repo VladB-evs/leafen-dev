@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { isPackagedClient } from "./packagedClient";
 
 // The desktop app keeping on behind its last window once it is closed, as
@@ -58,16 +59,25 @@ export const desktopBackground = {
   set: (settings: DesktopBackgroundSettings) => call<DesktopBackgroundState>("Set", settings),
 };
 
-/** Tells the desktop app the window's language, now and as it changes, for the words in its menu bar or tray. */
+/**
+ * Tells the desktop app the window's language, once the page has chosen it
+ * and as it changes, for the words the app draws itself — its menu bar or
+ * app menu, tray, tab strip and right-press menu (desktop/shell_words.go).
+ * Only the language the page chose counts: the <html lang> the page is
+ * written with stood for a moment for a page starting in another language
+ * (2026-11-29: the tab strip said Korean while a Hebrew page started).
+ * Until then the app speaks the system's language.
+ */
 export function followLanguageOnDevice(): void {
   if (!desktopBackgroundAvailable()) return;
   let told = "";
   const tell = () => {
+    // The page sets <html lang> as it changes language (syncDocumentLanguage), before this runs.
     const language = document.documentElement.lang;
     if (!language || language === told) return;
     told = language;
     void call("SetLanguage", language).catch(() => undefined);
   };
-  tell();
-  new MutationObserver(tell).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  if (i18next.language) tell();
+  i18next.on("languageChanged", () => queueMicrotask(tell));
 }

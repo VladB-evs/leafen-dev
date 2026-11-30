@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Klipy internetowe",
+    "description": "Zapisuje strony internetowe przysyłane przez clippera — MarkSnip lub dowolne narzędzie wysyłające dane do webhooka — jako strony we własnej bazie „Klipy internetowe”.",
+    "endpoints": {
+      "clip": {
+        "name": "Adres przysyłania klipów"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Znajdź klipy internetowe",
+        "description": "Klipy użytkownika, od najnowszych, według słów w tytule, adresie lub podsumowaniu.",
+        "inputLabels": {
+          "query": "Słowa",
+          "limit": "Ile"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "Dokumenty PDF",
+    "description": "Otwiera pliki PDF na stronach, aby je czytać, wypełniać ich formularze i dodawać tekst, rysunki i wyróżnienia, zapisując je ponownie jako PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Dokumenty PDF"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Dokumenty Hangul",
+    "description": "Otwiera dokumenty Hangul (HWP i HWPX) na stronach, aby czytać je i edytować bez Hancom Office, zapisując je w ich własnym formacie.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Dokumenty Hangul",
+          "newFiles": {
+            "0": {
+              "name": "Dokument Hangul"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Narzędzia importu",
+    "description": "Przenosi przestrzenie i notatki z innych narzędzi do Leafen dzięki planowi i raportowi migracji: eksporty Confluence, Evernote, Logseq, SiYuan i Markdown.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Przestrzeń z Twojego konta lub jej eksport HTML"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Notatniki z eksportu ENEX"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Folder grafu jako ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "Folder danych lub eksport notatnika w formacie .sy.zip"
+        },
+        "markdown": {
+          "name": "Narzędzia Markdown",
+          "description": "Eksport Markdown z aplikacji Bear, Joplin, Craft lub Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Konto Confluence",
+        "help": "Adres e-mail Twojego konta Atlassian i token API utworzony w id.atlassian.com › Security › API tokens (token z zakresem uprawnień do odczytu Confluence też zadziała) — nie Twoje hasło.",
+        "fields": {
+          "email": {
+            "name": "E-mail"
+          },
+          "token": {
+            "name": "Token API"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Zatwierdzenia",
+    "description": "Wysyłaj prośby o zatwierdzenie, decyduj o tym, co na Ciebie czeka, i sprawdzaj, na jakim etapie jest każde zgłoszenie.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Zatwierdzenia w skrócie"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Przypomnienie o oczekujących zatwierdzeniach w dni robocze"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Poproś o zatwierdzenie",
+        "description": "Wysyła zgłoszenie do osoby, która je zatwierdza.",
+        "inputLabels": {
+          "requestId": "Zgłoszenie",
+          "title": "Tytuł",
+          "approver": "Zatwierdzający",
+          "amount": "Kwota",
+          "reason": "Powód",
+          "pageId": "Strona"
+        }
+      },
+      "draft": {
+        "name": "Rozpocznij zgłoszenie tutaj"
+      },
+      "discard": {
+        "name": "Usuń szkic",
+        "description": "Usuwa jeden z własnych szkiców użytkownika, który nie został wysłany.",
+        "inputLabels": {
+          "requestId": "Wniosek"
+        }
+      },
+      "approve": {
+        "name": "Zatwierdź",
+        "inputLabels": {
+          "requestId": "Wniosek",
+          "note": "Notatka"
+        }
+      },
+      "reject": {
+        "name": "Odrzuć",
+        "inputLabels": {
+          "requestId": "Wniosek",
+          "note": "Notatka"
+        }
+      },
+      "pending": {
+        "name": "Co czeka na mnie",
+        "description": "Wnioski oczekujące na Twoją decyzję."
+      },
+      "overview": {
+        "name": "Przegląd"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Zatwierdzenia w skrócie"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Poproś o zatwierdzenie"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Codzienny briefing",
+    "description": "Twoje otwarte zadania po terminie, na dziś i na ten tydzień oraz nieprzeczytane wzmianki — z porannym powiadomieniem o wybranej godzinie.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Dzisiejsze zadania"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Codzienny briefing o wybranej godzinie"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Dzisiejszy briefing",
+        "description": "Twoje otwarte zadania według terminu i nieprzeczytane wzmianki."
+      }
+    }
+  },
+  "mail": {
+    "name": "Poczta",
+    "description": "Twoja skrzynka na serwerze poczty organizacji lub w Gmailu: skrzynka odbiorcza, każda wiadomość i poczta wysyłana po zatwierdzeniu — z powiadomieniem o nowej wiadomości.",
+    "settings": {
+      "imap": {
+        "name": "Serwer poczty przychodzącej (IMAP)",
+        "help": "Adres TLS tego serwera, zwykle port 993."
+      },
+      "smtp": {
+        "name": "Serwer poczty wychodzącej (SMTP)",
+        "help": "Adres TLS tego serwera, zwykle port 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Konto pocztowe",
+        "help": "Twoje konto na serwerze poczty organizacji. Nazwa użytkownika to często Twój adres e-mail.",
+        "fields": {
+          "address": {
+            "name": "Adres e-mail"
+          },
+          "user": {
+            "name": "Nazwa użytkownika"
+          },
+          "password": {
+            "name": "Hasło"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail z hasłem aplikacji",
+        "help": "Twój adres Gmail i hasło aplikacji utworzone w koncie Google (Zabezpieczenia → Weryfikacja dwuetapowa → Hasła do aplikacji, na myaccount.google.com/apppasswords) — nie hasło do Google.",
+        "fields": {
+          "address": {
+            "name": "Adres Gmail"
+          },
+          "password": {
+            "name": "Hasło aplikacji"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Powiadomienie o nowej poczcie"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Skrzynka odbiorcza",
+        "description": "Najnowsze wiadomości w skrzynce odbiorczej użytkownika."
+      },
+      "read": {
+        "name": "Przeczytaj wiadomość",
+        "description": "Treść jednej wiadomości oznaczona jako przeczytana."
+      },
+      "send": {
+        "name": "Wyślij e-mail",
+        "description": "Wysyła wiadomość z konta pocztowego użytkownika.",
+        "inputLabels": {
+          "to": "Do",
+          "cc": "DW",
+          "subject": "Temat",
+          "body": "Wiadomość",
+          "inReplyTo": "W odpowiedzi na"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Edytor Office",
+    "description": "Otwiera pliki Word, Excel i PowerPoint (docx, xlsx, pptx) na stronach, aby edytować je w przeglądarce za pomocą WordCraft, GridCraft i DeckCraft, zapisując je w ich własnym formacie.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Edytor Office",
+          "newFiles": {
+            "0": {
+              "name": "Dokument Word"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Edytor Office",
+          "newFiles": {
+            "0": {
+              "name": "Arkusz Excel"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Edytor Office",
+          "newFiles": {
+            "0": {
+              "name": "Prezentacja PowerPoint"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Quiz zespołowy",
+    "description": "Quiz przy stole dla zespołu i jego gości, z pytaniami dodawanymi przez zespół.",
+    "guests": {
+      "names": {
+        "table-1": "Stół 1",
+        "table-2": "Stół 2",
+        "table-3": "Stół 3",
+        "table-4": "Stół 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Sejf",
+    "description": "Sejf haseł, którego aplikacje Bitwarden używają jako serwera: jest szyfrowany na Twoich urządzeniach, więc nawet Leafen nie może go odczytać. Współdzielone sejfy (beta) działają zgodnie z grupami Twojej organizacji.",
+    "endpoints": {
+      "bw": {
+        "name": "Serwer dla aplikacji Bitwarden"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Nocne porządki w zamkniętych i nieużywanych sejfach"
+      },
+      "follow": {
+        "name": "Współdzielone sejfy podążają za swoimi grupami"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Mój sejf"
+      },
+      "prepare": {
+        "name": "Przygotuj mój sejf",
+        "inputLabels": {
+          "email": "E-mail do Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Wyloguj wszystkie urządzenia"
+      },
+      "reset": {
+        "name": "Usuń mój sejf i zacznij od nowa"
+      },
+      "shared": {
+        "name": "Moje współdzielone sejfy"
+      },
+      "orgVaults": {
+        "name": "Współdzielone sejfy organizacji"
+      },
+      "link": {
+        "name": "Powiąż grupę ze współdzielonym sejfem",
+        "inputLabels": {
+          "vault": "Współdzielony sejf",
+          "group": "Grupa"
+        }
+      },
+      "unlink": {
+        "name": "Odłącz grupę od współdzielonego sejfu",
+        "inputLabels": {
+          "vault": "Wspólny sejf",
+          "link": "Grupa"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Dysk",
+    "description": "Otwiera strony i pliki Leafen jako foldery w Finderze, Eksploratorze Windows i pakiecie Office przez WebDAV, z miejscem na pliki własne i udostępnione.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Sejf zsynchronizowany z dyskiem lub plik ZIP sejfu"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "Dysk WebDAV"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Sejfy Obsidiana",
+        "description": "Sejfy Obsidiana użytkownika zsynchronizowane z folderami dysku."
+      },
+      "notes": {
+        "name": "Znajdź notatki",
+        "description": "Notatki w sejfie według słów w ich nazwach lub w ich treści.",
+        "inputLabels": {
+          "vault": "Sejf",
+          "query": "Słowa w nazwie",
+          "text": "Słowa w treści",
+          "limit": "Ile"
+        }
+      },
+      "note": {
+        "name": "Przeczytaj notatkę",
+        "description": "Notatka w zapisanej postaci, wraz z jej front matter, linkami i tagami.",
+        "inputLabels": {
+          "path": "Ścieżka"
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,8 @@
 {
   "title": "Registro de lecturas",
-  "keeping": "Cada vista aquí se registra · se conserva durante {{days}} días",
+  "keeping_one": "Todas las vistas aquí se registran · se conservan durante {{count}} día",
+  "keeping_many": "Todas las vistas aquí se registran · se conservan durante {{count}} días",
+  "keeping_other": "Todas las vistas aquí se registran · se conservan durante {{count}} días",
   "keepingAlways": "Cada vista aquí se registra y se conserva",
   "serverOff": "Los administradores de este servidor desactivaron el registro de lecturas; solo se muestra lo que se registró antes.",
   "readers": "Quién lee este registro",

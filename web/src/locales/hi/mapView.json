@@ -4,6 +4,7 @@
   "roleDescription": "मैप",
   "zoomIn": "ज़ूम इन करें",
   "zoomOut": "ज़ूम आउट करें",
-  "pinLimit": "{{count}} स्थानों में से पहले {{shown}} स्थान दिखाए जा रहे हैं",
+  "pinLimit_one": "{{count}} स्थान में से पहला {{shown}} दिखाया जा रहा है",
+  "pinLimit_other": "{{count}} स्थानों में से पहले {{shown}} दिखाए जा रहे हैं",
   "naturalEarth": "नेचुरल अर्थ"
 }

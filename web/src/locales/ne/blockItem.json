@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "यहाँ ब्लक सार्न सकिँदैन",
   "copyViewLink": "दृश्यको लिङ्क प्रतिलिपि गर्नुहोस्",
   "deletedBlock": "1 ब्लक मेटाइयो",
-  "deletedBlocks": "{{count}} ब्लक मेटाइए",
+  "deletedBlocks_one": "{{count}} ब्लक मेटियो",
+  "deletedBlocks_other": "{{count}} ब्लकहरू मेटिए",
   "duplicateView": "दृश्य डुप्लिकेट गर्नुहोस्",
   "editIcon": "आइकन सम्पादन गर्नुहोस्",
   "editLayout": "लेआउट सम्पादन गर्नुहोस्",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "तस्बिर क्याप्सन",
     "closePreview": "तस्बिर पूर्वावलोकन बन्द गर्नुहोस्",
+    "closeKey": "Esc",
     "editLink": "लिङ्क सम्पादन गर्नुहोस्",
     "invalidLink": "मान्य तस्बिर लिङ्क टाँस्नुहोस्।",
     "preview": "तस्बिर पूर्वावलोकन",
@@ -164,7 +166,11 @@
     "cropFailed": "तस्बिर क्रप गर्न सकिएन। हालको तस्बिर यथावत् राखिएको छ।",
     "loadFailed": "तस्बिर लोड हुन सकेन।",
     "notFound": "तस्बिर फाइल भेटिएन।",
-    "failedAt": "{{host}} (त्रुटि {{status}})"
+    "failedAt": "{{host}} (त्रुटि {{status}})",
+    "back": "अघिल्लो",
+    "next": "अर्को",
+    "place_one": "{{count}} मध्ये {{position}}",
+    "place_other": "{{count}} मध्ये {{position}}"
   },
   "media": {
     "audioCaption": "अडियो क्याप्सन",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{app}} मा {{fileName}} खोल्नुहोस्",
     "previewNamed": "{{fileName}}को पूर्वावलोकन",
     "previewDownload": "डाउनलोड गर्नुहोस्",
+    "previewDownloadDocument": "फाइल डाउनलोड गर्नुहोस्",
     "previewFailed": "यो कागजात यहाँ पूर्वावलोकन गर्न सकिँदैन। यसलाई खोल्न डाउनलोड गर्नुहोस्।",
     "previewUnavailable": "पूर्वावलोकन लोड गर्न सकिएन",
     "previewUnavailableReason": "त्रुटिका कारण यो फाइल लोड हुन सकेन।",
@@ -228,6 +235,7 @@
     "previewAdded": "पृष्ठमा थपियो",
     "previewAddFailed": "त्यो पृष्ठमा थप्न सकिएन",
     "previewAddNoAccess": "थप्न सकिएन: तपाईंले त्यो पृष्ठ सम्पादन गर्न सक्नुहुन्न",
+    "previewAddLocked": "यो थप्न सकिएन: त्यो पृष्ठ लक गरिएको छ। पहिले पृष्ठको माथि “लक गरिएको” बाट अनलक गर्नुहोस्।",
     "previewCurrentPage": "हालको पृष्ठ",
     "previewNoPages": "कुनै नतिजा छैन",
     "previewNewPrivatePage": "नयाँ निजी पृष्ठ",

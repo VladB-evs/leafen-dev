@@ -26,6 +26,7 @@
   "editFiles": "{{name}} ఫైళ్లను సవరించండి",
   "editFilesProperty": "ఫైళ్ల ప్రాపర్టీని సవరించండి",
   "filesSheetTitle": "ఫైళ్ల ప్రాపర్టీ",
+  "notANumber": "అది సంఖ్య కాదు",
   "editMultiSelect": "{{name}} బహుళ ఎంపికను సవరించండి",
   "editMultiSelectProperty": "బహుళ ఎంపిక ప్రాపర్టీని సవరించండి",
   "editPeople": "{{name}} వ్యక్తులను సవరించండి",
@@ -101,6 +102,8 @@
   },
   "clearDate": "క్లియర్ చేయండి",
   "endTime": "ముగింపు సమయం",
+  "invalidDate": "చెల్లని తేదీ",
+  "invalidTime": "చెల్లని సమయం",
   "now": "ఇప్పుడు",
   "dateFormat": {
     "label": "తేదీ ఫార్మాట్",
@@ -205,7 +208,8 @@
     "archived": "ఆర్కైవ్ చేసిన పేజీలు మాత్రమే"
   },
   "pagesPick": "పేజీని ఎంచుకోండి",
-  "pagesChosen": "{{count}} ఎంపిక చేయబడ్డాయి",
+  "pagesChosen_one": "{{count}} ఎంచుకోబడింది",
+  "pagesChosen_other": "{{count}} ఎంచుకోబడ్డాయి",
   "pagesMore": "మరిన్ని ఎంచుకోండి",
   "pagesChosenOne": "ఎంపిక చేయబడింది",
   "pagesChange": "ఎంపికను మార్చండి",

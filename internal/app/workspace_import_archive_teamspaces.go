@@ -140,6 +140,36 @@ func workspaceImportArchivePageTeamspaceID(
 	return "", nil
 }
 
+// workspaceImportArchivePagePlace is the teamspace an imported page goes in,
+// its parent page's for one under a page, "" for a top page that becomes the
+// importer's private one — which a person kept from making private pages
+// gets none of (refuseImportPageToClosedPrivatePages).
+func workspaceImportArchivePagePlace(
+	app core.App, importerID, workspaceID string, definition *workspaceImportStagedPage, teamspaces map[string]string,
+) (string, error) {
+	if definition.ParentID != "" {
+		parent, err := app.FindRecordById(pagesCollection, definition.ParentID)
+		if err != nil {
+			return "", err
+		}
+		if parent.GetString("workspace") != workspaceID {
+			return "", workspaceImportStateError()
+		}
+		return parent.GetString("teamspace_id"), nil
+	}
+	teamspaceID := ""
+	if definition.TeamspaceID != "" {
+		var err error
+		if teamspaceID, err = workspaceImportArchivePageTeamspaceID(app, workspaceID, definition, teamspaces); err != nil {
+			return "", err
+		}
+	}
+	if teamspaceID == "" {
+		return "", refuseImportPageToClosedPrivatePages(app, importerID, workspaceID)
+	}
+	return teamspaceID, nil
+}
+
 // deleteWorkspaceArchiveImportTeamspaces removes the Teamspaces a cancelled
 // or failed import made, found through the import's mutation receipts.
 func deleteWorkspaceArchiveImportTeamspaces(app core.App, jobID, workspaceID string) error {

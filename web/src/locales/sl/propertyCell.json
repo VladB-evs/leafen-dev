@@ -26,6 +26,7 @@
   "editFiles": "Uredi datoteke za {{name}}",
   "editFilesProperty": "Uredi lastnost datotek",
   "filesSheetTitle": "Lastnost datotek",
+  "notANumber": "To ni število",
   "editMultiSelect": "Uredi večkratni izbor za {{name}}",
   "editMultiSelectProperty": "Uredi lastnost večkratnega izbora",
   "editPeople": "Uredi osebe za {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Počisti",
   "endTime": "Končni čas",
+  "invalidDate": "Neveljaven datum",
+  "invalidTime": "Neveljaven čas",
   "now": "Zdaj",
   "dateFormat": {
     "label": "Oblika datuma",
@@ -221,7 +224,10 @@
     "archived": "Samo arhivirane strani"
   },
   "pagesPick": "Izberi stran",
-  "pagesChosen": "Izbranih: {{count}}",
+  "pagesChosen_one": "Izbrano: {{count}}",
+  "pagesChosen_two": "Izbrano: {{count}}",
+  "pagesChosen_few": "Izbrano: {{count}}",
+  "pagesChosen_other": "Izbrano: {{count}}",
   "pagesMore": "Izberi več",
   "pagesChosenOne": "Izbrano",
   "pagesChange": "Spremeni izbiro",

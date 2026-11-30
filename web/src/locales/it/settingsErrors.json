@@ -3,6 +3,7 @@
   "requestFailed": "Impossibile completare la richiesta. Riprova.",
   "serverNotAnswering": "Il server non risponde",
   "writeUncertain": "Il server non ha risposto, quindi non è possibile sapere se il salvataggio è andato a buon fine. Verrà letto di nuovo quando la connessione sarà ristabilita.",
+  "writeUncertainTryAgain": "Il server non ha risposto, quindi non è dato sapere se l'operazione è andata a buon fine. Riprova quando la connessione è attiva.",
   "serverUnreachable": "Impossibile raggiungere il server. Riprova quando la connessione sarà ristabilita.",
   "readUnanswered": "Impossibile raggiungere il server. Verrà letto di nuovo quando la connessione sarà ristabilita.",
   "unreachableOpenPage": "Impossibile aprire la pagina: non è possibile raggiungere il server.",

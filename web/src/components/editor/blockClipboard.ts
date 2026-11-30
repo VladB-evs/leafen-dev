@@ -6,6 +6,7 @@ import { yTextToRichText } from "@/lib/collaborationCrdtCodec";
 import { newId } from "@/lib/ids";
 import { TOGGLE_BLOCK_TYPES } from "@/lib/blockSemantics";
 import { spansToPlainText, type Block, type TextSpan } from "@/lib/types";
+import { withCurrentPersonName } from "@/lib/peopleDirectory";
 import { blocksClipboardHtml, blocksTreeHtml, blocksCopyMarkdown } from "./blockMarkdown";
 import { selectedRootsInOrder } from "./blockSelectionKeyboard";
 import { syncedBlockSource, type SyncedBlockSource } from "./syncedBlockModel";
@@ -108,10 +109,10 @@ function blockClipboard(from: BlockCopySource, blockIds: readonly string[], cut 
     const source = block.type === "inline_database" ? src.graph.dataSources.find((candidate) => candidate.id === block.content.dataSourceId) : undefined;
     // Its text for other apps links to the database's own address, as Notion's (seen 2026-11-06).
     const databasePage = block.type === "inline_database" ? { childPageId: block.id } : {};
-    // A page mention copies as its page's title now, which it shows rather than keeps.
+    // A page mention copies as its page's title now, which it shows rather than keeps; a person's as their name now.
     const shown = rich.map((span) => {
       const title = span.mention === "page" && span.pageId ? src.pageTitle(span.pageId) : "";
-      return title ? { ...span, text: title } : span;
+      return title ? { ...span, text: title } : withCurrentPersonName(span);
     });
     // Around suggested edits other apps take every word shown, and a paste
     // here the blocks as they were before them (copiedWords).

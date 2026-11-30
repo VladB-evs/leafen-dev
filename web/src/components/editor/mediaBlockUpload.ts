@@ -182,7 +182,7 @@ function managedMediaContent(uploaded: UploadedWorkspaceFile, block: GraphBlock)
   };
   const caption = block.content.caption;
   if (Array.isArray(caption) && caption.length > 0) content.caption = caption;
-  for (const field of ["captionVisible", "width", "sizedWidth", "align", "color"] as const) {
+  for (const field of ["captionVisible", "width", "sizedWidth", "fullWidth", "align", "color"] as const) {
     if (block.content[field] !== undefined) content[field] = block.content[field];
   }
   if (block.type === "image") {

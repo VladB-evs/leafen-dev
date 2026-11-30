@@ -6,6 +6,7 @@ import { finishFirstRun, firstRunStepsLeft, firstRunStepsLeftNow, followFirstRun
 import { holdPhoneOffer } from "@/lib/phoneOffer";
 import { fetchRuntimeConfig } from "@/lib/runtimeConfigService";
 import { linkOrigin } from "@/lib/serverOrigin";
+import { sameNetworkOrigin } from "@/lib/sameNetworkOrigin";
 import { useAfterTyping } from "@/lib/typingHold";
 import type { Session } from "@/types";
 import { FirstRunScreen } from "../firstInstall/FirstRunScreen";
@@ -66,8 +67,8 @@ export function FirstRunSteps({ session, workspaceId, blocked, onFinished }: {
   }, [onFinished, userId]);
 
   // A step an agent did or left for later from the terminal passes here, as
-  // one passed in another of the person's tabs does: one tab in sight asks
-  // for all of them, and a tab behind asks nothing (followFirstRun).
+  // one passed in another of the person's tabs does: one tab asks for all of
+  // them, in sight or for a while behind (followFirstRun).
   const showing = steps?.[0];
   useEffect(() => {
     if (!showing) return undefined;
@@ -112,6 +113,7 @@ export function FirstRunSteps({ session, workspaceId, blocked, onFinished }: {
   const clear = useAfterTyping(Boolean(step) && !blocked);
   if (!step || !clear) return null;
   if (step === "address") {
+    const network = sameNetworkOrigin();
     return addressChecked ? (
       <RemoteAddressChoice session={session} workspaceId={workspaceId ?? undefined} screen onClose={(address) => pass("address", Boolean(address))} />
     ) : (
@@ -120,7 +122,7 @@ export function FirstRunSteps({ session, workspaceId, blocked, onFinished }: {
       // frame between the language and this step).
       <FirstRunScreen step="address" name={t("remoteChoice.title")} view="checking">
         <div className={remoteStyles.screenBody}>
-          <div className={remoteStyles.copy}><h2>{t("remoteChoice.title")}</h2><p>{t("remoteChoice.body")}</p></div>
+          <div className={remoteStyles.copy}><h2>{t("remoteChoice.title")}</h2><p>{t(network ? "remoteChoice.bodyNetwork" : "remoteChoice.body", { address: network })}</p></div>
         </div>
       </FirstRunScreen>
     );

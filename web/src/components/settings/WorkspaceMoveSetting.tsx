@@ -5,6 +5,7 @@ import { api } from "@/api";
 import { LeafenApiError } from "@/apiTransport";
 import { displayDateTime } from "@/lib/displayDate";
 import { followAcrossTabs, tellTabs } from "@/lib/followAcrossTabs";
+import { countText } from "@/lib/i18n";
 import { productErrorKnownCause, productErrorMessage } from "@/lib/productErrorPresentation";
 import { openMovedServer } from "@/lib/profileSwitch";
 import { pageHref } from "@/lib/navigation";
@@ -226,7 +227,9 @@ export function WorkspaceMoveSetting({ session, workspace }: { session: Session;
               <span role="status">{!moveInFailed ? t("move.receiving")
                 : moveIn.errorCode === workspaceMoveErrorCodes.alreadyHere ? t("move.alreadyHere") : failedMoveText(t("move.inFailed"), moveIn.errorCode)}</span>
             ) : moveIn.state === "importing" ? (
-              <span>{t("move.movedIn", { pages: moveIn.pages, files: moveIn.files, comments: moveIn.comments })}</span>
+              <span>{t("move.movedIn", { pages: countText(moveIn.pages), files: countText(moveIn.files), comments: countText(moveIn.comments),
+                pagesText: t("move.movedInPages", { count: moveIn.pages }), filesText: t("move.movedInFiles", { count: moveIn.files }),
+                commentsText: t("move.movedInComments", { count: moveIn.comments }) })}</span>
             ) : (
               <span>{t("move.inHelp")}</span>
             )}
@@ -262,7 +265,7 @@ function CountTable({ here, there, t }: { here: WorkspaceMoveCounts; there: Work
         <li key={key} data-workspace-move-count={key}>
           {t(`move.count.${key}`)}: {here[key] === there[key]
             ? t(there[key] === 0 ? "move.countNone" : "move.countSame", { count: there[key] })
-            : t("move.countDiffers", { there: there[key], here: here[key] })}
+            : t("move.countDiffers", { there: countText(there[key]), here: countText(here[key]) })}
         </li>
       ))}
     </ul>

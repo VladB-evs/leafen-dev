@@ -8,6 +8,7 @@ import {
 } from "./tableCellKeys";
 import { chosenCellAfterKey } from "./tableInteractionModel";
 import { undoneCellKey } from "./tableCellUndoneChoice";
+import { chosenCellTakesComposition } from "./chosenCellComposition";
 import { cellLine, cellOnLine } from "./tableCellLine";
 import { PropertyCell } from "./PropertyCell";
 import { PropValue, type PropertyValueReadContext } from "./PropValue";
@@ -91,7 +92,11 @@ export function TimelineTableCell({ row, property, column, title, editable, read
       onPointerDown={(event) => { if (!event.shiftKey) caretAtEndOfPressedText(event); }}
       // A press on its room writes as a press on its value does; ⌘ held too on a name, which opens nothing here.
       onClick={(event) => { if (event.button === 0 && !event.shiftKey && !event.altKey) openCellFromRoom(event.currentTarget, event.target); }}
-      onFocus={(event) => { if (event.target !== event.currentTarget) fitCellEditor(event.currentTarget); else ways.rangeChosen?.(cellLine(event.currentTarget), column); }}
+      onFocus={(event) => {
+        if (event.target !== event.currentTarget) { fitCellEditor(event.currentTarget); return; }
+        ways.rangeChosen?.(cellLine(event.currentTarget), column);
+        chosenCellTakesComposition(event.currentTarget);
+      }}
       onKeyDownCapture={(event) => {
         // The page's history first, as a table's cell (TableGridRow).
         if (stepsPageHistory(event.currentTarget, event.nativeEvent) || undoneCellKey(event.currentTarget, event.nativeEvent)) {

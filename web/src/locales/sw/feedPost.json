@@ -15,6 +15,7 @@
   "edited": "(imehaririwa)",
   "replyCount_one": "Jibu {{count}}",
   "replyCount_other": "Majibu {{count}}",
-  "replyCountMore": "Majibu {{count}}+",
+  "replyCountMore_one": "Majibu {{count}}+",
+  "replyCountMore_other": "Majibu {{count}}+",
   "discussion": "Majadiliano"
 }

@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name>એ એન્ટ્રી ઉમેરી",
       "rowEdited": "<name>{{name}}</name>એ એન્ટ્રી સંપાદિત કરી",
       "rowRemoved": "<name>{{name}}</name>એ એન્ટ્રી કાઢી નાખી",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "{{connection}} દ્વારા"
     },
     "changesAria": "ફેરફારો",
     "closeHistory": "આવૃત્તિ ઇતિહાસ બંધ કરો",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "આ આવૃત્તિનું નામ બદલો",
     "restoreDatabasesHint": "ઇનલાઇન ડેટાબેઝને તેના વ્યૂ પાછા મળે છે, અને જો તે આ પેજ પર બનાવ્યો હોય તો તેની પ્રોપર્ટીઝ અને પેજ પણ મળે છે. ફુલ-પેજ ડેટાબેઝ ફક્ત આ પેજ પર પાછો આવે છે અથવા આ પેજ પરથી જાય છે; તેની પ્રોપર્ટીઝ, વ્યૂ અને પેજ જેમ છે તેમ રહે છે.",
     "databaseShowsCurrent": "તમે આ ડેટાબેઝને હમણાં જેમ છે તેમ જોઈ રહ્યા છો; આ આવૃત્તિ પુનઃસ્થાપિત કરવાથી તે જેમ છે તેમ જ રહેશે.",
+    "linkedDatabaseNotKept": "લિંક કરેલા ડેટાબેઝમાં જે છે તે વર્ઝન ઇતિહાસમાં રહેતું નથી.",
     "restoreDatabases_one": "આ પેજનો {{count}} ડેટાબેઝ પણ પુનઃસ્થાપિત કરવો છે?",
     "restoreDatabases_other": "આ પેજના {{count}} ડેટાબેઝ પણ પુનઃસ્થાપિત કરવા છે?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "<time>{{time}}</time> પર",
     "restoredItems": "શું પુનઃસ્થાપિત થશે",
     "restoredPrevious": "અગાઉની આવૃત્તિ પુનઃસ્થાપિત થઈ.",
+    "restoredKeptDatabases_one": "અગાઉનું વર્ઝન પુનઃસ્થાપિત થયું. ત્યારથી બીજા ડેટાબેઝમાં ખસેડાયેલો એક ડેટાબેઝ તેની હાલની સામગ્રી રાખે છે: {{names}}",
+    "restoredKeptDatabases_other": "અગાઉનું વર્ઝન પુનઃસ્થાપિત થયું. ત્યારથી બીજા ડેટાબેઝોમાં ખસેડાયેલા {{count}} ડેટાબેઝ તેમની હાલની સામગ્રી રાખે છે: {{names}}",
     "restoring": "પુનઃસ્થાપિત થઈ રહ્યું છે...",
     "showChanges": "આવૃત્તિમાંના બધા ફેરફારો જુઓ",
     "startRestore": "પુનઃસ્થાપન શરૂ કરો",
@@ -115,6 +119,8 @@
     "removedContent": "કાઢી નાખેલી સામગ્રી",
     "removedCollapse": "કાઢી નાખેલી સામગ્રી સંકેલો",
     "removedExpand": "કાઢી નાખેલી સામગ્રી વિસ્તારો",
+    "movedContent": "અહીંથી સામગ્રી ખસેડાઈ",
+    "movedShow": "તેનું નવું સ્થાન બતાવો",
     "byConnection": "{{connection}} દ્વારા {{name}}",
     "revertConnection": "{{connection}} ફેરફારો પાછા ફેરવો",
     "revertConnectionBy": "{{name}}ના {{connection}} ફેરફારો પાછા ફેરવો",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{connection}} દ્વારા કરાયેલા {{count}} ફેરફારો પાછા ફેરવ્યા",
     "revertedApp_one": "{{app}} એ કરેલો {{count}} ફેરફાર પાછો ફેરવ્યો",
     "revertedApp_other": "{{app}} એ કરેલા {{count}} ફેરફારો પાછા ફેરવ્યા",
-    "revertKept": "{{count}} પછીથી બદલાયું હોવાથી તેમ જ રહ્યું",
-    "revertKeptStructure": "{{count}} પેજ અથવા ડેટાબેઝ પોતે હોવાથી તેમ જ રહ્યું",
+    "revertKept_one": "{{count}} રહી ગયું કારણ કે તે પછી બદલાયું",
+    "revertKept_other": "{{count}} રહી ગયાં કારણ કે તે પછી બદલાયાં",
+    "revertKeptStructure_one": "{{count}} રહી ગયું કારણ કે તે પૃષ્ઠ છે અથવા ડેટાબેઝ પોતે છે",
+    "revertKeptStructure_other": "{{count}} રહી ગયાં કારણ કે તે પૃષ્ઠો છે અથવા ડેટાબેઝ પોતે છે",
     "revertNothing": "પાછું ફેરવવા જેવું કંઈ નથી",
     "byApp": "{{name}} (એપ)",
     "restoreDatabaseProperties": "ડેટાબેઝ પ્રોપર્ટીઝ પુનઃસ્થાપિત કરો",
@@ -135,6 +143,10 @@
     "removedItemsHint": "આ આવૃત્તિ પછી ઉમેરાયેલા — પુનઃસ્થાપિત કરવાથી આ ડેટાબેઝ પેજ પરથી દૂર થઈ જશે."
   },
   "rows": {
+    "addressCut": "કપાઈ ગયું: જૂના સરનામા પર લોગ ઇન થયેલાં ઉપકરણો અને ફોન, તેની સાથે મોકલેલાં આમંત્રણો અને પેજ લિંક, અને બહારના એજન્ટ. લોકોને નવું સરનામું મોકલો, અને જેમની પાસે પાસવર્ડ નથી તેમને સર્વર → વપરાશકર્તા માંથી ડિવાઇસ કોડ આપો; એજન્ટ ફરી કનેક્ટ થશે.",
+    "startAddressUnreached": "લિંક, આમંત્રણો અને QR કોડ સર્વરની શરૂઆતની સેટિંગ્સના સરનામા (LEAFEN_PUBLIC_URL) સાથે બનાવવામાં આવે છે. સર્વર શરૂ થાય છે ત્યાં તેને તમે હવે ખોલો છો તે સરનામામાં બદલો અને ફરી ડિપ્લોય કરો.",
+    "startAddressUnreachedRailway": "લિંક, આમંત્રણો અને QR કોડ સર્વરની શરૂઆતની સેટિંગ્સના સરનામા (LEAFEN_PUBLIC_URL) સાથે બનાવવામાં આવે છે. Railway સેવાના Variables માં તેને તમે હવે ખોલો છો તે સરનામામાં બદલો અને ફેરફાર ડિપ્લોય કરો.",
+    "addressFixesCut": "જૂના સરનામાથી હવે Leafen સુધી પહોંચાતું નથી, તેથી નવા સરનામા પર ફરી લોગ ઇન કરો. નવા સરનામા પર સુધારવાનું: {{list}}",
     "bySelf": "તમારા દ્વારા",
     "emptyLine": "ખાલી",
     "unreadDot": "અવાંચિત",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "સંપાદન એક્સેસની વિનંતી કરી",
     "externalWarning": "આ બહારની વ્યક્તિ છે — વિશ્વાસ હોય તો જ શેર કરો",
     "requestApprovedBy": "{{name}} દ્વારા {{time}} પર મંજૂર કરાયું",
+    "requestApprovedBy_self": "તમે {{time}} પર મંજૂર કર્યું",
     "requestDeclinedBy": "{{name}} દ્વારા {{time}} પર નકારવામાં આવ્યું",
+    "requestDeclinedBy_self": "તમે {{time}} પર નકાર કર્યો",
     "requestDecidedBySelf": "તમે",
     "approve": "મંજૂર કરો",
     "viewPages_one": "{{count}} જુઓ",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "સ્વીકાર્યું",
     "acknowledgeFailed": "સ્વીકારી શકાયું નહીં. ફરી પ્રયાસ કરો.",
     "addressFixes": "તમે લોગ ઇન રહેશો. નવા સરનામા પર અપડેટ કરો: {{list}}",
+    "quickAddressCut": "કપાઈ ગયું: જૂના સરનામા પર લોગ ઇન થયેલાં ઉપકરણો અને ફોન, તેની સાથે મોકલેલાં આમંત્રણો અને પેજ લિંક, અને બહારના એજન્ટ. લોકોને નવું સરનામું મોકલો, અને જેમની પાસે પાસવર્ડ નથી તેમને સર્વર → વપરાશકર્તા માંથી ડિવાઇસ કોડ આપો; એજન્ટ ફરી કનેક્ટ થશે. સર્વર → બહારથી ઍક્સેસ માં પસંદ કરેલું નિશ્ચિત સરનામું ફરી શરૂ કર્યા પર બદલાતું નથી.",
     "permissionRoles": {
       "full_access": "સંપૂર્ણ એક્સેસ",
       "edit": "સંપાદન કરી શકે",
@@ -237,7 +252,10 @@
       "days_other": "{{count}}દિ"
     },
     "sentences": {
+      "addressCut": "Leafen નું સરનામું <page>{{title}}</page> માં બદલાયું, અને જૂનાથી હવે તે સુધી પહોંચાતું નથી",
+      "startAddressUnreached": "લિંક હજી <page>{{title}}</page> પર જાય છે, જે હવે આ સર્વર સુધી પહોંચતું નથી",
       "comment": "<name>{{name}}</name>એ <page>{{title}}</page>માં ટિપ્પણી કરી",
+      "suggestion": "<name>{{name}}</name>એ <page>{{title}}</page>માં સંપાદનો સૂચવ્યાં",
       "mention": "<name>{{name}}</name>એ <page>{{title}}</page>માં તમારો ઉલ્લેખ કર્યો",
       "invite": "<name>{{name}}</name>એ તમને <page>{{title}}</page>માં આમંત્રણ આપ્યું",
       "accessRequest": "<name>{{name}}</name>એ <page>{{title}}</page> માટે એક્સેસની વિનંતી કરી",
@@ -247,6 +265,7 @@
       "wikiExpired": "<page>{{title}}</page> માટે વિકિ ચકાસણીની મુદત પૂરી થઈ",
       "automation": "<name>{{title}}</name>એ સંદેશ મોકલ્યો",
       "agentReconnect": "Leafenનું સાર્વજનિક સરનામું <page>{{title}}</page> પર બદલાયું: તમારા એજન્ટ્સને ફરી કનેક્ટ કરો",
+      "quickAddressChanged": "Leafen નું હંગામી જાહેર સરનામું <page>{{title}}</page> માં બદલાયું: જૂના પર ખોલેલું કે મોકલેલું હવે ત્યાં પહોંચતું નથી",
       "addressMoveSoon": "Leafenનું જૂનું જાહેર સરનામું ટૂંક સમયમાં ફોરવર્ડ કરવાનું બંધ કરશે: હજી પણ તેનો ઉપયોગ કરતાં કનેક્શનોને <page>{{title}}</page> પર ખસેડો",
       "addressMoveEnded": "Leafenનું જૂનું જાહેર સરનામું ફોરવર્ડ કરવાનું બંધ થઈ ગયું છે: તેનો ઉપયોગ કરતાં કનેક્શનોને <page>{{title}}</page> પર ખસેડો",
       "addressCertificate": "<page>{{title}}</page> માટે એક પ્રમાણપત્ર દેખાયું જે આ સર્વરે વિનંતી નહોતી કરી: જ્યાં સુધી વ્યવસ્થાપક તેને પોતાનું હોવાની પુષ્ટિ ન કરે, ત્યાં સુધી તેનું સાર્વજનિક સરનામું બંધ છે",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name>એ તમને <page>{{title}}</page>માં ઉમેર્યા",
       "addressChanged": "Leafenનું સરનામું બદલાઈને <page>{{title}}</page> થયું",
       "permission": "<name>{{name}}</name>એ <page>{{title}}</page> માટેની પરવાનગી અપડેટ કરી",
+      "permission_self": "તમે <page>{{title}}</page>ની પરવાનગી અપડેટ કરી",
       "permissionRestricted": "<name>{{name}}</name>એ <page>{{title}}</page>ની એક્સેસ મર્યાદિત કરી",
-      "permissionRestored": "<name>{{name}}</name>એ <page>{{title}}</page>ની વારસાગત એક્સેસ પુનઃસ્થાપિત કરી"
+      "permissionRestricted_self": "તમે <page>{{title}}</page>ની એક્સેસ મર્યાદિત કરી",
+      "permissionRestored": "<name>{{name}}</name>એ <page>{{title}}</page>ની વારસાગત એક્સેસ પુનઃસ્થાપિત કરી",
+      "permissionRestored_self": "તમે <page>{{title}}</page>ની વારસાગત એક્સેસ પુનઃસ્થાપિત કરી"
     },
     "resize": "ડાબી અને જમણી એરો કી વડે સાઇઝ બદલો",
     "edgeTip": {

@@ -38,13 +38,14 @@ func readWorkspaceActivities(app core.App, user *core.Record, workspaceID, rawLi
 
 // readWorkspaceSourceActivities reads a workspace's updates, or with
 // sourceID one database's own: its rows', views', properties' and its own,
-// as a database opened alone lists them (schema_baseline.json);
+// as a database opened alone lists them (schema_baseline.json) — those of
+// each of its sources, given separated by commas;
 // or with trashOf one page's moves to and from the trash, its own lines and
 // its block's deleted from the page that held it, as its updates list them
 // (schema_baseline.json), with the reader's permission lines
 // of the page (workspace_activity_permission_notices.go).
 func readWorkspaceSourceActivities(ctx context.Context, app core.App, user *core.Record, workspaceID, rawLimit, token, sourceID, trashOf string) (workspaceActivityResponse, error) {
-	if len(sourceID) > 128 || len(trashOf) > 128 || sourceID != "" && trashOf != "" {
+	if _, ok := workspaceActivitySourceIDs(sourceID); !ok || len(trashOf) > 128 || sourceID != "" && trashOf != "" {
 		return workspaceActivityResponse{}, errWorkspaceActivityInvalid
 	}
 	limit := workspaceActivityDefaultLimit
@@ -108,14 +109,20 @@ func readWorkspaceActivityTurn(ctx context.Context, app core.App, user *core.Rec
 	rows := []storedWorkspaceActivity{}
 	params := dbx.Params{"workspace": scope.WorkspaceID, "organization": scope.Organization.OrganizationID, "frontier": cursor.Frontier,
 		"cutoff": activityRetentionCutoff(cursor.RetentionDays, time.Now()), "time": cursor.Time, "seq": cursor.Seq, "notice": cursor.Notice, "limit": workspaceActivityScanTurn + 1,
-		"source": cursor.SourceID, "subject": cursor.TrashOf}
-	// One database's own updates are read by its source, one page's trash moves by it, the workspace's by time.
+		"subject": cursor.TrashOf}
+	// One database's own updates are read by its sources, one page's trash moves by it, the workspace's by time.
 	// A page's way back from the trash is its restore marked trashRestore; a version restored
 	// is its own restore too, which a page's updates leave out, as Notion's list no line for
 	// one (seen 2026-11-15: three version restores, none listed).
 	index, source := "idx_leafen_workspace_activity_feed", ""
 	if cursor.SourceID != "" {
-		index, source = "idx_leafen_workspace_activity_source", " AND json_extract([[metadata_json]], '$.sourceId')={:source}"
+		ids, _ := workspaceActivitySourceIDs(cursor.SourceID)
+		names := make([]string, len(ids))
+		for position, id := range ids {
+			names[position] = "{:source" + strconv.Itoa(position) + "}"
+			params["source"+strconv.Itoa(position)] = id
+		}
+		index, source = "idx_leafen_workspace_activity_source", " AND json_extract([[metadata_json]], '$.sourceId') IN ("+strings.Join(names, ",")+")"
 	} else if cursor.TrashOf != "" {
 		// A page at the top's own block deleted is its page's deleted line again (workspace_activity_page_block.go).
 		index, source = "idx_leafen_workspace_activity_subject", " AND [[subject_id]]={:subject} AND [[subject_type]] IN ('page','block')"+
@@ -426,3 +433,24 @@ func workspaceActivityIntegrations(app core.App, row storedWorkspaceActivity) ([
 	}
 	return names, only, nil
 }
+
+// workspaceActivitySourceIDs are the sources whose own updates are asked
+// for: none, one, or a database's several, separated by commas.
+func workspaceActivitySourceIDs(sourceID string) ([]string, bool) {
+	if sourceID == "" {
+		return nil, true
+	}
+	ids := strings.Split(sourceID, ",")
+	if len(ids) > workspaceActivityMaxSources {
+		return nil, false
+	}
+	for _, id := range ids {
+		if id == "" || len(id) > 128 || strings.TrimSpace(id) != id {
+			return nil, false
+		}
+	}
+	return ids, true
+}
+
+// workspaceActivityMaxSources is the most sources one read asks for.
+const workspaceActivityMaxSources = 32

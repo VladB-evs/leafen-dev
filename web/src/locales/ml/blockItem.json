@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "ഇവിടെ ബ്ലോക്ക് നീക്കാൻ കഴിയില്ല",
   "copyViewLink": "വ്യൂവിലേക്കുള്ള ലിങ്ക് പകർത്തുക",
   "deletedBlock": "1 ബ്ലോക്ക് ഇല്ലാതാക്കി",
-  "deletedBlocks": "{{count}} ബ്ലോക്കുകൾ ഇല്ലാതാക്കി",
+  "deletedBlocks_one": "{{count}} ബ്ലോക്ക് ഇല്ലാതാക്കി",
+  "deletedBlocks_other": "{{count}} ബ്ലോക്കുകൾ ഇല്ലാതാക്കി",
   "duplicateView": "വ്യൂ പകർത്തുക",
   "editIcon": "ഐക്കൺ തിരുത്തുക",
   "editLayout": "ലേയൗട്ട് തിരുത്തുക",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "ചിത്ര അടിക്കുറിപ്പ്",
     "closePreview": "ചിത്ര പ്രിവ്യൂ അടയ്ക്കുക",
+    "closeKey": "Esc",
     "editLink": "ലിങ്ക് തിരുത്തുക",
     "invalidLink": "സാധുവായ ഒരു ചിത്ര ലിങ്ക് പേസ്റ്റ് ചെയ്യുക.",
     "preview": "ചിത്ര പ്രിവ്യൂ",
@@ -164,7 +166,11 @@
     "cropFailed": "ചിത്രം ക്രോപ്പ് ചെയ്യാനായില്ല. നിലവിലെ ചിത്രം നിലനിർത്തിയിരിക്കുന്നു.",
     "loadFailed": "ചിത്രം ലോഡ് ചെയ്യാനായില്ല.",
     "notFound": "ചിത്രത്തിന്റെ ഫയൽ ലഭ്യമല്ല.",
-    "failedAt": "{{host}} (പിശക് {{status}})"
+    "failedAt": "{{host}} (പിശക് {{status}})",
+    "back": "മുൻപത്തേത്",
+    "next": "അടുത്തത്",
+    "place_one": "{{count}}-ൽ {{position}}",
+    "place_other": "{{count}}-ൽ {{position}}"
   },
   "media": {
     "audioCaption": "ഓഡിയോ ക്യാപ്ഷൻ",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{app}} ആപ്പിൽ {{fileName}} തുറക്കുക",
     "previewNamed": "{{fileName}} പ്രിവ്യൂ ചെയ്യുക",
     "previewDownload": "ഡൗൺലോഡ് ചെയ്യുക",
+    "previewDownloadDocument": "ഫയൽ ഡൗൺലോഡ് ചെയ്യുക",
     "previewFailed": "ഈ ഡോക്യുമെന്റ് ഇവിടെ പ്രിവ്യൂ ചെയ്യാൻ കഴിയില്ല. തുറക്കാൻ ഇത് ഡൗൺലോഡ് ചെയ്യുക.",
     "previewUnavailable": "പ്രിവ്യൂ ലോഡ് ചെയ്യാനായില്ല",
     "previewUnavailableReason": "ഒരു പിശക് കാരണം ഈ ഫയൽ ലോഡ് ചെയ്യാനായില്ല.",
@@ -228,6 +235,7 @@
     "previewAdded": "പേജിലേക്ക് ചേർത്തു",
     "previewAddFailed": "ആ പേജിലേക്ക് ചേർക്കാനായില്ല",
     "previewAddNoAccess": "ചേർക്കാനായില്ല: ആ പേജ് എഡിറ്റ് ചെയ്യാൻ നിങ്ങൾക്ക് കഴിയില്ല",
+    "previewAddLocked": "ഇത് ചേർക്കാനായില്ല: ആ പേജ് ലോക്ക് ചെയ്തിരിക്കുന്നു. ആദ്യം പേജിന്റെ മുകളിലുള്ള “ലോക്ക് ചെയ്തത്” എന്നതിൽ നിന്ന് അത് അൺലോക്ക് ചെയ്യുക.",
     "previewCurrentPage": "നിലവിലെ പേജ്",
     "previewNoPages": "ഫലങ്ങളില്ല",
     "previewNewPrivatePage": "പുതിയ സ്വകാര്യ പേജ്",

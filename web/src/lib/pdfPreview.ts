@@ -1,3 +1,5 @@
+import { isActiveServerOrigin } from "./serverOrigin";
+
 const PDF_HEADER = [0x25, 0x50, 0x44, 0x46, 0x2d] as const;
 const PDF_HEADER_SCAN_BYTES = 1024;
 const PDF_PREVIEW_MAX_BYTES = 100 * 1024 * 1024;
@@ -13,6 +15,39 @@ function hasPdfHeader(bytes: Uint8Array) {
 
 function replacePreviewLocation(previewWindow: Window, url: string) {
   previewWindow.location.replace(url);
+}
+
+/**
+ * Whether the page reads a PDF at this address itself to show it: this
+ * server's own files (and a local copy), never another site's. Another
+ * site's PDF opens at its own address, as its link does, with no request
+ * from the page — a site that sends no CORS headers refuses the page's read
+ * and leaves an error, and reading a linked PDF to show it is the server's
+ * (a page's PDF block, urlMetadataApi.readLinkedPdf).
+ */
+export function pageReadsPdfAt(url: string) {
+  try {
+    const address = new URL(url, window.location.href);
+    if (address.protocol === "blob:" || address.protocol === "data:") return true;
+    return address.origin === window.location.origin || isActiveServerOrigin(address.origin);
+  } catch {
+    return false;
+  }
+}
+
+/** Sends a reserved tab to another site's address as its link would, telling the site nothing of the page. */
+function openAddressIn(previewWindow: Window, url: string) {
+  const tab = previewWindow.document;
+  const referrer = tab.createElement("meta");
+  referrer.name = "referrer";
+  referrer.content = "no-referrer";
+  tab.head.append(referrer);
+  const link = tab.createElement("a");
+  link.href = url;
+  link.rel = "noreferrer noopener";
+  tab.body.append(link);
+  link.click();
+  link.remove();
 }
 
 function declaredContentLength(response: Response) {
@@ -70,6 +105,8 @@ export async function createPdfPreviewObjectURL(
 ) {
   const url = (await resolveUrl()).trim();
   if (!url) throw new Error("Missing PDF URL");
+  // Every PDF the page reads to show goes by this rule (pageReadsPdfAt).
+  if (!pageReadsPdfAt(url)) throw new Error("Another site's PDF is not read by the page");
   const response = await fetch(url);
   if (!response.ok) throw new Error(`PDF request failed with ${response.status}`);
   return createPdfPreviewObjectURLFromResponse(response);
@@ -91,9 +128,11 @@ export async function readPdfBytes(response: Response) {
  * forced-download policy for active or unknown storage content.
  *
  * A blank tab is reserved synchronously so popup blockers see the user's
- * gesture. The attachment is streamed once into a bounded collection, checked
- * for a PDF signature, and re-typed as a local PDF Blob for the browser viewer.
- * If collection is unsafe or unavailable, the tab falls back to the direct URL.
+ * gesture. This server's file is streamed once into a bounded collection,
+ * checked for a PDF signature, and re-typed as a local PDF Blob for the
+ * browser viewer; another site's PDF opens at its address unread
+ * (pageReadsPdfAt). If collection is unsafe or unavailable, the tab falls back
+ * to the direct URL.
  */
 export async function openPdfInNewTab(
   resolveUrl: () => Promise<string> | string,
@@ -113,6 +152,10 @@ export async function openPdfInNewTab(
   let url = "";
   try {
     url = (await resolveUrl()).trim();
+    if (url && !pageReadsPdfAt(url)) {
+      openAddressIn(previewWindow, url);
+      return true;
+    }
     const objectUrl = await createPdfPreviewObjectURL(() => url);
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), PDF_OBJECT_URL_LIFETIME_MS);
     onViewerReady?.();

@@ -29,7 +29,9 @@ export async function runAppMenuAction({ session, usable, action, label, input, 
   input: Record<string, unknown>;
   t: TFunction;
   language: string;
-  notice(message: string, tone: "default" | "success" | "error"): void;
+  /** `open`, when the action names a place in its app's screen to go on from (its output's "open") and the person
+   * has left where they chose the line. */
+  notice(message: string, tone: "default" | "success" | "error", open?: { label: string; onClick(): void }): void;
   /** Shows that the line is still going, until the returned call. */
   running?(message: string): () => void;
 }): Promise<boolean> {
@@ -59,9 +61,22 @@ export async function runAppMenuAction({ session, usable, action, label, input, 
     navigate: (next) => pushRoute(`/apps/${app.slug}${next ? `/${next}` : ""}`),
     notice: (message) => notice(message, "default"),
   });
+  // Where the person chose the line, to tell whether they are still there when it ends.
+  const chosenAt = window.location.href;
   try {
-    await answer("action", { name: action, input });
+    const result = await answer("action", { name: action, input }) as { output?: { open?: unknown } } | null;
     finished();
+    // An action that leaves something to finish in its app — a request a menu line started, which still needs its
+    // approver — names where in its screen ("open"), and the line goes on there at once. A "finished" notice with an
+    // Open button beside it read as done: the requests stayed drafts and their approvers never heard of them.
+    const place = typeof result?.output?.open === "string" ? result.output.open.replace(/^\/+/u, "") : "";
+    if (place && !place.includes("//") && !/^[a-z][a-z0-9+.-]*:/iu.test(place)) {
+      const go = () => pushRoute(`/apps/${app.slug}/${place}`);
+      // One who moved elsewhere while it ran stays there, told where it goes on.
+      if (window.location.href === chosenAt) go();
+      else notice(t("appPlace.actionGoesOn", { name: label, app: name }), "default", { label: t("appPeople.open"), onClick: go });
+      return true;
+    }
     notice(t("appPlace.actionDone", { name: label, app: name }), "success");
     return true;
   } catch (failure) {

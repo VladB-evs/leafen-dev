@@ -123,7 +123,7 @@ func readAdministratorAccountDevices(event *core.RequestEvent) error {
 			ID:         row.ID,
 			CreatedAt:  time.UnixMilli(row.CreatedAt).UTC().Format(time.RFC3339Nano),
 			LastUsedAt: time.UnixMilli(row.LastUsedAt).UTC().Format(time.RFC3339Nano),
-			UserAgent:  row.UserAgent, IP: row.IP,
+			UserAgent:  row.UserAgent, IP: row.IP, AddressHidden: clientAddressHidden(row.IP),
 			SecondFactor: row.SecondFactor,
 			Registered:   row.SignInMethod == authSessionMethodDevice,
 		})

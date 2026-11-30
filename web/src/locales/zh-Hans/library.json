@@ -115,10 +115,10 @@
   "viewOptions": "{{name}} 查看选项",
   "moveView": "移动 {{name}} 视图",
   "selection": {
-    "count": "已选择 {{count}} 个",
-    "clear": "清除选中的 {{count}} 项",
+    "count_other": "已选择 {{count}} 个",
+    "clear_other": "清除所选的 {{count}} 项",
     "more": "所选内容的更多操作",
-    "actions": "所选 {{count}} 项的操作",
+    "actions_other": "所选 {{count}} 项的操作",
     "removeRecent": "从“最近”中移除",
     "copyLinks": "拷贝全部链接",
     "couldntRemoveRecent": "无法从“最近”中移除",
@@ -166,6 +166,7 @@
     "choosePage": "搜索页面…",
     "createFailed": "无法创建文档",
     "pageConflict": "无法在该页面中创建文档",
+    "pageLocked": "该页面已锁定，因此无法在其中创建文档。请先从页面顶部的“锁定”解除锁定。",
     "untitled": {
       "docx": "无标题文档",
       "xlsx": "无标题表格",

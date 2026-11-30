@@ -58,7 +58,8 @@ source; this is the short version. (Apache-2.0, part of the Leafen app SDK.)
   and count with `count` instead of reading every row.
 - `GET /app-data` (where the data went, with each database's columns),
   `/app-people` (whom it may name, a window at a time: `?cursor=` the
-  `nextCursor` while one comes, `?q=` finds, `?ids=` names those a list shows;
+  `nextCursor` while one comes, `?q=` finds, `?ids=` names those a list shows,
+  `?page=` keeps those of that page's workspace for a task about it;
   `?groups=` with the manifest's `groups`),
   `/app-groups` (the organization's groups, with `groups`, a window at a
   time: `?cursor=` the `nextCursor` while one comes),
@@ -80,7 +81,9 @@ source; this is the short version. (Apache-2.0, part of the Leafen app SDK.)
 - Mark actions that are hard to undo `requiresApproval: true`; Leafen asks the
   person outside the frame, listing the input by field — give the fields
   names in each language with `inputLabels`. `tool: true` offers an action to
-  agents.
+  agents. Add `pressApproves: true` when the screen runs it only from a button
+  that names it and shows its input (an approver's "Approve"): that press
+  approves it, and Leafen doesn't ask again (never for `externalEffect`).
 - Outside addresses: list them in `network.direct` (the frame loads them
   directly) or `network.relay` (through Leafen). Secrets go only in relay
   headers as `{{secret:NAME}}` / `{{oauth:KEY}}`; never put a secret in the

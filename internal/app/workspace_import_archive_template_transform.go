@@ -73,13 +73,17 @@ func workspaceImportArchiveTemplateItem(
 	if err != nil {
 		return workspaceImportStagedItem{}, err
 	}
+	look, err := workspaceImportArchivePageLook(db, value.archivePageLookValue)
+	if err != nil {
+		return workspaceImportStagedItem{}, err
+	}
 	return workspaceImportStagedItem{
 		PageID: pageID,
 		Template: &workspaceImportStagedTemplate{
 			ID: id, PageID: pageID, DataSourceID: dataSourceID,
 			Name: value.Name, Icon: icon, Title: value.Title,
 			Properties: properties, PropertySpans: spans, Blocks: blocks, IsDefault: value.IsDefault,
-			Position: value.Position, CreatedAt: value.CreatedAt,
+			Position: value.Position, CreatedAt: value.CreatedAt, workspaceImportStagedPageLook: look,
 		},
 	}, nil
 }

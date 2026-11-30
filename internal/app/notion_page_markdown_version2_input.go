@@ -249,8 +249,8 @@ func notionMarkdownVersion2Read(markdown string, reads *notionMarkdownVersion2Gr
 		}
 		// A table's rows go on to a blank line or another block, a line of
 		// text among them a row of its own.
-		if strings.HasPrefix(trimmed, "|") && workspaceImportTableSeparatorPattern.MatchString(next) && columns == 0 {
-			columns = len(workspaceImportTableCells(trimmed))
+		if header := notionMarkdownPipeTableColumns(trimmed, lines[index+1:]); header > 0 && columns == 0 {
+			columns = header
 		} else if columns > 0 && !strings.HasPrefix(trimmed, "|") {
 			if notionMarkdownVersion2Starts(trimmed, next, false) {
 				columns = 0
@@ -451,7 +451,7 @@ func notionMarkdownVersion2Starts(trimmed, next string, afterItem bool) bool {
 	return notionMarkdownVersion2Heading.MatchString(trimmed) || strings.HasPrefix(trimmed, ">") ||
 		notionMarkdownVersion2Bullet.MatchString(trimmed) || notionMarkdownFlowThematic.MatchString(trimmed) ||
 		notionMarkdownVersion2BlockTag.MatchString(trimmed) ||
-		strings.HasPrefix(trimmed, "|") && workspaceImportTableSeparatorPattern.MatchString(next) ||
+		notionMarkdownPipeTableColumns(trimmed, []string{next}) > 0 ||
 		afterItem && notionMarkdownVersion2Image.FindString(trimmed) == trimmed
 }
 

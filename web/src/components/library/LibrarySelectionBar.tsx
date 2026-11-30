@@ -8,6 +8,7 @@ import { confirmDatabasePagesTrash, confirmDatabasePageTrash, confirmDatabaseSpr
 import { hasExplicitPageIcon } from "@/components/page/PageIcon";
 import { PageRenamePopover } from "@/components/page/PageRenamePopover";
 import { pageTitleKept } from "@/lib/typedDraftSender";
+import { pageChangeLanded, sayPageChangeFailure } from "@/lib/pageChangeFailureWords";
 import type { TextSpan } from "@/lib/types";
 import type { PagePresentationChange } from "@/components/page/pagePresentation";
 import type { MovePopoverAnchor } from "@/components/movePopoverPlacement";
@@ -26,6 +27,7 @@ import styles from "./LibrarySelection.module.css";
 import { untitledPageDisplayTitle } from "../../lib/pageTitle";
 import { POPOVER_MARGIN } from "@/lib/popoverPlacement";
 import { inlineStartX } from "@/lib/readingDirection";
+import { wordAndCharacterCounts } from "@/lib/wordAndCharacterCounts";
 
 const MoveToDialog = lazyScreen(() => (
   import("@/components/MoveToDialog").then(({ MoveToDialog: Dialog }) => ({ default: Dialog }))
@@ -116,8 +118,7 @@ export function LibrarySelectionBar({
     const signal = new AbortController().signal;
     const changed: Page[] = [];
     for (const page of pages) {
-      const result = await actions.changePageMetadata(page, change, signal);
-      if (result === false) throw new Error("Page change failed.");
+      const result = pageChangeLanded(await actions.changePageMetadata(page, change, signal));
       if (typeof result === "object") actions.onPageChange(result);
       changed.push(typeof result === "object" ? result : { ...page, ...change } as Page);
     }
@@ -148,13 +149,13 @@ export function LibrarySelectionBar({
         onClick: async () => {
           try {
             await eachPage({ inTrash: false }, trashed);
-          } catch {
-            notify(t("rowMenu:toast.couldntRestorePage"), "error");
+          } catch (error) {
+            sayPageChangeFailure(notify, error, t("rowMenu:toast.couldntRestorePage"));
           }
         },
       });
-    } catch {
-      notify(t("rowMenu:toast.couldntMoveToTrash"), "error");
+    } catch (error) {
+      sayPageChangeFailure(notify, error, t("rowMenu:toast.couldntMoveToTrash"));
     } finally {
       setBusy(false);
     }
@@ -183,7 +184,7 @@ export function LibrarySelectionBar({
 
   function changeIcon(change: PagePresentationChange, pages: readonly Page[] = chosen) {
     setIcon(null);
-    void eachPage(change, pages).then(() => onClear()).catch(() => notify(t("rowMenu:toast.couldntChangeIcon"), "error"));
+    void eachPage(change, pages).then(() => onClear()).catch((error: unknown) => sayPageChangeFailure(notify, error, t("rowMenu:toast.couldntChangeIcon")));
   }
 
   function act(action: LibrarySelectionMenuAction, menuRect: DOMRect | null) {
@@ -236,7 +237,7 @@ export function LibrarySelectionBar({
   // 2026-11-16 at 1440: "w1393 셈 하나 둘" over seven words of body is
   // "4개의 단어, 12자", it and "w1387 resize probe" "7개의 단어, 30자".
   const stats = rowMenuDocumentStats(chosen.map((page) => page.title), chosen.length);
-  const counts = t("blockHandle:footer.counts", { words: stats.words, chars: stats.characters });
+  const counts = wordAndCharacterCounts(stats.words, stats.characters, t);
   return (
     <div className={styles.selectionAnchor}>
       <div className={styles.selectionBar} role="toolbar" aria-label={t("library:selection.actions", { count: chosen.length })}

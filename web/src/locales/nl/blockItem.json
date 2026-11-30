@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Kan blok hier niet verplaatsen",
   "copyViewLink": "Link voor de weergave kopiëren",
   "deletedBlock": "1 blok verwijderd",
-  "deletedBlocks": "{{count}} blokken verwijderd",
+  "deletedBlocks_one": "{{count}} blok verwijderd",
+  "deletedBlocks_other": "{{count}} blokken verwijderd",
   "duplicateView": "Weergave dupliceren",
   "editIcon": "Pictogram bewerken",
   "editLayout": "Lay-out bewerken",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Afbeeldingsonderschrift",
     "closePreview": "Afbeeldingsvoorbeeld sluiten",
+    "closeKey": "Esc",
     "editLink": "Link bewerken",
     "invalidLink": "Plak een geldige afbeeldingslink.",
     "preview": "Afbeeldingsvoorbeeld",
@@ -164,7 +166,11 @@
     "cropFailed": "Kon de afbeelding niet bijsnijden. De huidige afbeelding blijft behouden.",
     "loadFailed": "De afbeelding kan niet worden geladen.",
     "notFound": "Het afbeeldingsbestand ontbreekt.",
-    "failedAt": "{{host}} (Fout {{status}})"
+    "failedAt": "{{host}} (Fout {{status}})",
+    "back": "Terug",
+    "next": "Volgende",
+    "place_one": "{{position}} van {{count}}",
+    "place_other": "{{position}} van {{count}}"
   },
   "media": {
     "audioCaption": "Audio-onderschrift",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{fileName}} openen in {{app}}",
     "previewNamed": "Voorbeeld van {{fileName}}",
     "previewDownload": "Downloaden",
+    "previewDownloadDocument": "Bestand downloaden",
     "previewFailed": "Van dit document kan hier geen voorbeeld worden weergegeven. Download het om het te openen.",
     "previewUnavailable": "Kan voorbeeld niet laden",
     "previewUnavailableReason": "Dit bestand kon niet worden geladen vanwege een fout.",
@@ -228,6 +235,7 @@
     "previewAdded": "Toegevoegd aan de pagina",
     "previewAddFailed": "Kon het niet aan die pagina toevoegen",
     "previewAddNoAccess": "Kan het niet toevoegen: je kunt die pagina niet bewerken",
+    "previewAddLocked": "Kan het niet toevoegen: die pagina is vergrendeld. Ontgrendel de pagina eerst via ‘Vergrendeld’ bovenaan de pagina.",
     "previewCurrentPage": "Huidige pagina",
     "previewNoPages": "Geen resultaten",
     "previewNewPrivatePage": "Nieuwe privépagina",

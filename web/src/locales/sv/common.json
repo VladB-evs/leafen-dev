@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Det här är en tillfällig adress: den ändras varje gång Leafen startas igen (efter en uppdatering eller en omstart av datorn eller Docker) och när tunneln stängs av och sätts på igen, och då slutar agenter, telefoner och länkar som använder den att fungera. Vill du ha en adress som består använder du din egen domän, din egen Cloudflare-tunnel eller Tailscale under Inställningar → Server → Åtkomst utifrån.",
   "serverBusy": "Servern var för upptagen för att göra detta. Försök igen om en stund.",
   "retry": "Försök igen",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Du har inte lagt till den här appen än. Du kan lägga till den själv i applistan.",
       "notGrantedManager": "Du finns inte bland dem som får använda den här appen än. Välj vilka som får använda den i Server → Appar.",
       "otherOrganization": "Den här appen används i en annan av dina organisationer, inte i den här arbetsytan.",
+      "guest": "Du är en gäst här, så du kan inte använda appar: de är till för medlemmar i arbetsytan. En administratör kan först lägga till dig i en arbetsyta som medlem.",
       "openServerApps": "Öppna Server → Appar",
       "browseApps": "Bläddra bland appar"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Det gick inte att skapa applösenordet",
       "revokeFailed": "Det gick inte att återkalla applösenordet",
       "limit": "En app kan ha upp till 20 lösenord. Återkalla ett som du inte använder.",
-      "near": "Du kan skapa {{left}} lösenord till för den här appen (upp till {{limit}} per app). Återkalla dem du inte använder.",
+      "near_one": "Du kan skapa {{count}} lösenord till för den här appen (upp till {{limit}} per app). Återkalla dem du inte använder.",
+      "near_other": "Du kan skapa {{count}} lösenord till för den här appen (upp till {{limit}} per app). Återkalla dem du inte använder.",
       "full": "Den här appen har nått sin lösenordsgräns (upp till {{limit}} per app). Återkalla ett som du inte använder innan du skapar ett nytt.",
       "stored": "Filer du behåller via den här appen: {{used}}",
       "storedOf": "Filer du behåller via den här appen: {{used}} av {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "din tidszon",
       "failed": "Det gick inte att ändra schemat",
       "cron": {
-        "minutes": "var {{count}}:e minut",
+        "minutes_one": "var {{count}}:e minut",
+        "minutes_other": "var {{count}}:e minut",
         "hourly": "varje timme vid :{{minute}}",
         "daily": "varje dag kl. {{time}}",
         "weekdays": "vardagar kl. {{time}}",
@@ -322,6 +326,7 @@
     "busy": "Servern är upptagen, så appen öppnades inte. Försök igen om en stund.",
     "mark": "App",
     "actionDone": "”{{name}}” har körts ({{app}})",
+    "actionGoesOn": "Fortsätt med ”{{name}}” i {{app}}",
     "actionRunning": "Kör ”{{name}}” …",
     "actionRunningDismiss": "Avfärda",
     "stopped": "Den här appen är stoppad just nu. Endast en administratör kan starta den igen.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Ändringarna som gjorts här sedan den senaste sparningen går förlorade.",
     "closeWithoutSaving": "Stäng utan att spara",
     "editingEnded": "Du kan inte längre redigera den här sidan, så ändringar här sparas inte.",
+    "pageLocked": "Den här sidan är låst, så ändringar här sparas inte. Lås upp den via ”Låst” högst upp på sidan om du vill redigera.",
+    "pageLockedKept": "Den här sidan var låst, så dina ändringar sparades inte. Lås upp den via ”Låst” högst upp på sidan och spara igen, eller ladda ner det du försökte spara.",
     "appGone": "Den här appen har tagits bort från servern, så ändringar här kan inte sparas. Spara i appen för att ladda ner dem som en fil.",
     "appGoneKept": "Den här appen har tagits bort från servern, så ändringar här kan inte sparas. Du kan ladda ner det du försökte spara som en fil.",
     "downloadEdits": "Ladda ner som fil",
@@ -399,12 +406,14 @@
     "url": "Ange en fullständig webbadress som börjar med http:// eller https://.",
     "atLeast": "Ange {{min}} eller mer.",
     "atMost": "Ange {{max}} eller mindre.",
-    "tooShort": "Ange minst {{count}} tecken.",
+    "tooShort_one": "Ange minst {{count}} tecken.",
+    "tooShort_other": "Ange minst {{count}} tecken.",
     "check": "Kontrollera det du angav."
   },
   "dontAskAgain": "Fråga inte igen",
   "listNames": {
     "two": "{{first}} och {{second}}",
-    "more": "{{first}} och {{others}} andra"
+    "more_one": "{{first}} och {{count}} annan",
+    "more_other": "{{first}} och {{count}} andra"
   }
 }

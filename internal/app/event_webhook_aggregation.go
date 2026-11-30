@@ -26,7 +26,7 @@ import (
 // changes of their kind to their entity.
 var eventWebhookAggregatedTypes = []string{
 	eventWebhookContentUpdated, eventWebhookPropertiesUpdated, eventWebhookPageMoved,
-	eventWebhookPageDeleted, eventWebhookPageUndeleted,
+	eventWebhookPageDeleted, eventWebhookPageUndeleted, eventWebhookPagePermissionsUpdated,
 	eventWebhookDatabaseCreated, eventWebhookDatabaseContentUpdated, eventWebhookDatabaseSchemaUpdated,
 	eventWebhookDatabaseMoved, eventWebhookDatabaseDeleted, eventWebhookDatabaseUndeleted,
 	eventWebhookSourceCreated, eventWebhookSourceContentUpdated, eventWebhookSchemaUpdated,
@@ -48,6 +48,7 @@ var eventWebhookPageTypesJSON = func() string {
 	encoded, _ := json.Marshal([]string{
 		eventWebhookPageCreated, eventWebhookContentUpdated, eventWebhookPropertiesUpdated, eventWebhookPageMoved,
 		eventWebhookPageDeleted, eventWebhookPageUndeleted, eventWebhookPageLocked, eventWebhookPageUnlocked,
+		eventWebhookPagePermissionsUpdated,
 	})
 	return string(encoded)
 }()

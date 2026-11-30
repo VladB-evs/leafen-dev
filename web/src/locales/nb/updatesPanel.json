@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> la til en oppføring",
       "rowEdited": "<name>{{name}}</name> redigerte en oppføring",
       "rowRemoved": "<name>{{name}}</name> fjernet en oppføring",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Via {{connection}}"
     },
     "changesAria": "Endringer",
     "closeHistory": "Lukk versjonshistorikk",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Gi denne versjonen nytt navn",
     "restoreDatabasesHint": "En inline-database får visningene sine tilbake, og i tillegg egenskapene og sidene sine hvis den ble laget på denne siden. En database på en egen full side kommer bare tilbake til eller forlater denne siden; egenskapene, visningene og sidene blir stående som de er.",
     "databaseShowsCurrent": "Du ser denne databasen slik den er nå; hvis du gjenoppretter denne versjonen, blir den stående som den er.",
+    "linkedDatabaseNotKept": "Versjonshistorikk tar ikke vare på innholdet i en tilknyttet database.",
     "restoreDatabases_one": "Vil du også gjenopprette {{count}} database på denne siden?",
     "restoreDatabases_other": "Vil du også gjenopprette {{count}} databaser på denne siden?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "Til <time>{{time}}</time>",
     "restoredItems": "Dette gjenopprettes",
     "restoredPrevious": "Tidligere versjon gjenopprettet.",
+    "restoredKeptDatabases_one": "Tidligere versjon gjenopprettet. Én database som siden har flyttet til en annen database, beholder gjeldende innhold: {{names}}",
+    "restoredKeptDatabases_other": "Tidligere versjon gjenopprettet. {{count}} databaser som siden har flyttet til andre databaser, beholder gjeldende innhold: {{names}}",
     "restoring": "Gjenoppretter …",
     "showChanges": "Se alle endringer i versjon",
     "startRestore": "Start gjenoppretting",
@@ -115,6 +119,8 @@
     "removedContent": "Slettet innhold",
     "removedCollapse": "Skjul slettet innhold",
     "removedExpand": "Vis slettet innhold",
+    "movedContent": "Innhold flyttet herfra",
+    "movedShow": "Vis det nye stedet",
     "byConnection": "{{name}} via {{connection}}",
     "revertConnection": "Angre endringer fra {{connection}}",
     "revertConnectionBy": "Angre {{name}}s endringer fra {{connection}}",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "Angret {{count}} endringer gjort via {{connection}}",
     "revertedApp_one": "Angret {{count}} endring {{app}} gjorde",
     "revertedApp_other": "Angret {{count}} endringer {{app}} gjorde",
-    "revertKept": "{{count}} ble stående fordi de ble endret etterpå",
-    "revertKeptStructure": "{{count}} ble stående fordi de er sider eller selve databasen",
+    "revertKept_one": "{{count}} ble værende fordi det ble endret etterpå",
+    "revertKept_other": "{{count}} ble værende fordi de ble endret etterpå",
+    "revertKeptStructure_one": "{{count}} ble værende fordi det er en side eller selve databasen",
+    "revertKeptStructure_other": "{{count}} ble værende fordi de er sider eller selve databasen",
     "revertNothing": "Ingenting å angre",
     "byApp": "{{name}} (app)",
     "restoreDatabaseProperties": "Gjenopprett databaseegenskaper",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Lagt til etter denne versjonen – hvis du gjenoppretter, fjernes disse databasene fra siden."
   },
   "rows": {
+    "addressCut": "Kuttet: enheter og telefoner som er logget inn på den gamle adressen, invitasjoner og sidelinker sendt med den, og eksterne agenter. Send folk den nye adressen, og en enhetskode fra Server → Brukere til dem uten passord; agentene kobler seg til igjen.",
+    "startAddressUnreached": "Lenker, invitasjoner og QR-koder lages med adressen i serverens startinnstillinger (LEAFEN_PUBLIC_URL). Endre den til adressen du åpner nå der serveren startes, og distribuer på nytt.",
+    "startAddressUnreachedRailway": "Lenker, invitasjoner og QR-koder lages med adressen i serverens startinnstillinger (LEAFEN_PUBLIC_URL). Endre den til adressen du åpner nå i Railway-tjenestens Variables, og distribuer endringen.",
+    "addressFixesCut": "Den gamle adressen når ikke lenger Leafen, så logg inn på nytt på den nye. Oppdater til den nye adressen: {{list}}",
     "bySelf": "av deg",
     "emptyLine": "Tom",
     "unreadDot": "Ulest",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Ba om tilgang til å redigere",
     "externalWarning": "Dette er en ekstern person – del bare hvis du stoler på vedkommende",
     "requestApprovedBy": "Godkjent av {{name}}, {{time}}",
+    "requestApprovedBy_self": "Godkjent av deg den {{time}}",
     "requestDeclinedBy": "Avslått av {{name}}, {{time}}",
+    "requestDeclinedBy_self": "Avvist av deg den {{time}}",
     "requestDecidedBySelf": "deg",
     "approve": "Godkjenn",
     "viewPages_one": "Vis {{count}}",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Anerkjent",
     "acknowledgeFailed": "Kunne ikke anerkjenne. Prøv på nytt.",
     "addressFixes": "Du forblir pålogget. Oppdater til den nye adressen: {{list}}",
+    "quickAddressCut": "Kuttet: enheter og telefoner som er logget inn på den gamle adressen, invitasjoner og sidelinker sendt med den, og eksterne agenter. Send folk den nye adressen, og en enhetskode fra Server → Brukere til dem uten passord; agentene kobler seg til igjen. En fast adresse som er valgt i Server → Tilgang utenfra forblir den samme etter omstart.",
     "permissionRoles": {
       "full_access": "Full tilgang",
       "edit": "Kan redigere",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} d"
     },
     "sentences": {
+      "addressCut": "Adressen til Leafen er endret til <page>{{title}}</page>, og den gamle når ikke lenger frem",
+      "startAddressUnreached": "Lenker sendes fortsatt ut på <page>{{title}}</page>, som ikke lenger når denne serveren",
       "comment": "<name>{{name}}</name> kommenterte i <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> foreslo endringer i <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> omtalte deg i <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> inviterte deg til <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> ba om tilgang til <page>{{title}}</page>",
@@ -247,6 +265,7 @@
       "wikiExpired": "Wiki-verifisering er utløpt for <page>{{title}}</page>",
       "automation": "<name>{{title}}</name> sendte deg en melding",
       "agentReconnect": "Den offentlige adressen til Leafen er endret til <page>{{title}}</page>: koble til agentene dine på nytt",
+      "quickAddressChanged": "Leafens midlertidige offentlige adresse er endret til <page>{{title}}</page>: det som ble åpnet eller sendt på den gamle adressen, når ikke lenger frem",
       "addressMoveSoon": "Leafens gamle offentlige adresse slutter snart å videresende: flytt tilkoblingene som fortsatt bruker den, til <page>{{title}}</page>",
       "addressMoveEnded": "Leafens gamle offentlige adresse har sluttet å videresende: flytt tilkoblingene som brukte den, til <page>{{title}}</page>",
       "addressCertificate": "Det dukket opp et sertifikat for <page>{{title}}</page> som denne serveren ikke ba om: den offentlige adressen er slått av til en administrator bekrefter at den er deres",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> la deg til i <page>{{title}}</page>",
       "addressChanged": "Adressen til Leafen er endret til <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> oppdaterte tillatelsen for <page>{{title}}</page>",
+      "permission_self": "Du oppdaterte tillatelsen for <page>{{title}}</page>",
       "permissionRestricted": "<name>{{name}}</name> begrenset tilgang til <page>{{title}}</page>",
-      "permissionRestored": "<name>{{name}}</name> gjenopprettet arvet tilgang til <page>{{title}}</page>"
+      "permissionRestricted_self": "Du begrenset tilgangen til <page>{{title}}</page>",
+      "permissionRestored": "<name>{{name}}</name> gjenopprettet arvet tilgang til <page>{{title}}</page>",
+      "permissionRestored_self": "Du gjenopprettet arvet tilgang til <page>{{title}}</page>"
     },
     "resize": "Endre størrelse med venstre og høyre piltast",
     "edgeTip": {

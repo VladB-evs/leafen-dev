@@ -13,7 +13,8 @@ import (
 // tag puts it after the toggle and all it holds, and one on a block inside
 // it after that block, inside — and before_content before the block where
 // the anchor starts, at its level. The anchor is text copied from the page
-// as it reads: it is looked for as written, and it must be found once
+// as it reads: it is looked for as written (or, the page not holding it
+// so, as the page writes what it says), and it must be found once
 // (counting every place it stands, inside blocks too) and start where a
 // block starts, at its leading Markdown (`- `, `#`, an opening tag) or at
 // its line's start before only the line's indentation; it needn't be a
@@ -29,13 +30,19 @@ func notionMarkdownAnchored(positionType string) bool {
 }
 
 // notionMarkdownAnchorTarget is the block content placed by an anchor goes
-// beside in a page's Markdown, whose blocks stand at spans.
-func notionMarkdownAnchorTarget(markdown string, spans []notionMarkdownBlockSpan, before bool, anchor string) (notionMarkdownBlockSpan, error) {
+// beside in a page's Markdown, whose blocks stand at spans, the anchor found
+// as reread finds it (notion_page_markdown_written_reads.go).
+func notionMarkdownAnchorTarget(
+	markdown string, spans []notionMarkdownBlockSpan, before bool, anchor string, reread notionMarkdownRereader,
+) (notionMarkdownBlockSpan, error) {
 	// A stored file's address is the page's own (notion_page_markdown_file_matches.go).
-	anchor = notionMarkdownFileAddressesRebased(markdown, anchor)
+	// Refusals name the anchor as written, as Notion's do (seen 2026-11-30:
+	// "3~5" in a table's cell was "The anchor 3~5 is inside a table"), not as
+	// the page holds it.
+	text := notionMarkdownFound(markdown, anchor, reread)
 	found := 0
-	if anchor != "" {
-		found = strings.Count(markdown, anchor)
+	if text != "" {
+		found = strings.Count(markdown, text)
 	}
 	switch {
 	case found == 0:
@@ -53,7 +60,7 @@ func notionMarkdownAnchorTarget(markdown string, spans []notionMarkdownBlockSpan
 				"so that only one place matches, or use a `start` or `end` position." + notionMarkdownAnchorFetchAgain,
 		}
 	}
-	at := strings.Index(markdown, anchor)
+	at := strings.Index(markdown, text)
 	// One inside a table, its rows' cells too, is refused before all else
 	// (notion_page_markdown_anchor_sections.go).
 	for _, span := range spans {
@@ -81,7 +88,7 @@ func notionMarkdownAnchorTarget(markdown string, spans []notionMarkdownBlockSpan
 	}
 	// After: the innermost block whose lines hold the anchor's last
 	// character, the blank lines it ends with left out.
-	last := at + len(strings.TrimRight(anchor, " \t\n")) - 1
+	last := at + len(strings.TrimRight(text, " \t\n")) - 1
 	target := spans[started]
 	for _, span := range spans[started:] {
 		if span.start > last {

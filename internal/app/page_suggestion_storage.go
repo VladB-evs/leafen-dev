@@ -248,7 +248,7 @@ func (p *pocketBaseYgoPersistence) runPageTextWriteFor(parent context.Context, r
 		return err
 	}
 	stop := p.operationStop(startedBeforeShutdown)
-	return p.runOperationTransaction(stop, func(txApp core.App) error {
+	return p.runOperationTransaction(parent, stop, func(txApp core.App) error {
 		defer namePageHistoryConnection(txApp, parent)()
 		return write(ctx, txApp)
 	})
@@ -357,7 +357,7 @@ func storePageSuggestionText(
 		if err := recordPageHistoryCollaborationUpdate(app, pageID, actorID, update, changes); err != nil {
 			return err
 		}
-		return noteDatabaseRowBodyChange(app, pageID, actorID)
+		return noteDatabaseRowBodyChange(app, pageID, actorID, changes)
 	}
 	if err := ensurePageHistoryBaseline(app, pageID); err != nil {
 		return err

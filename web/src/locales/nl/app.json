@@ -21,6 +21,8 @@
     "accept": "De nieuwe sleutel accepteren"
   },
   "serverMoved": {
+    "addressNotLeafen": "Dit adres bereikt Leafen nu niet: iets anders heeft in zijn plaats geantwoord. Controleer het adres of vraag een beheerder of het adres van Leafen is gewijzigd.",
+    "addressNotLeafenQuick": "Dit tijdelijke adres bereikt Leafen niet meer: het verandert telkens wanneer Leafen opnieuw start. Vraag een beheerder om het nieuwe adres.",
     "text": "De gegevens van deze server zijn naar een andere server verplaatst. Wijzigingen die je hier aanbrengt, worden niet bewaard.",
     "textNoAddress": "De gegevens van deze server zijn naar een andere server verplaatst. Wijzigingen die je hier aanbrengt, worden niet bewaard. Open Leafen op het adres van de server die de gegevens heeft overgenomen.",
     "open": "De nieuwe server openen",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Deze server heeft nu een permanent adres, {{address}}. Dit adres werkt hier nog; ga daar verder om het overal te kunnen gebruiken.",
     "goOn": "Doorgaan op het permanente adres",
+    "temporaryOffer": "Deze server heeft nu een tijdelijk adres, {{address}}. Het verandert telkens wanneer Leafen opnieuw start, terwijl dit adres hier blijft werken; ga daar verder om het voorlopig overal te kunnen gebruiken.",
+    "temporaryGoOn": "Doorgaan op tijdelijk adres",
     "dismiss": "Sluiten",
     "failed": "Kan het inloggen niet overdragen. Probeer het opnieuw of log daar in met een code."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Zet op beginscherm"
   },
   "localReach": {
-    "loopbackOnly": "Alleen deze computer kan dit adres openen",
+    "unreached": "Links worden gemaakt met {{address}}, een adres dat deze server niet meer bereikt: tot een beheerder het startadres van de server (LEAFEN_PUBLIC_URL) wijzigt, gaan ze niet open.",
+    "fixAddress": "Adres wijzigen",
+    "loopbackOnly": "Alleen deze computer kan dit adres openen.",
     "homeOnly": "Alleen apparaten op hetzelfde netwerk kunnen dit adres openen.",
-    "turnOn": "Externe toegang inschakelen"
+    "turnOn": "Externe toegang inschakelen",
+    "keepAddress": "Een vast adres instellen"
   },
   "startupRecovery": {
     "slowTitle": "Leafen doet er langer over om te starten",

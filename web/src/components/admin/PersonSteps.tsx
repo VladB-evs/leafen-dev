@@ -170,7 +170,7 @@ function PersonStepSlot({ session, step, onEnded }: { session: Session; step: Pe
           <div className={own.block} data-person-step-shows>
             <p className={styles.emailProviderMeta}>{t("showNote")}</p>
             {/* Showing it resets the account's password, as the users' own reset does. */}
-            {step.operation === "PUT /admin/accounts/{accountId}/password" && !shown ? <p className={styles.emailProviderMeta}>{t("serverConsole:users.confirmResetDetail")}</p> : null}
+            {step.operation === "PUT /admin/accounts/{accountId}/password" && !shown ? <p className={styles.emailProviderMeta}>{t("serverConsole:users.confirmResetLinkDetail")}</p> : null}
             {shown ? Object.entries(shown).map(([name, value]) => (
               <div key={name} className={styles.tunnelFields}>
                 <label>
@@ -223,7 +223,7 @@ const FIELD_LABELS: Record<string, string> = {
   "providers.oidc.clientSecret": "fields.oidcClientSecret", "placeSearch.apiKey": "fields.placeSearchApiKey",
   "placeSearch.apiKeyId": "fields.placeSearchApiKeyId", value: "fields.appSecret", code: "fields.standbyCode",
   secret: "fields.backupOpener", "auth.password": "fields.servicePassword", "auth.value": "fields.serviceKeyValue",
-  temporaryPassword: "fields.temporaryPassword",
+  firstLink: "fields.firstLink", firstLinkCode: "fields.firstLinkCode",
 };
 
 function fieldLabel(operation: string, field: string) {

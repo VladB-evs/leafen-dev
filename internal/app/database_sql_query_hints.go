@@ -69,6 +69,11 @@ func databaseSQLColumnHint(reason string, sources []databaseSQLAuthorizedSource)
 			}
 		}
 	}
+	// Else a select's option written as a name, or the column it is near
+	// (database_sql_query_refusals.go).
+	if hint == "" {
+		hint = databaseSQLNameHint(names[len(names)-1], sources)
+	}
 	for _, source := range sources {
 		listed := make([]string, 0, len(source.Columns))
 		for _, column := range source.Columns {

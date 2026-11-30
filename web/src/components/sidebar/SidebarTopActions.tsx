@@ -35,8 +35,8 @@ function sidebarNewRows(t: (key: string) => string, choices: SidebarNewChoices, 
 }
 
 /**
- * "새로" and its menu, opened from a button the caller draws. At the
- * sidebar's top it is Notion's (seen 2026-10-31): 180px, 6px left of the
+ * "새로" and its menu, opened from a button the caller draws, which takes
+ * `name`. At the sidebar's top it is Notion's (seen 2026-10-31): 180px, 6px left of the
  * button, its first row "페이지" lit as it opens however it was opened, so
  * Enter makes a page and ↓ goes to the next (seen 2026-11-11 and 2026-11-13,
  * the desktop strip's too); Notion's "채팅" and "AI 노트" there are its AI's.
@@ -57,8 +57,13 @@ export function useSidebarNewMenu(button: RefObject<HTMLButtonElement | null>, c
   const rows = choices && !ask ? sidebarNewRows(t, choices, close) : [];
   const menu = open && rows.length ? createPortal(<SidebarActionMenu button={button} label={t("newMenu")} width={place.width}
     shift={place.shift} highlightFirst={place.highlightFirst} backdropLabel={t("closeNewMenu")} close={close} rows={rows} />, document.body) : null;
+  // The button is named "새 페이지" (its tip "신규..."), and only its menu "새로 만들기", as Notion's (its name read
+  // 2026-11-29 for a member, and 2026-11-12 for a guest, whose press opens the asking window): a database's
+  // "새로 만들기" beside it is another button, which one asked by name must not take for this — on a phone's "+" and
+  // page foot too, whose names in Notion's phone app aren't read.
+  const name = choices?.creating ? t("creating") : t("newPage");
   return {
-    open, shown: rows.length > 0 || Boolean(ask), asks: Boolean(ask),
+    name, open, shown: rows.length > 0 || Boolean(ask), asks: Boolean(ask),
     // The button's popup: its menu, or the asking window.
     popup: ask ? "dialog" as const : "menu" as const,
     toggle: () => (ask ? ask() : open ? close() : setOpen(true)), menu,
@@ -109,7 +114,6 @@ export function SidebarTopActions({
   const { t } = useTranslation("sidebar");
   const newButton = useRef<HTMLButtonElement>(null);
   const newMenu = useSidebarNewMenu(newButton, newChoices, { width: 180, shift: 6, highlightFirst: true });
-  const newLabel = newChoices?.creating ? t("creating") : t("newMenu");
   const inboxLabel = inboxUnread > 0 ? t("inboxUnreadCount", { count: inboxUnread }) : t("inbox");
   const inStrip = !phone && inDesktopTab();
   // The strip shows the row's buttons as they are, and its presses do theirs.
@@ -167,8 +171,8 @@ export function SidebarTopActions({
         {!phone && newMenu.shown ? (
           <button ref={newButton} type="button" className={styles.headerIcon} data-sidebar-new-page disabled={newChoices?.creating}
             data-asks={newMenu.asks ? "true" : undefined} aria-haspopup={newMenu.popup}
-            aria-expanded={newMenu.asks ? undefined : newMenu.open} onClick={newMenu.toggle} aria-label={newLabel}
-            title={newChoices?.creating ? newLabel : t("newMenuTip")}>
+            aria-expanded={newMenu.asks ? undefined : newMenu.open} onClick={newMenu.toggle} aria-label={newMenu.name}
+            title={newChoices?.creating ? newMenu.name : t("newMenuTip")}>
             <ComposeIcon size={SIDEBAR_TOP_ICON_SIZE} aria-hidden="true" />
           </button>
         ) : null}

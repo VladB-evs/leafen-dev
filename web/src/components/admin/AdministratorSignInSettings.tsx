@@ -86,7 +86,7 @@ export function AdministratorSignInSettings({
               <SettingField title={t("providers.displayName")} error={errorOf("oidcName")}>
                 <input value={oidc.name} onChange={(event) => onOIDC({ name: event.target.value })} disabled={busy} />
               </SettingField>
-              <SettingField title="Issuer" error={issuerError}>
+              <SettingField title={t("providers.issuer")} error={issuerError}>
                 <input type="url" value={oidc.issuer} placeholder="https://login.example.com" onChange={(event) => onOIDC({ issuer: event.target.value })} disabled={busy} />
               </SettingField>
               <SettingField title={t("providers.clientId")} error={errorOf("oidcClientId")}>
@@ -96,7 +96,7 @@ export function AdministratorSignInSettings({
                 <input type="password" autoComplete="new-password" value={oidc.clientSecret ?? ""} placeholder={settings.providers.oidc.secretConfigured ? t("providers.secretSet") : ""}
                   onChange={(event) => onOIDC({ clientSecret: event.target.value, clearSecret: false })} disabled={busy} />
               </SettingField>
-              <SettingField title="Scopes" error={errorOf("oidcScopes")}>
+              <SettingField title={t("providers.scopes")} error={errorOf("oidcScopes")}>
                 <input value={oidc.scopes.join(" ")} onChange={(event) => onOIDC({ scopes: event.target.value.split(/[\s,]+/u).filter(Boolean) })} disabled={busy} />
               </SettingField>
             </>

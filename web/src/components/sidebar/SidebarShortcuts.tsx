@@ -19,6 +19,7 @@ import { SidebarPagePicker } from "./SidebarPagePicker";
 import { SidebarShortcutAhead } from "./sidebarViewNewRow";
 import { sidebarItemName } from "./sidebarLayoutModel";
 import { styles } from "./sidebarStyles";
+import { SidebarChromeMenu } from "./SidebarChromeMenu";
 import { pageMapOf } from "@/lib/pageIndex";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 
@@ -126,7 +127,7 @@ export type SidebarShortcutMenuRender = (shortcut: SidebarLayoutShortcut, label:
  * 2026-10-02): 30px rows of 14px words, a new page's in gray, each doing what
  * it names, with the shortcut's "…" at the end of the row under the pointer.
  */
-export function SidebarShortcuts({ shortcuts, pages, session, onOpen, menu, onRename }: {
+export function SidebarShortcuts({ shortcuts, pages, session, onOpen, menu, onRename, onCustomize }: {
   shortcuts: readonly SidebarLayoutShortcut[];
   pages: readonly Page[];
   session: Session;
@@ -134,14 +135,18 @@ export function SidebarShortcuts({ shortcuts, pages, session, onOpen, menu, onRe
   /** The shortcut's "…" menu. */
   menu: SidebarShortcutMenuRender;
   onRename: (key: string, name: string) => void;
+  /** Opens the customize mode, from the sidebar's own menu a right press opens here and on a section's heading (SidebarChromeMenu). */
+  onCustomize?: () => void;
 }) {
   const { t } = useTranslation("sidebar");
   const [renaming, setRenaming] = useState<string | null>(null);
   const titles = useDatabaseShortcutTitles(session, shortcuts);
-  if (shortcuts.length === 0) return null;
+  const chromeMenu = <SidebarChromeMenu onCustomize={onCustomize} />;
+  if (shortcuts.length === 0) return chromeMenu;
   const byId = pageMapOf(pages);
   return (
     <div className={styles.shortcutList} data-sidebar-shortcuts>
+      {chromeMenu}
       {/* A database's new page reads its database ahead, so the press makes it at once. */}
       {shortcuts.filter((shortcut) => shortcut.kind === "new_database_page").map((shortcut) => (
         <SidebarShortcutAhead key={`ahead:${shortcut.key}`} session={session} shortcut={shortcut} />
@@ -311,7 +316,7 @@ export function SidebarShortcutsEditor({ shortcuts, pages, session, workspaceId,
       </button>
       {!canAdd ? (
         <p className={styles.customizeNote} data-sidebar-shortcuts-full>
-          {t("shortcutsFull", { limit: workspaceMembershipBounds.sidebarShortcutsPerTab })}
+          {t("shortcutsFull", { count: workspaceMembershipBounds.sidebarShortcutsPerTab, limit: workspaceMembershipBounds.sidebarShortcutsPerTab })}
         </p>
       ) : null}
       {open ? (

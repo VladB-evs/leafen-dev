@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Can’t move block here",
   "copyViewLink": "Copy link to view",
   "deletedBlock": "1 block deleted",
-  "deletedBlocks": "{{count}} blocks deleted",
+  "deletedBlocks_one": "{{count}} block deleted",
+  "deletedBlocks_other": "{{count}} blocks deleted",
   "duplicateView": "Duplicate view",
   "editIcon": "Edit icon",
   "editLayout": "Edit layout",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Image caption",
     "closePreview": "Close image preview",
+    "closeKey": "esc",
     "editLink": "Edit link",
     "invalidLink": "Paste a valid image link.",
     "preview": "Image preview",
@@ -164,7 +166,11 @@
     "cropFailed": "Couldn’t crop the image. The current image is kept.",
     "loadFailed": "The image failed to load.",
     "notFound": "The image file is missing.",
-    "failedAt": "{{host}} (Error {{status}})"
+    "failedAt": "{{host}} (Error {{status}})",
+    "back": "Back",
+    "next": "Next",
+    "place_one": "{{position}} of {{count}}",
+    "place_other": "{{position}} of {{count}}"
   },
   "media": {
     "audioCaption": "Audio caption",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Open {{fileName}} in {{app}}",
     "previewNamed": "Preview {{fileName}}",
     "previewDownload": "Download",
+    "previewDownloadDocument": "Download file",
     "previewFailed": "This document can’t be previewed here. Download it to open it.",
     "previewUnavailable": "Unable to load preview",
     "previewUnavailableReason": "This file didn’t load because of an error.",
@@ -228,6 +235,7 @@
     "previewAdded": "Added to the page",
     "previewAddFailed": "Couldn’t add it to that page",
     "previewAddNoAccess": "Couldn’t add it: you can’t edit that page",
+    "previewAddLocked": "Couldn’t add it: that page is locked. Unlock it from “Locked” at the top of the page first.",
     "previewCurrentPage": "Current page",
     "previewNoPages": "No results",
     "previewNewPrivatePage": "New private page",

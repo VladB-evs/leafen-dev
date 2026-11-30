@@ -21,6 +21,8 @@
     "accept": "Tanggapin ang bagong key"
   },
   "serverMoved": {
+    "addressNotLeafen": "Hindi na nakakarating ang address na ito sa Leafen: may ibang sumagot sa halip nito. Suriin ang address, o itanong sa administrator kung nagbago ang address ng Leafen.",
+    "addressNotLeafenQuick": "Hindi na nakakarating ang pansamantalang address na ito sa Leafen: nagbabago ito tuwing muling magsisimula ang Leafen. Itanong sa administrator ang bagong address.",
     "text": "Inilipat sa ibang server ang data ng server na ito. Hindi nai-save ang mga pagbabagong ginagawa rito.",
     "textNoAddress": "Inilipat sa ibang server ang data ng server na ito. Hindi nai-save ang mga pagbabagong ginagawa rito. Buksan ang Leafen sa address ng server na kumuha sa data.",
     "open": "Buksan ang bagong server",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "May permanenteng address na ngayon ang server na ito, {{address}}. Gumagana pa rin ang address na ito rito; magpatuloy doon para magamit ito kahit saan.",
     "goOn": "Magpatuloy sa permanenteng address",
+    "temporaryOffer": "May pansamantalang address na ngayon ang server na ito, {{address}}. Nagbabago ito sa tuwing magsisimula muli ang Leafen, habang patuloy na gumagana ang address na ito rito; magpatuloy doon para magamit ito mula sa kahit saan sa ngayon.",
+    "temporaryGoOn": "Magpatuloy sa pansamantalang address",
     "dismiss": "Isara",
     "failed": "Hindi nailipat ang login. Subukan ulit, o mag-log in doon gamit ang code."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Idagdag sa Home Screen"
   },
   "localReach": {
-    "loopbackOnly": "Sa computer na ito lang mabubuksan ang address na ito",
+    "unreached": "Ginagawa ang mga link gamit ang {{address}}, na hindi na nakakarating sa server na ito: hangga’t hindi binabago ng administrator ang start address ng server (LEAFEN_PUBLIC_URL), hindi sila bubukas.",
+    "fixAddress": "Palitan ang address",
+    "loopbackOnly": "Sa computer na ito lang mabubuksan ang address na ito.",
     "homeOnly": "Ang mga device lang sa parehong network ang makakabukas ng address na ito.",
-    "turnOn": "I-on ang panlabas na access"
+    "turnOn": "I-on ang panlabas na access",
+    "keepAddress": "Magtakda ng permanenteng address"
   },
   "startupRecovery": {
     "slowTitle": "Mas matagal kaysa dati ang pag-start ng Leafen",

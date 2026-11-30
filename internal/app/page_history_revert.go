@@ -226,7 +226,11 @@ func revertPageHistoryVersion(
 	if err != nil {
 		return pageHistoryRevertResponse{}, err
 	}
-	response.Reverted = len(plan.Blocks) + len(plan.Fields) + rows
+	values, err := ygo.revertDatabaseRowPageValues(ctx, actorID, pageID, input.RequestID, plan.RowValues)
+	if err != nil {
+		return pageHistoryRevertResponse{}, err
+	}
+	response.Reverted = len(plan.Blocks) + len(plan.Fields) + rows + values
 	response.Kept = append(response.Kept, plan.Kept...)
 	return response, nil
 }
@@ -458,7 +462,9 @@ func pageHistoryRevertGraphBlock(id string, target pageHistoryRevertBlock) *grap
 }
 
 // revertPageHistoryFields takes a page's fields back as the plan says. A
-// database page's title and property values are its database's, and stay.
+// database page's property values are its database's: they go back through
+// it after the page's own change (revertDatabaseRowPageValues), its title
+// with its title property's value.
 func revertPageHistoryFields(
 	app core.App, authorization pageAuthorization, actorID string, plan *pageHistoryRevertPlan,
 ) error {
@@ -481,8 +487,13 @@ func revertPageHistoryFields(
 	}
 	sort.Strings(names)
 	for _, name := range names {
-		if strings.HasPrefix(name, "values.") || (row && name == "title") {
-			plan.Kept = append(plan.Kept, pageHistoryRevertKept{Field: name, Reason: pageHistoryRevertDatabase})
+		if propertyID, value := strings.CutPrefix(name, "values."); value || (row && name == "title") {
+			if value {
+				if plan.RowValues == nil {
+					plan.RowValues = map[string]json.RawMessage{}
+				}
+				plan.RowValues[propertyID] = plan.Fields[name]
+			}
 			delete(plan.Fields, name)
 			continue
 		}

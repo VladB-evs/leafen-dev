@@ -8,6 +8,7 @@ import { personCardOnce, personLocalTime, usePeopleProfileSettings, type PersonC
 import type { Session } from "@/types";
 import { PersonAvatar } from "./PersonAvatar";
 import styles from "./PersonHoverCard.module.css";
+import { mouseBringsTips } from "@/lib/tipTiming";
 
 // A card names the person's first three groups or teamspaces, as Notion's
 // (no count of the rest); their profile lists the teamspaces all.
@@ -61,6 +62,8 @@ export function PersonHoverCard({ session }: { session: Session }) {
       setShown(next);
     };
     function onOver(event: MouseEvent) {
+      // A tap brings no card: a touch screen has no pointer to rest (mouseBringsTips).
+      if (!mouseBringsTips()) return;
       const target = event.target instanceof Element ? event.target : null;
       if (target && cardRef.current?.contains(target)) {
         window.clearTimeout(hideTimer);

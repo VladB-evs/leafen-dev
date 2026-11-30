@@ -24,8 +24,9 @@ const NOT_THE_BLOCKS = [
  * file's or a PDF's row on an iPhone, the "작업" sheet; on an iPad, the
  * block chosen and its menu beside the finger; 2026-11-14 a picture's). A phone's row of a file or a
  * PDF shows no tools, so this is how its menu ("바꾸기", "다운로드") is reached.
- * The press that follows is the menu's, not the row's: it does not open the
- * file. Android Chrome's own long press ("contextmenu") opens the same menu.
+ * The click the finger's lifting ends in is the long press's, not the row's
+ * nor the menu's (swallowReleaseClick). Android Chrome's own long press
+ * ("contextmenu") opens the same menu.
  *
  * `group` is the block's own element: a press in a block inside it is that
  * block's. `open` is called with the finger's place.
@@ -37,8 +38,8 @@ export function useBlockLongPress({ enabled, inner, open }: {
   open: (point: { x: number; y: number }, group: HTMLElement) => void;
 }) {
   const press = useRef<{ id: number; x: number; y: number; group: HTMLElement; timer: number } | null>(null);
-  // The click a long press ends in, which the menu took.
-  const swallow = useRef(false);
+  // Whether this press opened the menu, which then takes Android's own long press too.
+  const fired = useRef(false);
   const stop = () => {
     if (press.current) window.clearTimeout(press.current.timer);
     press.current = null;
@@ -48,12 +49,13 @@ export function useBlockLongPress({ enabled, inner, open }: {
     const held = press.current;
     if (!held) return;
     stop();
-    swallow.current = true;
+    fired.current = true;
+    swallowReleaseClick(held.id);
     open({ x: held.x, y: held.y }, held.group);
   };
   return {
     onPointerDown(event: PointerEvent<HTMLElement>) {
-      swallow.current = false;
+      fired.current = false;
       if (!enabled || event.pointerType !== "touch" || !event.isPrimary || !touchScreen()) return;
       const target = event.target instanceof Element ? event.target : null;
       // A press in a window the block drew elsewhere (its menu) is not on it.
@@ -68,21 +70,51 @@ export function useBlockLongPress({ enabled, inner, open }: {
     },
     onPointerUp: stop,
     onPointerCancel: stop,
-    onClickCapture(event: MouseEvent<HTMLElement>) {
-      // The menu is drawn elsewhere and its presses come here through React, its rows' own
-      // pointer handling keeping the press from starting over: a press in it is the menu's,
-      // not the long press's end (2026-11-13: an iPad's first press there, "추가 옵션", did nothing).
-      if (!swallow.current || !(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
-      swallow.current = false;
-      event.preventDefault();
-      event.stopPropagation();
-    },
     /** Android's long press: the same menu, and not the browser's. */
     onContextMenuCapture(event: MouseEvent<HTMLElement>) {
-      if (!press.current && !swallow.current) return;
+      if (!press.current && !fired.current) return;
       event.preventDefault();
       event.stopPropagation();
       fire();
     },
   };
+}
+
+/** How long after the finger lifts its click may come. */
+const RELEASE_CLICK_MS = 800;
+
+/**
+ * Takes the click a long press ends in, wherever it lands: on the block, or
+ * on the menu drawn under the finger — a phone's sheet rises over the press's
+ * place, and that click pressed its row there (2026-11-30: a phone's
+ * document card held, the file opened and the sheet closed as the finger
+ * lifted; 2026-11-13 a row's file opened). A press after it is the menu's:
+ * the next press anywhere lets it go, as does the finger's lifting with no
+ * click after it (an iPad gives none: its first press in the menu, "추가
+ * 옵션", did nothing while the block waited for one), or a cancel.
+ */
+function swallowReleaseClick(pointerId: number) {
+  let timer = 0;
+  const take = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    end();
+  };
+  const lifted = (event: Event) => {
+    if ((event as globalThis.PointerEvent).pointerId !== pointerId) return;
+    if (event.type === "pointercancel") { end(); return; }
+    window.clearTimeout(timer);
+    timer = window.setTimeout(end, RELEASE_CLICK_MS);
+  };
+  const end = () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("click", take, true);
+    window.removeEventListener("pointerdown", end, true);
+    window.removeEventListener("pointerup", lifted, true);
+    window.removeEventListener("pointercancel", lifted, true);
+  };
+  window.addEventListener("click", take, true);
+  window.addEventListener("pointerdown", end, true);
+  window.addEventListener("pointerup", lifted, true);
+  window.addEventListener("pointercancel", lifted, true);
 }

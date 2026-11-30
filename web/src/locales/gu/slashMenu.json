@@ -18,7 +18,8 @@
     "Apps": "એપ્સ"
   },
   "itemStatus": "{{label}}, {{total}}માંથી {{position}}. દાખલ કરવા Enter દબાવો.",
-  "listStatus": "{{total}} બ્લોક કમાન્ડ્સ ઉપલબ્ધ છે",
+  "listStatus_one": "{{count}} બ્લોક કમાન્ડ ઉપલબ્ધ છે",
+  "listStatus_other": "{{count}} બ્લોક કમાન્ડ ઉપલબ્ધ છે",
   "noBlocks": "કોઈ બ્લોક મળ્યો નથી",
   "noBlocksFor": "“{{query}}” માટે કોઈ બ્લોક મળ્યો નથી",
   "inlineEmoji": "ઇમોજી",

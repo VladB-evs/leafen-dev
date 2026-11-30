@@ -16,6 +16,7 @@ export function runDatabaseMenuShortcut(database: BlockMenuDatabase | undefined,
   return true;
 }
 import { copyText } from "@/lib/copyText";
+import { dimmedRowTip } from "@/lib/dimmedRowTips";
 import { addressToCopy } from "@/lib/databasePageLink";
 import { chosenDatabaseView } from "@/lib/databaseViewChoice";
 import { inlineDatabaseFullPage, inlineDatabaseFullPageHref, inlineDatabaseShownName } from "@/lib/inlineDatabaseFullPage";
@@ -150,7 +151,8 @@ export function useBlockDatabaseMenu(adapter: NativeEditorGraphAdapter, block: G
     place: "top", switched: false, run: () => viewAdapter.setLocked(block, true), attributes: { "data-database-lock": "unlocked" } });
   const rows: (BlockMenuDatabaseRow | false)[] = [
     editable && !viewBlock && !locked && table && { id: "to-table", label: t("blockHandle:database.turnIntoSimpleTable"), en: "turn into simple table",
-      place: "top", attributes: { "data-database-simple-table": true, title: canManage ? undefined : t("blockHandle:database.simpleTableNeedsFullAccess") },
+      // Dimmed without full access, its reason beside it (dimmedRowTips.ts: Notion's, seen 2026-11-29 to a guest given edit).
+      place: "top", attributes: { "data-database-simple-table": true, ...(canManage ? {} : dimmedRowTip(t("blockHandle:database.simpleTableNeedsFullAccess"))) },
       disabled: canManage ? undefined : t("blockHandle:database.simpleTableNeedsFullAccess"),
       run: () => { onDone(); void import("./simpleTableFromDatabase").then(({ simpleTableFromDatabase }) => {
         let tooLarge = false;

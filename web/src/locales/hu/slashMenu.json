@@ -18,7 +18,8 @@
     "Apps": "Alkalmazások"
   },
   "itemStatus": "{{label}}, {{position}} / {{total}}. Nyomja meg az Entert a beszúráshoz.",
-  "listStatus": "{{total}} blokkparancs érhető el",
+  "listStatus_one": "{{count}} blokkparancs érhető el",
+  "listStatus_other": "{{count}} blokkparancs érhető el",
   "noBlocks": "Nem található blokk",
   "noBlocksFor": "Nem található blokk erre a keresésre: „{{query}}”",
   "inlineEmoji": "Emodzsi",

@@ -1,4 +1,6 @@
-import { serverChosenForPage, serverPath } from "./serverOrigin";
+import { serverChosenForPage, serverIdentity, serverPath } from "./serverOrigin";
+import { answerIsNotLeafen, noteAddressNotLeafen, noteLeafenAnswered } from "./addressNotLeafen";
+import { noteServerAnsweredAt, noteServerAwayAt, serverAwaySince } from "./serverAwayMemory";
 
 // Whether the server answers, as the app's own requests find it: a request it
 // gave no answer to (or refused for now, a limit to wait out) and the next one
@@ -10,16 +12,24 @@ import { serverChosenForPage, serverPath } from "./serverOrigin";
 // while every edit was saved). The browser's word only has the server asked.
 
 let awaySince: number | null = null;
+// This device's memory of the server away is cleared at its first answer here.
+let answeredHere = false;
 const listeners = new Set<(awaySince: number) => void>();
 const awayListeners = new Set<() => void>();
 
 export function noteServerAway() {
+  // What this device knows goes on while requests keep finding it away (serverAwayMemory.ts).
+  noteServerAwayAt(serverIdentity());
   if (awaySince !== null) return;
   awaySince = performance.now();
   for (const listener of [...awayListeners]) listener();
 }
 
 export function noteServerAnswered() {
+  noteLeafenAnswered();
+  if (awaySince === null && answeredHere) return;
+  answeredHere = true;
+  noteServerAnsweredAt(serverIdentity());
   if (awaySince === null) return;
   const since = awaySince;
   awaySince = null;
@@ -29,6 +39,21 @@ export function noteServerAnswered() {
 /** Whether the app's requests last found the server away, until one is answered again. */
 export function serverAway(): boolean {
   return awaySince !== null;
+}
+
+/**
+ * How long the server has not answered, in ms, while this window has had no
+ * answer from it yet — opened, opened again or switched to while it was down:
+ * since this device found it so where that goes on — another window, the
+ * server accounts' check, or this one before it opened again
+ * (serverAwayMemory.ts). 0 once it has answered here: a connection lost while
+ * working keeps its own quiet time.
+ */
+export function serverAwayBeforeAnsweredMs(now = Date.now()): number {
+  if (awaySince === null || answeredHere) return 0;
+  const here = now - (performance.now() - awaySince);
+  const known = serverAwaySince(serverIdentity(), now);
+  return Math.max(0, now - Math.min(here, known ?? here));
 }
 
 /** Hears the server answer again, with when it stopped, as `performance.now()` read then. */
@@ -113,6 +138,11 @@ export type ServerHealth = "answers" | "updating" | "update-failed" | "away";
 export async function serverHealthNow(): Promise<ServerHealth> {
   try {
     const answer = await fetch(serverPath(HEALTH_PATH), { cache: "no-store", redirect: serverChosenForPage() ? "follow" : "manual", signal: serverAskSignal() });
+    // A page of another's at this address — a temporary tunnel address gone — is no answer of Leafen's (addressNotLeafen.ts).
+    if (!answer.ok && answer.status !== 503 && answerIsNotLeafen(answer.status, await answer.text().catch(() => ""))) {
+      noteAddressNotLeafen();
+      return "away";
+    }
     if (answer.status < 502 || answer.status > 504) return "answers";
     if (answer.status !== 503) return "away";
     const said = await answer.json().catch(() => null) as { status?: unknown } | null;
@@ -127,10 +157,12 @@ export async function serverAnswersNow(): Promise<boolean> {
   return await serverHealthNow() === "answers";
 }
 
-// As the browser says its network changed, the server is asked, and what it
-// says is noted as any request's answer is.
+// As the browser says its network changed, or a connection the server held
+// open closes without the app closing it, the server is asked, and what it
+// says is noted as any request's answer is: the lost connection shows before
+// anything is written (2026-11-29: a screen left open was taken for live).
 let asking: Promise<void> | null = null;
-function askServer() {
+export function askServer() {
   asking ??= serverAnswersNow()
     .then((answers) => { if (answers) noteServerAnswered(); else noteServerAway(); })
     .finally(() => { asking = null; });

@@ -18,7 +18,8 @@
     "Apps": "ਐਪਾਂ"
   },
   "itemStatus": "{{label}}, {{total}} ਵਿੱਚੋਂ {{position}}। ਸ਼ਾਮਲ ਕਰਨ ਲਈ Enter ਦਬਾਓ।",
-  "listStatus": "{{total}} ਬਲਾਕ ਕਮਾਂਡ ਉਪਲਬਧ ਹਨ",
+  "listStatus_one": "{{count}} ਬਲਾਕ ਕਮਾਂਡ ਉਪਲਬਧ ਹੈ",
+  "listStatus_other": "{{count}} ਬਲਾਕ ਕਮਾਂਡਾਂ ਉਪਲਬਧ ਹਨ",
   "noBlocks": "ਕੋਈ ਬਲਾਕ ਨਹੀਂ ਮਿਲਿਆ",
   "noBlocksFor": "“{{query}}” ਲਈ ਕੋਈ ਬਲਾਕ ਨਹੀਂ ਮਿਲਿਆ",
   "inlineEmoji": "ਇਮੋਜੀ",

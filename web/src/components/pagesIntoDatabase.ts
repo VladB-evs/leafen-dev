@@ -21,7 +21,8 @@ import { pageMapOf } from "@/lib/pageIndex";
  * press or read behind it. The server moves the pages one after another;
  * one refused is back in the sidebar with those after it and gone from the
  * database, and the promise is refused with its reason. The open one stays
- * drawn till then, and opens as its row's page (pageBecomingRow.ts).
+ * drawn till then, and opens as its row's page (pageBecomingRow.ts). A
+ * `position` puts one page there among the rows, as a drop on a row does.
  */
 export async function movePagesIntoDatabaseShown(input: {
   session: Session;
@@ -31,8 +32,9 @@ export async function movePagesIntoDatabaseShown(input: {
   source: string | Promise<string | undefined>;
   store: PageGraphStore | null;
   setData?: Dispatch<SetStateAction<Bootstrap>>;
+  position?: string;
 }) {
-  const { session, pageIds, pages, store, setData } = input;
+  const { session, pageIds, pages, store, setData, position } = input;
   const leaving = withPagesUnder(pages, pageIds);
   const turned = pageIds.map((id) => holdPageThroughMove(session, [id]));
   setData?.((current) => ({ ...current, pages: current.pages.filter(({ id }) => !leaving.has(id)) }));
@@ -51,10 +53,10 @@ export async function movePagesIntoDatabaseShown(input: {
     if (!dataSourceId) throw new Error("The database's source was not found.");
     holds = pageIds.map((id) => {
       const page = byId.get(id);
-      return page ? holdRowsShown(store, withPageAsRow(page, dataSourceId), withoutRows(new Set([id]))) : () => undefined;
+      return page ? holdRowsShown(store, withPageAsRow(page, dataSourceId, false, position), withoutRows(new Set([id]))) : () => undefined;
     });
     for (; moved < pageIds.length; moved += 1) {
-      await movePageIntoDatabase(session, pageIds[moved], { requestId: newId(), dataSourceId });
+      await movePageIntoDatabase(session, pageIds[moved], { requestId: newId(), dataSourceId, ...(position ? { position } : {}) });
       holds[moved]?.();
       turned[moved]?.();
     }
@@ -124,10 +126,10 @@ export function withPagesUnder(pages: readonly Page[], pageIds: readonly string[
 /**
  * The graph with the page as the data source's last row — or, `first`, its
  * first, as the server puts a block turned into a page there
- * (page_row_conversion.go) — where the graph draws that source; as it is
- * otherwise.
+ * (page_row_conversion.go), or at `position` — where the graph draws that
+ * source; as it is otherwise.
  */
-export function withPageAsRow(page: Pick<Page, "id" | "title"> & Partial<Page>, dataSourceId: string, first = false) {
+export function withPageAsRow(page: Pick<Page, "id" | "title"> & Partial<Page>, dataSourceId: string, first = false, position?: string) {
   return (graph: ContentGraph): ContentGraph => {
     const title = graph.properties.find((property) => property.dataSourceId === dataSourceId && property.type === "title");
     if (!title || graph.rows.some(({ id }) => id === page.id)) return graph;
@@ -136,7 +138,7 @@ export function withPageAsRow(page: Pick<Page, "id" | "title"> & Partial<Page>, 
     const value: GraphRowValue = { type: "title", value: page.title, ...(page.titleSpans?.length ? { spans: page.titleSpans as GraphRowValue["spans"] } : {}) };
     const row: GraphRow = {
       id: page.id, dataSourceId, subitemParentId: null,
-      position: first ? graphPositionBetween(undefined, positions[0]) : graphPositionBetween(positions.at(-1), undefined),
+      position: position ?? (first ? graphPositionBetween(undefined, positions[0]) : graphPositionBetween(positions.at(-1), undefined)),
       icon: page.icon, iconType: page.iconType as GraphRow["iconType"], cover: page.cover, coverPosition: page.coverPosition,
       // The server makes the row as the page goes in, newest of the source's
       // rows: a view showing its newest first puts it first (viewRowOrder.ts).

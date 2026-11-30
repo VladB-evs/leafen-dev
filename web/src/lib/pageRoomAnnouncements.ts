@@ -3,6 +3,7 @@ import { announceAutomationRevision, announcedAutomationRevision } from "./autom
 import { announceCommentRevision } from "./commentRevisionEvents";
 import { announcedGraphCursor, type GraphCursorWord } from "./graphCursorWord";
 import { announcedGraphReaderRevision, announceGraphReaderWord } from "./graphReaderEvents";
+import { announcedPageUpdatesRevision, announcePageUpdatesRevision } from "./pageUpdatesRevisionEvents";
 
 /** The comment revision the server's own awareness state tells the room, if it tells one. */
 function announcedCommentRevision(state: unknown) {
@@ -16,24 +17,28 @@ function announcedCommentRevision(state: unknown) {
  * (ygo_room_publication.go), comments others post, resolve or remove as the
  * comments' revision, rows the page reads beyond its own graph as the
  * readers' revisions (lib/graphReaderEvents.ts), and its databases'
- * automations as theirs (lib/automationRevisionEvents.ts) — each told on
- * when it moves on.
+ * automations as theirs (lib/automationRevisionEvents.ts), and what its
+ * updates panel lists as their revision (lib/pageUpdatesRevisionEvents.ts) —
+ * each told on when it moves on.
  */
 export function hearRoomAnnouncements(awareness: WebsocketProvider["awareness"], pageId: string,
   graphCursor: GraphCursorWord & { tell(cursor: number): void }, stopped: () => boolean) {
   let commentRevision = 0;
   let automationRevision = 0;
+  let updatesRevision = 0;
   const readerRevisions = { rows: 0, external: 0 };
   awareness.on("change", () => {
     if (stopped()) return;
     let furthest = 0;
     let comments = 0;
     let automations = 0;
+    let updates = 0;
     const readers = { rows: 0, external: 0 };
     for (const state of awareness.getStates().values()) {
       furthest = Math.max(furthest, announcedGraphCursor(state));
       comments = Math.max(comments, announcedCommentRevision(state));
       automations = Math.max(automations, announcedAutomationRevision(state));
+      updates = Math.max(updates, announcedPageUpdatesRevision(state));
       readers.rows = Math.max(readers.rows, announcedGraphReaderRevision(state, "leafenRows"));
       readers.external = Math.max(readers.external, announcedGraphReaderRevision(state, "leafenExternal"));
     }
@@ -45,6 +50,10 @@ export function hearRoomAnnouncements(awareness: WebsocketProvider["awareness"],
     if (automations > automationRevision) {
       automationRevision = automations;
       announceAutomationRevision(pageId, automations);
+    }
+    if (updates > updatesRevision) {
+      updatesRevision = updates;
+      announcePageUpdatesRevision(pageId, updates);
     }
     for (const kind of ["rows", "external"] as const) {
       if (readers[kind] <= readerRevisions[kind]) continue;

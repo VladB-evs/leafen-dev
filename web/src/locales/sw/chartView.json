@@ -31,7 +31,8 @@
     "donut": "Donati",
     "number": "Nambari"
   },
-  "dateRangeDays": "siku {{count}}",
+  "dateRangeDays_one": "siku {{count}}",
+  "dateRangeDays_other": "siku {{count}}",
   "empty": "Tupu",
   "legend": "Kielelezo cha chati",
   "missingProperty": "sifa iliyohifadhiwa",

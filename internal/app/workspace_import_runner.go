@@ -114,7 +114,7 @@ func (r *durableJobRunner) createWorkspaceImportRoot(job storedJob, payload work
 		page.Set("revision", 0)
 		page.Set("cursor", nextCursor)
 		if err := placeWorkspaceImportRootUnder(
-			txApp, current.Owner, authorization.WorkspaceID, payload.ParentPageID, payload.TeamspaceID, page,
+			txApp, current.Owner, authorization.WorkspaceID, payload.ParentPageID, payload.TeamspaceID, payload.DataSourceID, payload.BatchJobID, page,
 		); err != nil {
 			return err
 		}
@@ -243,7 +243,7 @@ func (r *durableJobRunner) publishWorkspaceImport(job storedJob, payload workspa
 					return err
 				}
 				if err := publishWorkspaceImportRootPlacement(
-					txApp, current.Owner, authorization.OwnerID, current.WorkspaceID, page,
+					txApp, current.Owner, authorization.OwnerID, current.WorkspaceID, payload.DataSourceID, page,
 				); err != nil {
 					return err
 				}

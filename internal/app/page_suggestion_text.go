@@ -386,6 +386,33 @@ func suggestFormat(
 	return edit
 }
 
+// withdrawSuggested takes back the author's own open suggested deletion and
+// formatting over a range, as rejecting them does there alone: the text
+// stands again as it was, and a suggestion left with no text is withdrawn
+// (saveSuggestionThreads). Text suggested in and anyone else's suggestions
+// stay. It is the undo of a deletion or formatting suggested in suggesting
+// mode, as Notion's ⌘Z there takes them back.
+func withdrawSuggested(
+	transaction *crdt.Transaction, text *crdt.YText, runs []suggestionTextRun, start, end int, own suggestionOwner,
+) suggestionEdit {
+	edit := suggestionEdit{}
+	for index := len(runs) - 1; index >= 0; index-- {
+		run := runs[index]
+		from, to := max(run.Start, start), min(run.End, end)
+		kind, id := run.suggestion()
+		if from >= to || kind != textSuggestionDelete && kind != textSuggestionFormat || !own(id, kind) {
+			continue
+		}
+		piece := run
+		piece.Start, piece.End = from, to
+		settleSuggestion(transaction, text, []suggestionTextRun{piece}, id, false)
+		if !slices.Contains(edit.Revised, id) {
+			edit.Revised = append(edit.Revised, id)
+		}
+	}
+	return edit
+}
+
 // settleSuggestion accepts or rejects a suggestion's text in a block.
 func settleSuggestion(
 	transaction *crdt.Transaction, text *crdt.YText, runs []suggestionTextRun, suggestionID string, accept bool,

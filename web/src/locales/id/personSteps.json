@@ -35,6 +35,8 @@
     "serviceToken": "Token akses",
     "servicePassword": "Kata sandi",
     "serviceKeyValue": "Kunci API",
-    "temporaryPassword": "Kata sandi sementara"
+    "temporaryPassword": "Kata sandi sementara",
+    "firstLink": "Tautan untuk memilih kata sandi",
+    "firstLinkCode": "Kode tautan"
   }
 }

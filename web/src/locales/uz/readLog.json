@@ -1,6 +1,7 @@
 {
   "title": "Ko'rishlar jurnali",
-  "keeping": "Bu yerdagi har bir ko‘rish qayd etiladi · {{days}} kun davomida saqlanadi",
+  "keeping_one": "Bu yerdagi har bir ko‘rish qayd etiladi · yozuv {{count}} kun davomida saqlanadi",
+  "keeping_other": "Bu yerdagi har bir ko‘rish qayd etiladi · yozuv {{count}} kun davomida saqlanadi",
   "keepingAlways": "Bu yerdagi har bir ko‘rish qayd etiladi va saqlanadi",
   "serverOff": "Bu serverning administratorlari ko‘rishlar jurnalini o‘chirib qo‘ygan; faqat avval qayd etilganlar ko‘rinadi.",
   "readers": "Bu jurnalni kim ko‘radi",

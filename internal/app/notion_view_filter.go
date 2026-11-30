@@ -422,7 +422,7 @@ func (scope notionViewFilterScope) nativeViewCondition(
 		// one (notionBodyUUID), or someone as "me" (seen 2026-11-12).
 		for _, item := range values {
 			text := item.(string)
-			if !notionBodyUUID.MatchString(text) && !leafenOwnID.MatchString(text) && (kind == "p" || text != "me") {
+			if !notionBodyUUID.MatchString(text) && !leafenOwnObjectID(text) && (kind == "p" || text != "me") {
 				return databaseQueryFilter{}, invalid
 			}
 		}

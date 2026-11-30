@@ -1,0 +1,171 @@
+package app
+
+import (
+	"encoding/hex"
+	"fmt"
+	"net/http"
+	"net/netip"
+	"os"
+	"strings"
+	"sync/atomic"
+	"time"
+)
+
+// A server in a container behind a port mapping that passes no address on —
+// Docker's own proxy, Synology's Container Manager, Docker Desktop, Colima,
+// rootless Podman — sees every visitor come from its container network's
+// gateway (the default route's next hop: 172.17.0.1 on Docker's own
+// network, 172.18.0.1 on a Compose network), with nothing written of who
+// they are: a person at the next desk and a visitor from the internet
+// through a forwarded port look the same. Such a request's person's address
+// is hidden: the address lists and approvals say so beside the gateway's
+// address, and the request limits count each browser behind it on its own
+// (request_limits.go), so that one person's tries don't stop the office's.
+// A proxy on the host — DSM's reverse proxy, a Caddy — connects from the
+// gateway too, but names the person in X-Forwarded-For, and then the person's
+// address is the one read (client_address.go). The first setup's
+// same-network rule reads the gateway more strictly (setup_same_network.go):
+// a port mapping passes on whatever headers anyone wrote, so there a header
+// proves nothing.
+
+// containerGatewayReread is how long a read of the container's routes
+// stands: they change only when its network does.
+const containerGatewayReread = 30 * time.Second
+
+type containerGatewaysRead struct {
+	at        time.Time
+	gateways  []netip.Addr
+	container bool
+}
+
+var containerGatewaysLast atomic.Pointer[containerGatewaysRead]
+
+// containerGateways is the default routes' gateways of the container the
+// server runs in; none outside a container.
+func containerGateways() []netip.Addr {
+	if read := containerGatewaysLast.Load(); read != nil && time.Since(read.at) < containerGatewayReread {
+		return read.gateways
+	}
+	read := &containerGatewaysRead{at: time.Now(), container: runningInContainer()}
+	if read.container {
+		if routes, err := os.ReadFile("/proc/net/route"); err == nil {
+			read.gateways = append(read.gateways, defaultRouteGatewaysIPv4(string(routes))...)
+		}
+		if routes, err := os.ReadFile("/proc/net/ipv6_route"); err == nil {
+			read.gateways = append(read.gateways, defaultRouteGatewaysIPv6(string(routes))...)
+		}
+	}
+	containerGatewaysLast.Store(read)
+	return read.gateways
+}
+
+// containerGatewayAddress says whether an address is the container network's
+// gateway, which every visitor through a port mapping comes from.
+func containerGatewayAddress(address netip.Addr) bool {
+	if !address.IsValid() {
+		return false
+	}
+	address = address.WithZone("").Unmap()
+	for _, gateway := range containerGateways() {
+		if gateway == address {
+			return true
+		}
+	}
+	return false
+}
+
+// clientAddressHidden says whether an address a request was written down
+// with is the container network's gateway: the person's own address was
+// hidden from the server.
+func clientAddressHidden(written string) bool {
+	return containerGatewayAddress(forwardedAddress(written))
+}
+
+// requestThroughContainerGateway says whether a request's connection comes
+// from the container network's gateway, not through Leafen's own tunnels,
+// whatever its headers say.
+func requestThroughContainerGateway(request *http.Request) bool {
+	if passed, _ := request.Context().Value(tunnelDoorPassedKey{}).(bool); passed {
+		return false
+	}
+	return containerGatewayAddress(forwardedAddress(request.RemoteAddr))
+}
+
+// requestAddressHidden says whether a request's person's address is hidden:
+// it came through the container network's gateway, and no proxy named whom
+// for.
+func requestAddressHidden(request *http.Request) bool {
+	return requestThroughContainerGateway(request) && len(forwardedOriginalAddresses(request.Header)) == 0
+}
+
+// defaultRouteGatewaysIPv4 reads /proc/net/route's default routes' gateways:
+// a destination and mask of 00000000, the gateway in hexadecimal, its bytes
+// in the machine's order (little-endian on every machine Leafen ships for).
+func defaultRouteGatewaysIPv4(routes string) []netip.Addr {
+	gateways := []netip.Addr{}
+	for _, line := range strings.Split(routes, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 8 || fields[1] != "00000000" || fields[7] != "00000000" {
+			continue
+		}
+		raw, err := hex.DecodeString(fields[2])
+		if err != nil || len(raw) != 4 {
+			continue
+		}
+		gateway := netip.AddrFrom4([4]byte{raw[3], raw[2], raw[1], raw[0]})
+		if !gateway.IsUnspecified() {
+			gateways = append(gateways, gateway)
+		}
+	}
+	return gateways
+}
+
+// defaultRouteGatewaysIPv6 reads /proc/net/ipv6_route's default routes'
+// next hops: a destination of all zeros with a prefix of 00.
+func defaultRouteGatewaysIPv6(routes string) []netip.Addr {
+	gateways := []netip.Addr{}
+	for _, line := range strings.Split(routes, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 5 || fields[0] != strings.Repeat("0", 32) || fields[1] != "00" {
+			continue
+		}
+		raw, err := hex.DecodeString(fields[4])
+		if err != nil || len(raw) != 16 {
+			continue
+		}
+		gateway := netip.AddrFrom16([16]byte(raw))
+		if !gateway.IsUnspecified() {
+			gateways = append(gateways, gateway)
+		}
+	}
+	return gateways
+}
+
+var addressHiddenPlace = mcpWords{"%s (도커 네트워크 너머 — 실제 주소는 가려짐)", "%s (beyond the Docker network; the real address is hidden)"}
+
+// writtenAddressPlace is where a request came from as an approval says it
+// to a person: its address and the address's country, or, where a
+// container's port mapping hid the person's address, the gateway's address
+// saying so — an approval naming 172.18.0.1 as where a request came from
+// would read as a place.
+func writtenAddressPlace(written, language string) string {
+	if written == "" {
+		return "?"
+	}
+	if clientAddressHidden(written) {
+		return hiddenAddressMarked(written, language)
+	}
+	if country := deviceCountry(written); country != "" {
+		return written + " (" + country + ")"
+	}
+	return written
+}
+
+// hiddenAddressMarked is an address as a notice writes it: as written, or
+// a container network's gateway saying so.
+func hiddenAddressMarked(written, language string) string {
+	if !clientAddressHidden(written) {
+		return written
+	}
+	return fmt.Sprintf(addressHiddenPlace.in(language), written)
+}

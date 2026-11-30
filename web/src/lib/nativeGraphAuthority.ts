@@ -1,6 +1,9 @@
 import type { Dispatch, SetStateAction } from "react";
 import { compareGraphOrder, type ContentGraph, type GraphOperation, type GraphProperty, type GraphRow } from "@/contentGraph";
 import { afterCopiesMade } from "@/lib/copiesOnTheirWay";
+import { replaceItems } from "@/lib/rowsReplaced";
+import { rowPlaceAsWritten } from "@/lib/rowPlaceKept";
+import { withPropertyBases } from "@/lib/propertyBase";
 
 function operationDataSourceId(graph: ContentGraph, operation: GraphOperation) {
   if (operation.kind === "upsertDataSource") return operation.dataSource.id;
@@ -108,7 +111,8 @@ export async function persistGraphOperationRuns(
   operations: readonly GraphOperation[],
   persistPage: (pageId: string, operations: GraphOperation[], madeOn?: ContentGraph, change?: GraphOperationChange) => Promise<boolean>,
 ) {
-  const runs = graphOperationRuns(graph, fallbackPageId, operations);
+  // Properties go from what the screen showed (lib/propertyBase.ts).
+  const runs = graphOperationRuns(graph, fallbackPageId, withPropertyBases(graph, operations));
   if (!runs) return false;
   const copiesMade = afterCopiesMade(operations);
   if (copiesMade) await copiesMade;
@@ -179,21 +183,27 @@ export function saveRowsShownAtOnce(
 ) {
   const byId = new Map(rows.map((row) => [row.id, row]));
   const moved = rows.some((row) => graph.rows.find(({ id }) => id === row.id)?.position !== row.position);
-  return saveShownAtOnce(graph, fallbackPageId, rows.map((row) => ({ kind: "upsertRow", row })), persist, isCurrent, () => {
+  return saveShownAtOnce(graph, fallbackPageId, rows.map((row) => ({ kind: "upsertRow", row: rowPlaceAsWritten(graph, row) })), persist, isCurrent, () => {
     const now = new Date().toISOString();
     const edited = (row: GraphRow) => ({ ...row, updatedAt: now, ...(editedBy ? { lastEditedBy: editedBy } : {}) });
     setGraph((current) => {
       const mirrored = mirroredRelationValues(current, byId);
-      const next = current.rows.map((item) => {
+      const shown = new Map<number, GraphRow>();
+      current.rows.forEach((item, index) => {
         const change = byId.get(item.id);
         const mirror = mirrored.get(item.id);
+        if (!change && !mirror) return;
         const merged = change ? { ...item, ...change, values: { ...item.values, ...change.values } } : item;
         // A card moved within its group keeps its values, and its last edit.
         const changed = change && Object.entries(change.values).some(([id, cell]) => JSON.stringify(cell) !== JSON.stringify(item.values[id]));
-        const shown = changed ? edited(merged) : merged;
-        return mirror ? { ...edited(shown), values: { ...shown.values, ...mirror } } : shown;
+        const drawn = changed ? edited(merged) : merged;
+        shown.set(index, mirror ? { ...edited(drawn), values: { ...drawn.values, ...mirror } } : drawn);
       });
-      return { ...current, rows: moved ? next.sort(compareGraphOrder) : next };
+      // Changed in place, the rows are this screen's own change wherever they are named (graphRowNames.ts): made as a
+      // new list, a row's title typed read as a read of the row, which a name noted for it before (its template's icon
+      // come in place) stood over — the table drew the old title, and the row's next cell change wrote it back.
+      const next = shown.size ? replaceItems(current.rows, shown) : current.rows;
+      return { ...current, rows: moved ? [...next].sort(compareGraphOrder) : next };
     });
   });
 }

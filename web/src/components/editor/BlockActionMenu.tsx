@@ -1,9 +1,10 @@
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { GraphBlockType } from "@/contentGraph";
 import { BulletedListIcon, ChevronLeft, ChevronRight, GridIcon, TableHeaderColumnIcon, TableHeaderRowIcon } from "@/icons/leafen";
 import { matchesKeyboardShortcut } from "@/lib/keyboardShortcuts";
+import { inlineStartKey } from "@/lib/readingDirection";
 import { placeAround, placeAtPoint, placeBeside, POPOVER_MARGIN, popoverBackdropStyle, popoverPlacementStyle, popoverRectAt, usePopoverPlacement } from "@/lib/popoverPlacement";
 import { BlockMenuSubmenu, type BlockSubmenu } from "./BlockMenuSubmenu";
 import { blockMenuShape } from "./blockMenuShape";
@@ -20,11 +21,12 @@ import { BlockActionPhoneSheet, blockSheetGroups } from "./BlockActionPhoneSheet
 import { BlockStripPanel } from "./BlockStripPanel";
 import { currentStripPanel } from "./stripPanelState";
 import { runDatabaseMenuShortcut } from "./useBlockDatabaseMenu";
-import { fileCaptionInMore, fileMoreLead, videoFitInMore } from "./blockActionMenuFileRows";
+import { fileCaptionInMore, fileMoreEntries, fitInMore } from "./blockActionMenuFileRows";
 import { IMAGE_MORE_ICONS, imageMoreEntries } from "./blockActionMenuImageRows";
 import { ACTION_ICONS } from "./blockActionMenuIcons";
 import { blockActionMenuItems, blockMenuKeys, blockTypeLabel, type BlockActionMenuProps, type BlockMenuPanel, type DatabasePageLeftovers } from "./blockActionMenuItems";
 import { useBlockMenuShareKey } from "./blockMenuShareKey";
+import { blockMenuKeyRow, isBlockMenuKey } from "./blockMenuKeys";
 
 export type { BlockMenuImage, BlockMenuImageFields } from "./blockActionMenuImageRows";
 export type { BlockMenuPanel, BlockPageInAnchor, DatabasePageLeftovers } from "./blockActionMenuItems";
@@ -39,7 +41,7 @@ export type { BlockMenuPanel, BlockPageInAnchor, DatabasePageLeftovers } from ".
 export function BlockActionMenu(props: BlockActionMenuProps) {
   const { activeColor, activeType, captionVisible, direction, image, emptyImage, file, database, listFormat, selectionCount, several, turnIntoSynced = true,
     onClose, onColor, onDuplicate, onDuplicateWithoutContent, toggleCaption, turnInto, onPageIn, onTurnDatabase, code, table, initialPanel = "main",
-    anchor, footer, returnFocusRef, readOnly = false } = props;
+    anchor, footer, returnFocusRef, readOnly = false, pressed = false, onBlockKey } = props;
   // A short menu has the search only where its handle says (ReadOnlyBlockHandle).
   const searchable = !readOnly || props.searchable === true;
   const { t } = useTranslation(["blockHandle", "common", "editor"]);
@@ -117,9 +119,11 @@ export function BlockActionMenu(props: BlockActionMenuProps) {
     else command.run();
   }
   const actions = blockActionMenuItems(props, { t, panel, setPanel, query, many, shape, turnChoices, fileMore, kindHead, sheet, touch, leftovers, turnDatabase });
+  // A database's rows it can't take now, and "옮기기" without the page's full access (useBlockMoveTip), are dimmed.
+  const dimmed = [...database?.rows.filter(row => row.disabled).map(row => row.id) ?? [], ...props.moveTip ? ["move"] : []];
 
   const picker = useNativeMenu({ items: actions, open: visible && !own && !rehearsal, menuRef, label: t("blockHandle:menu.ariaLabel"),
-    disabledKeys: database?.rows.filter(row => row.disabled).map(row => row.id),
+    disabledKeys: dimmed,
     focusOwnerRef: panel === "main" && searchable ? searchRef : undefined,
     focusOnOpen: panel === "turnInline" || !searchable,
     keyOf: action => action.id, textOf: action => action.label, onAction: action => action.run() });
@@ -156,10 +160,10 @@ export function BlockActionMenu(props: BlockActionMenuProps) {
     ...(fileCaptionInMore(file, captionVisible) ? [{ id: "caption", label: t("blockHandle:media.caption"), icon: ACTION_ICONS.caption, run: toggleCaption, hint: blockMenuKeys("toggleCaption") }] : []),
     { id: "view-original", label: t("blockHandle:media.viewOriginal"), icon: IMAGE_MORE_ICONS["view-original"], run: file.onViewOriginal },
     ...(file.onRename ? [{ id: "rename", label: t("blockHandle:media.rename"), icon: ACTION_ICONS.rename, run: file.onRename, hint: blockMenuKeys("renamePage") }] : []),
-  ] : file?.onFullScreen || file && videoFitInMore(file, activeType, sheet) ? [
-    fileMoreLead(file, t, { fullScreen: IMAGE_MORE_ICONS["full-screen"], fit: ACTION_ICONS.align }),
-    { id: "view-original", label: t("blockHandle:media.viewOriginal"), icon: IMAGE_MORE_ICONS["view-original"], run: file.onViewOriginal },
-  ] : sheet && code ? [
+  ] : file && (file.onFullScreen || fitInMore(file, activeType, sheet))
+    ? fileMoreEntries(file, activeType, sheet, t, { fullScreen: IMAGE_MORE_ICONS["full-screen"], original: IMAGE_MORE_ICONS["view-original"], fit: ACTION_ICONS.align },
+      blockMenuKeys("fullScreen"))
+  : sheet && code ? [
     { id: "language", label: t("blockHandle:menu.codeLanguage"), icon: ACTION_ICONS.language, run: () => {}, opens: "language" as const },
     ...(code.onFormat ? [{ id: "code-format", label: t("blockHandle:menu.formatCode"), icon: ACTION_ICONS["code-format"], run: code.onFormat }] : []),
   ] : [];
@@ -182,7 +186,7 @@ export function BlockActionMenu(props: BlockActionMenuProps) {
   if (sheet) {
     const iconOf = (id: string) => id === "listFormat" && !listFormat?.label ? <BulletedListIcon size="regular" />
       : id === "header-row" ? <TableHeaderRowIcon size="regular" /> : id === "header-column" ? <TableHeaderColumnIcon size="regular" /> : ACTION_ICONS[id];
-    const rows = blockSheetGroups(actions, iconOf, t("blockHandle:menu.beta"), new Set(database?.rows.filter(row => row.disabled).map(row => row.id)));
+    const rows = blockSheetGroups(actions, iconOf, t("blockHandle:menu.beta"), new Set(dimmed));
     const kindName = readOnly || panel === "main" ? image && !many ? blockTypeLabel("image") : file && !many ? file.label ?? blockTypeLabel(activeType as GraphBlockType)
       : database && !many ? database.header : table && !many ? blockTypeLabel("table") : activeType !== "mixed" ? blockTypeLabel(activeType) : undefined : undefined;
     return <BlockActionPhoneSheet typeLabel={kindName} groups={panel === "main" ? rows : []} footer={panel === "main" ? footer : undefined}
@@ -195,6 +199,22 @@ export function BlockActionMenu(props: BlockActionMenuProps) {
           {leftovers.comments > 0 ? <p className={styles.blockMenuFieldHelp}>{t("blockHandle:turnInline.comments", { count: leftovers.comments })}</p> : null}
         </> : undefined }}
       sheetRef={menuRef} onClose={onClose} onColor={onColor} turnInto={turnInto} />;
+  }
+  // The keys rows show and a block's own, ahead of the search and the lists: a row's own key runs it; a block's
+  // go to the blocks from the handle's menu, or stay in the menu (blockMenuKeys.ts), never to the page behind.
+  function takeKey(event: ReactKeyboardEvent<HTMLElement>) {
+    const keyed = actions.find(action => action.shortcut && matchesKeyboardShortcut(action.shortcut, event));
+    if (!runDatabaseMenuShortcut(database, event)) {
+      if (fileMore && file?.onRename && matchesKeyboardShortcut("renamePage", event)) file.onRename();
+      else if (fileCaptionInMore(file, captionVisible) && matchesKeyboardShortcut("toggleCaption", event)) toggleCaption();
+      else if (keyed) keyed.run();
+      else if (!isBlockMenuKey(event, event.target instanceof HTMLInputElement && event.target.value !== "")) return;
+      else if (pressed && panel === "main" && !(props.moveTip && matchesKeyboardShortcut("moveBlock", event))) {
+        const row = blockMenuKeyRow(event, actions, Boolean(onBlockKey));
+        if (row) row.run(); else onBlockKey?.(event.nativeEvent);
+      }
+    }
+    event.preventDefault(); event.stopPropagation();
   }
   // The search stands above the rows, which scroll under it (BlockMenuList); a phone's menu keeps one list.
   const head = panel === "main" && searchable && !phone;
@@ -220,14 +240,11 @@ export function BlockActionMenu(props: BlockActionMenuProps) {
         }
         picker.menuProps.onFocus?.(event);
       }}
+      onKeyDownCapture={takeKey}
       onKeyDown={event => {
         if (event.key === "Escape") { routeOverlayKeyDown(event); return; }
-        if (runDatabaseMenuShortcut(database, event)) return;
-        if (fileMore && file?.onRename && matchesKeyboardShortcut("renamePage", event)) { event.preventDefault(); file.onRename(); return; }
-        if (fileCaptionInMore(file, captionVisible) && matchesKeyboardShortcut("toggleCaption", event)) { event.preventDefault(); toggleCaption(); return; }
-        const keyedAction = actions.find(action => action.shortcut && matchesKeyboardShortcut(action.shortcut, event));
-        if (keyedAction) { event.preventDefault(); keyedAction.run(); return; }
-        if (event.key === "ArrowLeft" && panel !== "main" && !(event.target instanceof HTMLInputElement)) {
+        // The arrow back toward the reading direction's start, as the back chevron points.
+        if (event.key === inlineStartKey(event.currentTarget) && panel !== "main" && !(event.target instanceof HTMLInputElement)) {
           event.preventDefault(); setPanel("main"); return;
         }
         if (!(event.target instanceof HTMLInputElement)) picker.menuProps.onKeyDown?.(event);
@@ -261,7 +278,7 @@ export function BlockActionMenu(props: BlockActionMenuProps) {
     {(["turn", "color", "direction", "more", "duplicate", "align", "openWith", "listFormat", "language"] as const).map(kind => submenus[kind].state.isOpen && panel === "main" && !query.trim()
       ? <BlockMenuSubmenu key={kind} kind={kind} main={menuRef} triggerRef={triggerRefs[kind]} menuRef={submenuRefs[kind]}
           mainPlace={placed ?? undefined} activeColor={activeColor} activeType={activeType} selectionCount={selectionCount}
-          onBack={submenus[kind].state.close} onClose={onClose} onColor={onColor} turnInto={turnInto} onPageIn={onPageIn} direction={direction}
+          onBack={submenus[kind].state.close} onClose={onClose} onColor={onColor} turnInto={turnInto} onPageIn={onPageIn} direction={direction} onKeys={takeKey}
           entries={kind === "more" ? moreEntries : kind === "duplicate" ? duplicateEntries : kind === "openWith" ? openWithEntries : undefined}
           choices={turnChoices} alignment={file?.align ?? image?.align} listFormat={listFormat} language={many ? several?.language : code?.language}
           // Opened by the pointer too, the list takes the keys at its first row, unringed until a key moves

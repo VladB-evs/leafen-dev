@@ -4,6 +4,7 @@
   "roleDescription": "ካርታ",
   "zoomIn": "አጉላ",
   "zoomOut": "አሳንስ",
-  "pinLimit": "ከ{{count}} ቦታዎች ውስጥ የመጀመሪያዎቹን {{shown}} በማሳየት ላይ",
+  "pinLimit_one": "ከ{{count}} ቦታ የመጀመሪያው {{shown}} ይታያል",
+  "pinLimit_other": "ከ{{count}} ቦታዎች የመጀመሪያዎቹ {{shown}} ይታያሉ",
   "naturalEarth": "ተፈጥሯዊ ምድር"
 }

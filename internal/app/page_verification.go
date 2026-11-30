@@ -63,6 +63,10 @@ func requestVerificationTarget(app core.App, event *core.RequestEvent) (verifica
 		LIMIT 1
 	`).Bind(dbx.Params{"pageId": target.PageID, "blockId": target.BlockID}).One(&source)
 	if errors.Is(err, sql.ErrNoRows) {
+		// One deleted from its page, opened alone (deleted_database_opened_alone.go).
+		source.ID, source.PageID, err = deletedDatabaseVerificationSource(app, target.PageID, target.BlockID)
+	}
+	if errors.Is(err, sql.ErrNoRows) {
 		return target, errWikiNotFound
 	}
 	if err != nil {

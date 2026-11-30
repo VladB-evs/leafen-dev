@@ -160,7 +160,7 @@ export function LibraryView({
   const [shown, setShown] = useState(LIBRARY_ROWS);
   const [firstFrame, setFirstFrame] = useState(true);
   useEffect(() => firstFrame ? afterNextPaint(() => setFirstFrame(false)) : undefined, [firstFrame]);
-  const viewSort = useLibrarySectionSort({ userId: session.user.id, workspaceId: workspace.id, view: current, sidebar, keepShownOrder: () => rowOrder.keepShownOrder() });
+  const viewSort = useLibrarySectionSort({ userId: session.user.id, workspaceId: workspace.id, view: current, sidebar });
   const { settings, change: changeSettings } = viewSort;
   const hiddenColumns = libraryHiddenColumns(current, settings.columns, settings.hidden);
   // A view with "보관된 페이지 포함" lists the archived pages, and those under
@@ -200,12 +200,12 @@ export function LibraryView({
   const details = useLibraryPages(session, workspace.id, detailIds);
   const visitedAt = new Map(visits.map((visit) => [visit.pageId, visit.visitedAt]));
   const visited = (page: Page) => visitedAt.get(page.id) || details.pages.get(page.id)?.visitedAt || "";
-  // The database rows' and templates' pages visited or among favorites aren't
-  // in the page list: the server reads what the library shows of them, as
-  // Notion's "최근" and favorites list them too.
+  // The database rows' and templates' pages visited, among favorites or
+  // shared with the reader aren't in the page list: the server reads what the
+  // library shows of them, as Notion's "최근", favorites and shared pages list them too.
   const known = pageMapOf(pages);
   const unlistedVisits = (current === "recents" ? visits.map((visit) => visit.pageId)
-    : current === "favorites" ? favoritePageIds : []).filter((id) => !known.has(id));
+    : current === "favorites" ? favoritePageIds : current === "shared" ? sharedPageIds : []).filter((id) => !known.has(id));
   const unlistedKey = unlistedVisits.join("\u0000");
   const rowPages = useMemo(() => new Map(unlistedVisits.flatMap((id) => {
     const detail = details.pages.get(id);
@@ -229,13 +229,13 @@ export function LibraryView({
   const sorts: LibrarySort[] = [...(settings.sort ? [settings.sort] : []), ...(settings.moreSorts ?? [])];
   // The view's pages, worked out as its list changes, not at each drawing,
   // nor as what only another view reads comes: the visits are "최근"'s, the
-  // favorites theirs, the rows' pages read for those two theirs (2026-11-15:
+  // favorites theirs, the rows' pages read for those and the shared theirs (2026-11-15:
   // the private pages of a 44,000-page workspace worked out again, 7 ms at
   // CPU ×2, as the rows' details came in the library's first frame).
   const ownVisits = current === "recents" ? visits : NO_VISITS;
   const ownFavorites = useMemo(() => current === "favorites" ? libraryFavoriteOrder(favoritePageIds, sidebar.layout.favoriteOrder) : NO_PAGE_IDS,
     [current, favoritePageIds, sidebar.layout.favoriteOrder]);
-  const ownRowPages = current === "recents" || current === "favorites" ? rowPages : NO_ROW_PAGES;
+  const ownRowPages = current === "recents" || current === "favorites" || current === "shared" ? rowPages : NO_ROW_PAGES;
   const viewPages = useMemo(() => libraryViewPages(current, {
     pages: listedPages, favoritePageIds: ownFavorites, sharedPageIds, visits: ownVisits, rowPages: ownRowPages, withArchived,
   }), [current, listedPages, ownFavorites, ownRowPages, ownVisits, sharedPageIds, withArchived]);

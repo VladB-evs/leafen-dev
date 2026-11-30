@@ -214,7 +214,7 @@ func insertWorkspacePermissionGroup(
 		if err := workspacePermissionGroupOutsiders(txApp, access.WorkspaceID, memberIDs); err != nil {
 			return err
 		}
-		if !checkHeldIconFile(txApp, access.WorkspaceID, icon) {
+		if !checkHeldIconFile(txApp, access.WorkspaceID, actorID, icon) {
 			return errWorkspacePermissionGroupIcon
 		}
 		if _, err := txApp.DB().NewQuery(`

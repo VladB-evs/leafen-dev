@@ -33,6 +33,10 @@ func recordPageLockChange(app core.App, pageID, blockID, actorID string, locked 
 		"locked": locked, "connectionName": connection.Name, "connectionId": connection.ID,
 		"createdAt": time.Now().UnixMilli(),
 	}).Execute()
+	if err == nil {
+		// A panel open on the page's updates reads the lock (page_updates_room_word.go).
+		announcePageUpdatesAfterCommit(app, pageID)
+	}
 	return err
 }
 

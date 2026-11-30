@@ -9,7 +9,7 @@
   "whichBoth": "如果你在我的電腦上執行（例如 Claude Code 或 Codex 這類 CLI 代理程式），而且能連上第一個地址，請使用它；否則請使用第二個。",
   "whichLocal": "只有能連上這個地址的代理程式才能立即連接。網際網路上的代理程式，以及 Claude.ai、ChatGPT 等對話應用程式，都需要 Leafen 有公開地址。如果你屬於這種情況，請告訴我在 Leafen 的設定 → 功能 → 代理程式中按下「開啟公開地址」，並向我要一段新的文字。",
   "whichLocalAsk": "只有能連上這個地址的代理程式才能立即連接。網際網路上的代理程式，以及 Claude.ai、ChatGPT 等對話應用程式，都需要 Leafen 有公開地址。如果你屬於這種情況，請告訴我向 Leafen 的伺服器管理員要求開啟公開地址，然後向我要一段新的文字。",
-  "byCode": "如果你可以執行命令（Claude Code、Codex 等可執行命令的代理程式），現在就用這組一次性驗證碼連接——不需登入，也不需瀏覽器。請在命令工具所用的 Shell 中，原封不動地執行下方屬於你程式的那一行——每對的第一行用於 POSIX Shell（bash 或 zsh：macOS、Linux、Windows 上的 Git Bash），第二行用於 Windows PowerShell——切勿把其中一行改寫成另一行。此驗證碼可在 {{minutes}} 分鐘內使用一次。",
+  "byCode_other": "如果你可以執行命令（Claude Code、Codex 及其他可執行命令的代理程式），請立即用這組一次性代碼連接——無須登入，也不必開啟瀏覽器。請在你的命令工具所用的 Shell 中，原樣執行下方屬於你程式的指令列——每組的第一行供 POSIX Shell（bash 或 zsh：macOS、Linux、Windows 上的 Git Bash）使用，第二行供 Windows PowerShell 使用——切勿把其中一行改寫成另一行。此代碼只能使用一次，有效期限為 {{count}} 分鐘。",
   "commandsFirst": "這些行使用的是第一個地址；若無法連上該地址，請改為在這些行中填入第二個地址的 origin。",
   "inPowerShell": "在 Windows PowerShell 中：",
   "claudeCode": "Claude Code（在終端機或 Claude 應用程式中皆同）：",

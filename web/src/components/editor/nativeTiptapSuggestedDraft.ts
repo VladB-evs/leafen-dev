@@ -88,8 +88,12 @@ export function createNativeSuggestedDraft(text: Y.Text, drawn?: { length: numbe
     }
     const selection = select(start, endBefore), inserted = after.slice(start, endAfter);
     const result = inserted ? queue.insert(inserted, selection) : null;
-    if (!inserted) queue.delete(selection, "backward");
-    if (endBefore > start && endBefore < characters.length) afterStruck.add(characters[endBefore]);
+    // Delete takes what is after a caret that stays (Backspace's moves back): the caret
+    // goes on past what it suggested away, before the words after it.
+    const forward = !inserted && endBefore > start && !!selected && selected.start === selected.end
+      && selected.caret === selected.start && start === selected.start;
+    if (!inserted) queue.delete(selection, forward ? "forward" : "backward");
+    if (!forward && endBefore > start && endBefore < characters.length) afterStruck.add(characters[endBefore]);
     characters = [...characters.slice(0, start), ...Array.from({ length: inserted.length }, (_, index) =>
       result!.then(chars => chars[index] ?? null)), ...characters.slice(endBefore)];
   }

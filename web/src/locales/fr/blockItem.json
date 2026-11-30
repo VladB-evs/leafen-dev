@@ -4,7 +4,9 @@
   "cantMoveBlockHere": "Impossible de déplacer le bloc ici",
   "copyViewLink": "Copier le lien de la vue",
   "deletedBlock": "1 bloc supprimé",
-  "deletedBlocks": "{{count}} blocs supprimés",
+  "deletedBlocks_one": "{{count}} bloc supprimé",
+  "deletedBlocks_many": "{{count}} blocs supprimés",
+  "deletedBlocks_other": "{{count}} blocs supprimés",
   "duplicateView": "Dupliquer la vue",
   "editIcon": "Modifier l’icône",
   "editLayout": "Modifier la mise en page",
@@ -136,6 +138,7 @@
   "image": {
     "caption": "Légende de l’image",
     "closePreview": "Fermer l’aperçu de l’image",
+    "closeKey": "échap",
     "editLink": "Modifier le lien",
     "invalidLink": "Collez un lien d’image valide.",
     "preview": "Aperçu de l’image",
@@ -168,7 +171,12 @@
     "cropFailed": "Impossible de recadrer l’image. L’image actuelle est conservée.",
     "loadFailed": "Impossible de charger l’image.",
     "notFound": "Le fichier image est introuvable.",
-    "failedAt": "{{host}} (Erreur {{status}})"
+    "failedAt": "{{host}} (Erreur {{status}})",
+    "back": "Précédent",
+    "next": "Suivant",
+    "place_one": "{{position}} sur {{count}}",
+    "place_many": "{{position}} sur {{count}}",
+    "place_other": "{{position}} sur {{count}}"
   },
   "media": {
     "audioCaption": "Légende audio",
@@ -223,6 +231,7 @@
     "openNamedInApp": "Ouvrir {{fileName}} dans {{app}}",
     "previewNamed": "Aperçu de {{fileName}}",
     "previewDownload": "Télécharger",
+    "previewDownloadDocument": "Télécharger le fichier",
     "previewFailed": "Impossible de prévisualiser ce document ici. Téléchargez-le pour l’ouvrir.",
     "previewUnavailable": "Impossible de charger l’aperçu",
     "previewUnavailableReason": "Ce fichier n’a pas pu être chargé en raison d’une erreur.",
@@ -232,6 +241,7 @@
     "previewAdded": "Ajouté à la page",
     "previewAddFailed": "Impossible de l’ajouter à cette page",
     "previewAddNoAccess": "Impossible de l’ajouter : vous ne pouvez pas modifier cette page",
+    "previewAddLocked": "Impossible de l’ajouter : cette page est verrouillée. Déverrouillez-la d’abord depuis « Verrouillé » en haut de la page.",
     "previewCurrentPage": "Page actuelle",
     "previewNoPages": "Aucun résultat",
     "previewNewPrivatePage": "Nouvelle page privée",

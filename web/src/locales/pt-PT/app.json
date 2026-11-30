@@ -21,6 +21,8 @@
     "accept": "Aceitar a nova chave"
   },
   "serverMoved": {
+    "addressNotLeafen": "Este endereço já não chega ao Leafen: foi outra coisa que respondeu no seu lugar. Verifique o endereço ou pergunte a um administrador se o endereço do Leafen mudou.",
+    "addressNotLeafenQuick": "Este endereço temporário já não chega ao Leafen: muda sempre que o Leafen arranca de novo. Peça a um administrador o novo endereço.",
     "text": "Os dados deste servidor foram transferidos para outro servidor. As alterações feitas aqui não são guardadas.",
     "textNoAddress": "Os dados deste servidor foram transferidos para outro servidor. As alterações feitas aqui não são guardadas. Abra o Leafen no endereço do servidor que assumiu os dados.",
     "open": "Abrir o novo servidor",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Este servidor tem agora um endereço permanente, {{address}}. Este endereço continua a funcionar aqui; continue aí para o poder usar a partir de qualquer lugar.",
     "goOn": "Continuar no endereço permanente",
+    "temporaryOffer": "Este servidor tem agora um endereço temporário, {{address}}. Muda sempre que o Leafen é iniciado de novo, enquanto este endereço continua a funcionar aqui; continue aí para o poder utilizar a partir de qualquer lugar por agora.",
+    "temporaryGoOn": "Continuar no endereço temporário",
     "dismiss": "Fechar",
     "failed": "Não foi possível transferir o início de sessão. Tente novamente ou inicie sessão nesse endereço com um código."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Adicionar ao ecrã principal"
   },
   "localReach": {
-    "loopbackOnly": "Só este computador pode abrir este endereço",
+    "unreached": "As ligações são feitas com {{address}}, que já não chega a este servidor: até um administrador alterar o endereço de arranque do servidor (LEAFEN_PUBLIC_URL), não abrem.",
+    "fixAddress": "Alterar o endereço",
+    "loopbackOnly": "Só este computador pode abrir este endereço.",
     "homeOnly": "Só os dispositivos na mesma rede podem abrir este endereço.",
-    "turnOn": "Ativar o acesso externo"
+    "turnOn": "Ativar o acesso externo",
+    "keepAddress": "Definir um endereço fixo"
   },
   "startupRecovery": {
     "slowTitle": "O Leafen está a demorar mais do que o habitual a iniciar",

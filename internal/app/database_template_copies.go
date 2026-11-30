@@ -1,7 +1,9 @@
 package app
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -11,8 +13,10 @@ import (
 // A page duplicate or a database block copy takes the databases' templates
 // with them, as they belong to the database's setup: each live template of a
 // source the copy made, on the copy's page, with its values moved onto the
-// copy's properties and its page's body copied. A copy takes templates even
-// without content, since templates are not the database's items.
+// copy's properties, its uploaded icon at the copy's file
+// (database_template_copy_icons.go), its page's cover and style
+// (database_template_copy_look.go) and its page's body copied. A copy takes
+// templates even without content, since templates are not the database's items.
 
 // databaseTemplateCopyID names a template's copy within one copy job, so a
 // job that runs its step again finds the copy it made; a template is a page,
@@ -56,6 +60,14 @@ func copyDatabaseTemplates(
 	}).All(&templates); err != nil {
 		return err
 	}
+	// A published site's copy takes their bodies as they stand
+	// (page_duplication_site_reader.go); a block copy has no such job.
+	var shown func([]newRowPageBlock) []newRowPageBlock
+	if job, err := loadPageDuplicationJobByID(app, jobID, ""); err == nil {
+		shown = pageDuplicationBodyAsShown(job)
+	} else if !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	for _, template := range templates {
 		copyID := databaseTemplateCopyID(jobID, template.ID)
@@ -67,7 +79,7 @@ func copyDatabaseTemplates(
 		if copied != 0 {
 			continue
 		}
-		properties, err := remapDatabaseTemplateCopyProperties(app, jobID, template.Properties)
+		properties, err := remapDatabaseTemplateCopyProperties(app, jobID, workspaceID != sourceWorkspaceID, template.Properties)
 		if err != nil {
 			return err
 		}
@@ -76,8 +88,11 @@ func copyDatabaseTemplates(
 			return err
 		}
 		// A workspace emoji icon names the one a copy into another workspace
-		// brings (page_duplication_custom_emoji.go).
+		// brings (page_duplication_custom_emoji.go), an uploaded one its file.
 		if template.Icon, err = pageDuplicationTemplateCustomEmojiIcon(app, jobID, template.Icon); err != nil {
+			return err
+		}
+		if template.Icon, err = databaseTemplateCopyIcon(app, jobID, workspaceID != sourceWorkspaceID, template.Icon); err != nil {
 			return err
 		}
 		if _, err := app.DB().NewQuery(`
@@ -93,6 +108,17 @@ func copyDatabaseTemplates(
 			"title": template.Title, "properties": properties, "spans": spans, "isDefault": template.IsDefault,
 			"position": template.Position, "now": now,
 		}).Execute(); err != nil {
+			return err
+		}
+		if err := keepDatabaseTemplateIconFile(app, workspaceID, copyID, template.Icon); err != nil {
+			return err
+		}
+		// Its page's cover and style come too, a cover file named as an
+		// uploaded icon's is (database_template_copy_look.go).
+		if err := copyDatabaseTemplatePageLook(app, template.ID, sourceWorkspaceID, copyID, workspaceID,
+			func(cover string) (string, error) {
+				return databaseTemplateCopyIcon(app, jobID, workspaceID != sourceWorkspaceID, cover)
+			}); err != nil {
 			return err
 		}
 		if _, err := app.DB().NewQuery(`
@@ -113,7 +139,7 @@ func copyDatabaseTemplates(
 		// Notion's (seen 2026-11-14), and what else it names that the copy
 		// took names the copy, as a row's body does (pageDuplicationBodyRewrite).
 		if err := duplicateDatabaseRowPageBodyFrom(
-			app, template.ID, sourceWorkspaceID, copyID, actorID, pageDuplicationBodyCustomEmoji(app, jobID),
+			app, template.ID, sourceWorkspaceID, copyID, actorID, shown, pageDuplicationBodyCustomEmoji(app, jobID),
 			pointRowPageBodySyncedCopies(func(contents []map[string]any) (map[string]copiedSyncedBlock, error) {
 				return copiedSyncedOriginals(app, jobID, contents)
 			}),
@@ -171,9 +197,10 @@ func remapDatabaseTemplateCopySpans(app core.App, jobID, raw string) (string, er
 
 // remapDatabaseTemplateCopyProperties moves a template's values onto the
 // copy's properties: IDs the copy made are its own, a relation to an item the
-// copy made names the copied item, and a value of a property the source no
-// longer has is left out. Files stay the files the template names.
-func remapDatabaseTemplateCopyProperties(app core.App, jobID, raw string) (string, error) {
+// copy made names the copied item, a file the copy made names that copy (one
+// it made none of into another workspace is left out), and a value of a
+// property the source no longer has is left out.
+func remapDatabaseTemplateCopyProperties(app core.App, jobID string, crossWorkspace bool, raw string) (string, error) {
 	values := map[string]json.RawMessage{}
 	if err := json.Unmarshal([]byte(raw), &values); err != nil || len(values) == 0 {
 		return "{}", nil
@@ -227,6 +254,9 @@ func remapDatabaseTemplateCopyProperties(app core.App, jobID, raw string) (strin
 		}
 		switch propertyTypes[propertyID] {
 		case graphValueTypeFiles:
+			if value, err = remapDatabaseTemplateCopyFiles(app, jobID, crossWorkspace, value); err != nil {
+				return "", err
+			}
 		case graphValueTypeRelation:
 			if remapped, err := remapPageDuplicationRelationValue(value, rows, trashed); err == nil {
 				value = remapped

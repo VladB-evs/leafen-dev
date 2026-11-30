@@ -42,6 +42,30 @@
  "acknowledgeDeadlineNotice": {
   "answer": "DeadlineNoticeAcknowledged"
  },
+ "addCommentFileToPage": {
+  "record": "pageFileAddInput",
+  "records": {
+   "pageFileAddInput": [
+    {
+     "name": "destinationPageId",
+     "type": "string",
+     "required": true
+    }
+   ]
+  }
+ },
+ "addDatabaseRowCommentFileToPageRoute": {
+  "record": "pageFileAddInput",
+  "records": {
+   "pageFileAddInput": [
+    {
+     "name": "destinationPageId",
+     "type": "string",
+     "required": true
+    }
+   ]
+  }
+ },
  "addInternalConnectionOwner": {
   "record": "body",
   "records": {
@@ -179,6 +203,18 @@
    ]
   },
   "answer": "pageFileAddResult"
+ },
+ "addPageCommentFileToPageRoute": {
+  "record": "pageFileAddInput",
+  "records": {
+   "pageFileAddInput": [
+    {
+     "name": "destinationPageId",
+     "type": "string",
+     "required": true
+    }
+   ]
+  }
  },
  "addWorkspaceAllowedEmailDomain": {
   "answer": "workspaceAllowedEmailDomainsResponse"
@@ -443,7 +479,21 @@
   "answer": "AppConsent"
  },
  "appDataReadsRoute": {
+  "query": [
+   {
+    "name": "cursor",
+    "type": "string"
+   }
+  ],
   "answer": "AppDataReads"
+ },
+ "appGuestPersonUse": {
+  "query": [
+   {
+    "name": "tenancy",
+    "type": "string"
+   }
+  ]
  },
  "appHomeScreenIconRoute": {
   "query": [
@@ -616,7 +666,7 @@
   ],
   "answer": "AppStorageResult"
  },
- "appStorageUsableForPerson": {
+ "appUsableForPersonKey": {
   "query": [
    {
     "name": "tenancy",
@@ -1925,6 +1975,9 @@
  "closePageBlockFileRoute": {
   "answer": "none"
  },
+ "closePageRowFileRoute": {
+  "answer": "none"
+ },
  "commitAdministratorAccountCleanup": {
   "record": "AdministratorAccountCleanupCommitInput",
   "records": {
@@ -2156,6 +2209,27 @@
   "answer": "PublicMutationOperationResponse"
  },
  "copyPageBlockFileRoute": {
+  "record": "pageFileCopyInput",
+  "records": {
+   "pageFileCopyInput": [
+    {
+     "name": "fileId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "name": "numberedName",
+     "type": "string"
+    }
+   ]
+  },
+  "answer": "pageFileVersion"
+ },
+ "copyPageRowFileRoute": {
   "record": "pageFileCopyInput",
   "records": {
    "pageFileCopyInput": [
@@ -3129,6 +3203,7 @@
       "page.deleted",
       "page.locked",
       "page.moved",
+      "page.permissions_updated",
       "page.properties_updated",
       "page.undeleted",
       "page.unlocked",
@@ -3558,6 +3633,10 @@
     {
      "name": "anchorBlockId",
      "type": "string"
+    },
+    {
+     "name": "atEnd",
+     "type": "bool"
     }
    ]
   }
@@ -3908,6 +3987,23 @@
     {
      "name": "keys",
      "type": "object"
+    }
+   ]
+  }
+ },
+ "deleteAdminAccountsTwoStep": {
+  "record": "AdministratorAccountMutationInput",
+  "records": {
+   "AdministratorAccountMutationInput": [
+    {
+     "name": "requestId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "expectedRevision",
+     "type": "int",
+     "required": true
     }
    ]
   }
@@ -4931,6 +5027,10 @@
     {
      "name": "keepFirstRow",
      "type": "bool"
+    },
+    {
+     "name": "dayFirst",
+     "type": "bool"
     }
    ],
    "WorkspaceCSVMergeNewProperty": [
@@ -5091,6 +5191,14 @@
     },
     {
      "name": "csvKeepFirstRow",
+     "type": "bool"
+    },
+    {
+     "name": "csvViewName",
+     "type": "string"
+    },
+    {
+     "name": "csvDayFirst",
      "type": "bool"
     },
     {
@@ -6980,6 +7088,13 @@
    {
     "name": "since",
     "type": "string"
+   },
+   {
+    "name": "words",
+    "type": "string",
+    "values": [
+     "true"
+    ]
    }
   ],
   "answer": "PageHistoryChangesResponse"
@@ -7318,6 +7433,28 @@
    ]
   },
   "answer": "AppHookSecret"
+ },
+ "makeMyAppGuestLinkRoute": {
+  "record": "AppGuestLinkInput",
+  "records": {
+   "AppGuestLinkInput": [
+    {
+     "name": "room",
+     "type": "string"
+    },
+    {
+     "name": "minutes",
+     "type": "int"
+    }
+   ]
+  },
+  "query": [
+   {
+    "name": "tenancy",
+    "type": "string"
+   }
+  ],
+  "answer": "AppGuestLinkMade"
  },
  "markMyTaskDone": {
   "record": "DatabaseMyTaskDoneInput",
@@ -7773,6 +7910,28 @@
     {
      "name": "publicOrder",
      "type": "int"
+    },
+    {
+     "name": "base",
+     "type": "GraphPropertyBase"
+    }
+   ],
+   "GraphPropertyBase": [
+    {
+     "name": "type",
+     "type": "string"
+    },
+    {
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "name": "position",
+     "type": "string"
+    },
+    {
+     "name": "config",
+     "type": "any"
     }
    ],
    "graphPropertyAccess": [
@@ -8267,6 +8426,28 @@
    ]
   }
  },
+ "myAppGuestLinksRoute": {
+  "query": [
+   {
+    "name": "cursor",
+    "type": "string"
+   }
+  ],
+  "answer": "AppGuestLinksWindow"
+ },
+ "myAppGuestsRoute": {
+  "query": [
+   {
+    "name": "cursor",
+    "type": "string"
+   },
+   {
+    "name": "tenancy",
+    "type": "string"
+   }
+  ],
+  "answer": "AppPresentGuestsWindow"
+ },
  "myTaskSourcesRoute": {
   "record": "DatabaseMyTaskSourcesInput",
   "records": {
@@ -8403,6 +8584,14 @@
      "type": "string"
     },
     {
+     "name": "fileProperty",
+     "type": "string"
+    },
+    {
+     "name": "fileId",
+     "type": "string"
+    },
+    {
      "name": "importSource",
      "type": "string"
     }
@@ -8424,6 +8613,7 @@
   "answer": "AdministratorScheduledBackupResult"
  },
  "openPageBlockFileRoute": {},
+ "openPageRowFileRoute": {},
  "openSetupRestorePlace": {
   "record": "setupRestoreInput",
   "records": {
@@ -10515,6 +10705,7 @@
       "page.deleted",
       "page.locked",
       "page.moved",
+      "page.permissions_updated",
       "page.properties_updated",
       "page.undeleted",
       "page.unlocked",
@@ -11259,6 +11450,28 @@
     {
      "name": "publicOrder",
      "type": "int"
+    },
+    {
+     "name": "base",
+     "type": "GraphPropertyBase"
+    }
+   ],
+   "GraphPropertyBase": [
+    {
+     "name": "type",
+     "type": "string"
+    },
+    {
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "name": "position",
+     "type": "string"
+    },
+    {
+     "name": "config",
+     "type": "any"
     }
    ],
    "GraphRow": [
@@ -11327,11 +11540,19 @@
      "type": "bool"
     },
     {
+     "name": "bodyRevision",
+     "type": "int"
+    },
+    {
      "name": "fullWidth",
      "type": "bool"
     },
     {
      "name": "smallText",
+     "type": "bool"
+    },
+    {
+     "name": "keepsPlace",
      "type": "bool"
     },
     {
@@ -11777,7 +11998,8 @@
       "remove",
       "replace",
       "split",
-      "turn"
+      "turn",
+      "withdraw"
      ],
      "closed": true
     },
@@ -13143,6 +13365,36 @@
    ]
   }
  },
+ "postAppsMyGuestLinks": {
+  "record": "AppGuestLinkInput",
+  "records": {
+   "AppGuestLinkInput": [
+    {
+     "name": "room",
+     "type": "string"
+    },
+    {
+     "name": "minutes",
+     "type": "int"
+    }
+   ]
+  }
+ },
+ "postAppsMyGuestsReport": {
+  "record": "AppGuestReportInput",
+  "records": {
+   "AppGuestReportInput": [
+    {
+     "name": "reason",
+     "type": "string"
+    },
+    {
+     "name": "block",
+     "type": "bool"
+    }
+   ]
+  }
+ },
  "postAppsRelay": {
   "record": "AppRelayInput",
   "records": {
@@ -14278,7 +14530,8 @@
       "remove",
       "replace",
       "split",
-      "turn"
+      "turn",
+      "withdraw"
      ],
      "closed": true
     },
@@ -14426,8 +14679,7 @@
     },
     {
      "name": "pageId",
-     "type": "string",
-     "required": true
+     "type": "string"
     },
     {
      "name": "purpose",
@@ -14900,6 +15152,14 @@
     },
     {
      "name": "fileBlockId",
+     "type": "string"
+    },
+    {
+     "name": "fileProperty",
+     "type": "string"
+    },
+    {
+     "name": "fileId",
      "type": "string"
     },
     {
@@ -16131,6 +16391,10 @@
     {
      "name": "anchorBlockId",
      "type": "string"
+    },
+    {
+     "name": "atEnd",
+     "type": "bool"
     }
    ]
   },
@@ -16336,6 +16600,19 @@
    ]
   },
   "answer": "CommentMutationResponse"
+ },
+ "postPagesCommentsAttachmentsAddToPage": {
+  "record": "pageFileAddInput",
+  "records": {
+   "pageFileAddInput": [
+    {
+     "name": "destinationPageId",
+     "type": "string",
+     "required": true
+    }
+   ]
+  },
+  "answer": "pageFileAddResult"
  },
  "postPagesContentGraphMutations": {
   "record": "GraphMutationInput",
@@ -16730,6 +17007,28 @@
     {
      "name": "publicOrder",
      "type": "int"
+    },
+    {
+     "name": "base",
+     "type": "GraphPropertyBase"
+    }
+   ],
+   "GraphPropertyBase": [
+    {
+     "name": "type",
+     "type": "string"
+    },
+    {
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "name": "position",
+     "type": "string"
+    },
+    {
+     "name": "config",
+     "type": "any"
     }
    ],
    "GraphRow": [
@@ -16798,11 +17097,19 @@
      "type": "bool"
     },
     {
+     "name": "bodyRevision",
+     "type": "int"
+    },
+    {
      "name": "fullWidth",
      "type": "bool"
     },
     {
      "name": "smallText",
+     "type": "bool"
+    },
+    {
+     "name": "keepsPlace",
      "type": "bool"
     },
     {
@@ -18780,6 +19087,28 @@
     {
      "name": "publicOrder",
      "type": "int"
+    },
+    {
+     "name": "base",
+     "type": "GraphPropertyBase"
+    }
+   ],
+   "GraphPropertyBase": [
+    {
+     "name": "type",
+     "type": "string"
+    },
+    {
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "name": "position",
+     "type": "string"
+    },
+    {
+     "name": "config",
+     "type": "any"
     }
    ],
    "graphPropertyAccess": [
@@ -19092,6 +19421,26 @@
    ]
   }
  },
+ "postPagesPropertiesFilesFileCopy": {
+  "record": "pageFileCopyInput",
+  "records": {
+   "pageFileCopyInput": [
+    {
+     "name": "fileId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "name",
+     "type": "string"
+    },
+    {
+     "name": "numberedName",
+     "type": "string"
+    }
+   ]
+  }
+ },
  "postPagesPublicMutations": {
   "record": "PublicMutationInput",
   "records": {
@@ -19327,7 +19676,8 @@
       "remove",
       "replace",
       "split",
-      "turn"
+      "turn",
+      "withdraw"
      ],
      "closed": true
     },
@@ -21061,6 +21411,10 @@
     {
      "name": "keepFirstRow",
      "type": "bool"
+    },
+    {
+     "name": "dayFirst",
+     "type": "bool"
     }
    ],
    "WorkspaceCSVMergeNewProperty": [
@@ -21388,6 +21742,14 @@
     },
     {
      "name": "csvKeepFirstRow",
+     "type": "bool"
+    },
+    {
+     "name": "csvViewName",
+     "type": "string"
+    },
+    {
+     "name": "csvDayFirst",
      "type": "bool"
     },
     {
@@ -21729,6 +22091,7 @@
       "page.deleted",
       "page.locked",
       "page.moved",
+      "page.permissions_updated",
       "page.properties_updated",
       "page.undeleted",
       "page.unlocked",
@@ -22555,8 +22918,7 @@
     },
     {
      "name": "pageId",
-     "type": "string",
-     "required": true
+     "type": "string"
     },
     {
      "name": "purpose",
@@ -22635,8 +22997,7 @@
     },
     {
      "name": "pageId",
-     "type": "string",
-     "required": true
+     "type": "string"
     },
     {
      "name": "purpose",
@@ -24200,6 +24561,10 @@
     {
      "name": "maxDays",
      "type": "int"
+    },
+    {
+     "name": "guestAgents",
+     "type": "bool"
     }
    ]
   }
@@ -24403,6 +24768,23 @@
      ],
      "required": true,
      "closed": true
+    }
+   ]
+  }
+ },
+ "putPagesPropertiesFilesFile": {
+  "record": "pageFileSaveInput",
+  "records": {
+   "pageFileSaveInput": [
+    {
+     "name": "fileId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "baseVersion",
+     "type": "string",
+     "required": true
     }
    ]
   }
@@ -25341,6 +25723,10 @@
    },
    {
     "name": "limit",
+    "type": "string"
+   },
+   {
+    "name": "page",
     "type": "string"
    },
    {
@@ -27235,6 +27621,21 @@
  "reopenSetupSteps": {
   "answer": "setupStepsResponse"
  },
+ "reportAppGuest": {
+  "record": "AppGuestReportInput",
+  "records": {
+   "AppGuestReportInput": [
+    {
+     "name": "reason",
+     "type": "string"
+    },
+    {
+     "name": "block",
+     "type": "bool"
+    }
+   ]
+  }
+ },
  "reportAppGuestRoute": {
   "record": "AppGuestReportInput",
   "records": {
@@ -27249,6 +27650,28 @@
     }
    ]
   },
+  "answer": "AppGuestReportResult"
+ },
+ "reportMyAppGuestRoute": {
+  "record": "AppGuestReportInput",
+  "records": {
+   "AppGuestReportInput": [
+    {
+     "name": "reason",
+     "type": "string"
+    },
+    {
+     "name": "block",
+     "type": "bool"
+    }
+   ]
+  },
+  "query": [
+   {
+    "name": "tenancy",
+    "type": "string"
+   }
+  ],
   "answer": "AppGuestReportResult"
  },
  "requestAccountEmail": {
@@ -27587,6 +28010,15 @@
   "answer": "none"
  },
  "revokeMCPConnection": {},
+ "revokeMyAppGuestLinkRoute": {
+  "query": [
+   {
+    "name": "cursor",
+    "type": "string"
+   }
+  ],
+  "answer": "AppGuestLinksWindow"
+ },
  "revokeNotionAdminTokenRoute": {
   "record": "NotionAdminTokenRevokeInput",
   "records": {
@@ -28225,6 +28657,10 @@
     {
      "name": "maxDays",
      "type": "int"
+    },
+    {
+     "name": "guestAgents",
+     "type": "bool"
     }
    ]
   },
@@ -28278,6 +28714,24 @@
    ]
   },
   "answer": "pageNotificationPreferenceResponse"
+ },
+ "savePageRowFileRoute": {
+  "record": "pageFileSaveInput",
+  "records": {
+   "pageFileSaveInput": [
+    {
+     "name": "fileId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "baseVersion",
+     "type": "string",
+     "required": true
+    }
+   ]
+  },
+  "answer": "pageFileVersion"
  },
  "saveProductFilePoster": {
   "record": "productFilePosterInput",
@@ -32136,6 +32590,24 @@
  "trashAdministratorWorkspacePage": {
   "answer": "AdministratorWorkspaceActionResult"
  },
+ "turnOffAdministratorAccountTwoStep": {
+  "record": "AdministratorAccountMutationInput",
+  "records": {
+   "AdministratorAccountMutationInput": [
+    {
+     "name": "requestId",
+     "type": "string",
+     "required": true
+    },
+    {
+     "name": "expectedRevision",
+     "type": "int",
+     "required": true
+    }
+   ]
+  },
+  "answer": "AdministratorAccountMutation"
+ },
  "typeSetupRestoreAgentSecrets": {
   "record": "setupRestoreAgentScreenInput",
   "records": {
@@ -33485,6 +33957,7 @@
       "page.deleted",
       "page.locked",
       "page.moved",
+      "page.permissions_updated",
       "page.properties_updated",
       "page.undeleted",
       "page.unlocked",

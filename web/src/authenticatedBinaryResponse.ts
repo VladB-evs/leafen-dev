@@ -15,11 +15,22 @@ export type AuthenticatedBinaryResponseOptions = {
   fetch?: typeof globalThis.fetch;
   /** Where a request's address goes: the active server, by default as is. */
   resolveUrl?: (url: string) => string;
+  /** A failed answer's error; its text tells one another than Leafen gave at this address (lib/addressNotLeafen.ts). */
   throwResponseError: (
     body: BinaryResponseErrorEnvelope | null,
     status: number,
+    retryAfter?: number,
+    text?: string,
   ) => never;
 };
+
+function bodyOf(text: string): BinaryResponseErrorEnvelope | null {
+  try {
+    return JSON.parse(text) as BinaryResponseErrorEnvelope;
+  } catch {
+    return null;
+  }
+}
 
 export function createAuthenticatedBinaryResponseRequest(
   options: AuthenticatedBinaryResponseOptions,
@@ -37,9 +48,8 @@ export function createAuthenticatedBinaryResponseRequest(
         headers: { authorization: `Bearer ${session.token}` },
       });
       if (!response.ok) {
-        const body = await response.clone().json().catch(() => null) as
-          BinaryResponseErrorEnvelope | null;
-        options.throwResponseError(body, response.status);
+        const text = await response.clone().text().catch(() => "");
+        options.throwResponseError(bodyOf(text), response.status, undefined, text);
       }
       return response;
     }
@@ -50,9 +60,8 @@ export function createAuthenticatedBinaryResponseRequest(
       headers,
     });
     if (!response.ok) {
-      const body = await response.clone().json().catch(() => null) as
-        BinaryResponseErrorEnvelope | null;
-      options.throwResponseError(body, response.status);
+      const text = await response.clone().text().catch(() => "");
+      options.throwResponseError(bodyOf(text), response.status, undefined, text);
     }
     return response;
   };

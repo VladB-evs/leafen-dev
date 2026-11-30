@@ -52,9 +52,13 @@ func moveMCPPagesIntoDataSource(
 	}
 	container, err := authorizePageBody(app, authority.PrincipalID, containerPageID, permissionWorkspaceWrite)
 	if err != nil {
+		// A database the account only views says so, in the routes' words (destination_read_only_refusal.go).
+		if viewOnly := destinationViewOnlyIfDenied(app, authority.PrincipalID, containerPageID, "dataSourceId", "that database", err); !isPermissionDenied(viewOnly) {
+			return nil, notionMCPMovePagesOutput{}, mcpPageConversionError(viewOnly)
+		}
 		return nil, notionMCPMovePagesOutput{}, mcpPageMoveError(err, pageMetadataApplied, nil)
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: container.Workspace.WorkspaceID,
 	}, permissionWorkspaceWrite)
 	if err != nil || workspace.WorkspaceID != container.Workspace.WorkspaceID {
@@ -113,7 +117,7 @@ func moveMCPPagesIntoDataSource(
 		receipt, err := persistence.movePageIntoDatabase(ctx, pageToDatabaseRowRequest{
 			PrincipalID: authority.PrincipalID, PageID: pageID, DataSourceID: dataSourceID,
 			ContainerPageID: containerPageID,
-			MutationID:      mcpPageMoveMutationID(authority.ConnectionID, seed, index), RequestHash: batchHash,
+			MutationID:      mcpPageMoveMutationID(authority.ConnectionID, seed, index), RequestHash: batchHash, Lock: pageLockIgnored,
 		})
 		if err != nil {
 			return nil, notionMCPMovePagesOutput{}, mcpPageConversionError(err)
@@ -188,7 +192,7 @@ func moveMCPDatabasePagesOut(
 		title := databaseRowPageTitle(app, pageID)
 		receipt, err := persistence.convertDatabaseRowToPage(ctx, databaseRowToPageRequest{
 			PrincipalID: authority.PrincipalID, RowID: pageID, ContainerPageID: row.ContainerPageID, ParentID: parentID,
-			MutationID: mcpPageMoveMutationID(authority.ConnectionID, seed, index), RequestHash: batchHash,
+			MutationID: mcpPageMoveMutationID(authority.ConnectionID, seed, index), RequestHash: batchHash, Lock: pageLockIgnored,
 		})
 		if err != nil {
 			return nil, mcpPageConversionError(err)

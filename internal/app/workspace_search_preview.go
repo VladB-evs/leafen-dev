@@ -216,8 +216,13 @@ const workspaceSearchTermTextsLimit = 8
 // indexed before chunks, the part of its body around them.
 func workspaceSearchTermTexts(app core.App, pageID, term string) ([]string, error) {
 	texts := []string{}
+	// A word of Hangul stands in a run of it across its spaces too (searchHangulWord).
+	held := `instr([[body_folded]], {:term}) > 0`
+	if searchHangulWord(term) {
+		held = `(` + held + ` OR instr(replace([[body_folded]], ' ', ''), {:term}) > 0)`
+	}
 	if err := app.DB().NewQuery(`
-		SELECT [[body]] FROM {{leafen_search_chunks}} WHERE [[page_id]] = {:pageId} AND instr([[body_folded]], {:term}) > 0
+		SELECT [[body]] FROM {{leafen_search_chunks}} WHERE [[page_id]] = {:pageId} AND ` + held + `
 		ORDER BY [[chunk_no]] LIMIT {:limit}
 	`).Bind(dbx.Params{"term": term, "pageId": pageID, "limit": workspaceSearchTermTextsLimit}).Column(&texts); err != nil || len(texts) > 0 {
 		return texts, err
@@ -261,11 +266,7 @@ func readDatabaseMentionPreview(event *core.RequestEvent) error {
 	if containerID == "" {
 		return apiError(event, http.StatusNotFound, errorCodeDatabaseNotFound, "Database not found.")
 	}
-	database := struct {
-		PageID      string `db:"page_id"`
-		PageInTrash bool   `db:"page_in_trash"`
-		Gone        bool   `db:"gone"`
-	}{}
+	database := databaseMentionPlace{}
 	// The database's page is found by its id; its workspace and flags are
 	// read after (+), or SQLite reads the workspace's every page.
 	err := event.App.DB().NewQuery(`
@@ -282,6 +283,12 @@ func readDatabaseMentionPreview(event *core.RequestEvent) error {
 			AND +[[page]].[[notion_import_staging]] = 0
 		LIMIT 1
 	`).Bind(dbx.Params{"containerId": containerID}).One(&database)
+	// One deleted from its page is read from the trash (deleted_database_opened_alone.go).
+	deleted := false
+	if errors.Is(err, sql.ErrNoRows) {
+		database, err = deletedDatabaseMentionPlace(event.App, containerID)
+		deleted = err == nil
+	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return apiError(event, http.StatusNotFound, errorCodeDatabaseNotFound, "Database not found.")
 	}
@@ -305,6 +312,9 @@ func readDatabaseMentionPreview(event *core.RequestEvent) error {
 	// Its name as its reader reads it (database_container_name.go), one
 	// without a name of several sources by their titles.
 	titles, sources, err := databaseContainerNamesAsRead(event.App, readerCloser(event.App, user.Id), []string{containerID})
+	if err == nil && deleted {
+		titles[containerID], sources[containerID], err = deletedDatabaseMentionNames(event.App, readerCloser(event.App, user.Id), containerID)
+	}
 	if err != nil {
 		return workspaceSearchInternalError(
 			event, err, persistentReadWorkspaceSearch, "database-mention-name",

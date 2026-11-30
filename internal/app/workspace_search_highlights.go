@@ -114,9 +114,9 @@ func readWorkspaceSearchHighlights(event *core.RequestEvent) error {
 					errorCodeWorkspaceSearchFailed, "Couldn't search.",
 				)
 			}
-			words, shown := workspaceSearchHighlightWords(plainQuery), map[string]bool{}
+			terms, shown := workspaceSearchTermsOf(plainQuery), map[string]bool{}
 			for title := range sub {
-				if highlight, weight, _ := workspaceSearchHighlight(title, words); weight.keywords > 0 {
+				if highlight, weight, _ := workspaceSearchHighlight(title, terms); weight.keywords > 0 {
 					shown[highlight.shown(false)], shown[highlight.shown(true)] = true, true
 				}
 			}
@@ -211,7 +211,7 @@ func workspaceSearchChunkHighlights(app core.App, pageID, plainQuery, beside str
 
 // workspaceSearchHighlightPicker picks a page's highlights a line at a time.
 type workspaceSearchHighlightPicker struct {
-	terms []string
+	terms workspaceSearchTerms
 	// beside is the line the result's row shows, whose own line is left
 	// out once: the first holding it, as its row's line is a part of its
 	// line (workspace_search_passage.go).
@@ -230,7 +230,7 @@ type workspaceSearchHighlightLine struct {
 }
 
 func newWorkspaceSearchHighlightPicker(plainQuery, beside string) *workspaceSearchHighlightPicker {
-	return &workspaceSearchHighlightPicker{terms: workspaceSearchHighlightWords(plainQuery), beside: beside}
+	return &workspaceSearchHighlightPicker{terms: workspaceSearchTermsOf(plainQuery), beside: beside}
 }
 
 // take adds a line's highlight if it holds a keyword, and says whether the
@@ -259,7 +259,7 @@ func (picker *workspaceSearchHighlightPicker) take(line string) bool {
 		return false
 	}
 	picker.lines = append(picker.lines, workspaceSearchHighlightLine{highlight: highlight, weight: weight})
-	if held == len(picker.terms) {
+	if held == len(picker.terms.words) {
 		picker.whole++
 	}
 	// Only the lines that may yet be shown are kept.
@@ -340,9 +340,9 @@ func (highlight workspaceSearchHighlightText) shown(outweighed bool) string {
 // workspaceSearchHighlight is a line's highlight, its weight
 // (workspace_search_weight.go) and how many of the keywords it holds, none
 // when it holds none (workspaceSearchKeywordsFound).
-func workspaceSearchHighlight(line string, words []string) (workspaceSearchHighlightText, workspaceSearchWeight, int) {
+func workspaceSearchHighlight(line string, terms workspaceSearchTerms) (workspaceSearchHighlightText, workspaceSearchWeight, int) {
 	runes := []rune(line)
-	found := workspaceSearchKeywordsFound(runes, words)
+	found := workspaceSearchKeywordsFound(runes, terms.words)
 	if len(found) == 0 {
 		return workspaceSearchHighlightText{}, workspaceSearchWeight{}, 0
 	}
@@ -362,7 +362,7 @@ func workspaceSearchHighlight(line string, words []string) (workspaceSearchHighl
 		highlight.open = true
 		highlight.atEnd = strings.TrimSpace(string(runes[end:])) == ""
 	}
-	return highlight, workspaceSearchWeigh(runes, found, len(words)), held
+	return highlight, workspaceSearchWeigh(runes, found, terms), held
 }
 
 // workspaceSearchAtKeyword is whether a highlight's edge, its start (0) or

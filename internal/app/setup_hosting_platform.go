@@ -17,7 +17,10 @@ import (
 // a server given a code shows its field first with where the code is, in the
 // platform's words; one on a known platform says where its log is there;
 // the same-network guide is left to the others, which may have a home or an
-// office network around them.
+// office network around them. The platform goes with the remote-access
+// status too (server_tunnel.go) — "off" there is the platform's own address —
+// and with the public runtime config, where the agent window leaves out the
+// agent on the server's own computer, which is the platform's.
 
 // railwayEnvironment are variables Railway sets in every deployment of a
 // service; a server started anywhere else has none of them.

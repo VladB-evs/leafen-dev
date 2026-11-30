@@ -26,6 +26,7 @@
   "editFiles": "Edit fail {{name}}",
   "editFilesProperty": "Edit properti fail",
   "filesSheetTitle": "Properti fail",
+  "notANumber": "Itu bukan nombor",
   "editMultiSelect": "Edit pilihan berbilang {{name}}",
   "editMultiSelectProperty": "Edit properti pilihan berbilang",
   "editPeople": "Edit orang {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Kosongkan",
   "endTime": "Masa tamat",
+  "invalidDate": "Tarikh tidak sah",
+  "invalidTime": "Masa tidak sah",
   "now": "Sekarang",
   "dateFormat": {
     "label": "Format tarikh",
@@ -197,7 +200,7 @@
     "archived": "Halaman diarkibkan sahaja"
   },
   "pagesPick": "Pilih halaman",
-  "pagesChosen": "{{count}} dipilih",
+  "pagesChosen_other": "{{count}} dipilih",
   "pagesMore": "Pilih lagi",
   "pagesChosenOne": "Dipilih",
   "pagesChange": "Tukar pilihan",

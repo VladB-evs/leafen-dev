@@ -17,12 +17,12 @@ type Databases = readonly WorkspaceCSVMergeTargetSummary[];
  * as Notion's ("abc def" and "HQ", which named no database, 2026-11-19);
  * `unsearched` says the list shown is that one. Without a source there are
  * none; while a search is read the last list stays, so the group doesn't
- * blink.
+ * blink, `read` false until the search's own answer is in.
  */
 export function useImportPlaceDatabases(source: ImportPlaceDatabaseSource | undefined, query: string):
-  { databases: Databases; unsearched: boolean } {
+  { databases: Databases; unsearched: boolean; read: boolean } {
   const [first, setFirst] = useState<Databases>([]);
-  const [answer, setAnswer] = useState<Databases>([]);
+  const [answer, setAnswer] = useState<{ query: string; items: Databases }>({ query: "", items: [] });
   const session = source?.session, workspaceId = source?.workspaceId;
   const trimmed = query.trim();
   useEffect(() => {
@@ -39,7 +39,7 @@ export function useImportPlaceDatabases(source: ImportPlaceDatabaseSource | unde
     // A search once the typing pauses.
     const timer = window.setTimeout(() => {
       api.csvMergeTargets(session, workspaceId, { query: trimmed, signal: read.signal })
-        .then((response) => { if (!read.signal.aborted) setAnswer(response.items); })
+        .then((response) => { if (!read.signal.aborted) setAnswer({ query: trimmed, items: response.items }); })
         .catch(() => undefined);
     }, 150);
     return () => {
@@ -47,6 +47,7 @@ export function useImportPlaceDatabases(source: ImportPlaceDatabaseSource | unde
       read.abort();
     };
   }, [trimmed, session, workspaceId]);
-  if (!source) return { databases: [], unsearched: true };
-  return trimmed && answer.length ? { databases: answer, unsearched: false } : { databases: first, unsearched: true };
+  if (!source) return { databases: [], unsearched: true, read: true };
+  const read = !trimmed || answer.query === trimmed;
+  return trimmed && answer.items.length ? { databases: answer.items, unsearched: false, read } : { databases: first, unsearched: true, read };
 }

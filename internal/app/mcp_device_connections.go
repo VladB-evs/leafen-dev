@@ -25,7 +25,7 @@ import (
 // person allows the code in their conversation with an agent already
 // connected (leafen_connection_requests, which asks them as the boundary of
 // person_ask.go does), or, with none connected yet, by typing it in Leafen's
-// phone app (mcp_device_connection_screen.go); no link to a page is given. Allowed, the agent's next poll makes its MCP token, as the token
+// settings (mcp_device_connection_screen.go); no link to a page is given. Allowed, the agent's next poll makes its MCP token, as the token
 // page makes one, and gets its key once; its person sees the key again on
 // the token's page. A code lasts ten minutes and is used once; asking, a
 // wrong device code and a wrong code given by an agent are limited by
@@ -337,7 +337,7 @@ func connectAllowedMCPDevice(event *core.RequestEvent, stored mcpDeviceConnectio
 			ClientName: stored.ClientName, WorkspaceIDs: result.response.WorkspaceIDs,
 			Message: strings.Join(append([]string{fmt.Sprintf("Your person allowed “%s”. Add Leafen's MCP to your program with access_token as its key; "+
 				"it is shown once here (your person sees it again on the token's page in Leafen's settings), so don't repeat it in the conversation.",
-				stored.ClientName)}, mcpAddLines(agentEntryNamesHere(txApp, stored.OwnerID), address, key)...), "\n")}
+				stored.ClientName)}, mcpAddLinesNamingKey(agentEntryNamesHere(txApp, stored.OwnerID), address, "access_token")...), "\n")}
 		return nil
 	})
 	if errors.Is(err, errMCPDeviceConnectionMissing) {

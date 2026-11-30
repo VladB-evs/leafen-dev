@@ -4,6 +4,7 @@
   "roleDescription": "نقشہ",
   "zoomIn": "زوم اِن کریں",
   "zoomOut": "زوم آؤٹ کریں",
-  "pinLimit": "{{count}} مقامات میں سے پہلے {{shown}} دکھائے جا رہے ہیں",
+  "pinLimit_one": "{{count}} مقام میں سے پہلے {{shown}} دکھائے جا رہے ہیں",
+  "pinLimit_other": "{{count}} مقامات میں سے پہلے {{shown}} دکھائے جا رہے ہیں",
   "naturalEarth": "قدرتی زمین"
 }

@@ -35,6 +35,8 @@
     "serviceToken": "Giriş tokeni",
     "servicePassword": "Parol",
     "serviceKeyValue": "API açarı",
-    "temporaryPassword": "Müvəqqəti parol"
+    "temporaryPassword": "Müvəqqəti parol",
+    "firstLink": "Parol seçmək üçün link",
+    "firstLinkCode": "Linkin kodu"
   }
 }

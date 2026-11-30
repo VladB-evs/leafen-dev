@@ -170,9 +170,7 @@ func loadMCPConnectionListPage(
 		}
 		workspaceIDs := mcpConnectionListWorkspaceIDs(scopes)
 		if len(workspaceIDs) > 0 {
-			if err := authorizeWorkspaceSet(
-				txApp, principalID, workspaceIDs, permissionWorkspaceRead,
-			); isPermissionDenied(err) {
+			if err := authorizeGuestConnectionWorkspaces(txApp, principalID, workspaceIDs); isPermissionDenied(err) {
 				return errMCPConnectionListScopeInvalid
 			} else if err != nil {
 				return err
@@ -184,6 +182,12 @@ func loadMCPConnectionListPage(
 		tunnelAddress := currentTunnelAddress(txApp)
 		for _, row := range rows {
 			workspaces := scopes[row.ID]
+			// A guest's agent whose host organization turned guests' agents
+			// off reaches nothing now (keepUserKeysReachingAll let its place
+			// go) and isn't listed; it comes back as they are turned on again.
+			if len(workspaces) == 0 && row.Agent {
+				continue
+			}
 			if len(workspaces) == 0 {
 				return errMCPConnectionListScopeInvalid
 			}

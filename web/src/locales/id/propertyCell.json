@@ -26,6 +26,7 @@
   "editFiles": "Edit file {{name}}",
   "editFilesProperty": "Edit properti file",
   "filesSheetTitle": "Properti file",
+  "notANumber": "Itu bukan angka",
   "editMultiSelect": "Edit multipilih {{name}}",
   "editMultiSelectProperty": "Edit properti multipilih",
   "editPeople": "Edit orang {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Hapus",
   "endTime": "Waktu selesai",
+  "invalidDate": "Tanggal tidak valid",
+  "invalidTime": "Waktu tidak valid",
   "now": "Sekarang",
   "dateFormat": {
     "label": "Format tanggal",
@@ -197,7 +200,7 @@
     "archived": "Hanya halaman yang diarsipkan"
   },
   "pagesPick": "Pilih halaman",
-  "pagesChosen": "{{count}} dipilih",
+  "pagesChosen_other": "{{count}} dipilih",
   "pagesMore": "Pilih lebih banyak",
   "pagesChosenOne": "Dipilih",
   "pagesChange": "Ubah pilihan",

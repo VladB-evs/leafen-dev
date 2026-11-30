@@ -31,7 +31,10 @@
     "donut": "Кільце",
     "number": "Число"
   },
-  "dateRangeDays": "Днів: {{count}}",
+  "dateRangeDays_one": "{{count}} день",
+  "dateRangeDays_few": "{{count}} дні",
+  "dateRangeDays_many": "{{count}} днів",
+  "dateRangeDays_other": "{{count}} дня",
   "empty": "Порожньо",
   "legend": "Легенда діаграми",
   "missingProperty": "збережена властивість",

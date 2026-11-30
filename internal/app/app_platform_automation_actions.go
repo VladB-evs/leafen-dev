@@ -17,8 +17,8 @@ import (
 // 10): the same worker function and rules as from the app's screen. It goes
 // to the app's durable queue, retried as its other calls are, and runs for
 // the person whose change set it off (a button: who pressed it). An action
-// that asks for approval, or any action where the administrator oversees
-// the organization, doesn't run unattended.
+// that asks for approval, a high-risk one, or any action where the
+// administrator oversees the organization doesn't run unattended.
 
 const (
 	appQueueAutomation       = "automation"
@@ -58,7 +58,7 @@ func appAutomationAction(app core.App, installID, key, personID, tenancy string)
 		return install, manifest, appManifestAction{}, err
 	}
 	action, found := appManifestActionByKey(manifest, key)
-	if !found || action.RequiresApproval || appOverseen(app, tenancy) {
+	if !found || action.asksBeforeOthersRun() || appOverseen(app, tenancy) {
 		return install, manifest, action, errAppAutomationAction
 	}
 	if granted, err := appGranted(app, install.ID, tenancy, personID); err != nil || !granted {
@@ -89,11 +89,12 @@ func automationAppActionAllowed(app core.App, authorization pageAuthorization, a
 }
 
 // usableAppAutomations are the actions an automation may run — those that
-// don't ask for approval — with the fields of their input.
+// don't ask for approval and aren't high risk — with the fields of their
+// input.
 func usableAppAutomations(manifest appManifest) []usableAppAutomationWire {
 	automations := []usableAppAutomationWire{}
 	for _, action := range manifest.Actions {
-		if action.RequiresApproval {
+		if action.asksBeforeOthersRun() {
 			continue
 		}
 		schema := struct {

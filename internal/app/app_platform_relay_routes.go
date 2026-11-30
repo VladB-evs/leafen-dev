@@ -153,9 +153,10 @@ func clearAppSecretRoute(event *core.RequestEvent) error {
 	return listAppSecretsRoute(event)
 }
 
-// appTokenInstall is the running app whose own token calls, with the
+// appCallerInstall is the running app whose own token calls, with the
 // person the token acts for; anything else is answered and ok is false.
-func appTokenInstall(event *core.RequestEvent) (storedAppInstall, appManifest, string, bool, error) {
+// appTokenInstall also refuses a session a key opened.
+func appCallerInstall(event *core.RequestEvent) (storedAppInstall, appManifest, string, bool, error) {
 	installID := event.Request.PathValue("installId")
 	authority, ok := event.Get(userKeyAuthorityKey).(userKeyAuthority)
 	// A route without the install in its path is the calling app's own.
@@ -371,7 +372,30 @@ func makeAppHookSecretRoute(event *core.RequestEvent) error {
 			return appPlatformFailure(event, bodyRefusal(errAppInputInvalid, "hook secret request", err))
 		}
 	}
-	made, err := makeAppHookSecret(event.App, install, manifest, event.Request.PathValue("hook"), input.TenancyKey, user.Id, origin)
+	hook := event.Request.PathValue("hook")
+	// Making it again stops the one it had at once, as the screen's
+	// confirmation says: a key's call asks its person then, once the secret
+	// would be made; a first one asks no one (user_key_acting_ask.go).
+	if userKeyAsksWhereItActs(event) {
+		_, err := appHookSecretFor(event.App, install.ID, hook, input.TenancyKey)
+		switch {
+		case errors.Is(err, errAppHookRefused):
+			askingNoOne(event)
+		case err != nil:
+			return appPlatformFailure(event, err)
+		default:
+			if err := rehearseBeforeAsking(event, func(txApp core.App) error {
+				_, err := makeAppHookSecret(txApp, install, manifest, hook, input.TenancyKey, user.Id, origin)
+				return err
+			}); err != nil {
+				return appPlatformFailure(event, err)
+			}
+			if asked, err := askBeforeActing(event); asked {
+				return err
+			}
+		}
+	}
+	made, err := makeAppHookSecret(event.App, install, manifest, hook, input.TenancyKey, user.Id, origin)
 	if err != nil {
 		return appPlatformFailure(event, err)
 	}
@@ -408,6 +432,11 @@ func removeAppHookOrgRoute(event *core.RequestEvent) error {
 	install, manifest, err := adminAppInstall(event)
 	if err != nil {
 		return appPlatformFailure(event, err)
+	}
+	// The organization's calls to the hook stop, as the screen's confirmation
+	// says: a key's call asks its person once the app is found (user_key_acting_ask.go).
+	if asked, err := askBeforeActing(event); asked {
+		return err
 	}
 	if err := removeAppHookOrg(event.App, install, manifest, event.Request.PathValue("hook"), event.Request.PathValue("organizationId"), user.Id); err != nil {
 		return appPlatformFailure(event, err)

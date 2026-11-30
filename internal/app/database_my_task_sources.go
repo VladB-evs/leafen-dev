@@ -133,6 +133,9 @@ func readMyTaskCandidates(app core.App, principalID string, workspace workspaceA
 	if err != nil {
 		return nil, err
 	}
+	// Every one the person reads is offered, however many come before it;
+	// a page holding several is judged once (access_memo.go).
+	app = withAccessMemo(app)
 	candidates := []databaseMyTaskSourceWire{}
 	for _, database := range databases {
 		roles := databaseTaskRoles{}

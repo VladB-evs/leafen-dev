@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}}-kalenteri",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} kohdetta",
+    "ariaLabel_one": "{{date}}, {{count}} kohde",
+    "ariaLabel_other": "{{date}}, {{count}} kohdetta",
     "newRowAriaLabel": "Uusi rivi päivälle {{date}}"
   },
   "card": {

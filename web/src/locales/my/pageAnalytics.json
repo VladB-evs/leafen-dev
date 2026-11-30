@@ -17,11 +17,11 @@
     "editedByOne": "<who>{{name}}</who> သည် <page>{{page}}</page> ကို တည်းဖြတ်ခဲ့သည်။",
     "editedByIntegration": "<who>{{name}}</who> သည် <page>{{page}}</page> ကို တည်းဖြတ်ခဲ့သည်။",
     "editedByTwo": "<first>{{first}}</first> နှင့် <who>{{second}}</who> သည် <page>{{page}}</page> ကို တည်းဖြတ်ခဲ့သည်။",
-    "editedByMany": "<first>{{first}}</first> နှင့် အခြား {{others}} ဦးက <page>{{page}}</page> ကို တည်းဖြတ်ခဲ့သည်",
+    "editedByMany_other": "<first>{{first}}</first> နှင့် နောက်ထပ် {{count}} ဦးက <page>{{page}}</page> ကို တည်းဖြတ်ခဲ့သည်",
     "editedThroughBySelf": "သင် <page>{{page}}</page> ကို {{connection}} မှတစ်ဆင့် တည်းဖြတ်ခဲ့သည်",
     "editedThroughByOne": "<who>{{name}}</who> က {{connection}} မှတစ်ဆင့် <page>{{page}}</page> ကို တည်းဖြတ်ခဲ့သည်",
     "editedThroughByTwo": "<first>{{first}}</first> နှင့် <who>{{second}}</who> က {{connection}} မှတစ်ဆင့် <page>{{page}}</page> ကို တည်းဖြတ်ခဲ့သည်",
-    "editedThroughByMany": "<first>{{first}}</first> နှင့် အခြား {{others}} ဦးက {{connection}} မှတစ်ဆင့် <page>{{page}}</page> ကို တည်းဖြတ်ခဲ့သည်",
+    "editedThroughByMany_other": "<first>{{first}}</first> နှင့် နောက်ထပ် {{count}} ဦးက {{connection}} မှတစ်ဆင့် <page>{{page}}</page> ကို တည်းဖြတ်ခဲ့သည်",
     "lockedBySelf": "သင် <page>{{page}}</page> ကို လော့ခ်ချခဲ့သည်",
     "lockedByOne": "<who>{{name}}</who> က <page>{{page}}</page> ကို လော့ခ်ချခဲ့သည်",
     "lockedByIntegration": "<who>{{name}}</who> က <page>{{page}}</page> ကို လော့ခ်ချခဲ့သည်",
@@ -86,7 +86,7 @@
   "views": "ကြည့်ရှုမှုများ",
   "viewsTotal": "(စုစုပေါင်း {{total}} ကြိမ်)",
   "chart": {
-    "label": "ရက်အလိုက် ကြည့်ရှုမှုများ၊ စုစုပေါင်း {{count}} ကြိမ်",
+    "label_other": "နေ့အလိုက် ကြည့်ရှုမှုများ၊ စုစုပေါင်း {{count}}",
     "on": "{{date}} တွင်",
     "total": "စုစုပေါင်း ကြည့်ရှုမှု {{count}} ကြိမ်",
     "unique": "ထူးခြားကြည့်ရှုမှု {{count}} ကြိမ်"

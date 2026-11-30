@@ -121,8 +121,11 @@ export function RowPageHeading({
     void onChange?.(next);
     setPickerOpen(false);
   };
+  // A row's page is a page: on a touch screen its icon's picker is Notion's
+  // "페이지 아이콘" card, a phone's whole screen (seen 2026-11-29 in iPhone
+  // Safari at 402: a row page's icon tapped opens it as a page's does).
   const pickerProps = {
-    returnFocusFromKeysOnly: true, current: icon,
+    returnFocusFromKeysOnly: true, current: icon, pageIcon: true,
     uploadTarget: { workspaceId: row.workspaceId, pageId: row.id },
     onPick: (emoji: string) => change({ icon: emoji, iconType: "emoji" }),
     // A random pick leaves the picker to say whether it stays open, as a page's (PageIconPicker).

@@ -12,7 +12,8 @@
     "content": "مواد",
     "search": "تلاش"
   },
-  "activeMembersChart": "روزانہ فعال ممبران؛ آج {{count}}",
+  "activeMembersChart_one": "ہر روز فعال ممبران؛ آج {{count}}",
+  "activeMembersChart_other": "ہر روز فعال ممبران؛ آج {{count}}",
   "activeMembersOverTime": "وقت کے ساتھ فعال ممبران",
   "engagement": "صارف کی شمولیت",
   "activeMembersCount_one": "{{count}} فعال ممبر",

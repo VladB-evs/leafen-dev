@@ -86,9 +86,14 @@ export function EmbedBlock({ adapter, block, nested = false }: { adapter: Native
       adapter.replaceBlocks([{ ...block, type: "bookmark", content: { url: normalized } }]);
       return "";
     }
-    // A Loom video becomes a video block, in its video's shape, as Notion's (seen 2026-11-05).
+    // A Loom video becomes a video block, in its video's shape, as Notion's (seen 2026-11-05),
+    // and a PDF's link a PDF block (seen 2026-11-29 in Chrome 1440, two tabs).
     if (target?.id === "loom" && embedServiceFrame(normalized, target.id)) {
       adapter.replaceBlocks([{ ...block, type: "video", content: { url: normalized } }]);
+      return "";
+    }
+    if (!target && blockTypeForPastedAssetUrl(normalized) === "pdf") {
+      adapter.replaceBlocks([{ ...block, type: "pdf", content: { url: normalized } }]);
       return "";
     }
     adapter.updateBlock(block, { url: normalized });

@@ -78,6 +78,12 @@
     "added": "{{name}} telah ditambahkan ke ruang kerja Anda",
     "addToLibrary": "Tambahkan ke pustaka emoji ruang kerja",
     "back": "Kembali",
+    "link": {
+      "or": "atau",
+      "placeholder": "Tempel tautan gambar…",
+      "next": "Berikutnya",
+      "noImage": "Tidak ada gambar yang ditemukan di tautan ini."
+    },
     "pasteHint": "atau {{mod}}+V untuk menempelkan gambar atau tautan",
     "pasteLinkHint": "Tempel tautan gambar dengan {{mod}}+V",
     "add": {

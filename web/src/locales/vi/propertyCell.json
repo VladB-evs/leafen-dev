@@ -26,6 +26,7 @@
   "editFiles": "Chỉnh sửa tệp {{name}}",
   "editFilesProperty": "Chỉnh sửa thuộc tính tệp",
   "filesSheetTitle": "Thuộc tính tệp",
+  "notANumber": "Đó không phải là số",
   "editMultiSelect": "Chỉnh sửa nhiều lựa chọn {{name}}",
   "editMultiSelectProperty": "Chỉnh sửa thuộc tính nhiều lựa chọn",
   "editPeople": "Chỉnh sửa người {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Xóa",
   "endTime": "Giờ kết thúc",
+  "invalidDate": "Ngày không hợp lệ",
+  "invalidTime": "Giờ không hợp lệ",
   "now": "Bây giờ",
   "dateFormat": {
     "label": "Định dạng ngày",
@@ -197,7 +200,7 @@
     "archived": "Chỉ các trang đã lưu trữ"
   },
   "pagesPick": "Chọn trang",
-  "pagesChosen": "Đã chọn {{count}}",
+  "pagesChosen_other": "Đã chọn {{count}}",
   "pagesMore": "Chọn thêm",
   "pagesChosenOne": "Đã chọn",
   "pagesChange": "Thay đổi lựa chọn",

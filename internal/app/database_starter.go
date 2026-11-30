@@ -92,18 +92,19 @@ func (p *pocketBaseYgoPersistence) applyDatabaseStarterTemplate(
 		title = translated
 	}
 	mutation := graphMutationInput{MutationID: input.MutationID, Operations: prepared.Operations, BasePageCursor: &input.BasePageCursor, BaseGraphRevision: &input.BaseGraphRevision, PageKind: &kind, PageTitle: &title, AsHeld: input.AsHeld}
-	// Started on a page of the person's, the template's database takes the
-	// page's place under the template's name and icon, the page as it was
-	// going to the trash (database_start_page_trash.go), as Notion's does
-	// (seen 2026-11-18: "작업 트래커" over a titled page's title). On a page
-	// made for it — the add window's — a name given meanwhile is kept.
-	if input.ReplacesPage {
-		mutation.ReplacesPage = &input.ReplacesPage
-	}
+	// Started on a page of the person's, the template's database is the page
+	// itself, its ID kept, under the template's icon, nothing going to the
+	// trash (2026-11-29: the page's ID a database through the API). A title
+	// the person gave the page stays, its source named so too; only an
+	// untitled page takes the template's name, as Notion's does (seen
+	// 2026-11-29: "タスク" with the task tracker and "회의 메모" with projects
+	// kept their titles under the template's icon, an untitled page became
+	// "회의록"). On a page made for it — the add window's — a name given
+	// meanwhile is kept alike.
 	receipt, err := p.applyContentGraphMutationContext(ctx, userID, pageID, mutation, contentGraphMutationHooks{
 		EnforcePageLock: true, PersonChange: true, SuppressNotifications: true, SuppressAutomationEvents: true,
 		PrepareInput: func(app core.App, auth pageAuthorization, doc *crdt.Doc, in graphMutationInput) (graphMutationInput, error) {
-			if current := auth.Page.GetString("title"); current != "" && !input.ReplacesPage {
+			if current := auth.Page.GetString("title"); strings.TrimSpace(current) != "" {
 				in.PageTitle = &current
 			}
 			return in, nil
@@ -143,11 +144,11 @@ func (p *pocketBaseYgoPersistence) applyDatabaseStarterTemplate(
 				}
 				operations = append(operations, graphOperation{Kind: graphOperationKindDeleteBlock, Deletion: &graphBlockDelete{BlockID: block.ID}})
 			}
-			if input.TaskDatabase {
+			if named := auth.Page.GetString("title"); input.TaskDatabase || strings.TrimSpace(named) != "" {
 				// Named by the person, the database and its source are one name.
 				for _, operation := range prepared.Operations {
 					if operation.Kind == graphOperationKindUpsertDataSource {
-						operation.DataSource.Title = auth.Page.GetString("title")
+						operation.DataSource.Title = named
 					}
 				}
 			}

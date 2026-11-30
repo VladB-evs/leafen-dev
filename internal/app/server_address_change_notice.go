@@ -23,6 +23,9 @@ const (
 	addressFixPasskeys      = "passkeys"
 	addressFixSync          = "sync"
 	addressFixWebhooks      = "webhooks"
+	// addressFixCut leads the list when the old address no longer reaches
+	// the server: logins there don't carry over.
+	addressFixCut = "cut"
 )
 
 // tellAddressChange tells, behind the change and stopped with the server
@@ -32,13 +35,23 @@ const (
 func tellAddressChange(app core.App, previous, address string) {
 	background := serverBackgroundOf(app)
 	background.behind("agent reconnect notice", func() { notifyAgentsCutOff(app, previous, address) })
-	background.behind("address change notice", func() { notifyAddressChanged(app, previous, address) })
+	background.behind("address change notice", func() {
+		// A hosting platform may let the old name go at once: then nobody
+		// carries a login over from it, and the administrators are told what
+		// it cut off (server_address_reaches_here.go).
+		reaches, known := addressReachesThisServer(app, previous, true)
+		cut := known && !reaches
+		notifyAddressChanged(app, previous, address, cut)
+		if cut {
+			notifyAdministratorsOfAddress(app, addressCutActivityPrefix, address, "", "/admin/settings?section=users")
+		}
+	})
 	background.behind("login redirect URIs", func() { keepAuthProviderReturnsBefore(app, previous, address) })
 }
 
 // notifyAddressChanged tells each active person the server's new address and
 // what of theirs keeps the old one.
-func notifyAddressChanged(app core.App, previous, address string) {
+func notifyAddressChanged(app core.App, previous, address string, cut bool) {
 	people := []struct {
 		ID            string `db:"id"`
 		Notifications bool   `db:"notifications"`
@@ -70,6 +83,9 @@ func notifyAddressChanged(app core.App, previous, address string) {
 			continue
 		}
 		fixes := []string{addressFixBookmarks}
+		if cut {
+			fixes = append([]string{addressFixCut}, fixes...)
+		}
 		for _, fix := range []struct {
 			uses bool
 			name string

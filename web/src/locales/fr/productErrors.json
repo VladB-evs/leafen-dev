@@ -14,6 +14,14 @@
         "stateCheckAction": "Actualisez la liste des e-mails et vérifiez le message de vérification avant de réessayer."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Enregistrer la langue du compte",
+        "deniedEffect": "Votre langue n’a pas été enregistrée.",
+        "uncertainEffect": "Leafen n’a pas pu confirmer si votre langue a été enregistrée.",
+        "stateCheckAction": "Appuyez à nouveau sur « Continuer »."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Charger les paramètres de notification",
@@ -677,6 +685,10 @@
     "reference": "Référence"
   },
   "meanings": {
+    "addressNotLeafen": "Cette adresse ne mène pas à Leafen pour le moment : quelque chose d’autre a répondu à sa place.",
+    "temporaryAddressAskNew": "C’est une adresse temporaire qui change à chaque redémarrage de Leafen. Demandez la nouvelle à un administrateur.",
+    "askLeafenAddressNow": "Vérifiez l’adresse ou demandez à un administrateur si l’adresse de Leafen a changé.",
+    "safeRetryAtLeafenAddress": "Rien n’a atteint Leafen : vous pouvez donc réessayer sans risque à l’adresse de Leafen.",
     "samlAccountCreationOff": "Cette organisation ne crée pas de nouveaux comptes via la connexion d’entreprise.",
     "samlAccountCreationOffNext": "Demandez à l’administrateur de votre organisation de vous inviter.",
     "samlRetryAfterInvite": "Reconnectez-vous une fois que vous avez reçu une invitation.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Déplacez le dossier de données vers un disque plus grand.",
     "railwayVolumeAlmostFull": "Le volume Railway du serveur est presque plein.",
     "railwayVolumeTooSmall": "Le volume Railway du serveur est trop petit pour contenir cela.",
-    "growRailwayVolume": "Dans Railway, ouvrez le volume du service Leafen et choisissez Live Resize. Les volumes s’agrandissent avec les forfaits Hobby et Pro ; avec un forfait Trial ou Free, le volume reste à 0,5 Go.",
+    "growRailwayVolume": "Dans le projet Railway, ouvrez le volume associé au service et choisissez Live Resize. Les volumes peuvent augmenter avec les forfaits Hobby et Pro ; avec un forfait Trial ou Free, le volume reste à 0,5 Go.",
     "readDoesNotChangeSavedData": "Cette lecture ne modifie pas les données enregistrées. Vous pouvez donc réessayer sans risque.",
     "reloadCurrentBackupBeforeChoosingAnother": "Rechargez la sauvegarde actuelle avant de choisir une autre action.",
     "reloadCurrentBackupStateBeforeContinuing": "Rechargez l’état actuel de la sauvegarde avant de continuer.",
@@ -887,6 +899,9 @@
     "otherWorkspaceCantMoveOrLink": "Les éléments ne peuvent pas être déplacés ou liés entre les espaces de travail.",
     "makeItAnewInThatWorkspace": "Créez-le dans cet espace de travail et copiez-y son contenu. Une page entière peut être déplacée ou copiée dans cet espace depuis Déplacer vers, en choisissant l’espace de travail.",
     "otherWorkspaceRefusedAgain": "Une nouvelle tentative est refusée pour le même motif.",
+    "destinationReadOnly": "La page de destination n’autorise que la consultation et les commentaires ; elle ne peut donc pas être modifiée.",
+    "chooseEditablePlaceOrAskEdit": "Choisissez un emplacement que vous pouvez modifier ou demandez l’accès en modification à cette page.",
+    "destinationReadOnlyRefusedAgain": "Toute nouvelle tentative sera refusée tant que vous ne pourrez pas modifier cette page.",
     "signInEndedForThisBrowser": "La connexion de ce navigateur a expiré ou a été interrompue.",
     "signInEndedForThisApp": "La connexion de cette application a expiré ou a été interrompue.",
     "signInAgainToContinue": "Reconnectez-vous pour continuer.",
@@ -914,6 +929,9 @@
     "pageInTrashCantChange": "Une page dans la corbeille ne peut pas être modifiée tant qu’elle n’est pas restaurée.",
     "restorePageThenTryAgain": "Restaurez la page depuis la corbeille, puis réessayez.",
     "tryAgainOnceRestored": "Réessayer ne fonctionnera pas tant que la page n’est pas restaurée.",
+    "databaseItemInTrashCantChange": "Un élément de base de données dans la corbeille ne peut pas être modifié tant qu’il n’est pas restauré.",
+    "restoreDatabaseItemThenTryAgain": "Restaurez l’élément depuis la corbeille, puis réessayez.",
+    "tryAgainOnceDatabaseItemRestored": "Réessayer ne servira à rien tant que l’élément n’est pas restauré.",
     "optionNameHasComma": "Le nom d’une option ne peut pas contenir de virgule (,).",
     "takeCommaOutOrSplitOption": "Retirez la virgule ou créez deux options.",
     "optionRefusedUntilRenamed": "Réessayez une fois le nom modifié.",

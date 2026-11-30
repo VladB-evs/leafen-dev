@@ -278,6 +278,8 @@ var userKeyPersonRules = []userKeyRule{
 	userKeyRoute(userKeyAll, "/notion/oauth/authorizations", userKeyScopeAdmin, userKeyPlacePerson, "").crossing(),
 	userKeyRoute(userKeyAll, "/notion/oauth/requests", userKeyScopeAdmin, userKeyPlacePerson, "").crossing(),
 	userKeyRoute(userKeyAll, "/notification-email/unsubscribe", userKeyScopeAdmin, userKeyPlacePerson, "").persons(),
+	// Removing the password asks, as the screen confirms it; setting and changing go ahead.
+	userKeyRoute("DELETE", "/account/password", userKeyScopeAdmin, userKeyPlacePerson, "").crossing().askedWhereItActs(),
 	userKeyRoute(userKeyAll, "/account/password", userKeyScopeAdmin, userKeyPlacePerson, "").crossing(),
 	userKeyRoute(userKeyAll, "/account/emails", userKeyScopeAdmin, userKeyPlacePerson, "").crossing(),
 	userKeyRoute(userKeyAll, "/account/emails/{rest}", userKeyScopeAdmin, userKeyPlacePerson, "").crossing(),
@@ -300,23 +302,29 @@ var userKeyPersonRules = []userKeyRule{
 	userKeyRoute(userKeyAll, "/workspaces/{workspaceId}/personal-access-tokens", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
 	userKeyRoute(userKeyAll, "/workspaces/{workspaceId}/personal-access-tokens/{tokenId}/revoke", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons().askedWhereItActs(),
 	userKeyRoute(userKeyAll, "/workspaces/{workspaceId}/connections", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
-	userKeyRoute(userKeyAll, "/workspaces/{workspaceId}/connections/{grantId}/disconnect", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
+	// A connection or an agent's key ended, as the screen confirms it.
+	userKeyRoute(userKeyAll, "/workspaces/{workspaceId}/connections/{grantId}/disconnect", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons().askedWhereItActs(),
 	userKeyRoute(userKeyAll, "/organizations/{organizationId}/notion-admin-tokens", userKeyScopeAdmin, userKeyPlaceOrganizationParam, "organizationId").persons(),
 	userKeyRoute(userKeyAll, "/organizations/{organizationId}/notion-admin-tokens/{tokenId}/revoke", userKeyScopeAdmin, userKeyPlaceOrganizationParam, "organizationId").persons().askedWhereItActs(),
 	userKeyRoute(userKeyAll, "/organizations/{organizationId}/scim/tokens", userKeyScopeAdmin, userKeyPlaceOrganizationParam, "organizationId").persons(),
+	// Revoking one asks, as the screen confirms it.
+	userKeyRoute("DELETE", "/organizations/{organizationId}/scim/tokens/{tokenId}", userKeyScopeAdmin, userKeyPlaceOrganizationParam, "organizationId").persons().askedWhereItActs(),
 	userKeyRoute(userKeyAll, "/organizations/{organizationId}/scim/tokens/{tokenId}", userKeyScopeAdmin, userKeyPlaceOrganizationParam, "organizationId").persons(),
 	userKeyRoute(userKeyAll, "/organizations/{organizationId}/mcp-governance/{rest}", userKeyScopeAdmin, userKeyPlaceOrganizationParam, "organizationId").persons(),
 	userKeyRoute(userKeyAll, "/organizations/{organizationId}/mcp-governance/workspaces/{workspaceId}", userKeyScopeAdmin, userKeyPlaceOrganizationParam, "organizationId").persons(),
 	userKeyRoute(userKeyAll, "/organizations/{organizationId}/mcp-governance/workspaces/{workspaceId}/clients", userKeyScopeAdmin, userKeyPlaceOrganizationParam, "organizationId").persons(),
 	userKeyRoute(userKeyAll, "/organizations/{organizationId}/mcp-governance/workspaces/{workspaceId}/clients/{clientId}", userKeyScopeAdmin, userKeyPlaceOrganizationParam, "organizationId").persons(),
 	userKeyRoute(userKeyAll, "/organizations/{organizationId}/user-key-policy", userKeyScopeAdmin, userKeyPlaceOrganizationParam, "organizationId").persons(),
-	userKeyRoute(userKeyAll, "/admin/accounts/{accountId}/password", userKeyScopeAdmin, userKeyPlacePerson, "").persons(),
+	// It ends the account's sign-ins, as the screen's confirmation says.
+	userKeyRoute(userKeyAll, "/admin/accounts/{accountId}/password", userKeyScopeAdmin, userKeyPlacePerson, "").persons().askedWhereItActs(),
 	userKeyRoute(userKeyReads, "/collaboration/{room}", userKeyScopeRead, userKeyPlacePageParam, "room").persons(),
 	userKeyRoute(userKeyAll, "/collaboration-state/{room}", userKeyScopeRead, userKeyPlacePageParam, "room").persons(),
 	userKeyRoute(userKeyAll, "/collaboration-status/{room}", userKeyScopeRead, userKeyPlacePageParam, "room").persons(),
 	userKeyRoute(userKeyReads, "/organizations", userKeyScopeRead, userKeyPlacePerson, "").crossing(),
 	userKeyRoute("POST", "/workspaces", userKeyScopeAdmin, userKeyPlacePerson, "").crossing(),
 	userKeyRoute(userKeyReads, "/apps", userKeyScopeRead, userKeyPlacePerson, "").crossing(),
+	// Deleting a connection one made ends every connection made with it, as the screen confirms it.
+	userKeyRoute("DELETE", "/apps/{appId}", userKeyScopeAdmin, userKeyPlacePerson, "").crossing().askedWhereItActs(),
 	userKeyRoute(userKeyAll, "/apps/{appId}", userKeyScopeAdmin, userKeyPlacePerson, "").crossing(),
 	userKeyRoute(userKeyAll, "/workspaces/{workspaceId}/join", userKeyScopeAdmin, userKeyPlacePerson, "").crossing(),
 	userKeyRoute(userKeyAll, "/share-links/join", userKeyScopeAdmin, userKeyPlacePerson, "").crossing(),
@@ -325,6 +333,8 @@ var userKeyPersonRules = []userKeyRule{
 	// Deleting a database from the trash for good can't be undone, as a page's purge can't.
 	userKeyRoute("POST", "/workspaces/{workspaceId}/deleted-databases/{blockId}/delete", userKeyScopeStructure, userKeyPlaceWorkspaceParam, "workspaceId").persons().askedWhereItActs(),
 	userKeyRoute(userKeyReads, "/bootstrap", userKeyScopeRead, userKeyPlacePerson, "").crossing(),
+	// An app removed from a workspace loses it and its keys at once, as the screen confirms it.
+	userKeyRoute("DELETE", "/workspaces/{workspaceId}/apps/{appId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons().askedWhereItActs(),
 	userKeyRoute(userKeyWrites, "/workspaces/{workspaceId}/apps/{appId}", userKeyScopeAdmin, userKeyPlaceWorkspaceParam, "workspaceId").persons(),
 }
 
@@ -338,10 +348,12 @@ var userKeyPublicRules = []userKeyRule{
 	userKeyRoute(userKeyAll, "/public-content", userKeyScopeRead, userKeyPlacePublic, ""),
 	userKeyRoute(userKeyAll, "/public-content/{source}/{key}/files/{fileId}", userKeyScopeRead, userKeyPlacePublic, ""),
 	userKeyRoute(userKeyAll, "/public-content/{source}/{key}/files/{fileId}/html-frame", userKeyScopeRead, userKeyPlacePublic, ""),
+	userKeyRoute(userKeyAll, "/public-content/{source}/{key}/blocks/{blockId}/linked-pdf", userKeyScopeRead, userKeyPlacePublic, ""),
 	userKeyRoute(userKeyAll, "/public-content/{source}/{key}/cover", userKeyScopeRead, userKeyPlacePublic, ""),
 	userKeyRoute(userKeyAll, "/public-content/{source}/{key}/emoji/{token}", userKeyScopeRead, userKeyPlacePublic, ""),
 	userKeyRoute(userKeyAll, "/public-sites/{slug}/assets/{asset}", userKeyScopeRead, userKeyPlacePublic, ""),
 	userKeyRoute(userKeyAll, "/file-capabilities/{token}", userKeyScopeRead, userKeyPlacePublic, ""),
+	userKeyRoute(userKeyAll, "/file-capabilities/{token}/{name}", userKeyScopeRead, userKeyPlacePublic, ""),
 	// A large answer's own capability in the path decides (native_operation_answer_downloads.go).
 	userKeyRoute(userKeyAll, "/operation-answers/{token}", userKeyScopeRead, userKeyPlacePublic, ""),
 	// The upload's own capability in the path decides.
@@ -354,6 +366,8 @@ var userKeyReadRules = []userKeyRule{
 	userKeyRoute(userKeyReads, "/operations", userKeyScopeRead, userKeyPlacePerson, ""),
 	// An app's own outside sign-ins: the route takes only that app's token.
 	userKeyRoute(userKeyReads, "/apps/{installId}/oauth", userKeyScopeRead, userKeyPlacePerson, ""),
+	userKeyRoute(userKeyReads, "/apps/{installId}/my-guest-links", userKeyScopeRead, userKeyPlacePerson, "").persons(),
+	userKeyRoute(userKeyReads, "/apps/{installId}/my-guests", userKeyScopeRead, userKeyPlacePerson, "").persons(),
 	// Where an app's own data went: the route takes only an app's token or account.
 	userKeyRoute(userKeyReads, "/app-data", userKeyScopeRead, userKeyPlacePerson, ""),
 	userKeyRoute(userKeyReads, "/app-people", userKeyScopeRead, userKeyPlacePerson, ""),

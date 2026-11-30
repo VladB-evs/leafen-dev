@@ -35,6 +35,8 @@
     "serviceToken": "Åtkomsttoken",
     "servicePassword": "Lösenord",
     "serviceKeyValue": "API-nyckel",
-    "temporaryPassword": "Tillfälligt lösenord"
+    "temporaryPassword": "Tillfälligt lösenord",
+    "firstLink": "Länk för att välja lösenord",
+    "firstLinkCode": "Länkens kod"
   }
 }

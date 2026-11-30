@@ -48,6 +48,11 @@ export async function pageNotYetMade(pageId: string): Promise<boolean> {
   return (await keeperOf(pageKept(pageId))) !== null;
 }
 
+/** Whether the page was made here and the server hasn't made it yet, as known now, without waiting for what is still read. */
+export function pageNotYetMadeNow(pageId: string): boolean {
+  return [...told].some(pageKept(pageId));
+}
+
 /**
  * Settles once the server has made the page, when it was made here and not
  * yet made, or once signal is aborted; at once for any other page. An outbox

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AppPersonSchedule, AppPersonScheduleList } from "@/appPlatformWire.generated";
 import { appText } from "@/components/admin/administratorAppsApi";
+import { PendingCheckbox } from "@/components/PendingCheckbox";
 import { keptAppsList, useAppsListReading } from "@/lib/appsChangedEvents";
 import { settingsErrorMessage } from "@/lib/settingsErrors";
 import type { Session } from "@/types";
@@ -51,8 +52,8 @@ export function PersonAppSchedules({ session }: { session: Session }) {
             <li key={`${schedule.installId}/${schedule.key}`} className={styles.credential}>
               <label className={styles.credentialText}>
                 <span className={styles.credentialName}>
-                  <input type="checkbox" checked={schedule.on} disabled={busy} data-person-app-schedule={`${schedule.installId}/${schedule.key}`}
-                    onChange={(event) => void change(schedule, event.target.checked)} />{" "}{name}
+                  <PendingCheckbox checked={schedule.on} busy={busy} data-person-app-schedule={`${schedule.installId}/${schedule.key}`}
+                    onChange={(on) => void change(schedule, on)} />{" "}{name}
                 </span>
                 <span className={styles.note}>{t("appPeople.schedules.when", {
                   cron: scheduleText(schedule.cron, i18n.language, t), zone: schedule.timeZone || t("appPeople.schedules.myZone"),

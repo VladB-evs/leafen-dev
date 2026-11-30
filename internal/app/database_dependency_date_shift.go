@@ -281,8 +281,8 @@ func shiftDatabasePredecessorSpan(
 	return moved, true
 }
 
-// databaseTaskSpanValues writes a moved task back as date values, keeping
-// each value's other fields (time zone, reminder) as they were.
+// databaseTaskSpanValues writes a moved task back as date values, keeping each value's other
+// fields (time zone, reminder) as they were and a time on its zone at its new day's offset.
 func databaseTaskSpanValues(
 	settings databaseDependencyShiftSettings,
 	span databaseTaskSpan,
@@ -304,8 +304,8 @@ func databaseTaskSpanValues(
 		values[propertyID] = graphRowValue{Type: graphValueTypeDate, Value: encoded}
 		return nil
 	}
-	start := span.Start.Format(time.DateOnly) + span.StartSuffix
-	end := span.End.Format(time.DateOnly) + span.EndSuffix
+	start := dateTextOnZone(span.Start.Format(time.DateOnly)+span.StartSuffix, span.StartZone)
+	end := dateTextOnZone(span.End.Format(time.DateOnly)+span.EndSuffix, span.EndZone)
 	if settings.separate() {
 		if err := put(settings.StartDatePropertyID, map[string]any{"start": start}); err != nil {
 			return nil, err

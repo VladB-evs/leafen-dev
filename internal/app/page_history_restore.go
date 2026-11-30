@@ -113,6 +113,11 @@ func restorePageHistoryVersion(
 		if err != nil {
 			return err
 		}
+		// Its linked databases link their sources where they are now
+		// (page_history_linked_source_follow.go).
+		if err := followPageHistoryDatabaseLinks(txApp, authorization, target); err != nil {
+			return err
+		}
 		structuralUpdate, stateVector, err := restorePageHistoryDocuments(
 			txApp, authorization, actorID, pageID, target, documents,
 		)
@@ -338,7 +343,7 @@ func replacePageHistoryBlockProjections(
 		}
 	}
 	// The databases it brings back come back as their blocks do.
-	return bringBackPageHistoryDatabaseBlocks(app, authorization, databases, blocks)
+	return bringBackPageHistoryDatabaseBlocks(app, authorization, actorID, databases, blocks)
 }
 
 func replacePageHistoryCollaborationState(

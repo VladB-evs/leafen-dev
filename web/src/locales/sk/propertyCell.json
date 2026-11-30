@@ -26,6 +26,7 @@
   "editFiles": "Upraviť súbory {{name}}",
   "editFilesProperty": "Upraviť vlastnosť súborov",
   "filesSheetTitle": "Vlastnosť súborov",
+  "notANumber": "Toto nie je číslo",
   "editMultiSelect": "Upraviť viacnásobný výber {{name}}",
   "editMultiSelectProperty": "Upraviť vlastnosť viacnásobného výberu",
   "editPeople": "Upraviť osoby {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Vymazať",
   "endTime": "Čas ukončenia",
+  "invalidDate": "Neplatný dátum",
+  "invalidTime": "Neplatný čas",
   "now": "Teraz",
   "dateFormat": {
     "label": "Formát dátumu",
@@ -221,7 +224,10 @@
     "archived": "Iba archivované stránky"
   },
   "pagesPick": "Vybrať stránku",
-  "pagesChosen": "Vybrané: {{count}}",
+  "pagesChosen_one": "Vybrané: {{count}}",
+  "pagesChosen_few": "Vybrané: {{count}}",
+  "pagesChosen_many": "Vybrané: {{count}}",
+  "pagesChosen_other": "Vybrané: {{count}}",
   "pagesMore": "Vybrať viac",
   "pagesChosenOne": "Vybraná",
   "pagesChange": "Zmeniť výber",

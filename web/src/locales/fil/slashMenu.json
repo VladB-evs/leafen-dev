@@ -18,7 +18,8 @@
     "Apps": "Mga app"
   },
   "itemStatus": "{{label}}, {{position}} ng {{total}}. Pindutin ang Enter para ipasok.",
-  "listStatus": "May {{total}} na command sa block",
+  "listStatus_one": "{{count}} block command ang magagamit.",
+  "listStatus_other": "{{count}} block command ang magagamit.",
   "noBlocks": "Walang nahanap na block",
   "noBlocksFor": "Walang nahanap na block para sa “{{query}}”",
   "inlineEmoji": "Emoji",

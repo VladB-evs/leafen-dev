@@ -1,0 +1,24 @@
+:root { color-scheme: light; --ink: #191919; --muted: #6b6b6b; --line: #e3e2e0; --back: #f1f1ef; --bar: rgba(247, 247, 245, .94); }
+:root[data-theme="dark"] { color-scheme: dark; --ink: #e6e6e6; --muted: #9b9b9b; --line: #373737; --back: #202020; --bar: rgba(37, 37, 37, .94); }
+/* The theme arrives once the app connects; until then the system's, so a dark window doesn't flash white. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { color-scheme: dark; --ink: #e6e6e6; --muted: #9b9b9b; --line: #373737; --back: #202020; --bar: rgba(37, 37, 37, .94); } }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--back); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+body { display: flex; flex-direction: column; }
+.state { color: var(--muted); font-size: 14px; text-align: center; margin: 40px 16px; }
+.state[hidden], .stage[hidden], .bar[hidden], .edit[hidden] { display: none; }
+/* What the light view shows, and the press to edit instead. */
+.bar { flex: none; min-height: 36px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 0 12px; font-size: 13px; color: var(--muted); background: var(--bar); border-bottom: 1px solid var(--line); }
+.status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.edit { font: inherit; font-size: 13px; color: #fff; background: #2383e2; border: 0; border-radius: 4px; padding: 4px 12px; cursor: pointer; }
+/* What shows under the bar: the light view, then the engine's stage. */
+.views { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+/* The light view takes the keys that scroll it; a view is no control to outline. */
+.light:focus { outline: none; }
+/* The engine draws the whole document and its own bars on its canvas, which
+   follows the size of the stage around it. While it loads it stands under the
+   light view at the size it will have, unseen and out of reach. */
+.stage { position: relative; flex: 1 1 auto; min-height: 0; }
+.stage.behind { position: absolute; inset: 0; visibility: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }

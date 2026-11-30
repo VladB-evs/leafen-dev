@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "这是临时地址：每次 Leafen 重新启动时（更新后，或重启这台电脑或 Docker 后）以及关闭再打开隧道时都会变化，之后使用该地址的代理、手机和链接就会失效。如需固定地址，请在设置 → 服务器 → 从外部访问中使用自己的域名、自己的 Cloudflare 隧道或 Tailscale。",
   "serverBusy": "服务器繁忙，无法完成此操作。请稍后再试一次。",
   "retry": "请再试一次",
   "actions": {
@@ -130,6 +131,7 @@
       "notGrantedAdd": "你尚未添加此应用。你可以在应用列表中自行添加。",
       "notGrantedManager": "你尚不在可以使用此应用的人员之列。请在“服务器 → 应用”中选择谁可以使用它。",
       "otherOrganization": "此应用正在你的另一个组织中使用，而非此工作空间所在的组织。",
+      "guest": "你是此处的访客，因此无法使用应用：应用仅供工作空间成员使用。管理员可以先将你作为成员添加到工作空间。",
       "openServerApps": "打开“服务器 → 应用”",
       "browseApps": "浏览应用"
     },
@@ -288,7 +290,7 @@
       "createFailed": "无法创建应用密码",
       "revokeFailed": "无法撤销应用密码",
       "limit": "每个应用最多可有 20 个密码。请撤销不再使用的密码。",
-      "near": "你还可以为此应用创建 {{left}} 个密码（每个应用最多 {{limit}} 个）。请撤销不再使用的密码。",
+      "near_other": "你还可以为此应用创建 {{count}} 个密码（每个应用最多 {{limit}} 个）。不再使用的密码请吊销。",
       "full": "此应用已达到密码数量上限（每个应用最多 {{limit}} 个）。请先撤销不再使用的密码，再创建新密码。",
       "stored": "通过此应用保留的文件：{{used}}",
       "storedOf": "通过此应用保留的文件：{{used}}（共 {{limit}}）"
@@ -300,7 +302,7 @@
       "myZone": "你的时区",
       "failed": "无法更改日程",
       "cron": {
-        "minutes": "每 {{count}} 分钟",
+        "minutes_other": "每 {{count}} 分钟",
         "hourly": "每小时第 {{minute}} 分钟",
         "daily": "每天 {{time}}",
         "weekdays": "工作日 {{time}}",
@@ -319,6 +321,7 @@
     "busy": "服务器繁忙，应用未能打开。请稍后再试一次。",
     "mark": "应用",
     "actionDone": "已运行“{{name}}”（{{app}}）",
+    "actionGoesOn": "在 {{app}} 中继续“{{name}}”",
     "actionRunning": "正在运行“{{name}}”…",
     "actionRunningDismiss": "关闭",
     "stopped": "此应用当前已停止。只有管理员才能重新启用它。",
@@ -336,6 +339,8 @@
     "closeUnsavedDetail": "自上次保存以来在此处所做的更改将会丢失。",
     "closeWithoutSaving": "关闭且不保存",
     "editingEnded": "你已无法编辑此页面，因此在此处所做的更改不会被保存。",
+    "pageLocked": "此页面已锁定，因此在此处所做的更改不会被保存。如需编辑，请从页面顶部的“锁定”解除锁定。",
+    "pageLockedKept": "此页面已锁定，因此你的更改未被保存。请从页面顶部的“锁定”解除锁定后重新保存，或将你尝试保存的内容下载下来。",
     "appGone": "此应用已从服务器移除，因此这里的更改无法保存。请在应用中保存，以便将其下载为文件。",
     "appGoneKept": "此应用已从服务器移除，因此这里的更改无法保存。你可以把尝试保存的内容下载为文件。",
     "downloadEdits": "下载为文件",
@@ -395,12 +400,12 @@
     "url": "请输入以 http:// 或 https:// 开头的完整 URL。",
     "atLeast": "请输入 {{min}} 或更大的值。",
     "atMost": "请输入 {{max}} 或更小的值。",
-    "tooShort": "请输入至少 {{count}} 个字符。",
+    "tooShort_other": "请输入至少 {{count}} 个字符。",
     "check": "请检查你输入的内容。"
   },
   "dontAskAgain": "不再询问",
   "listNames": {
     "two": "{{first}} 和 {{second}}",
-    "more": "{{first}} 以及其他 {{others}} 位"
+    "more_other": "{{first}} 以及其他 {{count}} 位"
   }
 }

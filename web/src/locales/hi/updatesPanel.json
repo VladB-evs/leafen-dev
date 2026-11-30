@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> ने एंट्री जोड़ी",
       "rowEdited": "<name>{{name}}</name> ने एंट्री संपादित की",
       "rowRemoved": "<name>{{name}}</name> ने एंट्री हटाई",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "{{connection}} के ज़रिए"
     },
     "changesAria": "बदलाव",
     "closeHistory": "वर्ज़न इतिहास बंद करें",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "इस संस्करण का नाम बदलें",
     "restoreDatabasesHint": "इनलाइन डेटाबेस को उसके व्यू वापस मिलते हैं, और अगर यह इसी पेज पर बना था तो उसकी प्रॉपर्टी और पेज भी। फ़ुल-पेज डेटाबेस केवल इस पेज पर आता या जाता है; उसकी प्रॉपर्टी, व्यू और पेज जैसे हैं वैसे ही रहते हैं।",
     "databaseShowsCurrent": "आप यह डेटाबेस अभी जैसा है वैसा ही देख रहे हैं; यह वर्शन रिस्टोर करने पर भी यह जैसा है वैसा ही रहेगा।",
+    "linkedDatabaseNotKept": "वर्ज़न इतिहास में लिंक किए गए डेटाबेस की सामग्री नहीं रहती।",
     "restoreDatabases_one": "क्या इस पेज का {{count}} डेटाबेस भी पुनर्स्थापित करें?",
     "restoreDatabases_other": "क्या इस पेज के {{count}} डेटाबेस भी पुनर्स्थापित करें?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "<time>{{time}}</time> पर पुनर्स्थापित",
     "restoredItems": "क्या पुनर्स्थापित होगा",
     "restoredPrevious": "पिछला संस्करण पुनर्स्थापित किया गया।",
+    "restoredKeptDatabases_one": "पिछला वर्ज़न पुनर्स्थापित किया गया। तब से किसी दूसरे डेटाबेस में गया एक डेटाबेस अपनी मौजूदा सामग्री बनाए रखता है: {{names}}",
+    "restoredKeptDatabases_other": "पिछला वर्ज़न पुनर्स्थापित किया गया। तब से अन्य डेटाबेस में गए {{count}} डेटाबेस अपनी मौजूदा सामग्री बनाए रखते हैं: {{names}}",
     "restoring": "पुनर्स्थापित हो रहा है…",
     "showChanges": "संस्करण में सभी परिवर्तन देखें",
     "startRestore": "पुनर्स्थापना शुरू करें",
@@ -115,6 +119,8 @@
     "removedContent": "हटाई गई सामग्री",
     "removedCollapse": "हटाई गई सामग्री को संक्षिप्त करें",
     "removedExpand": "हटाई गई सामग्री को विस्तृत करें",
+    "movedContent": "यहाँ से सामग्री स्थानांतरित की गई",
+    "movedShow": "इसका नया स्थान दिखाएँ",
     "byConnection": "{{connection}} के ज़रिए {{name}}",
     "revertConnection": "{{connection}} के परिवर्तन पूर्ववत करें",
     "revertConnectionBy": "{{name}} के {{connection}} परिवर्तन पूर्ववत करें",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{connection}} के ज़रिए किए गए {{count}} परिवर्तन पूर्ववत किए गए",
     "revertedApp_one": "{{app}} द्वारा किया गया {{count}} परिवर्तन पूर्ववत किया गया",
     "revertedApp_other": "{{app}} द्वारा किए गए {{count}} परिवर्तन पूर्ववत किए गए",
-    "revertKept": "{{count}} को बाद में बदले जाने के कारण वैसे ही रखा गया",
-    "revertKeptStructure": "{{count}} को पेज या स्वयं डेटाबेस होने के कारण वैसे ही रखा गया",
+    "revertKept_one": "{{count}} बाद में बदला जाने के कारण वैसा ही रहा",
+    "revertKept_other": "{{count}} बाद में बदले जाने के कारण वैसे ही रहे",
+    "revertKeptStructure_one": "{{count}} पेज या खुद डेटाबेस होने के कारण वैसा ही रहा",
+    "revertKeptStructure_other": "{{count}} पेज या खुद डेटाबेस होने के कारण वैसे ही रहे",
     "revertNothing": "पूर्ववत करने के लिए कुछ नहीं",
     "byApp": "{{name}} (ऐप)",
     "restoreDatabaseProperties": "डेटाबेस प्रॉपर्टीज़ पुनर्स्थापित करें",
@@ -135,6 +143,10 @@
     "removedItemsHint": "इस संस्करण के बाद जोड़े गए डेटाबेस — पुनर्स्थापित करने पर ये पेज से हट जाएँगे।"
   },
   "rows": {
+    "addressCut": "कट गए: पुराने पते से लॉग इन किए हुए डिवाइस और फ़ोन, उससे भेजे गए निमंत्रण और पेज लिंक, और बाहरी एजेंट। लोगों को नया पता भेजें, और जिनके पास पासवर्ड नहीं है उन्हें सर्वर → उपयोगकर्ता से डिवाइस कोड भेजें; एजेंट फिर से कनेक्ट हो जाएँगे।",
+    "startAddressUnreached": "लिंक, निमंत्रण और QR कोड सर्वर की शुरुआती सेटिंग्स के पते (LEAFEN_PUBLIC_URL) से बनते हैं। सर्वर जहाँ शुरू किया जाता है वहाँ इसे उस पते में बदलें जिससे आप अब खोलते हैं, और फिर से डिप्लॉय करें।",
+    "startAddressUnreachedRailway": "लिंक, निमंत्रण और QR कोड सर्वर की शुरुआती सेटिंग्स के पते (LEAFEN_PUBLIC_URL) से बनते हैं। Railway सेवा के Variables में इसे उस पते में बदलें जिससे आप अब खोलते हैं और बदलाव को डिप्लॉय करें।",
+    "addressFixesCut": "पुराने पते से अब Leafen तक नहीं पहुँचा जाता, इसलिए नए पते पर फिर से लॉग इन करें। नए पते पर इन्हें अपडेट करें: {{list}}",
     "bySelf": "आपके द्वारा",
     "emptyLine": "खाली",
     "unreadDot": "अपठित",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "संपादन एक्सेस का अनुरोध किया",
     "externalWarning": "यह एक बाहरी व्यक्ति है — उन पर भरोसा हो तभी साझा करें",
     "requestApprovedBy": "{{time}} पर {{name}} द्वारा स्वीकृत",
+    "requestApprovedBy_self": "आपके द्वारा {{time}} पर स्वीकृत",
     "requestDeclinedBy": "{{time}} पर {{name}} द्वारा अस्वीकृत",
+    "requestDeclinedBy_self": "आपके द्वारा {{time}} पर अस्वीकृत",
     "requestDecidedBySelf": "आपके",
     "approve": "स्वीकृत करें",
     "viewPages_one": "{{count}} देखें",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "पुष्टि की गई",
     "acknowledgeFailed": "पुष्टि नहीं हो सकी। फिर से कोशिश करें।",
     "addressFixes": "आप लॉग इन रहेंगे। नए पते पर अपडेट करें: {{list}}",
+    "quickAddressCut": "कट गए: पुराने पते से लॉग इन किए हुए डिवाइस और फ़ोन, उससे भेजे गए निमंत्रण और पेज लिंक, और बाहरी एजेंट। लोगों को नया पता भेजें, और जिनके पास पासवर्ड नहीं है उन्हें सर्वर → उपयोगकर्ता से डिवाइस कोड भेजें; एजेंट फिर से कनेक्ट हो जाएँगे। सर्वर → बाहर से एक्सेस में चुना गया स्थिर पता रीस्टार्ट के बाद भी वही रहता है।",
     "permissionRoles": {
       "full_access": "पूर्ण पहुँच",
       "edit": "संपादित कर सकते हैं",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} दि."
     },
     "sentences": {
+      "addressCut": "Leafen का पता बदलकर <page>{{title}}</page> हो गया, और पुराना पता अब इस तक नहीं पहुँचता",
+      "startAddressUnreached": "लिंक अब भी <page>{{title}}</page> के पते से भेजे जाते हैं, जो अब इस सर्वर तक नहीं पहुँचता",
       "comment": "<name>{{name}}</name> ने <page>{{title}}</page> में टिप्पणी की",
+      "suggestion": "<name>{{name}}</name> ने <page>{{title}}</page> में बदलाव सुझाए",
       "mention": "<name>{{name}}</name> ने <page>{{title}}</page> में आपका उल्लेख किया",
       "invite": "<name>{{name}}</name> ने आपको <page>{{title}}</page> में आमंत्रित किया",
       "accessRequest": "<name>{{name}}</name> ने <page>{{title}}</page> तक पहुँच का अनुरोध किया",
@@ -247,6 +265,7 @@
       "wikiExpired": "<page>{{title}}</page> का विकी सत्यापन समाप्त हो गया",
       "automation": "<name>{{title}}</name> ने एक संदेश भेजा",
       "agentReconnect": "Leafen का सार्वजनिक पता बदलकर <page>{{title}}</page> हो गया: अपने एजेंट फिर से कनेक्ट करें",
+      "quickAddressChanged": "Leafen का अस्थायी सार्वजनिक पता बदलकर <page>{{title}}</page> हो गया: पुराने पते पर जो खोला या भेजा गया था, वह अब इस तक नहीं पहुँचता",
       "addressMoveSoon": "Leafen का पुराना सार्वजनिक पता जल्द ही फ़ॉरवर्ड होना बंद कर देगा: उसे अब भी इस्तेमाल करने वाले कनेक्शन को <page>{{title}}</page> पर ले जाएं",
       "addressMoveEnded": "Leafen का पुराना सार्वजनिक पता फ़ॉरवर्ड होना बंद कर चुका है: उसे इस्तेमाल करने वाले कनेक्शन को <page>{{title}}</page> पर ले जाएं",
       "addressCertificate": "<page>{{title}}</page> के लिए एक प्रमाणपत्र दिखाई दिया जो इस सर्वर ने अनुरोध नहीं किया था: जब तक कोई व्यवस्थापक पुष्टि नहीं करता कि यह उनका है, इसका सार्वजनिक पता बंद है",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> ने आपको <page>{{title}}</page> में जोड़ा",
       "addressChanged": "Leafen का पता बदलकर <page>{{title}}</page> हो गया",
       "permission": "<name>{{name}}</name> ने <page>{{title}}</page> के लिए अनुमति अपडेट की",
+      "permission_self": "आपने <page>{{title}}</page> की अनुमति अपडेट की",
       "permissionRestricted": "<name>{{name}}</name> ने <page>{{title}}</page> तक पहुँच प्रतिबंधित कर दी",
-      "permissionRestored": "<name>{{name}}</name> ने <page>{{title}}</page> तक विरासत में मिली पहुँच बहाल की"
+      "permissionRestricted_self": "आपने <page>{{title}}</page> तक पहुँच प्रतिबंधित की",
+      "permissionRestored": "<name>{{name}}</name> ने <page>{{title}}</page> तक विरासत में मिली पहुँच बहाल की",
+      "permissionRestored_self": "आपने <page>{{title}}</page> तक विरासत में मिली पहुँच बहाल की"
     },
     "resize": "बाएँ और दाएँ तीर कुंजियों से आकार बदलें",
     "edgeTip": {

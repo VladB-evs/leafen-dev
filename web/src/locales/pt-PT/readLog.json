@@ -1,6 +1,8 @@
 {
   "title": "Registo de leituras",
-  "keeping": "Todas as visualizações aqui são registadas · guardadas durante {{days}} dias",
+  "keeping_one": "Todas as visualizações aqui são registadas · guardadas durante {{count}} dia",
+  "keeping_many": "Todas as visualizações aqui são registadas · guardadas durante {{count}} dias",
+  "keeping_other": "Todas as visualizações aqui são registadas · guardadas durante {{count}} dias",
   "keepingAlways": "Todas as visualizações aqui são registadas e guardadas",
   "serverOff": "Os administradores deste servidor desativaram o registo de leituras; só aparece o que foi registado antes.",
   "readers": "Quem pode ver este registo",

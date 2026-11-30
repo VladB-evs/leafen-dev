@@ -47,8 +47,6 @@
     "duplicateWithContent": "Kwafi da abun ciki",
     "duplicateWithoutContent": "Kwafi ba tare da abun ciki ba",
     "duplicateToPrivate": "Kwafi zuwa Sirri",
-    "duplicateToWorkspace": "Kwafi zuwa",
-    "duplicateTo": "Kwafi zuwa",
     "unlockForMe": "Buɗe min kulle",
     "lockForMeAgain": "Sake kulle min",
     "suggestEdits": "Ba da shawarar gyare-gyare",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Rikodin karatu",
     "send": "Aika"
+  },
+  "dimmed": {
+    "copyContents": "Baƙo da ba shi da cikakken izini ba zai iya kwafe abubuwan da ke cikin wannan shafi ba.",
+    "export": "Baƙo da ba shi da cikakken izini ba zai iya fitar da wannan shafi ba.",
+    "move": "Motsa wannan shafi yana buƙatar cikakken izini a kansa.",
+    "trash": "Tura wannan shafin zuwa shara yana buƙatar damar gyara shafin da ke sama da shi."
   },
   "customize": {
     "pageComments": "Tattaunawar shafi",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "An yi rijista da amsoshi da @ambato",
     "copiedLink": "An kwafi hanyar shafi zuwa allon kwafi",
     "couldntChangeIcon": "Ba a iya canza alamar ba",
+    "couldntChangeCover": "Ba a iya canza murfin ba",
+    "couldntChangePageStyle": "Ba a iya canza salon shafin ba",
     "couldntCopyLink": "Ba a iya kwafa hanyar haɗi ba",
     "couldntUpdateFavorites": "Ba a iya sabunta Abubuwan da aka fi so ba",
     "couldntDuplicatePage": "Ba a iya yin kwafin shafi ba",
@@ -161,6 +167,7 @@
     "removeTitle": "Cire {{name}}",
     "removeDetail": "Za a cire haɗin {{name}} daga wannan shafi. Ci gaba?",
     "removeConfirm": "Tabbatar",
+    "added": "{{name}} yanzu yana isa wannan shafi da shafukan da ke ƙarƙashinsa.",
     "unlinkInheritedTitle": "Cire haɗin {{name}} kuma a daina bin rabon shafin iyaye?",
     "unlinkInheritedDetail": "Wannan shafi zai daina bin saitunan rabawa na shafin iyaye kuma zai riƙe nasa. Mai gudanarwa zai iya dawo da saitunan shafin iyaye daga baya.",
     "unlinkInheritedConfirm": "Cire haɗi da alaƙa",

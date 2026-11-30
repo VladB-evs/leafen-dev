@@ -15,44 +15,90 @@
      2026-11-17 in Chrome at 1416): the full-screen embed and the diagram
      view take the same. */
   background: var(--modal-shade);
+  /* The shade's pointer is the page's arrow, and none at all once the bars
+     go (.idle). */
+  cursor: default;
+  /* Its room, which the picture's (.picture) measures. */
+  container-type: size;
+}
+
+/* The picture's room: the view's room at the picture's shape
+   (--picture-ratio), which zooms whole about its middle. */
+.picture {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: min(100cqw, calc(100cqh * var(--picture-ratio, 1)));
+  height: calc(min(100cqw, calc(100cqh * var(--picture-ratio, 1))) / var(--picture-ratio, 1));
+  cursor: zoom-in;
+  transition: transform 140ms ease-out;
+  transform-origin: center;
+}
+
+.picture[data-zoomed] {
   cursor: zoom-out;
 }
 
+/* Held down, it follows a drag with no ease, as Notion's. */
+.picture[data-held] {
+  transition: none;
+}
+
+/* The picture flat on the shade, as Notion's in both its views (no shadow,
+   seen 2026-11-29 in Chrome 1440 and iPhone Safari 402), at most its own
+   size with an image block's 2px corners. */
 .image {
   display: block;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
   border-radius: 2px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
-  cursor: default;
-  transition: transform 140ms ease-out;
-  transform-origin: center;
+}
+
+/* A files value's picture fills its room, small ones grown, square-cornered
+   (ImagePreviewDialog's fills). */
+.image[data-fills] {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
 }
 
 /* Notion's picture view controls (seen 2026-11-05): a 28px dark bar 30px over
    the bottom, "− 100% +" | download | the way out, lines between, shown
-   while the pointer moves. */
-.toolbar {
+   while the pointer moves. Notion centres the bars together, the zoom's 10
+   after a comment's back and next or after their empty place, so alone it
+   sits 5 right of the middle (measured 2026-11-07, and 2026-11-29 with the
+   back and next). */
+.bars {
   position: fixed;
   bottom: 30px;
   left: 50%; /* physical: centred on its own box in either direction */
   z-index: 1;
   display: flex;
-  align-items: center;
-  height: 28px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.62);
-  /* Notion centers a box 10px wider than its bar whose first 10px are empty,
-     so the bar sits 5px right of the middle (measured 2026-11-07). */
-  transform: translateX(calc(-50% + 5px));
+  gap: 10px;
+  padding-inline-start: 10px;
+  transform: translateX(-50%);
   cursor: default;
   transition: opacity 150ms ease;
 }
 
-.toolbar:not([data-shown]):not(:focus-within) {
+.bars[data-steps] {
+  padding-inline-start: 0;
+}
+
+.bars:not([data-shown]):not(:focus-within) {
   opacity: 0;
   pointer-events: none;
+}
+
+.toolbar,
+.stepBar {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.62);
 }
 
 .control {
@@ -150,36 +196,33 @@
   background: rgba(255, 255, 255, 0.282);
 }
 
-@media (max-width: 560px) {
-  .backdrop {
-    padding: 52px 12px 80px;
-  }
+/* No pointer over any of it once the bars go, as Notion's (seen 2026-11-29
+   at 1440, dpr 1, in two tabs: cursor none on the whole view as its bars
+   faded, and as it opened), over the picture's and the controls' own. */
+.backdrop.idle,
+.backdrop.idle * {
+  cursor: none;
+}
 
-  /* A finger's size on a phone. */
-  .toolbar {
-    bottom: 14px;
-    height: 40px;
-    max-width: calc(100vw - 16px);
-  }
+/* A phone's picture view, as Notion's (seen 2026-11-29 in iPhone 17
+   Safari, light: a square, a 2:1 and a 1:2 picture pressed in a files
+   value and in its "파일 속성" screen, and an image block's "전체 화면"):
+   the picture as large as fits across the whole width and 80 in from the
+   top and the foot — 402×402, 402×201 and 277×554 at 402×714, 89×178 at
+   874×338 held on its side — with no bar at all, a drag bringing none. A press on the shade closes it and one on the picture
+   zooms it, as on a desk; the file's "⋯" and the block's "작업" sheet
+   download it. */
+:global([data-phone="true"]) .backdrop {
+  padding: 80px 0;
+}
 
-  .separator {
-    height: 40px;
-  }
-
-  .control {
-    width: 40px;
-    height: 40px;
-  }
-
-  .zoom,
-  .zoomField {
-    width: 54px;
-    height: 40px;
-  }
+:global([data-phone="true"]) .toolbar,
+:global([data-phone="true"]) .stepBar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .image {
+  .picture {
     transition: none;
   }
 }

@@ -79,6 +79,8 @@ type scheduledBackupOutcome struct {
 	ManifestSHA256 string
 	AddedBytes     int64
 	Snapshots      int
+	// Earlier snapshots it found unsealed and sealed (scheduled_backup_reseal.go).
+	SealedEarlier int
 }
 
 func scheduledBackupBlobPath(root, digest string) string {
@@ -194,6 +196,12 @@ func writeScheduledBackupSnapshotWith(ctx context.Context, app core.App, store s
 	if err := store.Sync(snapshots); err != nil {
 		return scheduledBackupOutcome{}, err
 	}
+	// Sealed, it seals the unsealed snapshots it keeps before the prune
+	// clears their unsealed contents.
+	sealedEarlier := 0
+	if key != nil {
+		sealedEarlier = sealEarlierScheduledBackups(ctx, app, store, root, keep, key, now)
+	}
 	kept, err := pruneScheduledBackups(store, root, keep, key, now)
 	if err != nil {
 		return scheduledBackupOutcome{}, err
@@ -204,6 +212,7 @@ func writeScheduledBackupSnapshotWith(ctx context.Context, app core.App, store s
 	}
 	return scheduledBackupOutcome{
 		Snapshot: name, ManifestSHA256: hex.EncodeToString(digest[:]), AddedBytes: added + packed.Size, Snapshots: kept,
+		SealedEarlier: sealedEarlier,
 	}, nil
 }
 

@@ -12,7 +12,7 @@ import { sayGraphChangeRefusal } from "@/lib/graphChangeRefusal";
 import { changesShowOtherSources, collectAuthenticatedContentGraph as collectGraph, collectContentGraphChanges, withChangedRows } from "@/lib/authenticatedContentGraph";
 import { createNativeContentGraphWriteCoordinator } from "@/lib/nativeContentGraphWriteCoordinator";
 import { sendContentGraphChange } from "@/lib/contentGraphSend";
-import { advanceGraphRevision } from "@/lib/graphRevision";
+import { advanceGraphRevision, readBehindShown, readNotBehind } from "@/lib/graphRevision";
 import { keptDatabaseStartRefusal } from "@/lib/databaseStartRefusal";
 import type { NativeGraphMutationOutbox } from "@/lib/nativePageMutationBrowser";
 import { keptChangeRefusedMessage } from "@/lib/nativePageMutationFailure";
@@ -184,12 +184,13 @@ export function useContentGraphWrites({
         sayGraphChangeRefusal(setMessage, error, operations, wordsRode, failedPageId);
 		const visiblePageId = scopeRef.current.pageId;
 		if (!visiblePageId) return;
-        const refreshed = await collectGraph(
+        // Read again when a later change drawn meanwhile left it behind (lib/graphRevision.ts).
+        const refreshed = await readNotBehind(graphRevision, () => collectGraph(
           session,
 			visiblePageId,
 			(next) => { if (isCurrentGeneration(generation)) setGraph(next); },
 			() => isCurrentGeneration(generation),
-        );
+        ));
         if (refreshed && isCurrentPage(visiblePageId, generation)) {
           graphRevision.current = refreshed.snapshotRevision;
           onAccess(refreshed.canEdit !== false, refreshed.canSuggest === true);
@@ -378,14 +379,14 @@ export function useContentGraphWrites({
       if (start === null && !productLockRefusalReason(event.error)) sayGraphChangeRefusal(setMessage, event.error, [], false, event.pageId);
       void reread(event.pageId);
     });
-    // After the server changes a page on its own, publish the page's complete graph so the editor shows what the
-    // server now holds, once it holds the reader's own changes too. Without the server it reads nothing, as does
-    // `follow`: the page reads again as its connection comes back, and what only starts them holds no refusal unheard.
+    // After the server changes a page on its own, publish the page's complete graph so the editor shows what the server now holds,
+    // once it holds the reader's own changes too; one a later change drawn meanwhile left behind is read again (lib/graphRevision.ts).
+    // Without the server it reads nothing, as does `follow`: the page reads again as its connection comes back, and what only starts them holds no refusal unheard.
     const rereadGraph = async (pageId: string) => {
       const generation = scopeRef.current.generation;
-      const refreshed = await coordinator.readSettled(pageId, () => collectGraph(
+      const refreshed = await readNotBehind(graphRevision, () => coordinator.readSettled(pageId, () => collectGraph(
         session, pageId, null, () => isCurrentPage(pageId, generation),
-      )).catch(nothingWhileAway);
+      )).catch(nothingWhileAway));
       if (!refreshed || !isCurrentPage(pageId, generation)) return null;
       // Copies drawn here that the server is still making stay (copiesOnTheirWay.ts).
       setGraph(withCopiesOnTheirWay(refreshed.graph));
@@ -399,13 +400,14 @@ export function useContentGraphWrites({
     // changed those, when they say so, else the whole graph. The position is
     // the one shown once this tab's own writes settled, kept ones too and
     // those kept before its reload ("own"); another tab's kept in the outbox
-    // since come through the room once saved.
+    // since come through the room once saved. One a later position drawn meanwhile left behind draws nothing (lib/graphRevision.ts).
     const follow = async (pageId: string) => {
       const generation = scopeRef.current.generation;
       const read = await coordinator.readSettled(pageId, () => collectContentGraphChanges(
         session, pageId, graphRevision.current, () => isCurrentPage(pageId, generation),
       ), "own").catch(nothingWhileAway);
       if (!read || !isCurrentPage(pageId, generation)) return false;
+      if (readBehindShown(graphRevision, read.snapshotRevision)) return true;
       // Databases it shows now whose rows it doesn't hold come with the whole graph.
       if (read.changes && changesShowOtherSources(graphRef.current, read.changes)) return reread(pageId);
       if (read.changes === null) setGraph(withCopiesOnTheirWay(read.graph));

@@ -3,7 +3,11 @@
  * blocks find their direction from their words unless set to left-to-right
  * or right-to-left from the block menu's "텍스트 방향", which the menu offers
  * when the app speaks a right-to-left language or "텍스트 방향 제어 항상
- * 표시" is on. Simple tables and code keep left-to-right.
+ * 표시" is on. Code keeps left-to-right. A simple table's cells take the
+ * frame's way where the app reads from the left, as Notion's, and read by
+ * their own words where it reads from the right, as any value a person wrote
+ * (ownWords): an English colour table under a Hebrew screen keeps "63 74 42"
+ * and "#C8553D", its columns still laid from the frame's start.
  */
 export const TEXT_DIRECTIONS = ["auto", "ltr", "rtl"] as const;
 export type TextDirection = (typeof TEXT_DIRECTIONS)[number];
@@ -34,6 +38,37 @@ export function wordsDirection(text: string): "ltr" | "rtl" {
 export function wordsNameDirection(text: string): boolean {
   return FIRST_STRONG.test(text);
 }
+
+const RIGHT_LETTER = /\p{Script=Hebrew}|\p{Script=Arabic}|\p{Script=Syriac}|\p{Script=Thaana}|\p{Script=Nko}|\p{Script=Samaritan}|\p{Script=Mandaic}|\p{Script=Adlam}/u;
+const LEFT_LETTER = /(?![\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}])\p{L}/u;
+
+/** Whether a text holds letters read both ways — an Arabic name with an English model number. */
+export function wordsReadBothWays(text: string): boolean {
+  return RIGHT_LETTER.test(text) && LEFT_LETTER.test(text);
+}
+
+/**
+ * How a value a person wrote is drawn where the frame lays it out — a page's
+ * title in a list or the sidebar, a cell's or a card's value. Where the app
+ * reads from the right, its words read their own way (dir="auto"): an English
+ * name keeps its full stop at its end and is cut at its end, as the editor's
+ * blocks read; it still lines up with the frame's start while it fits
+ * (styles.css, `data-own-words`). Where the app reads from the left it takes
+ * the frame's way, as Notion's table cells, lists and sidebar do (seen
+ * 2026-11-29: an Arabic title in a Korean table reads left to right, cut at
+ * its start). A value that reads left to right in every language — a phone
+ * number, an email or web address, code, a key — is `ltr` in every frame, so
+ * "+971 4 555 0142" never turns into "0142 555 4 971+".
+ */
+export function ownWords(kind: "words" | "ltr" = "words"): OwnWords {
+  if (kind === "ltr") return LEFT_TO_RIGHT_VALUE;
+  return appReadsFromRight() ? WORDS_THEIR_WAY : WORDS_THE_FRAMES_WAY;
+}
+type OwnWords = Readonly<{ dir?: "auto" | "ltr"; "data-own-words": "" }>;
+// The same objects each time, so a field given them is not set again at each drawing.
+const LEFT_TO_RIGHT_VALUE: OwnWords = Object.freeze({ dir: "ltr", "data-own-words": "" });
+const WORDS_THEIR_WAY: OwnWords = Object.freeze({ dir: "auto", "data-own-words": "" });
+const WORDS_THE_FRAMES_WAY: OwnWords = Object.freeze({ "data-own-words": "" });
 
 // The app's language sets <html dir> (i18n/index.ts), which the page's frame
 // reads by; a change of it starts the app again (AccountPreferences).

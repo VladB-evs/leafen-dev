@@ -14,6 +14,14 @@
         "stateCheckAction": "יש לרענן את רשימת האימיילים ולבדוק אם התקבלה הודעת אימות לפני ניסיון נוסף."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "שמירת שפת החשבון",
+        "deniedEffect": "השפה שלכם לא נשמרה.",
+        "uncertainEffect": "Leafen לא הצליחה לאשר אם השפה שלכם נשמרה.",
+        "stateCheckAction": "יש ללחוץ שוב על \"המשך\"."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "טעינת הגדרות ההתראות",
@@ -665,7 +673,7 @@
     "setupCodeMissing": "יש להזין את קוד ההגדרה.",
     "setupCodeMissingNext": "פתיחת קישור ההגדרה שהשרת הדפיס ממלאת את השדה; גם הקוד שאיתו הופעל השרת מתאים.",
     "sessionCapacity": "החשבון הזה הגיע למגבלת המכשירים.",
-    "sessionCapacityNext": "יש להתנתק ממכשיר שאינכם משתמשים בו עוד בהגדרות → חשבון → מכשירים, ואז לנסות שוב.",
+    "sessionCapacityNext": "יש להתנתק ממכשיר שאינכם משתמשים בו עוד בהגדרות ← חשבון ← מכשירים, ואז לנסות שוב.",
     "signInEnded": "בקשת הכניסה הזו הסתיימה: הזמן הקצוב תם או שהקוד הוזן לא נכון יותר מדי פעמים.",
     "signInEndedNext": "יש להתחבר שוב באמצעות כתובת האימייל והסיסמה שלכם.",
     "emailNotVerified": "האימייל של החשבון הזה עדיין לא אומת.",
@@ -677,6 +685,10 @@
     "reference": "מקור מידע"
   },
   "meanings": {
+    "addressNotLeafen": "הכתובת הזו לא מגיעה ל-Leafen כרגע: משהו אחר ענה במקומה.",
+    "temporaryAddressAskNew": "זו כתובת זמנית שמשתנה בכל פעם ש-Leafen מופעל מחדש. יש לבקש ממנהל/ת מערכת את הכתובת החדשה.",
+    "askLeafenAddressNow": "יש לבדוק את הכתובת, או לשאול מנהל/ת מערכת אם הכתובת של Leafen השתנתה.",
+    "safeRetryAtLeafenAddress": "שום דבר לא הגיע ל-Leafen, כך שאפשר לעשות זאת שוב בבטחה בכתובת של Leafen.",
     "samlAccountCreationOff": "הארגון הזה לא יוצר חשבונות חדשים בעת כניסה באמצעות חשבון החברה.",
     "samlAccountCreationOffNext": "יש לבקש ממנהל/ת המערכת של הארגון להזמין אתכם.",
     "samlRetryAfterInvite": "יש להתחבר שוב לאחר שהוזמנתם.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "יש להעביר את תיקיית הנתונים לדיסק גדול יותר.",
     "railwayVolumeAlmostFull": "הנפח של Railway בשרת כמעט מלא.",
     "railwayVolumeTooSmall": "הנפח של Railway בשרת קטן מדי מכדי להכיל את זה.",
-    "growRailwayVolume": "ב-Railway יש לפתוח את הנפח של השירות Leafen ולבחור ב-Live Resize. אפשר להגדיל נפחים בתוכניות Hobby ו-Pro; הנפח בתוכנית Trial או Free נשאר 0.5 GB.",
+    "growRailwayVolume": "בפרויקט Railway יש לפתוח את הנפח שמחובר לשירות ולבחור ב-Live Resize. נפחים גדלים בתוכניות Hobby ו-Pro; נפח בתוכנית Trial או Free נשאר 0.5 GB.",
     "readDoesNotChangeSavedData": "הקריאה הזו אינה משנה נתונים שמורים, ולכן אפשר לנסות שוב בבטחה.",
     "reloadCurrentBackupBeforeChoosingAnother": "יש לטעון מחדש את הגיבוי הנוכחי לפני שבוחרים פעולה אחרת.",
     "reloadCurrentBackupStateBeforeContinuing": "יש לטעון מחדש את מצב הגיבוי הנוכחי לפני שממשיכים.",
@@ -887,6 +899,9 @@
     "otherWorkspaceCantMoveOrLink": "לא ניתן להעביר או לקשר דברים בין סביבות עבודה.",
     "makeItAnewInThatWorkspace": "יש ליצור אותו בסביבת העבודה הזו ולהעתיק לשם את התוכן שלו. אפשר להעביר או להעתיק לשם דף שלם מחלון 'העברה אל', בבחירת סביבת העבודה.",
     "otherWorkspaceRefusedAgain": "ניסיון נוסף יידחה מאותה סיבה.",
+    "destinationReadOnly": "הדף שאליו הוא יעבור מאפשר לכם רק לצפות או להגיב, ולכן לא ניתן לערוך אותו.",
+    "chooseEditablePlaceOrAskEdit": "יש לבחור מקום שאתם יכולים לערוך בו, או לבקש הרשאת עריכה לדף הזה.",
+    "destinationReadOnlyRefusedAgain": "ניסיון חוזר יידחה עד שתוכלו לערוך את הדף הזה.",
     "signInEndedForThisBrowser": "ההתחברות בדפדפן הזה פגה תוקף או הסתיימה.",
     "signInEndedForThisApp": "ההתחברות באפליקציה הזו פגה תוקף או הסתיימה.",
     "signInAgainToContinue": "יש להתחבר שוב כדי להמשיך.",
@@ -914,6 +929,9 @@
     "pageInTrashCantChange": "לא ניתן לשנות דף בפח האשפה עד שיוחזר.",
     "restorePageThenTryAgain": "יש לשחזר את הדף מפח האשפה ואז לנסות שוב.",
     "tryAgainOnceRestored": "ניסיון חוזר לא יצליח עד שהדף ישוחזר.",
+    "databaseItemInTrashCantChange": "לא ניתן לשנות פריט במאגר ידע שנמצא בפח האשפה עד לשחזורו.",
+    "restoreDatabaseItemThenTryAgain": "יש לשחזר את הפריט מפח האשפה ואז לנסות שוב.",
+    "tryAgainOnceDatabaseItemRestored": "לא ניתן לנסות שוב עד שהפריט ישוחזר.",
     "optionNameHasComma": "לא ניתן לכלול פסיק (,) בשם של אפשרות.",
     "takeCommaOutOrSplitOption": "יש להסיר את הפסיק או לפצל לשתי אפשרויות.",
     "optionRefusedUntilRenamed": "יש לנסות שוב לאחר שינוי השם.",

@@ -21,6 +21,8 @@
     "accept": "Acceptați noua cheie"
   },
   "serverMoved": {
+    "addressNotLeafen": "Această adresă nu ajunge acum la Leafen: altceva a răspuns în locul ei. Verificați adresa sau întrebați un administrator dacă adresa Leafen s-a schimbat.",
+    "addressNotLeafenQuick": "Această adresă temporară nu mai ajunge la Leafen: se schimbă de fiecare dată când Leafen pornește din nou. Cereți unui administrator adresa nouă.",
     "text": "Datele acestui server au fost mutate pe alt server. Modificările făcute aici nu sunt păstrate.",
     "textNoAddress": "Datele acestui server au fost mutate pe alt server. Modificările făcute aici nu sunt păstrate. Deschideți Leafen la adresa serverului care a preluat datele.",
     "open": "Deschide noul server",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Acest server are acum o adresă permanentă, {{address}}. Această adresă încă funcționează aici; continuați acolo pentru a o folosi de oriunde.",
     "goOn": "Continuați la adresa permanentă",
+    "temporaryOffer": "Acest server are acum o adresă temporară, {{address}}. Se schimbă de fiecare dată când Leafen pornește din nou, iar această adresă continuă să funcționeze aici; continuă acolo ca să o poți folosi deocamdată de oriunde.",
+    "temporaryGoOn": "Continuă la adresa temporară",
     "dismiss": "Închide",
     "failed": "Nu am putut transfera conectarea. Încearcă din nou sau conectează-te acolo cu un cod."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Adaugă pe ecranul principal"
   },
   "localReach": {
-    "loopbackOnly": "Doar acest computer poate deschide această adresă",
+    "unreached": "Linkurile sunt create cu {{address}}, care nu mai ajunge la acest server. Ele nu se vor deschide decât după ce un administrator schimbă adresa de pornire a serverului (LEAFEN_PUBLIC_URL).",
+    "fixAddress": "Schimbați adresa",
+    "loopbackOnly": "Doar acest computer poate deschide această adresă.",
     "homeOnly": "Doar dispozitivele din aceeași rețea pot deschide această adresă.",
-    "turnOn": "Activați accesul extern"
+    "turnOn": "Activați accesul extern",
+    "keepAddress": "Setați o adresă permanentă"
   },
   "startupRecovery": {
     "slowTitle": "Leafen pornește mai lent decât de obicei",

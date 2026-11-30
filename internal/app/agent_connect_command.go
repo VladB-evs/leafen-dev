@@ -80,7 +80,8 @@ func connectCommand(pb *pocketbase.PocketBase) *cobra.Command {
 			"isn't, as in Docker, --claude-code-json prints Leafen's entry " +
 			"alone for the shell to hand to it there, with the line the first run gives: claude mcp add-json --scope user <name> " +
 			"\"$(docker compose exec -T leafen leafen connect --name 'Claude Code' --approved --claude-code-json)\"; in a container that " +
-			"can't tell the port its host publishes it on, and with no public address, --url gives the address Leafen is opened at. Leafen's entry " +
+			"can't tell the port its host publishes it on, with no public address, the entry names the address on its network an administrator " +
+			"opened Leafen at, else --url gives the address Leafen is opened at. Leafen's entry " +
 			"is named leafen-<server name>-<server code>, or, beside an entry of that name there already (another person's, an earlier " +
 			"one), leafen-<server name>-<server code>-<the account's first name in plain letters>: nothing here removes or overwrites one, and one at " +
 			"this Leafen that works as the account already is kept instead. Leafen lists the connection by the agent's name and this computer. Another program gets the MCP " +
@@ -93,8 +94,13 @@ func connectCommand(pb *pocketbase.PocketBase) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if plan.Origin, err = agentConnectAddress(pb, address); err != nil {
+			reaches := ""
+			if plan.Origin, reaches, err = agentConnectAddress(pb, address); err != nil {
 				return err
+			}
+			// Beside what the command prints, so an entry it prints alone stays whole.
+			if reaches != "" {
+				fmt.Fprintln(cmd.ErrOrStderr(), reaches)
 			}
 			if strings.TrimSpace(address) != "" {
 				plan.URL = plan.Origin
@@ -175,7 +181,7 @@ func planAgentConnection(app core.App, name, email, account string) (agentConnec
 	}
 	plan.Workspaces = own
 	if len(plan.Workspaces) == 0 {
-		return plan, errAgentConnectNoWorkspace
+		return plan, agentConnectNothingToReach(app, plan.OwnerID)
 	}
 	plan.Ask = agentConnectAsk(app, plan)
 	plan.EntryNames = agentEntryNamesHere(app, plan.OwnerID)
@@ -355,6 +361,20 @@ func mcpAddLines(names []string, address, key string) []string {
 		agentKeyOneComputer,
 		agentEntryBesideLine(names),
 	}
+}
+
+// mcpAddLinesNamingKey are mcpAddLines with the key named by the answer's
+// field that holds it, never written out: an answer whose access_token holds
+// the key gave it in its words three times besides (2026-11-29), each a copy
+// an agent may repeat into a conversation or a log.
+func mcpAddLinesNamingKey(names []string, address, field string) []string {
+	lines := []string{}
+	for _, line := range mcpAddLines(names, address, "<"+field+">") {
+		if !strings.HasPrefix(line, "Key: ") {
+			lines = append(lines, line)
+		}
+	}
+	return lines
 }
 
 // agentKeyOneComputer says where a printed key goes: an agent connection

@@ -5,6 +5,7 @@ import { confirmManualOrder, movableShownPages, shownOrderPositions } from "@/co
 import type { SidebarLayout } from "@/workspaceMembershipWire.generated";
 import { positionBetween } from "@/lib/ids";
 import { usePageActionAccessReader } from "@/lib/pageActionAccessContext";
+import { lockedForMeHere } from "@/lib/pageUnlockSession";
 import type { LibraryViewId } from "@/lib/router";
 import { useDragReorder } from "@/lib/useDragReorder";
 import type { Page } from "@/types";
@@ -78,7 +79,7 @@ export function useLibraryRowOrder({ view, sidebar, favoritePageIds, privatePage
       const moved = order.find(({ page }) => page.id === movedId)?.page;
       const rest = order.filter(({ page }) => page.id !== movedId);
       const at = rest.findIndex(({ page }) => page.id === targetId);
-      if (!moved || at < 0 || moved.isLocked) return;
+      if (!moved || at < 0 || lockedForMeHere(moved)) return;
       const index = side === "after" ? at + 1 : at;
       place(moved, positionBetween(rest[index - 1]?.position, rest[index]?.position));
     });
@@ -98,7 +99,7 @@ export function useLibraryRowOrder({ view, sidebar, favoritePageIds, privatePage
       if (!order) return;
       let next = order.find(({ page }) => !ids.has(page.id))?.position;
       for (const page of [...chosen].reverse()) {
-        if (page.isLocked) continue;
+        if (lockedForMeHere(page)) continue;
         next = positionBetween(undefined, next);
         place(page, next);
       }
@@ -108,8 +109,6 @@ export function useLibraryRowOrder({ view, sidebar, favoritePageIds, privatePage
   const orderable = view === "favorites" || view === "private";
   const ids = orderable ? shownTops.map((page) => page.id) : [];
   return {
-    /** The private pages' shown order put by hand as their sort is taken off, the section turning to "수동" (onManual). */
-    keepShownOrder: () => { if (view === "private" && sorted) void privateOrder(() => Promise.resolve(true), new Set()); },
     /** The rows' handles and drop lines, where the view is put in order by hand. */
     rows: orderable ? { reorder, ids, label: t("rowHandle") } : undefined,
     /** The bar's "… 상단으로 이동", where the view has one. */

@@ -2,6 +2,7 @@ import { pagePermanentDeleteErrorCodes } from "@/pagePermanentDeleteWire.generat
 import { api } from "@/api";
 import { newId } from "@/lib/ids";
 import type { NativePageMetadataChange } from "@/lib/nativePageMetadata";
+import { sayPageChangeFailure } from "@/lib/pageChangeFailureWords";
 import { drainPagePermanentDelete, isLegalHoldPermanentDeleteError } from "@/lib/nativeTrashLifecycle";
 import { useProductToast } from "@/lib/productToast";
 import { useTrashLegalHolds } from "@/lib/trashLegalHolds";
@@ -52,10 +53,10 @@ export function PageTrashBanner({
       message: t("confirm.restoreToPrivate"), detail: t("confirm.restoreToPrivateDetail"),
       confirmLabel: t("actions.restore"), accent: true,
     }))) return false;
+    // Refused, it said why (changePageMetadata).
     const result = await onPageMetadataChange(nested ? page : trashRoot,
       nested ? { parentId: "", teamspaceId: "" } : { inTrash: false }, new AbortController().signal)
-      .catch(() => false as const);
-    if (result === false) notify(t("toast.couldntRestore"), "error");
+      .catch((error: unknown) => { sayPageChangeFailure(notify, error, t("toast.couldntRestore")); return false as const; });
     return result !== false;
   }
 

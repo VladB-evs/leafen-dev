@@ -9,6 +9,8 @@ import windowStyles from "@/components/editor/BlockEmptyPopover.module.css";
 import styles from "./databaseSheet";
 import { focusOpenedField } from "@/components/editor/openedFieldCaret";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
+import { phoneScreen } from "@/lib/screenKind";
+import { FilesAddPhoneSheet } from "./PropertyFilesAddPhoneSheet";
 
 type AddTab = "upload" | "link";
 
@@ -24,9 +26,16 @@ type AddTab = "upload" | "link";
  * says the focus is left on nothing (leavesFocus). On the link tab Tab goes
  * round its own controls — the field, its clearing, "링크", the tabs — as
  * Notion's (2026-11-26, two tabs); on the upload tab it leaves the cell's
- * editor as the list's does (tableCellEditorTab.ts).
+ * editor as the list's does (tableCellEditorTab.ts). On a phone it is
+ * Notion's whole screen "파일" instead (FilesAddPhoneSheet).
  */
-export function FilesAddWindow({ line, holder, returnTo = line, leavesFocus, ringsFirst = false, oneFile, busy, status, error, onFiles, onLink, onClose }: {
+export function FilesAddWindow(props: FilesAddWindowProps) {
+  if (!phoneScreen()) return <FilesAddPopover {...props} />;
+  const { busy, status, error, onFiles, onLink, onClose } = props;
+  return <FilesAddPhoneSheet busy={busy} status={status} error={error} onFiles={onFiles} onLink={onLink} onClose={onClose} />;
+}
+
+type FilesAddWindowProps = {
   /** The "+ 파일 또는 이미지를 추가하세요" line it opens from. */
   line: RefObject<HTMLElement | null>;
   /** The editor holding that line, whose foot it hangs from. */
@@ -37,7 +46,6 @@ export function FilesAddWindow({ line, holder, returnTo = line, leavesFocus, rin
   leavesFocus?: () => boolean;
   /** Whether its first tab shows the keyboard's ring as it opens, a press or not: an empty value's, opened by itself. */
   ringsFirst?: boolean;
-  oneFile: boolean;
   busy: boolean;
   /** An upload's progress, shown in the upload tab while it runs. */
   status?: ReactNode;
@@ -45,7 +53,9 @@ export function FilesAddWindow({ line, holder, returnTo = line, leavesFocus, rin
   onFiles(files: readonly File[]): void;
   onLink(text: string): void;
   onClose(): void;
-}) {
+};
+
+function FilesAddPopover({ line, holder, returnTo = line, leavesFocus, ringsFirst = false, busy, status, error, onFiles, onLink, onClose }: FilesAddWindowProps) {
   const { t } = useTranslation(["propertyCell", "blockItem"]);
   const [tab, setTab] = useState<AddTab>("upload");
   const [draft, setDraft] = useState("");
@@ -119,7 +129,7 @@ export function FilesAddWindow({ line, holder, returnTo = line, leavesFocus, rin
       </div>
       {tab === "upload" ? (
         <div className={styles.filesAddUpload} data-files-add-pane="upload">
-          <input ref={fileInput} type="file" multiple={!oneFile} hidden tabIndex={-1} aria-hidden="true"
+          <input ref={fileInput} type="file" multiple hidden tabIndex={-1} aria-hidden="true"
             onChange={(event) => { onFiles(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ""; }} />
           <input ref={(input) => { folderInput.current = input; input?.setAttribute("webkitdirectory", ""); }} type="file" multiple hidden
             tabIndex={-1} aria-hidden="true"
@@ -134,7 +144,7 @@ export function FilesAddWindow({ line, holder, returnTo = line, leavesFocus, rin
           </div>
           {status}
           {error ? <div className={windowStyles.error} role="alert">{error}</div> : null}
-          <div className={styles.filesAddHint}>{t("filesPasteHint", { mod })}</div>
+          <div className={styles.filesAddHint} data-key-hint>{t("filesPasteHint", { mod })}</div>
         </div>
       ) : (
         <form className={windowStyles.body} data-block-empty-pane="link" data-files-add-pane="link" onSubmit={submit} noValidate>

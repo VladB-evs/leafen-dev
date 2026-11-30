@@ -106,6 +106,12 @@ func (r *durableJobRunner) applyWorkspaceArchiveTemplates(
 			if err := writeRowPageBody(txApp, template.ID, current.Owner, blocks, r.clock.now().UTC().UnixMilli(), false); err != nil {
 				return workspaceImportFailureAt(err, "archive-template-body-write")
 			}
+			// Its page takes its look (workspace_archive_page_look.go).
+			if err := applyWorkspaceImportPageLook(
+				txApp, template.ID, authorization.WorkspaceID, current.Owner, template.workspaceImportStagedPageLook,
+			); err != nil {
+				return workspaceImportFailureAt(err, "archive-template-look")
+			}
 		}
 		currentPayload.SourceVerified = true
 		currentPayload.ItemOffset = 0

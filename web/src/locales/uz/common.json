@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Bu vaqtinchalik manzil: u har safar Leafen qayta ishga tushganda (yangilanishdan soʻng yoki bu kompyuter yoki Docker qayta ishga tushganda) hamda tunnel oʻchirilib yoqilganda oʻzgaradi, shundan keyin undan foydalanadigan agentlar, telefonlar va havolalar ishlamay qoladi. Oʻzgarmaydigan manzil uchun Sozlamalar → Server → Tashqaridan ulanish boʻlimida oʻz domeningiz, oʻz Cloudflare tunnellingiz yoki Tailscale’dan foydalaning.",
   "serverBusy": "Server bu amalni bajarish uchun juda band edi. Birozdan so‘ng qayta urinib ko‘ring.",
   "retry": "Qayta urinish",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Siz bu ilovani hali qo‘shmagansiz. Uni ilovalar ro‘yxatida o‘zingiz qo‘shishingiz mumkin.",
       "notGrantedManager": "Siz hali bu ilovadan foydalanishi mumkin bo‘lganlar qatorida emassiz. Server → Ilovalar bo‘limida undan kim foydalanishi mumkinligini tanlang.",
       "otherOrganization": "Bu ilova sizning boshqa tashkilotingizda ishlatiladi, bu ish maydonida emas.",
+      "guest": "Siz bu yerda mehmonsiz, shuning uchun ilovalardan foydalana olmaysiz: ular ish maydoni a'zolari uchun. Administrator avval sizni ish maydoniga a'zo sifatida qo‘shishi mumkin.",
       "openServerApps": "Server → Ilovalarni ochish",
       "browseApps": "Ilovalarni ko'rish"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Ilova parolini yaratib bo‘lmadi",
       "revokeFailed": "Ilova parolini bekor qilib bo‘lmadi",
       "limit": "Ilovada 20 tagacha parol bo‘lishi mumkin. Ishlatmayotganingizni bekor qiling.",
-      "near": "Bu ilova uchun yana {{left}} ta parol yaratishingiz mumkin (har bir ilova uchun {{limit}} tagacha). Ishlatmayotganlarini bekor qiling.",
+      "near_one": "Bu ilova uchun yana {{count}} ta parol yaratishingiz mumkin (har bir ilova uchun {{limit}} tagacha). Ishlatmayotgan parollarni bekor qiling.",
+      "near_other": "Bu ilova uchun yana {{count}} ta parol yaratishingiz mumkin (har bir ilova uchun {{limit}} tagacha). Ishlatmayotgan parollarni bekor qiling.",
       "full": "Bu ilova parollar chegarasiga yetdi (har bir ilova uchun {{limit}} tagacha). Yangisini yaratishdan oldin ishlatmayotganingizni bekor qiling.",
       "stored": "Bu ilova orqali saqlayotgan fayllaringiz: {{used}}",
       "storedOf": "Bu ilova orqali saqlayotgan fayllaringiz: {{limit}} dan {{used}}"
@@ -303,7 +306,8 @@
       "myZone": "vaqt mintaqangiz",
       "failed": "Jadvalni o‘zgartirib bo‘lmadi",
       "cron": {
-        "minutes": "har {{count}} daqiqada",
+        "minutes_one": "har {{count}} daqiqada",
+        "minutes_other": "har {{count}} daqiqada",
         "hourly": "har soatda :{{minute}}",
         "daily": "har kuni {{time}} da",
         "weekdays": "ish kunlari {{time}} da",
@@ -322,6 +326,7 @@
     "busy": "Server band, shuning uchun ilova ochilmadi. Bir ozdan so‘ng qayta urinib ko‘ring.",
     "mark": "Ilova",
     "actionDone": "“{{name}}” bajarildi ({{app}} ilovasi)",
+    "actionGoesOn": "{{app}}da “{{name}}”ni davom ettirish",
     "actionRunning": "“{{name}}” bajarilmoqda…",
     "actionRunningDismiss": "Yopish",
     "stopped": "Bu ilova hozir to‘xtatilgan. Uni faqat administrator qayta yoqishi mumkin.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Oxirgi saqlashdan keyin bu yerda qilingan o‘zgarishlar yo‘qoladi.",
     "closeWithoutSaving": "Saqlamasdan yopish",
     "editingEnded": "Bu sahifani endi tahrirlay olmaysiz, shuning uchun bu yerdagi o‘zgarishlar saqlanmaydi.",
+    "pageLocked": "Bu sahifa qulflangan, shuning uchun bu yerdagi o‘zgarishlar saqlanmaydi. Tahrirlash uchun uni sahifa yuqorisidagi “Qulflangan”dan qulfini oching.",
+    "pageLockedKept": "Sahifa qulflangan edi, shuning uchun o‘zgarishlaringiz saqlanmadi. Uni sahifa yuqorisidagi “Qulflangan”dan qulfini ochib, qayta saqlang yoki saqlashga uringan narsangizni yuklab oling.",
     "appGone": "Bu ilova serverdan olib tashlangan, shuning uchun bu yerdagi o‘zgarishlarni saqlab bo‘lmaydi. Ularni fayl sifatida yuklab olish uchun ilovada saqlang.",
     "appGoneKept": "Bu ilova serverdan olib tashlangan, shuning uchun bu yerdagi o‘zgarishlarni saqlab bo‘lmaydi. Saqlashga uringan narsangizni fayl sifatida yuklab olishingiz mumkin.",
     "downloadEdits": "Faylga yuklab olish",
@@ -399,12 +406,14 @@
     "url": "http:// yoki https:// bilan boshlanadigan to‘liq URL kiriting.",
     "atLeast": "{{min}} yoki undan ko‘p kiriting.",
     "atMost": "{{max}} yoki undan kam kiriting.",
-    "tooShort": "Kamida {{count}} ta belgi kiriting.",
+    "tooShort_one": "Kamida {{count}} belgi kiriting.",
+    "tooShort_other": "Kamida {{count}} belgi kiriting.",
     "check": "Kiritganingizni tekshiring."
   },
   "dontAskAgain": "Boshqa so‘ramaslik",
   "listNames": {
     "two": "{{first}} va {{second}}",
-    "more": "{{first}} va yana {{others}} kishi"
+    "more_one": "{{first}} va yana {{count}} ta",
+    "more_other": "{{first}} va yana {{count}} ta"
   }
 }

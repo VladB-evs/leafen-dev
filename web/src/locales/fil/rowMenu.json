@@ -47,8 +47,6 @@
     "duplicateWithContent": "I-duplicate nang may content",
     "duplicateWithoutContent": "I-duplicate nang walang content",
     "duplicateToPrivate": "I-duplicate sa Pribado",
-    "duplicateToWorkspace": "I-duplicate sa",
-    "duplicateTo": "I-duplicate sa",
     "unlockForMe": "I-unlock para sa akin",
     "lockForMeAgain": "I-lock muli para sa akin",
     "suggestEdits": "Magmungkahi ng mga edit",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Talaan ng pagbasa",
     "send": "Ipadala"
+  },
+  "dimmed": {
+    "copyContents": "Hindi makapag-kopya ang bisitang walang buong access ng mga nilalaman ng page na ito.",
+    "export": "Hindi makapag-export ang bisitang walang buong access ng page na ito.",
+    "move": "Kailangan ng buong access para ilipat ang page na ito.",
+    "trash": "Ang paglilipat ng pahinang ito sa basurahan ay nangangailangan ng access para i-edit ang pahina sa itaas nito."
   },
   "customize": {
     "pageComments": "Mga diskusyon sa pahina",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Naka-subscribe ka na sa mga sagot at @mention",
     "copiedLink": "Nakopya ang link ng pahina sa clipboard",
     "couldntChangeIcon": "Hindi nabago ang icon",
+    "couldntChangeCover": "Hindi nabago ang pabalat",
+    "couldntChangePageStyle": "Hindi nabago ang estilo ng pahina",
     "couldntCopyLink": "Hindi nakopya ang link",
     "couldntUpdateFavorites": "Hindi na-update ang mga paborito",
     "couldntDuplicatePage": "Hindi na-duplicate ang pahina",
@@ -161,6 +167,7 @@
     "removeTitle": "Alisin ang {{name}}",
     "removeDetail": "Ididiskonekta ang {{name}} mula sa page na ito. Magpatuloy?",
     "removeConfirm": "Kumpirmahin",
+    "added": "Naabot na ng {{name}} ang page na ito at ang mga page sa ilalim nito.",
     "unlinkInheritedTitle": "Idiskonekta ba ang {{name}} at itigil ang pagsunod sa sharing ng parent page?",
     "unlinkInheritedDetail": "Titigil na ang page na ito sa pagsunod sa share settings ng parent nito at pananatilihin ang sarili nitong settings. Maaari pang ibalik ng admin ang settings ng parent mamaya.",
     "unlinkInheritedConfirm": "Idiskonekta at tanggalin ang link",

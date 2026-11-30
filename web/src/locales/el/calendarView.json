@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "Ημερολόγιο {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} στοιχεία",
+    "ariaLabel_one": "{{date}}, {{count}} στοιχείο",
+    "ariaLabel_other": "{{date}}, {{count}} στοιχεία",
     "newRowAriaLabel": "Νέα γραμμή στις {{date}}"
   },
   "card": {

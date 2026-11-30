@@ -1,4 +1,5 @@
 import type { ContentGraph, GraphOperation } from "@/contentGraph";
+import { withDatabaseSourcesTrashedAsShown } from "@/lib/deletedDatabaseSources";
 import { withoutViewsOfGone } from "./blockViewCopies";
 
 /**
@@ -6,7 +7,8 @@ import { withoutViewsOfGone } from "./blockViewCopies";
  * change touched take their state from the change and every other block and
  * database entity stays as it is, so a change never undoes one that landed
  * after the graph it was computed from. A block that goes takes the views it
- * owns with it, as the server does (withoutViewsOfGone).
+ * owns with it, as the server does (withoutViewsOfGone), and a database's
+ * sources read in the trash while its block is gone from the page.
  */
 export function applyEditorBlockChanges(
   current: ContentGraph,
@@ -30,7 +32,8 @@ export function applyEditorBlockChanges(
     const block = placed.get(id);
     if (block) parents.add(block.parentId ?? null);
   }
-  return {
+  const had = new Map(current.blocks.filter((block) => touched.has(block.id)).map((block) => [block.id, block]));
+  const applied = {
     ...withoutViewsOfGone(current, gone),
     blocks: [
       ...current.blocks.filter((block) => !touched.has(block.id)).map((block) => {
@@ -43,4 +46,7 @@ export function applyEditorBlockChanges(
       ...next.blocks.filter((block) => touched.has(block.id)),
     ],
   };
+  // A database that goes reads in the trash, and one that comes back alive (deletedDatabaseSources.ts).
+  return withDatabaseSourcesTrashedAsShown(applied, [...gone].flatMap((id) => had.get(id) ?? []),
+    next.blocks.filter((block) => touched.has(block.id) && !had.has(block.id)));
 }

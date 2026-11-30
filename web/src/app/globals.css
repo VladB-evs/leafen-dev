@@ -392,12 +392,12 @@
   --popover-edge: 12px;
   /* A text field as Notion's TextInput (seen 2026-11-21; 2026-11-24 its link, emoji, property name, share and menu fields): 28px, 3px 6px in, bacSecTra, 1px of
      borPriTra outside at rest and under the pointer; typed in, inpBluFocRin (--focus, #2383e2 both themes, not the buttons' #2783de) 1px in and out, refusing
-     its words the same in red; one with its own 1px border, that and 1px out; an invite box or a select by keys, 2px clear (check-css-token-roles.mjs).
+     its words inpRedFocRin's (--field-red-ring, app/reds.css); one with its own 1px border, that and 1px out; an invite box or a select by keys, 2px clear (check-css-token-roles.mjs).
      A form's answer as its respondents see it (typed, dated or dropped down) is rung inside in borStr instead (seen 2026-11-24). */
   --name-field-height: 28px; --name-field-padding: 3px 6px;
   --name-field-bg: rgba(66, 35, 3, 0.03); --name-field-ring: 0 0 0 1px var(--button-outline);
   --name-field-ring-focus: inset 0 0 0 1px var(--focus), 0 0 0 1px var(--focus);
-  --name-field-ring-focus-out: 0 0 0 1px var(--focus); --name-field-ring-danger: inset 0 0 0 1px var(--danger), 0 0 0 1px var(--danger);
+  --name-field-ring-focus-out: 0 0 0 1px var(--focus);
   --name-field-ring-focus-apart: 0 0 0 2px var(--bg-app), 0 0 0 4px var(--focus), 0 0 0 6px var(--bg-app); --form-answer-ring: inset 0 0 0 1px var(--border-strong);
   /* A floating outline's marks, as Notion's (seen 2026-11-14): faint, the
      heading read now in the text's near color with a 3px glow of it. */

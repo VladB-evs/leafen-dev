@@ -18,7 +18,8 @@
     "Apps": "செயலிகள்"
   },
   "itemStatus": "{{label}}, {{total}} இல் {{position}}. செருகுவதற்கு Enter அழுத்தவும்.",
-  "listStatus": "{{total}} தொகுதி கட்டளைகள் உள்ளன",
+  "listStatus_one": "{{count}} தொகுதிக் கட்டளை கிடைக்கிறது",
+  "listStatus_other": "{{count}} தொகுதிக் கட்டளைகள் கிடைக்கின்றன",
   "noBlocks": "தொகுதிகள் எதுவும் கிடைக்கவில்லை",
   "noBlocksFor": "“{{query}}” என்பதற்கான தொகுதிகள் எதுவும் கிடைக்கவில்லை",
   "inlineEmoji": "ஈமோஜி",

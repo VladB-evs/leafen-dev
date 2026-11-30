@@ -50,6 +50,14 @@ func readPageHistoryDatabaseAt(event *core.RequestEvent) error {
 		version := pageHistorySnapshotResponse{PageID: pageID}
 		for _, database := range databases {
 			if database.BlockID == blockID {
+				// Its own history holds its own sources' rows alone: a tab of
+				// another database's source shows none, even of one on the
+				// same page, as Notion's (seen 2026-11-30 in two tabs).
+				for index := range database.Sources {
+					if database.Sources[index].Linked {
+						database.Sources[index].Rows, database.Sources[index].HasMoreRows = nil, false
+					}
+				}
 				version.Databases = []pageHistoryDatabaseWire{database}
 				break
 			}

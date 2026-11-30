@@ -13,3 +13,21 @@
 .reacted > b {
   font-weight: 500;
 }
+
+/* Two who reacted are two 20px pictures stacked in the 24px place, the second
+   3px up and back, the first 7px in and down, as Notion's. */
+.faces {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+.back {
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-start: -3px;
+}
+.front {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: 7px;
+}

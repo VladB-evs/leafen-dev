@@ -216,9 +216,41 @@ button.fileInfo:focus-visible::after { content: ""; position: absolute; inset: 0
 }
 /* A linked PDF's box is the frame itself, its scrollbar showing inside, so
    the white is the page's own width, as Notion's (measured 2026-11-06:
-   frame 704, box 704, white and picture 657; uploaded 692, 708, 661, 645). */
-.pdfBlock:not([data-file-source="managed"]) .pdfPages {
+   frame 704, box 704, white and picture 657; uploaded 692, 708, 661, 645),
+   and so is one the block API made across its column (seen 2026-11-29:
+   box 704, white 657). */
+.pdfBlock:not([data-file-source="managed"]) .pdfPages,
+.pdfBlock[data-upload-box="column"] .pdfPages {
   width: 100%;
+}
+/* An embed's PDF is the block's viewer in the embed's frame (PdfEmbed), on
+   the block's grey, as high as the frame: across its column its scrollbar
+   inside, and in a width of its own past it, hidden (seen 2026-11-29 at
+   1440: a 704 frame, box 704, white 657; the API's 400 box, a 384 frame,
+   box 400, white 353; on an iPhone the same, the box 16 past its frame). */
+.webEmbedFrame.pdfEmbedFrame {
+  background: rgb(226, 226, 226);
+}
+:global([data-theme="dark"]) .webEmbedFrame.pdfEmbedFrame {
+  background: var(--bg-soft);
+}
+.embedBlock .pdfEmbedFrame .pdfPages {
+  width: 100%;
+  height: 100%;
+}
+.embedBlock[data-sized] .pdfEmbedFrame .pdfPages {
+  width: calc(100% + 16px);
+}
+.embedBlock .pdfEmbedFrame .pdfUnavailable {
+  height: 100%;
+  min-height: 0;
+}
+.pdfEmbedFrame:hover .pdfActions,
+.pdfEmbedFrame:focus-within .pdfActions {
+  opacity: 1;
+}
+.embedBlock[data-resizing] .pdfPage canvas {
+  max-width: 100%;
 }
 /* A touch screen wider than a phone's draws an upload's frame as a link's,
    8px in from each side of its block, its box the frame itself (the

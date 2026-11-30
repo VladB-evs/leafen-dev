@@ -15,6 +15,7 @@
   "edited": "(redaktə edilib)",
   "replyCount_one": "{{count}} cavab",
   "replyCount_other": "{{count}} cavab",
-  "replyCountMore": "{{count}}+ cavab",
+  "replyCountMore_one": "{{count}}+ cavab",
+  "replyCountMore_other": "{{count}}+ cavab",
   "discussion": "Müzakirə"
 }

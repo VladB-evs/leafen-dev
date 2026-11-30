@@ -14,6 +14,14 @@
         "stateCheckAction": "Pred ďalším pokusom obnovte zoznam e-mailov a skontrolujte overovaciu správu."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Uloženie jazyka účtu",
+        "deniedEffect": "Váš jazyk sa neuložil.",
+        "uncertainEffect": "Leafen nedokázal potvrdiť, či sa váš jazyk uložil.",
+        "stateCheckAction": "Znova stlačte „Pokračovať“."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Načítať nastavenia oznámení",
@@ -677,6 +685,10 @@
     "reference": "Referencia"
   },
   "meanings": {
+    "addressNotLeafen": "Táto adresa teraz nevedie na Leafen: namiesto neho odpovedalo niečo iné.",
+    "temporaryAddressAskNew": "Je to dočasná adresa, ktorá sa mení pri každom ďalšom spustení Leafenu. Požiadajte správcu o novú adresu.",
+    "askLeafenAddressNow": "Skontrolujte adresu alebo sa opýtajte správcu, či sa adresa Leafenu nezmenila.",
+    "safeRetryAtLeafenAddress": "Na Leafen nič nedorazilo, takže to môžete bez obáv zopakovať na adrese Leafenu.",
     "samlAccountCreationOff": "Táto organizácia pri firemnom prihlásení nevytvára nové účty.",
     "samlAccountCreationOffNext": "Požiadajte správcu svojej organizácie, aby vás pozval.",
     "samlRetryAfterInvite": "Po prijatí pozvánky sa znova prihláste.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Presuňte dátový priečinok na väčší disk.",
     "railwayVolumeAlmostFull": "Serverový zväzok Railway je takmer plný.",
     "railwayVolumeTooSmall": "Serverový zväzok Railway je príliš malý na uloženie tohto.",
-    "growRailwayVolume": "V Railway otvorte zväzok služby Leafen a vyberte Live Resize. Zväzky sa dajú zväčšiť v plánoch Hobby a Pro; zväzok v pláne Trial alebo Free zostáva na 0,5 GB.",
+    "growRailwayVolume": "V projekte Railway otvorte zväzok pripojený k službe a zvoľte Live Resize. Zväzky sa zväčšujú v plánoch Hobby a Pro; zväzok v pláne Trial alebo Free zostáva na 0,5 GB.",
     "readDoesNotChangeSavedData": "Toto čítanie nemení uložené údaje, takže je bezpečné to skúsiť znova.",
     "reloadCurrentBackupBeforeChoosingAnother": "Pred výberom inej akcie znova načítajte aktuálnu zálohu.",
     "reloadCurrentBackupStateBeforeContinuing": "Pred pokračovaním znova načítajte aktuálny stav zálohy.",
@@ -890,6 +902,9 @@
     "otherWorkspaceCantMoveOrLink": "Položky sa nedajú presúvať ani prepájať medzi pracovnými priestormi.",
     "makeItAnewInThatWorkspace": "Vytvorte položku v danom pracovnom priestore a skopírujte doň jej obsah. Celú stránku tam presuniete alebo skopírujete cez možnosť Presunúť do výberom pracovného priestoru.",
     "otherWorkspaceRefusedAgain": "Opätovný pokus je odmietnutý z rovnakého dôvodu.",
+    "destinationReadOnly": "Stránka, do ktorej by sa mal presunúť, povoľuje len zobrazenie alebo komentovanie, takže ju nemožno upraviť.",
+    "chooseEditablePlaceOrAskEdit": "Vyberte miesto, ktoré môžete upravovať, alebo požiadajte o právo na úpravu tejto stránky.",
+    "destinationReadOnlyRefusedAgain": "Ďalší pokus sa zamietne, kým nebudete môcť túto stránku upravovať.",
     "signInEndedForThisBrowser": "Prihlásenie v tomto prehliadači vypršalo alebo bolo ukončené.",
     "signInEndedForThisApp": "Prihlásenie v tejto aplikácii vypršalo alebo bolo ukončené.",
     "signInAgainToContinue": "Ak chcete pokračovať, prihláste sa znova.",
@@ -917,6 +932,9 @@
     "pageInTrashCantChange": "Stránku v koši nie je možné zmeniť, kým sa neobnoví.",
     "restorePageThenTryAgain": "Obnovte stránku z koša a potom to skúste znova.",
     "tryAgainOnceRestored": "Kým stránku neobnovíte, opakovaný pokus nebude fungovať.",
+    "databaseItemInTrashCantChange": "Položku databázy v koši nie je možné zmeniť, kým sa neobnoví.",
+    "restoreDatabaseItemThenTryAgain": "Obnovte položku z koša a potom to skúste znova.",
+    "tryAgainOnceDatabaseItemRestored": "Skúsiť znova nepomôže, kým sa položka neobnoví.",
     "optionNameHasComma": "Názov možnosti nemôže obsahovať čiarku (,).",
     "takeCommaOutOrSplitOption": "Odstráňte čiarku alebo z toho urobte dve možnosti.",
     "optionRefusedUntilRenamed": "Po zmene názvu to skúste znova.",

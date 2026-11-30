@@ -16,7 +16,7 @@ import { placeNextFavorite } from "./useSidebarLayout";
 import { PageTreeItem } from "./PageTreeItem";
 import { usePageTreeRowContext } from "./pageTreeContext";
 import { usePageSectionDrop } from "./usePageTreeRowDrag";
-import { SectionOrderProvider, useKeepShownOrder, useSectionHeadDrop } from "./sidebarSectionOrder";
+import { SectionOrderProvider, useSectionHeadDrop } from "./sidebarSectionOrder";
 import { privateRootsOf, rootTreePages, sharedSectionPages } from "./pageTreeModel";
 import {
   addSidebarShortcut,
@@ -66,7 +66,7 @@ import { readCollapsedSections, writeCollapsedSections, type CollapsibleSection 
 import { styles } from "./sidebarStyles";
 import type { SidebarTeamspaceAction } from "./useSidebarTeamspaceActions";
 import { SidebarFavoriteDatabaseRow } from "./SidebarFavoriteDatabaseRow";
-import { SidebarFavoriteRowPage, useFavoriteRowPages } from "./SidebarFavoriteRowPage";
+import { SidebarFavoriteRowPage, useRowPagesOutsideList } from "./SidebarFavoriteRowPage";
 import type { DeveloperToolsTab } from "@/lib/router";
 import { pageMapOf } from "@/lib/pageIndex";
 
@@ -194,7 +194,9 @@ export function SidebarPageSections({
   // A section in edit order sorts again as an edit time changes, one made here among them (lib/pageEditedHere.ts).
   const editTimes = useEditTimesChange(sidebarShownSections(layout, tab).some((key) => sidebarSection(layout, tab, key).sort === "edited"));
   const favoriteDatabasesHere = favoriteDatabases.filter((database) => database.favorite && database.workspaceId === workspaceId);
-  const favoriteRowPages = useFavoriteRowPages(session, workspaceId, favoritePageIds, pages);
+  const favoriteRowPages = useRowPagesOutsideList(session, workspaceId, favoritePageIds, pages);
+  // The database pages shared with the reader on their own, which the page list doesn't hold (bootstrap_shared_database_pages.go).
+  const sharedRowPages = useRowPagesOutsideList(session, workspaceId, sharedPageIds, pages);
   const { favorites: favoriteForms, myTasks: favoriteMyTasks } = useFormFavorites(session, workspaceId);
   // A page sent to the trash leaves favorites on the server; one in the trash
   // with the page above it stays and opens on its trash banner, as Notion's
@@ -226,7 +228,7 @@ export function SidebarPageSections({
     id === "favorites" ? favoriteMyTasks || favoriteRoots.length + favoriteDatabasesHere.length + favoriteRowPages.length + favoriteForms.length > 0
       // With none joined, the section still holds the row to browse the open ones.
       : id === "teamspaces" ? joinedTeamspaces.length > 0 || teamspaceBrowseCount > 0
-        : id === "shared" ? sharedRoots.length > 0
+        : id === "shared" ? sharedRoots.length + sharedRowPages.length > 0
           : id === "recents" || id === "private" ? workspaceId !== null
             // Notion's phone sidebar leaves the developer links out (seen 2026-10-30).
             : id === "developer" ? !phone
@@ -279,14 +281,12 @@ export function SidebarPageSections({
           onCustomize={customizing ? undefined : onCustomize} />
       );
     }
+    // Its "정렬 › 수동" only sets the sort: the order by hand stored before shows (useKeepShownOrder says why).
     return (
       <SidebarSectionMenu name={name} section={section}
         onCreateTeamspace={id === "teamspaces" && canCreateTeamspace ? onOpenTeamspaceCreate : undefined}
         canMoveUp={at > 0} canMoveDown={at >= 0 && at < order.length - 1}
-        onChange={(change) => {
-          if ((id === "private" || id === "shared") && change.sort === "manual" && section.sort === "edited") keepShownOrder(shownSorted(id)());
-          onLayoutChange(changeSidebarSection(layout, tab, id, change));
-        }}
+        onChange={(change) => onLayoutChange(changeSidebarSection(layout, tab, id, change))}
         onMove={(step) => onLayoutChange(moveSidebarSection(layout, tab, id, step, order))}
         onRemove={() => onLayoutChange(setSidebarSectionHidden(layout, tab, id, true))}
         onCustomize={customizing ? undefined : onCustomize} />
@@ -373,6 +373,8 @@ export function SidebarPageSections({
   }
 
   const sharedListed = listed("shared", sharedRoots);
+  // The database pages shared on their own follow the section's pages, within its limit.
+  const shownSharedRowPages = sharedListed.more ? [] : sharedRowPages.slice(0, Math.max(0, sidebarSection(layout, tab, "shared").limit - sharedListed.pages.length));
   const privateListed = listed("private", privateRoots);
   // The favorites as one list in the reader's order: a new one first and a
   // drag among them moving only it, as Notion's (seen 2026-11-06), whose
@@ -415,10 +417,9 @@ export function SidebarPageSections({
     drop: (pageId) => void onFavoriteChange(pageId, true),
   }, setFavoriteDropOver, true);
   // The private and shared pages take a page on their headings, and put by hand a sorted section first asks to be "수동".
-  // Turned "수동" by a drop or its menu, a sorted section keeps the order it showed (useKeepShownOrder).
+  // Turned "수동" by a drop, a sorted section keeps the order it showed (useKeepShownOrder); by its menu, it doesn't (sectionMenu).
   const toManual = (id: "private" | "shared") => () => onLayoutChange(changeSidebarSection(layout, tab, id, { sort: "manual" }));
   const shownSorted = (id: "private" | "shared") => () => sortSidebarPages(id === "private" ? privateRoots : sharedRoots, "edited");
-  const keepShownOrder = useKeepShownOrder();
   const privateDrop = useSectionHeadDrop("private", t("privatePages"), sidebarSection(layout, tab, "private").sort, toManual("private"), shared,
     shownSorted("private"));
   const sharedDrop = useSectionHeadDrop("shared", t("shared"), sidebarSection(layout, tab, "shared").sort, toManual("shared"), shared,
@@ -444,7 +445,7 @@ export function SidebarPageSections({
             menu={shortcutMenu} onRename={renameShortcut} />
         ) : null}
         viewsFull={workspaceId && !canAddSidebarView(layout, tab)
-          ? t("viewsFull", { limit: workspaceMembershipBounds.sidebarViewsPerTab }) : undefined}
+          ? t("viewsFull", { count: workspaceMembershipBounds.sidebarViewsPerTab, limit: workspaceMembershipBounds.sidebarViewsPerTab }) : undefined}
         viewPicker={workspaceId && canAddSidebarView(layout, tab) ? (close, anchor, back, byKeys) => (
           <SidebarViewPicker anchor={anchor} session={session} workspaceId={workspaceId} searchFirst={byKeys} onClose={back} onChoose={(source) => {
             close();
@@ -569,7 +570,10 @@ export function SidebarPageSections({
                 />
               ))}
             </SectionOrderProvider>
-            {sharedListed.more ? showAll("shared") : null}
+            {shownSharedRowPages.map((rowPage) => (
+              <SidebarFavoriteRowPage key={rowPage.page.id} {...rowPage} session={session} sharedFavorite={favoritePageIds.includes(rowPage.page.id)} />
+            ))}
+            {sharedListed.more || shownSharedRowPages.length < sharedRowPages.length ? showAll("shared") : null}
           </div>
         )}
       </section>
@@ -646,7 +650,7 @@ export function SidebarPageSections({
     <div ref={listEdges} className={`${styles.scroll} nscroll`}>
       {/* A phone's drawer lists the shortcuts too: its list is the sidebar's, but for search and home (baseline 사이드바 8). */}
       {guest ? null : <SidebarShortcuts shortcuts={sidebarTabShortcuts(layout, tab)} pages={pages} session={session}
-        onOpen={onOpenShortcut} menu={shortcutMenu} onRename={renameShortcut} />}
+        onOpen={onOpenShortcut} menu={shortcutMenu} onRename={renameShortcut} onCustomize={phone ? undefined : onCustomize} />}
       {shownSections.map((id) => {
         const known = knownSidebarSection(id), teamspace = teamspaceOf(id);
         const view = known ? undefined : sidebarSection(layout, tab, id);

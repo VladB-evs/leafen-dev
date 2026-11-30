@@ -260,7 +260,7 @@ func listCommentRecords(
 		response.SourceRevision = revision
 		response.HasMore = len(rows) > limit
 		if rawCursor == "" {
-			if response.PageReactions, err = loadPageReactions(txApp, nativePageCommentTarget(pageID)); err != nil {
+			if response.PageReactions, response.PageReactionPlaces, err = loadPageReactions(txApp, nativePageCommentTarget(pageID)); err != nil {
 				return err
 			}
 		}
@@ -279,7 +279,7 @@ func listCommentRecords(
 		if err := attachCommentListDetails(txApp, actorID, rows, response.Items); err != nil {
 			return err
 		}
-		response.ActorProfiles, err = readCanonicalActorProfiles(txApp, actorIDs)
+		response.ActorProfiles, err = readCanonicalActorProfiles(txApp, withReactionThreadPeople(actorIDs, response.Items))
 		if err != nil {
 			return err
 		}

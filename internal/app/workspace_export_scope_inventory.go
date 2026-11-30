@@ -310,7 +310,7 @@ func loadWorkspaceExportScopedTemplateWindow(app core.App, authorization workspa
 	if payload.Format != workspaceExportFormatPageNativeArchive {
 		return nil, nil
 	}
-	return loadWorkspaceExportScopedDatabaseItemWindow(app, authorization, job, payload, cursor, "08", workspaceExportItemTemplate, "leafen_database_templates", `json_object('id', [[items]].[[id]], 'pageId', [[items]].[[page_id]], 'dataSourceId', [[items]].[[data_source_id]], 'name', [[items]].[[name]], 'icon', [[items]].[[icon]], 'title', [[items]].[[title]], 'properties', json([[items]].[[properties_json]]), 'propertySpans', json([[items]].[[property_spans_json]]), 'blocks', json_array(), 'isDefault', json(CASE WHEN [[items]].[[is_default]] THEN 'true' ELSE 'false' END), 'position', [[items]].[[position]], 'createdAt', [[items]].[[created_at]], 'updatedAt', [[items]].[[updated_at]])`, "", limit)
+	return loadWorkspaceExportScopedDatabaseItemWindow(app, authorization, job, payload, cursor, "08", workspaceExportItemTemplate, "leafen_database_templates", workspaceExportTemplateItemSQL, "", limit)
 }
 
 func loadWorkspaceExportScopedDatabaseContainerWindow(app core.App, authorization workspaceAuthorization, job storedJob, payload workspaceExportJobPayload, cursor string, limit int) ([]storedWorkspaceExportInventoryItem, error) {

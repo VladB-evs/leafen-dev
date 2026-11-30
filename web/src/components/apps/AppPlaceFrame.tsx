@@ -20,6 +20,7 @@ import styles from "./AppPlaceFrame.module.css";
 import { randomUUID } from "@/lib/browserCrypto";
 import { isServerUnreachable, retryWhenServerMayAnswer } from "@/lib/serverReach";
 import { withAppInstalledAgain } from "./useUsableApps";
+import { appScreenContext } from "@/lib/leafenAppWords";
 
 // An app drawn in a place of a page — one of its blocks, or beside the page
 // (docs/app-platform.md 2) — in a frame with no origin of its own, with the
@@ -30,7 +31,7 @@ import { withAppInstalledAgain } from "./useUsableApps";
 type Phase = { kind: "loading" } | { kind: "ready"; app: AppSession } | { kind: "consent" } | { kind: "stopped" } | { kind: "failed" }
   | { kind: "unreachable"; busy: boolean };
 
-export function AppPlaceFrame({ session, usable, place, opens, shared = false, title, style, context, extra, port, fileSave }: {
+export function AppPlaceFrame({ session, usable, place, opens, shared = false, title, style, context, extra, port, fileSave, onShown }: {
   session: Session;
   usable: UsableApp;
   /** Where the app is drawn, as its context says. */
@@ -48,6 +49,8 @@ export function AppPlaceFrame({ session, usable, place, opens, shared = false, t
   port: MutableRefObject<MessagePort | null>;
   /** The file a file opener's screen may save. */
   fileSave?: MutableRefObject<AppFileSaveTarget | null>;
+  /** Called as the frame shows the app, once for each frame it draws. */
+  onShown?: (frame: HTMLIFrameElement) => void;
 }) {
   const { t, i18n } = useTranslation("common");
   const pages = useProductPages();
@@ -118,6 +121,9 @@ export function AppPlaceFrame({ session, usable, place, opens, shared = false, t
 
   const app = phase.kind === "ready" ? phase.app : null;
   const { frameStyle, waiting, onChannelReady, onChannelOpened, onFrameLoad } = useAppFrameReveal(nonceRef.current);
+  const shownRef = useRef(onShown);
+  shownRef.current = onShown;
+  useEffect(() => { if (app && !waiting && frameRef.current) shownRef.current?.(frameRef.current); }, [app, generation, waiting]);
   useEffect(() => {
     if (!app) return undefined;
     const answer = appCallAnswerer({
@@ -138,6 +144,7 @@ export function AppPlaceFrame({ session, usable, place, opens, shared = false, t
       } : undefined,
       navigate: (next) => pushRoute(`/apps/${app.slug}${next ? `/${next}` : ""}`),
       notice: (message) => pages?.onStatus?.(message, "default"),
+      frame: () => frameRef.current,
       extra: (method, params) => {
         const own = placeRef.current.extra;
         if (!own) throw appBridgeRefusal("unknownCall");
@@ -170,7 +177,8 @@ export function AppPlaceFrame({ session, usable, place, opens, shared = false, t
         setPhase({ kind: code === appPlatformErrorCodes.appStopped ? "stopped" : "failed" });
       },
       context: () => ({ locale: i18n.language, theme: appFrameTheme(), path: "", homeUrl: app.homeUrl,
-        app: { slug: app.slug, version: app.version }, place, ...(app.administrator ? { administrator: true } : {}), ...placeRef.current.context() }),
+        app: { slug: app.slug, version: app.version }, place, ...(app.administrator ? { administrator: true } : {}), ...appScreenContext(app),
+        ...placeRef.current.context() }),
     });
     // The channel lives as long as this app's frame.
     // eslint-disable-next-line react-hooks/exhaustive-deps

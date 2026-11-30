@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} күнтізбесі",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} элемент",
+    "ariaLabel_one": "{{date}}, {{count}} элемент",
+    "ariaLabel_other": "{{date}}, {{count}} элемент",
     "newRowAriaLabel": "{{date}} күніне жаңа жол қосу"
   },
   "card": {

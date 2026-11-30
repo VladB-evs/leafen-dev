@@ -11,7 +11,7 @@
     "content": "콘텐츠",
     "search": "검색"
   },
-  "activeMembersChart": "일별 활성 멤버, 오늘 {{count}}명",
+  "activeMembersChart_other": "일별 활성 멤버, 오늘 {{count}}명",
   "activeMembersOverTime": "시간별 활성 멤버 수",
   "engagement": "사용자 참여",
   "activeMembersCount_other": "활성 멤버 {{count}}명",

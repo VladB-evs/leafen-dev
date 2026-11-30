@@ -120,8 +120,16 @@ func trashMCPNotionItems(ctx context.Context, app core.App, raw []string, confir
 	if err != nil {
 		return nil, notionMCPTrashOutput{}, err
 	}
-	items := make([]mcpTrashItem, 0, len(ids))
+	items, templates := make([]mcpTrashItem, 0, len(ids)), []mcpTemplateTarget{}
 	for _, id := range ids {
+		// A database's template goes to the trash by its menu's way (mcp_template_targets.go).
+		if template, found, err := mcpTemplateNamed(app, id); err != nil || (found && !databases) {
+			if err != nil {
+				return nil, notionMCPTrashOutput{}, failedBecause(errMCPToolFailed, err)
+			}
+			templates = append(templates, template)
+			continue
+		}
 		item, err := mcpFindTrashItem(app, authority, id, databases, false)
 		if err != nil {
 			return nil, notionMCPTrashOutput{}, err
@@ -142,12 +150,15 @@ func trashMCPNotionItems(ctx context.Context, app core.App, raw []string, confir
 			}
 			lines = append(lines, line)
 		}
+		for _, template := range templates {
+			lines = append(lines, fmt.Sprintf("- template: %q (id: %s)", template.Name, template.ID))
+		}
 		what := "with their sub-pages and databases"
 		if databases {
 			what = "with all their rows"
 		}
 		return nil, notionMCPTrashOutput{}, mcpConfirmationNeeded("Not moved yet: with user_confirmed: true, this call moves %d %s(s) to the trash, %s:\n%s\n\n"+
-			mcpConfirmFirst, len(items), kind, what, strings.Join(lines, "\n"))
+			mcpConfirmFirst, len(items)+len(templates), kind, what, strings.Join(lines, "\n"))
 	}
 	if databases {
 		return nil, notionMCPTrashOutput{}, nil
@@ -160,6 +171,14 @@ func trashMCPNotionItems(ctx context.Context, app core.App, raw []string, confir
 			}
 		}
 		output.Results = append(output.Results, notionMCPTrashResult{ID: item.ID, URL: mcpPageAddress(app, authority, item.ID), Title: item.Title})
+	}
+	for _, template := range templates {
+		if !template.Deleted {
+			if err := mcpTemplateChange(ctx, template, databaseToolbarConfigMutationOperation{Kind: "deleteTemplate"}); err != nil {
+				return nil, notionMCPTrashOutput{}, err
+			}
+		}
+		output.Results = append(output.Results, notionMCPTrashResult{ID: template.ID, Title: template.Name})
 	}
 	return nil, output, nil
 }
@@ -236,6 +255,19 @@ func restoreMCPNotionItems(ctx context.Context, app core.App, raw []string) (*mc
 			})
 			continue
 		}
+		// A database's template comes back to its menu as the trash's restore does (mcp_template_targets.go).
+		if template, found, err := mcpTemplateNamed(app, id); err != nil || found {
+			if err != nil {
+				return nil, notionMCPTrashOutput{}, failedBecause(errMCPToolFailed, err)
+			}
+			if template.Deleted {
+				if err := mcpTemplateChange(ctx, template, databaseToolbarConfigMutationOperation{Kind: "restoreTemplate"}); err != nil {
+					return nil, notionMCPTrashOutput{}, err
+				}
+			}
+			output.Results = append(output.Results, notionMCPTrashResult{ID: template.ID, Type: "page", Title: template.Name})
+			continue
+		}
 		item, err := mcpFindTrashItem(app, authority, id, mcpTrashNamesDatabase(app, id), true)
 		if err != nil {
 			return nil, notionMCPTrashOutput{}, err
@@ -288,7 +320,7 @@ func mcpFindDeletedDatabase(app core.App, authority mcpAuthority, id string) (st
 	if !mcpAuthorityReachesPage(app, authority, page.Page) {
 		return storedDeletedDatabase{}, false, errMCPOutsideTokenPages
 	}
-	if workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: deleted.WorkspaceID},
+	if workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true, WorkspaceID: deleted.WorkspaceID},
 		permissionWorkspaceWrite); err != nil || workspace.WorkspaceID != deleted.WorkspaceID {
 		return storedDeletedDatabase{}, false, mcpRefusedUnlessStorage(errMCPOutsideConnection, err)
 	}
@@ -326,6 +358,10 @@ func restoreMCPInlineDatabase(ctx context.Context, item mcpTrashItem) error {
 // or out of it, rather than a page.
 func mcpTrashNamesDatabase(app core.App, id string) bool {
 	if _, found := resolveMCPDatabaseID(app, id); found {
+		return true
+	}
+	// A data source's address names its database too (mcp_moved_databases.go).
+	if _, database, _, err := mcpDatabaseOwnPage(app, id); err == nil && database {
 		return true
 	}
 	databaseID, ok := parseMCPDatabaseIdentifier(id)
@@ -407,7 +443,7 @@ func mcpFindTrashItem(app core.App, authority mcpAuthority, id string, database,
 	if !mcpAuthorityReachesPage(app, authority, page) {
 		return mcpTrashItem{}, errMCPOutsideTokenPages
 	}
-	if workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: item.WorkspaceID},
+	if workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true, WorkspaceID: item.WorkspaceID},
 		permissionWorkspaceWrite); err != nil || workspace.WorkspaceID != item.WorkspaceID {
 		return mcpTrashItem{}, mcpRefusedUnlessStorage(errMCPOutsideConnection, err)
 	}

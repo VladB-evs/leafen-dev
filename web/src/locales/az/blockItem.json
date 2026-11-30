@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Blok buraya köçürülə bilməz",
   "copyViewLink": "Görünüşün linkini kopyala",
   "deletedBlock": "1 blok silindi",
-  "deletedBlocks": "{{count}} blok silindi",
+  "deletedBlocks_one": "{{count}} blok silindi",
+  "deletedBlocks_other": "{{count}} blok silindi",
   "duplicateView": "Görünüşün dublikatını yarat",
   "editIcon": "İkonu redaktə et",
   "editLayout": "Tərtibatı redaktə et",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Şəkil izahı",
     "closePreview": "Şəkil önizləməsini bağla",
+    "closeKey": "esc",
     "editLink": "Linki redaktə et",
     "invalidLink": "Etibarlı şəkil linki yapışdırın.",
     "preview": "Şəkil önizləməsi",
@@ -164,7 +166,11 @@
     "cropFailed": "Şəkli kəsmək mümkün olmadı. Mövcud şəkil saxlanılır.",
     "loadFailed": "Şəkil yüklənə bilmədi.",
     "notFound": "Şəkil faylı yoxdur.",
-    "failedAt": "{{host}} (Xəta {{status}})"
+    "failedAt": "{{host}} (Xəta {{status}})",
+    "back": "Geri",
+    "next": "İrəli",
+    "place_one": "{{position}} / {{count}}",
+    "place_other": "{{position}} / {{count}}"
   },
   "media": {
     "audioCaption": "Audio izahı",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{fileName}} faylını {{app}} proqramında aç",
     "previewNamed": "{{fileName}} faylına ön baxış",
     "previewDownload": "Endir",
+    "previewDownloadDocument": "Faylı endir",
     "previewFailed": "Bu sənədi burada önizləmək mümkün deyil. Açmaq üçün onu endirin.",
     "previewUnavailable": "Önizləməni yükləmək mümkün deyil",
     "previewUnavailableReason": "Bu fayl xəta səbəbindən yüklənmədi.",
@@ -228,6 +235,7 @@
     "previewAdded": "Səhifəyə əlavə edildi",
     "previewAddFailed": "Onu həmin səhifəyə əlavə etmək mümkün olmadı",
     "previewAddNoAccess": "Əlavə etmək mümkün olmadı: bu səhifəni redaktə etmək icazəniz yoxdur",
+    "previewAddLocked": "Onu əlavə etmək alınmadı: bu səhifə kilidlidir. Əvvəlcə səhifənin yuxarısındakı “Kilidli” bölməsindən kilidini açın.",
     "previewCurrentPage": "Cari səhifə",
     "previewNoPages": "Nəticə yoxdur",
     "previewNewPrivatePage": "Yeni şəxsi səhifə",

@@ -177,6 +177,12 @@ func (runner *notionFileUploadImportRunner) process(
 	prepared, err := prepareNotionExternalFileUploadPublication(
 		runner.app, current, fetched.Size, fetched.SHA256, contentType,
 	)
+	// A name or type the organization's DLP policy came to refuse after the
+	// upload was made fails it with the policy's words, as the API's refusal
+	// says them, rather than being tried again until the upload expires.
+	if errors.Is(err, errDLPPolicyBlocked) {
+		return failNotionExternalFileUpload(runner.app, current, "validation_error", notionErrorRestrictedResource, dlpPolicyBlockedReason)
+	}
 	if err != nil {
 		return err
 	}

@@ -14,8 +14,9 @@ import (
 // The move of a row between databases of one page is a single graph
 // mutation, however many sub-items move with it (held only to one change's
 // bytes, maxYgoUpdateBytes): the mapped cells, the options it adds, the
-// relations within its data source and dependency edges it ends. Two-way relations to other data
-// sources leave through the pair runner.
+// place relations and dependency edges it ends. The relations naming the
+// row keep it (database_row_page_move_relations.go); those of the database
+// it enters whose other side names it are given back through the pair runner.
 
 type databaseRowPageMovePlan struct {
 	RowID, OwnerID, WorkspaceID, PageID string
@@ -25,6 +26,10 @@ type databaseRowPageMovePlan struct {
 	Sources  map[string][]string
 	PairWork []databaseRelationPairWork
 	Dropped  []databaseRowPageMoveDroppedProperty
+	// Kept are the rows' cells kept for their return to the database they
+	// leave, From, for To (database_row_page_move_kept.go).
+	Kept     map[string][]storedGraphRowValue
+	From, To string
 }
 
 // planDatabaseRowPageMove plans the whole move inside the mutation that
@@ -55,6 +60,7 @@ func planDatabaseRowPageMove(
 		}
 	}
 	plan.Sources, plan.Dropped = values.Sources, values.Dropped
+	plan.Kept, plan.From, plan.To = values.Kept, authority.DataSourceID, targetDataSourceID
 	edges, err := databaseRowPageMoveDependencyDeletions(app, authority, plan.Rows)
 	if err != nil {
 		return plan, err
@@ -84,7 +90,7 @@ func planDatabaseRowPageMove(
 		return plan, err
 	}
 	plan.Operations = append(plan.Operations, rows...)
-	if plan.PairWork, err = databaseRowPageMovePairWork(app, authority.OwnerID, plan.Rows); err != nil {
+	if plan.PairWork, err = databaseRowPageMovePairWork(app, authority.OwnerID, targetDataSourceID, plan.Rows); err != nil {
 		return plan, err
 	}
 	if len(plan.Rows) > 1 {
@@ -168,27 +174,9 @@ func databaseRowPageMoveRow(app core.App, pageID, rowID string) (*graphDatabaseR
 	return &row, nil
 }
 
-// databaseRowPageMovePairWork hands the moved rows' two-way relations to
-// other data sources to the relation pair runner. Those within the data
-// source let go in the move itself, as both their sides change together.
-func databaseRowPageMovePairWork(app core.App, ownerID string, rowIDs []string) ([]databaseRelationPairWork, error) {
-	result := []databaseRelationPairWork{}
-	for _, rowID := range rowIDs {
-		work, err := planDatabaseRelationPairDeletion(app, ownerID, databaseMutationTargetRow, rowID)
-		if err != nil {
-			return nil, err
-		}
-		for _, item := range work {
-			if item.Payload.TargetDataSourceID != item.Payload.SourceDataSourceID {
-				result = append(result, item)
-			}
-		}
-	}
-	return result, nil
-}
-
-// databaseRowPageMoveReleasedRows takes the row out of the relations of the
-// page's other rows: one-way ones and two-way ones within their data source.
+// databaseRowPageMoveReleasedRows takes the row out of the place relations
+// of the page's other rows (databaseRowPlaceRelations): its parent's
+// Sub-items and the dependencies naming it. Every other relation keeps it.
 func databaseRowPageMoveReleasedRows(
 	app core.App,
 	authority databaseRowPageAuthority,
@@ -206,11 +194,10 @@ func databaseRowPageMoveReleasedRows(
 		RowID        string `db:"row_id"`
 		PropertyID   string `db:"property_id"`
 		DataSourceID string `db:"data_source_id"`
-		Config       string `db:"config"`
 	}{}
 	if err := app.DB().NewQuery(`
 		SELECT DISTINCT [[items]].[[row_id]], [[items]].[[property_id]],
-			[[properties]].[[data_source_id]], [[properties]].[[config]]
+			[[properties]].[[data_source_id]]
 		FROM {{leafen_database_relation_items}} AS [[items]]
 		INDEXED BY [[idx_leafen_database_relation_items_target]]
 		JOIN {{leafen_database_properties}} AS [[properties]]
@@ -228,6 +215,7 @@ func databaseRowPageMoveReleasedRows(
 	rows := map[string]*graphDatabaseRow{}
 	order := []string{}
 	seenCells := map[string]struct{}{}
+	places := map[string]map[string]struct{}{}
 	release := func(rowID string) (*graphDatabaseRow, error) {
 		if row := rows[rowID]; row != nil {
 			return row, nil
@@ -245,12 +233,14 @@ func databaseRowPageMoveReleasedRows(
 			continue
 		}
 		seenCells[item.RowID+"\x00"+item.PropertyID] = struct{}{}
-		config := map[string]any{}
-		_ = json.Unmarshal([]byte(item.Config), &config)
-		// A two-way relation to another data source lets go through the
-		// relation pair runner.
-		if pair := databaseRelationPairOf(item.PropertyID, item.DataSourceID, graphValueTypeRelation, config); pair != nil &&
-			pair.TargetDataSourceID != item.DataSourceID {
+		if places[item.DataSourceID] == nil {
+			place, err := databaseRowPlaceRelations(app, item.DataSourceID)
+			if err != nil {
+				return nil, err
+			}
+			places[item.DataSourceID] = place
+		}
+		if _, placed := places[item.DataSourceID][item.PropertyID]; !placed {
 			continue
 		}
 		cell, exists, err := loadDatabaseCellRecord(app, authority.ContainerPageID, item.RowID, item.PropertyID)
@@ -344,7 +334,8 @@ func databaseRowPageMoveDependencyDeletions(
 }
 
 // finish removes the old cells' projections, relation links, file references
-// and date reminders, and hands the rows' two-way relations to the pair runner.
+// and date reminders, keeps the cells kept for the rows' return, and hands the
+// pair runner the two-way relations it gives back.
 func (plan *databaseRowPageMovePlan) finish(app core.App, actorID, mutationID string) error {
 	kept := map[string]map[string]struct{}{}
 	for _, operation := range plan.Operations {
@@ -383,6 +374,9 @@ func (plan *databaseRowPageMovePlan) finish(app core.App, actorID, mutationID st
 				return err
 			}
 		}
+	}
+	if err := keepDatabaseRowPageMoveValues(app, plan.Rows, plan.Kept, plan.From, plan.To); err != nil {
+		return err
 	}
 	return admitDatabaseRelationPairWork(
 		app, plan.OwnerID, plan.WorkspaceID, actorID, "row-page-move:"+mutationID, plan.PairWork,

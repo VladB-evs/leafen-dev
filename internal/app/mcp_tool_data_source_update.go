@@ -108,7 +108,7 @@ func updateMCPDataSource(
 		page.Workspace.OwnerID != location.OwnerID {
 		return nil, notionMCPDatabaseAnswer{}, mcpRefusedUnlessStorage(errMCPCantRead, err)
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: location.WorkspaceID,
 	}, permissionWorkspaceWrite)
 	if err != nil || workspace.WorkspaceID != location.WorkspaceID {
@@ -122,6 +122,11 @@ func updateMCPDataSource(
 		return nil, notionMCPDatabaseAnswer{}, err
 	}
 	warnings := []string(nil)
+	// What a formula or a rollup made goes when its kind changes: said, with the way back.
+	computed, err := mcpComputedTypeChanges(app, location, statements)
+	if err != nil {
+		return nil, notionMCPDatabaseAnswer{}, failedBecause(errMCPToolFailed, err)
+	}
 	if title != "" || len(statements) > 0 {
 		if _, err := applyMCPDataSourceStatements(
 			ctx, app, persistence, authority, workspace, location, dataSourceID, title, statements,
@@ -158,7 +163,7 @@ func updateMCPDataSource(
 		}
 		answer.Result = mcpUpdatedDataSourceLead + read.Fetch.Text
 	}
-	answer.Warnings = warnings
+	answer.Warnings = append(warnings, mcpComputedTypeChangeWarnings(app, location, computed)...)
 	return nil, answer, nil
 }
 
@@ -198,7 +203,7 @@ func applyMCPDataSourceStatements(
 					authorized.Workspace.OwnerID != location.OwnerID {
 					return pageAuthorization{}, mcpRefusedUnlessStorage(errMCPCantChange, err)
 				}
-				current, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{
+				current, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{PageChecked: true,
 					WorkspaceID: location.WorkspaceID,
 				}, permissionWorkspaceWrite)
 				if err != nil || current.WorkspaceID != workspace.WorkspaceID {

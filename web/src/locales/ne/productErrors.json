@@ -14,6 +14,14 @@
         "stateCheckAction": "फेरि प्रयास गर्नुअघि इमेल सूची रिफ्रेस गर्नुहोस् र प्रमाणीकरण सन्देश जाँच गर्नुहोस्।"
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "खाता भाषा सुरक्षित गर्ने",
+        "deniedEffect": "तपाईंको भाषा सुरक्षित भएन।",
+        "uncertainEffect": "Leafen ले तपाईंको भाषा सुरक्षित भयो कि भएन पुष्टि गर्न सकेन।",
+        "stateCheckAction": "“जारी राख्नुहोस्” फेरि थिच्नुहोस्।"
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "सूचना सेटिङ लोड गर्ने",
@@ -677,6 +685,10 @@
     "reference": "सन्दर्भ"
   },
   "meanings": {
+    "addressNotLeafen": "यो ठेगाना अहिले Leafen सम्म पुग्दैन: त्यसको सट्टामा अरू कुनैले जवाफ दियो।",
+    "temporaryAddressAskNew": "यो अस्थायी ठेगाना हो, जुन Leafen प्रत्येक पटक पुनः सुरु हुँदा बदलिन्छ। नयाँ ठेगानाका लागि प्रशासकलाई सोध्नुहोस्।",
+    "askLeafenAddressNow": "ठेगाना जाँच्नुहोस्, वा Leafen को ठेगाना बदलिएको हो कि भनेर प्रशासकलाई सोध्नुहोस्।",
+    "safeRetryAtLeafenAddress": "Leafen सम्म केही पुगेन, त्यसैले Leafen को ठेगानामा फेरि गर्न सुरक्षित छ।",
     "samlAccountCreationOff": "यो संस्थाले कम्पनी लग इनमा नयाँ खाता सिर्जना गर्दैन।",
     "samlAccountCreationOffNext": "तपाईंलाई निमन्त्रणा गर्न तपाईंको संगठनका प्रशासकलाई भन्नुहोस्।",
     "samlRetryAfterInvite": "तपाईंलाई निमन्त्रणा प्राप्त भएपछि फेरि लग इन गर्नुहोस्।",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "डाटा फोल्डर ठूलो डिस्कमा सार्नुहोस्।",
     "railwayVolumeAlmostFull": "सर्भरको Railway भोल्युम लगभग भरिएको छ।",
     "railwayVolumeTooSmall": "सर्भरको Railway भोल्युम यो राख्न सानो छ।",
-    "growRailwayVolume": "Railway मा Leafen सेवाको भोल्युम खोलेर Live Resize छान्नुहोस्। Hobby र Pro योजनामा भोल्युम बढ्छ; Trial वा Free योजनाको भोल्युम भने 0.5 GB मै रहन्छ।",
+    "growRailwayVolume": "Railway प्रोजेक्टमा सेवामा जोडिएको भोल्युम खोल्नुहोस् र Live Resize छान्नुहोस्। Hobby र Pro प्लानहरूमा भोल्युम बढाउन सकिन्छ; Trial वा Free प्लानको भोल्युम 0.5 GB मै रहन्छ।",
     "readDoesNotChangeSavedData": "यो पढाइले भण्डारित डेटा परिवर्तन गर्दैन, त्यसैले फेरि प्रयास गर्नु सुरक्षित छ।",
     "reloadCurrentBackupBeforeChoosingAnother": "अर्को कार्य छान्नुअघि हालको ब्याकअप पुनः लोड गर्नुहोस्।",
     "reloadCurrentBackupStateBeforeContinuing": "जारी राख्नुअघि हालको ब्याकअप स्थिति पुनः लोड गर्नुहोस्।",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "वर्कस्पेसहरूबीच वस्तुहरू सार्न वा लिङ्क गर्न सकिँदैन।",
     "makeItAnewInThatWorkspace": "त्यो वर्कस्पेसमा नयाँ बनाउनुहोस् र यसको सामग्री त्यहाँ प्रतिलिपि गर्नुहोस्। सार्ने विकल्पबाट वर्कस्पेस छानेर पूरा पृष्ठ त्यहाँ सार्न वा प्रतिलिपि गर्न सकिन्छ।",
     "otherWorkspaceRefusedAgain": "फेरि प्रयास गर्दा पनि त्यही कारणले अस्वीकार हुन्छ।",
+    "destinationReadOnly": "जुन पृष्ठमा यो जान्छ, त्यहाँ हेर्न वा टिप्पणी गर्न मात्र अनुमति छ, त्यसैले यसलाई सम्पादन गर्न सकिँदैन।",
+    "chooseEditablePlaceOrAskEdit": "तपाईंले सम्पादन गर्न सक्ने ठाउँ छान्नुहोस्, वा त्यो पृष्ठको सम्पादन पहुँच माग्नुहोस्।",
+    "destinationReadOnlyRefusedAgain": "त्यो पृष्ठ सम्पादन गर्न सक्ने नभएसम्म फेरि प्रयास अस्वीकार गरिन्छ।",
     "signInEndedForThisBrowser": "यो ब्राउजरको लगइनको म्याद सकियो वा अन्त्य भयो।",
     "signInEndedForThisApp": "यो एपको लगइनको म्याद सकियो वा अन्त्य भयो।",
     "signInAgainToContinue": "जारी राख्न फेरि लगइन गर्नुहोस्।",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "रद्दीटोकरीमा भएको पृष्ठ पुनर्स्थापित नगरेसम्म परिवर्तन गर्न मिल्दैन।",
     "restorePageThenTryAgain": "पृष्ठलाई रद्दीटोकरीबाट पुनर्स्थापित गर्नुहोस्, त्यसपछि फेरि प्रयास गर्नुहोस्।",
     "tryAgainOnceRestored": "पृष्ठ पुनर्स्थापित नगरेसम्म फेरि प्रयास गर्दा सफल हुँदैन।",
+    "databaseItemInTrashCantChange": "रद्दीटोकरीमा रहेको डाटाबेस वस्तु पुनर्स्थापित नगरेसम्म परिवर्तन गर्न सकिँदैन।",
+    "restoreDatabaseItemThenTryAgain": "वस्तुलाई रद्दीटोकरीबाट पुनर्स्थापित गरेर फेरि प्रयास गर्नुहोस्।",
+    "tryAgainOnceDatabaseItemRestored": "वस्तु पुनर्स्थापित नगरेसम्म फेरि प्रयास गर्दा काम गर्दैन।",
     "optionNameHasComma": "विकल्पको नाममा अल्पविराम (,) हुन सक्दैन।",
     "takeCommaOutOrSplitOption": "अल्पविराम हटाउनुहोस्, वा यसलाई दुई विकल्प बनाउनुहोस्।",
     "optionRefusedUntilRenamed": "नाम परिवर्तन भएपछि फेरि प्रयास गर्नुहोस्।",

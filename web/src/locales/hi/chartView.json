@@ -31,7 +31,8 @@
     "donut": "डोनट",
     "number": "संख्या"
   },
-  "dateRangeDays": "{{count}} दिन",
+  "dateRangeDays_one": "{{count}} दिन",
+  "dateRangeDays_other": "{{count}} दिन",
   "empty": "खाली",
   "legend": "चार्ट लेजेंड",
   "missingProperty": "सहेजी गई प्रॉपर्टी",

@@ -229,7 +229,7 @@ func createMCPDatabase(
 		if err != nil {
 			return nil, notionMCPCreateDatabaseOutput{}, mcpDatabaseCreateError(err)
 		}
-		workspace, err = selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+		workspace, err = selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 			WorkspaceID: parent.Workspace.WorkspaceID,
 		}, permissionWorkspaceWrite)
 		if err != nil || workspace.WorkspaceID != parent.Workspace.WorkspaceID {
@@ -240,13 +240,13 @@ func createMCPDatabase(
 	if !ok || persistence == nil {
 		return nil, notionMCPCreateDatabaseOutput{}, errMCPToolFailed
 	}
-	seed := mcpCallSeed()
+	seed, keyed := mcpKeyedCallSeed(ctx, "notion-create-database")
 	ids := mcpDatabaseCreateIdentity(authority.ConnectionID, seed, len(properties))
 	requestHash, err := mcpDatabaseCreateRequestHash(parentID, title, properties)
 	if err != nil {
 		return nil, notionMCPCreateDatabaseOutput{}, failedBecause(errMCPToolFailed, err)
 	}
-	pageID := newPageID()
+	pageID := mcpKeyedPageID(seed, keyed, "database") // sent again with its key, the same page and its change's receipt
 	receipt, err := persistence.applyContentGraphMutationContext(
 		ctx, authority.PrincipalID, pageID,
 		graphMutationInput{MutationID: ids.MutationID},
@@ -254,7 +254,7 @@ func createMCPDatabase(
 			LinkVerificationProperties: true, CheckOperations: databaseOptionChangesChecked(true),
 			StructuralAppend: true, StepsChangeGraph: func() bool { return isTyped }, // only a typed one's finish changes its page
 			Authorize: func(txApp core.App) (pageAuthorization, error) {
-				current, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{
+				current, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{PageChecked: parentID != "",
 					WorkspaceID: workspace.WorkspaceID,
 				}, permissionWorkspaceWrite)
 				if err != nil || current.WorkspaceID != workspace.WorkspaceID {
@@ -304,13 +304,13 @@ func createMCPDatabase(
 		receipt.Counts.Views != 1 || receipt.Counts.Properties < len(properties) {
 		return nil, notionMCPCreateDatabaseOutput{}, errMCPToolFailed
 	}
-	// A database made under a wiki's page is the wiki's.
+	// A database made under a wiki's page is the wiki's; made, a failure after says where it is (mcp_made_unfinished.go).
 	if _, err := persistence.adoptPageTreeIntoWiki(ctx, authority.PrincipalID, pageID); err != nil {
-		return nil, notionMCPCreateDatabaseOutput{}, mcpDatabaseCreateError(err)
+		return nil, notionMCPCreateDatabaseOutput{}, mcpDatabaseMadeUnfinished(app, authority, pageID, err)
 	}
 	publicIDs, err := loadNotionPropertyIDs(app, ids.DataSourceID)
 	if err != nil {
-		return nil, notionMCPCreateDatabaseOutput{}, mcpDatabaseCreateError(err)
+		return nil, notionMCPCreateDatabaseOutput{}, mcpDatabaseMadeUnfinished(app, authority, pageID, err)
 	}
 	outputProperties := make([]notionMCPCreatedDatabaseProperty, len(properties))
 	for index, property := range properties {

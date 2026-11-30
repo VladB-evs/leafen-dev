@@ -47,8 +47,6 @@
     "duplicateWithContent": "Duplicera med innehåll",
     "duplicateWithoutContent": "Duplicera utan innehåll",
     "duplicateToPrivate": "Duplicera till Privata",
-    "duplicateToWorkspace": "Duplicera till",
-    "duplicateTo": "Duplicera till",
     "unlockForMe": "Lås upp för mig",
     "lockForMeAgain": "Lås igen för mig",
     "suggestEdits": "Föreslå ändringar",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Visa läslogg",
     "send": "Skicka"
+  },
+  "dimmed": {
+    "copyContents": "En gäst utan full åtkomst kan inte kopiera den här sidans innehåll.",
+    "export": "En gäst utan full åtkomst kan inte exportera den här sidan.",
+    "move": "Att flytta den här sidan kräver full åtkomst till den.",
+    "trash": "Att flytta den här sidan till papperskorgen kräver redigeringsåtkomst till sidan ovanför."
   },
   "customize": {
     "pageComments": "Sidodiskussioner",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Prenumererar på svar och @omnämnanden",
     "copiedLink": "Sidlänk har kopierats till urklipp",
     "couldntChangeIcon": "Det gick inte att ändra ikonen",
+    "couldntChangeCover": "Det gick inte att ändra omslaget",
+    "couldntChangePageStyle": "Det gick inte att ändra sidans stil",
     "couldntCopyLink": "Det gick inte att kopiera länken",
     "couldntUpdateFavorites": "Det gick inte att uppdatera Favoriter",
     "couldntDuplicatePage": "Det gick inte att kopiera sidan",
@@ -161,6 +167,7 @@
     "removeTitle": "Ta bort {{name}}",
     "removeDetail": "{{name}} kopplas bort från den här sidan. Fortsätta?",
     "removeConfirm": "Bekräfta",
+    "added": "{{name}} har nu åtkomst till den här sidan och sidorna under den.",
     "unlinkInheritedTitle": "Koppla bort {{name}} och sluta följa den överordnade sidans delning?",
     "unlinkInheritedDetail": "Sidan slutar följa den överordnade sidans delningsinställningar och behåller sina egna. En administratör kan fortfarande återställa den överordnade sidans inställningar senare.",
     "unlinkInheritedConfirm": "Frånkoppla och avlänka",

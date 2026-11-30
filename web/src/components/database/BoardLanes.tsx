@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CaretRightFill, DotsHorizontal, Plus } from "../icons";
 import { keptItems } from "@/lib/rowsReplaced";
+import { cappedCount } from "@/lib/countCap";
 import type { BoardBucket } from "./boardViewModel";
 import { chipStyle } from "./colors";
 import { GroupPageGlyph } from "./GroupPageGlyph";
@@ -85,7 +86,7 @@ export function BoardLanes<Row extends { id: string }>({ columns, lanes, laneKey
                 <button type="button" className={`${styles.boardGroupBtn} ${laneStyles.laneName}`} data-lane-name onClick={(event) => onLaneMenu(lane, event.currentTarget, true)}>
                   {laneName(lane, person(lane))}</button>
               ) : laneName(lane, person(lane))}
-              {counted?.has(lane.key) ? <span className={laneStyles.count}>{lane.rows.length}</span> : null}
+              {counted?.has(lane.key) ? <span className={laneStyles.count}>{cappedCount(lane.rows.length)}</span> : null}
               {onLaneMenu ? <button type="button" className={styles.boardGroupMore} data-lane-action aria-label={t("boardView:groupActions", { groupName: lane.label })}
                 onClick={(event) => onLaneMenu(lane, event.currentTarget)}><DotsHorizontal size="small" aria-hidden="true" /></button> : null}
               {onLaneAdd && offersNewRows ? <button type="button" className={styles.boardGroupMore} data-lane-action aria-label={t("boardView:addToGroup", { groupName: lane.label })}

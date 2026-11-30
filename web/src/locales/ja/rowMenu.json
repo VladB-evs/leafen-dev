@@ -47,8 +47,6 @@
     "duplicateWithContent": "データを含めて複製する",
     "duplicateWithoutContent": "データなしで複製する",
     "duplicateToPrivate": "プライベートに複製",
-    "duplicateToWorkspace": "複製先",
-    "duplicateTo": "複製先",
     "unlockForMe": "ロックを解除",
     "lockForMeAgain": "自分用に再度ロック",
     "suggestEdits": "編集をサジェスト",
@@ -64,6 +62,12 @@
     "beta": "ベータ版",
     "readLog": "閲覧記録",
     "send": "送信"
+  },
+  "dimmed": {
+    "copyContents": "フルアクセス権限のないゲストは、このページのコンテンツをコピーできません。",
+    "export": "フルアクセス権限のないゲストは、このページをエクスポートできません。",
+    "move": "このページを移動するには、フルアクセス権限が必要です。",
+    "trash": "このページをごみ箱に移動するには、上のページへの編集権限が必要です。"
   },
   "customize": {
     "pageComments": "コメント（画面上部）",
@@ -90,6 +94,8 @@
     "subscribedRepliesAndMentions": "返信と@メンションをフォローしました",
     "copiedLink": "ページのリンクがクリップボードにコピーされました",
     "couldntChangeIcon": "アイコンを変更できませんでした",
+    "couldntChangeCover": "カバー画像を変更できませんでした",
+    "couldntChangePageStyle": "ページのスタイルを変更できませんでした",
     "couldntCopyLink": "リンクをコピーできませんでした",
     "couldntUpdateFavorites": "お気に入りを更新できませんでした",
     "couldntDuplicatePage": "ページを複製できませんでした",
@@ -160,6 +166,7 @@
     "removeTitle": "{{name}}を削除",
     "removeDetail": "{{name}}の接続がこのページから解除されます。続行しますか？",
     "removeConfirm": "確定",
+    "added": "{{name}}がこのページとその下のページにアクセスできるようになりました。",
     "unlinkInheritedTitle": "{{name}}の接続を解除し、親ページの共有設定の継承を停止しますか？",
     "unlinkInheritedDetail": "このページは親ページの共有設定を継承せず、独自の設定を使用します。管理者は後から親ページの設定に戻すことができます。",
     "unlinkInheritedConfirm": "接続を解除してリンクを解除",

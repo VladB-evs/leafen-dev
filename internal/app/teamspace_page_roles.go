@@ -11,7 +11,7 @@ import "ganigeorgiev.com/pocketbase/pocketbase/core"
 func teamspaceKeptRefusal(
 	app core.App, authority teamspaceAuthority, kept *storedTeamspace, input teamspaceMutationInput, outsideRole string, outside bool,
 ) error {
-	if (kept == nil || input.Icon != kept.Icon) && !checkHeldIconFile(app, authority.Workspace.WorkspaceID, input.Icon) {
+	if (kept == nil || input.Icon != kept.Icon) && !checkHeldIconFile(app, authority.Workspace.WorkspaceID, authority.Workspace.PrincipalID, input.Icon) {
 		return errTeamspaceIconNotHeld
 	}
 	// Anyone in the workspace may join an open teamspace, and Notion offers

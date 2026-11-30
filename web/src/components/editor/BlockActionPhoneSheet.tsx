@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckIcon } from "@/icons/leafen";
+import { BadgedLabel } from "@/components/BadgedLabel";
 import { PhoneSheet, PhoneSheetGroup, PhoneSheetRow, PhoneSheetSwitch } from "@/components/shell/PhoneSheet";
 import { blockSubmenuChoices, blockSubmenuGlyph, type BlockSubmenu, type BlockSubmenuChoice, type BlockSubmenuSource } from "./BlockMenuSubmenu";
 import type { BlockTurnChoice } from "./blockTurnInto";
@@ -91,7 +92,7 @@ export function BlockActionPhoneSheet({ typeLabel, groups, source, panel, footer
 
   const sheetRow = (row: BlockSheetRow) => (
     <PhoneSheetRow key={row.id} icon={row.icon} disabled={row.disabled} danger={row.danger} more={Boolean(row.submenu)}
-      label={row.badge ? <>{row.label}<span className={styles.badge}>{row.badge}</span></> : row.label}
+      label={row.badge ? <BadgedLabel label={row.label} badge={row.badge} badgeClassName={styles.badge} /> : row.label}
       value={row.switched === undefined ? undefined : <PhoneSheetSwitch on={row.switched} />}
       onPress={() => { if (row.submenu) setStack([row.submenu]); else row.run(); }}
       data={{ "data-block-menu-item": "", "data-block-sheet-row": row.id }} />
@@ -108,7 +109,7 @@ export function BlockActionPhoneSheet({ typeLabel, groups, source, panel, footer
       ? <span className={`${editorStyles.colorSwatch} ${styles.swatch}`} data-color={item.backgroundDefault ? "default_background" : item.color}
         style={item.color.endsWith("_background") ? { color: `var(--c-${item.color.replace(/_background$/u, "")})` } : undefined}>
         {item.color.endsWith("_background") || item.backgroundDefault ? null : "A"}</span>
-      : blockSubmenuGlyph(item, own?.activeType ?? "mixed");
+      : blockSubmenuGlyph(item);
     return (
       <PhoneSheetRow key={item.id} icon={glyph ?? undefined} label={item.label} more={Boolean(item.turn?.placeIn || item.entry?.opens)}
         // A color or an alignment chosen now shows no tick, as the menu's.

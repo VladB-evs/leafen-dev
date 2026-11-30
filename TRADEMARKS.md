@@ -26,8 +26,8 @@ maintainer. When in doubt, ask at hello@leafen.org.
   itself under Leafen's name or logo. Official templates are listed in the
   repository; others say "for Leafen", not "Leafen".
 - Using the logo in your product's interface, or selling things that carry it.
-- Calling yourself an official, certified or authorized Leafen partner,
-  distributor or build.
+- Calling yourself a Leafen ambassador, or an official, certified or
+  authorized Leafen partner, distributor or build.
 
 ## Leafen and Notion
 

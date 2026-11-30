@@ -12,7 +12,8 @@
     "content": "सामग्री",
     "search": "शोध"
   },
-  "activeMembersChart": "दररोज सक्रिय सदस्य; आज {{count}}",
+  "activeMembersChart_one": "दररोजचे सक्रिय सदस्य; आज {{count}}",
+  "activeMembersChart_other": "दररोजचे सक्रिय सदस्य; आज {{count}}",
   "activeMembersOverTime": "कालानुसार सक्रिय सदस्य",
   "engagement": "वापरकर्ता सहभाग",
   "activeMembersCount_one": "{{count}} सक्रिय सदस्य",

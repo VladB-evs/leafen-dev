@@ -11,6 +11,7 @@ import styles from "./PageHistoryRestorePanel.module.css";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { untitledPageDisplayTitle } from "../lib/pageTitle";
 import { plainTitleOf } from "@/lib/closedMentions";
+import { dataSourceDisplayTitle } from "./editor/databaseTitles";
 
 // Notion lists its comments and reactions as restored, and its restore
 // removes those added after the version; Leafen's keeps every comment and
@@ -22,6 +23,24 @@ const restoredItems = [
 ] as const;
 
 const keptItems = [{ key: "comments", icon: CommentIcon }] as const;
+
+/**
+ * What the restore names of a page's databases: each source of its own of a
+ * database of several, by its name, and any other database as one, as
+ * Notion's names and counts them (seen 2026-11-30 in two tabs: a database of
+ * two sources beside one of one is "데이터베이스 3개", each source by its name).
+ * A source it links from another database is neither named nor counted.
+ */
+function restoreEntries(databases: readonly PageHistoryDatabase[]) {
+  return databases.flatMap((database) => {
+    const own = (database.sources ?? []).filter((source) => !source.linked);
+    return own.length > 1
+      ? own.map((source) => ({
+        key: `${database.blockId}:${source.dataSourceId}`, title: dataSourceDisplayTitle(plainTitleOf(source), database.sources?.length),
+      }))
+      : [{ key: database.blockId, title: plainTitleOf(database) || untitledPageDisplayTitle("database") }];
+  });
+}
 
 function RestoreItems({ items }: { items: readonly { key: string; icon: typeof FileText }[] }) {
   const { t } = useTranslation("updatesPanel");
@@ -94,12 +113,16 @@ export function PageHistoryRestorePanel({
 }) {
   const { t } = useTranslation(["updatesPanel", "common"]);
   const titleId = useId();
-  // The option is for the databases the restore would change; one the
-  // version left as it is now is only kept, as Notion's (seen 2026-11-07). A
-  // linked view is neither counted nor named among them, as Notion's (seen
-  // 2026-11-25 twice): it stays as it is now without them.
+  // The option is offered when a database reads otherwise now, and is then
+  // for all of them: it counts and restores each, those the version left as
+  // they are too, and leaves none among those kept, as Notion's (seen
+  // 2026-11-30 in two tabs: one database changed of two, both counted and
+  // listed as restored; none changed, no option, both kept). A linked view is
+  // neither counted nor named among them, as Notion's (seen 2026-11-25
+  // twice): it stays as it is now without them.
   const countable = databases.filter((database) => !database.linked);
-  const changed = countable.filter((database) => !database.unchanged);
+  const offered = countable.some((database) => !database.unchanged);
+  const count = restoreEntries(countable).length;
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreRef = useRef<HTMLButtonElement>(null);
 
@@ -130,7 +153,7 @@ export function PageHistoryRestorePanel({
           <header className={styles.historyRestoreHead}>
             <h2 id={titleId} className={styles.historyRestoreTitle}>
               <Trans t={t} i18nKey="updatesPanel:versions.restorePage"
-                values={{ title: pageTitle || untitledPageDisplayTitle(page) }}
+                values={{ title: pageTitle || t("common:labels.untitled") }}
                 components={{ name: <strong /> }} />
             </h2>
             <p className={styles.historyRestoreTime}>
@@ -167,12 +190,12 @@ export function PageHistoryRestorePanel({
               </>
             ) : null) : (
               <>
-                {changed.length > 0 ? <>
+                {offered ? <>
                 <h3 className={styles.historyRestoreHeading}>{t("updatesPanel:versions.restoreOptions")}</h3>
                 <label className={styles.historyRestoreOption}>
                   <span className={styles.historyRestoreOptionText}>
                     <span className={styles.historyRestoreOptionQuestion}>
-                      {t("updatesPanel:versions.restoreDatabases", { count: changed.length })}
+                      {t("updatesPanel:versions.restoreDatabases", { count })}
                     </span>
                     <span className={styles.historyRestoreOptionHint}>{t("updatesPanel:versions.restoreDatabasesHint")}</span>
                   </span>
@@ -187,23 +210,22 @@ export function PageHistoryRestorePanel({
                 </> : null}
                 {/* Kept, all of them; restored, the version's go back and those
                     made since leave the page, as Notion's lists them (seen
-                    2026-11-06), and those the restore would not change stay.
-                    What stays always holds the comments and reactions, over
-                    any databases kept. */}
-                {(restoreDatabases && changed.length > 0
-                  ? [["restored", changed.filter((database) => !database.later)], ["removed", changed.filter((database) => database.later)],
-                    ["kept", countable.filter((database) => database.unchanged)]] as const
-                  : [["kept", countable]] as const
+                    2026-11-06). What stays always holds the comments and
+                    reactions, over any databases kept. */}
+                {(restoreDatabases && offered
+                  ? [["restored", restoreEntries(countable.filter((database) => !database.later))],
+                    ["removed", restoreEntries(countable.filter((database) => database.later))], ["kept", []]] as const
+                  : [["kept", restoreEntries(countable)]] as const
                 ).filter(([kind, listed]) => kind === "kept" || listed.length > 0).map(([kind, listed]) => (
                   <section key={kind} role="group" aria-label={t(`updatesPanel:versions.${kind}Items`)} data-page-history-restore-group={kind}>
                     <h3 className={styles.historyRestoreHeading}>{t(`updatesPanel:versions.${kind}Items`)}</h3>
                     {kind === "removed" ? <p className={styles.historyRestoreOptionHint}>{t("updatesPanel:versions.removedItemsHint")}</p> : null}
                     {kind === "kept" ? <RestoreItems items={keptItems} /> : null}
                     {listed.length > 0 ? <ul className={styles.historyRestoreDatabases} data-page-history-databases={kind}>
-                      {listed.map((database) => (
-                        <li key={database.blockId}>
+                      {listed.map((entry) => (
+                        <li key={entry.key}>
                           <DatabaseCylinderIcon size="regular" aria-hidden="true" />
-                          <span>{plainTitleOf(database) || untitledPageDisplayTitle("database")}</span>
+                          <span>{entry.title}</span>
                         </li>
                       ))}
                     </ul> : null}
@@ -217,8 +239,8 @@ export function PageHistoryRestorePanel({
                 2026-11-06). */}
             <div className={styles.historyRestoreCardsSlot}>
               <PageHistoryRestoreCards
-                current={{ page, title: plainTitleOf(page) || untitledPageDisplayTitle(page), time: currentTime }}
-                version={{ page: { ...versionIcon, workspaceId: page.workspaceId }, title: pageTitle || untitledPageDisplayTitle(page), time: timeLabel }} />
+                current={{ page, title: plainTitleOf(page) || t("common:labels.untitled"), time: currentTime }}
+                version={{ page: { ...versionIcon, workspaceId: page.workspaceId }, title: pageTitle || t("common:labels.untitled"), time: timeLabel }} />
             </div>
             </div>
           </div>

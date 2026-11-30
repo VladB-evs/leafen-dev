@@ -1,0 +1,18 @@
+/* The checkbox's own box, taking no room beyond it, so the place that holds
+   it lays it out as before; it carries the ten-second note, which starts at
+   the box rather than ending there as a wider control's does (a box is at
+   the start of its row, and a note ending at it would run out to its left;
+   a switch is at the end of its row, and keeps the note ending at it).
+   Doubled, so a row's rule for its own spans (".row > span" growing to fill
+   it) doesn't take the box for one of them. */
+.box.box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.box[data-waiting-note]:not([data-look="switch"])::after {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  text-align: start;
+}

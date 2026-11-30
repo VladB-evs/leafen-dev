@@ -7,14 +7,15 @@ import (
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
-// The blocks of a page's body whose lines are names: its sub-pages' titles,
-// a wiki home's links to its pages, and the databases it holds. They are
+// The blocks of a page's body whose lines are not text of their own: its
+// sub-pages' titles, a wiki home's links to its pages, the databases it
+// holds by their names, and its simple tables' rows by their cells. They are
 // lines of its search text where their blocks stand, a page's
 // (searchPageIndexed) and a database page's alike (appendSearchRowPageBody).
 
 // searchChildLine is a sub-page block's line of its page: the sub-page's
-// title, and the sub-page, which may live elsewhere; a database's name, with
-// no page.
+// title, and the sub-page, which may live elsewhere; a database's name or a
+// table row's cells, with no page.
 type searchChildLine struct {
 	Title  string
 	PageID string
@@ -78,6 +79,15 @@ func searchPageChildLines(app core.App, pageID string) ([]string, map[string]sea
 	}
 	for id, title := range databases {
 		lines[id] = searchChildLine{Title: title}
+		named = append(named, id)
+	}
+	// And a simple table's row by its cells (workspace_search_table_lines.go).
+	rows, err := searchTableRowLines(app, pageID, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	for id, line := range rows {
+		lines[id] = searchChildLine{Title: line}
 		named = append(named, id)
 	}
 	return named, lines, nil

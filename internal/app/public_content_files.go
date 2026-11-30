@@ -6,23 +6,16 @@ import (
 	"strings"
 	"time"
 
-	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
 
 // Published pages show their images, covers, icons and files to visitors,
 // as Notion's public pages do. A file is served without a session only
-// while a page the share link or site shows displays it (a block, a
-// database value, a page, row or data source icon, a cover), only while the
-// link is on and unexpired, and only while the workspace's organization
-// allows public sharing and file downloads. A site's own preview image and
-// favicon are served by the same owner.
-
-// publicContentShownPageSQL names the page that shows a referenced file: the
-// page itself, or for a database page the page holding its database.
-const publicContentShownPageSQL = `CASE WHEN [[page]].[[data_source_id]] = '' THEN [[reference]].[[page_id]]
-	ELSE COALESCE((SELECT [[source]].[[page_id]] FROM {{leafen_data_sources}} [[source]]
-		WHERE [[source]].[[id]] = [[page]].[[data_source_id]]), '') END`
+// while what the share link, site or view link shows displays it
+// (public_content_shown_files.go), only while the link is on and unexpired,
+// and only while the workspace's organization allows public sharing and file
+// downloads. A site's own preview image and favicon are served by the same
+// owner.
 
 var publicContentFileOwnerKinds = []string{
 	productFileReferenceOwnerBlock, productFileReferenceOwnerRow,
@@ -33,6 +26,17 @@ var publicContentFileOwnerKinds = []string{
 
 func registerPublicContentFileRoutes(event *core.ServeEvent) {
 	event.Router.GET(apiRoot+"/public-content/{source}/{key}/files/{fileId}", servePublicContentFile)
+	event.Router.GET(apiRoot+publicContentLinkedPdfPath, servePublicLinkedPdf)
+}
+
+// publicContentFileActions are the outbound actions a public page's file
+// reads must be allowed: a view link isn't publishing to the web, so only
+// file downloads decide.
+func publicContentFileActions(source string) []string {
+	if source == publicContentSourceView {
+		return []string{dlpOutboundFileDownloads}
+	}
+	return []string{dlpOutboundPublicSharing, dlpOutboundFileDownloads}
 }
 
 func publicContentFileNotFound(event *core.RequestEvent) error {
@@ -80,12 +84,7 @@ func authorizePublicContentFile(event *core.RequestEvent) (authorization publicV
 	if !visible {
 		return authorization, fileID, nil, false, publicContentFileNotFound(event)
 	}
-	// A view link isn't publishing to the web, so only file downloads decide.
-	dlpActions = []string{dlpOutboundPublicSharing, dlpOutboundFileDownloads}
-	if event.Request.PathValue("source") == publicContentSourceView {
-		dlpActions = []string{dlpOutboundFileDownloads}
-	}
-	return authorization, fileID, dlpActions, true, nil
+	return authorization, fileID, publicContentFileActions(event.Request.PathValue("source")), true, nil
 }
 
 // authorizePublicContentLink reads the share link, site or view link a
@@ -101,52 +100,6 @@ func authorizePublicContentLink(app core.App, source, key string, now time.Time)
 		return authorizeViewLinkFiles(app, key, now)
 	}
 	return publicVisibilityAuthorization{}, errPublicVisibilityNotFound
-}
-
-// publicContentFileVisible reports whether a page the authority shows (its
-// root, a page of its complete graph, or a published page its page links
-// reach) displays the file.
-func publicContentFileVisible(
-	app core.App, authorization publicVisibilityAuthorization, fileID string, now time.Time,
-) (bool, error) {
-	params := dbx.Params{
-		"fileId": fileID, "workspaceId": authorization.WorkspaceID,
-		"ownerId": authorization.Workspace.GetString("owner"), "linkId": authorization.AuthorityID,
-		"rootPageId": authorization.RootPageID, "sourceRevision": authorization.SourceRevision,
-	}
-	kinds := make([]string, 0, len(publicContentFileOwnerKinds))
-	for index, kind := range publicContentFileOwnerKinds {
-		name := "kind" + string(rune('a'+index))
-		params[name] = kind
-		kinds = append(kinds, "{:"+name+"}")
-	}
-	found := 0
-	// The file's references are found by the file and each one's page by its
-	// id; workspace, owner and flags are read after (+), or SQLite reads the
-	// workspace's every page and reference.
-	err := app.DB().NewQuery(`
-		SELECT COUNT(*) FROM (
-			SELECT 1 FROM {{leafen_file_references}} [[reference]]
-			JOIN {{leafen_pages}} [[page]] ON [[page]].[[id]] = [[reference]].[[page_id]]
-			WHERE [[reference]].[[file_id]] = {:fileId} AND +[[reference]].[[workspace_id]] = {:workspaceId}
-				AND [[reference]].[[owner_kind]] IN (` + joinSQL(kinds) + `)
-				AND +[[page]].[[workspace]] = {:workspaceId} AND +[[page]].[[owner]] = {:ownerId}
-				AND +[[page]].[[in_trash]] = 0 AND +[[page]].[[notion_import_staging]] = 0
-				AND ((` + publicContentShownPageSQL + `) = {:rootPageId} OR EXISTS (
-					SELECT 1 FROM {{leafen_public_share_graph_memberships}} [[membership]]
-					WHERE [[membership]].[[share_link_id]] = {:linkId}
-						AND [[membership]].[[page_id]] = (` + publicContentShownPageSQL + `)
-						AND [[membership]].[[root_page_id]] = {:rootPageId}
-						AND [[membership]].[[source_revision]] = {:sourceRevision}
-						AND [[membership]].[[state]] = 'complete'
-				))
-			LIMIT 1
-		)
-	`).Bind(params).Row(&found)
-	if err != nil || found > 0 {
-		return found > 0, err
-	}
-	return publicContentLinkedFileVisible(app, authorization, fileID, publicContentFileOwnerKinds, now)
 }
 
 // servePublicProductFile serves a workspace file to a visitor: never for a

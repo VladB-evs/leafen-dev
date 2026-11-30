@@ -34,6 +34,7 @@ import { randomUUID } from "@/lib/browserCrypto";
 import { fetchRuntimeConfig, subscribeRuntimeConfig } from "@/lib/runtimeConfigService";
 import { serverOrigin } from "@/lib/serverOrigin";
 import { imeComposing } from "@/lib/fieldKeyBoundary";
+import { appScreenContext } from "@/lib/leafenAppWords";
 
 // An installed app's screen (docs/app-platform.md 4): Leafen draws the bar
 // that names the app and holds the app in a frame with no origin of its own.
@@ -216,13 +217,14 @@ export default function AppHost({ slug, subpath }: { slug: string; subpath: stri
         pushRoute(`/apps/${slug}${next ? `/${next}` : ""}`);
       },
       notice: (message) => pages?.onStatus?.(message, "default"),
+      frame: () => frameRef.current,
     });
     return bridgeAppFrame({
       frame: frameRef, nonce: nonceRef.current, port: portRef, answer, onReady: onChannelReady, onHello: onChannelOpened, onFlood: () => setFlooded(true),
       // Opening it again finds out why, and says so in place of the frame.
       onGone: () => setAttempt((value) => value + 1),
       context: () => ({ locale: i18n.language, theme: appFrameTheme(), path: appPlace(pathRef.current), homeUrl: app.homeUrl,
-        app: { slug: app.slug, version: app.version }, place: "page", ...(app.administrator ? { administrator: true } : {}) }),
+        app: { slug: app.slug, version: app.version }, place: "page", ...(app.administrator ? { administrator: true } : {}), ...appScreenContext(app) }),
     });
     // The channel lives as long as this app's frame.
     // eslint-disable-next-line react-hooks/exhaustive-deps

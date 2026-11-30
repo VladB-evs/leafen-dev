@@ -15,6 +15,7 @@ import dialog from "./CustomEmojiAddDialog.module.css";
 import styles from "./PageIconPicker.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 import { focusOpenedField } from "@/components/editor/openedFieldCaret";
+import { PageIconLinkStart, PageIconPickedPhoneActions, pageIconUploadPhone } from "./PageIconUploadPhone";
 
 type Picked = { file: File; url: string } | { link: string; url: string };
 
@@ -25,9 +26,13 @@ type Picked = { file: File; url: string } | { link: string; url: string };
  * "워크스페이스 이모지 라이브러리에 추가" (off to start; on, it asks the
  * emoji's name, the file's to start with) and "뒤로"·"저장". Saved, the
  * picture is the icon — as a new workspace emoji where that was ticked.
+ * On a phone's card, a link field in place of the ⌘V line and the blue
+ * "저장" over "뒤로" (PageIconUploadPhone).
  */
-export function PageIconUploadPanel({ uploadTarget, canUpload, onPickImage, onPickCustomEmoji, onAddedToLibrary, onCancel }: {
+export function PageIconUploadPanel({ uploadTarget, canUpload, phone = false, onPickImage, onPickCustomEmoji, onAddedToLibrary, onCancel }: {
   uploadTarget?: WorkspaceFileTarget;
+  /** A phone's card: its link field and its own buttons (PageIconUploadPhone). */
+  phone?: boolean;
   canUpload: boolean;
   onPickImage: (value: string) => void;
   onPickCustomEmoji?: (emoji: WorkspaceCustomEmoji) => void;
@@ -49,7 +54,7 @@ export function PageIconUploadPanel({ uploadTarget, canUpload, onPickImage, onPi
   const abortRef = useRef<AbortController | null>(null);
   const workspaceId = canUpload ? uploadTarget?.workspaceId : undefined;
   const { canAdd } = useWorkspaceCustomEmojis(workspaceId, 0);
-  const offerLibrary = Boolean(workspaceId && canAdd && onPickCustomEmoji);
+  const offerLibrary = Boolean(workspaceId && canAdd && onPickCustomEmoji) && !phone;
   const mod = primaryKeyName();
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -144,6 +149,26 @@ export function PageIconUploadPanel({ uploadTarget, canUpload, onPickImage, onPi
       }} />
   ) : null;
 
+  const panelClass = phone ? `${styles.uploadPanel} ${pageIconUploadPhone.panel}` : styles.uploadPanel;
+  // A phone's picture is 22px, the plate 50 high (Notion's iPhone, seen 2026-11-29 at 402).
+  if (!picked && phone) return (
+    <div className={panelClass} data-icon-panel>
+      {canUpload ? (
+        <div className={dialog.drop}>
+          <button type="button" className={dialog.upload} onClick={() => fileRef.current?.click()} data-icon-upload>
+            <ImageIcon size="wide" aria-hidden="true" />{t("custom.add.upload")}
+          </button>
+        </div>
+      ) : null}
+      {fileInput}
+      <PageIconLinkStart afterUpload={canUpload} onNext={(link) => {
+        setPicked({ link, url: link });
+        setName("");
+        setError("");
+      }} />
+    </div>
+  );
+
   if (!picked) return (
     <div className={styles.uploadPanel} data-icon-panel>
       {canUpload ? (
@@ -154,7 +179,7 @@ export function PageIconUploadPanel({ uploadTarget, canUpload, onPickImage, onPi
         </div>
       ) : null}
       {fileInput}
-      <div className={styles.uploadHint}>{t(canUpload ? "custom.pasteHint" : "custom.pasteLinkHint", { mod })}</div>
+      <div className={styles.uploadHint} data-key-hint>{t(canUpload ? "custom.pasteHint" : "custom.pasteLinkHint", { mod })}</div>
       <div className={dialog.actions}>
         <button type="button" className={dialog.cancel} onClick={onCancel}>{t("custom.add.cancel")}</button>
         <button type="button" className={dialog.save} disabled>{t("custom.add.save")}</button>
@@ -163,7 +188,7 @@ export function PageIconUploadPanel({ uploadTarget, canUpload, onPickImage, onPi
   );
 
   return (
-    <div className={styles.uploadPanel} data-icon-panel>
+    <div className={panelClass} data-icon-panel>
       <CustomEmojiPreview src={picked.url} large />
       {offerLibrary ? (
         <label className={styles.libraryCheck} htmlFor={checkId}>
@@ -189,11 +214,15 @@ export function PageIconUploadPanel({ uploadTarget, canUpload, onPickImage, onPi
       ) : null}
       {error ? <div className={dialog.error} role="alert">{error}</div>
         : waitingNote ? <div className={dialog.error} role="status" data-write-uncertain="">{waitingNote}</div> : null}
-      <div className={dialog.actions}>
-        <button type="button" className={dialog.cancel} onClick={back}>{t("custom.back")}</button>
-        <button type="button" className={dialog.save} disabled={saving || (toLibrary && !name.trim())} aria-busy={saving}
-          onClick={() => void save()}>{t("custom.add.save")}</button>
-      </div>
+      {phone ? (
+        <PageIconPickedPhoneActions saving={saving} saveDisabled={saving} onSave={() => void save()} onBack={back} />
+      ) : (
+        <div className={dialog.actions}>
+          <button type="button" className={dialog.cancel} onClick={back}>{t("custom.back")}</button>
+          <button type="button" className={dialog.save} disabled={saving || (toLibrary && !name.trim())} aria-busy={saving}
+            onClick={() => void save()}>{t("custom.add.save")}</button>
+        </div>
+      )}
     </div>
   );
 }

@@ -260,7 +260,8 @@ func resetAccountPasswordFromCommand(app core.App, email, password string, twoSt
 		if err := markAccountPasswordKnown(txApp, current.Id); err != nil {
 			return err
 		}
-		if ended, err = revokeAllBrowserSessionsCount(txApp, current.Id); err != nil {
+		// Every way in ends, its AI connections too (account_access_end.go).
+		if ended, err = endAccountAccess(txApp, current.Id); err != nil {
 			return err
 		}
 		// No account issued it; the audit log says the command line did.
@@ -268,10 +269,9 @@ func resetAccountPasswordFromCommand(app core.App, email, password string, twoSt
 			return err
 		}
 		if twoStepOff {
-			for _, table := range []string{authMFAChallengesTable, authMFARecoveryCodesTable, authMFAFactorsTable} {
-				if _, err := txApp.DB().Delete(table, dbx.HashExp{"owner_id": current.Id}).Execute(); err != nil {
-					return err
-				}
+			// As an administrator turns it off on the server's screen (administrator_account_two_step.go).
+			if err := turnOffAccountTwoStep(txApp, current.Id); err != nil {
+				return err
 			}
 		}
 		now := time.Now().UTC().UnixMilli()

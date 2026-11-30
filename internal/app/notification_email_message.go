@@ -75,9 +75,22 @@ func notificationEmailActor(language string, actors map[string]string, actorID s
 		return name
 	}
 	if language == accountLanguageKo {
-		return "누군가"
+		return koreanUnnamedActor
 	}
 	return "Someone"
+}
+
+// koreanUnnamedActor names, in a Korean notice, someone Leafen can't name.
+const koreanUnnamedActor = "누군가"
+
+// koreanNoticeSubject is a notice's actor as the subject of its Korean line,
+// as the inbox says it (koreanActorSubject on screen): "〈name〉님이", and
+// one Leafen can't name "누군가가".
+func koreanNoticeSubject(actor string) string {
+	if actor == "" || actor == koreanUnnamedActor {
+		return koreanUnnamedActor + "가"
+	}
+	return actor + "님이"
 }
 
 // untitledNotificationPageTitle names an untitled page in a message as the
@@ -148,39 +161,29 @@ func notificationEmailHeadline(language string, item storedNotificationEmailItem
 		plain = strings.Trim(title, "“”")
 	}
 	switch {
+	// A suggested edit's notice says so (suggestion_thread_words.go).
+	case item.Suggestion != nil && (item.Kind == "comment" || item.Kind == "mention"):
+		return suggestionNoticeHeadline(language, actor, title)
 	// An automation left unnamed is its maker's, as the inbox reads it.
 	case strings.HasPrefix(item.ActivityKey, "automation-notification:") && item.Title == "" && item.ActorID != "" && language == accountLanguageKo:
+		if actor == koreanUnnamedActor {
+			return "자동화 알림: " + actor + "의 자동화 기능"
+		}
 		return "자동화 알림: " + actor + "님의 자동화 기능"
 	case strings.HasPrefix(item.ActivityKey, "automation-notification:") && item.Title == "" && item.ActorID != "":
 		return "Automation: " + actor + "’s automation"
-	case strings.HasPrefix(item.ActivityKey, teamspaceJoinRequestActivityPrefix) && language == accountLanguageKo:
-		return actor + "님이 " + title + " 팀스페이스 참가를 요청했습니다"
-	case strings.HasPrefix(item.ActivityKey, teamspaceJoinRequestActivityPrefix):
-		return actor + " asked to join the " + title + " teamspace"
-	case strings.HasPrefix(item.ActivityKey, teamspaceJoinApprovedActivityPrefix) && language == accountLanguageKo:
-		return actor + "님이 " + title + " 팀스페이스 참가를 승인했습니다"
-	case strings.HasPrefix(item.ActivityKey, teamspaceJoinApprovedActivityPrefix):
-		return actor + " approved your request to join the " + title + " teamspace"
-	case strings.HasPrefix(item.ActivityKey, workspaceMemberAddedActivityPrefix) && language == accountLanguageKo:
-		return actor + "님이 회원님을 " + quotedEmailWorkspaceName(language, item.Title) + "에 추가했습니다"
-	case strings.HasPrefix(item.ActivityKey, workspaceMemberAddedActivityPrefix):
-		return actor + " added you to " + quotedEmailWorkspaceName(language, item.Title)
-	case strings.HasPrefix(item.ActivityKey, pagePermissionNoticePrefix) && language == accountLanguageKo:
-		return actor + "님이 " + title + "의 권한을 업데이트했습니다"
-	case strings.HasPrefix(item.ActivityKey, pagePermissionNoticePrefix):
-		return actor + " updated permission for " + title
 	case item.Kind == "system":
-		return systemNoticeHeadline(language, item.ActivityKey, title, plain)
+		return systemNoticeHeadline(language, item.ActivityKey, systemNoticeSubject{Actor: actor, Quoted: title, Plain: plain, Name: item.Title})
 	case language == accountLanguageKo && item.Kind == "mention":
-		return actor + "님이 " + title + "에서 회원님을 멘션했습니다"
+		return koreanNoticeSubject(actor) + " " + title + "에서 회원님을 멘션했습니다"
 	case language == accountLanguageKo && item.Kind == "page_edit":
-		return actor + "님이 " + title + " 페이지를 업데이트했습니다"
+		return koreanNoticeSubject(actor) + " " + title + " 페이지를 업데이트했습니다"
 	case language == accountLanguageKo && item.Kind == "reminder":
 		return "리마인더: " + plain
 	case language == accountLanguageKo && item.Kind == "invite":
-		return actor + "님이 " + title + "에 회원님을 초대했습니다"
+		return koreanNoticeSubject(actor) + " " + title + "에 회원님을 초대했습니다"
 	case language == accountLanguageKo && item.Kind == "access_request":
-		return actor + "님이 " + title + "에 대한 액세스를 요청했습니다"
+		return koreanNoticeSubject(actor) + " " + title + "에 대한 액세스를 요청했습니다"
 	case item.Kind == "access_request":
 		return actor + " requested access to " + title
 	case item.Kind == "invite":
@@ -190,53 +193,12 @@ func notificationEmailHeadline(language string, item storedNotificationEmailItem
 	case item.Kind == "reminder":
 		return "Reminder: " + plain
 	case language == accountLanguageKo:
-		return actor + "님이 " + title + "에 댓글을 남겼습니다"
+		return koreanNoticeSubject(actor) + " " + title + "에 댓글을 남겼습니다"
 	case item.Kind == "mention":
 		return actor + " mentioned you in " + title
 	default:
 		return actor + " commented in " + title
 	}
-}
-
-// systemNoticeHeadline words a notice Leafen itself sends, by what it is
-// about; one it has no words for reads as its title.
-func systemNoticeHeadline(language, activityKey, title, plain string) string {
-	ko := language == accountLanguageKo
-	switch {
-	case strings.HasPrefix(activityKey, "app-revoked:") && ko:
-		return title + " 앱이 목록에서 삭제되어 중지되었습니다"
-	case strings.HasPrefix(activityKey, "app-revoked:"):
-		return title + " was revoked by its catalog and stopped"
-	case strings.HasPrefix(activityKey, "app-stopped:") && ko:
-		return title + " 앱이 예산을 계속 초과해 중지되었습니다"
-	case strings.HasPrefix(activityKey, "app-stopped:"):
-		return title + " kept going over its budget and stopped"
-	case strings.HasPrefix(activityKey, appRequestNoticeKind) && ko:
-		return title + " 앱 설치 요청"
-	case strings.HasPrefix(activityKey, appRequestNoticeKind):
-		return "Request for " + title
-	case strings.HasPrefix(activityKey, "app-request-approved:") && ko:
-		return "이제 " + title + " 앱을 사용할 수 있습니다"
-	case strings.HasPrefix(activityKey, "app-request-approved:"):
-		return "You can now use " + title
-	case strings.HasPrefix(activityKey, "app-request-declined:") && ko:
-		return title + " 앱 요청이 거부되었습니다"
-	case strings.HasPrefix(activityKey, "app-request-declined:"):
-		return "Your request for " + title + " was declined"
-	case strings.HasPrefix(activityKey, "app-notice:") && ko:
-		return title + " 앱의 알림"
-	case strings.HasPrefix(activityKey, "app-notice:"):
-		return "Notice from " + title
-	case strings.HasPrefix(activityKey, deadlineActivityPrefix) && ko:
-		return "놓치면 안 되는 기한: " + plain
-	case strings.HasPrefix(activityKey, deadlineActivityPrefix):
-		return "A deadline you can’t miss: " + plain
-	case strings.HasPrefix(activityKey, "automation-notification:") && ko:
-		return "자동화 알림: " + plain
-	case strings.HasPrefix(activityKey, "automation-notification:"):
-		return "Automation: " + plain
-	}
-	return plain
 }
 
 // buildNotificationEmail writes one plain-text message for a person's
@@ -267,6 +229,10 @@ func buildNotificationEmail(
 		body.WriteString(notificationEmailHeadline(language, item, notificationEmailItemActor(language, actors, item)))
 		body.WriteString("\r\n")
 		preview := notificationEmailLine(item.Preview, notificationEmailPreviewRunes)
+		// Leafen's own notice whose line is names spells them out in full.
+		if line := systemNoticeLine(language, item.ActivityKey, item.Preview); item.Kind == "system" && line != item.Preview {
+			preview = line
+		}
 		if item.Kind == "invite" {
 			preview = strings.ReplaceAll(strings.ReplaceAll(item.Preview, "\r\n", "\n"), "\r", "\n")
 			preview = inviteMessageQuoted(item.Kind, strings.ReplaceAll(preview, "\n", "\r\n  "))

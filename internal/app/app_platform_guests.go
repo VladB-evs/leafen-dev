@@ -69,7 +69,8 @@ func appGuestsEnabled(app core.App, installID string) bool {
 }
 
 // makeAppGuestLink makes a link to one of the app's guest rooms in the
-// organization the person's token was opened for.
+// organization named: the one the app's token was opened for, or the one a
+// person's key reaches the app in.
 func makeAppGuestLink(app core.App, install storedAppInstall, manifest appManifest, tenancy, personID, room string, minutes int, origin string) (appGuestLinkMade, error) {
 	switch {
 	case manifest.Guests == nil:
@@ -95,7 +96,7 @@ func makeAppGuestLink(app core.App, install storedAppInstall, manifest appManife
 	}); err != nil {
 		return appGuestLinkMade{}, err
 	}
-	return appGuestLinkMade{URL: origin + "/app-guest#token=" + token, ExpiresAt: expires.UnixMilli()}, nil
+	return appGuestLinkMade{ID: linkID, URL: origin + "/app-guest#token=" + token, ExpiresAt: expires.UnixMilli()}, nil
 }
 
 // openAppGuestSession turns a link's token into a guest session, unless the
@@ -197,6 +198,12 @@ func loadAppGuests(app core.App, install storedAppInstall, manifest appManifest)
 // loadAppGuestLinks is a window of the app's links that are still open — not
 // run out or revoked — newest first, from after on.
 func loadAppGuestLinks(app core.App, installID string, after timeIDCursor) ([]appGuestLinkWire, string, error) {
+	return loadAppGuestLinksMadeBy(app, installID, "", after)
+}
+
+// loadAppGuestLinksMadeBy is loadAppGuestLinks for those a person made, all
+// of them for "".
+func loadAppGuestLinksMadeBy(app core.App, installID, maker string, after timeIDCursor) ([]appGuestLinkWire, string, error) {
 	rows := []struct {
 		ID        string `db:"id"`
 		Room      string `db:"room"`
@@ -208,9 +215,10 @@ func loadAppGuestLinks(app core.App, installID string, after timeIDCursor) ([]ap
 			[[link]].[[expires_at]]
 		FROM {{leafen_app_guest_links}} [[link]] LEFT JOIN {{users}} [[user]] ON [[user]].[[id]] = [[link]].[[created_by]]
 		WHERE [[link]].[[install_id]] = {:install} AND [[link]].[[expires_at]] > {:now} AND [[link]].[[revoked_at]] = 0
+			AND ({:maker} = '' OR [[link]].[[created_by]] = {:maker})
 			AND ({:afterId} = '' OR [[link]].[[created]] < {:afterAt} OR ([[link]].[[created]] = {:afterAt} AND [[link]].[[id]] > {:afterId}))
 		ORDER BY [[link]].[[created]] DESC, [[link]].[[id]] LIMIT {:limit}`).
-		Bind(dbx.Params{"install": installID, "now": time.Now().UnixMilli(), "afterAt": after.At, "afterId": after.ID,
+		Bind(dbx.Params{"install": installID, "maker": maker, "now": time.Now().UnixMilli(), "afterAt": after.At, "afterId": after.ID,
 			"limit": appGuestLinksPerWindow + 1}).All(&rows); err != nil {
 		return nil, "", err
 	}
@@ -230,6 +238,11 @@ func registerAppGuestRoutes(event *core.ServeEvent) {
 	event.Router.PUT(apiRoot+appPlatformGuestsSetPath, guestsAdminRoute(true)).Bind(limit)
 	event.Router.POST(apiRoot+appPlatformGuestLinkRevokePath, revokeAppGuestLinkRoute).Bind(limit)
 	event.Router.POST(apiRoot+appPlatformGuestLinkMakePath, makeAppGuestLinkRoute).Bind(limit)
+	event.Router.POST(apiRoot+appPlatformMyGuestLinkMakePath, makeMyAppGuestLinkRoute).Bind(limit)
+	event.Router.GET(apiRoot+appPlatformMyGuestLinksPath, myAppGuestLinksRoute)
+	event.Router.DELETE(apiRoot+appPlatformMyGuestLinkRevokePath, revokeMyAppGuestLinkRoute)
+	event.Router.GET(apiRoot+appPlatformMyGuestsPath, myAppGuestsRoute)
+	event.Router.POST(apiRoot+appPlatformMyGuestReportPath, reportMyAppGuestRoute).Bind(limit)
 	event.Router.POST(apiRoot+appPlatformGuestReportPath, reportAppGuestRoute).Bind(limit)
 	event.Router.POST(apiRoot+appPlatformGuestSessionPath, openAppGuestSessionRoute).Bind(apis.BodyLimit(4096))
 	event.Router.POST(apiRoot+appPlatformGuestRoomTicketPath, guestRoomTicketRoute).Bind(limit)
@@ -299,6 +312,11 @@ func revokeAppGuestLinkRoute(event *core.RequestEvent) error {
 		return appPlatformFailure(event, err)
 	}
 	linkID := event.Request.PathValue("linkId")
+	// Its guests are let out at once, as the screen's confirmation says: a
+	// key's call asks its person once the app is found (user_key_acting_ask.go).
+	if asked, err := askBeforeActing(event); asked {
+		return err
+	}
 	revoked := false
 	err = event.App.RunInTransaction(func(tx core.App) error {
 		result, err := tx.DB().NewQuery(`UPDATE {{leafen_app_guest_links}} SET [[revoked_at]] = {:now}

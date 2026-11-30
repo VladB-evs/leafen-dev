@@ -4,6 +4,7 @@
   "roleDescription": "mapa",
   "zoomIn": "Palakihin",
   "zoomOut": "Paliitin",
-  "pinLimit": "Ipinapakita ang unang {{shown}} sa {{count}} na lugar",
+  "pinLimit_one": "Ipinapakita ang unang {{shown}} sa {{count}} lugar",
+  "pinLimit_other": "Ipinapakita ang unang {{shown}} sa {{count}} lugar",
   "naturalEarth": "Likas na Daigdig"
 }

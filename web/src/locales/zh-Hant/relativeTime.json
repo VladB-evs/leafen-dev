@@ -13,12 +13,12 @@
   "hoursAgo_other": "{{count}} 小時前",
   "daysAgo_other": "{{count}} 天前",
   "now": "剛剛發生",
-  "minutesShort": "{{count}} 分鐘",
-  "hoursShort": "{{count}} 小時",
-  "daysShort": "{{count}} 天",
+  "minutesShort_other": "{{count}} 分鐘",
+  "hoursShort_other": "{{count}} 小時",
+  "daysShort_other": "{{count}} 天",
   "createdAt": "已建立 {{date}}",
-  "libraryMinutesAgo": "{{count}} 分鐘前",
-  "libraryHoursAgo": "{{count}} 小時前",
-  "libraryDaysAgo": "{{count}} 天前",
-  "libraryWeeksAgo": "{{count}} 週前"
+  "libraryMinutesAgo_other": "{{count}} 分鐘前",
+  "libraryHoursAgo_other": "{{count}} 小時前",
+  "libraryDaysAgo_other": "{{count}} 天前",
+  "libraryWeeksAgo_other": "{{count}} 週前"
 }

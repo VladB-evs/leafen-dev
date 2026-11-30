@@ -3,6 +3,7 @@ import { keepTitlePieces, type MentionTitlePieces } from "./mentionTitlePieces";
 import { markedMentionTitle, onMarkedMentionTitles } from "./markedMentionTitles";
 import { dataSourceMentionName, onDataSourceMentionNames } from "./dataSourceMentionNames";
 import { i18next } from "@/i18n";
+import { activeDateLocale } from "@/lib/i18n";
 import { NOTION_USER_PREFIX, notionUserPlaceholder } from "./notionUserPlaceholder";
 
 export type PersonDirectoryEntry = {
@@ -359,9 +360,8 @@ export function personDistinction(id: string): string | null {
   if (!person.joinedAt || Number.isNaN(joinedDate(person.joinedAt).getTime())) return null;
   const day = joinedDay(person.joinedAt);
   const sameDay = twins.some((other) => other.joinedAt && joinedDay(other.joinedAt) === day);
-  const when = new Intl.DateTimeFormat(i18next.language, sameDay
-    ? { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }
-    : { year: "numeric", month: "long", day: "numeric" }).format(joinedDate(person.joinedAt));
+  const shape: Intl.DateTimeFormatOptions = sameDay ? { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" } : { year: "numeric", month: "long", day: "numeric" };
+  const when = new Intl.DateTimeFormat(activeDateLocale(), shape).format(joinedDate(person.joinedAt));
   return i18next.t("common:personJoined", { when });
 }
 

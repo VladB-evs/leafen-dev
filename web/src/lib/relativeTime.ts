@@ -150,7 +150,7 @@ function libraryAgoWords(key: string, count?: number) {
   if (words === undefined) {
     words = String(i18next.t(`relativeTime:${key}`, count === undefined ? undefined : { count }));
     // Words not loaded yet aren't kept.
-    if (i18next.exists(`relativeTime:${key}`)) agoWords.set(id, words);
+    if (i18next.exists(`relativeTime:${key}`, count === undefined ? undefined : { count })) agoWords.set(id, words);
   }
   return words;
 }
@@ -209,4 +209,36 @@ export function dayLabel(value: string | undefined | null, now = Date.now()): st
     day: "numeric",
     ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: "numeric" }),
   });
+}
+
+// Stands for the time while a sentence is laid out, to find where it goes.
+const TIME_MARK = "";
+// The end of a sentence before the time: what follows it starts the next one.
+const SENTENCE_END = /[.!?。！？](?:\s|$)/gu;
+
+/**
+ * A sentence with how long ago something was said in it ("… hat diese Seite
+ * vor 9 Minuten …"), the time's first letter as the place it stands asks in
+ * the reader's language: small inside the sentence, as Notion's own German
+ * lines write a time they put inside one, capital where the sentence starts
+ * with it ("Только что …"). The words for
+ * a time alone start as a heading does ("Vor 9 Minuten", "Il y a 9 minutes"),
+ * and a translation that took those read "… hat diese Seite Vor 9 Minuten …"
+ * (2026-11-29). A word in capitals ("UTC") and a script without capitals
+ * stay as written. `sentence` lays the sentence out around the time it is given.
+ */
+export function sentenceWithTime(sentence: (time: string) => string, time: string): string {
+  const laid = sentence(TIME_MARK);
+  const at = laid.indexOf(TIME_MARK);
+  if (at < 0 || !time) return sentence(time);
+  const before = laid.slice(0, at);
+  let lastEnd = 0;
+  for (const end of before.matchAll(SENTENCE_END)) lastEnd = (end.index ?? 0) + end[0].length;
+  const starts = !/[\p{L}\p{N}]/u.test(before.slice(lastEnd));
+  const [first = "", second = ""] = Array.from(time);
+  const language = i18next.language || "en";
+  let shaped = time;
+  if (starts && /\p{Ll}/u.test(first)) shaped = first.toLocaleUpperCase(language) + time.slice(first.length);
+  else if (!starts && /\p{Lu}/u.test(first) && !/\p{Lu}/u.test(second)) shaped = first.toLocaleLowerCase(language) + time.slice(first.length);
+  return laid.split(TIME_MARK).join(shaped);
 }

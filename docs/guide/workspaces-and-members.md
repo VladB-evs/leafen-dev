@@ -104,7 +104,7 @@ someone too, and the addition waits for the owner's approval (see
   cancel.
 - **By link** — turn on **Add members via link** at the top of Settings ›
   **People** (it starts off): anyone logged in who opens the link joins as a
-  member at once. Only the workspace's owners see it. **generate a new link**,
+  member at once. Only the workspace owner sees it. **generate a new link**,
   or turning it off, ends the old link; turning it on again makes a new one.
 - **By domain** — Settings › **General** › **Allowed email domains**: people
   whose address is at one of them can join as members.

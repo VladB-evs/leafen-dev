@@ -178,9 +178,10 @@ func findAppRegistration(app core.App, clientID string) (storedAppRegistration, 
 }
 
 // authorizeConnectionWorkspaces checks that a connection's person may still
-// read its workspaces. A guest integration account isn't a member: it holds
-// its one workspace by being installed there, and each page it reads by
-// being shared. A removed account holds nothing.
+// read its workspaces: as a member, or as a guest one their agent reaches
+// (authorizeGuestConnectionWorkspaces). A guest integration account isn't a
+// member: it holds its one workspace by being installed there, and each page
+// it reads by being shared. A removed account holds nothing.
 func authorizeConnectionWorkspaces(app core.App, ownerID string, workspaceIDs []string) error {
 	account, found, err := integrationAccountOf(app, ownerID)
 	if err != nil {
@@ -197,7 +198,7 @@ func authorizeConnectionWorkspaces(app core.App, ownerID string, workspaceIDs []
 			return permissionDenied()
 		}
 	}
-	return authorizeWorkspaceSet(app, ownerID, workspaceIDs, permissionWorkspaceRead)
+	return authorizeGuestConnectionWorkspaces(app, ownerID, workspaceIDs)
 }
 
 func registerWorkspaceAppRoutes(event *core.ServeEvent) {
@@ -310,7 +311,7 @@ func removeWorkspaceApp(event *core.RequestEvent) error {
 	if !ok {
 		return nil
 	}
-	err := event.App.RunInTransaction(func(txApp core.App) error {
+	remove := func(txApp core.App) error {
 		now := time.Now().UTC().UnixMilli()
 		if err := removeIntegrationMembership(txApp, actorID, account.UserID, account.WorkspaceID); err != nil {
 			return err
@@ -328,7 +329,17 @@ func removeWorkspaceApp(event *core.RequestEvent) error {
 		}
 		notifyMCPCredentialRegistryAfterCommit(txApp)
 		return nil
-	})
+	}
+	// The app loses the workspace at once and its keys end, as the screen's
+	// confirmation says: a key's call asks its person once it would be
+	// removed (user_key_acting_ask.go).
+	err := rehearseBeforeAsking(event, remove)
+	if err == nil {
+		if asked, askErr := askBeforeActing(event); asked {
+			return askErr
+		}
+		err = event.App.RunInTransaction(remove)
+	}
 	if err != nil {
 		return apiErrorWithCause(event, http.StatusInternalServerError, errorCodeAppRegistrationFailed,
 			"Couldn't remove the app.", "workspace_apps", "remove", errorCodeAppRegistrationFailed, err)

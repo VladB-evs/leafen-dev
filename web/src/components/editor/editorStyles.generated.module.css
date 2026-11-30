@@ -468,6 +468,8 @@ div.pageStarterMenu {
    the page (EditorMediaBlocks, BlockCornerHandles frameShareStyle). */
 .blockGroup[data-depth="0"]:not([data-block-type="image"], [data-block-type="video"], [data-block-type="pdf"], [data-block-type="embed"]) > * {
   --page-room: initial;
+  --page-full-room: initial;
+  --page-full-embed-room: initial;
 }
 /* An embed and a column list keep to it in the middle of the column, as
    Notion's (seen 2026-11-12 at 1440 beside discussions: a 400px embed at
@@ -830,8 +832,8 @@ div.pageStarterMenu {
    view, each 2px inside its box, from 6px before the text to 2px short of
    the column's end (6px past its toolbar's). */
 .blockGroup:is([data-block-type="image"], [data-block-type="video"], [data-block-type="pdf"], [data-block-type="embed"]) > .selectionHalo {
-  inset-inline-start: calc(var(--picture-left, 0px) + 2px);
-  inset-inline-end: calc(var(--picture-right, 0px) + 2px);
+  inset-inline-start: calc(var(--picture-start, 0px) + 2px);
+  inset-inline-end: calc(var(--picture-end, 0px) + 2px);
 }
 .blockGroup[data-block-type="inline_database"] > .selectionHalo {
   display: none;
@@ -1363,7 +1365,7 @@ div.pageStarterMenu {
   --handle-line-top: 7px;
 }
 .blockRow:is([data-type="image"], [data-type="video"], [data-type="pdf"], [data-type="embed"]) > .gutter {
-  translate: var(--picture-left, 0);
+  translate: var(--picture-shift, 0);
 }
 /* An inline database's table reaches into the page's margin, under the
    handle column; there the handle keeps to the database's title row and
@@ -2404,6 +2406,17 @@ div.pageStarterMenu {
 .codeToolbar:focus-within {
   opacity: 1;
   pointer-events: auto;
+}
+/* Unseen under a pointer that hasn't moved since the block came under it,
+   the group still takes a mouse's press, which shows it: Notion's opens a
+   diagram's large view on that first press (seen 2026-11-29 in Chrome 1440,
+   the page scrolled under a still pointer onto its expand tool), where Leafen's press
+   fell to the code under the group and put the caret there, and the view
+   opened only on a later press. A finger's tap still finds the code. */
+@media (hover: hover) and (pointer: fine) {
+  .codeBlock:hover .codeToolbar {
+    pointer-events: auto;
+  }
 }
 .editorSelectBackdrop {
   z-index: 73;
@@ -3537,6 +3550,7 @@ iframe.videoPlayer {
    rgb(25, 25, 25) in dark, inside the 1px line): the document is cut to that
    round (Notion's inner 10px box clips nothing). */
 .documentEmbedBox {
+  min-height: 0;
   border-radius: 6px;
   background: var(--bg-default);
 }
@@ -3590,6 +3604,45 @@ iframe.videoPlayer {
   margin-inline-end: 8px;
   margin-inline-start: auto;
 }
+/* In the block API's box (embedBoxWidth) they stand as a link's embed does. */
+.embedBlock:is([data-managed-embed="text"], [data-managed-embed="file"])[data-boxed] {
+  margin: 3px 2px;
+}
+.embedBlock:is([data-managed-embed="text"], [data-managed-embed="file"])[data-boxed][data-align="center"] {
+  margin-inline: auto;
+}
+.embedBlock:is([data-managed-embed="text"], [data-managed-embed="file"])[data-boxed][data-align="right"] {
+  margin-inline-start: auto;
+}
+/* An uploaded picture, video or sound is as high as it, a picture at its own
+   size no wider than the frame at its start, a video across it, as Notion's
+   (seen 2026-11-30 at 1440: in the block API's box a 100px picture 100 wide,
+   a 160px video 384, a sound 54 high; dragged to 912, a 640px picture 640);
+   a picture's handles and tools hug what it draws. */
+.embedFrame.mediaEmbedFrame {
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+.mediaEmbedShape {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.mediaEmbedShape[data-fill] {
+  width: 100%;
+}
+.mediaEmbedShape > img,
+.mediaEmbedShape > video,
+.mediaEmbedShape > audio {
+  display: block;
+  max-width: 100%;
+}
+.mediaEmbedShape > video,
+.mediaEmbedShape > audio {
+  width: 100%;
+}
 /* A text file's embed shows its words as the browser's plain text does in
    Notion's frame of one (seen 2026-11-12): 13px monospace on 15px lines,
    8px in, wrapped, scrolled in the frame, drawn as a frame's text is. */
@@ -3625,6 +3678,9 @@ iframe.videoPlayer {
 .videoFrame:hover .imageResizeHandle,
 .videoBlock[data-resizing] .imageResizeHandle,
 .webEmbedFrame:hover .imageResizeHandle,
+.mediaEmbedShape:hover > .imageResizeHandle,
+.mediaEmbedShape:hover > .bottomHandle,
+.documentEmbedBox:hover > .bottomHandle,
 .embedBlock[data-resizing] .imageResizeHandle,
 .embedBlock:hover .cornerHandle,
 .embedBlock[data-resizing] .cornerHandle,
@@ -4072,9 +4128,41 @@ button.fileInfo:focus-visible::after { content: ""; position: absolute; inset: 0
 }
 /* A linked PDF's box is the frame itself, its scrollbar showing inside, so
    the white is the page's own width, as Notion's (measured 2026-11-06:
-   frame 704, box 704, white and picture 657; uploaded 692, 708, 661, 645). */
-.pdfBlock:not([data-file-source="managed"]) .pdfPages {
+   frame 704, box 704, white and picture 657; uploaded 692, 708, 661, 645),
+   and so is one the block API made across its column (seen 2026-11-29:
+   box 704, white 657). */
+.pdfBlock:not([data-file-source="managed"]) .pdfPages,
+.pdfBlock[data-upload-box="column"] .pdfPages {
   width: 100%;
+}
+/* An embed's PDF is the block's viewer in the embed's frame (PdfEmbed), on
+   the block's grey, as high as the frame: across its column its scrollbar
+   inside, and in a width of its own past it, hidden (seen 2026-11-29 at
+   1440: a 704 frame, box 704, white 657; the API's 400 box, a 384 frame,
+   box 400, white 353; on an iPhone the same, the box 16 past its frame). */
+.webEmbedFrame.pdfEmbedFrame {
+  background: rgb(226, 226, 226);
+}
+:global([data-theme="dark"]) .webEmbedFrame.pdfEmbedFrame {
+  background: var(--bg-soft);
+}
+.embedBlock .pdfEmbedFrame .pdfPages {
+  width: 100%;
+  height: 100%;
+}
+.embedBlock[data-sized] .pdfEmbedFrame .pdfPages {
+  width: calc(100% + 16px);
+}
+.embedBlock .pdfEmbedFrame .pdfUnavailable {
+  height: 100%;
+  min-height: 0;
+}
+.pdfEmbedFrame:hover .pdfActions,
+.pdfEmbedFrame:focus-within .pdfActions {
+  opacity: 1;
+}
+.embedBlock[data-resizing] .pdfPage canvas {
+  max-width: 100%;
 }
 /* A touch screen wider than a phone's draws an upload's frame as a link's,
    8px in from each side of its block, its box the frame itself (the
@@ -6449,9 +6537,10 @@ button.fileInfo:focus-visible::after { content: ""; position: absolute; inset: 0
   gap: 6px;
   min-width: 0;
 }
-/* A person the page doesn't open to: at the row's end a person with a plus
-   while they may be invited, a crossed bell once they won't be told, in the
-   icons' grey (Notion's 17px, seen 2026-11-07). */
+/* A person the page doesn't open to: at the chosen row's end a person with a
+   plus while they may be invited, a crossed bell once they won't be told, in
+   the icons' grey, without a tip (Notion's 17px, seen 2026-11-07; the chosen
+   row alone, seen 2026-11-29). */
 .mentionReach {
   display: flex;
   flex: 0 0 auto;

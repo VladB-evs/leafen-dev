@@ -76,8 +76,8 @@ func notificationGroupedAwaySQL() string {
 		"LEAD(" + member + "[[occurred_at]])" + window + " AS [[next_at]], " +
 		"LEAD(" + discussion + ")" + window + " AS [[next_discussion]] " +
 		"FROM {{leafen_notifications}} [[member]] WHERE " + member + "[[workspace_id]] = {:workspaceId} AND " +
-		member + "[[user_id]] = {:userId} AND " + notificationCommentKindSQL(member) + " AND ({:personalOnly} = 0 OR " +
-		member + "[[personal]] = 1) AND " + notificationShownSQL(member) + ") [[grouped]] " +
+		member + "[[user_id]] = {:userId} AND " + notificationCommentKindSQL(member) + " AND " +
+		notificationTabNoticeSQL(member) + ") [[grouped]] " +
 		"WHERE [[grouped]].[[next_at]] IS NOT NULL AND ([[grouped]].[[read_at]] = 0 OR [[grouped]].[[read_at]] >= [[grouped]].[[next_at]] " +
 		"OR ([[grouped]].[[discussion]] = [[grouped]].[[next_discussion]] AND [[grouped]].[[next_at]] - [[grouped]].[[occurred_at]] <= " +
 		strconv.Itoa(notificationGroupReadReplyWindow) + ")) " +
@@ -144,8 +144,7 @@ func notificationGroupBefore(
 				AND ` + notificationCommentKindSQL("") + `
 				AND ` + notificationLogicalPageSQL("") + ` = {:logical}
 				AND ([[archived_at]] = 0) = {:inInbox}
-				AND ({:personalOnly} = 0 OR [[personal]] = 1)
-				AND ` + notificationShownSQL("") + `
+				AND ` + notificationTabNoticeSQL("") + `
 				AND ([[occurred_at]] < {:at} OR ([[occurred_at]] = {:at} AND [[id]] < {:id}))
 			ORDER BY [[occurred_at]] DESC, [[id]] DESC
 			LIMIT {:limit}

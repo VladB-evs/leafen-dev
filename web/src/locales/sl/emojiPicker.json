@@ -78,6 +78,12 @@
     "added": "{{name}} je zdaj v vašem delovnem prostoru",
     "addToLibrary": "Dodaj v knjižnico emojijev delovnega prostora",
     "back": "Nazaj",
+    "link": {
+      "or": "ali",
+      "placeholder": "Prilepite povezavo do slike…",
+      "next": "Naprej",
+      "noImage": "Na tej povezavi ni slike."
+    },
     "pasteHint": "ali {{mod}}+V za prilepitev slike ali povezave",
     "pasteLinkHint": "Povezavo do slike prilepite s kombinacijo {{mod}}+V",
     "add": {

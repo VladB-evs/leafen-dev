@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"net/http"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -82,6 +83,12 @@ func bootstrapProduct(event *core.RequestEvent) error {
 					return err
 				}
 				response.PageFavorites = append(response.PageFavorites, favorites...)
+				// And the database pages shared with them on their own (bootstrap_shared_database_pages.go).
+				sharedRows, err := sharedDatabasePageIDs(txApp, user.Id, nil)
+				if err != nil {
+					return err
+				}
+				response.SharedPageIDs = append(response.SharedPageIDs, sharedRows...)
 			}
 			rows, done, err := loadBootstrapWorkspaces(txApp, user.Id, cursor, workspaceLimit)
 			if err != nil {
@@ -207,13 +214,9 @@ func bootstrapProduct(event *core.RequestEvent) error {
 			return err
 		}
 		response.DatabaseFavorites = favorites
-		// The databases those pages hold in their bodies, which the sidebar lists under them.
-		inlineDatabases, err := bootstrapInlineDatabases(txApp, user.Id, pageIDs)
-		if err != nil {
-			return err
-		}
-		response.InlineDatabases = inlineDatabases
-		return nil
+		// The databases and page links those pages hold in their bodies, which the sidebar lists under them.
+		response.InlineDatabases, response.PageLinks, err = bootstrapSidebarBodies(txApp, user.Id, pageIDs)
+		return err
 	})
 	if err != nil {
 		return apiErrorWithCause(
@@ -337,7 +340,7 @@ func appendBootstrapPages(app core.App, readerID string, response *bootstrapResp
 	}
 	pageTitlesAsRead(app, readerID, titles, true)
 	pagesTitleSpansAsRead(app, readerID, listed)
-	return nameUntitledDatabasesBySources(app, listed)
+	return errors.Join(nameUntitledDatabasesBySources(app, listed), markDatabaseCopyNaming(app, listed))
 }
 
 func loadBootstrapWorkspaces(

@@ -11,12 +11,15 @@ import (
 // the content graph's checks — by a restored version, or planned by a revert
 // before the graph sees it — can stand as its database: every source it names
 // is there, its own sources are on its page and no other database holds them,
-// and each source it links is shown by a database out of the trash. The
-// graph would refuse one that can't, and with it the whole revert or restore:
-// a revert leaves it out, named as a database, and a restored version brings
-// it back as a block alone, as its page couldn't show it.
+// and each source it links is shown by a database out of the trash, the
+// databases the same write rewrites read as it writes them
+// (databasesRewritten). The graph would refuse one that can't, and with it the
+// whole revert or restore: a revert leaves it out, named as a database, and a
+// restored version brings it back as a block alone, as its page couldn't
+// show it.
 func databaseBlockCanReturn(
 	app core.App, owner, workspaceID, pageID, blockID string, content databaseContainerBlockContent,
+	write databasesRewritten,
 ) (bool, error) {
 	members := content.memberDataSourceIDs()
 	if len(members) == 0 {
@@ -38,6 +41,14 @@ func databaseBlockCanReturn(
 	if err != nil {
 		return false, err
 	}
+	others, err := json.Marshal(append([]string{blockID}, write.blocks...))
+	if err != nil {
+		return false, err
+	}
+	taken, err := json.Marshal(append([]string{}, write.owned...))
+	if err != nil {
+		return false, err
+	}
 	var missing int
 	err = app.DB().NewQuery(`
 		SELECT
@@ -51,9 +62,11 @@ func databaseBlockCanReturn(
 				OR EXISTS (SELECT 1 FROM {{leafen_database_container_sources}} AS [[membership]]
 					JOIN {{leafen_database_containers}} AS [[container]] ON [[container]].[[id]] = [[membership]].[[container_id]]
 					WHERE [[membership]].[[data_source_id]] = [[member]].[[value]] AND [[membership]].[[source_container_id]] = ''
-						AND [[container]].[[kind]] = 'source' AND [[container]].[[id]] != {:blockId}))
+						AND [[container]].[[kind]] = 'source'
+						AND [[container]].[[id]] NOT IN (SELECT [[value]] FROM json_each({:rewritten}))))
 			+ (SELECT COUNT(*) FROM json_each({:linked}) AS [[member]]
-				WHERE NOT EXISTS (SELECT 1 FROM {{leafen_database_container_sources}} AS [[membership]]
+				WHERE [[member]].[[value]] NOT IN (SELECT [[value]] FROM json_each({:taken}))
+				AND NOT EXISTS (SELECT 1 FROM {{leafen_database_container_sources}} AS [[membership]]
 					JOIN {{leafen_database_containers}} AS [[container]] ON [[container]].[[id]] = [[membership]].[[container_id]]
 					WHERE [[membership]].[[data_source_id]] = [[member]].[[value]] AND [[membership]].[[source_container_id]] = ''
 						AND [[container]].[[kind]] = 'source' AND [[container]].[[owner]] = {:owner}
@@ -61,7 +74,13 @@ func databaseBlockCanReturn(
 							WHERE [[trash]].[[container_id]] = [[container]].[[id]])))
 	`).Bind(dbx.Params{
 		"members": string(encoded), "own": string(own), "linked": string(shown),
-		"owner": owner, "workspaceId": workspaceID, "pageId": pageID, "blockId": blockID,
+		"owner": owner, "workspaceId": workspaceID, "pageId": pageID, "rewritten": string(others), "taken": string(taken),
 	}).Row(&missing)
 	return missing == 0, err
+}
+
+// databasesRewritten are the database blocks one write brings back together
+// and the sources they own as it writes them; the zero value is none.
+type databasesRewritten struct {
+	blocks, owned []string
 }

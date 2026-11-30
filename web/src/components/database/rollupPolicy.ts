@@ -326,6 +326,13 @@ export function rollupShownFunction(
   return fn;
 }
 
+// Whether a rollup shows its related values, a list (rollupShownFunction), not one worked out: a share or count of a
+// status group is a number, filtered and read by formulas as one, as the server's (a share filtered "< 0.5" read as "Any · Is").
+export function rollupShowsValues(config: { rollupFunction?: unknown; rollupStatusGroup?: unknown } | null | undefined): boolean {
+  const fn = typeof config?.rollupFunction === "string" ? rollupShownFunction(config) : "show_original";
+  return fn === "show_original" || fn === "show_unique";
+}
+
 export function rollupFunctionSupportedForPropertyType(
   fn: NotionRollupFunction,
   propertyType: string | undefined,

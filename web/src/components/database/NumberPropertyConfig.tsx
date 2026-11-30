@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { storePersonValue } from "@/lib/browserStorage";
 import type { DbProperty, PropertyConfig } from "@/lib/types";
 import { NativeChoiceGrid } from "@/lib/nativeChoiceGrid";
+import { asciiDigitsText } from "@/lib/typedDigits";
 import { NotionSelect } from "./NotionSelect";
 import { PhonePropertySection, usePhonePropertySettings } from "./PhonePropertySettings";
 import phoneStyles from "./PhonePropertySettings.module.css";
@@ -55,7 +56,7 @@ export function NumberPropertyConfig({ prop, onConfig, shows = "all" }: {
     onConfig(next as PropertyConfig);
   }
   function keepDivideBy() {
-    const value = Number(divideBy.trim());
+    const value = Number(asciiDigitsText(divideBy).trim());
     if (!Number.isFinite(value) || value <= 0) setDivideBy(String(display.divideBy));
     else if (value !== display.divideBy) update({ numberDivideBy: value === 100 ? undefined : value });
   }

@@ -73,14 +73,15 @@ func databaseOwnPublicID(app core.App, containerID string) (string, bool, error)
 }
 
 // notionDatabaseIdentityByOwnID finds the database its own ID names
-// (databaseOwnPublicID): a wiki's by its page's ID, one that stands, or one
+// (databaseOwnPublicID), or Leafen's own ID that is no UUID
+// (leafenOwnObjectID): a wiki's by its page's ID, one that stands, or one
 // the trash of deleted databases holds, which Notion's API reads by that ID
 // until it is deleted forever (keepDeletedDatabasePublicID).
 func notionDatabaseIdentityByOwnID(app core.App, publicID string) (notionObjectIdentity, error) {
 	if wiki, found, err := notionWikiDatabaseIdentity(app, publicID); err != nil || found {
 		return wiki, err
 	}
-	if !ownPagePublicID(publicID) {
+	if !ownPagePublicID(publicID) && !leafenOwnObjectID(publicID) {
 		return notionObjectIdentity{}, errInvalidNotionObjectIdentity
 	}
 	workspaceID := ""
@@ -114,9 +115,10 @@ func viewOwnPublicID(viewID string) (string, bool) {
 	return viewID, ownPagePublicID(viewID)
 }
 
-// notionViewIdentityByOwnID finds the view its own ID names (viewOwnPublicID).
+// notionViewIdentityByOwnID finds the view its own ID names (viewOwnPublicID),
+// or Leafen's own ID that is no UUID (leafenOwnObjectID).
 func notionViewIdentityByOwnID(app core.App, publicID string) (notionObjectIdentity, error) {
-	if !ownPagePublicID(publicID) {
+	if !ownPagePublicID(publicID) && !leafenOwnObjectID(publicID) {
 		return notionObjectIdentity{}, errInvalidNotionObjectIdentity
 	}
 	workspaceID := ""

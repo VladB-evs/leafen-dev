@@ -35,6 +35,8 @@
     "serviceToken": "Hozzáférési token",
     "servicePassword": "Jelszó",
     "serviceKeyValue": "API-kulcs",
-    "temporaryPassword": "Ideiglenes jelszó"
+    "temporaryPassword": "Ideiglenes jelszó",
+    "firstLink": "Hivatkozás jelszó megadásához",
+    "firstLinkCode": "A hivatkozás kódja"
   }
 }

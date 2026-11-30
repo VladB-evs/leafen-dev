@@ -15,6 +15,7 @@
   "edited": "(সম্পাদিত)",
   "replyCount_one": "{{count}}টি উত্তর",
   "replyCount_other": "{{count}}টি উত্তর",
-  "replyCountMore": "{{count}}+টি উত্তর",
+  "replyCountMore_one": "{{count}}+টি উত্তর",
+  "replyCountMore_other": "{{count}}+টি উত্তর",
   "discussion": "আলোচনা"
 }

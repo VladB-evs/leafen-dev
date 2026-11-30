@@ -17,13 +17,27 @@ func mcpAlteredDataSourceProperty(
 	if statement.Option != nil {
 		return mcpDataSourceOptionApplied(property, seedID, *statement.Option)
 	}
+	// A formula's or a rollup's number format alone (mcp_data_source_computed_change.go).
+	if mcpComputedFormatOnly(property, statement) {
+		config := map[string]any{}
+		if json.Unmarshal([]byte(property.Config), &config) != nil {
+			return property, graphStructureAuthorityError()
+		}
+		config["numberFormat"] = statement.Column.NumberFormat
+		if statement.Column.Description != "" {
+			config["description"] = statement.Column.Description
+		}
+		encoded, err := json.Marshal(config)
+		property.Config = string(encoded)
+		return property, err
+	}
 	if property.Type == graphValueTypeTitle && statement.Type != graphValueTypeTitle {
 		// Refused as Notion's MCP refuses it (seen 2026-11-14, ADD and ALTER alike).
 		return property, graphInputError(errorCodeGraphInvalid, "The title property keeps its type.")
 	}
 	if statement.Type == graphValueTypeRelation || statement.Type == graphValueTypeRollup ||
 		property.Type != statement.Type && !databasePropertyTypeChangeAllowed(property.Type, statement.Type) {
-		return property, graphInputError(errorCodeGraphInvalid, "The property can't be converted to this type.")
+		return property, mcpPropertyTypeChangeRefusal(property, statement)
 	}
 	config := map[string]any{}
 	if json.Unmarshal([]byte(property.Config), &config) != nil {

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
-import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { gofmt } from './gofmt.mjs'
 
 // The code block languages and the names a fence or code element may give
 // them, for the editor and the server alike (contracts/code-languages.json):
@@ -99,7 +99,7 @@ function renderGo(contract, digest) {
     '}',
     '',
   ]
-  const formatted = spawnSync('gofmt', [], { input: lines.join('\n'), encoding: 'utf8' })
+  const formatted = gofmt(lines.join('\n'))
   if (formatted.status !== 0) throw new Error(formatted.stderr || 'gofmt failed')
   return formatted.stdout
 }

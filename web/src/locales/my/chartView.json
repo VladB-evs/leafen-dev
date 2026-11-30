@@ -31,7 +31,7 @@
     "donut": "ဒိုးနတ်",
     "number": "နံပါတ်"
   },
-  "dateRangeDays": "{{count}} ရက်",
+  "dateRangeDays_other": "{{count}} ရက်",
   "empty": "အလွတ်",
   "legend": "ဂရပ်အညွှန်း",
   "missingProperty": "သိမ်းထားသော ဂုဏ်သတ္တိ",

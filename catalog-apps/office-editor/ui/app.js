@@ -1,0 +1,275 @@
+// Opens a Word, Excel or PowerPoint file (docx, xlsx, pptx) a person opened
+// from a page in WordCraft, GridCraft or DeckCraft (craft-host.js), each
+// drawing the document and its own bars on this page's canvas. Someone who
+// may change the page edits it: the light view (light.js, Leafen's file
+// preview's) shows the file while the editor loads, and the editor takes its
+// place with the file open and what was being read still in view
+// (handover.js). The app's Save puts it back in its own format through
+// Leafen's save, which asks how to keep it when someone saved first. A phone,
+// a browser that can't draw the engines (they need WebGPU or WebGL2) and a
+// file the engine couldn't open get the light view to read instead; a wider
+// touch screen and a narrow window get it first, with the editor a press away.
+import { connect } from "./leafen-app-sdk.js";
+import { lightWords, showLight } from "./light.js";
+import { nameScreen, shapedWords, sharedWords } from "./screen-words.js";
+import { addFonts, canDraw, engines, opened, openFile, readHangulFonts, startEngine } from "./craft-host.js";
+import { watchCellEditing } from "./cell-editing.js";
+import { closeOpeningMessage } from "./opening-message.js";
+import { keepInside } from "./outside.js";
+import { savingState } from "./saving.js";
+import { closeByEscape } from "./closing-key.js";
+import { blank, readPlace, showPlace, watchReading } from "./handover.js";
+
+const state = document.getElementById("state");
+const bar = document.getElementById("bar");
+const status = document.getElementById("status");
+const editInstead = document.getElementById("editInstead");
+const saveButton = document.getElementById("save");
+const stage = document.getElementById("stage");
+const canvas = document.getElementById("engine");
+// The light view, which goes once the editor takes its place.
+const page = document.getElementById("light");
+const tabs = document.getElementById("sheets");
+// An engine that hasn't said it is ready by then reads the file instead.
+const ENGINE_WAIT_MS = 90_000;
+// The engine starts once the light view shows the file, so its download takes
+// no bandwidth from it, or after this long: a long document's drawing doesn't
+// hold it back.
+const ENGINE_HELD_MS = 1500;
+const contentTypes = {
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+};
+// The app's words, in the person's language from Leafen's catalogs
+// (appScreens, which Leafen hands its own apps as context.words;
+// screen-words.js), the light view's among them (shared.light). Before
+// Leafen connects the frame no language is known, and a frame that never
+// connects says why in English.
+let say = { failed: "This document couldn’t be opened." };
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Whether the editor has the file open and shows it.
+const editing = () => !stage.hidden && !stage.classList.contains("behind");
+
+try {
+  const leafen = await connect();
+  const korean = String(leafen.context.locale).startsWith("ko");
+  say = { ...(korean ? lightWords.ko : lightWords.en), ...sharedWords(leafen.context, "light"),
+    ...shapedWords(leafen.context, { functions: { slide: ["at", "of"] }, lists: [], keys: {} }) };
+  nameScreen(leafen.context);
+  document.documentElement.dataset.theme = leafen.context.theme;
+  const escape = closeByEscape(leafen, { reading: () => !editing() });
+  const file = leafen.context.file;
+  if (!file) {
+    state.textContent = say.none;
+  } else {
+    state.textContent = say.loading;
+    const ext = /\.(docx|xlsx|pptx)$/iu.exec(file.name)?.[1]?.toLowerCase()
+      ?? Object.keys(contentTypes).find((key) => contentTypes[key] === file.contentType);
+    if (!ext) throw new Error("not an Office file");
+    const reading = leafen.api("GET", `/files/${encodeURIComponent(file.fileId)}`).then((read) => {
+      if (read.status !== 200 || !(read.body instanceof ArrayBuffer)) throw new Error(`read ${read.status}`);
+      return read.body;
+    });
+    // Why the file is shown with the light view, on the bar before what the view says of its place.
+    let note = "", watch = null;
+    const tell = (why) => {
+      note = why;
+      bar.hidden = false;
+      status.textContent = why;
+    };
+    const draw = () => reading.then((bytes) => showLight(ext, new Uint8Array(bytes), say, { root: page, tabs,
+      place: (text) => { if (page.isConnected) status.textContent = `${note} · ${text}`; } }));
+    // Keys go to what shows: the editor once it has the file, else the light
+    // view, which they scroll. Only while the window has the focus, which is
+    // never taken from Leafen around it.
+    const focusView = () => {
+      if (!document.hasFocus()) return;
+      if (editing()) canvas.focus({ preventScroll: true });
+      else if (page.isConnected && !page.hidden) (page.querySelector(".grid") ?? page).focus({ preventScroll: true });
+    };
+    // A frame given the focus, as the window opens or after Leafen's question
+    // about a newer version, gives it on: the frame alone focused left the next
+    // key nowhere.
+    addEventListener("focus", (event) => {
+      if (event.target === window) setTimeout(() => { if (document.activeElement === document.body) focusView(); });
+    });
+    page.tabIndex = -1;
+    // The light view to read, with the editor a press away where it has one.
+    const light = async (why, edit) => {
+      tell(why);
+      state.hidden = true;
+      stage.hidden = true;
+      if (edit) {
+        editInstead.hidden = false;
+        editInstead.textContent = say.edit;
+        editInstead.onclick = () => {
+          editInstead.hidden = true;
+          tell(say.opening);
+          focusView();
+          watch = watchReading(page);
+          void edit(Promise.resolve(true));
+        };
+      }
+      await draw();
+      focusView();
+    };
+    // The light view while the editor loads: true once it shows the file,
+    // false where it has nothing to show — a new, empty document would look
+    // like an editor that takes no keys, so that one waits for the editor.
+    const lightFirst = async () => {
+      // Said only over a view there is to read.
+      tell(say.opening);
+      bar.hidden = true;
+      watch = watchReading(page);
+      // Unseen until drawn whole, so a view with nothing to show never flashes.
+      page.style.visibility = "hidden";
+      const drawn = await draw().then(() => page.isConnected && !blank(ext, page, tabs), () => false);
+      page.style.visibility = "";
+      // Nothing to show, or the editor came first.
+      if (!drawn) {
+        page.replaceChildren();
+        page.hidden = true;
+        tabs.hidden = true;
+        return false;
+      }
+      state.hidden = true;
+      bar.hidden = false;
+      focusView();
+      return true;
+    };
+    // The editor takes the place of whatever showed, with its Save where the person may change the page.
+    const reveal = ({ control, saving }) => {
+      watch?.stop();
+      page.remove();
+      tabs.remove();
+      editInstead.hidden = true;
+      state.hidden = true;
+      stage.classList.remove("behind");
+      if (file.canEdit) {
+        const save = ext === "xlsx" ? watchCellEditing({ control, canvas, saving }) : () => control.execute("file.save");
+        // The bar's Save leaves the engine its focus, so the next key lands in the document.
+        saveButton.hidden = false;
+        saveButton.textContent = say.save;
+        saveButton.addEventListener("pointerdown", (event) => event.preventDefault());
+        saveButton.addEventListener("mousedown", (event) => event.preventDefault());
+        saveButton.onclick = () => { void save().catch(() => undefined); };
+      }
+      status.textContent = "";
+      bar.hidden = !file.canEdit;
+      focusView();
+    };
+    // The editor, put in the place of the light view (`shown`, once it shows the
+    // file) when it has the file open; where it can't, the light view reads.
+    const editor = async (shown) => {
+      try {
+        const loaded = await load(leafen, file, ext, reading, shown);
+        if (await Promise.race([shown, Promise.resolve(false)])) {
+          // Shown where the person reads, once they rest, and again if they went on meanwhile.
+          for (let tries = 0; tries < 3; tries += 1) {
+            await watch.rest();
+            const before = watch.last();
+            await showPlace(ext, loaded.control, readPlace(ext, page, tabs)).catch(() => undefined);
+            if (watch.last() === before) break;
+          }
+        }
+        reveal(loaded);
+        if (ext === "xlsx") await closeOpeningMessage(loaded.control, canvas).catch(() => undefined);
+        // A message still shown keeps Escape, which dismisses it.
+        const { message, dialog } = await loaded.control.uiInspect().catch(() => ({}));
+        if (message || dialog) escape.taken();
+      } catch (error) {
+        // The engine didn't start or open the file: the light view reads it instead.
+        state.dataset.error = String(error?.message ?? error);
+        watch?.stop();
+        stage.hidden = true;
+        if (await shown) tell(say.fallback);
+        else await light(say.fallback);
+      }
+    };
+    // A phone reads. A wider touch screen reads first and offers the editor,
+    // as a narrow window on a computer does: the engines' bars need the width.
+    const kind = screenKind(leafen.context);
+    const narrow = matchMedia("(max-width: 640px)").matches;
+    // Someone who may not change the page reads it: the engines have no way to open a file only to read.
+    if (!canDraw()) await light(say.fallback);
+    else if (kind === "phone" || !file.canEdit) await light(say.reading);
+    else if (kind === "touch") await light(say.touch, editor);
+    else if (narrow) await light(say.narrow, editor);
+    else await editor(lightFirst());
+  }
+} catch (error) {
+  bar.hidden = true;
+  stage.hidden = true;
+  state.hidden = false;
+  state.textContent = say.failed;
+  state.dataset.error = String(error?.message ?? error);
+}
+
+// The screen Leafen says it is on (context.screen): a phone, a wider touch
+// screen or a desktop. The frame's own width doesn't say, as it may stand
+// beside the sidebar; a Leafen that doesn't say has the device's screen tell
+// a phone (under 600px) instead.
+function screenKind(context) {
+  if (context.screen === "phone" || context.screen === "touch" || context.screen === "desktop") return context.screen;
+  if (!matchMedia("(hover: none) and (pointer: coarse)").matches) return "desktop";
+  return Math.min(screen.width, screen.height) < 600 ? "phone" : "touch";
+}
+
+// Runs the format's engine with the file, behind what shows until `shown`:
+// the Hangul fonts handed to it and then the file once it says it is ready,
+// in the person's language and Leafen's theme; what its Save hands over saved
+// in the file's own format (savingState), an export to PDF printed and other
+// exports declined; its ways out turned off (outside.js). Answers its
+// control and the saving state once it lists the file as open; fails when it
+// can't start, open the file, or says so (no WebGPU or WebGL2 after all).
+async function load(leafen, file, ext, reading, shown) {
+  const engine = engines[ext];
+  // The engine reads a document's format from its name, so a name without it gains it.
+  const name = file.name.toLowerCase().endsWith(`.${ext}`) ? file.name : `${file.name}.${ext}`;
+  const saving = savingState({ leafen, say, status, saveButton, contentType: contentTypes[ext] });
+  const handOver = ({ name: handed, bytes, export: exported }) => {
+    if (!bytes) return;
+    const kind = /\.([a-z0-9]+)$/iu.exec(String(handed ?? ""))?.[1]?.toLowerCase();
+    // Another document in the engine — a new one, or this one under another
+    // name — isn't saved over the page's file.
+    if (kind === ext && !exported && String(handed).toLowerCase() !== name.toLowerCase()) {
+      return leafen.notice(say.openElsewhere).catch(() => undefined);
+    }
+    if (kind === ext && !exported) return saving.save(bytes);
+    // The frame can't hand the person a file: a PDF prints, where it can be kept as one.
+    if (kind === "pdf") return leafen.printDocument(new Uint8Array(bytes)).catch(() => leafen.notice(say.printFailed));
+    return leafen.notice(say.exportElsewhere).catch(() => undefined);
+  };
+  keepInside(leafen, say);
+  // The engines read the screen's language and theme from the page's address as they start.
+  history.replaceState(history.state, "", `?${new URLSearchParams({ lang: leafen.context.locale, theme: leafen.context.theme })}`);
+  await Promise.race([shown, sleep(ENGINE_HELD_MS)]);
+  // Under what shows, at the size it will have, out of the keys' and pointer's reach.
+  stage.classList.add("behind");
+  stage.hidden = false;
+  const fonts = readHangulFonts(engine).catch(() => []);
+  let isReady = null, fail = null;
+  const ready = new Promise((resolve) => { isReady = resolve; });
+  const broke = new Promise((_, reject) => { fail = reject; });
+  broke.catch(() => undefined);
+  const timer = setTimeout(() => fail(new Error("the editor didn't start")), ENGINE_WAIT_MS);
+  startEngine(engine, canvas, {
+    ready: () => isReady(),
+    failed: ({ error }) => fail(new Error(String(error ?? "the editor couldn't start"))),
+    dirty: ({ dirty }) => { if (dirty) saving.changed(); },
+    save: handOver,
+  }).catch(fail);
+  try {
+    // The engine says it is ready while its module is still starting.
+    await Promise.race([ready, broke]);
+  } finally {
+    clearTimeout(timer);
+  }
+  const bytes = await reading;
+  const control = globalThis[engine.app];
+  await addFonts(control, await fonts);
+  openFile(engine, canvas, name, bytes.slice(0));
+  await Promise.race([opened(control, name), broke]);
+  return { control, saving };
+}

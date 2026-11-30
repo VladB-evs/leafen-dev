@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -14,11 +15,27 @@ import (
 // gets a new address each time it starts. When it comes up at an address
 // other than the one it had last, the people whose agents came through the
 // old one are told, in their inbox, to connect them again; their connections
-// show it until they come through the new address. Remote access no longer
+// show it until they come through the new address. The administrators are
+// told what the old address cut off — nothing forwards from it — and how
+// people come back (quickAddressChangedActivityPrefix). Remote access no longer
 // opens by itself at the first run (2026-10-19): the administrator chooses an
 // address when something first needs one (RemoteAddressChoice on the screen).
 
 const agentNoticePagePrefix = "agents:"
+
+// The administrators' notice that a quick tunnel came up at a new address:
+// the devices, phones, invitations, page links and outside agents that used
+// the old one no longer reach the server.
+const quickAddressChangedActivityPrefix = "address-quick-changed:"
+
+// The administrators' notice that the server's address changed and the old
+// one no longer reaches it (a hosting platform that let the old name go), and
+// the one that the start settings' address no longer reaches it, so links go
+// out at an address that leads nowhere (server_address_reaches_here.go).
+const (
+	addressCutActivityPrefix            = "address-cut:"
+	startAddressUnreachedActivityPrefix = "address-start-unreached:"
+)
 
 // currentTunnelAddress is the address agents outside reach the server at
 // through its tunnel as set: a quick tunnel's latest, a tunnel of the
@@ -61,6 +78,44 @@ func noteQuickTunnelAddress(app core.App, address string) {
 	}
 	if previous != "" {
 		notifyAgentReconnect(app, previous, address)
+		notifyAdministratorsOfAddress(app, quickAddressChangedActivityPrefix, address, "", "/admin/settings?section=users")
+	}
+}
+
+// notifyAdministratorsOfAddress tells each administrator, once for the
+// address, a notice of Leafen's own about the server's address: a quick
+// tunnel's new one, or a new one the old doesn't reach, with what the old
+// cut off and the way back — the new address sent again, a device code from
+// Server › Users for someone with no password, agents connected again — in
+// its line (systemNoticeLine); or a start address that reaches nothing.
+func notifyAdministratorsOfAddress(app core.App, prefix, address, preview, target string) {
+	administrators, err := serverAdministrators(app)
+	if err != nil {
+		app.Logger().Warn("leafen address notice failed", "error", err)
+		return
+	}
+	kind := strings.TrimSuffix(prefix, ":")
+	now := time.Now().UnixMilli()
+	key := prefix + appNoticeID(kind, address)
+	projections := []productNotificationProjection{}
+	for _, administrator := range administrators {
+		workspaceID, err := personNoticeWorkspace(app, administrator, "")
+		// dropped read: a notice only; unread, that administrator's notice is left out
+		if err != nil || workspaceID == "" {
+			continue
+		}
+		projections = append(projections, productNotificationProjection{
+			ID: appNoticeID(kind, address, administrator), EventID: appNoticeID(kind+"-event", address),
+			WorkspaceID: workspaceID, UserID: administrator, ActivityKey: key, Kind: "system",
+			PageID: agentNoticePagePrefix + kind, Title: address, Preview: preview,
+			Target: target, OccurredAt: now,
+		})
+	}
+	if len(projections) == 0 {
+		return
+	}
+	if _, err := upsertProductNotifications(context.Background(), app, projections, now); err != nil {
+		app.Logger().Warn("leafen address notice failed", "error", err)
 	}
 }
 

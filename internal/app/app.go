@@ -223,6 +223,7 @@ func NewWithDataDir(dataDir string) *pocketbase.PocketBase {
 		registerOrganizationAuditRoutes(event)
 		registerAuthAuditRoutes(event)
 		registerPageFileSaveRoutes(event)
+		registerPageRowFileSaveRoutes(event)
 		registerAdministratorRoutes(event, administratorMutations)
 		registerAdministratorAccountRoutes(event)
 		registerAdministratorInstanceReportRoutes(event)

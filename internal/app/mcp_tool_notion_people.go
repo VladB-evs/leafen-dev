@@ -80,7 +80,7 @@ func getMCPSelf(ctx context.Context, app core.App) (*mcp.CallToolResult, notionM
 	if len(output.Workspaces) == 0 {
 		return nil, notionMCPGetSelfOutput{}, errMCPAuthorityMissing
 	}
-	user, found, err := loadNotionUserDirectoryUser(app, authority.PrincipalID, output.Workspaces[0].ID, authority.PrincipalID)
+	user, found, err := mcpPersonAsReader(app, authority, output.Workspaces[0].ID, authority.PrincipalID)
 	if err != nil || !found {
 		return nil, notionMCPGetSelfOutput{}, failedBecause(errMCPToolFailed, err)
 	}

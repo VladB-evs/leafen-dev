@@ -19,24 +19,10 @@ var scheduledBackupContents sync.Mutex
 // snapshot names. It answers how many snapshots stay.
 func pruneScheduledBackups(store scheduledBackupStore, root string, keep int, key *scheduledBackupKey, now time.Time) (int, error) {
 	snapshotsRoot := scheduledBackupStoreJoin(root, scheduledBackupSnapshotsName)
-	entries, err := store.List(snapshotsRoot)
+	whole, err := wholeScheduledBackupSnapshots(store, root, now)
 	if err != nil {
 		return 0, err
 	}
-	whole := []string{}
-	for _, entry := range entries {
-		path := scheduledBackupStoreJoin(snapshotsRoot, entry.Name)
-		if strings.HasPrefix(entry.Name, scheduledBackupIncompletePrefix) {
-			if !entry.Modified.IsZero() && now.Sub(entry.Modified) > scheduledBackupAbandonedAge {
-				_ = store.RemoveAll(path)
-			}
-			continue
-		}
-		if entry.Dir && !strings.HasPrefix(entry.Name, ".") && scheduledBackupManifestPresent(store, path) {
-			whole = append(whole, entry.Name)
-		}
-	}
-	sort.Strings(whole)
 	for len(whole) > keep {
 		if err := store.RemoveAll(scheduledBackupStoreJoin(snapshotsRoot, whole[0])); err != nil {
 			return 0, err
@@ -105,6 +91,31 @@ func pruneScheduledBackups(store scheduledBackupStore, root string, keep int, ke
 		}
 	}
 	return len(whole), nil
+}
+
+// wholeScheduledBackupSnapshots names a place's whole snapshots, the oldest
+// first, and clears the parts runs left when they stopped.
+func wholeScheduledBackupSnapshots(store scheduledBackupStore, root string, now time.Time) ([]string, error) {
+	snapshotsRoot := scheduledBackupStoreJoin(root, scheduledBackupSnapshotsName)
+	entries, err := store.List(snapshotsRoot)
+	if err != nil {
+		return nil, err
+	}
+	whole := []string{}
+	for _, entry := range entries {
+		path := scheduledBackupStoreJoin(snapshotsRoot, entry.Name)
+		if strings.HasPrefix(entry.Name, scheduledBackupIncompletePrefix) {
+			if !entry.Modified.IsZero() && now.Sub(entry.Modified) > scheduledBackupAbandonedAge {
+				_ = store.RemoveAll(path)
+			}
+			continue
+		}
+		if entry.Dir && !strings.HasPrefix(entry.Name, ".") && scheduledBackupManifestPresent(store, path) {
+			whole = append(whole, entry.Name)
+		}
+	}
+	sort.Strings(whole)
+	return whole, nil
 }
 
 func scheduledBackupManifestPresent(store scheduledBackupStore, snapshot string) bool {

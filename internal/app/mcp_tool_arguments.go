@@ -31,8 +31,8 @@ import (
 // connection wasn't given is refused with why (2026-11-13: on a connection
 // reaching several, a tool that needed a workspace said to give workspace_id,
 // and refused the one given). Only a creation with no parent chooses its
-// workspace by it — a page or database with none, an upload — and, on a
-// connection reaching several, tools/list lists it on those tools
+// workspace by it — a page or database with none, an upload — and
+// tools/list lists it on those tools
 // (mcpWorkspaceChoosingTools), so a client that sends only what a schema has
 // can choose (notion-create-pages' description once named
 // workspace_id and its schema didn't have it, and such a client's pages went
@@ -112,16 +112,18 @@ var mcpCheckedToolArguments [2]struct {
 }
 
 // checkedMCPToolArguments checks a server's own tools against the rule —
-// their answers, the instructions' room, the descriptions' length and the
-// operations' map's (native_operation_map_room.go) too —,
-// panicking on one that breaks it, and names the arguments each takes; an
-// endpoint's first server is read, the rest take its answer.
+// their answers, the instructions' room, the descriptions' and names' length
+// and the operations' map's and its groups' (native_operation_map_room.go,
+// native_operation_group_room.go) too —, panicking on one that breaks it,
+// and names the arguments each takes; an endpoint's first server is read,
+// the rest take its answer.
 func checkedMCPToolArguments(server *mcp.Server, surface mcpToolSurface) map[string]map[string]bool {
 	checked := &mcpCheckedToolArguments[surface]
 	checked.once.Do(func() {
 		tools := listRegisteredMCPTools(server)
 		if err := errors.Join(checkMCPToolArguments(tools), checkMCPAnswerRule(tools), checkMCPInstructionsRoom(),
-			checkMCPToolDescriptions(tools), checkNativeOperationsMapRoom()); err != nil {
+			checkMCPToolDescriptions(tools), checkMCPToolNameRoom(tools), checkNativeOperationsMapRoom(),
+			checkNativeOperationGroupRoom()); err != nil {
 			panic(err)
 		}
 		checked.takes = make(map[string]map[string]bool, len(tools))
@@ -167,6 +169,12 @@ func mcpSharedArguments(takes map[string]map[string]bool) mcp.Middleware {
 					changed = true
 				}
 			}
+			// A creating tool's key names the call (mcp_tool_idempotency.go).
+			keyed, taken, refused := mcpIdempotencyKeyTaken(ctx, call.Params.Name, names, arguments)
+			if refused != nil {
+				return refused, nil
+			}
+			ctx, changed = keyed, changed || taken
 			if strings.HasPrefix(call.Params.Name, "leafen_") {
 				for given, raw := range arguments {
 					want, renamed := mcpArgumentRenames[given]
@@ -258,18 +266,18 @@ func (authority mcpAuthority) within(workspaceID string) mcpAuthority {
 }
 
 // mcpWorkspaceChoosingTools are the creations with no target, which list
-// workspace_id on a connection reaching several workspaces.
+// workspace_id.
 var mcpWorkspaceChoosingTools = map[string]bool{
 	"notion-create-pages": true, "notion-create-database": true, "notion-create-file-upload": true, "notion-create-attachment": true,
 }
 
 // mcpListedWorkspaceArgument is workspace_id as those tools list it.
 const mcpListedWorkspaceArgument = "The workspace, of those this connection reaches (leafen_list_workspaces or notion-get-teams' workspaces list them), " +
-	"that a page, database or upload made without a parent goes to; left out, the call is refused with the list. One with a parent goes to its parent's workspace."
+	"that a page, database or upload made without a parent goes to; left out, a connection reaching one goes to it, and one reaching several is refused with the list. One with a parent goes to its parent's workspace."
 
 // mcpListedArguments lists Notion's tools with the tracking fields their
-// Notion schemas have, and, for a connection reaching several workspaces,
-// the creations with no target with workspace_id and every other tool that
+// Notion schemas have, the creations with no target with workspace_id, and,
+// for a connection reaching several workspaces, every other tool that
 // takes none with the line saying it may go with any call
 // (mcpHeldWorkspaceLine), on copies of the tools.
 func mcpListedArguments(ctx context.Context, result mcp.Result, takes map[string]map[string]bool) mcp.Result {
@@ -284,7 +292,11 @@ func mcpListedArguments(ctx context.Context, result mcp.Result, takes map[string
 	for index, tool := range listed.Tools {
 		tracked.Tools[index] = tool
 		names, known := takes[tool.Name]
-		workspace := several && known && !names["workspace_id"] && mcpWorkspaceChoosingTools[tool.Name]
+		// The creations list it however many workspaces the connection
+		// reaches now: an agent connection gains its person's later ones, and
+		// a client keeping the list from before was then refused for an
+		// argument its schema didn't have (2026-11-29).
+		workspace := known && !names["workspace_id"] && mcpWorkspaceChoosingTools[tool.Name]
 		held := several && known && !names["workspace_id"] && !workspace
 		// Its schema as listed (mcp_tool_list_weight.go).
 		schema, lighter := mcpListedSchema(tool)
@@ -310,6 +322,9 @@ func mcpListedArguments(ctx context.Context, result mcp.Result, takes map[string
 		}
 		if workspace {
 			properties["workspace_id"] = map[string]any{"type": "string", "description": mcpListedWorkspaceArgument}
+		}
+		if mcpIdempotentTools[tool.Name] && !names["idempotency_key"] {
+			properties["idempotency_key"] = map[string]any{"type": "string", "description": mcpIdempotencyKeyArgument}
 		}
 		schema["properties"] = properties
 		each.InputSchema = schema

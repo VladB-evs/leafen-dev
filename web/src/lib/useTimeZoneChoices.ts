@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { i18next } from "@/i18n";
 import { afterNextPaint, inSlices } from "@/lib/afterPress";
-import { timeZoneChoice, timeZoneChoices, type TimeZoneChoice } from "@/lib/timeZones";
+import { timeZoneChoice, timeZoneChoices, type TimeZoneChoice, type ZoneCities } from "@/lib/timeZones";
 import { loadZoneCities } from "@/components/database/dateTimeZones";
 
 /**
@@ -13,11 +13,19 @@ import { loadZoneCities } from "@/components/database/dateTimeZones";
  * 90 ms before its paint (2026-11-14, CPU ×2): each zone's offset needs a
  * formatter of its own. A list the automatic switch keeps shut reads none;
  * the offsets are kept (timeZoneOffset), so a list drawn again soon fills
- * at once.
+ * at once. The zone shown alone names its place from the language's table
+ * too, loaded whether or not the list can open: an automatic zone in Japanese
+ * read "(GMT+9:00) Tokyo" from English's places, not "東京".
  */
 export function useTimeZoneChoices(current: string, open: boolean): TimeZoneChoice[] {
   const language = i18next.language;
   const [filled, setFilled] = useState<{ current: string; language: string; list: TimeZoneChoice[] } | null>(null);
+  const [places, setPlaces] = useState<{ language: string; cities: ZoneCities } | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadZoneCities(language).then((cities) => { if (live) setPlaces({ language, cities }); });
+    return () => { live = false; };
+  }, [language]);
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
@@ -38,5 +46,5 @@ export function useTimeZoneChoices(current: string, open: boolean): TimeZoneChoi
     };
   }, [current, language, open]);
   return useMemo(() => filled && filled.current === current && filled.language === language
-    ? filled.list : [timeZoneChoice(current)], [filled, current, language]);
+    ? filled.list : [timeZoneChoice(current, places?.language === language ? places.cities : {})], [filled, current, language, places]);
 }

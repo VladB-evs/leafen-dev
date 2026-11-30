@@ -27,7 +27,7 @@ import { usePropertyConversionNotice } from "./usePropertyConversionNotice";
 import { useLockRefusedKeptNotice, useRefusedEditsNotice } from "./refusedEditsNotice";
 import { useDatabaseDateCommandHistory } from "./useDatabaseDateCommandHistory";
 import { request } from "@/apiTransport";
-import { pageBusyCopyingDatabases, pageBusyNoticeKey, setPageBusy, usePageBusy } from "@/lib/pageBusy";
+import { pageBusyCopyingDatabases, pageBusyNoticeKey, pageHeldByOwnOperation, sayWhenHeldLong, setPageBusy, usePageBusy } from "@/lib/pageBusy";
 import { pageCopyUnderWay, usePageFilling } from "@/lib/pageCopyProgress";
 import { announceAccessChange } from "@/lib/workspaceChangeCheck";
 import { graphWithRoomChange, hearRoomGraphChanges } from "@/lib/roomGraphChange";
@@ -138,9 +138,9 @@ export function usePageBodyEditing(input: {
     setCanEditPage(currentAccessKey.current);
   }, []);
   // A page an operation holds says which, once for each time (lib/pageBusy.ts).
-  // A hold only read says so once it has lasted a second on the page shown,
-  // so a quick copy says nothing, as Notion's (seen 2026-10-31); an edit it
-  // refused says so at once. A body being filled with its databases' copies
+  // A hold only read says so once it has lasted a second on the page shown, held
+  // still then (sayWhenHeldLong), so a quick copy says nothing, as Notion's (seen
+  // 2026-10-31); an edit it refused says so at once. A body being filled with its databases' copies
   // shows so in its place instead (lib/pageDatabaseCopies.ts).
   const busyNoticed = useRef("");
   const busyPending = useRef<{ key: string; timer: number } | null>(null);
@@ -166,12 +166,12 @@ export function usePageBodyEditing(input: {
       busyPending.current = null;
       if (currentPageId.current !== shownPageId) return;
       busyNoticed.current = noticed;
-      // A copy being made says so in its bar.
-      if (pageCopyUnderWay(shownPageId) || (busy === pageBusyCopyingDatabases && !now)) return;
+      // A copy being made says so in its bar; the person's own move holding the page says nothing (lib/pageBusy.ts).
+      if (pageCopyUnderWay(shownPageId) || pageHeldByOwnOperation(shownPageId) || (busy === pageBusyCopyingDatabases && !now)) return;
       onStatusRef.current(i18next.t(pageBusyNoticeKey(busy)), "default");
     };
     if (now) say();
-    else if (!busyPending.current) busyPending.current = { key: noticed, timer: window.setTimeout(say, 1_000) };
+    else if (!busyPending.current) busyPending.current = { key: noticed, timer: sayWhenHeldLong(shownPageId, say) };
   }, []);
   const onAccess = useCallback((canEdit: boolean, canSuggest: boolean) => {
     reportCanEdit(canEdit);
@@ -287,12 +287,12 @@ export function usePageBodyEditing(input: {
       void reread(pageId).catch(() => false).finally(() => setFillRead((current) => current === pageId ? null : current));
     }
   }, [busy, followedFilling, pageId, reread]);
-  // The position of the blocks drawn, which the room's text waits for as its
-  // connection opens (lib/roomTextOnJoin.ts); told as each graph is drawn,
-  // before it is painted: the editor takes the graph in the same frame.
+  // The position of the blocks drawn, which the room's text waits for as its connection opens (lib/roomTextOnJoin.ts);
+  // told as each graph is drawn, before it is painted: the editor takes the graph in the same frame. Settled, the page's
+  // position however it was reached, a read that changed nothing it shows or its own change taken (lib/roomWordsBehindBlocks.ts).
   const blocksDrawnAt = useRef(0);
   const collaboration = usePageCollaboration(session, input.mayBeRefused && readPageId !== pageId ? null : pageId, {
-    blocksShownAt: () => blocksDrawnAt.current,
+    blocksShownAt: (settled) => settled ? (graphLoading ? 0 : graphRevision.current) : blocksDrawnAt.current,
     editable: canEditPage === accessKey ? graphCanEdit : undefined,
     held: Boolean(busy),
     onRefusedEdits,
@@ -409,15 +409,15 @@ export function usePageBodyEditing(input: {
     followAgain.current = follow;
     follow();
     const stop = announcedGraphCursor.subscribe(follow);
-    // A change of lines the room tells of as it is committed, ahead of its
-    // position, is drawn at once with its text, unread, by a page standing
-    // just before it with nothing of its own on the way (lib/roomGraphChange.ts),
-    // kept ones too, as the read waits for them ("own") — drawn, a line moved
-    // twice offline stood once moved as the two were sent (2026-11-25); another
-    // tab's changes kept in the outbox since don't hold it, nor the read
-    // (2026-11-13: a tab following another's run of merges stood still meanwhile).
+    // A change of lines the room tells of as it is committed, ahead of its position, is drawn at once with its text,
+    // unread, by a page standing just before it with nothing of its own on the way (lib/roomGraphChange.ts), kept ones
+    // too, as the read waits for them ("own") — drawn, a line moved twice offline stood once moved as the two were sent
+    // (2026-11-25); another tab's changes kept in the outbox since don't hold it, nor the read (2026-11-13: a tab
+    // following another's run of merges stood still meanwhile), nor a read of the changes on its way, which draws
+    // nothing once this leaves it behind (lib/graphRevision.ts). One not drawn has its text wait for the page's blocks
+    // (lib/roomWordsBehindBlocks.ts): a line deleted elsewhere stood emptied while a late read was on its way.
     const stopChanges = hearRoomGraphChanges(pageId, (change) => {
-      if (stopped || following.current === pageId || ownWritesGoing(pageId) || graphRevision.current !== change.from) return;
+      if (stopped || ownWritesGoing(pageId) || graphRevision.current !== change.from) return;
       const next = graphWithRoomChange(graphStore ? graphStore.get() : graphShown.current, change);
       if (!next) return;
       graphRevision.current = change.cursor;

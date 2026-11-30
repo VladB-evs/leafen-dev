@@ -30,7 +30,10 @@
    rows' names and a relation's dim row keep the words' colour (seen
    2026-11-19 at 1440 dpr 2 in two tabs: rgb(173,169,163) dark). */
 :global([data-setting-name-faint]) .row:disabled > .label { color: var(--text-secondary); }
-.label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The setting's name stays whole and its value takes the cut, as Notion's (seen
+   2026-11-29 at 1440 dpr 2: a relation's "관계형 대상" whole beside its database's
+   long name cut after its first words — its name's box 1 0 auto, the value's 0 1 auto). */
+.label { flex-shrink: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Notion's ⓘ: 16px, 6px after the name, in the value's grey. */
 .labelTip { display: inline-flex; flex: none; margin-inline-start: -2px; color: var(--text-tertiary); }
 .value {

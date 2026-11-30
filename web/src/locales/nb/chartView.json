@@ -31,7 +31,8 @@
     "donut": "Hjuldiagram",
     "number": "Tall"
   },
-  "dateRangeDays": "{{count}} dager",
+  "dateRangeDays_one": "{{count}} dag",
+  "dateRangeDays_other": "{{count}} dager",
   "empty": "Tom",
   "legend": "Diagramforklaring",
   "missingProperty": "den lagrede egenskapen",

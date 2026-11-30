@@ -21,7 +21,8 @@ import (
 //     every teamspace, that aren't shared with them;
 //   - Shared heads are the pages shared with the reader whose parent they
 //     don't see, less those everyone in the workspace can open, which the
-//     section leaves to search.
+//     section leaves to search, and the database pages shared with them on
+//     their own whose database they don't open (sharedDatabasePageIDs).
 //
 // Each section is in the order the person's sidebar sorts it (by hand, or the
 // last edited first).
@@ -39,7 +40,27 @@ func readSidebarSectionHeads(ctx context.Context, app core.App, principalID stri
 	if err != nil {
 		return nil, err
 	}
-	return sidebarSectionHeadsOf(response.Pages, response.SharedPageIDs, response.WorkspaceWidePageIDs), nil
+	heads := sidebarSectionHeadsOf(response.Pages, response.SharedPageIDs, response.WorkspaceWidePageIDs)
+	// The database pages shared with them on their own head it too, after
+	// the list's (bootstrap_shared_database_pages.go).
+	err = runReadSnapshot(ctx, app, func(txApp core.App) error {
+		ids, err := sharedDatabasePageIDs(txApp, principalID, nil)
+		if err != nil {
+			return err
+		}
+		for _, id := range ids {
+			record, err := txApp.FindRecordById(pagesCollection, id)
+			if err != nil {
+				return err
+			}
+			page := pageRecordResponse(record)
+			workspace := heads[page.WorkspaceID]
+			workspace.Shared = append(workspace.Shared, page)
+			heads[page.WorkspaceID] = workspace
+		}
+		return nil
+	})
+	return heads, err
 }
 
 // sidebarSectionHeadsOf applies the sections' rule to the pages a reader

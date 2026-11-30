@@ -170,6 +170,9 @@ func instanceProductExportPolicyDefinitions() map[string]instanceProductExportTa
 	add(instanceProductExportExcluded, "this server's own number; another server has its own",
 		"leafen_server_identity",
 	)
+	add(instanceProductExportExcluded, "a migration's record of the person mentions it named here, as they were, for putting them back on this server",
+		"leafen_person_mention_repairs",
+	)
 	add(instanceProductExportExcluded, "this server's own way to be reached from outside; another server sets up its own",
 		"leafen_server_tunnel", "leafen_server_administrator_addresses",
 	)

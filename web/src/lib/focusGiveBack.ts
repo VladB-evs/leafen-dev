@@ -1,4 +1,5 @@
 import { layersOpened } from "./overlayLayer";
+import { focusMovedSince, giveBackAsked } from "./focusMovedByPerson";
 
 /**
  * The focus given back as a window, menu or question closes, by the fifteen
@@ -27,6 +28,8 @@ import { layersOpened } from "./overlayLayer";
  * there) — the site says so (`unlessOpened`), and
  * a window or menu opened before the frame comes keeps it (overlayLayer's
  * count of layers opened, as focusOpenerAfterPaint; 2026-11-25, a row's menu).
+ * A focus the person moved on before the frame came, by a key or a press,
+ * stays where they put it (focusMovedByPerson.ts).
  */
 type Place = HTMLElement | null | undefined;
 
@@ -47,12 +50,13 @@ export type FocusGiveBack = {
 
 /** Gives the focus back a frame on, as `back` says; returns what cancels it before then. */
 export function giveFocusBack(back: FocusGiveBack): () => void {
-  const opened = layersOpened();
+  const opened = layersOpened(), asked = giveBackAsked();
   const frame = window.requestAnimationFrame(() => {
     if (back.unlessOpened && layersOpened() !== opened) return;
     if (back.when && !back.when()) return;
+    const place = back.give ? null : typeof back.to === "function" ? back.to() : back.to;
+    if (focusMovedSince(asked, place)) return;
     if (back.give) { back.give(); return; }
-    const place = typeof back.to === "function" ? back.to() : back.to;
     if (!place?.isConnected) return;
     const options: FocusOptions & { focusVisible?: boolean } = {};
     if (back.keepScroll) options.preventScroll = true;

@@ -11,7 +11,7 @@
     "content": "เนื้อหา",
     "search": "ค้นหา"
   },
-  "activeMembersChart": "สมาชิกที่ใช้งานอยู่ในแต่ละวัน วันนี้ {{count}} ราย",
+  "activeMembersChart_other": "จำนวนสมาชิกที่ใช้งานอยู่ในแต่ละวัน วันนี้ {{count}} ราย",
   "activeMembersOverTime": "สมาชิกที่ใช้งานอยู่ตามช่วงเวลา",
   "engagement": "การมีส่วนร่วมของผู้ใช้",
   "activeMembersCount_other": "สมาชิกที่ใช้งานอยู่ {{count}} ราย",

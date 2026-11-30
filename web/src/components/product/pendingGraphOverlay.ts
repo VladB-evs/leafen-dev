@@ -1,5 +1,8 @@
 import { compareGraphOrder, withDataSourceChange, type ContentGraph, type GraphBlock, type GraphOperation } from "@/contentGraph";
 import { editorDescendantIds, removeEditorBlocks } from "@/components/editor/editorGraphModel";
+import { rowAsShown } from "@/lib/rowPlaceKept";
+import { propertyAsShown } from "@/lib/propertyBase";
+import { withDeletedDatabaseSourcesMarked } from "@/lib/deletedDatabaseSources";
 
 function upsert<Item extends { id: string }>(items: readonly Item[], item: Item): Item[] {
   const index = items.findIndex((candidate) => candidate.id === item.id);
@@ -14,7 +17,8 @@ function upsert<Item extends { id: string }>(items: readonly Item[], item: Item)
 // renamed, or a template chosen for the row (rowTemplateChosenHere.ts), sends
 // the row with those alone, and the row showed without its other values
 // while the change waited.
-function upsertRow(rows: ContentGraph["rows"], row: ContentGraph["rows"][number]): ContentGraph["rows"] {
+function upsertRow(rows: ContentGraph["rows"], written: ContentGraph["rows"][number]): ContentGraph["rows"] {
+  const row = rowAsShown(written);
   if (rows.some(({ id }) => id === row.id)) {
     return rows.map((held) => held.id === row.id ? { ...held, ...row, values: { ...held.values, ...row.values } } : held);
   }
@@ -179,7 +183,7 @@ function overlayOne(graph: ContentGraph, operation: GraphOperation, placing: Pla
     case "deleteView":
       return { ...graph, views: without(graph.views, operation.viewDeletion.id) };
     case "upsertProperty":
-      return { ...graph, properties: upsert(graph.properties, operation.property) };
+      return { ...graph, properties: upsert(graph.properties, propertyAsShown(operation.property)) };
     case "deleteProperty":
       return { ...graph, properties: without(graph.properties, operation.propertyDeletion.id) };
     case "upsertRow":
@@ -230,8 +234,10 @@ export function overlayPendingGraphOperations(
   let read: ReadonlyMap<string, string> | undefined;
   const places = () => read ??= new Map(graph.blocks.map(({ id, position }) => [id, position]));
   const each = (Array.isArray(changes[0]) ? changes : [changes]) as readonly (readonly GraphOperation[])[];
-  return each.reduce((current, operations) => {
+  const overlaid = each.reduce((current, operations) => {
     const placing: Placing = { byPosition: [], read: places };
     return operations.reduce((now, operation) => overlayOne(now, operation, placing), current);
   }, graph);
+  // A database a kept change deletes reads in the trash, as the server will read it (deletedDatabaseSources.ts).
+  return withDeletedDatabaseSourcesMarked(graph, overlaid);
 }

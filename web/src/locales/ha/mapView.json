@@ -4,6 +4,7 @@
   "roleDescription": "taswira",
   "zoomIn": "Ƙara girma",
   "zoomOut": "Rage girma",
-  "pinLimit": "Ana nuna wurare {{shown}} na farko cikin {{count}}",
+  "pinLimit_one": "Ana nuna farkon {{shown}} cikin {{count}} wuri",
+  "pinLimit_other": "Ana nuna farkon {{shown}} cikin {{count}} wurare",
   "naturalEarth": "Natural Earth"
 }

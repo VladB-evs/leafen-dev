@@ -1,11 +1,11 @@
 import { CreatedTime } from "@/components/CreatedTime";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NativeComment } from "@/lib/commentService";
 import type { ProductStatusSink } from "@/lib/productStatus";
 import type { TextSpan } from "@/lib/types";
-import { authorLabel, commentAuthorFace, editedCommentSpans, isReactionThread, richTextSpans } from "./commentModel";
+import { authorLabel, commentAuthorFace, editedCommentSpans, isReactionThread, renderCommentRichText, richTextSpans } from "./commentModel";
 import { CommentEditComposer, type CommentEditFiles } from "./CommentEditComposer";
 import { CommentReactionChips } from "./CommentReactions";
 import { CommentHoverActions, commentHoverHost, commentUnreadDot, suggestionSettleButtons } from "./CommentHoverActions";
@@ -104,7 +104,8 @@ export function MarginRestingEntry({ comment, thread, controller, userId, canCom
           onDraft={setEditDraft} onCancel={() => setEditDraft(null)} onSave={save} />
       ) : <>
         {suggestion ? <span className={styles.text} dir="auto" data-suggestion-summary=""><SuggestionSummary facts={suggestion} /></span>
-          : <RestingWords words={discussionLine(comment) || t("commentsPanel:card.emptyComment")} more={more} />}
+          : <RestingWords words={discussionLine(comment)} more={more}>
+            {discussionLine(comment) ? renderCommentRichText(withoutBlankEnds(spans)) : t("commentsPanel:card.emptyComment")}</RestingWords>}
         {/* A suggestion's closed card ends its line with a faint "… 더 보기", opening it as the card does (Notion's, seen 2026-11-15 twice). */}
         {suggestion ? <span ref={keepMoreWidth} className={styles.suggestionMore} aria-hidden="true">{more}</span> : null}
       </>}</span>
@@ -120,9 +121,12 @@ export function MarginRestingEntry({ comment, thread, controller, userId, canCom
  * its longest line; words that run past the sixth end it with a faint
  * "… 더 보기" at the box's end, the last line fading out under it
  * (MarginDiscussions.module.css), the card opening when pressed there as
- * anywhere on it.
+ * anywhere on it. They keep their bold, links and mentions as the open card
+ * draws them, a date "@내일" (Notion's, seen 2026-11-29: bold and a date
+ * mention as posted; here they showed as plain words and "2026-11-27").
+ * `words` are its plain words, read again for the six lines as they change.
  */
-function RestingWords({ words, more }: { words: string; more: string }) {
+function RestingWords({ words, more, children }: { words: string; more: string; children: ReactNode }) {
   const [clamped, setClamped] = useState(false);
   const text = useRef<HTMLSpanElement | null>(null);
   const keepMoreWidth = useMoreWidth();
@@ -143,7 +147,7 @@ function RestingWords({ words, more }: { words: string; more: string }) {
   }, [words]);
   return (
     <span className={styles.wordsBox} data-clamped={clamped || undefined}>
-      <span ref={measure} className={styles.text} dir="auto">{words}</span>
+      <span ref={measure} className={styles.text} dir="auto">{children}</span>
       {clamped ? <span ref={keepMoreWidth} className={styles.commentMore} aria-hidden="true">{more}</span> : null}
     </span>
   );
@@ -168,4 +172,16 @@ function useMoreWidth() {
     });
     observer.current.observe(more);
   }, []);
+}
+
+/** A comment's spans without the blank lines and spaces at its ends, as its plain words (discussionLine) are read. */
+function withoutBlankEnds(spans: readonly TextSpan[]): TextSpan[] {
+  const words = spans.map((span) => ({ ...span }));
+  const blank = (span: TextSpan | undefined) => Boolean(span && !span.mention && !(span.text ?? "").trim());
+  while (blank(words[0])) words.shift();
+  while (blank(words.at(-1))) words.pop();
+  const first = words[0], last = words.at(-1);
+  if (first && !first.mention) first.text = (first.text ?? "").replace(/^\s+/u, "");
+  if (last && !last.mention) last.text = (last.text ?? "").replace(/\s+$/u, "");
+  return words;
 }

@@ -37,11 +37,14 @@ func productFileUploadInputRefusal(input *fileUploadPrepareInput) error {
 }
 
 // productFileUploadScopeRefusal is why an upload's page and purpose can't be
-// taken, the scope normalizeProductFileUploadScope refused.
+// taken, the scope normalizeProductFileUploadScope refused: a page it can't
+// name, or a purpose with no page. An upload needs no page, so it never reads
+// as one refused for want of a pageId (2026-11-30: every refusal of an upload
+// named pageId as required, and an agent's was told only that).
 func productFileUploadScopeRefusal(input *fileUploadPrepareInput) error {
-	if input.PageID == "" {
-		return fileUploadRefused("purpose goes with a pageId")
+	if input.PageID != "" {
+		return fileUploadRefused("pageId is at most %d characters, and purpose is %s or %s",
+			maxWorkspacePermissionIdentifierLength, fileUploadPurposePage, fileUploadPurposeComment)
 	}
-	return fileUploadRefused("pageId is at most %d characters, and purpose is %s or %s",
-		maxWorkspacePermissionIdentifierLength, fileUploadPurposePage, fileUploadPurposeComment)
+	return fileUploadRefused("purpose goes with a pageId")
 }

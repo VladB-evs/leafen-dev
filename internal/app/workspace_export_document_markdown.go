@@ -222,7 +222,7 @@ func (renderer *workspaceExportRenderer) mediaMarkdown(block *workspaceExportDoc
 		href = renderer.fileHref(fileID, block.Type)
 	}
 	name := renderer.mediaName(block)
-	caption := workspaceExportPlainText(workspaceExportRunsFromSpans(block.Content["caption"], renderer.document.Language))
+	caption := workspaceExportPlainText(workspaceExportRunsFromSpans(block.Content["caption"], renderer.document.Language, renderer.document.exportLocation()))
 	if href == "" {
 		return name
 	}
@@ -242,7 +242,7 @@ func (renderer *workspaceExportRenderer) tableMarkdown(block *workspaceExportDoc
 		cells, _ := row.Content["cells"].([]any)
 		texts := make([]string, 0, len(cells))
 		for _, cell := range cells {
-			text := renderer.runsMarkdown(workspaceExportRunsFromSpans(cell, renderer.document.Language))
+			text := renderer.runsMarkdown(workspaceExportRunsFromSpans(cell, renderer.document.Language, renderer.document.exportLocation()))
 			texts = append(texts, strings.ReplaceAll(strings.ReplaceAll(text, "|", `\|`), "  \n", "<br>"))
 		}
 		lines = append(lines, "| "+strings.Join(texts, " | ")+" |")

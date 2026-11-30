@@ -8,27 +8,34 @@ import { SidebarActionMenu, type SidebarMenuRow } from "./SidebarActionMenu";
 import { styles } from "./sidebarStyles";
 import type { SidebarTeamspaceAction } from "./useSidebarTeamspaceActions";
 import { focusOpener } from "@/lib/overlayLayer";
+import type { RowPressPoint } from "./sidebarRowPress";
 
 /** A teamspace's "…" in the sidebar, as Notion's (seen 2026-10-06), its rows
  * those of teamspaceMenuRows, as wide as they are (Notion's, measured
- * 2026-11-11: 208px, 282px with "팀스페이스 복제"'s note). */
-export function SidebarTeamspaceMenu({ teamspace, canCreate, onManage, onAct }: {
+ * 2026-11-11: 208px, 282px with "팀스페이스 복제"'s note). A right press on
+ * the teamspace's row opens it where pressed (`at`), its row taking the focus
+ * as it closes (onRowContextMenu). */
+export function SidebarTeamspaceMenu({ teamspace, canCreate, onManage, onAct, at, onClosed }: {
   teamspace: DialogTeamspace; canCreate: boolean;
   onManage(teamspaceId: string, invite: boolean): void; onAct(teamspace: DialogTeamspace, action: SidebarTeamspaceAction): void;
+  at?: RowPressPoint | null; onClosed?(): void;
 }) {
   const { t } = useTranslation(["sidebar", "teamspaceDialog", "common"]);
   const button = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  // Open from its button, or where its row was right-pressed (`at`).
+  const [byButton, setByButton] = useState(false);
+  const open = byButton || Boolean(at);
   function close(restoreFocus = true) {
-    setOpen(false);
-    if (restoreFocus) focusOpener(button.current, { preventScroll: true });
+    setByButton(false);
+    onClosed?.();
+    if (restoreFocus && !at) focusOpener(button.current, { preventScroll: true });
   }
   return <>
     <button ref={button} type="button" className={styles.sectionAction} aria-label={t("sidebar:manageTeamspace", { name: teamspace.name })}
-      aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+      aria-haspopup="menu" aria-expanded={open} onClick={() => setByButton((current) => !current)}>
       <DotsThree size="small" aria-hidden="true" />
     </button>
-    {open ? createPortal(<SidebarActionMenu button={button} label={t("sidebar:manageTeamspace", { name: teamspace.name })}
+    {open ? createPortal(<SidebarActionMenu button={button} at={at} label={t("sidebar:manageTeamspace", { name: teamspace.name })}
       backdropLabel={t("common:actions.close")} close={close} contentWidth
       rows={teamspaceMenuRows({ t, teamspace, canCreate, onManage, onAct, close })} />, document.body) : null}
   </>;

@@ -34,7 +34,8 @@ import (
 // out of the agent's settings.
 const agentEntryTidyAsk = "Look at the earlier one: if Leafen refuses its key, or it is an earlier connection to this Leafen you won't use any more, " +
 	"ask your person once whether to remove it, and only on their yes remove it — while its key still works, first disconnect it with that key " +
-	"(DELETE its address's origin + " + apiRoot + mcpOwnConnectionPath + ", its header read from your settings and never printed), " +
+	"(DELETE this Leafen's address, the one this text gave, + " + apiRoot + mcpOwnConnectionPath + " — not the entry's own address, which may no " +
+	"longer reach it —, its header read from your settings and never printed), " +
 	"then take it out of your settings (claude mcp remove <its name> --scope user; Codex: its [mcp_servers.<its name>] table). " +
 	"Another person's connection, or another Leafen's, that works stays as it is: it is not your person's to remove."
 
@@ -72,11 +73,11 @@ func freeClaudeCodeEntryName(program, folder string, names []string) (string, []
 // none works and a name is free, so otherwise nothing is made. Once it
 // added Leafen, it names the entries at this Leafen whose key Leafen refuses.
 func claudeCodeAddLine(scope string, names []string, reach agentEntryReach, source, kept string) string {
-	return `C="${CLAUDE_CODE_EXECPATH:-claude}"; S=` + scope + `; W=""; R=""; ` + claudeCodeHeldLine(reach) +
+	return `C="${CLAUDE_CODE_EXECPATH:-claude}"; S=` + scope + `; W=""; R=""; ` + claudeCodeHeldLine(reach) + claudeCodeMoveLine(reach) +
 		`if [ -n "$W" ]; then ` + kept + `echo "Claude Code is connected to this Leafen already as $W, which works: nothing was made"; ` +
 		`else for N in ` + strings.Join(names, " ") + ` ""; do [ -z "$N" ] || ! "$C" mcp get "$N" >/dev/null 2>&1 && break; done; ` +
 		`if [ -z "$N" ]; then echo "Claude Code has ` + strings.Join(names, ", ") + ` already: nothing was made"; ` +
-		`else "$C" mcp add-json --scope "$S" "$N" "$(` + source + `)" && { [ -z "$R" ] || echo "Leafen refuses the key of:$R"; }; fi; fi`
+		`else E="$(` + source + `)" && "$C" mcp add-json --scope "$S" "$N" "$E" && { [ -z "$R" ] || echo "Leafen refuses the key of:$R"; }; fi; fi`
 }
 
 // agentEntryBesideTell is what the agent does once Leafen went in beside

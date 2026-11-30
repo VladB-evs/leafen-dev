@@ -6,6 +6,7 @@ import { hasExplicitPageIcon } from "@/components/page/PageIcon";
 import type { PagePresentationChange } from "@/components/page/pagePresentation";
 import { useRenameTitleField } from "@/components/page/RenameTitleField";
 import { pageTitleKept } from "@/lib/typedDraftSender";
+import { pageChangeLanded, sayPageChangeFailure } from "@/lib/pageChangeFailureWords";
 import { untitledPageDisplayTitle } from "@/lib/pageTitle";
 import { useProductToast } from "@/lib/productToast";
 import type { TextSpan } from "@/lib/types";
@@ -79,9 +80,9 @@ export function useLibraryRowEdits({ workspaceId, actions, rowPageIds, onEnter }
   function changeIcon(page: Page, change: PagePresentationChange) {
     setIcon(null);
     void actions.changePageMetadata(page, change).then((result) => {
-      if (result === false) throw new Error("Icon change failed.");
-      if (typeof result === "object") actions.onPageChange(result);
-    }).catch(() => notify(t("toast.couldntChangeIcon"), "error"));
+      const landed = pageChangeLanded(result);
+      if (typeof landed === "object") actions.onPageChange(landed);
+    }).catch((error: unknown) => sayPageChangeFailure(notify, error, t("toast.couldntChangeIcon")));
   }
 
   const overlays = (

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"sort"
 	"strings"
-	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -25,11 +24,6 @@ import (
 // its answer (seen 2026-11-24, "메모" → "메모 1"); a rename into a name this
 // data source has takes one too. Where a name isn't the one asked for, the
 // note says why.
-
-// mcpPairNameWait bounds how long an answer waits for the server to make the
-// other sides a change asked for (database_relation_pair_runner.go), which it
-// does right after; past it the answer gives the name each will take.
-const mcpPairNameWait = 2 * time.Second
 
 // mcpTwoWaySide is a two-way relation: the data source its other side is on,
 // that side's property, and the name asked for it.
@@ -73,7 +67,7 @@ func mcpSourceProperties(app core.App, dataSourceID string) (map[string]string, 
 // relations as the call found them, none for one it made; renamed the names
 // asked, by property.
 func mcpPropertyNameNotes(
-	ctx context.Context, app core.App, dataSourceID string,
+	_ context.Context, app core.App, dataSourceID string,
 	beforeSides map[string]mcpTwoWaySide, renamed map[string]string,
 ) []string {
 	names, sides, err := mcpSourceProperties(app, dataSourceID)
@@ -93,7 +87,6 @@ func mcpPropertyNameNotes(
 			made[id] = side
 		}
 	}
-	mcpAwaitPairsMade(ctx, app, made)
 	ownerID := ""
 	// dropped read: the answer's notes only; unread, a name it can't tell
 	// leaves its note out, as below.
@@ -149,33 +142,6 @@ func mcpByName[T any](names map[string]string, of map[string]T) []string {
 		return ids[i] < ids[j]
 	})
 	return ids
-}
-
-// mcpAwaitPairsMade waits, a while at most, until the server has made the
-// other sides of the relations named (database_relation_pair_runner.go).
-func mcpAwaitPairsMade(ctx context.Context, app core.App, sides map[string]mcpTwoWaySide) {
-	pairs := []string{}
-	for _, side := range sides {
-		pairs = append(pairs, side.PairID)
-	}
-	if len(pairs) == 0 {
-		return
-	}
-	encoded, err := json.Marshal(pairs)
-	if err != nil {
-		return
-	}
-	for until := time.Now().Add(mcpPairNameWait); time.Now().Before(until) && ctx.Err() == nil; time.Sleep(20 * time.Millisecond) {
-		pending := 0
-		// dropped read: only waits for the pairs to be made; unread, it stops waiting and they are made by themselves
-		if err := app.DB().NewQuery(`
-			SELECT COUNT(*) FROM {{leafen_database_relation_pair_work}}
-			WHERE [[status]] = 'pending' AND [[kind]] = {:kind}
-				AND json_extract([[payload_json]], '$.pairPropertyId') IN (SELECT [[value]] FROM json_each({:pairs}))
-		`).Bind(dbx.Params{"kind": databaseRelationPairEnsure, "pairs": string(encoded)}).Row(&pending); err != nil || pending == 0 {
-			return
-		}
-	}
 }
 
 // updateMCPDataSourceSayingNames is notion-update-data-source's answer with

@@ -21,6 +21,8 @@
     "accept": "Accetta la nuova chiave"
   },
   "serverMoved": {
+    "addressNotLeafen": "Questo indirizzo non raggiunge Leafen al momento: qualcos'altro ha risposto al suo posto. Controlla l'indirizzo o chiedi a un amministratore se l'indirizzo di Leafen è cambiato.",
+    "addressNotLeafenQuick": "Questo indirizzo temporaneo non raggiunge più Leafen: cambia ogni volta che Leafen si avvia di nuovo. Chiedi a un amministratore il nuovo indirizzo.",
     "text": "I dati di questo server sono stati spostati su un altro server. Le modifiche fatte qui non vengono salvate.",
     "textNoAddress": "I dati di questo server sono stati spostati su un altro server. Le modifiche fatte qui non vengono salvate. Apri Leafen all'indirizzo del server che ha preso in carico i dati.",
     "open": "Apri il nuovo server",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Ora questo server ha un indirizzo permanente, {{address}}. Questo indirizzo funziona ancora qui; continua lì per usarlo ovunque.",
     "goOn": "Continua all'indirizzo permanente",
+    "temporaryOffer": "Questo server ora ha un indirizzo temporaneo, {{address}}. Cambia ogni volta che Leafen si riavvia, mentre questo indirizzo continua a funzionare qui; per ora continua da lì per usarlo ovunque.",
+    "temporaryGoOn": "Continua sull'indirizzo temporaneo",
     "dismiss": "Chiudi",
     "failed": "Impossibile trasferire l'accesso. Riprova oppure accedi lì con un codice."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Aggiungi alla Home"
   },
   "localReach": {
-    "loopbackOnly": "Solo questo computer può aprire questo indirizzo",
+    "unreached": "I link vengono creati con {{address}}, che non raggiunge più questo server: finché un amministratore non modifica l'indirizzo di avvio del server (LEAFEN_PUBLIC_URL), non si apriranno.",
+    "fixAddress": "Modifica indirizzo",
+    "loopbackOnly": "Solo questo computer può aprire questo indirizzo.",
     "homeOnly": "Solo i dispositivi sulla stessa rete possono aprire questo indirizzo.",
-    "turnOn": "Attiva l'accesso dall'esterno"
+    "turnOn": "Attiva l'accesso dall'esterno",
+    "keepAddress": "Imposta un indirizzo permanente"
   },
   "startupRecovery": {
     "slowTitle": "Leafen sta impiegando più tempo del solito ad avviarsi",

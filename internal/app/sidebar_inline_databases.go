@@ -103,7 +103,7 @@ func bootstrapInlineDatabases(app core.App, readerID string, pageIDs map[string]
 		}
 		held[container.PageID][container.BlockID] = true
 	}
-	after, err := inlineDatabasesAfterPages(app, held)
+	places, err := sidebarBodyPlaces(app, held, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -131,7 +131,7 @@ func bootstrapInlineDatabases(app core.App, readerID string, pageIDs map[string]
 		row := inlineDatabaseProjection{
 			ContainerID: container.ID, PageID: container.PageID, WorkspaceID: container.WorkspaceID,
 			Title: own[0].Title, TitleSpans: own[0].read, Icon: own[0].Icon, IconType: own[0].IconType, ViewBlock: container.ViewBlock,
-			AfterPageID: after[container.BlockID],
+			AfterPageID: places[container.BlockID].afterPage,
 		}
 		if len(own) > 1 {
 			for _, source := range own {
@@ -163,17 +163,27 @@ func inlineDatabaseInParams(prefix string, values []any) dbx.Params {
 	return params
 }
 
-// inlineDatabasesAfterPages names, for each database block a page holds,
-// the sub-page whose block comes last before it in the page's body, read
-// top to bottom through toggles and columns, so the sidebar lists a page's
-// sub-pages and databases in its body's order, as Notion's does (seen
-// 2026-11-07); "" for one before every sub-page. A sub-page hanging on the
+// sidebarBodyPlace is where a block a page holds stands in its sidebar list:
+// after the sub-page whose block comes last before it, "" for none, and after
+// the database block marked that comes last between them, "" for none; order
+// is its place among the page's blocks, read top to bottom.
+type sidebarBodyPlace struct {
+	afterPage  string
+	afterBlock string
+	order      int
+}
+
+// sidebarBodyPlaces names where each block a page holds stands
+// (sidebarBodyPlace), the body read top to bottom through toggles and
+// columns, so the sidebar lists a page's sub-pages, databases and links in its
+// body's order, as Notion's does (seen 2026-11-07); a sub-page hanging on the
 // page's title comes before them all, and one hanging on a line, or with a
 // block inside one that its words mention, where the line stands
 // (childPageBodyOrder), as Notion's sidebar lists them (seen 2026-11-13: a
-// title's page, a line's, then the database).
-func inlineDatabasesAfterPages(app core.App, held map[string]map[string]bool) (map[string]string, error) {
-	after := map[string]string{}
+// title's page, a line's, then the database). marks are the database blocks a
+// block after them names.
+func sidebarBodyPlaces(app core.App, held map[string]map[string]bool, marks map[string]bool) (map[string]sidebarBodyPlace, error) {
+	places := map[string]sidebarBodyPlace{}
 	for pageID, blocks := range held {
 		rows := []struct {
 			ID        string `db:"id"`
@@ -219,11 +229,11 @@ func inlineDatabasesAfterPages(app core.App, held map[string]map[string]bool) (m
 		if err != nil {
 			return nil, err
 		}
-		last, listed := "", map[string]bool{}
+		last, mark, order, listed := "", "", 0, map[string]bool{}
 		list := func(pages ...string) {
 			for _, page := range pages {
 				if !listed[page] {
-					listed[page], last = true, page
+					listed[page], last, mark = true, page, ""
 				}
 			}
 		}
@@ -237,8 +247,12 @@ func inlineDatabasesAfterPages(app core.App, held map[string]map[string]bool) (m
 					continue
 				}
 				visited[row.ID] = true
+				order++
 				if blocks[row.ID] {
-					after[row.ID] = last
+					places[row.ID] = sidebarBodyPlace{afterPage: last, afterBlock: mark, order: order}
+				}
+				if marks[row.ID] {
+					mark = row.ID
 				}
 				if row.ChildPage != "" {
 					list(row.ChildPage)
@@ -249,5 +263,5 @@ func inlineDatabasesAfterPages(app core.App, held map[string]map[string]bool) (m
 		}
 		walk("")
 	}
-	return after, nil
+	return places, nil
 }

@@ -35,6 +35,8 @@
     "serviceToken": "Token de acceso",
     "servicePassword": "Contraseña",
     "serviceKeyValue": "Clave de API",
-    "temporaryPassword": "Contraseña temporal"
+    "temporaryPassword": "Contraseña temporal",
+    "firstLink": "Enlace para elegir una contraseña",
+    "firstLinkCode": "Código del enlace"
   }
 }

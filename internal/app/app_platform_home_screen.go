@@ -175,36 +175,48 @@ func appHomeScreenIcon(app core.App, install storedAppInstall, manifest appManif
 	if manifest.PWA != nil && manifest.PWA.ThemeColor != "" {
 		color = manifest.PWA.ThemeColor
 	}
-	initial := "?"
-	if name := strings.TrimSpace(appDisplayName(manifest)); name != "" {
-		first, _ := utf8.DecodeRuneInString(name)
-		initial = strings.ToUpper(string(first))
-	}
+	initial := nameInitial(appDisplayName(manifest))
 	svg := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="` + color +
 		`"/><text x="256" y="256" dy=".35em" text-anchor="middle" font-family="system-ui,sans-serif" font-size="280" font-weight="600" fill="#37352f">` +
 		html.EscapeString(initial) + `</text></svg>`
 	return []byte(svg), "image/svg+xml"
 }
 
-// appNameLooksLike is the name an app's would pass for — Leafen's own, or a
-// built-in app's for an app that isn't it — so its review can say so.
-func appNameLooksLike(manifest appManifest, trust string) string {
+// appNameLooksLike is the name an app's would pass for — Leafen's own, or
+// one of Leafen's apps' for an app that isn't it, built in or listed by the
+// official catalog (where the apps that left the executable went) — so its
+// review can say so.
+func appNameLooksLike(app core.App, manifest appManifest, trust string) string {
 	if trust == appTrustBuiltin {
 		return ""
 	}
 	fold := func(value string) string { return strings.ToLower(strings.Join(strings.Fields(value), "")) }
+	leafens := []appManifest{}
+	for _, builtin := range loadAppBuiltins() {
+		leafens = append(leafens, builtin.Package.Manifest)
+	}
+	// dropped read: unread, only the built-in apps' names are compared this time
+	if catalogs, err := loadAppCatalogs(app); err == nil {
+		for _, catalog := range catalogs {
+			if index, ok := readAppCatalogIndex(catalog); ok && catalog.Kind == "official" {
+				for _, entry := range index.Apps {
+					leafens = append(leafens, appManifest{ID: entry.ID, Name: entry.Name})
+				}
+			}
+		}
+	}
 	for _, name := range manifest.Name {
 		folded := fold(name)
 		if strings.Contains(folded, "leafen") || strings.Contains(folded, "리펜") {
 			return "Leafen"
 		}
-		for _, builtin := range loadAppBuiltins() {
-			if builtin.Package.Manifest.ID == manifest.ID {
+		for _, other := range leafens {
+			if other.ID == manifest.ID {
 				continue
 			}
-			for _, other := range builtin.Package.Manifest.Name {
-				if fold(other) != "" && fold(other) == folded {
-					return appDisplayName(builtin.Package.Manifest)
+			for _, otherName := range other.Name {
+				if fold(otherName) != "" && fold(otherName) == folded {
+					return appDisplayName(other)
 				}
 			}
 		}

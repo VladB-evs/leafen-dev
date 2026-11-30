@@ -9,6 +9,7 @@ import type { Session } from "@/types";
 import { sessionDevice } from "./AccountDevicesSection";
 import { styles } from "./accountSettingsStyles";
 import { ListNotice } from "@/components/settings/SettingsRowNotice";
+import { shownAddress } from "@/lib/shownAddress";
 
 const SHOWN = 10;
 
@@ -62,7 +63,7 @@ export function AccountSignInHistory({ session, devices }: { session: Session; d
             <div className={styles.securityInstruction}>
               <strong>{authAuditSignInText(t, event.outcome, event.phase)}{" · "}{authAuditMethodText(t, event.method)}</strong>
               <span>{[event.reasonCode ? t("accountHistory.reason", { reason: authAuditReasonText(t, event.method, event.reasonCode, event.reasonStatus) }) : "",
-                sessionDevice(event.userAgent ?? "")?.name ?? "", event.ip ?? ""].filter(Boolean).join(" · ")}</span>
+                sessionDevice(event.userAgent ?? "")?.name ?? "", shownAddress(t, event.ip, event.addressHidden)].filter(Boolean).join(" · ")}</span>
             </div>
             <time className={styles.organizationMeta} dateTime={event.occurredAt}>{moment(event.occurredAt)}</time>
           </div>

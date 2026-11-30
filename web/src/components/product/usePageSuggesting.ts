@@ -5,6 +5,7 @@ import { api } from "@/api";
 import { userErrorText } from "@/lib/settingsErrors";
 import type { SuggestingMode } from "@/components/editor/suggestingMode";
 import { commentServiceFor } from "@/lib/commentService";
+import { takeBackOwnSuggestion } from "@/lib/ownSuggestionTakeBack";
 import type { Page, Session } from "@/types";
 
 /**
@@ -45,6 +46,7 @@ export function usePageSuggesting(input: {
         throw error;
       }
     },
+    takeBack: (suggestionId) => session && pageId ? takeBackOwnSuggestion(commentServiceFor(session, api), pageId, suggestionId) : Promise.resolve(false),
   }), [active, offered, onStatus, pageId, session]);
 
   const control = available && pageId

@@ -4,37 +4,60 @@ const NONSPACING_MARK = /\p{Mn}/gu;
 const DIACRITIC = /^\p{Diacritic}$/u;
 // The kana voicing marks, which search keeps ("かくせい" doesn't find "がくせい").
 const KANA_VOICING = /^[\u3099\u309a]$/u;
-// The lower-case letters no decomposition takes apart, as search reads them.
+// The Hebrew and Arabic marks the Diacritic property leaves out that search
+// leaves out too: Hebrew points, the hamza and madda an alef, waw or yeh
+// carries ("أ" is "ا" and a hamza above, decomposed), the dagger alef and
+// the Quran's marks.
+const SCRIPT_MARK = /^[\u0591-\u05c7\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff]$/u;
+// The lower-case letters no decomposition takes apart, as search reads them;
+// and the Arabic letters a reader writes alike, as search engines read
+// Arabic and Persian (Lucene's normalizers): alef maksura and Persian yeh as
+// yeh ("دبى" finds "دبي"), teh marbuta as heh ("شركه" finds "شركة"), keheh
+// as kaf, and the tatweel that only stretches a word left out.
 const FOLDED_LETTERS: Record<string, string> = {
   ß: "ss", ς: "σ", æ: "ae", œ: "oe", þ: "th", ð: "d",
   đ: "d", ħ: "h", ı: "i", ł: "l", ø: "o", ŧ: "t",
+  "\u0649": "\u064a", "\u06cc": "\u064a", "\u0629": "\u0647", "\u06a9": "\u0643", "\u0640": "",
 };
 const FOLDED_LETTER = new RegExp(`[${Object.keys(FOLDED_LETTERS).join("")}]`, "gu");
 
 /**
- * Text as search across the workspace (⌘K) compares it, as the server folds
- * it (foldSearchText in workspace_search_language.go) and as Notion's search
- * compares it, either side (seen 2026-11-16): in its compatibility form
- * ("ｃａｆｅ" is "cafe", "ﬁle" "file"), lower case, the final sigma as σ and
- * ß as ss, without the nonspacing diacritic marks of any script — accents,
- * the Cyrillic breve ("иод" finds "йод"), Greek tonos, Hebrew points, Arabic
- * vowel marks, the Devanagari virama and nukta, Thai tone marks — but the
- * kana voicing marks, and with the Latin letters that carry a stroke as
- * their letter (ł l, đ d, ø o, ħ h, ŧ t, ı i) and those written as two as
- * their two (æ ae, œ oe, þ th, ð d): "strasse" finds "Straße", "lodz"
- * "Łódź", "aero" "Ærø", "cafe" "café". The search window's marks read
- * matches so too, and page find those of them the browser's find holds
- * the same (pageFindTextRanges). A database view's search folds otherwise
- * (foldViewSearchText).
+ * Text as search compares it — across the workspace (⌘K), in a database
+ * view's search and its filters' "contains" alike — as the server folds it
+ * (foldSearchText in workspace_search_language.go), either side, before its
+ * letters are composed again: in its compatibility form ("ｃａｆｅ" is "cafe",
+ * "ﬁle" "file", "ﾘｽﾃｨﾝｸﾞ" "リスティング"), lower case, the final sigma as σ
+ * and ß as ss, without the nonspacing diacritic marks of any script —
+ * accents, the Cyrillic breve ("иод" finds "йод"), Greek tonos, Hebrew
+ * points, Arabic vowel marks and hamza ("اسعار" finds "أسعار", "مورد"
+ * "مُورِّد"), the Devanagari virama and nukta, Thai tone marks — but the kana
+ * voicing marks, and with the Latin letters that carry a stroke as their
+ * letter (ł l, đ d, ø o, ħ h, ŧ t, ı i), those written as two as their two
+ * (æ ae, œ oe, þ th, ð d) and the Arabic letters written alike as one: "strasse"
+ * finds "Straße", "lodz" "Łódź", "aero" "Ærø", "cafe" "café". Notion's search
+ * folds forms, case and diacritics so (seen 2026-11-16; its Arabic letters
+ * not measured), its views' search and filters' "contains" accents alone
+ * (seen 2026-11-29); Leafen's folds the same everywhere, so a Japanese input
+ * method's full-width letters and Arabic typed without its marks find what
+ * they name.
  */
-export function foldSearchText(value: string) {
+export function foldSearchLetters(value: string) {
   if (!PAST_ASCII.test(value)) return value.toLowerCase();
   return value
     .normalize("NFKD")
     .toLowerCase()
-    .replace(NONSPACING_MARK, (mark) => (DIACRITIC.test(mark) && !KANA_VOICING.test(mark) ? "" : mark))
-    .replace(FOLDED_LETTER, (letter) => FOLDED_LETTERS[letter])
-    .normalize("NFC");
+    .replace(NONSPACING_MARK, (mark) => ((DIACRITIC.test(mark) && !KANA_VOICING.test(mark)) || SCRIPT_MARK.test(mark) ? "" : mark))
+    .replace(FOLDED_LETTER, (letter) => FOLDED_LETTERS[letter]);
+}
+
+/**
+ * Text as search across the workspace (⌘K) compares it (foldSearchLetters),
+ * its letters composed again. The search window's marks read matches so too,
+ * and page find those of them the browser's find holds the same
+ * (pageFindTextRanges).
+ */
+export function foldSearchText(value: string) {
+  return PAST_ASCII.test(value) ? foldSearchLetters(value).normalize("NFC") : value.toLowerCase();
 }
 
 /**
@@ -44,6 +67,56 @@ export function foldSearchText(value: string) {
  * workspace_search_language.go).
  */
 export const SEARCH_PAIRED = /^[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Tibetan}\p{M}]+$/u;
+
+/**
+ * A word of Hangul alone. Korean is written with spaces between its words
+ * and typed joined or spaced as it comes ("주거불평등" for "주거 불평등"):
+ * search finds such a word in a run of Hangul that goes on across the spaces
+ * between its letters on a line (hangulRunRanges), as the server's index and
+ * its check do (searchHangulRunsIn in workspace_search_language.go).
+ */
+export const SEARCH_HANGUL = /^[\p{Script=Hangul}\p{M}]+$/u;
+const HANGUL_LETTER = /\p{Script=Hangul}/u;
+const LINE_SPACE = /[^\S\n\r]/u;
+
+/**
+ * Where a folded word of Hangul stands in a text with the spaces between the
+ * letters of its runs left out, each range from its first letter to its last
+ * in the text; a range within one word too.
+ */
+export function hangulRunRanges(text: string, folded: string): CanonicalTextRange[] {
+  const letters = [...folded];
+  if (!letters.length || !text) return [];
+  const ranges: CanonicalTextRange[] = [];
+  let run: Array<{ letter: string; start: number; end: number }> = [];
+  let spaced = false;
+  const end = () => {
+    for (let at = 0; at + letters.length <= run.length; at += 1) {
+      if (letters.every((letter, offset) => run[at + offset].letter === letter)) {
+        ranges.push({ start: run[at].start, end: run[at + letters.length - 1].end });
+      }
+    }
+    run = [];
+    spaced = false;
+  };
+  let index = 0;
+  for (const character of text) {
+    const start = index;
+    index += character.length;
+    if (HANGUL_LETTER.test(character)) {
+      run.push({ letter: foldSearchText(character), start, end: index });
+      spaced = false;
+    } else if (run.length && LINE_SPACE.test(character)) {
+      spaced = true;
+    } else if (run.length && !spaced && /\p{M}/u.test(character)) {
+      run[run.length - 1].end = index;
+    } else {
+      end();
+    }
+  }
+  end();
+  return ranges;
+}
 
 export interface CanonicalTextRange {
   start: number;

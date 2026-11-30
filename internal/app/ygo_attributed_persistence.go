@@ -111,7 +111,7 @@ func (p *pocketBaseYgoPersistence) storeAttributedUpdateBatchDurably(
 	// history, its last edit, its interactions — stop with it as those that
 	// do (runOperationTransaction): a closing server stops the whole write.
 	var stored ygoTextStored
-	err := p.runOperationTransaction(ctx, func(txApp core.App) error {
+	err := p.runOperationTransaction(ctx, ctx, func(txApp core.App) error {
 		var err error
 		stored, err = storeAttributedYgoUpdatesIn(ctx, txApp, room, updates, false)
 		return err
@@ -172,7 +172,7 @@ func storeAttributedYgoUpdatesIn(
 		if rowPage, err := isDatabaseRowPageRoom(txApp, room); err != nil {
 			return err
 		} else if rowPage {
-			changed, err = storeDatabaseRowBodyUpdates(ctx, txApp, room, updates)
+			changed, err = storeDatabaseRowBodyUpdates(ctx, txApp, room, updates, read)
 			wholePage = true
 			return err
 		}

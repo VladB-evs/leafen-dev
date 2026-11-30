@@ -137,11 +137,23 @@
   box-shadow: var(--name-field-ring-focus);
 }
 
-/* A formula its editor names a problem in: ringed red, the problem under it in 12px red (Notion's, seen 2026-11-21). */
-.message[data-invalid],
-:global(:is([data-automation-dialog], [data-page-button-setup])) .message[data-invalid] {
+/* A formula its editor names a problem in: its box edged 1px in the failures' red, the problem under it in 12px red; with
+   anything in it holding the focus the blue ring stands inside and outside that red edge (Notion's, seen 2026-11-21, and
+   2026-11-29 on a page button's confirmation at 1440, dark: border 1px redTexAccPri and no shadow at rest, the red border
+   between inpBluFocRin's two lines while focused). In a window the box's edge is its 1px ring outside, so that ring turns
+   red and the blue stands inside it and 1px beyond. */
+.message[data-invalid] {
   border-color: var(--danger);
+  box-shadow: none;
+}
+.message[data-invalid]:focus-within {
+  box-shadow: var(--name-field-ring-focus);
+}
+:global(:is([data-automation-dialog], [data-page-button-setup])) .message[data-invalid] {
   box-shadow: 0 0 0 1px var(--danger);
+}
+:global(:is([data-automation-dialog], [data-page-button-setup])) .message[data-invalid]:focus-within {
+  box-shadow: inset 0 0 0 1px var(--focus), 0 0 0 1px var(--danger), 0 0 0 2px var(--focus);
 }
 /* 7px under the box, as the card's fields stand apart. */
 .messageProblem {
@@ -155,4 +167,13 @@
   display: flex;
   align-items: center;
   gap: 4px;
+}
+/* A confirmation's message name with a problem: the warning and its words in the failures' red at 500, as a
+   notification's message name (Notion's "⚠ 확인 메시지", seen 2026-11-29). */
+.problemName {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--danger);
+  font-weight: 500;
 }

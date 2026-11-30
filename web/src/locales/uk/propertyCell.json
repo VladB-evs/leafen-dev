@@ -26,6 +26,7 @@
   "editFiles": "Редагувати файли: {{name}}",
   "editFilesProperty": "Редагувати властивість файлів",
   "filesSheetTitle": "Властивість файлів",
+  "notANumber": "Це не число",
   "editMultiSelect": "Редагувати множинний вибір: {{name}}",
   "editMultiSelectProperty": "Редагувати властивість множинного вибору",
   "editPeople": "Редагувати людей: {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Очистити",
   "endTime": "Час завершення",
+  "invalidDate": "Недійсна дата",
+  "invalidTime": "Недійсний час",
   "now": "Зараз",
   "dateFormat": {
     "label": "Формат дати",
@@ -221,7 +224,10 @@
     "archived": "Лише архівовані сторінки"
   },
   "pagesPick": "Виберіть сторінку",
-  "pagesChosen": "Вибрано {{count}}",
+  "pagesChosen_one": "Вибрано {{count}}",
+  "pagesChosen_few": "Вибрано {{count}}",
+  "pagesChosen_many": "Вибрано {{count}}",
+  "pagesChosen_other": "Вибрано {{count}}",
   "pagesMore": "Вибрати ще",
   "pagesChosenOne": "Вибрано",
   "pagesChange": "Змінити вибір",

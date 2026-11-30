@@ -1,8 +1,8 @@
-import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { gofmt } from './gofmt.mjs'
 
 // The avatar icons (contracts/avatar-icons.json) are pictures a person can
 // pick instead of a photo or their first letter: Phosphor's glyphs,
@@ -143,7 +143,7 @@ function renderGo(contract, digest) {
     lines.push(`\t${JSON.stringify(icon.name)}: {${icon.weights[IMAGE_WEIGHT].map((d) => JSON.stringify(d)).join(', ')}},`)
   }
   lines.push('}')
-  const formatted = spawnSync('gofmt', [], { input: `${lines.join('\n')}\n`, encoding: 'utf8' })
+  const formatted = gofmt(`${lines.join('\n')}\n`)
   if (formatted.status !== 0) throw new Error(formatted.stderr || 'gofmt failed')
   return formatted.stdout
 }

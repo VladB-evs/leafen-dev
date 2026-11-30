@@ -195,7 +195,7 @@ func persistRecoverableBlockTrash(
 		`).Bind(dbx.Params{"rootBlockId": rootBlockID, "deletedAt": deletedAt}).Execute()
 	}
 	if err == nil {
-		files, fileErr := recoverableBlockTrashManagedFiles(snapshot)
+		files, fileErr := recoverableBlockTrashManagedFiles(app, authorization.Workspace.WorkspaceID, snapshot)
 		if fileErr != nil {
 			return fileErr
 		}
@@ -362,29 +362,6 @@ func recoverableBlockTrashUsesIndependentLifecycle(block recoverableBlockTrashBl
 		return true
 	}
 	return false
-}
-
-func recoverableBlockTrashManagedFiles(snapshot recoverableBlockTrashSnapshot) (graphFilesValue, error) {
-	files := graphFilesValue{}
-	seen := map[string]struct{}{}
-	for _, stored := range snapshot.Blocks {
-		block := &graphBlock{ID: stored.ID, Type: stored.Type, Content: stored.Content}
-		if graphBlockCarriesManagedFileReference(block) {
-			if _, err := parseGraphFileBlockContent(stored.Content); err != nil {
-				return nil, err
-			}
-		}
-		fileID := graphBlockKeptFileID(block)
-		if fileID == "" {
-			continue
-		}
-		if _, duplicate := seen[fileID]; duplicate {
-			continue
-		}
-		seen[fileID] = struct{}{}
-		files = append(files, graphFileValueItem{FileID: fileID})
-	}
-	return files, nil
 }
 
 func purgeExpiredRecoverableBlockTrash(app core.App, now int64) error {

@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Lohkoa ei voi siirtää tähän",
   "copyViewLink": "Kopioi linkki näkymään",
   "deletedBlock": "1 lohko poistettu",
-  "deletedBlocks": "{{count}} lohkoa poistettu",
+  "deletedBlocks_one": "{{count}} lohko poistettu",
+  "deletedBlocks_other": "{{count}} lohkoa poistettu",
   "duplicateView": "Kopioi näkymä",
   "editIcon": "Muokkaa kuvaketta",
   "editLayout": "Muokkaa asettelua",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Kuvateksti",
     "closePreview": "Sulje kuvan esikatselu",
+    "closeKey": "esc",
     "editLink": "Muokkaa linkkiä",
     "invalidLink": "Liitä kelvollinen kuvalinkki.",
     "preview": "Kuvan esikatselu",
@@ -164,7 +166,11 @@
     "cropFailed": "Kuvan rajaaminen epäonnistui. Nykyinen kuva säilytetään.",
     "loadFailed": "Kuvan lataaminen epäonnistui.",
     "notFound": "Kuvatiedosto puuttuu.",
-    "failedAt": "{{host}} (virhe {{status}})"
+    "failedAt": "{{host}} (virhe {{status}})",
+    "back": "Takaisin",
+    "next": "Seuraava",
+    "place_one": "{{position}}/{{count}}",
+    "place_other": "{{position}}/{{count}}"
   },
   "media": {
     "audioCaption": "Äänen kuvateksti",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Avaa {{fileName}} sovelluksessa {{app}}",
     "previewNamed": "Esikatsele {{fileName}}",
     "previewDownload": "Tallenna",
+    "previewDownloadDocument": "Lataa tiedosto",
     "previewFailed": "Tätä asiakirjaa ei voi esikatsella täällä. Lataa se avataksesi sen.",
     "previewUnavailable": "Esikatselua ei voitu ladata",
     "previewUnavailableReason": "Tätä tiedostoa ei voitu ladata virheen vuoksi.",
@@ -228,6 +235,7 @@
     "previewAdded": "Lisätty sivulle",
     "previewAddFailed": "Sen lisääminen kyseiselle sivulle epäonnistui.",
     "previewAddNoAccess": "Lisääminen epäonnistui: sinulla ei ole oikeutta muokata tätä sivua.",
+    "previewAddLocked": "Sitä ei voitu lisätä: sivu on lukittu. Poista lukitus ensin sivun yläosassa olevasta “Lukittu”-kohdasta.",
     "previewCurrentPage": "Nykyinen sivu",
     "previewNoPages": "Ei tuloksia",
     "previewNewPrivatePage": "Uusi yksityinen sivu",

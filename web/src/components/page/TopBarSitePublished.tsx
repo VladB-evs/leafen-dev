@@ -71,7 +71,7 @@ function SiteAddressPath({ prefix, page, disabled, addressError, onSave, onEditi
   }
   return <>
     <span className={styles.pathPrefix}>{prefix}</span>
-    <input className={styles.pathField} value={draft} autoFocus aria-label={t("editAddress")} spellCheck={false}
+    <input className={styles.pathField} value={draft} autoFocus aria-label={t("editAddress")} spellCheck={false} data-own-refusal
       aria-invalid={addressError ? true : undefined} onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => setDraft(event.target.value)} onKeyDown={onKeyDown}
       onBlur={(event) => { if (!event.currentTarget.parentElement?.contains(event.relatedTarget)) setDraft(null); }}

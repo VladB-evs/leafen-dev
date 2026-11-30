@@ -425,7 +425,7 @@ type mcpVersionRowReader struct {
 	workspaceID string
 	access      *pageHistoryPropertyAccess
 	closed      searchMentionCloser
-	relations   func(json.RawMessage) (json.RawMessage, bool)
+	relations   func(string, json.RawMessage) (json.RawMessage, bool)
 	mentions    notionMarkdownMentions
 }
 
@@ -473,7 +473,7 @@ func (reader mcpVersionRowReader) values(source mcpVersionSource, rowID string, 
 		}
 		stored = mcpCellAsRead(reader.closed, stored)
 		if property.Type == graphValueTypeRelation && stored.Value.Valid {
-			if read, changed := reader.relations(json.RawMessage(stored.Value.String)); changed {
+			if read, changed := reader.relations("", json.RawMessage(stored.Value.String)); changed {
 				stored.Value.String = string(read)
 			}
 		}

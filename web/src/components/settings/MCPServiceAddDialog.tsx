@@ -296,32 +296,33 @@ export function MCPServiceAddDialog({ session, again, onChanged, onClose }: {
                     <label className={dialog.choice}>
                       <strong>{t("mcpService.authLabel")}</strong>
                       <AppSelect look="value" value={authType} aria-label={t("mcpService.authLabel")} data-mcp-service-auth onChange={(event) => setAuthType(event.target.value as AuthType)}>
-                        <option value="bearer">Bearer token</option>
-                        <option value="basic">Basic</option>
-                        <option value="api_key">API Key</option>
+                        <option value="bearer">{t("mcpService.authBearer")}</option>
+                        <option value="basic">{t("mcpService.authBasic")}</option>
+                        <option value="api_key">{t("mcpService.authApiKey")}</option>
                       </AppSelect>
                     </label>
                     {authType === "bearer" ? (
                       <>
                         <label className={dialog.choice}>
                           <strong>{t("mcpService.prefixLabel")}</strong>
+                          {/* The scheme word goes into the Authorization header as written, so it reads the same in every language. */}
                           <AppSelect look="value" value={prefix} aria-label={t("mcpService.prefixLabel")} data-mcp-service-prefix onChange={(event) => setPrefix(event.target.value as "Bearer" | "Token")}>
                             <option value="Bearer">Bearer</option>
                             <option value="Token">Token</option>
                           </AppSelect>
                         </label>
-                        {field("Token", secret.token, typed("token"), { secret: true, mark: "token" })}
+                        {field(t("mcpService.tokenLabel"), secret.token, typed("token"), { secret: true, mark: "token" })}
                         {secret.token.trim() ? <small className={dialog.sent}>{`Authorization: ${prefix} *`}</small> : null}
                       </>
                     ) : authType === "basic" ? (
                       <>
-                        {field("Username", secret.username, typed("username"), { mark: "username" })}
-                        {field("Password", secret.password, typed("password"), { secret: true, mark: "password" })}
+                        {field(t("mcpService.usernameLabel"), secret.username, typed("username"), { mark: "username" })}
+                        {field(t("mcpService.passwordLabel"), secret.password, typed("password"), { secret: true, mark: "password" })}
                       </>
                     ) : (
                       <>
-                        {field("Key", secret.key, typed("key"), { mark: "key" })}
-                        {field("Value", secret.value, typed("value"), { secret: true, mark: "value" })}
+                        {field(t("mcpService.keyLabel"), secret.key, typed("key"), { mark: "key" })}
+                        {field(t("mcpService.valueLabel"), secret.value, typed("value"), { secret: true, mark: "value" })}
                       </>
                     )}
                   </>

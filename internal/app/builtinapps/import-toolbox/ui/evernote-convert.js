@@ -67,7 +67,7 @@ export async function evernoteBundle(chosen, { labels, progress = () => undefine
     const title = notebook.name.replace(/\.enex$/iu, "");
     const doc = parser.parseFromString(await notebook.text(), "text/xml");
     if (doc.querySelector("parsererror") || doc.documentElement.nodeName !== "en-export") {
-      throw new Error(labels.notEnex.replace("{name}", notebook.name));
+      throw new Error(labels.notEnex.replace("{{name}}", notebook.name));
     }
     const notes = [...doc.documentElement.children].filter((child) => child.nodeName === "note");
     const key = key15(`notebook:${title}`);

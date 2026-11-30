@@ -25,6 +25,9 @@ type mcpPageMarkdownBlocks struct {
 	markdown string
 	spans    []notionMarkdownBlockSpan
 	cursor   int
+	// reread finds an anchor the page doesn't hold as written as the page
+	// writes what it says (notion_page_markdown_written_reads.go).
+	reread notionMarkdownRereader
 }
 
 // readMCPPageMarkdownBlocks reads a page's Markdown with where its blocks
@@ -67,7 +70,9 @@ func readMCPPageMarkdownBlocks(ctx context.Context, app core.App, authority mcpA
 	if err != nil {
 		return mcpPageMarkdownBlocks{}, failedBecause(errMCPToolFailed, err)
 	}
-	return mcpPageMarkdownBlocks{markdown: markdown, spans: spans, cursor: cursor}, nil
+	return mcpPageMarkdownBlocks{
+		markdown: markdown, spans: spans, cursor: cursor, reread: notionMarkdownRereaderFor(app, reader, pageID, pageID),
+	}, nil
 }
 
 // writeMCPPageMarkdownPlaced writes a page's Markdown as place makes it from
@@ -115,7 +120,7 @@ func insertMCPPageAnchored(ctx context.Context, app core.App, input notionMCPUpd
 	output, err := writeMCPPageMarkdownPlaced(ctx, app, mcpLocalID(app, input.PageID),
 		mcpUpdatePageInput{Icon: input.Icon, Cover: input.Cover},
 		func(page mcpPageMarkdownBlocks) (string, error) {
-			target, err := notionMarkdownAnchorTarget(page.markdown, page.spans, before, position.Anchor)
+			target, err := notionMarkdownAnchorTarget(page.markdown, page.spans, before, position.Anchor, page.reread)
 			if err != nil {
 				return "", err
 			}

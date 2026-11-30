@@ -12,7 +12,8 @@
     "content": "Kontent",
     "search": "Qidirish"
   },
-  "activeMembersChart": "Har kuni faol a'zolar; bugun {{count}} ta a'zo",
+  "activeMembersChart_one": "Kunlik faol a'zolar; bugun {{count}} kishi",
+  "activeMembersChart_other": "Kunlik faol a'zolar; bugun {{count}} kishi",
   "activeMembersOverTime": "Vaqt bo'yicha faol a'zolar",
   "engagement": "Foydalanuvchilar faolligi",
   "activeMembersCount_one": "{{count}} faol a'zo",

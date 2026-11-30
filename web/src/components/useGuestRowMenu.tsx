@@ -5,7 +5,6 @@ import { useGuestEditsPageAbove } from "@/lib/pageActionAccessContext";
 import { pageMenuGuestRows } from "@/lib/pageReaderChrome";
 import { useProductToast } from "@/lib/productToast";
 import type { Page, Session } from "@/types";
-import { type GuestCopyChoice, useGuestDuplicateToWorkspace } from "./useGuestDuplicateToWorkspace";
 
 type GuestRowMenuInput = {
   session: Session;
@@ -16,7 +15,6 @@ type GuestRowMenuInput = {
   /** Whether they edit the page, and whether they have its full access (usePageFullAccess). */
   canEdit: boolean;
   fullAccess: boolean | null;
-  busy: boolean;
   /** The favorites' copy of the page. */
   favoritesList: boolean;
   close(): void;
@@ -27,17 +25,18 @@ type GuestRowMenuInput = {
  * sheet) show, by their access to the page and to the page above it, as
  * Notion's (seen 2026-11-16 in Chrome, two tabs at different times, a guest
  * given each access to a page topping what is shared with them and to pages
- * under one they edit): "복제" under a page above they edit; with full access
- * over none they edit, "복제 대상 ›" their own workspaces instead; "옮기기"
- * lit only with full access under a page they edit; "휴지통으로 이동" lit
- * under a page they edit; "위키로 전환" with full access. Reading or
+ * under one they edit): "복제" under a page above they edit, and no copy into
+ * another workspace anywhere (pageMenuGuestRows; seen again 2026-11-29: the
+ * page topping what is shared with them has no "복제 대상 ›"); "옮기기" lit
+ * only with full access under a page they edit; "휴지통으로 이동" lit under a
+ * page they edit; "위키로 전환" with full access. Reading or
  * commenting, the foot "이 블록은 제한되어 있어…" shows only on a page whose
  * access is cut below the page above's, one under a page they edit.
  */
 export type GuestSidebarRows = {
   duplicate: boolean;
-  /** Where "복제 대상 ›" copies the page, where it stands for "복제": the guest's own workspaces, or with none a new one. */
-  duplicateTo?: readonly GuestCopyChoice[];
+  /** Whether they hold the page's full access, which "옮기기" asks first: false, its dimmed row says so; left out, it says nothing. */
+  full?: boolean;
   move: boolean;
   trash: boolean;
   wiki: boolean;
@@ -46,25 +45,24 @@ export type GuestSidebarRows = {
 
 /**
  * What a guest's page menus (RowMenu) do as Notion's guest's: copy and trash
- * follow whether they edit the page above (useGuestEditsPageAbove), "페이지
- * 복제 ›" copies into their own workspaces (useGuestDuplicateToWorkspace),
- * the page topping what is shared with them has "나가기" (useGuestLeavePage),
+ * follow whether they edit the page above (useGuestEditsPageAbove), no copy
+ * goes into another workspace (pageMenuGuestRows), the page topping what is
+ * shared with them has "나가기" (useGuestLeavePage),
  * and their sidebar menus' rows follow their access (GuestSidebarRows).
  */
-export function useGuestRowMenu({ session, page, pages, guest, canEdit, fullAccess, busy, favoritesList, close }: GuestRowMenuInput) {
+export function useGuestRowMenu({ session, page, pages, guest, canEdit, fullAccess, favoritesList, close }: GuestRowMenuInput) {
   const editsAbove = useGuestEditsPageAbove(page.parentId, guest);
-  const copy = useGuestDuplicateToWorkspace(session, page, busy, close);
   const leave = useGuestLeavePage({ session, page, pages, guest, favoritesList, close });
   const full = canEdit && fullAccess === true;
   const rows: GuestSidebarRows | undefined = guest ? {
     duplicate: canEdit && editsAbove,
-    duplicateTo: full && !editsAbove ? copy.groups.find((places) => places.length > 0) : undefined,
+    full,
     move: full && editsAbove,
     trash: canEdit && editsAbove,
     wiki: pageMenuGuestRows(guest, full).wiki,
     restrictedFoot: !canEdit && editsAbove,
   } : undefined;
-  return { editsAbove, copy, leave, rows };
+  return { editsAbove, leave, rows };
 }
 
 /**

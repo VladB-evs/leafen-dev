@@ -3,39 +3,55 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { LeafenApiError, request } from "@/apiTransport";
 import { BlockMoveToDialog } from "@/components/editor/BlockMoveToDialog";
+import { HtmlFrameView } from "@/components/editor/HtmlFrameView";
+import { useHtmlFrame } from "@/components/editor/useHtmlFrame";
 import { movePopoverAnchorOf } from "@/components/movePopoverPlacement";
 import { useProductPages } from "@/components/product/productPagesContext";
 import { AddToPageIcon, Download, X } from "@/icons/leafen";
+import { blockAnchor } from "@/lib/blockAddress";
+import { pageHref } from "@/lib/navigation";
+import { pushRoute } from "@/lib/router";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import { afterPageMade } from "@/lib/pagesNotYetMade";
+import type { Session } from "@/types";
 import type { EmbedDocumentKind } from "@/lib/documentKinds";
 import { isActiveServerOrigin, serverUrl } from "@/lib/serverOrigin";
 import styles from "./AppFileOpener.module.css";
 import { DocumentPreviewFailedCard } from "./DocumentPreviewFailedCard";
 import { DocumentSheetTabs, useDocumentSheets } from "./DocumentSheetTabs";
 
-// Leafen's own preview of a Word, Excel or PowerPoint file, as Notion's file
+// Leafen's own preview of a Word, Excel or PowerPoint file (and an uploaded
+// HTML file's embed, in its frame with no origin), as Notion's file
 // preview, where no document app opens the format (2026-11-05, built-in
 // document viewing): the server's preview page (internal/app/documentpreview)
 // draws the bytes this window reads and posts to it, in a frame with no
 // origin. The window lies over the page area as a document app's does, with
 // Notion's "다운로드하기", "페이지에 추가" — the file at a chosen page's end, shown
-// in that page (2026-11-06) — and close.
+// in that page (2026-11-06), for a block's file and a comment's — and close.
+// A Word, Excel or PowerPoint file's head, unlike Notion's, also names the
+// file, and its button says it saves the file: "다운로드하기" alone read as
+// getting an app.
 
 export type DocumentPreviewFile = {
   /**
    * A CSV file is shown as a sheet, as its embed's full screen (Notion's, seen
    * 2026-11-12); another sheet but an .xlsx file as a plain table, its sheets' tabs in the head.
    */
-  name: string; kind: EmbedDocumentKind | "pdf";
+  name: string; kind: EmbedDocumentKind | "pdf" | "html";
+  /** An HTML file's own frame (useHtmlFrame): its file and who asks for it. */
+  html?: { fileId: string; session: Session };
   /** The file's address for this person, or its bytes read another way (a linked PDF's, through the server). */
   resolve?: () => Promise<string>;
   read?: () => Promise<ArrayBuffer>;
   /** None for a linked PDF, whose Notion preview has only close (seen 2026-11-06). */
   download?: () => void;
-  /** Where the file's block is, for adding the file to another page. */
+  /** Where the file is, for adding it to another page: its page and its block there, or the comment holding it. */
   pageId?: string; blockId?: string; workspaceId?: string;
+  commentFile?: CommentFileRef;
 };
+
+/** A file one of a page's comments holds. */
+export type CommentFileRef = { commentId: string; fileId: string };
 
 const PREVIEW_MAX_BYTES = 100 * 1024 * 1024;
 // The frame comes from the name the page was opened at when the page is the
@@ -76,6 +92,9 @@ export function DocumentPreviewHost() {
   return previewing ? <DocumentPreview key={version} file={previewing} onClose={closeDocumentPreview} /> : null;
 }
 
+/** A Word, Excel or PowerPoint file, or a spreadsheet the preview draws as a plain table. */
+const officeKind = (kind: DocumentPreviewFile["kind"]) => kind === "docx" || kind === "xlsx" || kind === "pptx" || kind === "sheet";
+
 function pageAreaLeft() {
   const main = document.querySelector("main");
   return main ? Math.max(0, Math.round(main.getBoundingClientRect().left)) : 0;
@@ -94,7 +113,7 @@ async function readFile(file: DocumentPreviewFile) {
 
 function DocumentPreview({ file, onClose }: { file: DocumentPreviewFile; onClose: () => void }) {
   const { t } = useTranslation("blockItem");
-  const root = useRef<HTMLDivElement>(null), close = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState(pageAreaLeft);
   useEffect(() => {
     const follow = () => setLeft(pageAreaLeft());
@@ -103,30 +122,44 @@ function DocumentPreview({ file, onClose }: { file: DocumentPreviewFile; onClose
   }, []);
   // Out of sight while the file goes to a page (AddFileToPageButton), the page behind it free.
   const [leaving, setLeaving] = useState(false);
-  const { zIndex } = useOverlayLayer(!leaving, { kind: "dialog", ref: root, modalOwned: () => [root.current], restoreFocus: true, onEscape: onClose });
-  useEffect(() => { close.current?.focus(); }, []);
+  // The window takes the focus, no button of it, as Notion's file preview does
+  // (2026-11-30: Enter and Space do nothing and Tab goes to its download).
+  const { zIndex } = useOverlayLayer(!leaving, { kind: "dialog", ref: root, modalOwned: () => [root.current], restoreFocus: true,
+    initialFocus: root, onEscape: onClose });
   const sheets = useDocumentSheets();
+  const office = officeKind(file.kind);
   return createPortal(
     <div className={styles.backdrop} style={{ zIndex, left, visibility: leaving ? "hidden" : undefined }}>
       <div ref={root} className={styles.dialog} role="dialog" aria-modal="true" aria-label={t("file.previewNamed", { fileName: file.name })}
-        data-document-preview={file.kind}>
+        tabIndex={-1} data-document-preview={file.kind}>
         <header className={styles.header}>
-          {/* Notion's preview head names nothing (2026-11-06); the window's label does. A plain-table sheet's tabs start it (2026-11-15). */}
+          {/* Notion's preview head names nothing (2026-11-06); the window's label does, and an Office file's name starts it.
+              A plain-table sheet's tabs start it, after the name (2026-11-15). */}
+          {office ? <span className={styles.fileName} title={file.name} data-document-preview-name>{file.name}</span> : null}
           <DocumentSheetTabs names={sheets.names} at={sheets.at} onPick={sheets.pick} label={t("file.previewSheets")} />
+          {/* User HTML is marked wherever it is drawn, as its embed's head. */}
+          {file.kind === "html" ? <span className={styles.htmlMark} title={t("htmlEmbed.markHint")}>{t("htmlEmbed.mark")}</span> : null}
           <span className={styles.spacer} />
           {file.download ? <button type="button" className={styles.download} onClick={file.download} data-document-preview-download>
-            <Download aria-hidden="true" />{t("file.previewDownload")}</button> : null}
-          {file.pageId && file.blockId && file.workspaceId
-            ? <AddFileToPageButton pageId={file.pageId} blockId={file.blockId} workspaceId={file.workspaceId}
+            <Download aria-hidden="true" />{t(office ? "file.previewDownloadDocument" : "file.previewDownload")}</button> : null}
+          {file.pageId && (file.blockId || file.commentFile) && file.workspaceId
+            ? <AddFileToPageButton pageId={file.pageId} blockId={file.blockId} commentFile={file.commentFile} workspaceId={file.workspaceId}
               onLeave={() => { setLeaving(true); return true; }} onAdded={onClose} onRefused={() => setLeaving(false)} /> : null}
-          <button ref={close} type="button" className={styles.close} aria-label={t("common.close")} onClick={onClose}><X aria-hidden="true" /></button>
+          <button type="button" className={styles.close} aria-label={t("common.close")} onClick={onClose}><X aria-hidden="true" /></button>
         </header>
-        <DocumentPreviewFrame kind={file.kind} title={file.name} read={() => readFile(file)} className={styles.frame}
-          failedClassName={styles.previewFailed} onEscape={onClose} sheet={sheets.at} onFrameMessage={sheets.heard} />
+        {file.kind === "html" ? file.html ? <HtmlFilePreview {...file.html} title={file.name} /> : null
+          : <DocumentPreviewFrame kind={file.kind} title={file.name} read={() => readFile(file)} className={styles.frame}
+            failedClassName={styles.previewFailed} onEscape={onClose} sheet={sheets.at} onFrameMessage={sheets.heard} />}
       </div>
     </div>,
     document.body,
   );
+}
+
+/** An HTML file filling the window, as Notion's preview of one (seen 2026-11-30). */
+function HtmlFilePreview({ fileId, session, title }: NonNullable<DocumentPreviewFile["html"]> & { title: string }) {
+  const state = useHtmlFrame(fileId, session, null);
+  return <div className={styles.htmlFrame}><HtmlFrameView state={state} title={title} /></div>;
 }
 
 /**
@@ -136,7 +169,7 @@ function DocumentPreview({ file, onClose }: { file: DocumentPreviewFile; onClose
  */
 export function DocumentPreviewFrame({ kind, title, read, className, style, failedClassName, onEscape, present, sheet, onFrameMessage, embedded, onDownload }: {
   /** A CSV file's words are drawn as a sheet's (an embed of one). */
-  kind: DocumentPreviewFile["kind"]; title: string; read: () => Promise<ArrayBuffer>;
+  kind: Exclude<DocumentPreviewFile["kind"], "html">; title: string; read: () => Promise<ArrayBuffer>;
   className?: string; style?: CSSProperties; failedClassName?: string;
   /** Escape pressed inside the frame, where the window's own keys don't hear it. */
   onEscape?: () => void;
@@ -214,11 +247,14 @@ export function DocumentPreviewFrame({ kind, title, read, className, style, fail
  * its end as an embed that shows it there (2026-11-06). The window leaves
  * sight at once, as Notion's preview closes (a press answers on the next
  * frame), and closes once the server has added it,
- * a new private page made here first included (pagesNotYetMade); refused, it
- * comes back with why, so the person is where they were.
+ * a new private page made here first included (pagesNotYetMade); then the
+ * screen goes to the page at the new block, chosen, as Notion's (seen
+ * 2026-11-29, the current page and another, from a block's file and a
+ * comment's). Refused, it comes back with why, so the person is where they
+ * were.
  */
-export function AddFileToPageButton({ pageId, blockId, workspaceId, onLeave, onAdded, onRefused }: {
-  pageId: string; blockId: string; workspaceId: string;
+export function AddFileToPageButton({ pageId, blockId = "", commentFile, workspaceId, onLeave, onAdded, onRefused }: {
+  pageId: string; blockId?: string; commentFile?: CommentFileRef; workspaceId: string;
   /** Takes the window out of sight; false when it stays (changes the person chose to keep). */
   onLeave: () => Promise<boolean> | boolean;
   /** The file is on the page: the window closes. */
@@ -243,20 +279,30 @@ export function AddFileToPageButton({ pageId, blockId, workspaceId, onLeave, onA
       doneMessage={null} failedMessage={t("file.previewAddFailed")} madeHere
       anchor={movePopoverAnchorOf(button.current)}
       onChooseDestination={async (destinationPageId) => {
-        const added = afterPageMade(destinationPageId).then(() => request(`/pages/${encodeURIComponent(pageId)}/blocks/${encodeURIComponent(blockId)}/add-to-page`,
-          { method: "POST", body: JSON.stringify({ destinationPageId }) }, session));
-        return () => void Promise.resolve(onLeave()).then((left) => added.then(() => {
-          product.onStatus?.(t("file.previewAdded"), "success");
-          if (left) onAdded();
+        const at = commentFile ? `comments/${encodeURIComponent(commentFile.commentId)}/attachments/${encodeURIComponent(commentFile.fileId)}`
+          : `blocks/${encodeURIComponent(blockId)}`;
+        const added = afterPageMade(destinationPageId).then(() => request<{ pageId: string; blockId: string }>(
+          `/pages/${encodeURIComponent(pageId)}/${at}/add-to-page`, { method: "POST", body: JSON.stringify({ destinationPageId }) }, session));
+        return () => void Promise.resolve(onLeave()).then((left) => added.then((result) => {
+          // A window that stayed open, with changes the person keeps, says it was added instead.
+          if (!left) { product.onStatus?.(t("file.previewAdded"), "success"); return; }
+          onAdded();
+          pushRoute(pageHref(result.pageId) + blockAnchor(result.pageId, result.blockId));
         }, (error: unknown) => {
           if (left) { onRefused(); requestAnimationFrame(() => button.current?.focus({ preventScroll: true })); }
-          product.onStatus?.(t(addRefusedForAccess(error) ? "file.previewAddNoAccess" : "file.previewAddFailed"), "error");
+          product.onStatus?.(t(addRefusedForLock(error) ? "file.previewAddLocked"
+            : addRefusedForAccess(error) ? "file.previewAddNoAccess" : "file.previewAddFailed"), "error");
         }));
       }}
       onClose={() => setAdding(false)}
       onPageChange={() => { void product.refreshPages?.(); }}
       onStatus={product.onStatus} /> : null}
   </>;
+}
+
+/** Whether the server refused the file because the page's lock keeps it as it is, as the editor is refused. */
+function addRefusedForLock(error: unknown) {
+  return error instanceof LeafenApiError && error.code === "LEAFEN_PAGE_LOCKED";
 }
 
 /** Whether the server refused the file because the person can't edit the page. */

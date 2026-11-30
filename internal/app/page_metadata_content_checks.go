@@ -7,7 +7,7 @@ import "ganigeorgiev.com/pocketbase/pocketbase/core"
 // changes meets the DLP policy however it comes (2026-11-04: an agent's new
 // title went past it); a move or trash of what is already there doesn't.
 // An icon or cover it changes to an uploaded file is a picture uploaded
-// into the workspace (look_picture_files.go).
+// into the workspace that the person may give (look_picture_files.go).
 func checkPageMetadataContent(app core.App, authorization pageAuthorization, page *core.Record, input pageMetadataInput) error {
 	changed := []any{}
 	if input.Title != page.GetString("title") {
@@ -24,7 +24,8 @@ func checkPageMetadataContent(app core.App, authorization pageAuthorization, pag
 			return err
 		}
 	}
-	return checkGivenLookFiles(app, authorization.Workspace.WorkspaceID,
+	giver := fileGiver{PrincipalID: authorization.Workspace.PrincipalID, WorkspaceID: authorization.Workspace.WorkspaceID, PageID: page.Id}
+	return checkGivenLookFiles(app, giver,
 		givenImageIcon("icon", input.Icon, input.IconType, page.GetString("icon")),
 		givenCover("cover", input.Cover, page.GetString("cover")),
 	)

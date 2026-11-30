@@ -22,7 +22,7 @@
   },
   "gridAriaLabel": "Kalendar {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} item",
+    "ariaLabel_other": "{{date}}, {{count}} item",
     "newRowAriaLabel": "Baris baharu pada {{date}}"
   },
   "card": {

@@ -16,7 +16,8 @@ import (
 // (2026-11-23). A body is rewritten as it is read, by whichever reader comes
 // first (a key's checks, the route): every byte passes as it came but the
 // string values of the fields resolved (nativeBodyIDAliasFields at the top
-// level, nativePersonIDFields at any). Nothing more of the body is held than
+// level, each string of a list nativeBodyIDListFields names there, and
+// nativePersonIDFields at any). Nothing more of the body is held than
 // one piece read, one ID value (nativeBodyAliasCaptureMax) and which objects
 // and lists are open; the server keeps the body read, as it keeps every
 // request's, for the route to read it again.
@@ -38,7 +39,8 @@ const nativeBodyAliasDepthMax = 10000
 // nativeBodyAliasScanner rewrites a JSON body given in pieces: the string
 // value of each top-level field nativeBodyIDAliasFields names, and of each
 // field nativePersonIDFields names at any depth (a string, or each string of
-// a list), becomes what resolve gives for it; with mutationID, a top-level
+// a list), and each string of a top-level list nativeBodyIDListFields names,
+// becomes what resolve gives for it; with mutationID, a top-level
 // mutationId left out or empty becomes it (native_api_body_mutation_id.go).
 // A body that isn't a JSON object passes as it came.
 type nativeBodyAliasScanner struct {
@@ -54,10 +56,10 @@ type nativeBodyAliasScanner struct {
 	inString, escape bool
 	// In the innermost object: a key is next, one is being read, its value
 	// is next; and whether the key read names a field resolved, kept by name
-	// only then.
+	// only then, or a top-level list of IDs, by the field each is resolved as.
 	expectKey, readingKey, valueNext bool
 	key                              []byte
-	keyName                          string
+	keyName, keyList                 string
 	keyAlias, keyPerson, keyMutation bool
 	// The ID value being held, as written, and the field it resolves as.
 	capturing   bool
@@ -65,11 +67,13 @@ type nativeBodyAliasScanner struct {
 	captured    []byte
 }
 
-// nativeBodyAliasFrame is an open object or array; people names the person
-// field a list is the value of, whose strings are people's IDs.
+// nativeBodyAliasFrame is an open object or array; each names the field a
+// list's strings are resolved as: the person field it is the value of, whose
+// strings are people's IDs, or the one a top-level list of IDs takes
+// (nativeBodyIDListFields).
 type nativeBodyAliasFrame struct {
 	object bool
-	people string
+	each   string
 }
 
 // feed appends what the piece in becomes to out.
@@ -176,13 +180,13 @@ func (s *nativeBodyAliasScanner) inObject() bool {
 
 // heldValue is the field a string starting now is the value of, if it is
 // one resolved: a top-level ID field's, a person field's, or an entry of a
-// person field's list.
+// person field's list or of a top-level list of IDs.
 func (s *nativeBodyAliasScanner) heldValue() (string, bool) {
 	if len(s.frames) == 0 {
 		return "", false
 	}
 	if frame := s.frames[len(s.frames)-1]; !frame.object {
-		return frame.people, frame.people != ""
+		return frame.each, frame.each != ""
 	}
 	if s.valueNext && s.keyMutation {
 		return nativeMutationIDField, true
@@ -191,10 +195,11 @@ func (s *nativeBodyAliasScanner) heldValue() (string, bool) {
 }
 
 // keyRead notes whether the key just read names a field resolved: an ID
-// field at the top level, a person field at any depth, or the body's own
-// mutationId where the server makes one for a body that leaves it out.
+// field or a list of IDs at the top level, a person field at any depth, or
+// the body's own mutationId where the server makes one for a body that
+// leaves it out.
 func (s *nativeBodyAliasScanner) keyRead() {
-	s.keyName, s.keyAlias, s.keyPerson, s.keyMutation = "", false, false, false
+	s.keyName, s.keyList, s.keyAlias, s.keyPerson, s.keyMutation = "", "", false, false, false
 	top := len(s.frames) == 1
 	if top {
 		s.topFields++
@@ -206,7 +211,8 @@ func (s *nativeBodyAliasScanner) keyRead() {
 	if raw := s.key[1 : len(s.key)-1]; bytes.IndexByte(raw, '\\') < 0 {
 		// Most keys name neither, and are told so without being copied.
 		_, alias := nativeBodyIDAliasFields[string(raw)]
-		if !alias && !nativePersonIDFields[string(raw)] && !(top && s.mutationID != "" && nativeMutationIDKey(string(raw))) {
+		_, list := nativeBodyIDListFields[string(raw)]
+		if !alias && !list && !nativePersonIDFields[string(raw)] && !(top && s.mutationID != "" && nativeMutationIDKey(string(raw))) {
 			return
 		}
 		name = string(raw)
@@ -219,7 +225,10 @@ func (s *nativeBodyAliasScanner) keyRead() {
 		return
 	}
 	_, alias := nativeBodyIDAliasFields[name]
-	s.keyAlias = alias && len(s.frames) == 1
+	s.keyAlias = alias && top
+	if top {
+		s.keyList = nativeBodyIDListFields[name]
+	}
 	s.keyPerson = nativePersonIDFields[name]
 	if s.keyAlias || s.keyPerson {
 		s.keyName = name
@@ -248,7 +257,9 @@ func (s *nativeBodyAliasScanner) step(c byte) {
 		}
 		frame := nativeBodyAliasFrame{object: c == '{'}
 		if c == '[' && s.inObject() && s.valueNext && s.keyPerson {
-			frame.people = s.keyName
+			frame.each = s.keyName
+		} else if c == '[' && s.inObject() && s.valueNext && s.keyList != "" {
+			frame.each = s.keyList
 		}
 		s.frames = append(s.frames, frame)
 		s.expectKey, s.valueNext = c == '{', false

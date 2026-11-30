@@ -19,6 +19,10 @@
       "caption": "Điện thoại của bạn, những người bạn làm việc cùng và các ứng dụng AI như Claude mở Leafen tại địa chỉ đó."
     }
   ],
+  "networkScene": {
+    "title": "Hiện chỉ trong mạng này",
+    "caption": "Hiện tại, điện thoại và máy tính trong cùng mạng có thể mở Leafen. Ra khỏi mạng đó thì không vào được."
+  },
   "mock": {
     "pageTitle": "Bắt đầu",
     "unreachable": "Không thể truy cập trang này",

@@ -390,7 +390,7 @@ func applyStructuralGraphMutation(
 	affectedParents := map[string]struct{}{}
 	containerAppended := false
 	appendProjection := newStructuralAppendProjection(appendOnly)
-	deletedCount := 0
+	deletedCount, owned := 0, newDatabaseOwnershipCheck(owner, workspaceID, pageID, actorID)
 	deletedInBatch := map[string]struct{}{}
 	byPositionPlaces := newPositionPlaces()
 	// The blocks' metadata is read once and kept as each operation changes
@@ -488,7 +488,7 @@ func applyStructuralGraphMutation(
 			// Its row among the databases, as every write of a block writes
 			// it (database_block_return.go).
 			if err := projectDatabaseBlock(
-				app, owner, workspaceID, pageID, block.ID, block.Type, parentID, block.Position, block.Content,
+				app, owner, workspaceID, pageID, block.ID, block.Type, parentID, block.Position, block.Content, owned,
 			); err != nil {
 				return 0, err
 			}
@@ -605,5 +605,5 @@ func applyStructuralGraphMutation(
 	if err := keepFullPageDatabaseBody(app, doc, pageID); err != nil {
 		return 0, err
 	}
-	return deletedCount, nil
+	return deletedCount, owned.finish(app)
 }

@@ -15,6 +15,13 @@ import type {
 
 export type ProductErrorRecovery = {
   sameJobRetry?: boolean;
+  /**
+   * The screen saying the failure reads again what it shows once the server
+   * answers (a poll of its own), so a change it got no answer to may say it
+   * will show then; the settings window, while open, reads its sections again
+   * by itself (settingsNoAnswerText).
+   */
+  readsAgain?: boolean;
 };
 
 type PersistentWriteStorageFailureClass =

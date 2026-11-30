@@ -19,7 +19,9 @@ import (
 // again, or unlocking it for everyone, ends every personal unlock. The
 // public API and MCP edit by access alone, as Notion's API does (a locked
 // database there took a row's value with a new select option and a new
-// property, seen 2026-11-18). What a refusal says is lock_refusal.go's.
+// property, seen 2026-11-18) — but for a page's files, which the lock keeps
+// from an agent's file tools as from an app (pageFileWrite). What a refusal
+// says is lock_refusal.go's.
 
 type pageLockMode uint8
 

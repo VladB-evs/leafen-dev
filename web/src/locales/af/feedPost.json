@@ -15,6 +15,7 @@
   "edited": "(gewysig)",
   "replyCount_one": "{{count}} antwoord",
   "replyCount_other": "{{count}} antwoorde",
-  "replyCountMore": "{{count}}+ antwoorde",
+  "replyCountMore_one": "{{count}}+ antwoorde",
+  "replyCountMore_other": "{{count}}+ antwoorde",
   "discussion": "Bespreking"
 }

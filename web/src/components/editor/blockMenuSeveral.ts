@@ -13,6 +13,7 @@ import { codeLanguageOptions } from "./codeLanguages";
 import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import { inlineDatabaseShownView } from "./useBlockDatabaseMenu";
 import { childPageBlockPageId } from "./useBlockPageMenu";
+import { lockedForMeHere } from "@/lib/pageUnlockSession";
 
 /**
  * What the block menu of several chosen blocks shows beyond its common rows
@@ -77,9 +78,9 @@ export function blockMenuSeveral(adapter: NativeEditorGraphAdapter, selectedIds:
   const viewType = lead === "inline_database" ? inlineDatabaseShownView(adapter, first)?.type : undefined;
   const view = viewType ? i18next.t(`databaseView:viewTypes.${viewType}`) : undefined;
   const editable = !adapter.readOnly;
-  // A locked page keeps its icon from its own menu too (useBlockPageMenu).
+  // A page locked for the reader keeps its icon from its own menu too (useBlockPageMenu).
   const icons = editable && alike && (lead === "callout" || lead === "child_page" || lead === "database_page")
-    && roots.every((root) => root.type === "callout" || !adapter.moveContext?.pages.find((page) => page.id === childPageBlockPageId(root))?.isLocked);
+    && roots.every((root) => root.type === "callout" || !lockedForMeHere(adapter.moveContext?.pages.find((page) => page.id === childPageBlockPageId(root))));
   return {
     shape: blockMenuShape(kinds),
     head: alike ? ownHead(lead, view)

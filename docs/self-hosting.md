@@ -46,7 +46,7 @@ The published image is a release build (`LEAFEN_BUILD_TAGS=leafen_release` and
 the release's version): it trusts only the production signing keys, reads the
 update notice and sponsor list from Leafen's list address and lists the
 official app catalog. An image built from the source is a development build
-(version `0.2.1-dev`), which does none of these by itself:
+(version `0.7.0-dev`), which does none of these by itself:
 
 ```sh
 docker build -t leafen:local .
@@ -94,9 +94,10 @@ docker compose up -d
 - The image's tag is `latest` by default, so that an update is one
   `docker compose pull` with nothing to edit, and a NAS's container manager
   sees the new version by itself (Synology's marks **Update available** only
-  for `latest`). An update can't lose the data: before it changes how data is
-  stored, Leafen keeps a copy of the data folder, and a failed update says
-  which release to go back to and how ([Upgrades](#upgrades)).
+  for `latest`). Before an update changes how data is stored, Leafen keeps a
+  copy of the data folder as it was (only the newest such copy stays), and a
+  failed update says which release to go back to and how
+  ([Upgrades](#upgrades)).
 - Write these in a `.env` file beside `compose.yaml`, one `NAME=value` a
   line: Compose reads it each time, run with `sudo` too. A variable set in
   the shell isn't enough there — `sudo` drops it, and
@@ -138,10 +139,14 @@ Terminate with `SIGTERM` and allow the bounded shutdown to finish.
 
 The server sizes its caches from the memory it plans for: its container's
 limit, else `LEAFEN_MEMORY_LIMIT`, else half of the machine's memory (at least
-2 GiB). SQLite's page cache shares a quarter of it across the connections (32 MB
-each at most), its memory map takes at most a quarter (2 GB at most), and under
-2 GiB the server keeps half as many database connections. `leafen doctor`
-prints the plan, and the server prints it as it starts.
+2 GiB). SQLite's page cache shares a quarter of it across every connection the
+server may open (32 MB each at most; `leafen doctor`'s `pageCacheKiB` is one
+connection's share), and under 2 GiB the server keeps half as many database
+connections. The database's memory map covers its first 2 GB whatever the
+memory (`memoryMapMiB` 2047): its pages are the system's file cache, the same a
+read fills and reclaimed the same way, not memory of the server's own, so it
+may be larger than the container's limit. `leafen doctor` prints the plan, and
+the server prints it as it starts.
 
 A setting the server can't use doesn't stop it: as it starts, it prints which
 one, why and what it uses instead, and `leafen doctor` lists the same under
@@ -176,10 +181,27 @@ pass for someone inside through one: the proxy adds their real address after
 anything they send. Nothing is set up for this. A proxy that passes no
 original address at all makes everyone look like its own network, so add one
 (`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` in Nginx;
-Caddy, Traefik and Synology's reverse proxy add it themselves); so does a port
+Caddy, Traefik and Synology's reverse proxy add it themselves). A port
 mapping that hides the client's address (rootless Podman's, Docker Desktop's
-and Colima's, or Docker's own proxy for IPv6 visitors) on a server the internet reaches directly — open its
-setup before its port is opened to the internet.
+and Colima's, Synology's Container Manager, or Docker's own proxy for IPv6
+visitors) shows every visitor as the container network's gateway (such as
+`172.17.0.1`), a visitor from the internet through a forwarded port too, and
+passes on whatever headers the visitor wrote. So a server in a container
+counts a visitor through its gateway as its own network only for the first
+12 hours after it first started on its data folder, which a NAS's first
+setup falls in; after them its setup page asks for the setup link and says
+where it shows. Open the setup before the port is opened to the internet
+all the same. The audit log, the device lists and the approvals an agent
+shows name such a visitor as the gateway's address beyond the Docker
+network, and the request limits count each browser behind it on its own, so
+one person's wrong logins don't stop an office's. On a Synology NAS, the
+visitors' own addresses come back with the container on the host's network
+(`network_mode: host` in the Compose file), or with DSM's reverse proxy
+(Control Panel → Login Portal → Advanced → Reverse Proxy) in front of
+Leafen's port: it connects from the NAS itself and passes each visitor's
+address on in `X-Forwarded-For`, which the lists and limits read with
+nothing to set; the first setup still takes the setup link after its first
+12 hours there, as headers through the gateway prove nothing.
 
 From the outside internet nobody becomes the administrator just by opening a
 new server first, as bots look for new servers: the setup page shows no code
@@ -303,19 +325,44 @@ email domain), to which workspace, from whom and when — and each device signed
 in to it with its last use and address. Logging one out ends it at once: that
 device is back at the login screen, and the audit log keeps it.
 
-With email delivery set up (Server settings), "Forgot your password?" on the
-login screen mails a single-use reset link. A server that sends no mail says so there
-and asks the person to turn to an administrator, who gives their account a
-one-time password from the server console's accounts; the person chooses a new
-one at the next login. An administrator's agent does the same through
-Leafen's MCP: it leaves the password out, Leafen makes the one-time password
-and answers it once, and the agent keeps it in a file for the administrator
-with `leafen mcp secret PUT /admin/accounts/<id>/password '<the body>'
---save-file temporaryPassword=<file>` (in Windows PowerShell, the body on
+An administrator never sets or sees anyone else's password. **Create
+account** in the server console's accounts takes an email and a name, and
+gives a link for that person alone: opening it logs them in and asks for a
+password of their own, and from then on they log in with their email and that
+password in any browser. The link works once, within 7 days; with email
+delivery set up (Server settings) it is mailed to them too. Two-step
+verification is each person's to turn on, and an organization's owner requires
+it with "Password and 2-step verification instead of device codes" under
+Security → Members and guests → Login. In such an organization the link still
+works, made before or after the person joined it: it opens nothing but
+choosing the password and turning on 2-step verification, and then the
+workspace. A person with no email joins by an invitation by name
+instead.
+
+With email delivery set up, "Forgot your password?" on the login screen mails
+a single-use reset link. A server that sends no mail says so there and asks
+the person to turn to an administrator, whose **Reset password** on their row
+ends their logins and AI connections, makes their password stop working and
+gives a new link to choose one, as for a new account. **Turn off 2-step
+verification** on the same row, for an account with an authenticator, takes
+it away when its person lost the authenticator and its recovery codes: the
+person is mailed, the audit log keeps it, and they turn it on again in their
+account settings (`DELETE /admin/accounts/<id>/two-step` with `requestId` and
+`expectedRevision`; an agent asks the administrator first). Disabling an
+account, an organization's suspension or deprovisioning, and a deletion end
+every login and AI connection the same way, and turning the account back on
+or lifting the suspension brings none back: its person logs in and connects
+again. An administrator's agent makes an account and resets a password through
+Leafen's MCP (`POST /admin/accounts` with the email and name,
+`PUT /admin/accounts/<id>/password`): a password given is refused, the
+answer's `firstLink` and `firstLinkCode` are the link and its code, and
+`linkMailed` says whether it was mailed. The agent keeps the link in a file
+for the administrator with `leafen mcp secret POST /admin/accounts '<the
+body>' --save-file firstLink=<file>` (in Windows PowerShell, the body on
 standard input: `$OutputEncoding = [Text.UTF8Encoding]::new($false); '<the
-body>' | leafen mcp secret PUT /admin/accounts/<id>/password - --save-file
-temporaryPassword=<file>`) — or, if it may not handle secrets, leaves
-it to a step in Settings that shows it to the administrator alone.
+body>' | leafen mcp secret POST /admin/accounts - --save-file
+firstLink=<file>`) — or, if it may not handle secrets, leaves it to a step in
+Settings that shows it to the administrator alone.
 
 An administrator who forgot their own password, or a server's only
 administrator, resets it on the server's machine. Whoever can run Leafen on the
@@ -335,7 +382,8 @@ It works while the server runs. It shows a one-time password once, or takes
 yours with `--password-stdin`, ends the account's logins, asks for a new
 password at the next login and keeps the reset in the server audit log.
 Two-step login stays on; add `--turn-off-two-step` when the authenticator and
-its recovery codes are lost too, and turn it on again after logging in.
+its recovery codes are lost too, and turn it on again after logging in. Its AI
+connections end with its logins, as with a reset on the server's screen.
 
 The desktop and phone apps' own server is set up and logged in to as any
 server is: its first setup, in the app's window, takes a name (the person's
@@ -522,12 +570,14 @@ is reached from outside:
 - **Make an address with Tailscale** (recommended; see
   [Tailscale](#tailscale) below): log in right there, allow the address, done.
 - Under **Other ways**, **Use my own domain**: an https address your own
-  reverse proxy or port forwarding already serves, or a tunnel of your own
-  Cloudflare account — in Settings → Server → Access from outside.
+  reverse proxy or port forwarding already serves (decrypted there or on this
+  server), or a tunnel of your own Cloudflare account (decrypted at
+  Cloudflare) — in Settings → Server → Access from outside.
 - **Try it for a while, no account**: a Cloudflare quick tunnel, decrypted at
   Cloudflare, whose address changes each time it starts (the people whose
   agents came through an old address are told in their inbox to connect them
-  again).
+  again, and the administrators what the old address cut off; see
+  [Changing the address](#changing-the-address)).
 - **Later**: only this computer reaches it; the question comes back the next
   time something needs an outside address.
 
@@ -538,6 +588,15 @@ verified a domain or SAML domain, the question opens on **Use a company
 address** — handing it to an agent, with the company's domain and
 certificate — and Tailscale, whose free plan is for personal use, comes small
 below with the rest.
+
+A way that stops opens again by itself — when the server started with no
+network (a NAS up before its router after a power cut), the router or the
+provider was down, or the tunnel lost its connection: it is tried again after
+a few seconds, then less often, up to once a minute, and at once when the
+computer's network comes back; a tunnel that only lost its connection keeps
+running and gets it back by itself. Meanwhile Settings → Server → Access from
+outside and an administrator's agent say it is down and why. A check of your
+own domain that found no answer is made again the same way.
 
 Change or turn off remote access in Settings → Server → Access from outside.
 The address chosen there is the server's address everywhere: page, share and
@@ -566,7 +625,19 @@ forwards, and what still uses it (agents, programs with keys, apps, links
 and bookmarks, login providers). The server keeps a way in at the old
 address where it held it — the old Tailscale device or the old certificate —
 but an address behind your own proxy or Cloudflare tunnel forwards only while
-that still sends it here. A quick tunnel's address isn't forwarded.
+that still sends it here. A quick tunnel's address isn't forwarded, and
+neither is a hosting platform's name it let go when you renamed the service
+(Railway answers its own page for the old name at once).
+
+The server asks its old address whether it still reaches it. Where it
+doesn't, nothing carries over from it: everyone logs in again at the new
+address, the new address's notice says so, and the administrators are told
+what the old one cut off and how people come back (a device code from
+Settings › Server › Users for someone without a password). While the start
+settings still name an address that no longer reaches the server — a
+platform's renamed service before `LEAFEN_PUBLIC_URL` is changed — the links,
+invitations and QR codes made with it say so, Access from outside says where
+to change it, and the administrators are told once in their inbox.
 
 What follows the new address by itself: links, invitations, mails, device
 codes and QR codes, agent connection texts, the agents' login documents and
@@ -602,10 +673,20 @@ person's passkeys were made for the old address, to make one for the new.
 Requests other than page loads are redirected as before. A quick tunnel's
 address isn't forwarded, so nothing carries over from it.
 
-Everyone on the server is told of the new address in their inbox, with what
-of theirs keeps the old one: bookmarks; notifications and passkeys, as above;
-app passwords, which sync apps keep beside the address; and, for
-administrators, the apps' webhook addresses written at outside services.
+When an address you chose changes, everyone on the server is told of the
+new address in their inbox, with what of theirs keeps the old one: bookmarks;
+notifications and passkeys, as above; app passwords, which sync apps keep
+beside the address; and, for administrators, the apps' webhook addresses
+written at outside services.
+
+A quick tunnel's new address reaches no one at the old one, so only the
+administrators are told, in their inbox, what it cut off — devices and phones
+logged in at the old address, invitations and page links sent with it, and
+outside agents — and how people come back: send them the new address, and a
+device code from Settings › Server › Users to someone without a password; the
+people whose agents came through the old address are told to connect them
+again. A fixed address (your own domain or Cloudflare tunnel, or Tailscale)
+stays the same across restarts.
 
 Google and OIDC login go on too: the provider's OAuth client holds the old
 redirect address, so while that forwards here, logins go back through it
@@ -785,8 +866,12 @@ SAML single sign-on is required, its members log in only through it: a
 device code is refused, when made and when used, with that reason. Its owner
 may instead require a password and 2-step verification in Security → Members
 & guests → Login: the devices its members joined with a code are signed
-out, and codes for them are refused. Owners and guests are not asked, so no
-owner is locked out.
+out, and codes for them are refused, but for the administrator's one-time link
+of an account whose password nobody knows yet (above). A member without 2-step verification —
+one who never turned it on, or whose administrator turned it off — turns it
+on right after logging in with a password, before the workspace opens: the
+authenticator's code, then recovery codes to keep. Owners and guests are not
+asked, so no owner is locked out.
 
 ### Request log
 
@@ -803,9 +888,9 @@ server administrator log and the read log are kept apart and aren't affected.
 
 The server records every page, item and file it gives out — who read what,
 when and how — as it records every edit. Settings → Server → Audit log →
-**Read log** turns it off for the whole server (on unless changed); turning it
-off is kept in the server administrator log, and what was recorded stays. The
-server gathers the reads in memory and writes them about once a second, or
+**Read log** → **Record reads** turns it off for the whole server (on unless
+changed); turning it off is kept in the server administrator log, and what
+was recorded stays. The server gathers the reads in memory and writes them about once a second, or
 sooner when many reads gather, so reading never waits for the log. A person's reads of one thing the same way within ten
 minutes are one entry that counts them. Everything gathered is written before
 the server stops or restarts for an update, before a backup, and before the
@@ -923,10 +1008,10 @@ it sends no location query to the provider.
 Leafen runs no push relay. Real-time notifications reach a phone as the same
 Web Push a desktop browser gets (see `docs/architecture.md`): in the browser
 on Android, and on iOS once Leafen is added to the home screen (iOS 16.4 or
-later). The Leafen phone apps get no push: while open they keep the unread
-count on the app icon, and when the phone lets them check in the background
-(about every 15 minutes) they ask the server they last showed what came since
-and notify about it. A server at its Tailscale address must show the identity
+later). The Leafen phone apps, once released, get no push: while open they
+keep the unread count on the app icon, and when the phone lets them check in
+the background (about every 15 minutes) they ask the server they last showed
+what came since and notify about it. A server at its Tailscale address must show the identity
 the app remembers there before the app's login goes to it.
 
 ## Logging in on another device
@@ -997,7 +1082,10 @@ your own network, doesn't. Passkeys stay with the address the variable names.
 
 Expose only the Leafen listener. Keep the public hostname stable: a passkey is
 bound to that hostname and cannot log in on a different one. Without the
-configured address, account settings explain why adding passkeys is unavailable.
+configured address, the login screen and account settings say why passkeys
+are unavailable: the server has no address of its own, only a quick tunnel's
+that changes when Leafen restarts, a number such as `127.0.0.1` (an IP
+address can't hold a passkey), or one neither `https://` nor `localhost`.
 Packaged apps open that server address in the system browser for passkey
 registration and login. The server stores public credentials in its database;
 the private keys stay with the user's device or password manager, and a full
@@ -1015,7 +1103,12 @@ public address — a CDN, or a proxy on another server — is named in
 `LEAFEN_TRUSTED_PROXIES` (addresses or ranges separated by commas, such as
 `203.0.113.7,198.51.100.0/24`); until then every request through it counts as
 the proxy's. So does a request whose headers disagree, such as an
-`X-Real-IP` naming neither the address read nor a proxy after it.
+`X-Real-IP` naming neither the address read nor a proxy after it. On
+Railway, which Leafen knows by the variables Railway sets in every
+deployment, the visitor is the `X-Real-IP` Railway's edge writes, taken
+from Railway's inner proxies only: its `X-Forwarded-For` can carry another
+hop of Railway's own network after the visitor, or Cloudflare's addresses
+when your domain is proxied there. Nothing is set for it.
 
 ## Health check
 
@@ -1045,7 +1138,10 @@ archive and receipt together. Existing output paths are refused.
 In a container, write backups to `/backups`: `compose.yaml` and the launcher
 mount the `leafen-backups` volume there, beside the data and owned by the
 container's user (uid 65532), so it needs nothing set up and outlives the
-container. Copy each one off the machine from there:
+container. Where nothing is mounted there, as on a hosting platform that keeps
+only the volume at `/data` ([Hosting templates](hosting-templates.md)), the
+folder goes with the next deploy: the backup screen then doesn't offer it and
+points to WebDAV, S3 or a backup file. Copy each one off the machine from there:
 
 ```sh
 docker compose exec leafen leafen backup \
@@ -1060,7 +1156,9 @@ docker compose cp leafen:/backups/leafen-20260826-120000.zip .
 host instead, mount that folder at `/backups` and give it to uid 65532
 (`sudo chown 65532:65532 <folder>`), or stop the container and back up the
 whole `leafen-data` volume with the host's storage tools. Never write a
-backup inside `/data`.
+backup inside `/data`. On a NAS whose screens can't give a folder to uid
+65532, such as Synology's DSM, back up to the NAS over WebDAV instead, so the
+backups are one of its accounts' files ([On a Synology NAS](install.md#on-a-synology-nas)).
 
 A backup file can be read by its owner alone, as it holds everything. One
 copied out with `sudo` is root's, and one in a host folder is uid 65532's:
@@ -1113,7 +1211,9 @@ administrators see a band at the top of the app suggesting it, until backups
 are on or an administrator dismisses it. In the desktop app the settings list
 the cloud drives' folders found on the computer first (Google Drive, iCloud
 Drive, Dropbox and OneDrive, where each app keeps its folder); picking one backs
-up there every day, keeping the last seven, starting at once. Keep the data
+up there every day, keeping the last seven, starting at once — with no
+recovery code or password yet, it makes a recovery code first, as a place off
+this computer needs (below). Keep the data
 directory itself out of a synced folder: only the backups go there.
 
 When a run fails it tries again within the hour, and the settings show why.
@@ -1621,10 +1721,10 @@ serving on the new schema, the folders (and the zips of earlier releases) of
 updates the data has gone past go; one left by an update that failed stays
 until a later update has started.
 
-From 0.2 on, your data carries over when you update Leafen, data made with
-0.1.0 included. Follow the release notes for the supported source and target
-versions. Never downgrade a live data root unless those notes explicitly
-provide a downgrade procedure.
+From 0.7 on, your data carries over when you update Leafen; on 0.1 or 0.2,
+update to 0.7.0 first, which carries their data over. Follow the release notes
+for the supported source and target versions. Never downgrade a live data root
+unless those notes explicitly provide a downgrade procedure.
 
 Two kinds of data from before Leafen's first release (0.1.0) are outside that
 promise; each is refused and left unchanged:

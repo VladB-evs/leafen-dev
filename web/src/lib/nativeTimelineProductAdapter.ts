@@ -32,6 +32,7 @@ import { spliceItems } from "@/lib/rowsReplaced";
 import { recordRowMade, type RecordRows } from "@/lib/nativeTableRowSteps";
 import { valueChangesOf, type ValueChange } from "@/lib/nativeTableProductAdapter";
 import { sameCell } from "@/lib/valueSteps";
+import { rowDatesOnWritersClock } from "@/lib/writerClock";
 
 export type NativeTimelineDependencyRead = {
   cursor: string | null;
@@ -126,7 +127,7 @@ export function createNativeTimelineProductAdapter({
       }));
       const siblings = graph.rows.filter((row) => row.dataSourceId === source.id);
       const start = newRowStart(source, title.id, graph.properties);
-      const row: GraphRow = {
+      const row = rowDatesOnWritersClock<GraphRow>({
         id: newId(),
         dataSourceId: source.id,
         subitemParentId: null,
@@ -135,7 +136,7 @@ export function createNativeTimelineProductAdapter({
         // A page made here has nothing in it yet.
         hasContent: false,
         ...(start ? { icon: start.icon, iconType: start.iconType } : {}),
-      };
+      });
       // Made on this device first and sent behind (rowMadeHere.ts), its bar
       // drawn in the press with its title's editor (alongside), as a table's
       // row typed in place: its page opens later from what is kept here, as
@@ -208,7 +209,8 @@ export function createNativeTimelineProductAdapter({
           const property = properties.get(propertyId);
           if (property) nextValues[propertyId] = rowValue(property, value);
         }
-        return [{ ...row, values: nextValues }];
+        // A bar's times are the writer's moments, a moved one on its zone at its new day's offset (writerClock.ts).
+        return [rowDatesOnWritersClock({ ...row, values: nextValues })];
       });
       if (!nexts.some((next) => next.id === rowId)) return;
       // A value other than a date — a new bar's title — that changes is a

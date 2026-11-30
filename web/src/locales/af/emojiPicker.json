@@ -78,6 +78,12 @@
     "added": "{{name}} is by jou werkruimte gevoeg",
     "addToLibrary": "Voeg by werkruimte se emojiebiblioteek",
     "back": "Terug",
+    "link": {
+      "or": "of",
+      "placeholder": "Plak 'n beeldskakel…",
+      "next": "Volgende",
+      "noImage": "Geen beeld by hierdie skakel gevind nie."
+    },
     "pasteHint": "of {{mod}}+V om 'n beeld of skakel te plak",
     "pasteLinkHint": "Plak 'n beeldskakel met {{mod}}+V",
     "add": {

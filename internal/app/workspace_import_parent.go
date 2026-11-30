@@ -103,6 +103,19 @@ func authorizeWorkspaceImportPlace(app core.App, ownerID, workspaceID string, in
 	return nil
 }
 
+// authorizeWorkspaceImportAdmissionPlace checks an admission's place; one
+// that makes a page with no place named puts it in the importer's private
+// pages, which some may not make (refuseImportToClosedPrivatePages).
+func authorizeWorkspaceImportAdmissionPlace(app core.App, ownerID, workspaceID string, admission workspaceImportAdmission) error {
+	if err := authorizeWorkspaceImportPlace(app, ownerID, workspaceID, admission.Input); err != nil {
+		return err
+	}
+	if admission.TargetPageID != "" {
+		return nil
+	}
+	return refuseImportToClosedPrivatePages(app, ownerID, workspaceID, admission.Input)
+}
+
 func authorizeWorkspaceImportTeamspace(app core.App, ownerID, workspaceID, teamspaceID string) error {
 	teamspaceWorkspace, role, err := effectiveTeamspacePageAccessRole(app, ownerID, workspaceID, teamspaceID)
 	if err != nil {
@@ -116,8 +129,15 @@ func authorizeWorkspaceImportTeamspace(app core.App, ownerID, workspaceID, teams
 
 // placeWorkspaceImportRootUnder sets a new import page under its parent, or
 // at the top level when the parent can no longer hold it: the top of the
-// asked teamspace while the importer can add pages to it, else their own.
-func placeWorkspaceImportRootUnder(app core.App, ownerID, workspaceID, parentID, teamspaceID string, page *core.Record) error {
+// asked teamspace while the importer can add pages to it, else of their own
+// private pages, which a person kept from making them gets none of
+// (refuseImportPageToClosedPrivatePages) — a batch's file right after the
+// batch's file before it there (workspaceImportBatchTopBefore). The page of
+// an import into a database waits at the top until it is made a row
+// (refuseWorkspaceImportWaitingRow).
+func placeWorkspaceImportRootUnder(
+	app core.App, ownerID, workspaceID, parentID, teamspaceID, dataSourceID, batchJobID string, page *core.Record,
+) error {
 	if parentID != "" {
 		parent, err := authorizeWorkspaceImportParent(app, ownerID, workspaceID, parentID)
 		if isWorkspaceImportParentHeld(err) {
@@ -128,7 +148,7 @@ func placeWorkspaceImportRootUnder(app core.App, ownerID, workspaceID, parentID,
 			return err
 		}
 		if err == nil {
-			position, err := nextPageSiblingPosition(app, workspaceID, parentID)
+			position, err := newPageSiblingPosition(app, workspaceID, parentID, newPagePlace{})
 			if err != nil {
 				return err
 			}
@@ -138,8 +158,18 @@ func placeWorkspaceImportRootUnder(app core.App, ownerID, workspaceID, parentID,
 			return nil
 		}
 	}
+	// At the top of the private pages or the teamspace's, as a new page goes
+	// (newPageSiblingPosition).
+	after, err := workspaceImportBatchTopBefore(app, batchJobID, page.Id)
+	if err != nil {
+		return err
+	}
+	position, err := newPageSiblingPosition(app, workspaceID, "", newPagePlace{After: after})
+	if err != nil {
+		return err
+	}
 	page.Set("parent_id", "")
-	page.Set("position", 1)
+	page.Set("position", position)
 	if teamspaceID != "" {
 		err := authorizeWorkspaceImportTeamspace(app, ownerID, workspaceID, teamspaceID)
 		if err != nil && !isPermissionDenied(err) {
@@ -147,40 +177,63 @@ func placeWorkspaceImportRootUnder(app core.App, ownerID, workspaceID, parentID,
 		}
 		if err == nil {
 			page.Set("teamspace_id", teamspaceID)
+			return nil
 		}
 	}
-	return nil
+	if dataSourceID != "" {
+		return refuseWorkspaceImportWaitingRow(app, ownerID, workspaceID, dataSourceID)
+	}
+	return refuseImportPageToClosedPrivatePages(app, ownerID, workspaceID)
 }
 
 // publishWorkspaceImportRootPlacement adds a published import page to its
 // parent's body.
-func publishWorkspaceImportRootPlacement(app core.App, ownerID, workspaceOwnerID, workspaceID string, page *core.Record) error {
+func publishWorkspaceImportRootPlacement(
+	app core.App, ownerID, workspaceOwnerID, workspaceID, dataSourceID string, page *core.Record,
+) error {
 	parentID := page.GetString("parent_id")
 	if parentID == "" {
 		// A teamspace the importer can no longer add pages to gives it up.
 		teamspaceID := page.GetString("teamspace_id")
 		if teamspaceID == "" {
-			return nil
+			if dataSourceID != "" {
+				return refuseWorkspaceImportWaitingRow(app, ownerID, workspaceID, dataSourceID)
+			}
+			return refuseImportPageToClosedPrivatePages(app, ownerID, workspaceID)
 		}
 		err := authorizeWorkspaceImportTeamspace(app, ownerID, workspaceID, teamspaceID)
 		if err == nil || !isPermissionDenied(err) {
 			return err
 		}
-		page.Set("teamspace_id", "")
-		return app.Save(page)
+		return publishWorkspaceImportAtPrivateTop(app, ownerID, workspaceOwnerID, workspaceID, page)
 	}
 	if _, err := authorizeWorkspaceImportParent(app, ownerID, workspaceID, parentID); err != nil {
 		if !workspaceImportParentLost(err) {
 			return err
 		}
-		position, err := nextPageSiblingPosition(app, workspaceID, "")
+		position, err := newPageSiblingPosition(app, workspaceID, "", newPagePlace{})
 		if err != nil {
 			return err
 		}
 		page.Set("parent_id", "")
-		page.Set("teamspace_id", "")
 		page.Set("position", position)
-		return app.Save(page)
+		return publishWorkspaceImportAtPrivateTop(app, ownerID, workspaceOwnerID, workspaceID, page)
 	}
 	return placeChildPageBlock(app, workspaceOwnerID, workspaceID, parentID, page.Id, ownerID, pageBodyPlacement{Type: "end"})
+}
+
+// publishWorkspaceImportAtPrivateTop takes a published import page out of
+// the place that can no longer hold it into the importer's private pages,
+// with every page under it: those stayed in the teamspace of the place.
+func publishWorkspaceImportAtPrivateTop(
+	app core.App, ownerID, workspaceOwnerID, workspaceID string, page *core.Record,
+) error {
+	if err := refuseImportPageToClosedPrivatePages(app, ownerID, workspaceID); err != nil {
+		return err
+	}
+	page.Set("teamspace_id", "")
+	if err := app.Save(page); err != nil {
+		return err
+	}
+	return movePageTreeToPlace(app, workspaceOwnerID, workspaceID, page.Id, pagePlace{PrivateOwnerID: ownerID})
 }

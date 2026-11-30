@@ -389,15 +389,17 @@ button.securityBoxed:hover, button.securityBoxed:focus-visible { --security-titl
 
 .confirm > p { margin: 8px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 20px; text-wrap: balance; }
 
+/* The name to type, as Notion's typed-confirmation field (its confirmDialogInput, read in its code 2026-11-29):
+   36px on bacSec within 1px of borPri, no ring at rest; refused, that line turns redBorStr between the refused
+   field's red ring inside and out (app/fieldRefusal.css). */
 .confirm input {
-  height: 36px; margin: 28px 2px 0; padding: 1px 11px; border: 0; box-shadow: var(--name-field-ring); border-radius: 6px; background: var(--name-field-bg);
+  height: 36px; margin: 28px 2px 0; padding: 1px 10px; border: 1px solid var(--border-default); box-shadow: none; border-radius: 6px; background: var(--bg-secondary);
   color: var(--text-default); font: inherit; font-size: 14px; line-height: 20px; outline: none;
 }
+.confirm input[aria-invalid="true"] { border-color: var(--red-border-strong); }
 
 .confirm input:focus { box-shadow: var(--name-field-ring-focus); }
 
-/* A name that isn't the teamspace's turns the box red. */
-.confirm input[aria-invalid="true"] { box-shadow: var(--name-field-ring-danger); }
 
 .confirmMark { display: flex; align-self: center; color: var(--menu-danger); }
 

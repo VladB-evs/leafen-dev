@@ -88,7 +88,7 @@ function relativePoint(blocks: readonly NativeProjectedBlock[], position: number
   return { projectionId: block.id, position: Y.createRelativePositionFromTypeIndex(text, index, assoc), index };
 }
 
-function relativeSelection(state: EditorState, blocks: readonly NativeProjectedBlock[], document: Y.Doc): NativeRelativeSelection | null {
+function relativeSelection(state: Pick<EditorState, "selection">, blocks: readonly NativeProjectedBlock[], document: Y.Doc): NativeRelativeSelection | null {
   const { selection } = state;
   if (!(selection instanceof TextSelection)) return null;
   // A caret keeps to the character before it, so text someone else types at
@@ -98,6 +98,22 @@ function relativeSelection(state: EditorState, blocks: readonly NativeProjectedB
   const anchor = relativePoint(blocks, selection.anchor, document, collapsed || selection.anchor > selection.head ? -1 : 1);
   const head = relativePoint(blocks, selection.head, document, collapsed || selection.anchor < selection.head ? -1 : 1);
   return anchor && head ? { anchor, head } : null;
+}
+
+// The selection the screen shows in a focused editor, where it isn't the editor's: a press or a key moves the
+// browser's selection first and the editor reads it a moment later (its selectionchange), and someone else's change
+// drawn in between put the editor's older one back over it — the caret stayed in the paragraph it was in, and the
+// letters typed next went there. Taken as the person's newest; the editor's own where the screen's can't be read.
+function selectionShown(view: EditorView): Pick<EditorState, "selection"> {
+  const { state } = view, shown = view.hasFocus() ? view.dom.ownerDocument.getSelection() : null;
+  if (!shown?.anchorNode || !shown.focusNode || !view.dom.contains(shown.anchorNode) || !view.dom.contains(shown.focusNode)) return state;
+  try {
+    const anchor = view.posAtDOM(shown.anchorNode, shown.anchorOffset), head = view.posAtDOM(shown.focusNode, shown.focusOffset);
+    if (anchor === state.selection.anchor && head === state.selection.head) return state;
+    return { selection: TextSelection.between(state.doc.resolve(anchor), state.doc.resolve(head)) };
+  } catch {
+    return state;
+  }
 }
 
 export function nativeTiptapSelection(state: EditorState, document: Y.Doc): NativeRelativeSelection | undefined {
@@ -193,7 +209,7 @@ export function createNativeTiptapBinding(options: NativeTiptapBindingOptions) {
 
   function beforeTransaction(transaction: Y.Transaction) {
     if (!view || publishing || transaction.origin === localEditorOrigin) return;
-    selection = composingSelection() ?? relativeSelection(view.state, projectedBlocks(view.state.doc, resolveId), options.document);
+    selection = composingSelection() ?? relativeSelection(selectionShown(view), projectedBlocks(view.state.doc, resolveId), options.document);
   }
 
   function afterTransaction(transaction: Y.Transaction) {
@@ -429,7 +445,7 @@ export function createNativeTiptapBinding(options: NativeTiptapBindingOptions) {
   function projectStructure(blocks: readonly Node[]) {
     if (!view) return;
     const previous = projectedBlocks(view.state.doc, resolveId);
-    const saved = selection ?? relativeSelection(view.state, previous, options.document);
+    const saved = selection ?? relativeSelection(selectionShown(view), previous, options.document);
     const tr = reconcileNativeTiptapProjection(view.state.tr, blocks)
       .setMeta(nativeProjectionMeta, true).setMeta("addToHistory", false);
     let caretTaken = false;

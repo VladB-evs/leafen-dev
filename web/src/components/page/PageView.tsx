@@ -219,7 +219,7 @@ export function PageView({
   const verifyHeld = publicReadOnly || Boolean(trashRoot || inlineDatabasePage?.trashBanner) || viewOnly || Boolean(suggesting?.active), readOnly = verifyHeld || Boolean(lockedForMe);
   // An inline database opened alone heads itself under its own lock, as a full page under its page's (databaseHeadLock.ts).
   const headLocked = useInlineDatabaseHeadLocked(inlineDatabasePage);
-  useAppFileEditAccess(page.id, !readOnly);
+  useAppFileEditAccess(page.id, !readOnly, !verifyHeld && Boolean(lockedForMe));
   // A view block's page — a dashboard's, or a link's still waiting for its
   // source, opened alone or turned into a page — heads itself with its icon
   // alone, its name in its window and path only (Notion's, seen 2026-11-09).

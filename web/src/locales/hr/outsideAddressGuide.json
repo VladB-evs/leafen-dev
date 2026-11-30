@@ -19,6 +19,10 @@
       "caption": "Na toj adresi Leafen otvaraju vaš telefon, ljudi s kojima radite i AI aplikacije poput Claudea."
     }
   ],
+  "networkScene": {
+    "title": "Za sada samo ova mreža",
+    "caption": "Trenutačno telefoni i računala na istoj mreži otvaraju Leafen. Izvan nje ne mogu ući."
+  },
   "mock": {
     "pageTitle": "Početak rada",
     "unreachable": "Ova web-lokacija nije dostupna",

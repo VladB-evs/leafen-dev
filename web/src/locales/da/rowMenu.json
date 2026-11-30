@@ -47,8 +47,6 @@
     "duplicateWithContent": "Dupliker med indhold",
     "duplicateWithoutContent": "Dupliker uden indhold",
     "duplicateToPrivate": "Dupliker til Privat",
-    "duplicateToWorkspace": "Dupliker til",
-    "duplicateTo": "Dupliker til",
     "unlockForMe": "Lås op for mig",
     "lockForMeAgain": "Lås igen for mig",
     "suggestEdits": "Foreslå redigeringer",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Læselog",
     "send": "Send"
+  },
+  "dimmed": {
+    "copyContents": "En gæst uden fuld adgang kan ikke kopiere denne sides indhold.",
+    "export": "En gæst uden fuld adgang kan ikke eksportere denne side.",
+    "move": "Flytning af denne side kræver fuld adgang til den.",
+    "trash": "For at flytte denne side til papirkurven skal du have redigeringsadgang til siden ovenover."
   },
   "customize": {
     "pageComments": "Sidediskussioner",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Abonnerer på svar og @omtaler",
     "copiedLink": "Du har kopieret et sidelink til udklipsholderen",
     "couldntChangeIcon": "Kunne ikke ændre ikonet",
+    "couldntChangeCover": "Kunne ikke skifte cover",
+    "couldntChangePageStyle": "Kunne ikke ændre sidens stil",
     "couldntCopyLink": "Kunne ikke kopiere linket",
     "couldntUpdateFavorites": "Kunne ikke opdatere favoritter",
     "couldntDuplicatePage": "Kunne ikke duplikere siden",
@@ -161,6 +167,7 @@
     "removeTitle": "Fjern {{name}}",
     "removeDetail": "{{name}} afbrydes fra denne side. Vil du fortsætte?",
     "removeConfirm": "Bekræft",
+    "added": "{{name}} har nu adgang til denne side og siderne under den.",
     "unlinkInheritedTitle": "Vil du afbryde {{name}} og stoppe med at følge den overordnede sides deling?",
     "unlinkInheritedDetail": "Denne side holder op med at følge den overordnede sides delingsindstillinger og beholder sine egne. En administrator kan stadig genskabe den overordnede sides indstillinger senere.",
     "unlinkInheritedConfirm": "Afbryd forbindelsen, og fjern link",

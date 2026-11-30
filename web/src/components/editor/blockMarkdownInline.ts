@@ -129,7 +129,7 @@ export function clipboardInlineHtml(spans: TextSpan[] | undefined, bounds: Block
       ? safeDateMentionTimeZone(span.dateTimeZone, bounds.richtext)
       : undefined;
     const raw = date
-      ? dateMentionCopyText(date, dateEnd, span.dateFormat, span.dateTimeFormat)
+      ? dateMentionCopyText(date, dateEnd, span.dateFormat, span.dateTimeFormat, dateTimeZone)
       : (span.text ?? "");
     if (!raw) continue;
     // An inline equation reads as its TeX between "$"s here too, as Notion's
@@ -243,9 +243,10 @@ export function spansToMarkdown(spans: TextSpan[] | undefined, bounds: BlockMark
       ? safeDateMentionValue(span.date, bounds.richtext)
       : undefined;
     const dateEnd = date ? safeDateMentionValue(span.dateEnd, bounds.richtext) : undefined;
+    const dateTimeZone = date ? safeDateMentionTimeZone(span.dateTimeZone, bounds.richtext) : undefined;
     const raw = date
-      ? bounds.copied ? dateMentionCopyText(date, dateEnd, span.dateFormat, span.dateTimeFormat)
-        : dateMentionDisplayText(date, span.text ?? "", undefined, dateEnd, span.dateFormat, span.dateTimeFormat)
+      ? bounds.copied ? dateMentionCopyText(date, dateEnd, span.dateFormat, span.dateTimeFormat, dateTimeZone)
+        : dateMentionDisplayText(date, span.text ?? "", undefined, dateEnd, span.dateFormat, span.dateTimeFormat, dateTimeZone)
       : (span.text ?? "");
     if (!raw) continue;
     // An inline equation reads as its TeX between "$"s, unescaped, as Notion's

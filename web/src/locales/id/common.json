@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Ini alamat sementara: alamat ini berubah setiap kali Leafen dijalankan kembali (setelah pembaruan, atau saat komputer ini atau Docker dimulai ulang) dan saat tunnel dimatikan lalu dihidupkan, lalu agen, ponsel, dan tautan yang memakainya berhenti berfungsi. Untuk alamat yang tetap, gunakan domain Anda sendiri, tunnel Cloudflare Anda sendiri, atau Tailscale di Pengaturan → Server → Akses dari luar.",
   "serverBusy": "Server terlalu sibuk untuk melakukan ini. Coba kembali sebentar lagi.",
   "retry": "Coba lagi",
   "actions": {
@@ -130,6 +131,7 @@
       "notGrantedAdd": "Anda belum menambahkan aplikasi ini. Anda dapat menambahkannya sendiri di daftar aplikasi.",
       "notGrantedManager": "Anda belum termasuk orang yang dapat menggunakan aplikasi ini. Pilih siapa yang dapat menggunakannya di Server → Aplikasi.",
       "otherOrganization": "Aplikasi ini digunakan di organisasi Anda yang lain, bukan di ruang kerja ini.",
+      "guest": "Anda adalah tamu di sini, jadi Anda tidak dapat menggunakan aplikasi: aplikasi hanya untuk anggota ruang kerja. Administrator dapat menambahkan Anda ke ruang kerja sebagai anggota terlebih dahulu.",
       "openServerApps": "Buka Server → Aplikasi",
       "browseApps": "Telusuri aplikasi"
     },
@@ -288,7 +290,7 @@
       "createFailed": "Tidak dapat membuat kata sandi aplikasi",
       "revokeFailed": "Tidak dapat mencabut kata sandi aplikasi",
       "limit": "Satu aplikasi dapat memiliki hingga 20 kata sandi. Cabut yang tidak Anda pakai.",
-      "near": "Anda dapat membuat {{left}} kata sandi lagi untuk aplikasi ini (hingga {{limit}} per aplikasi). Cabut yang tidak Anda pakai.",
+      "near_other": "Anda dapat membuat {{count}} kata sandi lagi untuk aplikasi ini (hingga {{limit}} per aplikasi). Cabut kata sandi yang tidak Anda gunakan.",
       "full": "Aplikasi ini telah mencapai batas kata sandinya (hingga {{limit}} per aplikasi). Cabut yang tidak Anda pakai sebelum membuat yang baru.",
       "stored": "File yang Anda simpan melalui aplikasi ini: {{used}}",
       "storedOf": "File yang Anda simpan melalui aplikasi ini: {{used}} dari {{limit}}"
@@ -300,7 +302,7 @@
       "myZone": "zona waktu Anda",
       "failed": "Jadwal tidak dapat diubah",
       "cron": {
-        "minutes": "setiap {{count}} menit",
+        "minutes_other": "setiap {{count}} menit",
         "hourly": "setiap jam pada menit {{minute}}",
         "daily": "setiap hari pukul {{time}}",
         "weekdays": "hari kerja pukul {{time}}",
@@ -319,6 +321,7 @@
     "busy": "Server sedang sibuk, sehingga aplikasi tidak terbuka. Coba lagi sebentar lagi.",
     "mark": "Aplikasi",
     "actionDone": "Selesai menjalankan “{{name}}” ({{app}})",
+    "actionGoesOn": "Lanjutkan “{{name}}” di {{app}}",
     "actionRunning": "Menjalankan “{{name}}”…",
     "actionRunningDismiss": "Tutup",
     "stopped": "Aplikasi ini sedang tidak berjalan. Hanya administrator yang dapat menjalankannya kembali.",
@@ -336,6 +339,8 @@
     "closeUnsavedDetail": "Perubahan yang dibuat di sini sejak penyimpanan terakhir akan hilang.",
     "closeWithoutSaving": "Tutup tanpa menyimpan",
     "editingEnded": "Anda tidak dapat lagi mengedit halaman ini, sehingga perubahan di sini tidak akan disimpan.",
+    "pageLocked": "Halaman ini terkunci, jadi perubahan di sini tidak akan disimpan. Untuk mengedit, buka kuncinya dari “Terkunci” di bagian atas halaman.",
+    "pageLockedKept": "Halaman ini terkunci, jadi perubahan Anda tidak disimpan. Buka kuncinya dari “Terkunci” di bagian atas halaman lalu simpan lagi, atau unduh yang tadi ingin Anda simpan.",
     "appGone": "Aplikasi ini dihapus dari server, jadi perubahan di sini tidak dapat disimpan. Simpan di aplikasi untuk mengunduhnya sebagai file.",
     "appGoneKept": "Aplikasi ini dihapus dari server, jadi perubahan di sini tidak dapat disimpan. Anda dapat mengunduh apa yang coba Anda simpan sebagai file.",
     "downloadEdits": "Unduh sebagai file",
@@ -395,12 +400,12 @@
     "url": "Masukkan URL lengkap yang dimulai dengan http:// atau https://.",
     "atLeast": "Masukkan {{min}} atau lebih.",
     "atMost": "Masukkan {{max}} atau kurang.",
-    "tooShort": "Masukkan minimal {{count}} karakter.",
+    "tooShort_other": "Masukkan minimal {{count}} karakter.",
     "check": "Periksa yang Anda masukkan."
   },
   "dontAskAgain": "Jangan tanya lagi",
   "listNames": {
     "two": "{{first}} dan {{second}}",
-    "more": "{{first}}, dan {{others}} lainnya"
+    "more_other": "{{first}}, dan {{count}} lainnya"
   }
 }

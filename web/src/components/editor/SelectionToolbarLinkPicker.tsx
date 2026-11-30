@@ -13,7 +13,7 @@ import { PlaceLine } from "../PlaceLine";
 import { usePageNames } from "@/lib/pageNames";
 import { searchWorkspacePages, type PageSearchWindowResult } from "@/lib/workspacePageSearch";
 import { pageSearchRank } from "@/lib/pageSearchRank";
-import { foldNfcText } from "@/shared/database/natural-order.mjs";
+import { foldSearchText } from "@/lib/textMatch";
 import type { Page, Session } from "@/types";
 import styles from "./editorStyles.generated.module.css";
 import rowStyles from "./SelectionToolbarLinkRows.module.css";
@@ -155,8 +155,8 @@ function LinkPicker({ inputRef, value, onValue, source, onPage, onAddress, onClo
     if (!source || !pages || normalizePastedLink(query)) return query ? [{ key: "address", label: query }] : [];
     const outOfTrash = outOfTrashIn(pages), listed = (page: Page) => outOfTrash(page) && page.workspaceId === source.workspaceId;
     if (!query) return [];
-    const folded = foldNfcText(query);
-    const known = pages.filter((page) => listed(page) && pageSearchRank(foldNfcText(pageNames.title(page)), folded) < Number.POSITIVE_INFINITY);
+    const folded = foldSearchText(query);
+    const known = pages.filter((page) => listed(page) && pageSearchRank(foldSearchText(pageNames.title(page)), folded) < Number.POSITIVE_INFINITY);
     const seen = new Set(known.map((page) => page.id));
     const more = found.filter((page) => listed(page) && !seen.has(page.id));
     return [...[...known, ...more].slice(0, FOUND).map((page) => ({ key: page.id, page, label: pageNames.title(page) })),

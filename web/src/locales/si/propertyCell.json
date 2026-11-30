@@ -26,6 +26,7 @@
   "editFiles": "{{name}} ගොනු සංස්කරණය කරන්න",
   "editFilesProperty": "ගොනු ගුණාංගය සංස්කරණය කරන්න",
   "filesSheetTitle": "ගොනු ගුණාංගය",
+  "notANumber": "එය අංකයක් නොවේ",
   "editMultiSelect": "{{name}} බහු-තේරීම් සංස්කරණය කරන්න",
   "editMultiSelectProperty": "බහු-තේරීම් ගුණාංගය සංස්කරණය කරන්න",
   "editPeople": "{{name}} පුද්ගලයින් සංස්කරණය කරන්න",
@@ -101,6 +102,8 @@
   },
   "clearDate": "හිස් කරන්න",
   "endTime": "අවසන් වේලාව",
+  "invalidDate": "වලංගු නොවන දිනය",
+  "invalidTime": "වලංගු නොවන වේලාව",
   "now": "දැන්",
   "dateFormat": {
     "label": "දින ආකෘතිය",
@@ -205,7 +208,8 @@
     "archived": "සංරක්ෂිත පිටු පමණි"
   },
   "pagesPick": "පිටුවක් තෝරන්න",
-  "pagesChosen": "{{count}}ක් තෝරා ඇත",
+  "pagesChosen_one": "{{count}}ක් තෝරා ඇත",
+  "pagesChosen_other": "{{count}}ක් තෝරා ඇත",
   "pagesMore": "තවත් තෝරන්න",
   "pagesChosenOne": "තෝරා ඇත",
   "pagesChange": "තේරීම වෙනස් කරන්න",

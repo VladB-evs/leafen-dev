@@ -1,3 +1,4 @@
+import { leafenAppWords } from "@/lib/leafenAppWords";
 import { request } from "@/apiTransport";
 import {
   appPlatformOperations,
@@ -324,7 +325,6 @@ export function setAppAllowlist(session: Session, apps: AppAllowlistEntry[]) {
   }, session);
 }
 
-/** An app's name in the reader's language, else English, else its first. */
 /** Leafen's own apps name their maker as the language writes Leafen. */
 export function appDeveloperName(name: string, language: string) {
   return name === "Leafen" && language.startsWith("ko") ? "리펜" : name;
@@ -341,7 +341,15 @@ export function appMaker(developer: string, builtin: boolean | undefined, langua
   return builtin ? { builtin: true as const } : { builtin: false as const, developer: appDeveloperName(developer, language) };
 }
 
+/**
+ * An app's words in the reader's language: its own, else, for Leafen's own
+ * apps, their catalog's in that language (lib/leafenAppWords.ts), else its
+ * English, else its first.
+ */
 export function appText(text: Record<string, string>, language: string) {
   const base = language.split("-")[0];
-  return text[language] ?? text[base] ?? text.en ?? Object.values(text)[0] ?? "";
+  const own = text[language] ?? text[base];
+  if (own !== undefined) return own;
+  const english = text.en ?? Object.values(text)[0] ?? "";
+  return (text.en !== undefined ? leafenAppWords(text.en, language) : undefined) ?? english;
 }

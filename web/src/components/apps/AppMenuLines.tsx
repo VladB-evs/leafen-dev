@@ -60,7 +60,7 @@ export function AppMenuLines({ menu, targetId, query = "", className, dividerCla
             void runAppMenuAction({
               session, usable: app, action: line.action, label, t, language: i18n.language,
               input: { place: menu === "row" ? "rowMenu" : "pageMenu", pageId: targetId },
-              notice: (message, tone) => pages.onStatus?.(message, tone),
+              notice: (message, tone, open) => open && toast ? toast.notify(message, tone, open) : pages.onStatus?.(message, tone),
               running: (message) => {
                 toast?.notify(message, "default", { label: t("appPlace.actionRunningDismiss"), onClick: () => {},
                   autoDismissMs: null, dismissible: false }, "progress");

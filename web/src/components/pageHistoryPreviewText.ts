@@ -92,3 +92,10 @@ export function previewSpansBetween(spans: readonly TextSpan[], from: number, to
   }
   return result;
 }
+
+/** A version's block's spans cut to the text its preview reads, when they read as it; else null. */
+export function blockPreviewTextSpans(block: PageHistoryBlock): TextSpan[] | null {
+  const text = blockPreviewText(block);
+  const spans = blockPreviewSpans(block);
+  return spans && text && spans.map((span) => span.text).join("").trim() === text ? previewSpansBetween(spans, 0, text.length) : null;
+}

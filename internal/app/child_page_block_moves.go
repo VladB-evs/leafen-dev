@@ -49,8 +49,9 @@ func blockSubtreeChildPages(app core.App, ownerID, pageID, rootID string) ([]str
 // another page: one whose body holds page blocks, in the same teamspace and
 // private pages as the page they leave, and not below any of them; each
 // sub-page takes the destination's sharing, so the mover needs its full
-// access, as a page's own move does. No pages named is the source's whole
-// body, with every sub-page in it.
+// access, as a page's own move does, unless they turned it out of the page
+// it leaves or it goes back by their own move (pageMayFollowBlocks). No pages
+// named is the source's whole body, with every sub-page in it.
 func childPagesMayMoveTo(app core.App, actorID string, pageIDs []string, sourcePageID, destinationPageID string) (bool, error) {
 	source, err := app.FindRecordById(pagesCollection, sourcePageID)
 	if err != nil {
@@ -83,10 +84,7 @@ func childPagesMayMoveTo(app core.App, actorID string, pageIDs []string, sourceP
 		if cycle, err := pageParentCreatesCycle(app, pageID, destinationPageID); err != nil || cycle {
 			return false, err
 		}
-		if _, err := authorizePageAccessRole(app, actorID, pageID, pageAccessRoleFullAccess); err != nil {
-			if isPermissionDenied(err) {
-				return false, nil
-			}
+		if moves, err := pageMayFollowBlocks(app, actorID, pageID, sourcePageID, destinationPageID); err != nil || !moves {
 			return false, err
 		}
 	}

@@ -4,7 +4,9 @@
   "cantMoveBlockHere": "Ovdje nije moguće premjestiti blok",
   "copyViewLink": "Kopiraj poveznicu na prikaz",
   "deletedBlock": "1 blok izbrisan",
-  "deletedBlocks": "Izbrisani blokovi: {{count}}",
+  "deletedBlocks_one": "{{count}} blok izbrisan",
+  "deletedBlocks_few": "{{count}} bloka izbrisana",
+  "deletedBlocks_other": "{{count}} blokova izbrisano",
   "duplicateView": "Dupliciraj prikaz",
   "editIcon": "Uredi ikonu",
   "editLayout": "Uredi izgled",
@@ -136,6 +138,7 @@
   "image": {
     "caption": "Natpis slike",
     "closePreview": "Zatvori pregled slike",
+    "closeKey": "esc",
     "editLink": "Uredi poveznicu",
     "invalidLink": "Zalijepite valjanu poveznicu na sliku.",
     "preview": "Pregled slike",
@@ -168,7 +171,12 @@
     "cropFailed": "Nije bilo moguće obrezati sliku. Trenutačna je slika zadržana.",
     "loadFailed": "Učitavanje slike nije uspjelo.",
     "notFound": "Datoteka slike nedostaje.",
-    "failedAt": "{{host}} (Pogreška {{status}})"
+    "failedAt": "{{host}} (Pogreška {{status}})",
+    "back": "Natrag",
+    "next": "Dalje",
+    "place_one": "{{position}} od {{count}}",
+    "place_few": "{{position}} od {{count}}",
+    "place_other": "{{position}} od {{count}}"
   },
   "media": {
     "audioCaption": "Natpis audiozapisa",
@@ -223,6 +231,7 @@
     "openNamedInApp": "Otvori {{fileName}} u aplikaciji {{app}}",
     "previewNamed": "Pretpregled {{fileName}}",
     "previewDownload": "Preuzmi",
+    "previewDownloadDocument": "Preuzmi datoteku",
     "previewFailed": "Ovaj dokument nije moguće pregledati ovdje. Preuzmite ga da biste ga otvorili.",
     "previewUnavailable": "Nije moguće učitati pregled",
     "previewUnavailableReason": "Ova se datoteka nije učitala zbog pogreške.",
@@ -232,6 +241,7 @@
     "previewAdded": "Dodano na stranicu",
     "previewAddFailed": "Nije moguće dodati na tu stranicu",
     "previewAddNoAccess": "Nije moguće dodati: ne možete uređivati tu stranicu",
+    "previewAddLocked": "Nije moguće dodati datoteku: ta je stranica zaključana. Najprije je otključajte u odjeljku „Zaključano“ na vrhu stranice.",
     "previewCurrentPage": "Trenutna stranica",
     "previewNoPages": "Nema rezultata",
     "previewNewPrivatePage": "Nova privatna stranica",

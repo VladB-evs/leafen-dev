@@ -3,17 +3,21 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import styles from "@/components/RowMenu.module.css";
 import { RowMenuSidebarActions } from "@/components/RowMenuSidebarActions";
+import type { GuestSidebarRows } from "@/components/useGuestRowMenu";
 import { movePopoverAnchorOf, type MovePopoverAnchor } from "@/components/movePopoverPlacement";
 import { PageIconGlyph } from "@/components/page/PageIcon";
-import { PageRenamePopover, renamePopoverAt } from "@/components/page/PageRenamePopover";
+import { PageRenamePopover, renamePopoverAt, renamePopoverAtPoint } from "@/components/page/PageRenamePopover";
 import { movePageIntoDatabase, readDatabaseRowPage, setDatabaseRowPageFavorite } from "@/databaseRowPageApi";
 import type { DatabaseRowPageSnapshot, DatabaseRowPageValue } from "@/databaseRowPageWire.generated";
 import { DotsHorizontal, Plus, SidebarChevronRight } from "@/icons/leafen";
 import { copyText } from "@/lib/copyText";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 import { createDatabaseRowPageService } from "@/lib/databaseRowPageService";
 import { lazyScreen } from "@/lib/lazyScreen";
 import { useOpenPageGraphStore } from "@/lib/pageGraphStore";
-import { holdRowsGone, rowsDrawn } from "@/lib/rowsShownAtPress";
+import { holdRowsGone, holdRowsShown, rowsDrawn, withRowsArchived, withRowsAsDrawn, writeRowPage } from "@/lib/rowsShownAtPress";
+import { keepPageBlockHaloUntilPress, showPageBlockHalo } from "@/lib/pageBlockHalo";
+import { archivesPages } from "@/lib/pageReaderChrome";
 import { sendRowValues } from "@/lib/rowValuesKept";
 import { rowTitleKept } from "@/lib/typedDraftSender";
 import { renameShowing, rowNameShown } from "@/lib/renameShownAtPress";
@@ -37,11 +41,13 @@ import { PageTreeItem } from "./PageTreeItem";
 import { TitleWithCustomEmoji } from "@/components/page/TitleWithCustomEmoji";
 import { usePageTreeContext } from "./pageTreeContext";
 import { childTreePages, treeMenuPoint } from "./pageTreeModel";
+import { focusRowAfterRename, onRowContextMenu } from "./sidebarRowPress";
 import { onTreeRowKeyDown } from "./pageTreeDom";
 import { treeEmptyChildrenIndent, treeRowIndent } from "./pageTreeIndent";
 import { styles as treeStyles } from "./sidebarStyles";
 import { pageMapOf } from "@/lib/pageIndex";
 import { isPeopleDatabasePage, rememberPeopleDatabasePage } from "@/lib/peopleDatabasePage";
+import { ownWords } from "@/lib/textDirection";
 import { SidebarFavoritePeopleRow } from "./SidebarFavoritePeopleRow";
 import { addFailedNotice } from "./addFailedNotice";
 
@@ -50,14 +56,15 @@ const MoveToDialog = lazyScreen(() => (
 ), { typedOnOpen: true });
 
 /**
- * The favorites the sidebar's page list doesn't hold — a database's rows and
- * templates — with what the library reads of them, in the favorites' order.
+ * The pages among favorites, or shared with the reader, that the sidebar's
+ * page list doesn't hold — a database's rows and templates — with what the
+ * library reads of them, in the order given.
  */
-export function useFavoriteRowPages(session: Session, workspaceId: string | null, favoritePageIds: readonly string[], pages: readonly Page[]) {
+export function useRowPagesOutsideList(session: Session, workspaceId: string | null, pageIds: readonly string[], pages: readonly Page[]) {
   const unlisted = useMemo(() => {
     const known = pageMapOf(pages);
-    return favoritePageIds.filter((id) => !known.has(id));
-  }, [favoritePageIds, pages]);
+    return pageIds.filter((id) => !known.has(id));
+  }, [pageIds, pages]);
   const details = useLibraryPages(session, workspaceId ?? "", workspaceId ? unlisted : []);
   const rows = workspaceId ? unlisted.flatMap((id) => {
     const detail = details.pages.get(id);
@@ -77,53 +84,86 @@ export function useFavoriteRowPages(session: Session, workspaceId: string | null
  * none), "+" to add one there and "⋯"; pressing it opens the row full in
  * its database, or the template in its window. Its "⋯" is a favorite page's
  * menu: 즐겨찾기 해제, copy link, rename, move — the pages' "옮기기" popover
- * where the menu was, moving the row as its database's menu does — open in
- * a new tab or a side peek, and who edited it last. It opens where the
+ * where the menu was, moving the row as its database's menu does — archive
+ * (Notion's, seen 2026-11-30 in two tabs), open in a new tab or a side peek,
+ * and who edited it last. It opens where the
  * library's would (libraryRowHref) — a People row as its person's profile,
  * in a peek too — and its link is copied as the library's (libraryRowLink).
+ * A database's page shared with the reader on its own heads their shared
+ * pages so (bootstrap_shared_database_pages.go), its menu's star saying
+ * whether it is among their favorites. A guest's has no "+" and a dimmed
+ * "옮기기", as their other rows (PageTreeItem, useGuestRowMenu).
  */
 export function SidebarFavoriteRowPage(props: {
   page: Page; template: boolean; href: string; link: string; person?: string; session: Session;
+  /** Listed among the shared pages, whether it is a favorite too; among favorites when unset. */
+  sharedFavorite?: boolean;
 }) {
   // People's own database lists as People (isPeopleDatabasePage).
   return isPeopleDatabasePage(props.page) ? <SidebarFavoritePeopleRow page={props.page} link={props.link} session={props.session} />
     : <FavoriteRowPage {...props} />;
 }
 
-function FavoriteRowPage({ page, template, href, link, person, session }: {
-  page: Page; template: boolean; href: string; link: string; person?: string; session: Session;
+function FavoriteRowPage({ page, template, href, link, person, session, sharedFavorite }: {
+  page: Page; template: boolean; href: string; link: string; person?: string; session: Session; sharedFavorite?: boolean;
 }) {
   const pageNames = usePageNames();
-  const { t } = useTranslation(["rowMenu", "pageTreeItem", "sidebar", "databaseView"]);
+  const { t } = useTranslation(["rowMenu", "pageTreeItem", "sidebar", "databaseView", "pageArchive"]);
   const toast = useOptionalProductToast();
-  const { pages, expandedPageIds, setPageExpanded, onCreateSubpage, onOpenPage, onPageChange, onStatus } = usePageTreeContext();
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const { pages, expandedPageIds, setPageExpanded, onCreateSubpage, onOpenPage, onPageChange, onStatus, canCreateRoot } = usePageTreeContext();
+  // Among the shared pages it may not be a favorite; a guest makes no page there (canCreateRoot).
+  const shared = sharedFavorite !== undefined, favorite = shared ? sharedFavorite : true, guest = !canCreateRoot;
+  const [menu, setMenu] = useState<{ x: number; y: number; rightPress?: boolean } | null>(null);
   const [renameAt, setRenameAt] = useState<{ top: number; left: number } | null>(null);
   const [moveAt, setMoveAt] = useState<MovePopoverAnchor | null | undefined>(undefined);
   const rowService = useMemo(() => createDatabaseRowPageService(session, () => {}), [session]);
   // Moved, the row leaves the open page's databases at the press (DatabaseRowMovePopover's way).
   const store = useOpenPageGraphStore();
   const [snapshot, setSnapshot] = useState<DatabaseRowPageSnapshot | null>(null);
-  const moreRef = useRef<HTMLButtonElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null), rowRef = useRef<HTMLDivElement>(null);
+  // A rename a right press's menu opened gives the row the focus back as it closes (focusRowAfterRename).
+  const renamePressed = useRef(false);
   // The rename open now, one step of the history once closed.
   const renameSteps = useRef<ReturnType<typeof renameStep<RowName>> | null>(null);
   // A name being typed in its rename popover shows here as it is typed (lib/renameShownAtPress.ts).
   const title = usePageName(page);
-  const expansionKey = `favorite:${page.id}`;
+  const expansionKey = `${shared ? "shared" : "favorite"}:${page.id}`;
   const expanded = expandedPageIds.has(expansionKey);
   const titleId = useId();
   const children = childTreePages(pages, page.id);
   const canEdit = snapshot ? snapshot.accessRole === "edit" || snapshot.accessRole === "full_access" : false;
+  // Open, the menu washes the row where a table on the page open beside
+  // shows it, the wash left on as it closes (keepPageBlockHaloUntilPress).
+  const menuOpen = menu !== null;
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    showPageBlockHalo(page.id);
+    return () => keepPageBlockHaloUntilPress(page.id);
+  }, [menuOpen, page.id]);
   // The menu reads the row as it opens: whether the person may change it, and who edited it last.
-  async function openMenu(at: { x: number; y: number }) {
+  async function openMenu(at: { x: number; y: number; rightPress?: boolean }) {
     setMenu(at);
     try { setSnapshot(await readDatabaseRowPage(session, page.id, { limit: 1 })); } catch { setSnapshot(null); }
   }
-  async function unfavorite() {
+  // "보관" shows the row archived at the press on the page open beside, as
+  // the row's own menu does, and goes back if the server refuses.
+  function setArchived(archived: boolean) {
+    setMenu(null);
+    const release = holdRowsShown(store, withRowsArchived(new Set([page.id]), archived, session.user.id), withRowsAsDrawn(rowsDrawn(store, [page.id])));
+    void writeRowPage(session, page.id, archived ? "archive" : "unarchive").then(() => {
+      release();
+      setSnapshot(null);
+      if (archived) toast?.notify(t("rowMenu:toast.archivedPage"), "default", { label: t("pageArchive:unarchive"), onClick: () => setArchived(false) });
+    }, (error: unknown) => {
+      release(true);
+      toast?.notify(heldRefusalReason(error) || t(archived ? "rowMenu:toast.couldntArchivePage" : "rowMenu:toast.couldntUnarchivePage"), "error");
+    });
+  }
+  async function toggleFavorite() {
     setMenu(null);
     try {
       const current = snapshot ?? await readDatabaseRowPage(session, page.id, { limit: 1 });
-      await setDatabaseRowPageFavorite(session, page.id, { favorite: false, expectedAuthorityRevision: current.row.authorityRevision });
+      await setDatabaseRowPageFavorite(session, page.id, { favorite: !favorite, expectedAuthorityRevision: current.row.authorityRevision });
     } catch {
       toast?.notify(t("rowMenu:toast.couldntUpdateFavorites"), "error");
     }
@@ -137,8 +177,8 @@ function FavoriteRowPage({ page, template, href, link, person, session }: {
       await sendRowValues(session, page.id, { values: { [titleProperty.id]: { type: "title", value: next, ...(spans ? { spans: spans as DatabaseRowPageValue["spans"] } : {}) } } },
         snapshot?.row.containerPageId);
       return true;
-    } catch {
-      toast?.notify(t("databaseView:toast.couldntSaveChanges"), "error");
+    } catch (error) {
+      toast?.notify(heldRefusalReason(error) || t("databaseView:toast.couldntSaveChanges"), "error");
       return false;
     }
   }
@@ -181,8 +221,9 @@ function FavoriteRowPage({ page, template, href, link, person, session }: {
   }
   return (
     <>
-      <div className={treeStyles.treeRow} role="treeitem" aria-level={1} aria-expanded={expanded} data-favorite-row-page={page.id}
+      <div ref={rowRef} className={treeStyles.treeRow} role="treeitem" aria-level={1} aria-expanded={expanded} data-favorite-row-page={page.id}
         data-hover-leading="chevron" data-has-children={children.length > 0} style={{ paddingInlineStart: treeRowIndent(0) }} tabIndex={0}
+        onContextMenu={(event) => onRowContextMenu(event, (at) => void openMenu(at))}
         onClick={(event) => {
           if (event.altKey) openPagePeek(person || page.id);
           else if (event.metaKey || event.ctrlKey) window.open(href, "_blank", "noopener");
@@ -202,9 +243,9 @@ function FavoriteRowPage({ page, template, href, link, person, session }: {
           <span className={treeStyles.treeIcon} data-tree-icon="true"
             data-tree-emoji={page.iconType === "emoji" && page.icon ? "true" : undefined}><PageIconGlyph page={page} size={18} fallback="file" /></span>
         </span>
-        <span id={titleId} className={treeStyles.treeTitle} data-tree-title="true"><TitleWithCustomEmoji text={title} named={page} workspaceId={page.workspaceId} /></span>
+        <span id={titleId} className={treeStyles.treeTitle} data-tree-title="true" {...ownWords()}><TitleWithCustomEmoji text={title} named={page} workspaceId={page.workspaceId} /></span>
         <span className={treeStyles.treeActions}>
-          {template ? null : (
+          {template || guest ? null : (
             <button type="button" className={treeStyles.iconBtn} title={t("pageTreeItem:addInsideTitle")}
               aria-label={t("pageTreeItem:addInside", { title })} onClick={(event) => { event.stopPropagation(); void addInside(); }}>
               <Plus size="small" />
@@ -217,8 +258,8 @@ function FavoriteRowPage({ page, template, href, link, person, session }: {
         </span>
       </div>
       {menu ? (
-        <FavoriteRowPageMenu anchor={menu} page={page} canEdit={canEdit} snapshot={snapshot}
-          onClose={() => setMenu(null)} onUnfavorite={() => void unfavorite()}
+        <FavoriteRowPageMenu anchor={menu} page={page} canEdit={canEdit} snapshot={snapshot} favorite={favorite} guest={guest}
+          onClose={() => setMenu(null)} onFavorite={() => void toggleFavorite()}
           onCopyLink={() => {
             setMenu(null);
             void copyText(serverUrl(link)).then((ok) => toast?.notify(ok ? t("rowMenu:toast.copiedLink") : t("rowMenu:toast.couldntCopyLink"), ok ? "success" : "error"));
@@ -227,9 +268,11 @@ function FavoriteRowPage({ page, template, href, link, person, session }: {
             setMenu(null);
             renameSteps.current = renameStep(page.id, { title: page.title, titleSpans: page.titleSpans ?? [] }, sameRowName,
               (name) => writeName(name.title, name.titleSpans));
-            setRenameAt(renamePopoverAt(moreRef.current) ?? { top: 16, left: 12 });
+            renamePressed.current = menu.rightPress === true;
+            setRenameAt(menu.rightPress ? renamePopoverAtPoint(menu) : renamePopoverAt(moreRef.current) ?? { top: 16, left: 12 });
           }}
           onMove={(at) => { setMenu(null); setMoveAt(at ? { ...at, top: at.top - 4, bottom: at.top - 4 } : null); }}
+          onArchive={template || !archivesPages(guest) ? undefined : () => setArchived(!snapshot?.row.archivedAt)}
           onOpenInNewTab={() => { setMenu(null); window.open(href, "_blank", "noopener,noreferrer"); }}
           onOpenInSidePeek={() => { setMenu(null); openPagePeek(person || page.id); }} />
       ) : null}
@@ -255,7 +298,7 @@ function FavoriteRowPage({ page, template, href, link, person, session }: {
       {renameAt ? (
         <PageRenamePopover page={page} title={page.title} titleSpans={page.titleSpans} untitled={pageNames.title({ ...page, title: "" })} at={renameAt}
           kept={titleKept} onTitleChange={rename} onTitleShown={showName}
-          onClose={() => { setRenameAt(null); renameSteps.current?.close(); renameSteps.current = null; rowShowing.current?.end(); rowShowing.current = null; }} />
+          onClose={() => { if (renamePressed.current) focusRowAfterRename(rowRef.current); setRenameAt(null); renameSteps.current?.close(); renameSteps.current = null; rowShowing.current?.end(); rowShowing.current = null; }} />
       ) : null}
       {expanded ? (
         <div role="group" aria-label={t("pageTreeItem:subpages", { title })}>
@@ -274,13 +317,16 @@ function FavoriteRowPage({ page, template, href, link, person, session }: {
 
 type RowName = { title: string; titleSpans: readonly TextSpan[] };
 
+// A guest's database page moves in no list of theirs: its "옮기기" dimmed, as their other rows' (useGuestRowMenu).
+const GUEST_ROW_PAGE_ROWS: GuestSidebarRows = { duplicate: false, move: false, trash: false, wiki: false, restrictedFoot: false };
+
 function sameRowName(left: RowName, right: RowName) {
   return sameTitle({ title: left.title, spans: left.titleSpans }, { title: right.title, spans: right.titleSpans });
 }
 
-function FavoriteRowPageMenu({ anchor, page, canEdit, snapshot, onClose, onUnfavorite, onCopyLink, onRename, onMove, onOpenInNewTab, onOpenInSidePeek }: {
-  anchor: { x: number; y: number }; page: Page; canEdit: boolean; snapshot: DatabaseRowPageSnapshot | null;
-  onClose(): void; onUnfavorite(): void; onCopyLink(): void; onRename(): void; onMove(at: MovePopoverAnchor | null): void;
+function FavoriteRowPageMenu({ anchor, page, canEdit, snapshot, favorite, guest, onClose, onFavorite, onCopyLink, onRename, onMove, onArchive, onOpenInNewTab, onOpenInSidePeek }: {
+  anchor: { x: number; y: number }; page: Page; canEdit: boolean; snapshot: DatabaseRowPageSnapshot | null; favorite: boolean; guest: boolean;
+  onClose(): void; onFavorite(): void; onCopyLink(): void; onRename(): void; onMove(at: MovePopoverAnchor | null): void; onArchive?: () => void;
   onOpenInNewTab(): void; onOpenInSidePeek(): void;
 }) {
   const { t } = useTranslation("rowMenu");
@@ -294,9 +340,11 @@ function FavoriteRowPageMenu({ anchor, page, canEdit, snapshot, onClose, onUnfav
       <div ref={menuRef} className={`${styles.menu} ${styles.contextMenu}`} data-row-menu-variant="sidebar" data-favorite-row-page-menu
         style={{ "--menu-x": `${anchor.x}px`, "--menu-y": `${anchor.y}px`, ...(place ? popoverPlacementStyle(place) : {}) } as CSSProperties}
         onClick={(event) => event.stopPropagation()}>
-        <RowMenuSidebarActions busy={false} canEdit={canEdit} favorite favoritesList lockedForMe={false} page={page}
+        <RowMenuSidebarActions busy={false} canEdit={canEdit} favorite={favorite} favoritesList lockedForMe={false} page={page} guest={guest}
+          guestRows={guest ? GUEST_ROW_PAGE_ROWS : undefined}
           edited={editorId ? { name: personName(editorId) || "", editorId, at: snapshot?.row.updatedAt } : undefined}
-          onCopyLink={onCopyLink} onDuplicate={() => {}} onFavorite={onUnfavorite} onMove={() => onMove(movePopoverAnchorOf(menuRef.current))}
+          archiveState={snapshot?.row.archivedAt ? "archived" : "active"} onArchive={onArchive}
+          onCopyLink={onCopyLink} onDuplicate={() => {}} onFavorite={onFavorite} onMove={() => onMove(movePopoverAnchorOf(menuRef.current))}
           onOpenInNewTab={onOpenInNewTab}
           onOpenInSidePeek={onOpenInSidePeek} onRename={onRename} onTrash={() => {}} />
       </div>

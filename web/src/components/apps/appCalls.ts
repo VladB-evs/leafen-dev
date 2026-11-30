@@ -21,6 +21,7 @@ import { APP_TOKEN_REFRESH_BEFORE_MS, openAppSession } from "./appSessions";
 import { callsOnCurrentInstall } from "./appInstallMove";
 import { saveAppFile, type AppFileSaveTarget } from "./appFileSave";
 import { askServerForApp } from "./appAskServer";
+import { pressedInFrame } from "./appFramePress";
 
 /** The code an app sees when the person didn't allow its action, one of the platform's own. */
 const APPROVAL_DECLINED = appPlatformErrorCodes.approvalDeclined;
@@ -52,7 +53,7 @@ function actionFailure(status: number, error: { code?: string; message?: string 
   return `${code}: ${words}`;
 }
 
-export function appCallAnswerer({ app: opened, session, tokenRef, t, language, navigate, notice, extra, fileSave, place, moveInstall }: {
+export function appCallAnswerer({ app: opened, session, tokenRef, t, language, navigate, notice, extra, fileSave, place, moveInstall, frame }: {
   app: AppSession;
   session: Session;
   tokenRef: MutableRefObject<AppToken>;
@@ -69,6 +70,8 @@ export function appCallAnswerer({ app: opened, session, tokenRef, t, language, n
   place?: () => Omit<AppSessionInput, "tenancyKey">;
   /** For a frame that keeps what it holds: the app's session where it is now, once the install it opened with is gone (appInstallMove.ts). */
   moveInstall?: (from: string) => Promise<AppSession | null>;
+  /** The app's frame whose calls these are, to tell a press in it (appFramePress.ts); none for a line of Leafen's own menus. */
+  frame?: () => HTMLIFrameElement | null;
 }): AppFrameAnswer {
   // The install the calls go to: the one the frame opened with, or the app's current one it moved to.
   let app = opened;
@@ -155,8 +158,14 @@ export function appCallAnswerer({ app: opened, session, tokenRef, t, language, n
   }
 
   // An action runs on the server; one that needs approval asks the person
-  // here, outside the app's frame, and only their own click approves it.
+  // here, outside the app's frame, and only their own click approves it —
+  // in this window, or, for an action the app marks pressApproves and the
+  // server lets a press approve (not reaching outside Leafen, not under
+  // oversight), the press in the app's frame that set the call off: the
+  // person pressed the app's own "Approve" or "Send" and isn't asked the
+  // same again. Read as the call comes, before the server's answer.
   async function runAction(key: string, input: unknown): Promise<unknown> {
+    const pressed = pressedInFrame(frame?.());
     const fill = (path: string, values: Record<string, string>) =>
       path.replace(/\{(\w+)\}/gu, (_, field: string) => encodeURIComponent(values[field] ?? ""));
     const send = async (approval?: string) => {
@@ -175,7 +184,7 @@ export function appCallAnswerer({ app: opened, session, tokenRef, t, language, n
       const asked = body.approval;
       const decided = (verb: "approve" | "decline") =>
         fill(appPlatformOperations[verb].path, { installId: app.installId, approvalId: asked.approvalId });
-      const choice = await askAppApproval({
+      const choice = asked.pressApproves && pressed ? "once" : await askAppApproval({
         appName: name, actionName: appText(asked.actionName, language), risk: asked.risk, fields: asked.fields ?? [], allowHour: asked.allowHour,
         externalEffect: asked.externalEffect,
       });

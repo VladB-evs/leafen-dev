@@ -9,12 +9,15 @@ import { useSeenSetupStatus } from "@/lib/useSeenSetupStatus";
  * a setup code (LEAFEN_SETUP_CODE — a hosting template makes one), and the
  * hosting platform it knows it runs on. A server given a code shows the code
  * field first, with where the code is; one on a known platform names where
- * that platform shows the setup link and gives no same-network advice. The
- * setup screens read only these.
+ * that platform shows the setup link and gives no same-network advice. So
+ * does one in a container whose port mapping hides who comes, past the
+ * first twelve hours it sets up from its network with a name alone
+ * (addressHidden, internal/app/setup_same_network.go): the visitor may well
+ * be on that network already. The setup screens read only these.
  */
-export function useSetupStart(): { codeGiven: boolean; platform: AdministratorSetupPlatform | "" } {
+export function useSetupStart(): { codeGiven: boolean; platform: AdministratorSetupPlatform | ""; addressHidden: boolean } {
   const status = useSeenSetupStatus();
-  return { codeGiven: status?.codeGiven === true, platform: status?.platform ?? "" };
+  return { codeGiven: status?.codeGiven === true, platform: status?.platform ?? "", addressHidden: status?.addressHidden === true };
 }
 
 /**

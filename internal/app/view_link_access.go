@@ -243,7 +243,8 @@ func listViewLinkOpens(event *core.RequestEvent) error {
 		}{}
 		_ = json.Unmarshal([]byte(row.Metadata), &metadata)
 		response.Opens = append(response.Opens, viewLinkOpen{
-			At: row.Created, Outcome: strings.TrimPrefix(row.Action, "view_link."), IP: metadata.IP, UserAgent: metadata.UserAgent,
+			At: row.Created, Outcome: strings.TrimPrefix(row.Action, "view_link."), IP: metadata.IP, AddressHidden: clientAddressHidden(metadata.IP),
+			UserAgent: metadata.UserAgent,
 		})
 	}
 	return event.JSON(http.StatusOK, response)

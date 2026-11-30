@@ -214,6 +214,7 @@ export interface ManifestAction {
   function: string;
   risk: "low" | "medium" | "high";
   requiresApproval?: boolean;
+  pressApproves?: boolean;
   externalEffect?: boolean;
   undo?: string;
   tool?: boolean;

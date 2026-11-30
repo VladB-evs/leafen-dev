@@ -124,6 +124,8 @@ export type MentionMenuQuery = {
   snapshot: BlockPickerSnapshot;
   /** People and row pages a search found for this query. */
   searchedPeople: OrganizationProfile[];
+  /** Those of the people the search answered for exactly this query, found by an address the reader may not see too. */
+  answeredPeople?: ReadonlySet<string>;
   searchedRows: RowPageMentionCandidate[];
   /** The pages and rows the reader visited, newest first, which lead what is found (mentionLead.ts). */
   visited?: readonly MentionVisit[];
@@ -222,7 +224,7 @@ export function mentionGhostRest(query: string, item: MentionItem | MorePagesRow
 }
 
 export function mentionMenuItems({
-  mode, only, newPages, invite, guest, query, snapshot, searchedPeople, searchedRows, visited = [], typedDate,
+  mode, only, newPages, invite, guest, query, snapshot, searchedPeople, answeredPeople, searchedRows, visited = [], typedDate,
 }: MentionMenuQuery): MentionItem[] {
   const q = query.trim().toLowerCase();
   // "@지금" is today at this minute in the person's time zone, as Notion's
@@ -279,6 +281,7 @@ export function mentionMenuItems({
   // a page's lines, with comment access in its comment box); a typed name
   // finds people as anyone's does (the start of the owner's address found them).
   const people = mode === "page_link" || guest && !q && !only ? [] : collectMentionPeople({
+    answered: answeredPeople,
     collaboratorDescription: blockItemText("person.collaborator"),
     currentUserId,
     currentUserLabel,

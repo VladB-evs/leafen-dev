@@ -45,18 +45,19 @@ func parseNotionHostedFileRequest(raw any) (notionHostedFileRequest, error) {
 // capabilities. Such a URL is never stored as an external link: it is bound to
 // the principal that read it and expires.
 func notionHostedFileURL(value string) bool {
-	_, ok := notionHostedFileToken(value)
+	_, _, ok := notionHostedFileCapability(value)
 	return ok
 }
 
-func notionHostedFileToken(value string) (string, bool) {
+// notionHostedFileCapability is the capability a hosted file's URL names and
+// the file's name after it, if any (notion_hosted_file_address.go).
+func notionHostedFileCapability(value string) (string, string, bool) {
 	parsed, err := url.Parse(strings.TrimSpace(value))
-	prefix := apiRoot + strings.TrimSuffix(fileTransferDownloadCapabilityPath, "{token}")
-	if err != nil || parsed.Scheme != "http" && parsed.Scheme != "https" || parsed.Host == "" ||
-		!strings.HasPrefix(parsed.Path, prefix) {
-		return "", false
+	if err != nil || parsed.Scheme != "http" && parsed.Scheme != "https" || parsed.Host == "" {
+		return "", "", false
 	}
-	return strings.TrimPrefix(parsed.Path, prefix), parsed.RawQuery == "" && parsed.Fragment == ""
+	token, name, found := fileCapabilityInPath(parsed.Path)
+	return token, name, found && parsed.RawQuery == "" && parsed.Fragment == ""
 }
 
 func notionHostedFileUnavailable() error {
@@ -70,7 +71,7 @@ func resolveNotionHostedFile(
 	identity notionOAuthBearerIdentity,
 	request notionHostedFileRequest,
 ) (graphFileBlockContent, error) {
-	token, ok := notionHostedFileToken(request.URL)
+	token, name, ok := notionHostedFileCapability(request.URL)
 	if !ok {
 		return graphFileBlockContent{}, notionHostedFileUnavailable()
 	}
@@ -81,11 +82,11 @@ func resolveNotionHostedFile(
 	payload, err := openFileDownloadCapabilityToken(secret, token, time.Now().UTC())
 	// An embed's response is its URL alone, so it has no expiry time to match.
 	if err != nil || payload.UserID != identity.PrincipalID || request.ExpiryTime != "" &&
-		strings.TrimSpace(request.ExpiryTime) != time.UnixMilli(payload.ExpiresAt).UTC().Format(time.RFC3339Nano) {
+		!notionHostedFileExpiryNames(request.ExpiryTime, payload.ExpiresAt) {
 		return graphFileBlockContent{}, notionHostedFileUnavailable()
 	}
 	record, workspace, err := authorizeWorkspaceFile(app, identity.PrincipalID, payload.FileID, permissionWorkspaceRead)
-	if err != nil || workspace.WorkspaceID != identity.WorkspaceID {
+	if err != nil || workspace.WorkspaceID != identity.WorkspaceID || !fileCapabilityNameFits(name, record) {
 		return graphFileBlockContent{}, notionHostedFileUnavailable()
 	}
 	if organizationID := workspace.Organization.OrganizationID; organizationID != "" {

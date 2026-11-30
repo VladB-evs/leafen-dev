@@ -209,12 +209,12 @@ func admitPageDuplicationWith(
 			parent, err := authorizeParent(
 				txApp, actorID, input.DestinationParentID, permissionWorkspaceWrite,
 			)
-			if refusal := destinationParentRefused(parent, err, target.WorkspaceID, errorCodePageDuplicationInvalid, false); refusal != nil {
+			if refusal := destinationParentRefused(txApp, actorID, input.DestinationParentID, parent, err, target.WorkspaceID, errorCodePageDuplicationInvalid, false); refusal != nil {
 				return refusal
 			}
 			destination = parent.Page
 		}
-		if err := pageDuplicationPlacementFailure(txApp, surface, sourcePageID, destination, placeholderID != ""); err != nil {
+		if err := pageDuplicationPlacementFailure(txApp, surface, actorID, sourcePageID, destination, placeholderID != ""); err != nil {
 			return err
 		}
 		var active int
@@ -233,13 +233,12 @@ func admitPageDuplicationWith(
 
 		// A page duplicated in its workspace, from its menu, its block's or a
 		// connection (Notion's MCP names it so too, seen 2026-11-05), is named
-		// as a copy; one sent to another workspace, or carried by a copy of
-		// other blocks, keeps its name.
+		// as a copy (pageDuplicationCopyTitle); one sent to another workspace,
+		// or carried by a copy of other blocks, keeps its name.
 		title := input.Title
 		if title == "" {
-			title = source.Page.GetString("title")
-			if placeholderID == "" && target.WorkspaceID == workspace.WorkspaceID {
-				title, _ = duplicateCopyTitle(title)
+			if title, err = pageDuplicationCopyTitle(txApp, source.Page, placeholderID == "" && target.WorkspaceID == workspace.WorkspaceID); err != nil {
+				return err
 			}
 		}
 		now := time.Now().UTC().UnixMilli()

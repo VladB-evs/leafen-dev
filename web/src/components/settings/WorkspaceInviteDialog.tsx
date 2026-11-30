@@ -46,8 +46,11 @@ export function WorkspaceInviteDialog({ onClose, onOpenPeople, session, workspac
     // where no mail carries it, as its pending row's "링크 복사" copies it;
     // else the way to who was added or is waiting.
     const token = result.signupToken;
+    // The link no mail carried stays offered till it is closed: gone after five seconds, it was
+    // to be found again in the list (a home server sends no mail, the link its one way).
     if (result.notice) notify(result.notice, "default", token
-      ? { label: t("inviteLinkCopy"), onClick: () => void copyNotice(serverUrl(`/#invitation=${encodeURIComponent(token)}`), t("inviteLinkCopied")) }
+      ? { label: t("inviteLinkCopy"), onClick: () => void copyNotice(serverUrl(`/#invitation=${encodeURIComponent(token)}`), t("inviteLinkCopied")),
+        autoDismissMs: null, dismissible: true }
       : { label: tSidebar("people"), onClick: onOpenPeople });
     return { added: result.added, error: result.error };
   }

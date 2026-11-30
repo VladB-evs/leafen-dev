@@ -10,6 +10,7 @@ import { deviceFolderName } from "@/lib/deviceFolder";
 import { psQuoted } from "@/lib/powerShellQuoted";
 import styles from "./AdministratorSettingsPage.module.css";
 import own from "./BackupRestoreCommand.module.css";
+import { joinSentences } from "@/lib/sentenceGap";
 
 /**
  * A downloaded backup's file name, which carries the local time it was made
@@ -102,11 +103,11 @@ export function BackupFolderRestoreCommand({ way, schedule, newest }: {
     ? `docker compose run --rm ${remote || encrypted ? `-v "\${PWD}:/restore:ro" ` : ""}leafen restore --input=${quote(input)}${password}`
     : `${way.restoreProgram}${way.restoreRuns === "server" ? " --dir=leafen-restored" : ""} restore --input=${quote(input)}${password}`;
   // What the command needs said goes with it: a phone gives none.
-  const words = way.restoreRuns === "phone" ? t("restore.folderWay_phone") : [
+  const words = way.restoreRuns === "phone" ? t("restore.folderWay_phone") : joinSentences([
     remote ? t(container ? "restore.folderDownloadContainer" : "restore.folderDownload") : "",
     t(`restore.folderWay_${way.restoreRuns}`),
     newest ? t("restore.folderNewest") : "",
     encrypted ? t(container ? "restore.folderSealedContainer" : "restore.folderSealed") : "",
-  ].filter(Boolean).join(" ");
+  ]);
   return <RestoreCommand runs={way.restoreRuns} words={words} command={command} />;
 }

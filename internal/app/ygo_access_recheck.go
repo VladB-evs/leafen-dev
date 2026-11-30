@@ -93,7 +93,8 @@ func (a *ygoRoomAuthorization) evaluateRoomAccess(userID, token, room string) (y
 	}
 	sessionID, state, err := admittedBrowserSession(a.app, token, userID)
 	// dropped read: unread, the room is refused, the narrower side; the socket asks again
-	if err != nil {
+	// An account's first link opens no room before its first steps (account_link_sign_in.go).
+	if err != nil || accountLinkSessionHeld(a.app, state.Method, userID) {
 		return ygoRoomAccess{}, false
 	}
 	countPreviousSessionToken(a.app, sessionID, state)

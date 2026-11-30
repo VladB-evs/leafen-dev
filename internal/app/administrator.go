@@ -48,6 +48,8 @@ func readAdministratorSetupStatus(event *core.RequestEvent) error {
 		if status.Platform == "" {
 			status.HomeAddress = setupHomeAddress(event.Request)
 		}
+		// Asked only because a container's port mapping hides who comes (setup_same_network.go): its screen says so.
+		status.AddressHidden = requestFromNetwork(event.Request) && setupAddressUnproven(event.App, event.Request)
 	}
 	return event.JSON(http.StatusOK, status)
 }

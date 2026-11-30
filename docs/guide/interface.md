@@ -45,7 +45,8 @@ The sidebar runs down the left of the window. From the top:
 Each section's name folds it. Beside it, ↗ (**Open in Library**) opens the
 same pages in the Library, and ⋯ opens the section's menu: **Sort**
 (**Manual** or **Last edited**, which it starts with), **Show** (how many
-pages it lists before **Show all**: 5, 10, 15, 20, 50 or 100, starting at 5),
+pages it lists before **Show all**: 5, 10, 15, 20, 50 or 100, starting at 5;
+a database view's lists 5, 10, 15 or 20 rows),
 **Move up**, **Move down**, **Remove section** and **Customize sidebar**. The
 **+** beside **Private** makes a page there.
 
@@ -68,7 +69,7 @@ ends it.
   **Advanced**, **Developer**.
 
 The sidebar holds up to 25 shortcuts and 10 database views, and its whole
-setup up to 32 KB. Workspace owners make sidebar presets in Settings ›
+setup up to 32 KB. The workspace owner makes sidebar presets in Settings ›
 **Sidebar** › **Tab presets**: a default one new members start with, and
 optional ones members add from **Add section**.
 

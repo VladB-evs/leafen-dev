@@ -3,6 +3,19 @@ import { personValue } from "@/lib/browserStorage";
 import { activeNumberLocale, activeOwnDigitsLocale } from "@/lib/i18n";
 import { numberSeparators } from "@/lib/numberSeparators";
 import { cutNumberText, joinNumberText, SHOWN_DECIMALS, smallNumberText } from "@/lib/numberText";
+import { asciiDigitsText } from "@/lib/typedDigits";
+
+/** The separators a number is written with: the account's "숫자 형식" choice, or null for the language's own. */
+type ChosenSeparators = ReturnType<typeof numberSeparators>;
+
+// The locale a percent and a currency write their digits in: the language's
+// own (Arabic-Indic in Arabic, as Notion's), but where the account chose its
+// "숫자 형식" separators, Western digits with them — a number's digits and
+// separators one set, as Intl writes one ("200,000.00 د.إ.", never the mixed
+// "٢٠٠,٠٠٠.٠٠").
+function ownDigitsNumberLocale(chosen: ChosenSeparators = numberSeparators()) {
+  return chosen ? activeNumberLocale() : activeOwnDigitsLocale();
+}
 
 // A percent being written in shows the decimal mark of the account's "숫자
 // 형식" (numberSeparators.ts), the one parseNumberInput reads back.
@@ -11,8 +24,7 @@ function plainNumberText(text: string) {
   return separators ? text.replace(".", separators.decimal) : text;
 }
 
-function intlNumberText(formatter: Intl.NumberFormat, n: number) {
-  const separators = numberSeparators();
+function intlNumberText(formatter: Intl.NumberFormat, n: number, separators: ChosenSeparators = numberSeparators()) {
   if (!separators) return formatter.format(n);
   return formatter.formatToParts(n)
     .map((part) => part.type === "group" ? separators.group : part.type === "decimal" ? separators.decimal : part.value)
@@ -177,8 +189,7 @@ export function numberFormatForProperty(prop: Pick<GraphProperty, "config">): Nu
 // chooses others (numberSeparators.ts): its own locale's, as Notion's cells
 // write them (Arabic "1٬234٫5" in Western digits, seen 2026-11-19).
 const languageSeparators = new Map<string, { group: string; decimal: string }>();
-function writtenSeparators() {
-  const chosen = numberSeparators();
+function writtenSeparators(chosen: ChosenSeparators) {
   if (chosen) return chosen;
   const locale = activeOwnDigitsLocale();
   let separators = languageSeparators.get(locale);
@@ -196,8 +207,8 @@ function writtenSeparators() {
 // A percent and a currency in the language's own digits, as Notion's cells
 // write them (Arabic "٢٥٪؜", "‏١٬٢٣٤٫٥٠ US$", seen 2026-11-19).
 const percentFormatters = new Map<string, Intl.NumberFormat>();
-function percentFormatter(decimals?: number) {
-  const locale = activeOwnDigitsLocale(), key = `${locale} ${decimals ?? ""}`;
+function percentFormatter(decimals: number | undefined, chosen: ChosenSeparators) {
+  const locale = ownDigitsNumberLocale(chosen), key = `${locale} ${decimals ?? ""}`;
   let formatter = percentFormatters.get(key);
   if (!formatter) {
     formatter = new Intl.NumberFormat(locale, {
@@ -221,22 +232,39 @@ function percentFormatter(decimals?: number) {
 // reader's language ("US$1,234.50", "₩1,235" in Korean), and bitcoin "₿"
 // before the number with commas, its minus after it ("₿-1,234.567").
 // Chosen places pad with zeros ("3" with 2 places shows "3.00", seen
-// 2026-09-30).
+// 2026-09-30). The separators are the account's "숫자 형식" choice where it
+// made one.
 export function formatNumberValue(value: unknown, format: NumberFormat = "number", decimals?: number) {
+  return numberValueText(value, format, decimals, numberSeparators());
+}
+
+/**
+ * A number a table's calculation works out, as Notion's foot writes it (seen
+ * 2026-11-30 in Chrome, 1,001 rows): in its property's format and decimal
+ * places as a cell writes one, in the language's separators alone — with the
+ * account's "숫자 형식" set to 1.000.000,00 the cells read "1.913,25" and
+ * "₩1.500" while the foot kept "합계 2,001.25", "평균 12,345.50" and
+ * "합계 ₩12,346".
+ */
+export function formatCalculatedNumber(value: number, format: NumberFormat, decimals?: number) {
+  return numberValueText(value, format, decimals, null);
+}
+
+function numberValueText(value: unknown, format: NumberFormat, decimals: number | undefined, chosen: ChosenSeparators) {
   if (value == null) return "";
   if (typeof value === "string" && value.trim() === "") return "";
   const n = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(n)) return "";
   const cut = () => cutNumberText(n, decimals ?? SHOWN_DECIMALS, decimals ?? 0);
-  if (format === "number") return smallNumberText(n) ?? joinNumberText(cut(), writtenSeparators().decimal);
-  if (format === "percent") return intlNumberText(percentFormatter(decimals), n);
+  if (format === "number") return smallNumberText(n) ?? joinNumberText(cut(), writtenSeparators(chosen).decimal);
+  if (format === "percent") return intlNumberText(percentFormatter(decimals, chosen), n, chosen);
   if (format === "comma" || format === "bitcoin") {
-    const { group, decimal } = writtenSeparators();
+    const { group, decimal } = writtenSeparators(chosen);
     if (format === "comma") return joinNumberText(cut(), decimal, group);
     return `₿${smallNumberText(n) ?? joinNumberText(cut(), decimal, group)}`;
   }
   const fixed = decimals === undefined ? {} : { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
-  return intlNumberText(new Intl.NumberFormat(activeOwnDigitsLocale(), { style: "currency", currency: CURRENCIES[format], ...fixed }), n);
+  return intlNumberText(new Intl.NumberFormat(ownDigitsNumberLocale(chosen), { style: "currency", currency: CURRENCIES[format], ...fixed }), n, chosen);
 }
 
 /**
@@ -251,7 +279,7 @@ export function compactNumberValue(value: number, format: NumberFormat = "number
   const plain = format === "number" || format === "comma";
   const currency = plain ? {} : { style: "currency" as const, currency: CURRENCIES[format as Currency] };
   // A currency in the language's own digits, as its cell (formatNumberValue).
-  return intlNumberText(new Intl.NumberFormat(plain ? activeNumberLocale() : activeOwnDigitsLocale(), { notation: "compact", ...currency }), value);
+  return intlNumberText(new Intl.NumberFormat(plain ? activeNumberLocale() : ownDigitsNumberLocale(), { notation: "compact", ...currency }), value);
 }
 
 // Move the decimal point in the numeric text rather than multiplying a
@@ -278,16 +306,38 @@ export function numberInputText(value: unknown, prop: Pick<GraphProperty, "confi
 
 /** A property value typed by a person; undefined rejects invalid input. API values stay raw. */
 export function parseNumberInput(text: string, prop: Pick<GraphProperty, "config">): number | null | undefined {
-  const percent = numberFormatForProperty(prop) === "percent";
-  let normalized = text.trim().replace(/\s/g, "");
-  if (percent) normalized = normalized.replace(/%$/, "");
-  if (percent) {
-    const separators = numberSeparators();
-    normalized = separators?.decimal === ","
-      ? normalized.replace(/\./g, "").replace(",", ".") : normalized.replace(/,/g, "");
-  }
-  if (!normalized) return null;
-  const number = Number(normalized);
-  if (!Number.isFinite(number)) return undefined;
-  return percent ? Number(shiftedNumberText(number, -2)) : number;
+  const number = readTypedNumber(text);
+  return number != null && numberFormatForProperty(prop) === "percent" ? Number(shiftedNumberText(number, -2)) : number;
+}
+
+/**
+ * A number as a person types it, read as Notion reads a number cell's text
+ * (seen 2026-11-29 in a won and a plain column): its thousands commas,
+ * currency sign, spaces and words left out ("₩19,700" 19700, "19,500" 19500,
+ * "12.5abc" 12.5); a comma that can't group thousands its decimal point
+ * ("1 234,5" 1234.5), or the later of a comma and a point; the language's
+ * own grouping by points too ("1.234" in German). Its digits in any script
+ * and full-width ("９５００００" 950000 as Notion's, "٧٥٠" 750, "－１．５" -1.5;
+ * asciiDigitsText), and a point or comma after a letter left out with its
+ * word (the dirham's "١٨٬٧٥٠٫٥٠ د.إ." 18750.5, "Rs.1,234" 1234).
+ * Null for nothing typed, undefined for words with no number in them
+ * (Notion's "abc" cleared the cell and said so). Read as JavaScript reads a
+ * number, "19,500" reverted the cell to what it held, saying nothing (0.2.1
+ * trial).
+ */
+export function readTypedNumber(text: string): number | null | undefined {
+  if (!text.trim()) return null;
+  const kept = asciiDigitsText(text).replace(/[−–]/gu, "-").replace(/(?<=\p{L})[.,]/gu, "").replace(/[^\d.,-]/gu, "");
+  if (!/\d/u.test(kept)) return undefined;
+  const negative = /^-/u.test(kept), digits = kept.replace(/-/gu, "");
+  const point = digits.lastIndexOf("."), comma = digits.lastIndexOf(",");
+  const groupedBy = (mark: "," | ".") => (mark === "," ? /^\d{1,3}(,\d{3})+$/u : /^\d{1,3}(\.\d{3})+$/u).test(digits);
+  let decimal: string | null;
+  if (point >= 0 && comma >= 0) decimal = point > comma ? "." : ",";
+  else if (comma >= 0) decimal = groupedBy(",") || digits.split(",").length > 2 ? null : ",";
+  else if (point >= 0) decimal = numberSeparators()?.decimal === "," && groupedBy(".") ? null : ".";
+  else decimal = null;
+  const whole = decimal ? digits.slice(0, digits.lastIndexOf(decimal)) : digits, fraction = decimal ? digits.slice(digits.lastIndexOf(decimal) + 1) : "";
+  const number = Number(`${negative ? "-" : ""}${whole.replace(/[.,]/gu, "") || "0"}${fraction ? `.${fraction.replace(/[.,]/gu, "")}` : ""}`);
+  return Number.isFinite(number) ? number : undefined;
 }

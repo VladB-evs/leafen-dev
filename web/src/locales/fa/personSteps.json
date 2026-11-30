@@ -35,6 +35,8 @@
     "serviceToken": "توکن دسترسی",
     "servicePassword": "رمز عبور",
     "serviceKeyValue": "کلید API",
-    "temporaryPassword": "رمز عبور موقت"
+    "temporaryPassword": "رمز عبور موقت",
+    "firstLink": "پیوند انتخاب رمز عبور",
+    "firstLinkCode": "کد پیوند"
   }
 }

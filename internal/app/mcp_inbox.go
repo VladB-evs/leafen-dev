@@ -42,24 +42,30 @@ const appRequestNoticeKind = "app-request:"
 // deadlines not to miss, approvals asked of them, what automations send, a
 // Notion move's stages, the server's and their agents' (2026-11-16: a Notion
 // move's three notices were in the inbox on screen while leafen_inbox gave
-// none) — under the inbox's own rules (notificationShownSQL,
-// notificationInInboxSQL). Edits of pages they follow and links to their
+// none) — under the inbox's own rule (personInboxSQL): what is meant for
+// them, never the workspace activity everyone seeing a page has of its
+// comments. Edits of pages they follow and links to their
 // pages aren't: every edit of a followed row would crowd out what is asked of
 // them; leafen_inbox's note says so.
 const mcpInboxKindSQL = `[[notification]].[[kind]] IN ('comment', 'mention', 'invite', 'access_request', 'reminder', 'system')`
 
 type mcpInboxNotice struct {
-	ID           string `db:"id" json:"id"`
-	WorkspaceID  string `db:"workspace_id" json:"workspace_id"`
-	Kind         string `db:"kind" json:"-"`
-	ActivityKey  string `db:"activity_key" json:"-"`
-	PageID       string `db:"page_id" json:"-"`
-	BlockID      string `db:"block_id" json:"-"`
-	CommentID    string `db:"comment_id" json:"-"`
-	ActorID      string `db:"actor_id" json:"-"`
-	Actor        string `db:"actor" json:"from,omitempty"`
-	Title        string `db:"title" json:"where"`
-	Preview      string `db:"preview" json:"preview,omitempty"`
+	ID          string `db:"id" json:"id"`
+	WorkspaceID string `db:"workspace_id" json:"workspace_id"`
+	Kind        string `db:"kind" json:"-"`
+	ActivityKey string `db:"activity_key" json:"-"`
+	PageID      string `db:"page_id" json:"-"`
+	BlockID     string `db:"block_id" json:"-"`
+	CommentID   string `db:"comment_id" json:"-"`
+	ActorID     string `db:"actor_id" json:"-"`
+	Actor       string `db:"actor" json:"from,omitempty"`
+	Title       string `db:"title" json:"where"`
+	// Preview is the notice's line, and Says its headline in words
+	// (mcp_inbox_words.go): every notice has both, its line empty when it
+	// has none (2026-11-29: a share's notice left preview out, and a script
+	// reading the list by it stopped there).
+	Preview      string `db:"preview" json:"preview"`
+	Says         string `db:"-" json:"says"`
 	PreviewSpans string `db:"preview_spans" json:"-"`
 	Target       string `db:"target" json:"-"`
 	OccurredAt   int64  `db:"occurred_at" json:"-"`
@@ -68,6 +74,9 @@ type mcpInboxNotice struct {
 	Type   string `db:"-" json:"type"`
 	At     string `db:"-" json:"at"`
 	URL    string `db:"-" json:"url,omitempty"`
+	// Resolved is a comment's notice whose discussion is resolved now
+	// (mcp_inbox_resolved.go).
+	Resolved bool `db:"-" json:"resolved,omitempty" jsonschema:"The comment's discussion is resolved now: notion-get-comments lists it with include_resolved, or by its discussion_id"`
 }
 
 // mcpInboxType names what a notice is, for the agent.
@@ -124,6 +133,7 @@ func loadMCPInboxNotices(ctx context.Context, app core.App, authority mcpAuthori
 	read := func() []mcpInboxNotice {
 		mcpInboxNoticesNow(app, kept)
 		mcpInboxNoticesAsRead(app, authority, kept)
+		mcpInboxNoticesResolved(app, kept)
 		for index := range kept {
 			preview := notificationLineAsItStands(kept[index].Preview, kept[index].PreviewSpans, language, location, now)
 			if runes := []rune(strings.TrimSpace(preview)); len(runes) > mcpInboxPreviewRunes {
@@ -131,6 +141,7 @@ func loadMCPInboxNotices(ctx context.Context, app core.App, authority mcpAuthori
 			}
 			kept[index].Preview = preview
 		}
+		mcpInboxNoticesSaid(app, kept, language)
 		return kept
 	}
 	for {
@@ -143,8 +154,7 @@ func loadMCPInboxNotices(ctx context.Context, app core.App, authority mcpAuthori
 			FROM {{leafen_notifications}} [[notification]]
 			LEFT JOIN {{users}} [[user]] ON [[user]].[[id]] = [[notification]].[[actor_id]]
 			WHERE [[notification]].[[user_id]] = {:userId} AND [[notification]].[[workspace_id]] IN (SELECT [[value]] FROM json_each({:workspaces}))
-				AND [[notification]].[[read_at]] = 0 AND [[notification]].[[archived_at]] = 0 AND ` + notificationShownSQL("[[notification]].") + `
-				AND ` + notificationInInboxSQL("[[notification]].") + `
+				AND [[notification]].[[read_at]] = 0 AND [[notification]].[[archived_at]] = 0 AND ` + personInboxSQL("[[notification]].") + `
 				AND ` + mcpInboxKindSQL + `
 				AND ({:cursorAt} = 0 OR [[notification]].[[occurred_at]] < {:cursorAt}
 					OR ([[notification]].[[occurred_at]] = {:cursorAt} AND [[notification]].[[id]] < {:cursorId}))

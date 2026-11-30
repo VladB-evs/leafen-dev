@@ -1,0 +1,92 @@
+/* A list row's room, as Notion's (seen 2026-11-29 in two tabs at a 962 row,
+   and 2026-11-15 in "내 작업" by a side peek): the icon and title keep at least
+   120px, the title's words ending 13px short of it (its 5px and the box's
+   8px: words 31 to 111 in a 4 to 124 box), the first value starting there;
+   each value then takes its own width up to its room and ends in "…" past
+   it, the row cutting what runs past its end. A value's room is 150px (a
+   text's 300, a select's 200), or a share of the row where that is more —
+   100% over the properties shown, title among them, rounded down (8% of the
+   row for 12, 5% for 17), a files value's share of its own slot (below);
+   a formula's and a checkbox's have no end, and a
+   person's runs to 350px. However short, a value keeps 20px, its 8px each
+   side and a letter's room, and a date or a time 100px (Notion's list, seen
+   2026-11-30 at 1440 dpr 1 in two tabs: "i" 20, a number "1" 22.34, a
+   checkbox 30, a date 123.92, a creation time 150). A phone's list, its
+   values under the title, keeps its own layout. */
+.listRow:not(:global([data-phone="true"]) *) {
+  container-type: inline-size;
+}
+/* The title is the words' box, their 5px after them inside it, and 3px
+   more before the row's 5px gap: 120px with the icon and its gap or without
+   (seen 2026-11-30, words 4 to 111 with no icon). The words take it all at
+   rest; the pencil the pointer brings is 17px past them and ends 2px into
+   their 5px (Notion's 26px button at 87 to 113, words to 70). */
+.listTitle:not(:global([data-phone="true"]) *) {
+  min-width: 112px;
+  padding-inline-end: 5px;
+  margin-inline-end: 3px;
+}
+.listIcon + .listTitle:not(:global([data-phone="true"]) *) {
+  min-width: 85px;
+}
+.listTitle:not([data-inline-editing]):not(:global([data-phone="true"]) *) > [data-row-card-tools] {
+  margin-inline-end: -2px;
+}
+.listField:not(:global([data-phone="true"]) *) {
+  min-width: 20px;
+  max-width: max(150px, var(--list-value-share, 8cqi));
+}
+.listField:is([data-value-type="date"], [data-value-type="created_time"], [data-value-type="last_edited_time"]):not(:global([data-phone="true"]) *) {
+  min-width: 100px;
+}
+.listField:is([data-value-type="person"], [data-value-type="created_by"], [data-value-type="last_edited_by"]):not(:global([data-phone="true"]) *) {
+  max-width: max(350px, var(--list-value-share, 8cqi));
+}
+.listField[data-value-type="rich_text"]:not(:global([data-phone="true"]) *) {
+  max-width: max(300px, var(--list-value-share, 8cqi));
+}
+.listField:is([data-value-type="select"], [data-value-type="multi_select"]):not(:global([data-phone="true"]) *) {
+  max-width: max(200px, var(--list-value-share, 8cqi));
+}
+.listField:is([data-value-type="formula"], [data-value-type="checkbox"]) {
+  max-width: none;
+}
+.listField:not(:global([data-phone="true"]) *) .cardField {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A value's words are one run in a block, which is what "…" ends: Notion's
+   list holds each value's words so (seen 2026-11-30 at 1440 dpr 1, a text,
+   a URL, an email, a date and a formula: a block, nowrap, "…"), where words
+   loose in a flex field are cut with none. A field of boxes keeps its flex
+   row: a checkbox and its name, a run of checks, people, a number's bar or
+   ring. */
+.listField:not(:global([data-phone="true"]) *) .cardField:not([data-checkbox-field], [data-rollup-checks], [data-formula-checks],
+  :has(> :is(.cardCheckbox, .personChip, [data-number-display]))) {
+  display: block;
+}
+/* A files value keeps its files on one line in its room, each narrowing with
+   the others to its 40px least and ending its name in "…", as Notion's list
+   (seen 2026-11-30 at 1440 dpr 1 in two tabs: three long names 102, 97 and
+   87 wide in a 314 room, one long name 134 in a 150 room). */
+.listField:not(:global([data-phone="true"]) *) .filesChips {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+/* A files value stands in a slot as wide as all its files (each at most its
+   200), and shows its share of the row reckoned on that slot rather than on
+   the row, at least 150, the rest of the slot left empty, as Notion's list
+   (seen 2026-11-30 at 1440 dpr 1 in two tabs, rows of 962 and 692: three
+   long names in a 628 slot show 314 at a half, 207 at a third, 157 at a
+   quarter; one long name in a 216 slot shows 150). On a phone it is no box. */
+.listFilesSlot {
+  display: contents;
+}
+.listFilesSlot:not(:global([data-phone="true"]) *) {
+  display: flex;
+  flex: none;
+}
+.listFilesSlot .listField:not(:global([data-phone="true"]) *) {
+  max-width: max(150px, var(--list-value-part, 8%));
+}

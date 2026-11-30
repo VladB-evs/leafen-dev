@@ -79,9 +79,11 @@ func mcpCommentAttachmentKind(tag string) string {
 }
 
 // mcpCommentFileAddress is a comment's file as get-comments names it for the
-// connection's person: a download address of theirs, as a page's file is
-// named in fetch, with the file's and the comment's IDs and its name after
-// "#", which get-file-download-urls renews; "" when none can be sealed.
+// connection's person: a download address of theirs, its path ending with the
+// file's name as every hosted file's does (fileCapabilityNamedPath) and as a
+// page's file is named in fetch, with the file's and the comment's IDs and its
+// name after "#", which get-file-download-urls renews; "" when none can be
+// sealed.
 func mcpCommentFileAddress(app core.App, authority mcpAuthority, commentID string, file commentAttachment) string {
 	secret, err := fileDownloadCapabilitySecret(app)
 	if err != nil {
@@ -91,7 +93,7 @@ func mcpCommentFileAddress(app core.App, authority mcpAuthority, commentID strin
 	if err != nil {
 		return ""
 	}
-	address, err := mcpServerURL(authority.Resource, apiRoot+strings.Replace(fileTransferDownloadCapabilityPath, "{token}", url.PathEscape(token), 1))
+	address, err := mcpServerURL(authority.Resource, fileCapabilityNamedPath(token, file.Name))
 	if err != nil {
 		return ""
 	}

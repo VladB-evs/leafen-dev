@@ -2,9 +2,7 @@ package app
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
 	"slices"
 	"strings"
@@ -23,6 +21,9 @@ type notionPageMarkdownUpdateRequest struct {
 	// MarkdownVersion is the version the request writes and is answered in
 	// (notionMarkdownVersion2).
 	MarkdownVersion string `json:"markdown_version,omitempty"`
+	// reread writes the text its old_str and anchors look for as the page's
+	// Markdown does (notion_page_markdown_written_reads.go); nil finds it as written.
+	reread notionMarkdownRereader
 }
 
 type notionMarkdownInsertContentRequest struct {
@@ -71,7 +72,6 @@ func serveNotionPageMarkdownUpdate(
 	if refused, err := refuseNotionTrashedEdit(event, authorization.Page.Page.Id, true, false, notionTrashedMarkdownEdit); refused {
 		return err
 	}
-	notionMarkdownAnchorBlocksFor(event, authorization, publicPageID, &input)
 	if input.AllowAsync {
 		return serveNotionAsyncWrite(event, authorization.Identity, notionAsyncOperationPageMarkdown, func() error {
 			return updateNotionPageMarkdown(event, ygo, authorization, publicPageID, input)
@@ -147,6 +147,8 @@ func updateNotionPageMarkdown(
 	} else {
 		input = notionMarkdownVersion2CodeLinesInput(input)
 	}
+	notionMarkdownAnchorBlocksFor(event, authorization, publicPageID, &reader, &input)
+	input.reread = notionMarkdownRereaderFor(event.App, reader, authorization.Page.Page.Id, publicPageID)
 	// What update_content left out is said first, before what the write kept as text.
 	matchWarnings := []notionMarkdownWarning{}
 	result, err := ygo.replacePageMarkdown(event.Request.Context(), event.App, pageMarkdownReplacement{
@@ -267,7 +269,7 @@ var errPageMarkdownUnsafe = errors.New(
 	"The page holds content that replacing it would delete; set allow_deleting_content to replace it anyway.",
 )
 
-func (p *pocketBaseYgoPersistence) replacePageMarkdown(
+func (p *pocketBaseYgoPersistence) replacePageMarkdownAsRead(
 	ctx context.Context,
 	app core.App,
 	request pageMarkdownReplacement,
@@ -366,7 +368,7 @@ func (p *pocketBaseYgoPersistence) replacePageMarkdown(
 	if plan.Renames, err = request.preparedRenames(app, plan.Renames); err != nil {
 		return result, err
 	}
-	cursor, graphRevision := page.GetInt("cursor"), result.Before.GraphRevision
+	cursor, graphRevision, left := page.GetInt("cursor"), result.Before.GraphRevision, plan.Renames
 	if request.BasePageCursor != nil {
 		cursor = *request.BasePageCursor
 	}
@@ -388,8 +390,12 @@ func (p *pocketBaseYgoPersistence) replacePageMarkdown(
 			return request.preparedBlocks(txApp, plan, current, doc, input)
 		},
 		Authorize: request.Authorize,
+		// The titles its tags give pages go with it (notion_page_markdown_sub_page_titles.go).
 		AfterApply: func(txApp core.App, current pageAuthorization, _ *crdt.Doc) error {
 			var err error
+			if left, err = titleNotionMarkdownTagPages(txApp, request.PrincipalID, plan.Renames); err != nil {
+				return err
+			}
 			result.After, err = projectNotionPageMarkdown(
 				txApp, current.Workspace.OwnerID, current.Page.Id, request.PublicPageID, request.Reader,
 			)
@@ -418,33 +424,7 @@ func (p *pocketBaseYgoPersistence) replacePageMarkdown(
 			return result, err
 		}
 	}
-	if len(plan.Renames) == 0 {
-		return result, nil
-	}
-	// Sub-pages take the titles their tags gave once the body is written,
-	// and full-page databases on their first data source too.
-	if err := p.renameNotionMarkdownTagPages(ctx, app, request.PrincipalID, plan.Renames); err != nil {
-		return result, err
-	}
-	for _, rename := range plan.Renames {
-		if rename.SourceID == "" {
-			continue
-		}
-		if err := p.renameNotionMarkdownDatabaseSource(ctx, request.PrincipalID, rename.PageID, rename.SourceID, rename.Title, rename.Spans); err != nil {
-			return result, err
-		}
-	}
-	err = app.RunInTransaction(func(txApp core.App) error {
-		current, err := request.Authorize(txApp)
-		if err != nil {
-			return err
-		}
-		result.After, err = projectNotionPageMarkdown(
-			txApp, current.Workspace.OwnerID, current.Page.Id, request.PublicPageID, request.Reader,
-		)
-		return err
-	})
-	return result, err
+	return p.renameNotionMarkdownAfterBody(ctx, app, request, plan.Renames, left, result)
 }
 
 // applyNotionMarkdownChange is a page's new Markdown from its current one,
@@ -524,7 +504,7 @@ func applyNotionMarkdownChange(
 		if value == nil {
 			return "", false, nil, errors.New("update_content does not match the declared type.")
 		}
-		updated, warnings, err := applyNotionMarkdownUpdates(current, value.ContentUpdates)
+		updated, warnings, err := applyNotionMarkdownUpdates(current, value.ContentUpdates, input.finder())
 		return updated, value.AllowDeletingContent, warnings, err
 	case "replace_content":
 		value := input.ReplaceContent
@@ -573,21 +553,5 @@ func sameMarkdownBlocks(markdown string, before notionPageMarkdownProjection) bo
 	if leftErr != nil || rightErr != nil || len(leftItems) != len(rightItems) {
 		return false
 	}
-	shape := func(items []workspaceImportStagedItem) []string {
-		index := make(map[string]int, len(items))
-		for position, item := range items {
-			index[item.ID] = position
-		}
-		shapes := make([]string, len(items))
-		for position, item := range items {
-			parent := -1
-			if at, ok := index[item.ParentID]; ok {
-				parent = at
-			}
-			spans, _ := json.Marshal(item.Spans)
-			shapes[position] = fmt.Sprintf("%d\x00%s\x00%s\x00%s\x00%s", parent, item.Type, item.Text, spans, item.Content)
-		}
-		return shapes
-	}
-	return slices.Equal(shape(leftItems), shape(rightItems))
+	return slices.Equal(notionMarkdownItemShapes(leftItems), notionMarkdownItemShapes(rightItems))
 }

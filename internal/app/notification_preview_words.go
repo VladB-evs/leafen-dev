@@ -76,17 +76,47 @@ func accountLocation(app core.App, userID string) *time.Location {
 	return personLocation(app, userID)
 }
 
-// dateMentionWords says a date mention as dateMentionDisplayText does on the page.
+// dateMentionWords says a date mention as dateMentionDisplayText does on the
+// page: each end on the reader's clock (dateMentionOnReaderClock), and an end
+// on its start's day by its time alone.
 func dateMentionWords(span graphTextSpan, language string, location *time.Location, now time.Time) string {
 	prefix := ""
 	if strings.HasPrefix(strings.TrimSpace(span.Text), "@") {
 		prefix = "@"
 	}
-	words := dateMentionLabelWords(span.Date, span.DateFormat, span.DateTimeFormat, language, location, now)
-	if span.DateEnd != "" {
-		words += " → " + dateMentionLabelWords(span.DateEnd, span.DateFormat, span.DateTimeFormat, language, location, now)
+	start := dateMentionOnReaderClock(span.Date, span.DateTimeZone, location)
+	words := dateMentionLabelWords(start, span.DateFormat, span.DateTimeFormat, language, location, now)
+	if span.DateEnd == "" {
+		return prefix + words
 	}
-	return prefix + words
+	end := dateMentionOnReaderClock(span.DateEnd, span.DateTimeZone, location)
+	if len(start) >= len("2006-01-02T15:04") && len(end) >= len("2006-01-02T15:04") && start[:10] == end[:10] &&
+		dateMentionHasTime(end) && span.DateTimeFormat != "hidden" {
+		if clock, err := time.Parse("15:04", end[len("2006-01-02T"):len("2006-01-02T15:04")]); err == nil {
+			return prefix + words + " → " + dateMentionClockWords(clock, span.DateTimeFormat, language)
+		}
+	}
+	return prefix + words + " → " + dateMentionLabelWords(end, span.DateFormat, span.DateTimeFormat, language, location, now)
+}
+
+// dateMentionOnReaderClock is one end of a date mention as the reader's clock
+// reads it, as Notion's mention shows it (seen 2026-11-29 in Seoul: New York's
+// 2026-11-20 10:00 reads "@2026년 11월 21일 오전 12:00"): a time kept on a clock
+// of its own — its time zone, or the offset or "Z" it was written with — as
+// "2006-01-02T15:04" there; a day, and a time on no clock, as written.
+func dateMentionOnReaderClock(value, zone string, location *time.Location) string {
+	value = strings.Replace(strings.TrimSpace(value), " ", "T", 1)
+	if !dateMentionHasTime(value) || location == nil {
+		return value
+	}
+	if _, err := time.Parse(time.RFC3339Nano, value); err != nil && zone == "" {
+		return value
+	}
+	moment, ok := parseNotionMentionMoment(value, zone)
+	if !ok || !moment.timed {
+		return value
+	}
+	return moment.at.In(location).Format("2006-01-02T15:04")
 }
 
 func dateMentionLabelWords(value, format, timeFormat, language string, location *time.Location, now time.Time) string {

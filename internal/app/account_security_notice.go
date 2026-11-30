@@ -122,7 +122,7 @@ func accountSecurityNotice(change accountSecurityChange, language string, facts 
 	korean := language == accountLanguageKo
 	what := accountSecurityWhat(change, korean, facts.Detail)
 	when := personClockText(facts.At, facts.At.Location())
-	where := strings.Trim(strings.Join([]string{facts.Device, facts.Address}, " · "), " ·")
+	where := strings.Trim(strings.Join([]string{facts.Device, hiddenAddressMarked(facts.Address, language)}, " · "), " ·")
 	reset := strings.TrimRight(facts.Origin, "/") + "/"
 	// The subject is the first sentence of what changed.
 	headline, _, _ := strings.Cut(what, ". ")

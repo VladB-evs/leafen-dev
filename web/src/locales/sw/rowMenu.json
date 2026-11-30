@@ -47,8 +47,6 @@
     "duplicateWithContent": "Nakili na maudhui",
     "duplicateWithoutContent": "Nakili bila maudhui",
     "duplicateToPrivate": "Fanya nakala hadi Binafsi",
-    "duplicateToWorkspace": "Fanya nakala hadi",
-    "duplicateTo": "Fanya nakala hadi",
     "unlockForMe": "Nifungulie",
     "lockForMeAgain": "Nifungie tena",
     "suggestEdits": "Pendekeza mabadiliko",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Rekodi ya usomaji",
     "send": "Tuma"
+  },
+  "dimmed": {
+    "copyContents": "Mgeni asiye na ufikiaji kamili hawezi kunakili yaliyomo ya ukurasa huu.",
+    "export": "Mgeni asiye na ufikiaji kamili hawezi kusafirisha ukurasa huu.",
+    "move": "Kuhamisha ukurasa huu kunahitaji ufikiaji kamili.",
+    "trash": "Kuhamisha ukurasa huu hadi kwenye tupio kunahitaji ruhusa ya kuhariri ukurasa ulio juu yake."
   },
   "customize": {
     "pageComments": "Majadiliano ya ukurasa",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Umejisajili kwa majibu na @matajo",
     "copiedLink": "Kiungo cha ukurasa kimenakiliwa kwenye ubao wa kunakili",
     "couldntChangeIcon": "Imeshindwa kubadilisha aikoni",
+    "couldntChangeCover": "Imeshindwa kubadilisha jalada",
+    "couldntChangePageStyle": "Imeshindwa kubadilisha mtindo wa ukurasa",
     "couldntCopyLink": "Imeshindwa kunakili kiungo",
     "couldntUpdateFavorites": "Imeshindwa kusasisha Vipendwa",
     "couldntDuplicatePage": "Imeshindwa kunakili ukurasa",
@@ -161,6 +167,7 @@
     "removeTitle": "Ondoa {{name}}",
     "removeDetail": "Muunganisho wa {{name}} utatenganishwa na ukurasa huu. Endelea?",
     "removeConfirm": "Thibitisha",
+    "added": "{{name}} sasa inafikia ukurasa huu na kurasa zilizo chini yake.",
     "unlinkInheritedTitle": "Tenganisha {{name}} na uache kufuata ushirikishaji wa ukurasa mzazi?",
     "unlinkInheritedDetail": "Ukurasa huu utaacha kufuata mipangilio ya ushirikishaji ya ukurasa wake mzazi na utabaki na yake. Msimamizi bado anaweza kurudisha mipangilio ya ukurasa mzazi baadaye.",
     "unlinkInheritedConfirm": "Tenganisha na uondoe kiungo",

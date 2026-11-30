@@ -154,14 +154,21 @@ func notionMarkdownRereadEquations(
 	}
 }
 
-// notionMarkdownRereadRows makes each table's row the new Markdown holds a
-// new row where its line reads as other cells than the row it stands for
-// holds, kept or changed in place, as Notion's page Markdown does (seen
-// 2026-11-14: "| c | d |" written over as "| c | e |" keeps the table and
+// notionMarkdownRereadRows makes each table's row the new Markdown holds
+// unchanged as it was an edited one where its line reads back as other cells
+// than the row holds, so that it takes the cells its line reads, keeping its
+// ID; a row whose line changed stays the row it stands in place of, with the
+// cells its line gives. Notion's page Markdown makes such a row a new one
+// (seen 2026-11-14 for replace_content and 2026-11-29 for update_content,
+// "v1" and "v2": "| c | d |" written over as "| c | e |" keeps the table and
 // its other rows, the row new; a cell "a⏎" and the code "⏎b⏎", whose "v2"
-// Markdown is "a<br /><code><br />b<br /></code>", written back over its
-// page is "a⏎" and the code "<br />b<br />" in a new row; a cell " " written
-// back as "<td>⏎ ⏎</td>" keeps its row). The cells compare by their words and
+// Markdown is "a<br /><code><br />b<br /></code>", written back over its page
+// is "a⏎" and the code "<br />b<br />" in a new row; a cell " " written back
+// as "<td>⏎ ⏎</td>" keeps its row). Here the row keeps its ID, as a text
+// block whose line changed does: a person's cell change sent while an agent
+// changed another cell of the row then merges with it cell by cell
+// (mergeGraphBlockCells), where a new row would refuse it, and the row's
+// comments and history stay on one row. The cells compare by their words and
 // their code (notionMarkdownRowCellsKey).
 func notionMarkdownRereadRows(
 	items []workspaceImportStagedItem, oldIDs []string, matched, edited []int, current *notionPageMarkdownProjection,
@@ -170,22 +177,15 @@ func notionMarkdownRereadRows(
 		return
 	}
 	for index, item := range items {
-		if item.Type != graphBlockTypeTableRow {
+		if item.Type != graphBlockTypeTableRow || matched[index] < 0 {
 			continue
 		}
-		at := &matched[index]
-		if *at < 0 {
-			at = &edited[index]
-		}
-		if *at < 0 {
-			continue
-		}
-		stored, held := current.RowCells[oldIDs[*at]]
+		stored, held := current.RowCells[oldIDs[matched[index]]]
 		var read graphTableRowBlockContent
 		if !held || json.Unmarshal(item.Content, &read) != nil || notionMarkdownRowCellsKey(read.Cells) == stored {
 			continue
 		}
-		*at = -1
+		matched[index], edited[index] = -1, matched[index]
 	}
 }
 

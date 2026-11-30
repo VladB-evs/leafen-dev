@@ -17,15 +17,16 @@ import type { Session } from "@/types";
 import { serverIdentity } from "@/lib/serverOrigin";
 import { graphAsShown } from "@/lib/keptGraph";
 import { graphReadAheadOr } from "@/lib/graphReadAhead";
+import { readBehindShown } from "@/lib/graphRevision";
 import { forgetShownGraph, holdShownGraph, shownGraph } from "@/lib/shownGraphs";
 import { writeDownPageAccess } from "@/lib/pageAccessWrittenDown";
 import type { PageGraphStore } from "@/lib/pageGraphStore";
 import { useAccessRevision } from "@/lib/workspaceChangeCheck";
 import { LeafenApiError, request } from "@/apiTransport";
 import { answeredUnlessAway, isServerUnreachable, retryWhenServerMayAnswer } from "@/lib/serverReach";
-import { followAcrossTabs, tellTabs } from "@/lib/followAcrossTabs";
+import { tellTabs } from "@/lib/followAcrossTabs";
 import { copyTopReadAgain, pageAccessTopic } from "@/lib/pageCopyProgress";
-import { hearPageHeld, keepingHeldRefusal, pageBusyCopyingDatabases } from "@/lib/pageBusy";
+import { followPageHold, hearPageHeld, keepingHeldRefusal } from "@/lib/pageBusy";
 import { isDefinitiveReadDenial, refusedDuringSignInHandover } from "@/lib/readDenial";
 import type { PageActionAccess } from "@/workspaceMembershipWire.generated";
 
@@ -70,12 +71,6 @@ export async function prepareCachedProductRoute(input: {
   return true;
 }
 
-// How often a page an operation holds asks whether it is done.
-const BUSY_CHECK_MS = 3_000;
-// A copy's top fills in as soon as its own body is made.
-const COPY_CHECK_MS = 1_000;
-// A workspace moved to another server takes edits again only if the move failed.
-const WORKSPACE_MOVED_CHECK_MS = 60_000;
 // A page that shows nothing yet, refused while the sign-in is handed over, asks again then.
 const HANDOVER_READ_AGAIN_MS = 2_000;
 
@@ -161,11 +156,10 @@ export function useLocalFirstContentGraph(input: {
       return;
     }
     let cancelled = false;
-    // The page on screen is read again when the person's access to it
-    // changed (below) or its place did; its own changes reach it through its
-    // room (2026-10-16: a large page read its whole graph again, and froze,
-    // for every page made elsewhere). It keeps what it shows until the
-    // server answers: its cached copy is older.
+    // The page on screen is read again when the person's access to it changed (below) or its place did; its own
+    // changes reach it through its room (2026-10-16: a large page read its whole graph again, and froze, for every
+    // page made elsewhere). It keeps what it shows until the server answers: its cached copy is older, as is an
+    // answer a later change drawn meanwhile left behind (lib/graphRevision.ts), which the page is past by then.
     const rereading = shownPageId.current === input.pageId;
     // Until its own read ends, a page follows no changes: one followed from
     // the cached copy drawn first, its position unknown or older, read the
@@ -227,7 +221,7 @@ export function useLocalFirstContentGraph(input: {
       },
       onSnapshot(next, source) {
         if (cancelled) return;
-        if (rereading && source !== "network") return false;
+        if (rereading && (source !== "network" || readBehindShown(graphRevision, next.graphRevision))) return false;
         shownPageId.current = input.pageId;
         shownSource.current = source;
         graphRevision.current = next.graphRevision;
@@ -263,10 +257,10 @@ export function useLocalFirstContentGraph(input: {
         // couldn't open, as a refused network has it say, rather than reading
         // on (2026-11-16: on a stalled network a page not on this device stood
         // as a grey line past 70 s, the top bar saying "오프라인" all along).
-        const opening = keepingHeldRefusal(() => graphReadAheadOr(input.session, input.pageId!, () => collectOpenedPageGraph(input.session, input.pageId!, () => !cancelled)), !rereading);
+        const opening = keepingHeldRefusal(() => graphReadAheadOr(input.session, input.pageId!, () => collectOpenedPageGraph(input.session, input.pageId!, () => !cancelled)));
         const withKept = readingKeptWrites(opening.read, input.pendingWrites && (() => input.pendingWrites!(input.pageId!)));
         const result = await answeredUnlessAway(readSettled.current(input.pageId!, withKept.read, !rereading));
-        // One a hold refused (it comes to nothing there, lib/pageBusy.ts) waits as it opens (below), not as superseded; read again, a page shown stays as it is.
+        // One a hold refused (it comes to nothing there, lib/pageBusy.ts) waits the hold out (below), not as superseded.
         if (!result) throw opening.kept() ?? new DOMException("Content graph load was superseded.", "AbortError");
         readWords = result.words;
         keptAtRead = await withKept.kept();
@@ -294,12 +288,12 @@ export function useLocalFirstContentGraph(input: {
         return;
       }
       const pageId = input.pageId!;
-      // Held by an operation under way: what shows stays, and is read again
-      // once it's done; one that shows nothing yet waits as it opens, rather
-      // than saying it couldn't (2026-11-14: a row's copy opened while its
-      // database was copied into it said it couldn't open, and "locked").
+      // Held by an operation under way: what shows stays, read again as writable as it was, and is
+      // read again once it's done, each read's hold a new one to follow (below); one that shows
+      // nothing yet waits as it opens, rather than saying it couldn't (2026-11-14: a row's copy
+      // opened while its database was copied into it said it couldn't open, and "locked").
       if (error instanceof LeafenApiError && error.code === "LEAFEN_PAGE_BUSY") {
-        input.onCanEdit(false);
+        if (!rereading) input.onCanEdit(false);
         if (shownPageId.current !== pageId) input.onLoading(true);
         setBusy({ pageId, reason: "other" });
         return;
@@ -356,12 +350,12 @@ export function useLocalFirstContentGraph(input: {
     lifecycle,
   ]);
 
-  // While an operation holds the page, it asks every few seconds whether it
-  // is done, and is read again then: one of the person's tabs in sight asks
-  // for all of them, and a tab behind asks nothing (followAcrossTabs). A
-  // page whose read was refused for a hold of a kind not told asks at once
-  // which, as its body shows as being filled while its databases are copied
-  // into it (lib/pageDatabaseCopies.ts).
+  // While an operation holds the page, it asks every so often whether it is
+  // done, and shows no hold and is read again then: one of the person's tabs
+  // in sight asks for all of them, a tab behind asks nothing (lib/pageBusy.ts
+  // followPageHold). A page whose read was refused for a hold of a kind not
+  // told asks at once which, as its body shows as being filled while its
+  // databases are copied into it (lib/pageDatabaseCopies.ts).
   const [busy, setBusy] = useState<{ pageId: string; reason: string } | null>(null);
   const heldNow = busy?.pageId === input.pageId ? busy : null;
   const shownBusy = heldNow?.reason ?? null;
@@ -381,9 +375,7 @@ export function useLocalFirstContentGraph(input: {
     let done = false;
     let stop: (() => void) | undefined;
     const topic = pageAccessTopic(input.session.user.id, pageId);
-    const copying = reason === "copying" || reason === pageBusyCopyingDatabases;
-    stop = followAcrossTabs(topic,
-      reason === "workspaceMoved" || reason === "workspaceSending" ? WORKSPACE_MOVED_CHECK_MS : copying ? COPY_CHECK_MS : BUSY_CHECK_MS,
+    stop = followPageHold(pageId, reason, topic,
       () => request<PageActionAccess>(`/pages/${encodeURIComponent(pageId)}?accessOnly=1`, {}, input.session).then((access) => tellTabs(topic, access)),
       (value) => {
         if (done || !value) return;
@@ -394,11 +386,11 @@ export function useLocalFirstContentGraph(input: {
           else if (copyTopReadAgain(pageId, (value as PageActionAccess).copyTopWritten)) setRetry((current) => current + 1);
           return;
         }
-        // Done: read again, which clears the hold with the page's access.
+        // Done: no hold shows from now, and it is read again, which brings the page's access.
         done = true;
         stop?.();
-        setRetry((current) => current + 1);
-      }, { now: reason === "other" });
+        setBusy(null); setRetry((current) => current + 1);
+      });
     if (done) stop();
     return () => { done = true; stop?.(); };
   }, [heldNow, input.pageId, input.session]);

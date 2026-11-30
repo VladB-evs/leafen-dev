@@ -12,9 +12,7 @@ import { newPagePeekHref, openPagePeek } from "@/lib/pagePeek";
 import { pushRoute } from "@/lib/router";
 import { markFreshPage } from "@/components/page/freshPages";
 import { editorBlockDragPayload } from "@/components/editor/editorDragModel";
-import { droppedBlockMove } from "@/components/editor/blockMoveHistory";
 import { ArchivedMarkIcon, DotsHorizontal, DragHandleIcon, Plus, SidebarChevronRight } from "@/icons/leafen";
-import { pageDuplicationDestinationLocked } from "@/lib/pageDuplicationService";
 import { showTypedPageTitle, usePageNames } from "@/lib/pageNames";
 import { TitleWithCustomEmoji, usePageDisplayTitle } from "@/components/page/TitleWithCustomEmoji";
 import { holdTypingWhile, requestPageTitleFocus } from "@/lib/pageTitleFocus";
@@ -23,12 +21,13 @@ import type { TextSpan } from "@/lib/types";
 import { sameTitle } from "@/lib/titleMerge";
 import { usePageTreeRowContext } from "./pageTreeContext";
 import { usePageTreeRow } from "./pageTreeRowStore";
-import { bodyOrderedChildren, pageDropPlan, treeMenuPoint, treePageDragId, type PageTreeDropIntent } from "./pageTreeModel";
+import { bodyOrderedChildren, treeMenuPoint, treePageDragId, type PageTreeDropIntent } from "./pageTreeModel";
+import { SidebarPageLinkRow } from "./SidebarPageLinkRow"; import { withPageLinks } from "./sidebarPageLinks";
+import { pageTreeRowDrops } from "./pageTreeDrops";
 import { isFavoriteRowDrag, usePageTreeRowDrag, type PageTreeRowDrag } from "./usePageTreeRowDrag";
 import { onTreeRowKeyDown } from "./pageTreeDom";
 import { styles } from "./sidebarStyles";
 import { pageActionHintKey, usePageActionAccess } from "@/lib/pageActionAccessContext";
-import { confirmMovePrivate } from "../movePrivateConfirm";
 import { useSectionOrder } from "./sidebarSectionOrder";
 import { scrollIntoViewNearest } from "@/lib/scrollIntoViewNearest";
 import { untitledPageDisplayTitle } from "../../lib/pageTitle";
@@ -36,9 +35,10 @@ import { SidebarFavoriteDatabaseRow } from "./SidebarFavoriteDatabaseRow";
 import { inlineStartX } from "@/lib/readingDirection";
 import { pressedHere } from "@/lib/ownPresses";
 import { hidePageBlockHalo, showPageBlockHalo } from "@/lib/pageBlockHalo";
-import { openPastPaint } from "@/lib/openPastPaint"; import { pageTitleKept } from "@/lib/typedDraftSender";
-import { useSettledPage } from "./settledPage";
-import { treeEmptyChildrenIndent, treeRowIndent } from "./pageTreeIndent"; import { addFailedNotice } from "./addFailedNotice";
+import { openPastPaint } from "@/lib/openPastPaint"; import { pageTitleKept } from "@/lib/typedDraftSender"; import { ownWords } from "@/lib/textDirection";
+import { useSettledPage } from "./settledPage"; import { lockedForMeHere } from "@/lib/pageUnlockSession";
+import { onRowContextMenu } from "./sidebarRowPress";
+import { treeRowIndent } from "./pageTreeIndent"; import { addFailedNotice } from "./addFailedNotice"; import { SidebarRowContents } from "./SidebarViewRows";
 
 export const PageTreeItem = memo(
   PageTreeItemComponent,
@@ -61,10 +61,11 @@ function PageTreeItemComponent({
   /** A page heading the Shared section. */
   sharedRoot?: boolean;
   /**
-   * A page heading the favorites or recent pages, a copy of its row elsewhere:
-   * its opening is its own, and a favorite's menu is the favorites'.
+   * A copy of the page's row elsewhere — among the favorites or recent pages,
+   * or under a link row whose "+" made it: its opening is its own, and a
+   * favorite's menu is the favorites'.
    */
-  listCopy?: "favorite" | "recent";
+  listCopy?: "favorite" | "recent" | "link";
   /** A favorite dragged before or after this one, in the favorites' own order. */
   onFavoriteDrop?: (draggedId: string, edge: "before" | "after") => void;
   index?: number;
@@ -78,7 +79,7 @@ function PageTreeItemComponent({
     store,
     session,
     pageAccess,
-    canCreateRoot,
+    canCreateRoot, privateRootClosed,
     onCreateSubpage,
     onDuplicatePage,
     onFavoriteChange,
@@ -108,7 +109,7 @@ function PageTreeItemComponent({
   const renameSteps = useRef<ReturnType<typeof renameStep<PageName>> | null>(null);
   const expansionKey = listCopy ? `${listCopy}:${pageId}` : pageId;
   // The row's own part of the tree's state: it draws again only when that changes.
-  const { page: rowPage, childIds, databases, active, expanded, favorite, menuPages } = usePageTreeRow(store, {
+  const { page: rowPage, childIds, databases, links, active, expanded, favorite, menuPages } = usePageTreeRow(store, {
     pageId, expansionKey, menuOpen,
   });
   // A touch screen's shown sidebar — a phone's open drawer, a tablet's
@@ -118,19 +119,18 @@ function PageTreeItemComponent({
   const { phone, touch, sidebarOpen, sidebarCollapsed } = useSidebarLayout(true);
   const touchReads = useSettledPage(phone ? sidebarOpen : touch && !sidebarCollapsed);
   const access = usePageActionAccess(pageId, active || menuOpen || renaming || touchReads);
-  // Under the row are its sub-pages, then the databases the page holds in its
-  // body, as Notion's sidebar lists them under it (seen 2026-11-02).
-  const hasChildren = childIds.length > 0 || databases.length > 0;
+  // Under the row are its sub-pages, the databases the page holds in its body
+  // and its links to pages, as Notion's sidebar lists them under it.
+  const hasChildren = childIds.length > 0 || databases.length > 0 || links.length > 0;
   // The page as it is named now, a title being typed in its field as it is typed (lib/pageNames.ts).
   const pageTitle = usePageDisplayTitle(rowPage);
   const titleId = useId();
-  // Each level further in, and "하위 페이지 없음" 6px before the page's own title (pageTreeIndent.ts).
+  // Each level further in (pageTreeIndent.ts).
   const rowIndent = treeRowIndent(depth);
   const rowStyle = {
     paddingInlineStart: rowIndent,
     "--tree-drag-handle-left": rowIndent,
   } as CSSProperties;
-  const emptyChildrenStyle = { paddingInlineStart: treeEmptyChildrenIndent(depth) } as CSSProperties;
 
   function clearExpandTimer() {
     if (expandTimerRef.current === null) return;
@@ -213,11 +213,11 @@ function PageTreeItemComponent({
   // 2026-10-27); F2 and a double click, which Notion lacks, open it too.
   function beginRename(point?: { x: number; y: number } | null, byKey = false) {
     if (!access.canEdit) return;
-    if (page.isLocked) {
+    if (lockedForMeHere(page)) {
       notify(t("pageTreeItem:pageLocked"));
       return;
     }
-    renameByKey.current = byKey;
+    renameByKey.current = byKey || Boolean(point);
     renameSteps.current = renameStep(pageId, { title: page.title, titleSpans: page.titleSpans ?? [] }, samePageName, saveChange);
     setRenameAt(point ? renamePopoverAtPoint(point) : renamePopoverAt(actionsButtonRef.current) ?? { top: 16, left: 12 });
   }
@@ -251,9 +251,9 @@ function PageTreeItemComponent({
     });
   }
 
-  // Closed, the popover leaves focus to the page, as Notion's does (seen
-  // 2026-11-07: a focused row kept its ring and buttons); a rename F2 began
-  // on the row hands the keys back to it.
+  // Closed, a "⋯" rename leaves focus to the page, as Notion's (seen 2026-11-07);
+  // one F2 or a right press's menu began hands the keys back to the row (Notion,
+  // seen 2026-11-30 in two tabs: Escape, the row ringed; focusRowAfterRename).
   function endRename() {
     setRenameAt(null);
     renameSteps.current?.close();
@@ -276,98 +276,10 @@ function PageTreeItemComponent({
     });
   }
 
-  // A drag reads the page list as it is then.
-  function canDropPage(draggedId: string, intent: PageTreeDropIntent, copy: boolean) {
-    return pageDropPlan({
-      copy,
-      draggedPageId: draggedId,
-      intent,
-      pages: store.get().pages,
-      targetPageId: pageId,
-      targetSharedRoot: sharedRoot,
-      canEditPage: pageAccess.canEdit,
-      canCreateRoot,
-    });
-  }
-
-  function canDropBlocks(sourcePageId: string, copy: boolean) {
-    return !page.isLocked && pageAccess.canEdit(pageId) && sourcePageId !== pageId
-      && (copy || pageAccess.canEdit(sourcePageId));
-  }
-
-  async function dropPage(draggedId: string, intent: PageTreeDropIntent, copy: boolean) {
-    const { pages, pagesById } = store.get();
-    const plan = pageDropPlan({ copy, draggedPageId: draggedId, intent, pages, targetPageId: pageId, targetSharedRoot: sharedRoot,
-      canEditPage: pageAccess.canEdit, canCreateRoot });
-    const dragged = pagesById[draggedId];
-    if (!plan || !dragged) {
-      notify(t(copy ? "pageTreeItem:cantCopyPageHere" : "pageTreeItem:cantMovePageHere"));
-      return;
-    }
-    // A page moved to the top of private pages is shared with no one.
-    if (!copy && plan.teamspaceId === "" && dragged.teamspaceId && !await confirmMovePrivate(pageNames.title(dragged))) {
-      return;
-    }
-    // Put by hand among the top rows of the private or shared pages, sorted by
-    // last edit, it first asks to sort them by hand, as Notion's (seen
-    // 2026-11-14), and goes where it was put among them as they showed.
-    const kept = sectionOrder && depth === 0 && intent !== "inside" ? await sectionOrder.toManual() : undefined;
-    if (kept === null) return;
-    const placed = kept?.size ? pageDropPlan({ copy, draggedPageId: draggedId, intent, targetPageId: pageId, targetSharedRoot: sharedRoot,
-      pages: pages.map((page) => kept.has(page.id) ? { ...page, position: kept.get(page.id)! } : page),
-      canEditPage: pageAccess.canEdit, canCreateRoot }) ?? plan : plan;
-    const controller = startOperation();
-    try {
-      // A copy is made where it goes, so a page under a locked page copies out.
-      const subject = copy
-        ? await onDuplicatePage(dragged, controller.signal, { parentId: placed.parentId })
-        : dragged;
-      const result = await onPageMetadataChange(subject, placed, controller.signal);
-      if (controller.signal.aborted || result === false) return;
-      onPageChange(typeof result === "object" ? result : { ...subject, ...placed });
-      if (intent === "inside") setExpanded(true);
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
-        notify(t(copy && pageDuplicationDestinationLocked(error)
-          ? "pageTreeItem:cantCopyIntoLockedPage"
-          : copy ? "pageTreeItem:couldntCopyPage" : "pageTreeItem:couldntMovePage"), "error");
-      }
-    }
-  }
-
-  async function dropBlocks(blockIds: string[], sourcePageId: string, copy: boolean) {
-    if (blockIds.length === 0 || !canDropBlocks(sourcePageId, copy)) {
-      notify(t(copy ? "pageTreeItem:cantCopyBlocksHere" : "pageTreeItem:cantMoveBlocksHere"));
-      return;
-    }
-    // Moved from the page an editor shows, they leave it at the drop and the
-    // move is one step of its ⌘Z, with no notice, as Notion's (seen
-    // 2026-11-13); refused, they are back and it says so (moveBlocksToPage).
-    const move = !copy && page.kind !== "database" ? droppedBlockMove(sourcePageId) : undefined;
-    if (move) {
-      void move(blockIds, pageId).catch(() => notify(t("pageTreeItem:couldntMoveBlocks"), "error"));
-      return;
-    }
-    const controller = startOperation();
-    try {
-      for (const blockId of blockIds) {
-        await onTransferBlock({
-          blockId,
-          copy,
-          destinationPageId: pageId,
-          signal: controller.signal,
-          sourcePageId,
-        });
-      }
-      notify(t(copy ? "pageTreeItem:copiedBlocks" : "pageTreeItem:movedBlocks", {
-        count: blockIds.length,
-      }), "success");
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) {
-        notify(t(copy ? "pageTreeItem:couldntCopyBlocks" : "pageTreeItem:couldntMoveBlocks"), "error");
-      }
-    }
-  }
+  const { canDropPage, canDropBlocks, dropPage, dropBlocks } = pageTreeRowDrops({
+    context: { store, pageAccess, canCreateRoot, privateRootClosed, onDuplicatePage, onPageMetadataChange, onPageChange, onTransferBlock },
+    page, depth, sharedRoot, sectionOrder, pageNames, notify, t, startOperation, setExpanded,
+  });
 
   // Whether this page takes a drop is known once its access is read; a drag
   // passing over or leaving from it asks for it.
@@ -376,8 +288,8 @@ function PageTreeItemComponent({
     if (page.parentId) void pageAccess.read(page.parentId).catch(() => undefined);
   }
   const treeRowDrag: PageTreeRowDrag = {
-    // A locked page lifts but is not copied (its menu has no "복제") or moved: the favorites take it.
-    canDrag: (copy) => !renaming && (copy ? !page.isLocked : page.isLocked || pageAccess.canEdit(pageId)),
+    // A locked page lifts to be copied with ⌥, though its menu has no "복제", as Notion's (seen 2026-11-30 in Chrome, two tabs), or for the favorites.
+    canDrag: (copy) => !renaming && (copy || page.isLocked || pageAccess.canEdit(pageId)),
     dragging(active) {
       setDragging(active);
       if (active) approach();
@@ -486,14 +398,11 @@ function PageTreeItemComponent({
         onDoubleClick={(event) => { if (!pressedHere(event)) return; event.preventDefault(); event.stopPropagation(); beginRename(); }}
         onKeyDown={onRowKeyDown}
         onAuxClick={(event) => { if (event.button === 1 && pressedHere(event)) onOpenPage(page, true); }}
-        onContextMenu={(event) => {
-          if (!pressedHere(event)) return;
-          event.preventDefault();
-          event.stopPropagation();
-          contextPoint.current = { x: event.clientX, y: event.clientY };
-          setMenuAnchor({ x: event.clientX, y: event.clientY, pressed: true });
+        onContextMenu={(event) => onRowContextMenu(event, (at) => {
+          contextPoint.current = { x: at.x, y: at.y };
+          setMenuAnchor(at);
           setMenuOpen(true);
-        }}
+        })}
       >
         <span
           className={styles.treeDragHandle}
@@ -523,7 +432,7 @@ function PageTreeItemComponent({
             <PageIconGlyph page={page} size={18} />
           </span>
         </span>
-        <span id={titleId} className={styles.treeTitle} data-tree-title="true">
+        <span id={titleId} className={styles.treeTitle} data-tree-title="true" {...ownWords()}>
           <TitleWithCustomEmoji text={pageTitle} named={rowPage} workspaceId={page.workspaceId} />
         </span>
         {/* A page in an archived teamspace is marked with no words or tip, as
@@ -592,24 +501,11 @@ function PageTreeItemComponent({
       ) : null}
       {expanded ? (
         <div role="group" aria-label={t("pageTreeItem:subpages", { title: pageTitle })} data-drop-inside={drop === "inside" || undefined}>
-          {hasChildren ? <>{bodyOrderedChildren(childIds, session ? databases : []).map((child, childIndex) => child.kind === "page" ? (
-            <PageTreeItem
-              key={child.id}
-              pageId={child.id}
-              depth={depth + 1}
-              index={childIndex}
-              setSize={childIds.length + databases.length}
-            />
-          ) : session ? (
+          <SidebarRowContents session={session} page={page} depth={depth}>{hasChildren ? <>{withPageLinks(bodyOrderedChildren(childIds, session ? databases : []), links).map((child, childIndex) => child.kind === "page" ? (
+            <PageTreeItem key={child.id} pageId={child.id} depth={depth + 1} index={childIndex} setSize={childIds.length + databases.length + links.length} />
+          ) : child.kind === "link" ? <SidebarPageLinkRow key={child.link.blockId} link={child.link} depth={depth + 1} /> : session ? (
             <SidebarFavoriteDatabaseRow key={child.database.containerId} session={session} depth={depth + 1} database={child.database} />
-          ) : null)}</> : (
-            <div
-              className={styles.treeEmptyChildren}
-              style={emptyChildrenStyle}
-              data-tree-empty-children="true"
-              aria-hidden="true"
-            >{t("pageTreeItem:noPagesInside")}</div>
-          )}
+          ) : null)}</> : null}</SidebarRowContents>
         </div>
       ) : null}
     </>

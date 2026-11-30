@@ -46,6 +46,19 @@ func planNotionDatabaseRowPageRequestValues(
 	properties notionRequestProperties,
 	ensureTitle bool,
 ) (map[string]graphRowValue, []graphOperation, error) {
+	return planNotionDatabaseRowPageRequestValuesOver(app, authorization, properties, ensureTitle, nil)
+}
+
+// planNotionDatabaseRowPageRequestValuesOver is planNotionDatabaseRowPageRequestValues
+// with the settings configs gives some properties in place of their stored
+// ones: a row made in one change after others reads the options they add.
+func planNotionDatabaseRowPageRequestValuesOver(
+	app core.App,
+	authorization notionDatabaseRowPageAuthorization,
+	properties notionRequestProperties,
+	ensureTitle bool,
+	configs map[string]string,
+) (map[string]graphRowValue, []graphOperation, error) {
 	container := authorization.Container
 	authority := databaseRowPageAuthority{
 		OwnerID: container.OwnerID, WorkspaceID: container.WorkspaceID,
@@ -54,6 +67,11 @@ func planNotionDatabaseRowPageRequestValues(
 	schema, err := loadStoredNotionDatabaseRowPageProperties(app, authority)
 	if err != nil {
 		return nil, nil, err
+	}
+	for index := range schema {
+		if config, held := configs[schema[index].ID]; held {
+			schema[index].Config = config
+		}
 	}
 	index, err := newNotionRowPropertyIndex(schema)
 	if err != nil {
@@ -95,7 +113,7 @@ func planNotionDatabaseRowPageRequestValues(
 	if len(newOptions) == 0 {
 		return values, nil, nil
 	}
-	operations, err := planDatabaseRowPageNewOptions(app, authority, newOptions, values)
+	operations, err := planDatabaseRowPageNewOptionsOver(app, authority, newOptions, values, configs)
 	return values, operations, err
 }
 

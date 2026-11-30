@@ -14,6 +14,14 @@
         "stateCheckAction": "ફરી પ્રયાસ કરતાં પહેલાં ઈમેલ સૂચિ રિફ્રેશ કરો અને ચકાસણી સંદેશ તપાસો."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "એકાઉન્ટ ભાષા સાચવો",
+        "deniedEffect": "તમારી ભાષા સાચવવામાં આવી નથી.",
+        "uncertainEffect": "Leafen ચકાસી શક્યું નહીં કે તમારી ભાષા સાચવાઈ છે કે નહીં.",
+        "stateCheckAction": "“ચાલુ રાખો” ફરી દબાવો."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "નોટિફિકેશન સેટિંગ્સ લોડ કરો",
@@ -677,6 +685,10 @@
     "reference": "સંદર્ભ"
   },
   "meanings": {
+    "addressNotLeafen": "આ સરનામું હવે Leafen સુધી પહોંચતું નથી: તેની જગ્યાએ બીજું કંઈક જવાબ આપે છે.",
+    "temporaryAddressAskNew": "આ કામચલાઉ સરનામું છે જે Leafen દર વખતે ફરી શરૂ થાય ત્યારે બદલાય છે. નવું સરનામું એડમિનિસ્ટ્રેટરને પૂછો.",
+    "askLeafenAddressNow": "સરનામું તપાસો, અથવા Leafenનું સરનામું બદલાયું છે કે નહીં તે એડમિનિસ્ટ્રેટરને પૂછો.",
+    "safeRetryAtLeafenAddress": "Leafen સુધી કંઈ પહોંચ્યું નથી, તેથી Leafenના સરનામા પર ફરી કરવું સુરક્ષિત છે.",
     "samlAccountCreationOff": "આ સંસ્થા કંપની લોગિન વખતે નવાં ખાતાં બનાવતી નથી.",
     "samlAccountCreationOffNext": "તમને આમંત્રણ આપવા માટે તમારી સંસ્થાના એડમિનિસ્ટ્રેટરને કહો.",
     "samlRetryAfterInvite": "તમને આમંત્રણ મળ્યા પછી ફરી લોગિન કરો.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "ડેટા ફોલ્ડરને મોટી ડિસ્ક પર ખસેડો.",
     "railwayVolumeAlmostFull": "સર્વરનું Railway વોલ્યુમ લગભગ ભરાઈ ગયું છે.",
     "railwayVolumeTooSmall": "સર્વરનું Railway વોલ્યુમ આને સાચવવા માટે ખૂબ નાનું છે.",
-    "growRailwayVolume": "Railway માં, Leafen સેવાનું વોલ્યુમ ખોલો અને Live Resize પસંદ કરો. Hobby અને Pro પ્લાનમાં વોલ્યુમ વધે છે; Trial અથવા Free પ્લાનનું વોલ્યુમ 0.5 GB પર જ રહે છે.",
+    "growRailwayVolume": "Railway પ્રોજેક્ટમાં, સેવા સાથે જોડાયેલું વોલ્યુમ ખોલો અને Live Resize પસંદ કરો. Hobby અને Pro પ્લાનમાં વોલ્યુમ વધારી શકાય છે; Trial અથવા Free પ્લાનનું વોલ્યુમ 0.5 GB પર જ રહે છે.",
     "readDoesNotChangeSavedData": "આ વાંચન સાચવેલો ડેટા બદલતું નથી, તેથી ફરી પ્રયાસ કરવો સુરક્ષિત છે.",
     "reloadCurrentBackupBeforeChoosingAnother": "બીજી ક્રિયા પસંદ કરતા પહેલાં વર્તમાન બેકઅપ ફરી લોડ કરો.",
     "reloadCurrentBackupStateBeforeContinuing": "આગળ વધતા પહેલાં વર્તમાન બેકઅપ સ્થિતિ ફરી લોડ કરો.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "વસ્તુઓને વર્કસ્પેસ વચ્ચે ખસેડી કે લિંક કરી શકાતી નથી.",
     "makeItAnewInThatWorkspace": "તેને તે વર્કસ્પેસમાં નવેસરથી બનાવો અને તેની સામગ્રી કૉપિ કરો. આખું પેજ આમાં ખસેડોમાંથી વર્કસ્પેસ પસંદ કરીને ત્યાં ખસેડી કે કૉપિ કરી શકાય છે.",
     "otherWorkspaceRefusedAgain": "ફરી પ્રયાસ કરવો તે જ કારણસર નકારવામાં આવે છે.",
+    "destinationReadOnly": "જે પૃષ્ઠ પર તે જશે તેમાં ફક્ત જોવા કે ટિપ્પણી કરવાની પરવાનગી છે, તેથી તેને સંપાદિત કરી શકાતું નથી.",
+    "chooseEditablePlaceOrAskEdit": "તમે સંપાદિત કરી શકો એવી જગ્યા પસંદ કરો, અથવા તે પૃષ્ઠ માટે સંપાદન પરવાનગી માંગો.",
+    "destinationReadOnlyRefusedAgain": "તમે તે પૃષ્ઠને સંપાદિત કરી શકો ત્યાં સુધી ફરી પ્રયાસ કરવાનો ઇનકાર કરવામાં આવશે.",
     "signInEndedForThisBrowser": "આ બ્રાઉઝરનું લોગિન સમાપ્ત થઈ ગયું છે અથવા બંધ કરવામાં આવ્યું છે.",
     "signInEndedForThisApp": "આ એપનું લોગિન સમાપ્ત થઈ ગયું છે અથવા બંધ કરવામાં આવ્યું છે.",
     "signInAgainToContinue": "ચાલુ રાખવા માટે ફરી લોગ ઇન કરો.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "કચરાપેટીમાંનું પેજ પુનઃસ્થાપિત ન થાય ત્યાં સુધી બદલી શકાતું નથી.",
     "restorePageThenTryAgain": "પેજને કચરાપેટીમાંથી પુનઃસ્થાપિત કરો, પછી ફરી પ્રયાસ કરો.",
     "tryAgainOnceRestored": "પેજ પુનઃસ્થાપિત ન થાય ત્યાં સુધી ફરી પ્રયાસ કરવો કામ નહીં કરે.",
+    "databaseItemInTrashCantChange": "કચરાપેટીમાંની ડેટાબેઝ આઇટમ પુનઃસ્થાપિત થાય ત્યાં સુધી બદલી શકાતી નથી.",
+    "restoreDatabaseItemThenTryAgain": "આઇટમને કચરાપેટીમાંથી પુનઃસ્થાપિત કરો, પછી ફરી પ્રયાસ કરો.",
+    "tryAgainOnceDatabaseItemRestored": "આઇટમ પુનઃસ્થાપિત થાય ત્યાં સુધી ફરી પ્રયાસ કરવાથી કામ નહીં થાય.",
     "optionNameHasComma": "વિકલ્પના નામમાં અલ્પવિરામ (,) ન હોઈ શકે.",
     "takeCommaOutOrSplitOption": "અલ્પવિરામ કાઢી નાખો, અથવા તેને બે વિકલ્પ બનાવો.",
     "optionRefusedUntilRenamed": "નામ બદલાયા પછી ફરી પ્રયાસ કરો.",

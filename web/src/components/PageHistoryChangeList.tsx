@@ -5,12 +5,15 @@ import type { TextSpan } from "@/lib/types";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { activeDateLocale } from "@/lib/i18n";
 import { ArrowLeft, ChevronRight, EyeSlashIcon } from "@/icons/leafen";
 import {
   appendPageHistoryChanges, pageHistoryChangeKey, pageHistoryDateText,
 } from "@/lib/pageHistoryChangeCards";
 import { KOREAN_OBJECT_PAIR, KOREAN_SUBJECT_PAIR } from "@/lib/koreanParticles";
-import type { PageHistoryAuthor, PageHistoryGroup } from "@/lib/pageHistoryGroups";
+import {
+  pageHistoryAuthorKey, pageHistoryAuthorOf, type PageHistoryAuthor, type PageHistoryGroup,
+} from "@/lib/pageHistoryGroups";
 import type { PageHistoryService } from "@/lib/pageHistoryService";
 import { pagePresenceColor } from "@/lib/pagePresenceModel";
 import type { PageHistoryActorProfile, PageHistoryChange } from "@/pageHistoryWire.generated";
@@ -95,7 +98,7 @@ export function PageHistoryChangeList({
   timeLabel: (createdAt: number) => string;
   changeTimeLabel: (createdAt: number) => string;
 }) {
-  const { t, i18n } = useTranslation(["updatesPanel", "blocks", "wikiView", "databaseView"]);
+  const { t } = useTranslation(["updatesPanel", "blocks", "wikiView", "databaseView"]);
   const blockName = (type: string) => {
     if (type === "paragraph") return t("updatesPanel:versions.changes.textBlock");
     if (type === "inline_database" || type === "child_database") return t("updatesPanel:versions.changes.databaseBlock");
@@ -106,9 +109,14 @@ export function PageHistoryChangeList({
   // words, a mention closed to the reader as "@찾을 수 없음" (closedMentions.ts).
   // An open one's spans, kept with its words, say it "@" and its name, as Notion's lists.
   const rowValueText = (type: string, text: string, spans?: TextSpan[]) => !text ? "—"
-    : type === "date" ? text.split(" → ").map((part) => pageHistoryDateText(part, i18n.language)).join(" → ") : titleWithClosedMentions(text, spans);
+    : type === "date" ? text.split(" → ").map((part) => pageHistoryDateText(part, activeDateLocale())).join(" → ") : titleWithClosedMentions(text, spans);
+  // A change's maker, as the entry's authors are named: an integration alone.
+  const makerName = (change: PageHistoryChange) => {
+    const maker = pageHistoryAuthorOf(change);
+    return maker?.integration ? maker.connectionName : actorLabel(change.actorId);
+  };
   const sentence = (change: PageHistoryChange) => {
-    const name = actorLabel(change.actorId);
+    const name = makerName(change);
     const values = { name, subject: KOREAN_SUBJECT_PAIR, type: blockName(change.blockType), view: change.viewName?.trim() || (change.viewType ? t(`databaseView:viewTypes.${change.viewType}`, { defaultValue: change.viewType }) : "") };
     const key = change.kind === "edited" ? (values.type ? "edited" : "editedBlock") : change.kind;
     return (
@@ -129,7 +137,7 @@ export function PageHistoryChangeList({
           <span className={styles.entryActors}>
             {group.authors.map((author, index) => (
               <span key={`${author.actorId}:${author.connectionName}`} className={styles.entryActor}>
-                <span className={styles.entryActorDot} style={{ background: pagePresenceColor(author.actorId) }} aria-hidden="true" />
+                <span className={styles.entryActorDot} style={{ background: pagePresenceColor(pageHistoryAuthorKey(author)) }} aria-hidden="true" />
                 <PageHistoryAuthorName author={author} actorLabel={actorLabel} />{index < group.authors.length - 1 ? "," : ""}
               </span>
             ))}
@@ -140,13 +148,21 @@ export function PageHistoryChangeList({
         {view.changes.map((change) => {
           const key = pageHistoryChangeKey(change);
           const selected = key === view.selectedKey;
+          const maker = pageHistoryAuthorOf(change);
           return (
             <button key={key} type="button" role="option" aria-selected={selected} className={styles.changeCard}
               data-selected={selected ? "true" : undefined} data-page-history-change={change.kind}
               onClick={() => onSelect(change)}>
-              <PersonAvatar className={styles.changeAvatar} userId={change.actorId} name={actorLabel(change.actorId)} size={16} />
+              <PersonAvatar className={styles.changeAvatar} userId={maker ? pageHistoryAuthorKey(maker) : change.actorId}
+                name={makerName(change)} bot={maker?.integration} size={16} />
               <span className={styles.changeBody}>
                 <span className={styles.changeSentence}>{sentence(change)}</span>
+                {/* An agent's change is its person's, through it, as the entry's authors read. */}
+                {maker?.connectionName && !maker.integration ? (
+                  <span className={styles.changeDetail} data-page-history-through={maker.connectionName}>
+                    {t("updatesPanel:versions.changes.through", { connection: maker.connectionName, object: KOREAN_OBJECT_PAIR })}
+                  </span>
+                ) : null}
                 {change.kind === "typeChanged" ? (
                   <span className={styles.changeDetail}>
                     {t("updatesPanel:versions.changes.typeDetail", { from: typeName(change.fromType), to: typeName(change.blockType) })}

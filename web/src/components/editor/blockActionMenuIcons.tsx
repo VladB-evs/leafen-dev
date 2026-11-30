@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import {
-  ArrowBendUpRightIcon, ArrowDown, ArrowsLeftRight, ArrowUpRightIcon, BracesIcon, CaptionIcon, CodeCopyIcon, CodeWrapIcon, CommentIcon, Copy, RenameInPlaceIcon, DotsHorizontal, DownloadCircleIcon,
+  ArrowBendUpRightIcon, ArrowDown, ArrowsLeftRight, ArrowUpRightIcon, BracesIcon, CaptionIcon, CodeCopyIcon, CodeWrapIcon, CommentIcon, ComposeIcon, Copy, DotsHorizontal, DownloadCircleIcon,
   FileText, GridIcon, ImageReplaceIcon, LinkIcon, MergeCsvIcon, LinkPlusIcon, LockIcon, NewWindowIcon, OpenAsPage, OpenInNew, PaintRollerIcon, PresentIcon, SmileIcon, SuggestEditIcon, SyncIcon,
-  TableFitWidthIcon, Trash, TurnIntoIcon, ZoomInIcon, ArchiveIcon, SidePeekIcon, Star, ImageAlignIcon, QuoteSizeIcon,
+  TableFitWidthIcon, Trash, TurnIntoIcon, ZoomInIcon, ArchiveIcon, SidePeekIcon, FullPagePeekIcon, Star, ImageAlignIcon, QuoteSizeIcon,
 } from "@/icons/leafen";
 import { LightningIcon } from "@/icons/leafen/databaseIcons";
 
@@ -39,14 +39,19 @@ export const ACTION_ICONS: Record<string, ReactNode> = {
   replace: <ImageReplaceIcon size="regular" />,
   "view-original": <ArrowUpRightIcon size="regular" />,
   "full-screen": <ZoomInIcon size="regular" />,
-  rename: <RenameInPlaceIcon size="regular" />,
+  // "이름 바꾸기" of a page's, a database's and a file's block: the pencil in a
+  // square Notion draws there (its "compose", seen 2026-11-29 in Chrome 1440:
+  // a sub-page's and a file's menu, a full-page database's "추가 옵션", and a
+  // database row's ⌘/ menu), the mark of the sidebar's new page and its rows'
+  // rename too; a teamspace's name edited in place keeps its pencil on a line.
+  rename: <ComposeIcon size="regular" />,
   "edit-icon": <SmileIcon size="regular" />,
   lock: <LockIcon size="regular" />,
   "open-page": <OpenAsPage size="regular" />,
   "open-tab": <OpenInNew size="regular" />, "open-window": <NewWindowIcon size="regular" />,
   // A page or database block's favorite, side peek and archive rows, drawn as the sidebar menu draws them.
   favorite: <Star size="regular" />,
-  "open-side": <SidePeekIcon size="regular" />,
+  "open-side": <SidePeekIcon size="regular" />, "open-full": <FullPagePeekIcon size="regular" />,
   archive: <ArchiveIcon size="regular" />,
   "turn-mention": <TurnIntoIcon size="regular" />,
   // A code block's rows, as Notion's (seen 2026-11-06): "</>" in a square, ↵, { }, a bolt.

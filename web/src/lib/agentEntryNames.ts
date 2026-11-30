@@ -10,10 +10,12 @@
 // first word of their name in plain letters (else of their email, else their
 // account). Nothing is numbered and nothing random goes in it. Each name
 // keeps Claude's tool names, mcp__<entry>__<tool>, within 64 characters for
-// Leafen's longest tool, cutting the server's name alone. Leafen says the
-// same (internal/app/agent_entry_names.go).
+// every tool its entry lists, cutting the server's name alone: the server
+// lists none longer than LONGEST_TOOL_NAME, an app's longer tool only through
+// leafen_app_call. Leafen says the same (internal/app/agent_entry_names.go,
+// agent_tool_name_room.go).
 
-/** Claude's limit on a tool's name, and Leafen's longest tool's name (notion-query-multiple-data-sources). */
+/** Claude's limit on a tool's name, and the longest a tool's name on Leafen's entry is (Leafen's own longest, notion-query-multiple-data-sources). */
 const TOOL_NAME_LIMIT = 64;
 const LONGEST_TOOL_NAME = 34;
 /** What that leaves an entry's name: mcp__ + name + __ + tool. */

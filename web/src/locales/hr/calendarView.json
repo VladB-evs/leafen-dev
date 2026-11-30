@@ -22,7 +22,9 @@
   },
   "gridAriaLabel": "Kalendar {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, stavke: {{count}}",
+    "ariaLabel_one": "{{date}}, {{count}} stavka",
+    "ariaLabel_few": "{{date}}, {{count}} stavke",
+    "ariaLabel_other": "{{date}}, {{count}} stavki",
     "newRowAriaLabel": "Novi redak na {{date}}"
   },
   "card": {

@@ -26,6 +26,7 @@
   "editFiles": "{{name}} fayllarını redaktə et",
   "editFilesProperty": "Fayllar xüsusiyyətini redaktə et",
   "filesSheetTitle": "Fayllar xüsusiyyəti",
+  "notANumber": "Bu rəqəm deyil",
   "editMultiSelect": "{{name}} çoxseçimini redaktə et",
   "editMultiSelectProperty": "Çoxseçim xüsusiyyətini redaktə et",
   "editPeople": "{{name}} şəxslərini redaktə et",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Təmizlə",
   "endTime": "Bitmə vaxtı",
+  "invalidDate": "Yanlış tarix",
+  "invalidTime": "Yanlış vaxt",
   "now": "İndi",
   "dateFormat": {
     "label": "Tarix formatı",
@@ -205,7 +208,8 @@
     "archived": "Yalnız arxivlənmiş səhifələr"
   },
   "pagesPick": "Səhifə seç",
-  "pagesChosen": "{{count}} seçilib",
+  "pagesChosen_one": "{{count}} seçildi",
+  "pagesChosen_other": "{{count}} seçildi",
   "pagesMore": "Daha çox seç",
   "pagesChosenOne": "Seçilib",
   "pagesChange": "Seçimi dəyiş",

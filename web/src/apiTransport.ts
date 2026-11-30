@@ -12,12 +12,15 @@ import { renewSessionToken } from "./lib/authSessionStore";
 import { dataEpochFor, reportServerRestored, serverWasRestored } from "./lib/dataEpoch";
 import { pageLeaving } from "./lib/pageLeaving";
 import { noteServerAnswered, noteServerAway } from "./lib/serverAnswers";
+import { ADDRESS_NOT_LEAFEN_CODE, answerIsNotLeafen, noteAddressNotLeafen } from "./lib/addressNotLeafen";
 import { noteAnswerAfterUncertainWrite, noteUncertainWrite } from "./lib/uncertainWrites";
+import { isReadRequest } from "./lib/readRequests";
 import { reportSignedOutResponse } from "./lib/signedOutResponse";
 import { noteServerMovedTo, serverChosenForPage, serverPath } from "./lib/serverOrigin";
 import { askWhetherServerMoved, forwardedTo } from "./lib/serverMoveCheck";
 import { reloadWhenAtRest } from "./lib/reloadAtRest";
 import { holdOwnWrite } from "./lib/ownWritesInFlight";
+import { noteOwnServerSettingsChange } from "./lib/serverSettingsEvents";
 import { afterDataSourceMade, afterPageMade } from "./lib/pagesNotYetMade";
 import { pagesOfRequest } from "./lib/requestPages";
 import { endSharedReads, readSharedInTask } from "./lib/sameTaskReads";
@@ -25,6 +28,7 @@ import { readTogether } from "./lib/readBatch";
 import { admissionRefusal, fetchAskingAgain, refusalWait, waitUnlessAborted } from "./lib/serverBusy";
 import type { Session } from "./types";
 import { workspaceMembershipErrorCodes } from "./workspaceMembershipWire.generated";
+import { noteServerClock } from "@/lib/serverClock";
 
 export const API_ROOT = "/api/leafen/v1";
 
@@ -213,7 +217,15 @@ export function createJsonApiTransport(options: JsonApiTransportOptions = {}) {
     throw error;
   }
 
-  function throwResponseError(body: ErrorEnvelope | null, status: number, retryAfter?: number): never {
+  // A failed answer's error; with its text, one another than Leafen gave at
+  // this address says the address doesn't reach Leafen now, which is neither
+  // the page missing nor the service failing (answerIsNotLeafen).
+  function throwResponseError(body: ErrorEnvelope | null, status: number, retryAfter?: number, text?: string): never {
+    if (text !== undefined && answerIsNotLeafen(status, text)) {
+      noteServerAway();
+      noteAddressNotLeafen();
+      return throwLeafenApiError(ADDRESS_NOT_LEAFEN_CODE, status, `Something other than Leafen answered at this address (${status}).`, { stage: "response" });
+    }
     const code = typeof body?.error?.code === "string"
       ? body.error.code
       : REMOTE_ERROR_CODE;
@@ -262,7 +274,7 @@ export function createJsonApiTransport(options: JsonApiTransportOptions = {}) {
   ): Promise<string> {
     const method = (init.method ?? "GET").toUpperCase();
     const read = method === "GET" || method === "HEAD" || method === "OPTIONS";
-    const release = read ? null : holdOwnWrite();
+    const release = read ? null : holdOwnWrite(() => noteOwnServerSettingsChange(path));
     try {
       const pages = pagesOfRequest(path, init.body);
       const dataSource = dataSourceOfRequest(path);
@@ -330,6 +342,7 @@ export function createJsonApiTransport(options: JsonApiTransportOptions = {}) {
       // sign-in left behind on the way, for being signed out).
       const asked = serverPath(`${apiRoot}${path}`);
       const deadline = "keepalive" in outlives ? null : writeDeadline(method, init);
+      const sentAt = Date.now();
       try {
         const sent = { ...init, ...uncached, ...outlives, headers, ...(deadline ? { signal: deadline.signal } : {}) };
         response = together
@@ -338,8 +351,8 @@ export function createJsonApiTransport(options: JsonApiTransportOptions = {}) {
       } catch (cause) {
         // A write may have reached the server though no answer came back,
         // given up on or failed: it is told as not known, and the screen
-        // reads again once the server answers.
-        const uncertain = method !== "GET" && method !== "HEAD" && method !== "OPTIONS";
+        // reads again once the server answers. A read, a POST's too, is not.
+        const uncertain = !isReadRequest(method, path);
         if (uncertain) noteUncertainWrite();
         if (init.signal?.aborted) {
           if (uncertain && cause && typeof cause === "object") Object.assign(cause, { writeUncertain: true });
@@ -361,6 +374,8 @@ export function createJsonApiTransport(options: JsonApiTransportOptions = {}) {
       } finally {
         deadline?.clear();
       }
+      // The server's clock, which its deadlines are on (lib/serverClock.ts).
+      noteServerClock(response.headers.get("date"), sentAt, Date.now());
       // The server's address changed under this page: the old one forwards a
       // request to the same place at the new one, and a browser leaves its
       // sign-in behind on the way, which would read as signed out (2026-11-05:
@@ -401,9 +416,11 @@ export function createJsonApiTransport(options: JsonApiTransportOptions = {}) {
       if (wait === null) break;
       await waitUnlessAborted(wait, init.signal);
     }
-    // A 502 or 504 is told once its body says whose it is (statusSaysServerAway).
+    // A 502 or 504 is told once its body says whose it is (statusSaysServerAway),
+    // as is a failed answer not in JSON, which may be another's than Leafen's (answerIsNotLeafen).
     const status = response.status;
-    const toldByBody = status === 502 || status === 504;
+    const toldByBody = status === 502 || status === 504
+      || (!response.ok && !/json/iu.test(response.headers.get("content-type") ?? ""));
     const noteAnswer = (serverCode: boolean) => {
       if (status === 429 || statusSaysServerAway(status, serverCode)) noteServerAway();
       else {
@@ -437,13 +454,13 @@ export function createJsonApiTransport(options: JsonApiTransportOptions = {}) {
     });
     if (!response.ok) {
       const body = responseBodyJSON(text) as ErrorEnvelope | null;
-      if (toldByBody) noteAnswer(typeof body?.error?.code === "string");
+      if (toldByBody && !answerIsNotLeafen(status, text)) noteAnswer(typeof body?.error?.code === "string");
       if (response.status === 409 && body?.error?.code === workspaceMembershipErrorCodes.dataEpochChanged) {
         reportServerRestored(null);
       }
       reportSignedOutResponse(requestToken, response.status, body?.error?.code);
       const retryAfter = Number(response.headers.get("retry-after"));
-      throwResponseError(body, response.status, Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined);
+      throwResponseError(body, response.status, Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined, text);
     }
     return text;
   }
@@ -468,6 +485,8 @@ export const throwLeafenApiError: (
 export const throwResponseError: (
   body: ErrorEnvelope | null,
   status: number,
+  retryAfter?: number,
+  text?: string,
 ) => never = jsonApiTransport.throwResponseError;
 
 export const requestBinaryResponse = createAuthenticatedBinaryResponseRequest({

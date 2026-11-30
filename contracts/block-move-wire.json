@@ -16,7 +16,8 @@
     { "goName": "errorCodeBlockMoveConflict", "tsName": "conflict", "value": "LEAFEN_BLOCK_MOVE_CONFLICT" },
     { "goName": "errorCodeBlockMoveStorageUnavailable", "tsName": "storageUnavailable", "value": "LEAFEN_BLOCK_MOVE_STORAGE_UNAVAILABLE" },
     { "goName": "errorCodeBlockMoveDatabaseBusy", "tsName": "databaseBusy", "value": "LEAFEN_BLOCK_MOVE_DATABASE_BUSY" },
-    { "goName": "errorCodeBlockMoveUnavailable", "tsName": "unavailable", "value": "LEAFEN_BLOCK_MOVE_UNAVAILABLE" }
+    { "goName": "errorCodeBlockMoveUnavailable", "tsName": "unavailable", "value": "LEAFEN_BLOCK_MOVE_UNAVAILABLE" },
+    { "goName": "errorCodeDestinationReadOnly", "tsName": "destinationReadOnly", "value": "LEAFEN_DESTINATION_READ_ONLY" }
   ],
   "enums": [
     {

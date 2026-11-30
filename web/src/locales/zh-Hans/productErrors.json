@@ -14,6 +14,14 @@
         "stateCheckAction": "请刷新电子邮件列表并查看验证邮件，然后再试一次。"
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "保存帐号语言",
+        "deniedEffect": "你的语言未被保存。",
+        "uncertainEffect": "Leafen 无法确认你的语言是否已保存。",
+        "stateCheckAction": "再次按“继续”。"
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "加载通知设置",
@@ -677,6 +685,10 @@
     "reference": "参考来源"
   },
   "meanings": {
+    "addressNotLeafen": "此地址目前无法访问 Leafen：有别的服务替代它作出了回应。",
+    "temporaryAddressAskNew": "这是临时地址，Leafen 每次重新启动时都会变化。请向管理员索取新地址。",
+    "askLeafenAddressNow": "请检查地址，或询问管理员 Leafen 的地址是否已更改。",
+    "safeRetryAtLeafenAddress": "没有任何内容到达 Leafen，因此可以在 Leafen 的地址上放心重试。",
     "samlAccountCreationOff": "此组织不会在公司登录时创建新帐号。",
     "samlAccountCreationOffNext": "请让组织管理员邀请你。",
     "samlRetryAfterInvite": "收到邀请后请重新登录。",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "将数据文件夹移到更大的磁盘。",
     "railwayVolumeAlmostFull": "服务器的 Railway 存储卷即将存满。",
     "railwayVolumeTooSmall": "服务器的 Railway 存储卷太小，无法容纳此内容。",
-    "growRailwayVolume": "在 Railway 中，打开 Leafen 服务的存储卷并选择 Live Resize。Hobby 和 Pro 方案可以扩容；Trial 或 Free 方案的卷保持为 0.5 GB。",
+    "growRailwayVolume": "在 Railway 项目中，打开附加到该服务的卷，然后选择 Live Resize。Hobby 和 Pro 方案可以扩容卷；Trial 或 Free 方案的卷容量固定为 0.5 GB。",
     "readDoesNotChangeSavedData": "此读取操作不会更改已保存的数据，因此可以安全地重试。",
     "reloadCurrentBackupBeforeChoosingAnother": "选择其他操作前，请先重新加载当前备份。",
     "reloadCurrentBackupStateBeforeContinuing": "在继续之前，请重新加载当前备份状态。",
@@ -881,6 +893,9 @@
     "otherWorkspaceCantMoveOrLink": "无法在工作空间之间移动或关联内容。",
     "makeItAnewInThatWorkspace": "在该工作空间中新建，并将内容拷贝过去。整个页面可在“移动到”中选择该工作空间，从而移动或拷贝到那里。",
     "otherWorkspaceRefusedAgain": "再次尝试会因同样的原因被拒绝。",
+    "destinationReadOnly": "目标页面仅允许你查看或评论，因此无法编辑。",
+    "chooseEditablePlaceOrAskEdit": "请选择你可以编辑的位置，或申请该页面的编辑权限。",
+    "destinationReadOnlyRefusedAgain": "在你能够编辑该页面之前，再次尝试会被拒绝。",
     "signInEndedForThisBrowser": "此浏览器的登录已过期或已结束。",
     "signInEndedForThisApp": "此应用的登录已过期或已结束。",
     "signInAgainToContinue": "请重新登录以继续。",
@@ -908,6 +923,9 @@
     "pageInTrashCantChange": "垃圾箱中的页面在恢复之前无法更改。",
     "restorePageThenTryAgain": "从垃圾箱中恢复页面，然后重试。",
     "tryAgainOnceRestored": "页面恢复之前，再次尝试也不会成功。",
+    "databaseItemInTrashCantChange": "垃圾箱中的数据库项目在恢复之前无法更改。",
+    "restoreDatabaseItemThenTryAgain": "请从垃圾箱中恢复该项目，然后再试一次。",
+    "tryAgainOnceDatabaseItemRestored": "在项目恢复之前，重试不会成功。",
     "optionNameHasComma": "选项名称不能包含逗号（,）。",
     "takeCommaOutOrSplitOption": "请去掉逗号，或将其拆分为两个选项。",
     "optionRefusedUntilRenamed": "更改名称后再试一次。",

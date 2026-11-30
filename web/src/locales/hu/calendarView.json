@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} naptár",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} elem",
+    "ariaLabel_one": "{{date}}, {{count}} elem",
+    "ariaLabel_other": "{{date}}, {{count}} elem",
     "newRowAriaLabel": "Új sor: {{date}}"
   },
   "card": {

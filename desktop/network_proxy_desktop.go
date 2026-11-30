@@ -51,6 +51,9 @@ type networkProxyFile struct {
 	Username string `json:"username"`
 }
 
+// networkProxyAccount names the proxy password's item, kept apart for a
+// development build's data folder as the setting beside it is
+// (appItemAccount).
 const networkProxyAccount = "network-proxy"
 
 var errNetworkProxy = errors.New("check the proxy: an http:// or https:// address with its port")
@@ -92,7 +95,7 @@ func applyAppProxy() error {
 	if kept.Username != "" {
 		password := ""
 		if store := platformSecretStore(); store != nil {
-			password, _, _ = store.load(networkProxyAccount)
+			password, _, _ = store.load(appItemAccount(networkProxyAccount))
 		}
 		proxy.User = url.UserPassword(kept.Username, password)
 	}
@@ -102,7 +105,7 @@ func applyAppProxy() error {
 func (proxy *NetworkProxy) state(kept networkProxyFile) NetworkProxyState {
 	passwordSet := false
 	if store := platformSecretStore(); store != nil && kept.Username != "" {
-		_, passwordSet, _ = store.load(networkProxyAccount)
+		_, passwordSet, _ = store.load(appItemAccount(networkProxyAccount))
 	}
 	return NetworkProxyState{Mode: kept.Mode, URL: kept.URL, NoProxy: kept.NoProxy, Username: kept.Username,
 		PasswordSet: passwordSet, InForce: netproxy.Current()}
@@ -132,13 +135,13 @@ func (proxy *NetworkProxy) Set(input NetworkProxyInput) (NetworkProxyState, erro
 	switch {
 	case next.Username == "" || input.ClearPassword:
 		if store != nil {
-			_ = store.forget(networkProxyAccount)
+			_ = store.forget(appItemAccount(networkProxyAccount))
 		}
 	case input.Password != "":
 		if store == nil {
 			return NetworkProxyState{}, errCredentialStore
 		}
-		if err := store.save(networkProxyAccount, input.Password); err != nil {
+		if err := store.save(appItemAccount(networkProxyAccount), input.Password); err != nil {
 			return NetworkProxyState{}, err
 		}
 	}

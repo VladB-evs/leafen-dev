@@ -1,12 +1,8 @@
-/* User HTML: Notion's "HTML" block (seen 2026-10-07) — the uploaded
-   file drawn under its name in a 500px frame, with Leafen's "user HTML" mark.
-   Its empty row and upload window are the shared ones (BlockEmptyPopover). */
-
-.root {
-  position: relative;
-  width: 100%;
-  margin: 4px 0;
-}
+/* User HTML: Notion's "HTML" block (seen 2026-10-07, measured 2026-11-30) —
+   the uploaded file under its name in a document embed's head and frame
+   (EditorMediaBlocks .documentEmbedHead, .documentEmbedBox), with Leafen's
+   "user HTML" mark. Its empty row and upload window are the shared ones
+   (BlockEmptyPopover). */
 
 .status,
 .error {
@@ -15,24 +11,12 @@
   font-size: 13px;
 }
 
-.head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-}
-
-.name {
-  overflow: hidden;
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
+/* Beside the name in the head (DocumentEmbedHead), level with it. */
 .mark {
   flex: 0 0 auto;
+  align-self: flex-start;
+  margin-block-start: 4px;
+  margin-inline-start: 8px;
   padding: 1px 6px;
   border-radius: 4px;
   background: var(--bg-hover);
@@ -41,33 +25,17 @@
   font-weight: 600;
 }
 
-.more {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  margin-inline-start: auto;
-  border-radius: 4px;
-  color: var(--text-secondary);
+/* The page stands 16px in from the frame's sides, drawn on white unless it
+   says otherwise, as a browser's. */
+.frame .shape {
+  box-sizing: border-box;
+  padding-inline: 16px;
 }
 
-.more:hover,
-.more:focus-visible {
-  background: var(--bg-hover);
-  color: var(--text-default);
-}
-
-.frame {
-  overflow: hidden;
-  border: 1px solid var(--border-default);
-  border-radius: 4px;
-  background: var(--bg-app);
-}
-
-/* A page's HTML is drawn on white unless it says otherwise, as a browser's. */
-.frame iframe {
+.frame .shape iframe {
   display: block;
   width: 100%;
+  height: 100%;
   border: 0;
   background: white;
 }
@@ -75,6 +43,7 @@
 .frameState {
   display: grid;
   place-items: center;
+  height: 100%;
   padding: 24px;
   color: var(--text-secondary);
   font-size: 14px;

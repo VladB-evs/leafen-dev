@@ -101,9 +101,9 @@ function closedPlainMention() {
   return `@${String(i18next.t("pageView:notFoundTopBarTitle"))}`;
 }
 
-/** Whether a title's spans mention a page or a database, whose names it reads as they are now. */
-export function namesOtherPages(spans: readonly TextSpan[] | undefined) {
-  return Boolean(spans?.some((span) => span.mention === "page" || span.mention === "database"));
+/** Whether a title's spans mention a page, a database or a person, whose names it reads as they are now. */
+export function namesReadNow(spans: readonly TextSpan[] | undefined) {
+  return Boolean(spans?.some((span) => span.mention === "page" || span.mention === "database" || span.mention === "person"));
 }
 
 /**
@@ -124,10 +124,13 @@ function plainMentionText(span: TextSpan) {
       const now = withCurrentMentionName(span);
       return now.unavailable || isClosedMentionText(now.text) ? closedPlainMention() : `@${now.text}`;
     }
-    case "person":
-      return span.text.startsWith("@") ? span.text : `@${span.text}`;
+    case "person": {
+      // By the person's name now, as its chip draws it (withCurrentMentionName).
+      const name = withCurrentMentionName(span).text;
+      return name.startsWith("@") ? name : `@${name}`;
+    }
     case "date":
-      return span.date ? `@${dateMentionDisplayText(span.date, "", undefined, span.dateEnd, span.dateFormat, span.dateTimeFormat)}` : span.text;
+      return span.date ? `@${dateMentionDisplayText(span.date, "", undefined, span.dateEnd, span.dateFormat, span.dateTimeFormat, span.dateTimeZone)}` : span.text;
     case "custom_emoji":
       return missingCustomEmoji(span) ? "" : span.text;
     default:

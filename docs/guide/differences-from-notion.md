@@ -44,9 +44,10 @@ differences in wording or help links are left out here.
   workspace data ([File apps](file-apps.md) covers the document apps).
 - **Features that only Notion's own service can provide**: reporting a public
   page, Microsoft Teams and Discord notifications, connected properties and
-  synced databases from other tools, the Notion CLI, the web clipper, phone
-  widgets and the new-tab extension, choosing where data is stored, and a
-  custom domain for each published site. Home leaves out what only Notion's
+  synced databases from other tools, the Notion CLI, Notion's web clipper
+  (the Web Clips app keeps what another clipper, such as MarkSnip, sends),
+  phone widgets and the new-tab extension, choosing where data is stored, and
+  a custom domain for each published site. Home leaves out what only Notion's
   service fills in.
 - **The HTML block has no AI to write it.** An uploaded HTML file renders in a
   sealed frame with no access to Leafen, under a "User HTML" mark, and
@@ -161,8 +162,8 @@ differences in wording or help links are left out here.
 - **The notification settings have no line for Notion's announcements and
   update emails.**
 - **Leafen runs no push service.** Browsers get Web Push; on an iPhone, add
-  Leafen to the Home Screen first. The phone apps check for new notices in the
-  background instead of receiving push
+  Leafen to the Home Screen first. The phone apps, once released, check for
+  new notices in the background instead of receiving push
   ([Desktop and phone apps](desktop-and-phone-apps.md)).
 
 ## Moving in and out

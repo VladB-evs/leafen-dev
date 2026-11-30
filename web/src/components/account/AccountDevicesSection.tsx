@@ -134,7 +134,7 @@ export function AccountDevicesSection({ session, security, notices, onClickCaptu
                   </span>
                 </td>
                 <td>{item.current ? t("deviceActiveNow") : formatLastUse(lastUse(item))}</td>
-                <td title={item.ip || undefined}>{item.country || t("unknownLocation")}</td>
+                <td title={item.ip || undefined}>{item.addressHidden ? t("locationHidden") : item.country || t("unknownLocation")}</td>
                 <td>
                   {item.current ? null : (
                     <button type="button" className={devices.rowButton} onClick={() => void security.revokeSession(item)}

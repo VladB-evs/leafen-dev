@@ -13,6 +13,7 @@ var (
 	workspaceImportCSVNumberPattern     = regexp.MustCompile(`^[-+]?(?:\d+|\d*\.\d+)$`)
 	workspaceImportCSVPercentPattern    = regexp.MustCompile(`^(?:\d+|\d*\.\d+)%$`)
 	workspaceImportCSVDigitsPattern     = regexp.MustCompile(`^\d+$`)
+	workspaceImportCSVCurrencyPattern   = regexp.MustCompile(`^([+-]?)(?:[A-Z]{0,3}\p{Sc}|[A-Z]{3}[ \x{00a0}])\s*([+-]?)(\d.*)$`)
 	workspaceImportCSVKoreanDatePattern = regexp.MustCompile(`^(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일?$`)
 	workspaceImportCSVYMDPattern        = regexp.MustCompile(`^(\d{4})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})$`)
 	workspaceImportCSVUSDatePattern     = regexp.MustCompile(`^(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{2,4})$`)
@@ -34,8 +35,9 @@ var (
 // a percent without a sign, with no thousands commas — a column of percents
 // shown as percents; then a checkbox, an email, a URL (with a scheme or a bare
 // domain) or a date (workspaceImportCSVDateTime) when every value reads as
-// one; else text. The CSV window infers its columns itself, with a looser
-// rule (csvImportModel.ts), and sends the types it chose.
+// one; else text. An export's files property comes before these
+// (workspace_import_csv_files.go). The CSV window infers its columns itself,
+// with a looser rule (csvImportModel.ts), and sends the types it chose.
 func inferWorkspaceImportCSVType(values []string) (string, string) {
 	if len(values) == 0 {
 		return graphValueTypeRichText, ""
@@ -49,6 +51,8 @@ func inferWorkspaceImportCSVType(values []string) (string, string) {
 		return true
 	}
 	switch {
+	case workspaceImportCSVFilesColumn(values):
+		return graphValueTypeFiles, ""
 	case every(workspaceImportCSVPercentPattern.MatchString):
 		return graphValueTypeNumber, "percent"
 	case every(func(value string) bool {
@@ -71,9 +75,20 @@ func inferWorkspaceImportCSVType(values []string) (string, string) {
 
 // parseWorkspaceImportCSVNumber reads a cell's number: an optional sign,
 // digits and a point, its commas left out, a percent its number ("12%" is 12,
-// as Notion's CSV window keeps it, seen 2026-11-12).
+// as Notion's CSV window keeps it, seen 2026-11-12), in any script's digits
+// (asciiDigitsText); and a currency as a readable export writes one, its
+// sign or code before it ("₩19,500", "-US$12.50", "SGD 1,234.50",
+// "₿-1,234.567", workspace_export_document_numbers.go), which Notion's merge
+// leaves empty (seen 2026-11-29).
 func parseWorkspaceImportCSVNumber(value string) (float64, bool) {
-	normalized := strings.TrimSuffix(strings.ReplaceAll(strings.TrimSpace(value), ",", ""), "%")
+	normalized := strings.TrimSpace(asciiDigitsText(value))
+	if match := workspaceImportCSVCurrencyPattern.FindStringSubmatch(normalized); match != nil {
+		if match[1] != "" && match[2] != "" {
+			return 0, false
+		}
+		normalized = match[1] + match[2] + match[3]
+	}
+	normalized = strings.TrimSuffix(strings.ReplaceAll(normalized, ",", ""), "%")
 	if !workspaceImportCSVNumberPattern.MatchString(normalized) {
 		return 0, false
 	}

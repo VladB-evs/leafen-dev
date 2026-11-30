@@ -9,6 +9,7 @@ import { pushRoute, replaceRoute } from "@/lib/router";
 import { onWindowReturn } from "@/lib/windowReturn";
 import styles from "./PageNoAccess.module.css";
 import { pageMarkSource } from "@/lib/pageMark";
+import { nameInitial } from "@/lib/nameInitial";
 
 /**
  * A screen that takes the whole window: what is behind it takes no focus and
@@ -116,7 +117,7 @@ export function PageNoAccess({ pageId, workspaceName, appSlug, account, onAddAcc
           <button type="button" className={`${styles.request} ${styles.back}`} onClick={() => replaceRoute("/")}>{t("noAccessBackToContent")}</button>
         </div>
       ) : <div className={styles.card} role="status">
-        <span className={styles.mark} aria-hidden="true">{workspaceName.trim().slice(0, 1)}</span>
+        <span className={styles.mark} aria-hidden="true">{nameInitial(workspaceName, { asWritten: true })}</span>
         {/* The workspace's name alone is bold, as Notion's title (seen 2026-11-13: 600 over 400). */}
         <h1 className={styles.noAccessTitle}><Trans t={t} i18nKey="noAccessTitle" values={{ workspace: workspaceName }}
           components={{ name: <span className={styles.workspaceName} /> }} /></h1>

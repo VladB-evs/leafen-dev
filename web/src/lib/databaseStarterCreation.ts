@@ -19,9 +19,20 @@ import type { Page, Session } from "@/types";
 import { errorField } from "@/lib/errorField";
 
 export type DatabaseStarterCreationChoice = { kind: "template"; selection: DatabaseStarterSelection } | { kind: "source"; source: DatabaseContainerSource };
-export type AddRootPageDetails = { teamspaceId?: string; title?: string; databaseChoice?: DatabaseStarterCreationChoice };
+export type AddRootPageDetails = { teamspaceId?: string; title?: string; databaseChoice?: DatabaseStarterCreationChoice; atEnd?: boolean };
 /** What a page the server holds starts as on the server: a template's or a source's database, or a view's (a form's). */
 export type PageDatabaseChoice = DatabaseStarterCreationChoice | { kind: "view"; view: FullPageDatabaseStart };
+
+/**
+ * Whether a database started on a page of the person's puts the page as it was in the trash
+ * (`replacesPage`, database_start_page_trash.go): Notion's start window's "빈 데이터베이스" and an existing
+ * source make their database where the page stood and move the page to the trash, while a template, the form
+ * and the start bar's views turn the page itself into the database, nothing going to the trash (seen
+ * 2026-11-29 in Chrome, each twice: the page's ID a database through the API, or in the trash).
+ */
+export function databaseStartTrashesPage(choice: PageDatabaseChoice) {
+  return choice.kind === "source" || (choice.kind === "view" && choice.view === "blank");
+}
 
 export async function startCreatedDatabasePage(session: Session, page: Page, choice?: DatabaseStarterCreationChoice) {
   if (!choice) return startFullPageDatabase(session, page.id, page.title, [], "blank");
@@ -37,8 +48,9 @@ export async function startCreatedDatabasePage(session: Session, page: Page, cho
  * more on it, the name kept, where the database failed and a new page went
  * to the trash (2026-11-13). Sent from the outbox, it goes under the kept
  * change's ID (`mutationId`, databaseStartKept.ts). Started on a page of
- * the person's (`replacesPage`), the database takes the page's place and the
- * page as it was goes to the trash, as Notion's (database_start_page_trash.go).
+ * the person's (`replacesPage`), a template's database is the page itself,
+ * under the template's icon (database_starter.go), and a source's takes the
+ * page's place, the page as it was going to the trash (databaseStartTrashesPage).
  * One sent as the page goes, with no time to read the page, goes as the
  * server holds it (`asHeld`, content_graph_as_held.go).
  */

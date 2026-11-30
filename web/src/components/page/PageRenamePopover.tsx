@@ -35,12 +35,13 @@ export function renamePopoverAt(trigger: Element | null | undefined): { top: num
 
 /**
  * Where it opens from the menu a right click opened, as Notion's (seen
- * 2026-10-27): its top left 2px right of the pointer and 11px under it,
- * kept inside the window (its top right 2px left of it, read from the right).
+ * 2026-11-30 in Chrome at 1440, a pinned sidebar and a folded one: under a
+ * 1px mark at the pointer, 4px below it): its top left at the pointer, 5px
+ * under it, kept inside the window (its top right there, read from the right).
  */
 export function renamePopoverAtPoint(point: { x: number; y: number }): { top: number; left: number } {
-  const rtl = readsRightToLeft(), top = Math.round(point.y + 11);
-  return { top: Math.min(top, window.innerHeight - 48), left: startingAt(point.x + (rtl ? -2 : 2), rtl) };
+  const rtl = readsRightToLeft(), top = Math.round(point.y + 5);
+  return { top: Math.min(top, window.innerHeight - 48), left: startingAt(point.x, rtl) };
 }
 
 /**

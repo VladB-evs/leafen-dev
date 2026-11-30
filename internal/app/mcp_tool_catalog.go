@@ -87,8 +87,9 @@ func registerMCPCatalogTool(server *mcp.Server, app core.App, readOnly *mcp.Tool
 		if err != nil {
 			return nil, leafenMCPCatalogOutput{}, err
 		}
+		// Each database is listed as the person may read its page (readMCPCatalog).
 		workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
-			WorkspaceID: input.WorkspaceID, AllowImplicit: true,
+			WorkspaceID: input.WorkspaceID, AllowImplicit: true, PageChecked: true,
 		}, permissionWorkspaceRead)
 		if err != nil {
 			return nil, leafenMCPCatalogOutput{}, err

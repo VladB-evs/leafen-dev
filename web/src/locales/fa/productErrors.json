@@ -14,6 +14,14 @@
         "stateCheckAction": "پیش از تلاش دوباره، فهرست ایمیل‌ها را به‌روزرسانی کنید و پیام تأیید را بررسی کنید."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "ذخیره زبان حساب",
+        "deniedEffect": "زبان شما ذخیره نشد.",
+        "uncertainEffect": "Leafen نتوانست تأیید کند که زبان شما ذخیره شده است یا نه.",
+        "stateCheckAction": "دوباره روی «ادامه» کلیک کنید."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "بارگذاری تنظیمات اعلان",
@@ -665,7 +673,7 @@
     "setupCodeMissing": "کد راه‌اندازی را وارد کنید.",
     "setupCodeMissingNext": "با باز کردن پیوند راه‌اندازی‌ای که سرور چاپ کرده، این فیلد پر می‌شود؛ کدی که سرور با آن راه‌اندازی شده هم کار می‌کند.",
     "sessionCapacity": "این حساب به سقف تعداد دستگاه‌های خود رسیده است.",
-    "sessionCapacityNext": "در تنظیمات → حساب → دستگاه‌ها، از دستگاهی که دیگر استفاده نمی‌کنید خارج شوید، سپس دوباره امتحان کنید.",
+    "sessionCapacityNext": "در تنظیمات ← حساب ← دستگاه‌ها، از دستگاهی که دیگر استفاده نمی‌کنید خارج شوید، سپس دوباره امتحان کنید.",
     "signInEnded": "این درخواست ورود پایان یافته است: زمان آن به پایان رسیده یا کد چند بار اشتباه وارد شده است.",
     "signInEndedNext": "دوباره با ایمیل و رمز عبور خود وارد شوید.",
     "emailNotVerified": "ایمیل این حساب هنوز تأیید نشده است.",
@@ -677,6 +685,10 @@
     "reference": "مرجع"
   },
   "meanings": {
+    "addressNotLeafen": "این آدرس اکنون به Leafen نمی‌رسد: چیز دیگری به‌جای آن پاسخ داده است.",
+    "temporaryAddressAskNew": "آدرسی موقت است که هر بار Leafen دوباره راه‌اندازی می‌شود تغییر می‌کند. آدرس جدید را از یک مدیر بخواهید.",
+    "askLeafenAddressNow": "آدرس را بررسی کنید یا از یک مدیر بپرسید آیا آدرس Leafen تغییر کرده است.",
+    "safeRetryAtLeafenAddress": "چیزی به Leafen نرسید، پس انجام دوباره آن در آدرس Leafen بی‌خطر است.",
     "samlAccountCreationOff": "این سازمان هنگام ورود شرکت حساب جدیدی ایجاد نمی‌کند.",
     "samlAccountCreationOffNext": "از مدیر سازمان خود بخواهید شما را دعوت کند.",
     "samlRetryAfterInvite": "پس از دریافت دعوت، دوباره وارد شوید.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "پوشهٔ داده را به دیسک بزرگ‌تری منتقل کنید.",
     "railwayVolumeAlmostFull": "ولوم Railway سرور تقریباً پر شده است.",
     "railwayVolumeTooSmall": "ولوم Railway سرور برای نگهداری این مورد بسیار کوچک است.",
-    "growRailwayVolume": "در Railway، ولوم سرویس Leafen را باز کنید و Live Resize را انتخاب کنید. ولوم‌ها در طرح‌های Hobby و Pro رشد می‌کنند؛ ولوم طرح Trial یا Free روی 0.5 GB می‌ماند.",
+    "growRailwayVolume": "در پروژه Railway، والیوم متصل به سرویس را باز کنید و Live Resize را انتخاب کنید. والیوم‌ها در طرح‌های Hobby و Pro بزرگ می‌شوند؛ والیوم طرح Trial یا Free روی 0.5 GB می‌ماند.",
     "readDoesNotChangeSavedData": "این خواندن داده‌های ذخیره‌شده را تغییر نمی‌دهد، بنابراین تلاش دوباره ایمن است.",
     "reloadCurrentBackupBeforeChoosingAnother": "پیش از انتخاب اقدام دیگر، نسخه پشتیبان فعلی را دوباره بارگذاری کنید.",
     "reloadCurrentBackupStateBeforeContinuing": "پیش از ادامه، وضعیت نسخه پشتیبان فعلی را دوباره بارگذاری کنید.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "نمی‌توان موارد را بین فضای کاری‌ها جابه‌جا یا پیوند کرد.",
     "makeItAnewInThatWorkspace": "آن را در آن فضای کاری ایجاد کنید و محتوایش را کپی کنید. کل صفحه از «انتقال به» و با انتخاب فضای کاری، به آنجا منتقل یا کپی می‌شود.",
     "otherWorkspaceRefusedAgain": "تلاش دوباره به همان دلیل رد می‌شود.",
+    "destinationReadOnly": "صفحه‌ای که قرار است به آن منتقل شود فقط امکان مشاهده یا نظر دادن می‌دهد، بنابراین قابل ویرایش نیست.",
+    "chooseEditablePlaceOrAskEdit": "مکانی را انتخاب کنید که می‌توانید ویرایشش کنید، یا دسترسی ویرایش آن صفحه را درخواست کنید.",
+    "destinationReadOnlyRefusedAgain": "تا زمانی که امکان ویرایش آن صفحه را نداشته باشید، تلاش دوباره رد می‌شود.",
     "signInEndedForThisBrowser": "ورود این مرورگر منقضی شده یا پایان یافته است.",
     "signInEndedForThisApp": "ورود این برنامه منقضی شده یا پایان یافته است.",
     "signInAgainToContinue": "برای ادامه دوباره وارد شوید.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "صفحهٔ موجود در سطل زباله تا بازیابی نشود قابل تغییر نیست.",
     "restorePageThenTryAgain": "صفحه را از سطل زباله بازیابی کنید، سپس دوباره تلاش کنید.",
     "tryAgainOnceRestored": "تا زمانی که صفحه بازیابی نشود، تلاش دوباره کارساز نیست.",
+    "databaseItemInTrashCantChange": "یک مورد پایگاهداده که در زبالهدان است، تا بازیابی نشود قابل تغییر نیست.",
+    "restoreDatabaseItemThenTryAgain": "مورد را از زبالهدان بازیابی کنید، سپس دوباره تلاش کنید.",
+    "tryAgainOnceDatabaseItemRestored": "تا زمانی که مورد بازیابی نشود، تلاش دوباره نتیجهای نمیدهد.",
     "optionNameHasComma": "نام یک گزینه نمی‌تواند شامل ویرگول (,) باشد.",
     "takeCommaOutOrSplitOption": "ویرگول را بردارید یا آن را به دو گزینه تبدیل کنید.",
     "optionRefusedUntilRenamed": "پس از تغییر نام، دوباره تلاش کنید.",

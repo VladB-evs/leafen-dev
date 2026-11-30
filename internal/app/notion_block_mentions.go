@@ -421,11 +421,15 @@ func (preparation *notionMentionPreparation) databaseContainerID(databaseID stri
 	return databaseID, found && database.WorkspaceID == preparation.current.Workspace.WorkspaceID, nil
 }
 
+// loadNotionMentionUser reads the person a mention names in the workspace,
+// one kept by their public ID too (personMentionUserID); false for no one of
+// its people.
 func loadNotionMentionUser(
 	app core.App,
 	workspaceID string,
 	userID string,
 ) (storedNotionDirectoryUser, bool, error) {
+	userID = personMentionUserID(userID)
 	rows := []storedNotionDirectoryUser{}
 	err := app.DB().NewQuery(`
 		SELECT [[user]].[[id]], [[user]].[[name]],

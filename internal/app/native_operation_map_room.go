@@ -32,13 +32,7 @@ func nativeOperationsMapLongest() (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	held := map[string]int{}
-	for _, entry := range data.Operations {
-		held[entry.Group]++
-	}
-	for _, entry := range data.Tools {
-		held[entry.Group]++
-	}
+	held := nativeOperationGroupsHeld(data)
 	output := leafenMCPOperationsOutput{Next: nativeOperationsMapNext}
 	for _, group := range data.Groups {
 		output.Groups = append(output.Groups, leafenMCPOperationGroup{Name: group.Name, About: nativeOperationGroupAbout(group, false),

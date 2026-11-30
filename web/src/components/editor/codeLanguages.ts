@@ -86,6 +86,23 @@ function sortedCodeLanguages(text: (key: string) => string) {
   return options;
 }
 
+/**
+ * How well a language answers the language list's search, as Notion's list
+ * ranks them (seen 2026-11-29 on a synthetic page, the words typed in its
+ * field): the one named so first ("r": R, Enter choosing it), then those
+ * whose name and stored value both start so, then those either does ("c":
+ * Rocq, stored as "coq", after CSS; "r": after Rust), then the rest holding
+ * the words; in the list's order within each, 0 for none. Matched by name
+ * alone, "r" listed R last and Enter chose Arduino.
+ */
+export function codeLanguageSearchRank(option: { value: string; label: string }, query: string) {
+  const words = query.trim().toLocaleLowerCase(), label = option.label.toLocaleLowerCase(), value = option.value.toLocaleLowerCase();
+  if (!words) return 1;
+  if (label === words || value === words) return 4;
+  const starts = Number(label.startsWith(words)) + Number(value.startsWith(words));
+  return starts ? 1 + starts : label.includes(words) || value.includes(words) ? 1 : 0;
+}
+
 /** The name a code block shows for a stored language, plain text for none. */
 export function codeLanguageName(text: (key: string) => string, value: string) {
   const stored = value || PLAIN_TEXT_CODE_LANGUAGE;

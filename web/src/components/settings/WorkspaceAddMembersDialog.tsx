@@ -3,6 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { focusOpenedField } from "@/components/editor/openedFieldCaret";
 import { useTranslation } from "react-i18next";
+import { activeDateLocale } from "@/lib/i18n";
 import { api } from "@/api";
 import { useSidebarLayout } from "@/components/shell/AppShell";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
@@ -168,7 +169,7 @@ export function WorkspaceAddMembersDialog({
       .filter((other) => other.trim().toLowerCase() === name.trim().toLowerCase()).length > 1;
     const joined = (at: string) => {
       const date = new Date(at);
-      return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(i18n.language);
+      return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(activeDateLocale());
     };
     const byName: Suggestion[] = candidates.filter((candidate) => !chosenPeople.some((picked) => picked.userId === candidate.userId))
       .map((candidate) => ({

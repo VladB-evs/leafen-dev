@@ -35,6 +35,8 @@
     "serviceToken": "ਐਕਸੈਸ ਟੋਕਨ",
     "servicePassword": "ਪਾਸਵਰਡ",
     "serviceKeyValue": "API ਕੁੰਜੀ",
-    "temporaryPassword": "ਅਸਥਾਈ ਪਾਸਵਰਡ"
+    "temporaryPassword": "ਅਸਥਾਈ ਪਾਸਵਰਡ",
+    "firstLink": "ਪਾਸਵਰਡ ਚੁਣਨ ਲਈ ਲਿੰਕ",
+    "firstLinkCode": "ਲਿੰਕ ਦਾ ਕੋਡ"
   }
 }

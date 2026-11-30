@@ -42,7 +42,8 @@ func mcpConsentStagingWorkspaces(app core.App, rows []storedBootstrapWorkspace) 
 }
 
 // userKeyChoosableWorkspaces are the person's workspaces, as their list
-// shows them and in its order, that a key for all of them names
+// shows them and in its order, then a guest's places their agent reaches,
+// that a key for all of them names
 // (userKeyPersonWorkspaces): what `leafen connect` and a connection asked
 // for by code reach when no workspace is named.
 func userKeyChoosableWorkspaces(app core.App, personID string) ([]storedBootstrapWorkspace, error) {
@@ -63,9 +64,29 @@ func userKeyChoosableWorkspaces(app core.App, personID string) ([]storedBootstra
 			}
 		}
 		if done || len(rows) == 0 {
-			return own, nil
+			// Then the places a guest's agent of theirs reaches, as a guest.
+			guest, err := agentGuestWorkspaces(app, personID)
+			for _, row := range guest {
+				if slices.Contains(ids, row.ID) {
+					own = append(own, row)
+				}
+			}
+			return own, err
 		}
 		last := rows[len(rows)-1]
 		cursor = bootstrapCursor{WorkspaceCreated: last.Created, WorkspaceID: last.ID}
 	}
+}
+
+// loadMCPConsentWorkspaces is a window of the workspaces the consent screen
+// lists: the person's own and member ones (loadBootstrapWorkspaces), and
+// after the last of them the places a guest's agent of theirs reaches
+// (agentGuestWorkspaces), where it does what they can as a guest.
+func loadMCPConsentWorkspaces(app core.App, personID string, cursor bootstrapCursor, limit int) ([]storedBootstrapWorkspace, bool, error) {
+	rows, done, err := loadBootstrapWorkspaces(app, personID, cursor, limit)
+	if err != nil || !done {
+		return rows, done, err
+	}
+	guest, err := agentGuestWorkspaces(app, personID)
+	return append(rows, guest...), done, err
 }

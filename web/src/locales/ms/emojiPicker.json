@@ -78,6 +78,12 @@
     "added": "{{name}} telah ditambahkan ke ruang kerja anda",
     "addToLibrary": "Tambahkan ke pustaka emoji ruang kerja",
     "back": "Kembali",
+    "link": {
+      "or": "atau",
+      "placeholder": "Tampal pautan imej…",
+      "next": "Seterusnya",
+      "noImage": "Tiada imej ditemui pada pautan ini."
+    },
     "pasteHint": "atau {{mod}}+V untuk menampal imej atau pautan",
     "pasteLinkHint": "Tampal pautan imej dengan {{mod}}+V",
     "add": {

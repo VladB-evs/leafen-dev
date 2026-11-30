@@ -10,6 +10,7 @@ import type { Session } from "@/types";
 import { PropertyTypeIcon } from "./database/PropertyTypeIcon";
 import { ActivityViewIcon } from "./updates/ActivityViewIcon";
 import { untitledActivityName } from "./updates/activityNames";
+import { koreanActorSubject } from "@/lib/koreanParticles";
 
 import styles from "./PageAnalyticsPanel.module.css";
 
@@ -23,11 +24,10 @@ const entities = new Set(["page", "view", "property", "dataSource"]);
 /**
  * One of a database's own updates, as Notion's updates tab for an inline
  * database opened alone says it (seen 2026-11-11): a row made (with a stop),
- * a view made in the database by someone (no stop; the reader's own named
- * "본인" before "님", as its language file has one line for all, seen on a
- * wiki's 2026-11-17), a property made (with a stop) and the database itself
- * made, as a "컬렉션" (with a stop), after who did it, as a page's
- * updates name them; a row's edit shows its title under it. A row's update
+ * a view made in the database by someone (no stop), a property made (with a
+ * stop) and the database itself made, as a "컬렉션" (with a stop), after who
+ * did it, as a page's updates name them; a row's edit shows its title under
+ * it. A row's update
  * sits under the database, a view's under its page, and a property's or the
  * database's own has no place (`place`).
  */
@@ -48,6 +48,7 @@ export function databaseActivityHead({ item, database, databaseHref, titleLabel,
   const integration = item.integrationsOnly ? (item.integrations ?? []).join(", ") : "";
   const name = integration || (self ? t("updates.database.self") : profiles.get(item.actorId)?.displayName || t("updates.someone"));
   const alone = Boolean(integration) || app;
+  const subject = koreanActorSubject(alone ? "service" : self ? "reader" : profiles.get(item.actorId)?.displayName ? "person" : "unnamed");
   const entity = entities.has(item.entityType) ? item.entityType : "page";
   // An unnamed view is called its layout, a property its type (activityNames.ts).
   const title = item.name.trim() || untitledActivityName(entity, item.kind);
@@ -65,7 +66,7 @@ export function databaseActivityHead({ item, database, databaseHref, titleLabel,
     summary: (
       <p className={styles.updateSummary}>
         <Trans t={t} i18nKey={`updates.database.${entity}`}
-          values={{ name, honorific: self || alone ? "" : t("updates.database.honorific", { defaultValue: "" }), title,
+          values={{ name, subject, title,
             database: database.trim() || untitledPageDisplayTitle({ kind: "database" }), verb: t(`updates.database.verbs.${verbOf[item.action] ?? "edit"}`) }}
           components={{ actor: self ? <span /> : <strong className={styles.updateWho} />, icon,
             item: <a href={href} className={styles.updatePageLink} onClick={onFollow} />,

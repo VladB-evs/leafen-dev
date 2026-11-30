@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Ba za a iya matsar da block a nan ba",
   "copyViewLink": "Kwafi hanyar haɗi zuwa kallo",
   "deletedBlock": "An goge tubali 1",
-  "deletedBlocks": "An goge tubalai {{count}}",
+  "deletedBlocks_one": "An share toshe {{count}}",
+  "deletedBlocks_other": "An share toshe {{count}}",
   "duplicateView": "Kwafi kallo",
   "editIcon": "Gyara alama",
   "editLayout": "Gyara shimfida",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Bayanin hoto",
     "closePreview": "Rufe kallon hoto",
+    "closeKey": "esc",
     "editLink": "Gyara hanyar haɗi",
     "invalidLink": "Manna ingantaccen haɗin hoto.",
     "preview": "Kallon hoto",
@@ -164,7 +166,11 @@
     "cropFailed": "An kasa yanke hoton. An kiyaye hoton na yanzu.",
     "loadFailed": "Hoton ya kasa lodawa.",
     "notFound": "Fayil ɗin hoton ya ɓace.",
-    "failedAt": "{{host}} (Kuskure {{status}})"
+    "failedAt": "{{host}} (Kuskure {{status}})",
+    "back": "Baya",
+    "next": "Gaba",
+    "place_one": "{{position}} cikin {{count}}",
+    "place_other": "{{position}} cikin {{count}}"
   },
   "media": {
     "audioCaption": "Bayanin sauti",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Buɗe {{fileName}} a cikin {{app}}",
     "previewNamed": "Duba {{fileName}}",
     "previewDownload": "Zazzage",
+    "previewDownloadDocument": "Sauke fayil",
     "previewFailed": "Ba za a iya duba wannan takarda a nan ba. Zazzage ta don buɗe ta.",
     "previewUnavailable": "An kasa loda dubawa",
     "previewUnavailableReason": "Wannan fayil ɗin bai loda ba saboda kuskure.",
@@ -228,6 +235,7 @@
     "previewAdded": "An ƙara shi zuwa shafin",
     "previewAddFailed": "An kasa ƙara shi zuwa wannan shafin",
     "previewAddNoAccess": "An kasa ƙara shi: ba za a iya gyara wannan shafin ba",
+    "previewAddLocked": "Ba a iya ƙara shi ba: an kulle wannan shafin. Da farko ka buɗe shi daga “An kulle” a saman shafin.",
     "previewCurrentPage": "Shafin yanzu",
     "previewNoPages": "Babu sakamako",
     "previewNewPrivatePage": "Sabon shafi na sirri",

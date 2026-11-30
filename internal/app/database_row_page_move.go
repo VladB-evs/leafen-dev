@@ -1,8 +1,6 @@
 package app
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"strings"
@@ -13,19 +11,21 @@ import (
 
 // Moving a row to another database of its page keeps every stored value the
 // target can hold. The title always moves; any other value moves to the
-// target property with the same name and type. Select and multi-select values
-// move by option name, adding an option the target lacks with its color;
-// status values move by option name; relations move only between properties
-// that relate to the same database. A value whose property the target lacks
-// brings that property along, by its name, type and settings, as Notion's
-// move adds it to the target database (seen 2026-10-31); a relation, or a
-// name the target gives another type, can't come, and the mover sees those
-// values before they are dropped. The row leaves its parent item, its
-// sub-items stay behind as top-level rows, its dependency edges end, and rows
-// that related to it through the old database let it go: one-way relations
-// and two-way ones within the data source in the move itself, two-way ones
-// to other data sources through the relation pair runner. A unique
-// ID belongs to its database and is not carried.
+// target property of its type named as its own, or so with a number after it
+// (database_row_page_move_names.go). Select and multi-select values move by
+// option name, adding an option the target lacks with its color; status
+// values move by option name; relations move only between properties that
+// relate to the same database. A value whose property the target lacks
+// brings that property along, by its type and settings, as Notion's move adds
+// it to the target database (seen 2026-10-31), under its name or, where the
+// target gives the name another type, the name with a number after it (seen
+// 2026-11-29). A relation the target can't hold waits for the row's return to
+// the database it left (database_row_page_move_kept.go); what still can't
+// come the mover sees before it is dropped. The row leaves its parent item,
+// its sub-items go with it under their own, its dependency edges end, and the
+// relations naming it keep it, hidden while it is away
+// (database_row_page_move_plan.go). A unique ID belongs to its database and
+// is not carried.
 
 var errDatabaseRowPageMoveDropsValues = errors.New(errorCodeDatabaseRowPageMoveDropsValues)
 
@@ -59,6 +59,10 @@ type databaseRowPageMoveValues struct {
 	Added []graphProperty
 	// Sources are each row's stored cells, which leave the source with it.
 	Sources map[string][]string
+	// Kept are each row's cells the move keeps for its return to the source
+	// (database_row_page_move_kept.go).
+	Kept    map[string][]storedGraphRowValue
+	place   map[string]struct{}
 	TitleID string
 }
 
@@ -66,6 +70,8 @@ type databaseRowPageMoveOptions struct {
 	options []map[string]any
 	byName  map[string]string
 	added   bool
+	// held: the database's lock keeps the move from adding options.
+	held bool
 }
 
 func newDatabaseRowPageMoveOptions(configJSON string) *databaseRowPageMoveOptions {
@@ -89,7 +95,7 @@ func newDatabaseRowPageMoveOptions(configJSON string) *databaseRowPageMoveOption
 // property may, however many options it has; an empty ID means the target
 // cannot hold the value.
 func (options *databaseRowPageMoveOptions) option(name, color string, add bool) string {
-	if id := options.byName[name]; id != "" || !add {
+	if id := options.byName[name]; id != "" || !add || options.held {
 		return id
 	}
 	if name == "" {
@@ -157,7 +163,9 @@ func databaseRowPageMoveValueEmpty(raw json.RawMessage) bool {
 
 // planDatabaseRowPageMoveValues maps the cells of the moved rows onto the
 // target data source, on the rows' container page or another page of their
-// workspace. Options added for one row serve the rows after it.
+// workspace. Options added for one row serve the rows after it. A target
+// locked for the rows' mover takes no new property or option
+// (database_move_lock.go).
 func planDatabaseRowPageMoveValues(
 	app core.App,
 	authority databaseRowPageAuthority,
@@ -207,6 +215,10 @@ func planDatabaseRowPageMoveValues(
 		return result, err
 	}
 	result.TitleID = targetTitle.ID
+	held, err := authority.mover.heldFrom(app, targetPageID, targetDataSourceID)
+	if err != nil {
+		return result, err
+	}
 	stored, err := loadGraphRowValues(app, authority.OwnerID, authority.ContainerPageID, rowIDs)
 	if err != nil {
 		return result, err
@@ -221,6 +233,7 @@ func planDatabaseRowPageMoveValues(
 	}
 	targetOptions := map[string]*databaseRowPageMoveOptions{}
 	dropped := map[string]struct{}{}
+	chosen := databaseRowPageMoveTargets(sourceProperties, targetProperties, sourceTitle.ID, targetTitle.ID)
 	for _, rowID := range rowIDs {
 		values := map[string]graphRowValue{}
 		cells := cellsByRow[rowID]
@@ -239,11 +252,11 @@ func planDatabaseRowPageMoveValues(
 			}
 			target, found := targetTitle, source.ID == sourceTitle.ID
 			if !found {
-				target, found = databaseRowPageMoveTarget(source, targetProperties, targetTitle.ID)
+				target, found = chosen[source.ID]
 			}
-			if !found {
+			if !found && !held {
 				var added *graphProperty
-				if added, err = databaseRowPageMoveAddedProperty(source, targetProperties, targetDataSourceID); err != nil {
+				if added, err = databaseRowPageMoveAddedProperty(app, source, targetProperties, targetDataSourceID); err != nil {
 					return result, err
 				}
 				if added != nil {
@@ -252,14 +265,19 @@ func planDatabaseRowPageMoveValues(
 						ID: added.ID, Type: added.Type, Name: added.Name, Config: string(added.Config), Position: added.Position,
 					}
 					targetProperties, found = append(targetProperties, target), true
+					chosen[source.ID] = target
 				}
+			}
+			if !found && (result.keepsMovedRelation(app, authority.DataSourceID, rowID, source, cell) ||
+				result.keepsForLock(held, false, rowID, source, cell)) {
+				continue
 			}
 			complete := false
 			if found {
 				options := targetOptions[target.ID]
 				if options == nil {
 					options = newDatabaseRowPageMoveOptions(target.Config)
-					targetOptions[target.ID] = options
+					options.held, targetOptions[target.ID] = held, options
 				}
 				var carried json.RawMessage
 				carried, complete, err = databaseRowPageMoveValue(
@@ -267,6 +285,10 @@ func planDatabaseRowPageMoveValues(
 				)
 				if err != nil {
 					return result, err
+				}
+				// A multi-select the lock lets only partly in waits whole for the row's return.
+				if held && !complete && source.Type == graphValueTypeMultiSelect {
+					carried = nil
 				}
 				if carried != nil {
 					value := graphRowValue{Type: target.Type, Value: carried}
@@ -278,12 +300,19 @@ func planDatabaseRowPageMoveValues(
 					values[target.ID] = value
 				}
 			}
+			if _, carried := values[target.ID]; found && !carried && (result.keepsMovedRelation(app, authority.DataSourceID, rowID, source, cell) ||
+				result.keepsForLock(held, true, rowID, source, cell)) {
+				continue
+			}
 			if _, named := dropped[source.ID]; !complete && !named {
 				dropped[source.ID] = struct{}{}
 				result.Dropped = append(result.Dropped, databaseRowPageMoveDroppedProperty{
 					PropertyID: source.ID, Name: source.Name, Type: source.Type,
 				})
 			}
+		}
+		if err := result.takeBack(app, rowID, targetDataSourceID, targetPageID, values); err != nil {
+			return result, err
 		}
 		if len(values) == 0 {
 			// A row write names at least one cell; an untitled row keeps no title.
@@ -353,57 +382,6 @@ func databaseRowPageMoveTreeOperations(
 		}})
 	}
 	return operations, nil
-}
-
-// databaseRowPageMoveAddedProperty is the property a target takes on for a
-// value it has nowhere to hold: the source's own, under an ID made from the
-// target and the source property, after the target's last. A relation, or a
-// name the target already gives another property, adds none.
-func databaseRowPageMoveAddedProperty(
-	source databaseRowPageProperty,
-	targets []databaseRowPageProperty,
-	targetDataSourceID string,
-) (*graphProperty, error) {
-	if source.Type == graphValueTypeRelation || source.Type == graphValueTypeTitle {
-		return nil, nil
-	}
-	name, tail := normalizedDatabaseRowPagePropertyName(source.Name), ""
-	for _, target := range targets {
-		if normalizedDatabaseRowPagePropertyName(target.Name) == name {
-			return nil, nil
-		}
-		if target.Position > tail {
-			tail = target.Position
-		}
-	}
-	position, err := databasePositionAfter(tail)
-	if err != nil {
-		return nil, err
-	}
-	config := json.RawMessage(source.Config)
-	if !json.Valid(config) {
-		config = json.RawMessage(`{}`)
-	}
-	digest := sha256.Sum256([]byte("leafen:moved-property\x00" + targetDataSourceID + "\x00" + source.ID))
-	return &graphProperty{
-		ID: "m" + hex.EncodeToString(digest[:])[:14], DataSourceID: targetDataSourceID, Type: source.Type,
-		Name: source.Name, Position: position, Config: config,
-	}, nil
-}
-
-func databaseRowPageMoveTarget(
-	source databaseRowPageProperty,
-	targets []databaseRowPageProperty,
-	targetTitleID string,
-) (databaseRowPageProperty, bool) {
-	name := normalizedDatabaseRowPagePropertyName(source.Name)
-	for _, target := range targets {
-		if target.ID != targetTitleID && target.Type == source.Type &&
-			normalizedDatabaseRowPagePropertyName(target.Name) == name {
-			return target, true
-		}
-	}
-	return databaseRowPageProperty{}, false
 }
 
 // databaseRowPageMoveValue returns the target cell for one source cell and

@@ -307,7 +307,7 @@ async function addDatabaseBlockRow(session: Session, pageId: string, workspaceId
     () => sendContentGraphChange(session, pageId, [{ kind: "upsertRow", row }], { signal }).then(() => true), () => {}, making.template);
   const made = madeFromTemplate(session, row.id, making);
   const shown = rowWithTemplateIcon(row, template?.template);
-  rowPageMadeHere(session, shown, current.properties, sourcePageId, workspaceId);
+  rowPageMadeHere(session, shown, current.properties, sourcePageId, workspaceId, current);
   // The page holding the database, open, shows it at once; its page opens over it.
   tellRowMadeHere(pageId, shown);
   void readDefaultTemplateWhenMade(session, sourcePageId, dataSourceId, made);

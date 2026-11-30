@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "මෙහිට බ්ලොකය ගෙන යා නොහැක",
   "copyViewLink": "දර්ශනයට සබැඳිය පිටපත් කරන්න",
   "deletedBlock": "බ්ලොක් 1ක් මකා දැමුණි",
-  "deletedBlocks": "බ්ලොක් {{count}}ක් මකා දැමුණි",
+  "deletedBlocks_one": "{{count}} බ්ලොකය මකා දමන ලදි",
+  "deletedBlocks_other": "{{count}} බ්ලොක් මකා දමන ලදි",
   "duplicateView": "දර්ශනය අනුපිටපත් කරන්න",
   "editIcon": "අයිකනය සංස්කරණය කරන්න",
   "editLayout": "පිරිසැලසුම සංස්කරණය කරන්න",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "රූප විස්තර පාඨය",
     "closePreview": "රූප පෙරදසුන වසන්න",
+    "closeKey": "Esc",
     "editLink": "සබැඳිය සංස්කරණය කරන්න",
     "invalidLink": "වලංගු රූප සබැඳියක් අලවන්න.",
     "preview": "රූප පෙරදසුන",
@@ -164,7 +166,11 @@
     "cropFailed": "රූපය කපන්න නොහැකි විය. දැනට ඇති රූපය එලෙසම තබා ඇත.",
     "loadFailed": "රූපය පූරණය කිරීමට නොහැකි විය.",
     "notFound": "රූප ගොනුව නොමැත.",
-    "failedAt": "{{host}} (දෝෂය {{status}})"
+    "failedAt": "{{host}} (දෝෂය {{status}})",
+    "back": "ආපසු",
+    "next": "ඊළඟ",
+    "place_one": "{{count}}න් {{position}}",
+    "place_other": "{{count}}න් {{position}}"
   },
   "media": {
     "audioCaption": "ශ්‍රව්‍ය විස්තර පාඨය",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{app}} තුළ {{fileName}} විවෘත කරන්න",
     "previewNamed": "{{fileName}} පෙරදසුන",
     "previewDownload": "බාගන්න",
+    "previewDownloadDocument": "ගොනුව බාගන්න",
     "previewFailed": "මෙම ලේඛනය මෙහි පෙරදසුන් කළ නොහැක. එය විවෘත කිරීමට බාගන්න.",
     "previewUnavailable": "පෙරදසුන පූරණය කළ නොහැක",
     "previewUnavailableReason": "දෝෂයක් හේතුවෙන් මෙම ගොනුව පූරණය නොවිණි.",
@@ -228,6 +235,7 @@
     "previewAdded": "පිටුවට එක් කර ඇත",
     "previewAddFailed": "එය එම පිටුවට එක් කළ නොහැක",
     "previewAddNoAccess": "එය එක් කළ නොහැක: ඔබට එම පිටුව සංස්කරණය කළ නොහැක",
+    "previewAddLocked": "එය එකතු කළ නොහැක: එම පිටුව අගුළු දමා ඇත. පළමුව පිටුවේ ඉහළින් ඇති “අගුළු දමා ඇත” වෙතින් අගුළු හරින්න.",
     "previewCurrentPage": "වත්මන් පිටුව",
     "previewNoPages": "ප්‍රතිඵල නැත",
     "previewNewPrivatePage": "නව පෞද්ගලික පිටුව",

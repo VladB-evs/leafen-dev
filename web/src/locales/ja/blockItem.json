@@ -4,7 +4,7 @@
   "cantMoveBlockHere": "ここにはブロックを移動できません",
   "copyViewLink": "ビューのリンクをコピー",
   "deletedBlock": "1件のブロックが削除されました",
-  "deletedBlocks": "{{count}}件のブロックが削除されました",
+  "deletedBlocks_other": "{{count}}件のブロックが削除されました",
   "duplicateView": "ビューを複製",
   "editIcon": "アイコンを編集",
   "editLayout": "レイアウトを編集",
@@ -128,6 +128,7 @@
   "image": {
     "caption": "画像のキャプション",
     "closePreview": "画像プレビューを閉じる",
+    "closeKey": "Esc",
     "editLink": "リンクを編集",
     "invalidLink": "有効な画像リンクを貼り付けてください。",
     "preview": "画像プレビュー",
@@ -160,7 +161,10 @@
     "cropFailed": "画像をトリミングできませんでした。現在の画像が保持されます。",
     "loadFailed": "画像を読み込めませんでした。",
     "notFound": "画像ファイルが見つかりません。",
-    "failedAt": "{{host}}（エラー {{status}}）"
+    "failedAt": "{{host}}（エラー {{status}}）",
+    "back": "戻る",
+    "next": "次へ",
+    "place_other": "{{position}}/{{count}}"
   },
   "media": {
     "audioCaption": "オーディオキャプション",
@@ -215,6 +219,7 @@
     "openNamedInApp": "{{app}}で{{fileName}}を開く",
     "previewNamed": "{{fileName}}のプレビュー",
     "previewDownload": "ダウンロード",
+    "previewDownloadDocument": "ファイルをダウンロードします",
     "previewFailed": "このドキュメントはここではプレビューできません。ダウンロードして開いてください。",
     "previewUnavailable": "プレビューを読み込めません",
     "previewUnavailableReason": "エラーが発生したため、このファイルを読み込めませんでした。",
@@ -224,6 +229,7 @@
     "previewAdded": "ページに追加しました",
     "previewAddFailed": "そのページに追加できませんでした",
     "previewAddNoAccess": "追加できませんでした。そのページを編集する権限がありません",
+    "previewAddLocked": "追加できませんでした。このページはロックされています。先にページ上部の「ロック」からロックを解除してください。",
     "previewCurrentPage": "現在のページ",
     "previewNoPages": "検索結果なし",
     "previewNewPrivatePage": "新規プライベートページ",

@@ -136,9 +136,10 @@ earlier versions you can look at and bring back
 
 ## For agents and the API
 
-- An agent connected over MCP acts as the person who connected it, inside the
-  workspaces that person chose for it, with that person's access. It never
-  sees more than the person.
+- An agent connected over MCP acts as the person who connected it, in all
+  that person's workspaces, with that person's access; an MCP token reaches
+  one workspace, with the pages and tools chosen on its page. It never sees
+  more than the person.
 - `notion-get-self` names the connection's person and workspaces;
   `leafen_list_workspaces` lists the workspaces it reaches.
 - Leafen's MCP and API call these things a page, a database, a

@@ -115,10 +115,10 @@
   "viewOptions": "Tùy chọn chế độ xem {{name}}",
   "moveView": "Di chuyển chế độ xem {{name}}",
   "selection": {
-    "count": "Đã chọn {{count}}",
-    "clear": "Bỏ chọn {{count}} mục đã chọn",
+    "count_other": "Đã chọn {{count}}",
+    "clear_other": "Bỏ chọn {{count}} mục đã chọn",
     "more": "Hành động khác cho các mục đã chọn",
-    "actions": "Hành động cho {{count}} mục đã chọn",
+    "actions_other": "Hành động cho {{count}} mục đã chọn",
     "removeRecent": "Xóa khỏi mục Gần đây",
     "copyLinks": "Sao chép liên kết đến tất cả",
     "couldntRemoveRecent": "Không thể xóa khỏi mục Gần đây",
@@ -166,6 +166,7 @@
     "choosePage": "Tìm kiếm trang...",
     "createFailed": "Không thể tạo tài liệu",
     "pageConflict": "Không thể tạo tài liệu trong trang đó",
+    "pageLocked": "Trang đó đã bị khóa nên không thể tạo tài liệu trong đó. Hãy mở khóa từ “Đã khóa” ở đầu trang trước.",
     "untitled": {
       "docx": "Tài liệu chưa có tiêu đề",
       "xlsx": "Bảng tính chưa có tiêu đề",

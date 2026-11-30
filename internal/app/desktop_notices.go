@@ -110,38 +110,11 @@ func readDesktopNotices(
 		if after < 0 {
 			continue
 		}
-		rows := []storedNotificationEmailItem{}
-		if err := app.DB().NewQuery(`
-			SELECT [[id]], [[kind]], [[activity_key]], [[page_id]], [[block_id]], [[comment_id]], [[actor_id]], [[title]], [[preview]],
-				[[preview_spans]], [[target]], [[occurred_at]], [[read_at]], [[archived_at]], [[actor_connection]]
-			FROM {{leafen_notifications}}
-			INDEXED BY [[idx_leafen_notifications_user_activity]]
-			WHERE [[workspace_id]] = {:workspaceId} AND [[user_id]] = {:userId}
-				AND [[occurred_at]] > {:after} AND [[occurred_at]] <= {:due}
-				AND [[personal]] = 1 AND [[read_at]] = 0 AND [[archived_at]] = 0 AND ` + notificationShownSQL("") + `
-			ORDER BY [[occurred_at]] DESC, [[id]] DESC
-			LIMIT {:limit}
-		`).Bind(dbx.Params{
-			"workspaceId": workspaceID, "userId": userID, "after": after, "due": due, "limit": desktopNoticeLimit,
-		}).All(&rows); err != nil {
-			return response, err
-		}
-		if len(rows) == 0 {
-			continue
-		}
-		notices := make([]notificationSubjectRef, 0, len(rows))
-		for _, row := range rows {
-			notices = append(notices, notificationSubjectRef{PageID: row.PageID, Target: row.Target})
-		}
-		open, err := shownNotificationSubjects(app, userID, workspaceID, notices)
+		opened, err := desktopNoticesOpen(app, userID, workspaceID, after, due)
 		if err != nil {
 			return response, err
 		}
-		for index, row := range rows {
-			if open[index] {
-				shown = append(shown, row)
-			}
-		}
+		shown = append(shown, opened...)
 	}
 	if len(shown) == 0 {
 		return response, nil
@@ -162,4 +135,56 @@ func readDesktopNotices(
 		})
 	}
 	return response, nil
+}
+
+// desktopNoticesOpen are a workspace's newest unread personal notices that
+// came after and up to due, at most desktopNoticeLimit of those whose
+// subject the person still opens: read a window at a time past the ones
+// they no longer open, which take no place of the rest.
+func desktopNoticesOpen(app core.App, userID, workspaceID string, after, due int64) ([]storedNotificationEmailItem, error) {
+	shown := []storedNotificationEmailItem{}
+	cursorAt, cursorID := int64(0), ""
+	for {
+		rows := []storedNotificationEmailItem{}
+		if err := app.DB().NewQuery(`
+			SELECT [[id]], [[kind]], [[activity_key]], [[page_id]], [[block_id]], [[comment_id]], [[actor_id]], [[title]], [[preview]],
+				[[preview_spans]], [[target]], [[occurred_at]], [[read_at]], [[archived_at]], [[actor_connection]]
+			FROM {{leafen_notifications}}
+			INDEXED BY [[idx_leafen_notifications_user_activity]]
+			WHERE [[workspace_id]] = {:workspaceId} AND [[user_id]] = {:userId}
+				AND [[occurred_at]] > {:after} AND [[occurred_at]] <= {:due}
+				AND ({:cursorId} = '' OR [[occurred_at]] < {:cursorAt} OR ([[occurred_at]] = {:cursorAt} AND [[id]] < {:cursorId}))
+				AND [[read_at]] = 0 AND [[archived_at]] = 0 AND ` + personInboxSQL("") + `
+			ORDER BY [[occurred_at]] DESC, [[id]] DESC
+			LIMIT {:limit}
+		`).Bind(dbx.Params{
+			"workspaceId": workspaceID, "userId": userID, "after": after, "due": due,
+			"cursorAt": cursorAt, "cursorId": cursorID, "limit": desktopNoticeLimit,
+		}).All(&rows); err != nil {
+			return nil, err
+		}
+		if len(rows) == 0 {
+			return shown, nil
+		}
+		notices := make([]notificationSubjectRef, 0, len(rows))
+		for _, row := range rows {
+			notices = append(notices, notificationSubjectRef{PageID: row.PageID, Target: row.Target})
+		}
+		open, err := shownNotificationSubjects(app, userID, workspaceID, notices)
+		if err != nil {
+			return nil, err
+		}
+		for index, row := range rows {
+			if open[index] {
+				if shown = append(shown, row); len(shown) == desktopNoticeLimit {
+					return shown, nil
+				}
+			}
+		}
+		if len(rows) < desktopNoticeLimit {
+			return shown, nil
+		}
+		last := rows[len(rows)-1]
+		cursorAt, cursorID = last.OccurredAt, last.ID
+	}
 }

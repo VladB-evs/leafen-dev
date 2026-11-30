@@ -31,7 +31,7 @@
     "donut": "Donat",
     "number": "Nombor"
   },
-  "dateRangeDays": "{{count}} hari",
+  "dateRangeDays_other": "{{count}} hari",
   "empty": "Kosong",
   "legend": "Legenda carta",
   "missingProperty": "sifat tersimpan",

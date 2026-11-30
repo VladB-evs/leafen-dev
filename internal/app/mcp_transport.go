@@ -116,7 +116,7 @@ func newMCPServer(app core.App, surface mcpToolSurface) *mcp.Server {
 	// starts, a call under another name is read by it, and the connection's
 	// workspace given to a tool that takes none is taken (mcp_tool_arguments.go).
 	server.AddReceivingMiddleware(mcpSharedArguments(checkedMCPToolArguments(server, surface)))
-	// A refusal that came bare gets its kind's reason (mcp_tool_errors.go).
+	// A refusal that came bare gets its kind's reason (mcp_tool_errors.go); its writes answer once their relations' other sides follow (database_relation_pair_settle.go).
 	server.AddReceivingMiddleware(mcpToolReasons(app))
 	server.AddReceivingMiddleware(mcpToolRequestWindows(app), mcpToolScopeGuard(app))
 	// The native endpoint's instructions also say which server this is and
@@ -136,9 +136,9 @@ func newMCPServer(app core.App, surface mcpToolSurface) *mcp.Server {
 		// An answer, leafen_call's of a tool too, carries its key's end as it nears (mcp_token_expiry_notice.go), never the person's notices.
 		server.AddReceivingMiddleware(mcpKeyEndInResponses(app))
 	}
-	// Outermost: a call that panics ends with an error, not the server (panic_guard.go); within it, each answer, leafen_call's
+	// Outermost: a call's answer kept for the one the server's stop cuts (mcp_answer_kept.go); a call that panics ends with an error, not the server (panic_guard.go); within it, each answer, leafen_call's
 	// of a tool too, names the workspaces it worked in (mcp_answer_workspaces.go), inside the answer (mcp_answer_notes.go).
-	server.AddReceivingMiddleware(mcpPanicGuard(app), mcpAnswerWorkspaces())
+	server.AddReceivingMiddleware(mcpToolAnswerKept(), mcpPanicGuard(app), mcpAnswerWorkspaces())
 	return server
 }
 

@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"slices"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -28,9 +29,11 @@ const pageDuplicationFileMappingBatch = 200
 
 // databaseOwnPageFileIDs are the files the own pages of a window of a
 // copy's database entities show: the bodies and covers of the rows a "row"
-// window names, and the bodies of the templates of the sources a
-// "data_source" window names.
-func databaseOwnPageFileIDs(app core.App, workspaceID, ownerID, kind string, ids []string) ([]string, error) {
+// window names, and the bodies of the templates not deleted of the sources a
+// "data_source" window names, a copy taking no deleted template
+// (copyDatabaseTemplates). Standing, for a published site's copy, those of
+// blocks outside suggestions alone.
+func databaseOwnPageFileIDs(app core.App, workspaceID, ownerID, kind string, ids []string, standing bool) ([]string, error) {
 	if len(ids) == 0 || kind != "row" && kind != "data_source" {
 		return nil, nil
 	}
@@ -45,6 +48,8 @@ func databaseOwnPageFileIDs(app core.App, workspaceID, ownerID, kind string, ids
 			SELECT [[id]] FROM {{leafen_database_templates}}
 			WHERE [[owner]]={:ownerId} AND [[workspace_id]]={:workspaceId}
 				AND [[data_source_id]] IN (SELECT [[value]] FROM json_each({:ids}))
+				AND NOT EXISTS (SELECT 1 FROM {{leafen_database_toolbar_template_state}} AS [[state]]
+					WHERE [[state]].[[template_id]] = {{leafen_database_templates}}.[[id]] AND [[state]].[[deleted_at]] != '')
 			ORDER BY [[id]]
 		`).Bind(dbx.Params{"ownerId": ownerID, "workspaceId": workspaceID, "ids": pages}).Column(&templates); err != nil {
 			return nil, err
@@ -58,6 +63,9 @@ func databaseOwnPageFileIDs(app core.App, workspaceID, ownerID, kind string, ids
 		pages = string(encoded)
 	}
 	fileIDs := []string{}
+	if standing {
+		return standingOwnPageFileIDs(app, workspaceID, pages)
+	}
 	err = app.DB().NewQuery(`
 		SELECT DISTINCT [[file_id]] FROM {{leafen_file_references}}
 		WHERE [[workspace_id]]={:workspaceId} AND [[page_id]] IN (SELECT [[value]] FROM json_each({:pages}))
@@ -70,19 +78,73 @@ func databaseOwnPageFileIDs(app core.App, workspaceID, ownerID, kind string, ids
 	return fileIDs, err
 }
 
+// standingOwnPageFileIDs are the files of the pages' blocks outside
+// suggestions and of their covers.
+func standingOwnPageFileIDs(app core.App, workspaceID, pages string) ([]string, error) {
+	references := []pageDuplicationFileReference{}
+	if err := app.DB().NewQuery(`
+		SELECT [[owner_kind]], [[owner_id]], [[file_id]] AS [[source_file_id]] FROM {{leafen_file_references}}
+		WHERE [[workspace_id]]={:workspaceId} AND [[page_id]] IN (SELECT [[value]] FROM json_each({:pages}))
+			AND [[owner_kind]] IN ({:block},{:cover})
+		ORDER BY [[file_id]]
+	`).Bind(dbx.Params{
+		"workspaceId": workspaceID, "pages": pages,
+		"block": productFileReferenceOwnerBlock, "cover": productFileReferenceOwnerPageCover,
+	}).All(&references); err != nil {
+		return nil, err
+	}
+	shown, err := siteCopyFileReferences(app, references)
+	if err != nil {
+		return nil, err
+	}
+	fileIDs := []string{}
+	for _, reference := range shown {
+		if !slices.Contains(fileIDs, reference.SourceFileID) {
+			fileIDs = append(fileIDs, reference.SourceFileID)
+		}
+	}
+	return fileIDs, nil
+}
+
 // takePageDuplicationDatabasePageFiles takes in, for a page's copy into
 // another workspace, the files of the own pages of the database entities a
-// mapping window just mapped; the copy copies them before it goes on
-// (advancePageDuplication).
+// mapping window just mapped, and the uploaded icons
+// (database_template_copy_icons.go) and the preset files
+// (database_template_file_references.go) of the templates of its sources;
+// the copy copies them before it goes on (advancePageDuplication).
 func takePageDuplicationDatabasePageFiles(
 	app core.App, job storedPageDuplicationJob, state storedPageDuplicationEntityState, ids []string,
 ) error {
 	if !job.crossWorkspace() {
 		return nil
 	}
-	fileIDs, err := databaseOwnPageFileIDs(app, job.sourceWorkspace(), job.sourceOwner(), state.Kind, ids)
-	if err != nil || len(fileIDs) == 0 {
+	fileIDs, err := databaseOwnPageFileIDs(app, job.sourceWorkspace(), job.sourceOwner(), state.Kind, ids,
+		!pageDuplicationReadsAsActor(job))
+	if err != nil {
 		return err
+	}
+	if state.Kind == "data_source" {
+		// Read as the copy reads its files (copyPageDuplicationFile).
+		reader := pageAccessSubject(personAccessSubject(job.ActorID))
+		if job.SourcePublicLinkID != "" {
+			workspace, err := app.FindRecordById(workspacesCollection, job.sourceWorkspace())
+			if err != nil {
+				return err
+			}
+			reader = systemJobSubjectFor(workspace)
+		}
+		icons, err := databaseTemplateIconFiles(app, job.sourceWorkspace(), job.sourceOwner(), ids, reader)
+		if err != nil {
+			return err
+		}
+		presets, err := databaseTemplatePresetFiles(app, job.sourceWorkspace(), job.sourceOwner(), ids, reader)
+		if err != nil {
+			return err
+		}
+		fileIDs = append(append(fileIDs, icons...), presets...)
+	}
+	if len(fileIDs) == 0 {
+		return nil
 	}
 	for start := 0; start < len(fileIDs); start += pageDuplicationFileMappingBatch {
 		references := []pageDuplicationFileReference{}
@@ -115,6 +177,9 @@ func namePageDuplicationBodyFiles(app core.App, jobID string, body []newRowPageB
 		if id := pageDuplicationBodyFileID(block); id != "" {
 			fileIDs[id] = struct{}{}
 		}
+		for _, id := range graphDatabaseBlockIconFiles(block.Type, block.Content) {
+			fileIDs[id] = struct{}{}
+		}
 	}
 	if len(fileIDs) == 0 {
 		return nil
@@ -125,6 +190,7 @@ func namePageDuplicationBodyFiles(app core.App, jobID string, body []newRowPageB
 	}
 	for index := range body {
 		block := &body[index]
+		renameDatabaseBlockIconFiles(block.Type, block.Content, mappings)
 		id := pageDuplicationBodyFileID(*block)
 		if id == "" {
 			continue

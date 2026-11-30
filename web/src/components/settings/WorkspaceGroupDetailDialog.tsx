@@ -28,6 +28,7 @@ import phoneLines from "./WorkspaceMemberPhoneList.module.css";
 import { KeptIconGlyph, keptIconPicture, keptIconUploadTarget } from "@/components/teamspace/KeptIconGlyph";
 import { HoverTip } from "@/components/IconTipButton";
 import { useKeptTeamspaces } from "@/lib/workspaceTeamspaces";
+import { nameInitial } from "@/lib/nameInitial";
 
 type GroupTab = "general" | "members" | "teamspaces";
 
@@ -291,7 +292,7 @@ export function WorkspaceGroupDetailDialog({ session, workspace, members, groupI
               <ul className={styles.list} data-group-teamspaces>
                 {shownTeamspaces.map((teamspace) => (
                   <li key={teamspace.id} className={styles.teamspace}>
-                    <span className={styles.teamspaceMark} aria-hidden="true"><KeptIconGlyph icon={teamspace.icon} fallback={teamspace.name.trim().slice(0, 1).toUpperCase() || "T"} /></span>
+                    <span className={styles.teamspaceMark} aria-hidden="true"><KeptIconGlyph icon={teamspace.icon} fallback={nameInitial(teamspace.name)} /></span>
                     <span>{teamspace.name}</span>
                   </li>
                 ))}

@@ -35,6 +35,8 @@
     "serviceToken": "ප්‍රවේශ ටෝකනය",
     "servicePassword": "මුරපදය",
     "serviceKeyValue": "API යතුර",
-    "temporaryPassword": "තාවකාලික මුරපදය"
+    "temporaryPassword": "තාවකාලික මුරපදය",
+    "firstLink": "මුරපදයක් තෝරා ගැනීමේ සබැඳිය",
+    "firstLinkCode": "සබැඳියේ කේතය"
   }
 }

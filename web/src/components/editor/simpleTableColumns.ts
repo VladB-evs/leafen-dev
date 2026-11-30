@@ -102,13 +102,39 @@ export function fittedSimpleTableWidths(count: number, room: number) {
 }
 
 /**
- * A new table's columns: together as wide as the block it is made from or
- * after, as Notion's, which keep that width when the page's width changes
- * (seen 2026-11-04: 720 on a normal page, 1443 on a full-width one).
+ * A new table's columns, made from or after a block, sharing the room Notion
+ * gives them, which they keep when the page's width changes (seen 2026-11-30
+ * at 1440, the page 720 and 963 wide): on the page itself the table, its 1px
+ * edge with them, is as wide as the page — three 239.67 in 720, 320.67 in
+ * 963; inside anything else its columns share what holds it, its width
+ * rounded, less 77px however far that indents them — a 337px column or
+ * a toggle in one three 86.67, a 209.33px column three 44, a 720px toggle or
+ * callout three 214.33, a toggle in it 682px wide three 201.67. A column
+ * stays at 35px or more where Notion's go narrower (four columns side by
+ * side or more).
  */
 export function newSimpleTableWidths(blockId: string | null, count: number) {
-  const room = blockId ? document.querySelector(`[data-block-id="${blockId}"]`)?.getBoundingClientRect().width ?? 0 : 0;
-  return room > 0 ? fittedSimpleTableWidths(count, room) : undefined;
+  const room = blockId ? newSimpleTableRoom(blockId) : null;
+  return room === null ? undefined : fittedSimpleTableWidths(count, room);
+}
+
+const NEW_SIMPLE_TABLE_PAGE_EDGE = 1;
+const NEW_SIMPLE_TABLE_HELD_INSET = 77;
+
+/**
+ * The room a new table's columns share beside the block it comes from: what
+ * holds that block is a block, a column or the page. A block in a column
+ * spans the column's whole width (the column's own box stands inside its
+ * blocks' handles' reach), so its own width is the column's.
+ */
+function newSimpleTableRoom(blockId: string): number | null {
+  const block = document.querySelector<HTMLElement>(`[data-block-id="${CSS.escape(blockId)}"][data-block-type]`);
+  const width = block?.getBoundingClientRect().width ?? 0;
+  if (!block || width <= 0) return null;
+  const holder = block.parentElement?.closest<HTMLElement>("[data-block-id][data-block-type], [data-column-id]");
+  if (!holder) return width - NEW_SIMPLE_TABLE_PAGE_EDGE;
+  const held = holder.hasAttribute("data-column-id") ? width : holder.getBoundingClientRect().width;
+  return Math.round(held) - NEW_SIMPLE_TABLE_HELD_INSET;
 }
 
 /**

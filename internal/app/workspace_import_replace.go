@@ -110,6 +110,22 @@ func workspaceMarkdownReplacePageLeased(app core.App, pageID, allowedJobID strin
 	return jobID != allowedJobID, nil
 }
 
+// refuseWhileWorkspaceMarkdownReplaces refuses a change to a page whose
+// content a replace other than allowedJobID holds.
+func refuseWhileWorkspaceMarkdownReplaces(app core.App, pageID, allowedJobID string) error {
+	leased, err := workspaceMarkdownReplacePageLeased(app, pageID, allowedJobID)
+	if err != nil {
+		return err
+	}
+	if leased {
+		return graphConflictError(
+			errorCodeWorkspaceImportTargetNotFresh,
+			"Other changes can't be applied while the page content is being replaced.",
+		)
+	}
+	return nil
+}
+
 func insertWorkspaceMarkdownReplaceLease(
 	app core.App,
 	jobID string,

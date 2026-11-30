@@ -4,6 +4,9 @@
   "roleDescription": "карта",
   "zoomIn": "Збільшити",
   "zoomOut": "Зменшити",
-  "pinLimit": "Показано перші {{shown}} із {{count}} місць",
+  "pinLimit_one": "Показано перші {{shown}} з {{count}} місця",
+  "pinLimit_few": "Показано перші {{shown}} з {{count}} місць",
+  "pinLimit_many": "Показано перші {{shown}} з {{count}} місць",
+  "pinLimit_other": "Показано перші {{shown}} з {{count}} місця",
   "naturalEarth": "Natural Earth"
 }

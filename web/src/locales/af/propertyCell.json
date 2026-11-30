@@ -26,6 +26,7 @@
   "editFiles": "Wysig {{name}}-lêers",
   "editFilesProperty": "Wysig lêereienskap",
   "filesSheetTitle": "Lêereienskap",
+  "notANumber": "Dit is nie 'n getal nie.",
   "editMultiSelect": "Wysig {{name}}-veelkeuse",
   "editMultiSelectProperty": "Wysig veelkeuseeienskap",
   "editPeople": "Wysig {{name}}-persone",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Vee uit",
   "endTime": "Eindtyd",
+  "invalidDate": "Ongeldige datum",
+  "invalidTime": "Ongeldige tyd",
   "now": "Nou",
   "dateFormat": {
     "label": "Datumformaat",
@@ -205,7 +208,8 @@
     "archived": "Slegs geargiveerde bladsye"
   },
   "pagesPick": "Kies 'n bladsy",
-  "pagesChosen": "{{count}} gekies",
+  "pagesChosen_one": "{{count}} gekies",
+  "pagesChosen_other": "{{count}} gekies",
   "pagesMore": "Kies meer",
   "pagesChosenOne": "Gekies",
   "pagesChange": "Verander keuse",

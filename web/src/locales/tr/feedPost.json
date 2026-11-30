@@ -15,6 +15,7 @@
   "edited": "(düzenlendi)",
   "replyCount_one": "{{count}} yanıt",
   "replyCount_other": "{{count}} yanıt",
-  "replyCountMore": "{{count}}+ yanıt",
+  "replyCountMore_one": "{{count}}+ yanıt",
+  "replyCountMore_other": "{{count}}+ yanıt",
   "discussion": "Tartışma"
 }

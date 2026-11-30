@@ -19,6 +19,10 @@
       "caption": "Your phone, people you work with and AI apps such as Claude open Leafen at that address."
     }
   ],
+  "networkScene": {
+    "title": "Only this network, today",
+    "caption": "Right now phones and computers on the same network open Leafen. Away from it, they can’t get in."
+  },
   "mock": {
     "pageTitle": "Getting started",
     "unreachable": "This site can’t be reached",

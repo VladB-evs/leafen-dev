@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Aceasta este o adresă temporară: se schimbă de fiecare dată când Leafen pornește din nou (după o actualizare sau după repornirea acestui computer ori a Docker) și când tunelul este oprit și pornit, iar apoi agenții, telefoanele și linkurile care o folosesc nu mai funcționează. Pentru o adresă permanentă, folosiți propriul domeniu, propriul tunel Cloudflare sau Tailscale în Setări → Server → Acces din exterior.",
   "serverBusy": "Serverul a fost prea ocupat pentru a finaliza această acțiune. Încearcă din nou peste puțin timp.",
   "retry": "Reîncearcă",
   "actions": {
@@ -134,6 +135,7 @@
       "notGrantedAdd": "Încă nu ai adăugat această aplicație. O poți adăuga chiar tu în lista de aplicații.",
       "notGrantedManager": "Încă nu faci parte dintre persoanele care pot folosi această aplicație. Alege cine o poate folosi în Server → Aplicații.",
       "otherOrganization": "Această aplicație este folosită în altă organizație a ta, nu în cea a acestui spațiu de lucru.",
+      "guest": "Ești oaspete aici, așa că nu poți folosi aplicații: ele sunt pentru membrii spațiului de lucru. Un administrator te poate adăuga mai întâi la un spațiu de lucru ca membru.",
       "openServerApps": "Deschide Server → Aplicații",
       "browseApps": "Răsfoiește aplicațiile"
     },
@@ -294,7 +296,9 @@
       "createFailed": "Nu s-a putut crea parola de aplicație",
       "revokeFailed": "Nu s-a putut revoca parola aplicației",
       "limit": "O aplicație poate avea maximum 20 de parole. Revocă una pe care nu o folosești.",
-      "near": "Poți crea încă {{left}} parole pentru această aplicație (maximum {{limit}} per aplicație). Revocă-le pe cele pe care nu le folosești.",
+      "near_one": "Poți crea încă {{count}} parolă pentru această aplicație (până la {{limit}} per aplicație). Revocă parolele pe care nu le folosești.",
+      "near_few": "Poți crea încă {{count}} parole pentru această aplicație (până la {{limit}} per aplicație). Revocă parolele pe care nu le folosești.",
+      "near_other": "Poți crea încă {{count}} de parole pentru această aplicație (până la {{limit}} per aplicație). Revocă parolele pe care nu le folosești.",
       "full": "Această aplicație a atins limita de parole (maximum {{limit}} per aplicație). Revocă una pe care nu o folosești înainte de a crea alta.",
       "stored": "Fișiere păstrate prin această aplicație: {{used}}",
       "storedOf": "Fișiere păstrate prin această aplicație: {{used}} din {{limit}}"
@@ -306,7 +310,9 @@
       "myZone": "fusul tău orar",
       "failed": "Programarea nu a putut fi modificată",
       "cron": {
-        "minutes": "la fiecare {{count}} minute",
+        "minutes_one": "la fiecare {{count}} minut",
+        "minutes_few": "la fiecare {{count}} minute",
+        "minutes_other": "la fiecare {{count}} de minute",
         "hourly": "în fiecare oră la :{{minute}}",
         "daily": "în fiecare zi la {{time}}",
         "weekdays": "în zilele lucrătoare la {{time}}",
@@ -325,6 +331,7 @@
     "busy": "Serverul este ocupat, așa că aplicația nu s-a deschis. Încearcă din nou într-o clipă.",
     "mark": "Aplicație",
     "actionDone": "Am rulat „{{name}}” ({{app}})",
+    "actionGoesOn": "Continuați „{{name}}” în {{app}}",
     "actionRunning": "Se rulează „{{name}}”…",
     "actionRunningDismiss": "Închide",
     "stopped": "Această aplicație este oprită acum. Doar un administrator o poate reporni.",
@@ -342,6 +349,8 @@
     "closeUnsavedDetail": "Modificările făcute aici de la ultima salvare se vor pierde.",
     "closeWithoutSaving": "Închide fără salvare",
     "editingEnded": "Nu mai poți edita această pagină, așa că modificările de aici nu vor fi salvate.",
+    "pageLocked": "Această pagină este blocată, așa că modificările de aici nu vor fi salvate. Pentru a edita, deblocați-o din „Blocat” din partea de sus a paginii.",
+    "pageLockedKept": "Pagina a fost blocată, așa că modificările dumneavoastră nu au fost salvate. Deblocați-o din „Blocat” din partea de sus a paginii și salvați din nou sau descărcați ce ați încercat să salvați.",
     "appGone": "Această aplicație a fost eliminată de pe server, așa că modificările de aici nu pot fi salvate. Salvează în aplicație ca să le descarci ca fișier.",
     "appGoneKept": "Această aplicație a fost eliminată de pe server, așa că modificările de aici nu pot fi salvate. Poți descărca sub formă de fișier ceea ce ai încercat să salvezi.",
     "downloadEdits": "Descarcă ca fișier",
@@ -403,12 +412,16 @@
     "url": "Introdu un URL complet care începe cu http:// sau https://.",
     "atLeast": "Introdu cel puțin {{min}}.",
     "atMost": "Introdu cel mult {{max}}.",
-    "tooShort": "Introdu cel puțin {{count}} caractere.",
+    "tooShort_one": "Introdu cel puțin {{count}} caracter.",
+    "tooShort_few": "Introdu cel puțin {{count}} caractere.",
+    "tooShort_other": "Introdu cel puțin {{count}} de caractere.",
     "check": "Verifică ce ai introdus."
   },
   "dontAskAgain": "Nu mai întreba",
   "listNames": {
     "two": "{{first}} și {{second}}",
-    "more": "{{first}} și încă {{others}}"
+    "more_one": "{{first}} și încă {{count}} altul",
+    "more_few": "{{first}} și încă {{count}} altele",
+    "more_other": "{{first}} și încă {{count}} de altele"
   }
 }

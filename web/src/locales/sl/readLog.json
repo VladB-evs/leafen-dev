@@ -1,6 +1,9 @@
 {
   "title": "Dnevnik branja",
-  "keeping": "Vsak ogled tukaj je zabeležen · zapisi se hranijo {{days}} dni",
+  "keeping_one": "Vsak ogled tukaj se zabeleži · hranimo ga {{count}} dan",
+  "keeping_two": "Vsak ogled tukaj se zabeleži · hranimo ga {{count}} dneva",
+  "keeping_few": "Vsak ogled tukaj se zabeleži · hranimo ga {{count}} dni",
+  "keeping_other": "Vsak ogled tukaj se zabeleži · hranimo ga {{count}} dni",
   "keepingAlways": "Vsak ogled tukaj je zabeležen in shranjen",
   "serverOff": "Skrbniki tega strežnika so dnevnik branja izklopili; prikazano je samo tisto, kar je bilo zabeleženo prej.",
   "readers": "Kdo bere ta dnevnik",

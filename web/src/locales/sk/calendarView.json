@@ -22,7 +22,10 @@
   },
   "gridAriaLabel": "Kalendár {{title}}",
   "cell": {
-    "ariaLabel": "{{date}}, položky: {{count}}",
+    "ariaLabel_one": "{{date}}, {{count}} položka",
+    "ariaLabel_few": "{{date}}, {{count}} položky",
+    "ariaLabel_many": "{{date}}, {{count}} položky",
+    "ariaLabel_other": "{{date}}, {{count}} položiek",
     "newRowAriaLabel": "Nový riadok na {{date}}"
   },
   "card": {

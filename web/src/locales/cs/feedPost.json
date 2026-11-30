@@ -19,6 +19,9 @@
   "replyCount_few": "{{count}} odpovědi",
   "replyCount_many": "{{count}} odpovědi",
   "replyCount_other": "{{count}} odpovědí",
-  "replyCountMore": "{{count}}+ odpovědí",
+  "replyCountMore_one": "{{count}}+ odpověď",
+  "replyCountMore_few": "{{count}}+ odpovědi",
+  "replyCountMore_many": "{{count}}+ odpovědi",
+  "replyCountMore_other": "{{count}}+ odpovědí",
   "discussion": "Diskuze"
 }

@@ -21,6 +21,8 @@
     "accept": "Chấp nhận khóa mới"
   },
   "serverMoved": {
+    "addressNotLeafen": "Địa chỉ này hiện không dẫn đến Leafen: một thứ khác đã trả lời thay vào đó. Hãy kiểm tra địa chỉ, hoặc hỏi quản trị viên xem địa chỉ của Leafen có thay đổi không.",
+    "addressNotLeafenQuick": "Địa chỉ tạm thời này không còn dẫn đến Leafen nữa: địa chỉ này thay đổi mỗi khi Leafen khởi động lại. Hãy hỏi quản trị viên để lấy địa chỉ mới.",
     "text": "Dữ liệu của máy chủ này đã được chuyển sang máy chủ khác. Các thay đổi được thực hiện ở đây sẽ không được lưu.",
     "textNoAddress": "Dữ liệu của máy chủ này đã được chuyển sang máy chủ khác. Các thay đổi được thực hiện ở đây sẽ không được lưu. Hãy mở Leafen tại địa chỉ của máy chủ đã tiếp nhận dữ liệu.",
     "open": "Mở máy chủ mới",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Máy chủ này hiện có địa chỉ cố định, {{address}}. Địa chỉ này vẫn hoạt động ở đây; hãy tiếp tục ở đó để sử dụng nó từ bất kỳ đâu.",
     "goOn": "Tiếp tục tại địa chỉ cố định",
+    "temporaryOffer": "Máy chủ này hiện có một địa chỉ tạm thời là {{address}}. Địa chỉ này thay đổi mỗi khi Leafen khởi động lại, trong khi địa chỉ hiện tại vẫn tiếp tục hoạt động ở đây; hãy tiếp tục ở đó để sử dụng từ bất kỳ đâu trong lúc này.",
+    "temporaryGoOn": "Tiếp tục tại địa chỉ tạm thời",
     "dismiss": "Đóng",
     "failed": "Không thể chuyển đăng nhập. Hãy thử lại hoặc đăng nhập ở đó bằng mã."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Thêm vào Màn hình chính"
   },
   "localReach": {
-    "loopbackOnly": "Chỉ máy tính này mở được địa chỉ này",
+    "unreached": "Các liên kết được tạo bằng {{address}}, địa chỉ này không còn dẫn đến máy chủ này nữa: cho đến khi quản trị viên thay đổi địa chỉ khởi động của máy chủ (LEAFEN_PUBLIC_URL), chúng sẽ không mở được.",
+    "fixAddress": "Thay đổi địa chỉ",
+    "loopbackOnly": "Chỉ máy tính này mới mở được địa chỉ này.",
     "homeOnly": "Chỉ các thiết bị trong cùng mạng mới mở được địa chỉ này.",
-    "turnOn": "Bật truy cập từ bên ngoài"
+    "turnOn": "Bật truy cập từ bên ngoài",
+    "keepAddress": "Đặt địa chỉ cố định"
   },
   "startupRecovery": {
     "slowTitle": "Leafen khởi động lâu hơn bình thường",

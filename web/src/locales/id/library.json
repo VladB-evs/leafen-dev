@@ -115,10 +115,10 @@
   "viewOptions": "Opsi tampilan {{name}}",
   "moveView": "Pindahkan tampilan {{name}}",
   "selection": {
-    "count": "{{count}} dipilih",
-    "clear": "Hapus pilihan {{count}}",
+    "count_other": "{{count}} dipilih",
+    "clear_other": "Hapus {{count}} pilihan",
     "more": "Tindakan lainnya untuk yang dipilih",
-    "actions": "Tindakan untuk {{count}} yang dipilih",
+    "actions_other": "Tindakan untuk {{count}} pilihan",
     "removeRecent": "Hapus dari Terbaru",
     "copyLinks": "Salin tautan ke semuanya",
     "couldntRemoveRecent": "Tidak dapat menghapus dari Terbaru",
@@ -166,6 +166,7 @@
     "choosePage": "Cari halaman…",
     "createFailed": "Tidak dapat memulai dokumen",
     "pageConflict": "Dokumen tidak dapat dimulai di halaman tersebut",
+    "pageLocked": "Halaman itu terkunci, sehingga dokumen tidak dapat dibuat di dalamnya. Buka kuncinya dari “Terkunci” di bagian atas halaman terlebih dahulu.",
     "untitled": {
       "docx": "Dokumen tanpa judul",
       "xlsx": "Spreadsheet tanpa judul",

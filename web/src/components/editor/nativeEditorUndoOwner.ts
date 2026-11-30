@@ -280,6 +280,16 @@ export function createNativeEditorUndoOwner<Selection>(
     action.commandStep = commandStep;
     return true;
   }
+  // The server's half joined to the action just made (join), refused with nothing after it: the action taken
+  // back as ⌘Z takes it, and kept neither way, as if never made.
+  function refuse(commandStep: (forward: boolean) => Promise<boolean>) {
+    const action = undo.at(-1);
+    if (!canWrite() || !action?.graph || action.commandStep !== commandStep || redo.length || commandPending) return false;
+    activate();
+    stepInHistory(action, undo, false);
+    redo.pop();
+    return true;
+  }
 
   function step(forward: boolean, apply = true) {
     if (!canWrite()) return false;
@@ -428,7 +438,7 @@ export function createNativeEditorUndoOwner<Selection>(
     textUndo.stopCapturing(); textUndo.clear();
     remember(createEditorHistory(getAdapter().graph));
   }
-  const outside: NativeEditorHistoryScope = { command, drop, latest, join, adopt: adoptCommandBlocks, keepOut: (ids) => { for (const id of ids) keptOut.add(id); }, forget, holds: (key) => undo.some((action) => action.commandId === key), back: () => { (replay ?? step)(false); },
+  const outside: NativeEditorHistoryScope = { command, drop, latest, join, refuse, adopt: adoptCommandBlocks, keepOut: (ids) => { for (const id of ids) keptOut.add(id); }, forget, holds: (key) => undo.some((action) => action.commandId === key), back: () => { (replay ?? step)(false); },
     joinNext: (step, within, takes) => withNext(step, within, takes),
     begun: () => pressed.length ? new Promise<void>((go) => { waiting.push(go); }) : Promise.resolve() };
   function dispose() {

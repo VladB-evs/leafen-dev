@@ -18,7 +18,8 @@
     "Apps": "অ্যাপ"
   },
   "itemStatus": "{{label}}, {{total}}টির মধ্যে {{position}}। সন্নিবেশ করতে Enter চাপুন।",
-  "listStatus": "{{total}}টি ব্লক কমান্ড উপলব্ধ",
+  "listStatus_one": "{{count}}টি ব্লক কমান্ড উপলব্ধ",
+  "listStatus_other": "{{count}}টি ব্লক কমান্ড উপলব্ধ",
   "noBlocks": "কোনও ব্লক পাওয়া যায়নি",
   "noBlocksFor": "“{{query}}”-এর জন্য কোনও ব্লক পাওয়া যায়নি",
   "inlineEmoji": "ইমোজি",

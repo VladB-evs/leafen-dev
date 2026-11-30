@@ -28,7 +28,7 @@ export function setupRestoreAgentSentence(input: {
     t("setupRestoreAgentPromptTalk"),
     "",
     t("setupRestoreAgentPromptMcp", { address: `${origin}${SETUP_RESTORE_MCP_PATH}` }),
-    t("setupRestoreAgentPromptCode", { code: input.code, minutes: input.minutes }),
+    t("setupRestoreAgentPromptCode", { code: input.code, count: input.minutes, minutes: input.minutes }),
     t("setupRestoreAgentPromptApi", { address: `${origin}${SETUP_RESTORE_API_PATH}` }),
     ...(input.elsewhere ? [t("setupRestoreAgentPromptChatApps")] : []),
     // Claude's connector doesn't connect at a port (lib/claudeConnector).

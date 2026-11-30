@@ -15,6 +15,7 @@
   "edited": "(എഡിറ്റ് ചെയ്തത്)",
   "replyCount_one": "{{count}} മറുപടി",
   "replyCount_other": "{{count}} മറുപടികൾ",
-  "replyCountMore": "{{count}}+ മറുപടികൾ",
+  "replyCountMore_one": "{{count}}+ മറുപടികൾ",
+  "replyCountMore_other": "{{count}}+ മറുപടികൾ",
   "discussion": "ചർച്ച"
 }

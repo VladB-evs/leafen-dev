@@ -19,6 +19,10 @@
       "caption": "Jou foon, mense met wie jy saamwerk en KI-toepassings soos Claude maak Leafen by daardie adres oop."
     }
   ],
+  "networkScene": {
+    "title": "Vandag net hierdie netwerk",
+    "caption": "Nou tans maak telefone en rekenaars op dieselfde netwerk vir Leafen oop. Weg daarvan kan hulle nie inkom nie."
+  },
   "mock": {
     "pageTitle": "Kom aan die gang",
     "unreachable": "Hierdie webwerf kan nie bereik word nie",

@@ -1,5 +1,6 @@
 import { createFocusManager } from "@react-aria/focus";
 import { ariaHideOutside } from "@react-aria/overlays";
+import { holdsPlaced } from "./popoverLayer";
 
 // Native policy excludes explicitly unavailable controls. React Aria owns
 // visibility, inert/disabled/shadow DOM traversal, Tab order and wrapping.
@@ -117,8 +118,12 @@ export function holdFocusIn(owner: HTMLElement): () => void {
  * Escape closed nothing and the next press only closed the menu).
  */
 export function isolateBodyForModal(ownedNodes: Array<HTMLElement | null>) {
-  const owned = ownedNodes.filter((node): node is HTMLElement => node instanceof HTMLElement);
-  if (!owned.length) return () => {};
+  const given = ownedNodes.filter((node): node is HTMLElement => node instanceof HTMLElement);
+  if (!given.length) return () => {};
+  // What they opened on the body (PopoverLayer) is theirs too: a block's upload window opened in a center peek was
+  // drawn there shut, and its "파일 업로드" press went to the page under it, the window closing with no file chooser.
+  const owned = [...given, ...[...document.querySelectorAll<HTMLElement>("[data-popover-layer]")]
+    .filter((layer) => !given.some((part) => part.contains(layer)) && given.some((part) => holdsPlaced(part, layer)))];
   const box = document.querySelector<HTMLElement>("[data-overlay-root]");
   const holds = (node: Element) => owned.some((part) => part.contains(node) || node.contains(part));
   const shut = box ? [...box.children].filter((child): child is HTMLElement => child instanceof HTMLElement && !child.inert

@@ -47,6 +47,12 @@
   color: #ada9a3;
 }
 
+/* A picture view's note, half white 4px after its name (lib/iconTips.ts). */
+.tipNoteHalf {
+  margin-inline-start: 4px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
 /* A key named in a tip's words, in their letters (the "⋮⋮" tip's ⌘/, as Notion's). */
 .tipKbd {
   font: inherit;
@@ -71,6 +77,12 @@
 /* A tip as wide as its words up to 300px, then wrapped (Notion's over a dim settings button, seen 2026-11-11). */
 .tipWide {
   max-width: 300px;
+  white-space: normal;
+}
+
+/* The same up to 400px (Notion's on a guest's dimmed "휴지통으로 이동", seen 2026-11-29; lib/iconTips.ts). */
+.tipWidest {
+  max-width: 400px;
   white-space: normal;
 }
 

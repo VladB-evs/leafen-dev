@@ -8,6 +8,7 @@ import type { PublicRuntimeConfig } from "@/lib/runtimeConfigContract";
 import { fetchRuntimeConfig, subscribeRuntimeConfig } from "@/lib/runtimeConfigService";
 import { readServerAdministrator } from "@/lib/serverAdministrator";
 import { serverOrigin } from "@/lib/serverOrigin";
+import { sameNetworkOrigin } from "@/lib/sameNetworkOrigin";
 import type { SettingsSection } from "@/components/settings/settingsWindowModel";
 import type { Session, Workspace } from "@/types";
 import {
@@ -103,7 +104,7 @@ export function SidebarCardSlot({ session, workspace, onInvite, onOpenSettings }
   };
   const cards: Record<SidebarCardId, { icon: ReactNode; title: string; body: string; open: () => void }> = {
     "outside-address": { icon: <GlobeIcon size="regular" aria-hidden="true" />, title: t("workspaceSettingsDialog:agents.outsideChoose"),
-      body: t("sidebar:outsideAddressCardBody"), open: () => onOpenSettings("server-tunnel") },
+      body: t(sameNetworkOrigin() ? "sidebar:outsideAddressCardBodyNetwork" : "sidebar:outsideAddressCardBody"), open: () => onOpenSettings("server-tunnel") },
     "connect-agent": { icon: <McpTokenIcon size="regular" aria-hidden="true" />, title: t("sidebar:connectAgent"),
       body: t("sidebar:agentCardBody"), open: () => onOpenSettings("connections") },
     "invite-members": { icon: <UserPlusIcon size="regular" aria-hidden="true" />, title: t("sidebar:inviteMembers"),

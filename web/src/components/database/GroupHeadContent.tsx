@@ -4,6 +4,7 @@ import { chipStyle } from "./colors";
 import { GroupPageGlyph, type GroupPage } from "./GroupPageGlyph";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { statusGroupTitle } from "./StatusGroupLabel";
+import { cappedCount } from "@/lib/countCap";
 import styles from "./databaseSheet";
 
 export type GroupHeadGroup = {
@@ -17,7 +18,7 @@ export type GroupHeadGroup = {
  * A group's head, a table's and a list's alike, as Notion's (seen 2026-10-11
  * and 2026-10-25): its filled triangle, turned down while open; its name — an
  * option's chip, a status's mark, a checkbox's box, a related page's glyph —
- * then its count where the view shows counts, its "⋯" and "+", shown on a
+ * then its count where the view shows counts (over 99 "99+", cappedCount), its "⋯" and "+", shown on a
  * desktop while the head is pointed at. Its chip, where the view has a menu
  * for it, is pressed to rename its option in place (`onMenu` with `naming`,
  * ViewGroupOptions' GroupRename), as Notion's table, list and gallery do
@@ -66,7 +67,7 @@ export function GroupHeadContent({ group, collapsed, count, onToggle, onMenu, on
           {personChip ? avatar : null}{groupNameChip(group, groupName)}</button>
       ) : groupNameChip(group, groupName)}
       <span className={styles.tableGroupTail} data-after-chip={group.color ? "true" : undefined}>
-        {count !== undefined ? <span className={styles.tableGroupCount} data-table-group-count>{count}</span> : null}
+        {count !== undefined ? <span className={styles.tableGroupCount} data-table-group-count>{cappedCount(count)}</span> : null}
         {onMenu ? (
           <button type="button" className={styles.tableGroupAction} aria-label={t("boardView:groupActions", { groupName: groupLabel })} aria-haspopup="menu"
             onClick={(event) => onMenu(event.currentTarget)} data-table-group-menu><DotsHorizontal size="small" aria-hidden="true" /></button>

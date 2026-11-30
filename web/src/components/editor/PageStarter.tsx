@@ -4,6 +4,7 @@ import { useNativeToolbar } from "@/lib/nativeToolbar";
 import { createFocusManager } from "@react-aria/focus";
 import type { GraphViewType } from "@/contentGraph";
 import { DocPlainTextIcon, TableIcon } from "@/icons/leafen";
+import { heldRefusalReason } from "@/lib/productErrorHeldMeaning";
 import { useOptionalProductToast } from "@/lib/productToast";
 import { useProductPages } from "@/components/product/productPagesContext";
 import { PageDatabaseStartPicker } from "./PageDatabaseStartPicker";
@@ -111,10 +112,12 @@ export function PageStarter({ actions, adapter, onAddDatabase, onText, hint, vis
     const controller = new AbortController(); work.current = controller; setCreating(view);
     try {
       await actions.onStartDatabase(view, controller.signal);
-    } catch {
+    } catch (error) {
+      // The page put in the trash or locked meanwhile says so (productErrorHeldMeaning.ts).
       if (!controller.signal.aborted) {
-        if (toast) toast.notify(t("couldntCreateDatabase"), "error");
-        else adapter.moveContext?.onStatus?.(t("couldntCreateDatabase"), "error");
+        const said = heldRefusalReason(error) || t("couldntCreateDatabase");
+        if (toast) toast.notify(said, "error");
+        else adapter.moveContext?.onStatus?.(said, "error");
       }
     } finally {
       if (work.current === controller) { work.current = null; setCreating(null); }

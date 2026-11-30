@@ -9,11 +9,11 @@ import {
 import { useTranslation } from "react-i18next";
 import { ArchiveIcon } from "@/icons/leafen";
 import { isSyntheticNotionImportRootPage } from "@/lib/importedNotionUi";
-import { databasePageHref, databasePageViewUnknown, readDatabasePageViews, useDatabasePageViewsRead } from "@/lib/databasePageLink";
-import { untitledPageDisplayTitle } from "@/lib/pageTitle";
+import { databasePageHref, databasePageViewUnknown, inlineDatabaseChosenViewHref, readDatabasePageViews, useDatabasePageViewsRead } from "@/lib/databasePageLink";
+import { useDatabaseViewChoices } from "@/lib/databaseViewChoice";
 import { useNamedPage, usePageNames } from "@/lib/pageNames";
 import { titleWithClosedMentions } from "@/lib/closedMentions";
-import { knownPathHref, knownPathPage, pathLeavesOwnPages, pathParent } from "@/lib/pagePathPieces";
+import { inlineDatabasePieceBlock, knownPathHref, knownPathPage, pathLeavesOwnPages, pathParent, pathPieceIsPage } from "@/lib/pagePathPieces";
 import { usePagePathsAbove } from "@/lib/usePagePathsAbove";
 import { useRouter } from "@/lib/router";
 import type { Page } from "@/types";
@@ -33,17 +33,20 @@ import { CrumbMenu, pagesBeside, useCrumbHover } from "./TopBarCrumbMenu";
 import { DEFAULT_SIDEBAR_LAYOUT, SIDEBAR_HOME_TAB, sidebarSection } from "@/components/sidebar/sidebarLayoutModel";
 import { useReadSidebarLayout } from "@/components/sidebar/useSidebarLayout";
 import { pageMapOf } from "@/lib/pageIndex";
+import { ownWords } from "@/lib/textDirection";
 
 function includeBreadcrumb(page: Page) {
   return !isSyntheticNotionImportRootPage(page);
 }
 
-function BreadcrumbContent({ breadcrumb, label: cutLabel }: { breadcrumb: TopBarBreadcrumb<Page>; label?: string }) {
+function BreadcrumbContent({ breadcrumb, cut = false }: { breadcrumb: TopBarBreadcrumb<Page>; cut?: boolean }) {
   const pageNames = usePageNames();
   const { t } = useTranslation("topBar");
   // The page as it is named now, a title being typed in its field as it is typed (lib/pageNames.ts).
   const page = useNamedPage(breadcrumb.page);
-  const label = cutLabel ?? (page === breadcrumb.page ? breadcrumb.label : pageNames.title(page));
+  const name = page === breadcrumb.page ? breadcrumb.label : pageNames.title(page);
+  // Spread out from the "…", its own title cut, else the name it goes by whole (revealedBreadcrumbLabel).
+  const label = cut ? revealedBreadcrumbLabel(titleWithClosedMentions(page.title, page.titleSpans), name) : name;
   const showIcon = hasExplicitPageIcon(breadcrumb.page);
   return (
     <>
@@ -52,7 +55,7 @@ function BreadcrumbContent({ breadcrumb, label: cutLabel }: { breadcrumb: TopBar
           <PageIconGlyph page={breadcrumb.page} size={18} fallback="none" />
         </span>
       ) : null}
-      <span className={styles.crumbLabel} data-topbar-crumb-label>
+      <span className={styles.crumbLabel} data-topbar-crumb-label {...ownWords()}>
         <TitleWithCustomEmoji text={label} named={breadcrumb.page} workspaceId={breadcrumb.page.workspaceId} />
       </span>
       {breadcrumb.page.archivedAt ? (
@@ -104,9 +107,20 @@ export function TopBarBreadcrumbs({
   // pointer comes to it where none is chosen yet.
   const userId = productPages?.session?.user.id;
   const pageOf = (pageId: string) => pages.find(({ id }) => id === pageId) ?? (pageId === page.id ? page : knownPathPage(pageId) ?? { id: pageId });
-  const hrefFor = (pageId: string) => hrefOf?.(pageId) ?? knownPathHref(pageId) ?? databasePageHref(pageOf(pageId), userId);
+  // An inline database's and a source's pieces are no pages (pathPieceIsPage):
+  // each opens at the address it was named with — an inline database's at
+  // the view chosen there (inlineDatabaseChosenViewHref) — and nothing is
+  // read for it as for a page (2026-11-30: spread out from the "…" under the
+  // pointer, their IDs were read as full-page databases' for their views,
+  // which the server could only refuse).
+  const hrefFor = (pageId: string) => {
+    const own = hrefOf?.(pageId) ?? knownPathHref(pageId);
+    const block = inlineDatabasePieceBlock(pageId);
+    if (own && block) return inlineDatabaseChosenViewHref(own, block, userId);
+    return own ?? databasePageHref(pageOf(pageId), userId);
+  };
   useDatabasePageViewsRead(pages.some(({ kind }) => kind === "database"));
-  const readView = (pageId: string) => databasePageViewUnknown(pageOf(pageId), userId)
+  const readView = (pageId: string) => pathPieceIsPage(pageId) && databasePageViewUnknown(pageOf(pageId), userId)
     ? () => { void readDatabasePageViews(productPages?.session, pageOf(pageId)); } : undefined;
   // Where the path goes past the reader's pages — under a database's page —
   // the server names the rest, as Notion's goes on up through the database
@@ -122,14 +136,17 @@ export function TopBarBreadcrumbs({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [page, pages, pathsRead, pageNames],
   );
+  // An inline database's piece names the view chosen there as it changes.
+  useDatabaseViewChoices(breadcrumbs.some(({ id }) => inlineDatabasePieceBlock(id) !== undefined));
   const { hidden, visible } = useMemo(
     // A phone shows only the last piece: the page's, or the database's opened alone.
     () => currentOnly ? { hidden: [], visible: trailing ? [] : breadcrumbs.slice(-1) } : partitionTopBarBreadcrumbs(breadcrumbs),
     [breadcrumbs, currentOnly, trailing],
   );
 
-  // The "…" spreads the pieces it hides out in its place, each cut to its
-  // first letters, as Notion's (seen 2026-11-08); they stay out — through a
+  // The "…" spreads the pieces it hides out in its place, each titled one
+  // cut to its first letters, as Notion's (seen 2026-11-08,
+  // revealedBreadcrumbLabel); they stay out — through a
   // click elsewhere, Escape and a rename — until another page opens, back
   // to the same page too. Pressed or keyed, the focus goes with the "…" to
   // the page, and the next Tab goes on to the first piece shown, as Notion's.
@@ -198,8 +215,7 @@ export function TopBarBreadcrumbs({
         onPointerOver={current ? undefined : readView(breadcrumb.id)}
         {...(hoverable(breadcrumb.id) ? hover.bind(breadcrumb.id) : {})}
       >
-        <BreadcrumbContent breadcrumb={breadcrumb}
-          label={cut ? revealedBreadcrumbLabel(titleWithClosedMentions(breadcrumb.page.title, breadcrumb.page.titleSpans), untitledPageDisplayTitle(breadcrumb.page)) : undefined} />
+        <BreadcrumbContent breadcrumb={breadcrumb} cut={cut} />
       </a>
     );
   }
@@ -256,7 +272,7 @@ export function TopBarBreadcrumbs({
                 <PageIconGlyph page={trailing.icon} size={18} fallback="none" />
               </span>
             ) : null}
-            <span className={styles.crumbLabel} data-topbar-crumb-label>{trailing.label}</span>
+            <span className={styles.crumbLabel} data-topbar-crumb-label {...ownWords()}>{trailing.label}</span>
           </a>
         </span>
       ) : null}

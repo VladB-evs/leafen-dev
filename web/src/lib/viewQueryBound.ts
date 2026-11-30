@@ -13,11 +13,11 @@ export function refuseViewQueryGrowth(previous: unknown, next: unknown, setMessa
   const bounds = nativeBoardQueryBounds, before = queryConfigSize(previous), after = queryConfigSize(next);
   const grows = (key: keyof typeof after, max: number) => after[key] > max && after[key] > before[key];
   if (grows("sorts", bounds.maxSorts)) {
-    setMessage(i18next.t("databaseView:status.tooManySorts", { max: bounds.maxSorts }), "error");
+    setMessage(i18next.t("databaseView:status.tooManySorts", { count: bounds.maxSorts, max: bounds.maxSorts }), "error");
     return true;
   }
   if (grows("filters", bounds.maxFilters)) {
-    setMessage(i18next.t("databaseView:status.tooManyFilters", { max: bounds.maxFilters }), "error");
+    setMessage(i18next.t("databaseView:status.tooManyFilters", { count: bounds.maxFilters, max: bounds.maxFilters }), "error");
     return true;
   }
   if (grows("groups", bounds.maxFilterGroups) || grows("depth", bounds.maxFilterDepth)) {

@@ -190,6 +190,7 @@ var workspaceDeletionDirectAuthorities = []workspaceDeletionDirectAuthority{
 	{Table: "leafen_workspace_moved_people", Key: "workspace_id", Disposition: workspaceDeletionAuthorityResidue},
 	// The names a copy kept go with its top page (workspace_carried_people.go).
 	{Table: "leafen_workspace_carried_people", Key: "workspace_id", Disposition: workspaceDeletionAuthorityPage},
+	{Table: "leafen_person_mention_repairs", Key: "workspace_id", Disposition: workspaceDeletionAuthorityPage},
 	{Table: "leafen_notion_imported_people", Key: "workspace_id", Disposition: workspaceDeletionAuthorityCascade},
 	{Table: "leafen_notion_imported_authors", Key: "workspace_id", Disposition: workspaceDeletionAuthorityCascade},
 	{Table: "leafen_child_page_block_places", Key: "workspace_id", Disposition: workspaceDeletionAuthorityPage},
@@ -485,28 +486,4 @@ func validateWorkspaceDeletionCascades(app core.App, expected map[string]string)
 		}
 	}
 	return validateWorkspaceDeletionCascadeLaneOrder(references)
-}
-
-func validateWorkspaceDeletionTerminalResidue(app core.App, workspaceID string) error {
-	queries := make([]string, 0, len(workspaceDeletionDirectAuthorities)-2)
-	for _, authority := range workspaceDeletionDirectAuthorities {
-		if authority.Disposition == workspaceDeletionAuthorityAudit ||
-			authority.Disposition == workspaceDeletionAuthorityReceipt ||
-			authority.Disposition == workspaceDeletionAuthorityProjection || !retiredAreaTableHeld(app, authority.Table) {
-			continue
-		}
-		queries = append(queries, fmt.Sprintf(
-			"SELECT COUNT(*) AS [[count]] FROM {{%s}} WHERE [[%s]] = {:workspaceId}",
-			authority.Table, authority.Key,
-		))
-	}
-	var residue int
-	query := "SELECT COALESCE(SUM([[count]]), 0) FROM (" + strings.Join(queries, " UNION ALL ") + ")"
-	if err := app.DB().NewQuery(query).Bind(map[string]any{"workspaceId": workspaceID}).Row(&residue); err != nil {
-		return err
-	}
-	if residue != 0 {
-		return errWorkspaceDeleteUnavailable
-	}
-	return nil
 }

@@ -19,6 +19,10 @@
       "caption": "Telefon anda, rakan sekerja dan aplikasi AI seperti Claude membuka Leafen pada alamat itu."
     }
   ],
+  "networkScene": {
+    "title": "Hanya rangkaian ini buat masa ini",
+    "caption": "Buat masa ini, telefon dan komputer pada rangkaian yang sama boleh membuka Leafen. Di luar rangkaian itu, mereka tidak dapat masuk."
+  },
   "mock": {
     "pageTitle": "Mula",
     "unreachable": "Laman web ini tidak boleh dicapai",

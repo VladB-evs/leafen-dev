@@ -6,7 +6,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
@@ -23,12 +22,15 @@ var scheduledBackupContainerPath = "/backups"
 // runs on means nothing, and the screens' folder fields give this one as
 // their example and name it when they refuse a path (2026-11-18: a Docker
 // server's backup screen gave a Mac path as its example and refused one
-// without saying the server runs in a container or where to write).
+// without saying the server runs in a container or where to write) — and
+// only where a volume is mounted there: on a platform that mounts only the
+// data folder, the image's own folder goes with each redeploy
+// (backupFolderKept), and the screens point to WebDAV, S3 or a backup file.
 func scheduledBackupContainerFolder() string {
-	if !runningInContainer() && strings.TrimSpace(os.Getenv(containerRuntimeEnvironment)) != "1" {
+	if !serverInContainer() {
 		return ""
 	}
-	if info, err := os.Stat(scheduledBackupContainerPath); err != nil || !info.IsDir() {
+	if info, err := os.Stat(scheduledBackupContainerPath); err != nil || !info.IsDir() || !backupFolderKept(scheduledBackupContainerPath) {
 		return ""
 	}
 	return scheduledBackupContainerPath

@@ -51,6 +51,8 @@ export const PRODUCT_ERROR_CONTEXTS = describeContexts({
   "auth.deviceCode": context("auth.request", "warn"),
   "accountEmails.read": safeReadContext(),
   "accountEmails.update": context(),
+  // The account's language step: its first workspace made, then its language saved.
+  "accountLanguage.save": context(),
   "accountProfile.read": safeReadContext(),
   "accountNotifications.read": safeReadContext(),
   "accountNotifications.update": context(),

@@ -92,19 +92,8 @@ func markRecoverableDatabaseContainerTrash(
 					)
 				) = json({:members})
 		`
-		if kind == databaseContainerKindLinked {
-			exactQuery += ` AND EXISTS (
-				SELECT 1 FROM {{leafen_database_containers}} AS [[source]]
-				WHERE [[source]].[[id]] = [[container]].[[source_container_id]]
-					AND [[source]].[[owner]] = [[container]].[[owner]]
-					AND [[source]].[[workspace_id]] = [[container]].[[workspace_id]]
-					AND [[source]].[[kind]] = 'source'
-					AND NOT EXISTS (
-						SELECT 1 FROM {{leafen_database_container_trash}} AS [[source_trash]]
-						WHERE [[source_trash]].[[container_id]] = [[source]].[[id]]
-					)
-			)`
-		}
+		// A linked one goes whatever its source's state: in the trash, or gone
+		// for good, it leaves the link as it was (database_trashed_source_links.go).
 		if err := app.DB().NewQuery(exactQuery).Bind(dbx.Params{
 			"containerId": block.ID, "owner": ownerID,
 			"workspaceId": workspaceID,

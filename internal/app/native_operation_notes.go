@@ -16,6 +16,18 @@ func init() {
 	const graphChanges = "The editor's sync: binary Yjs updates in base64, not for reading. " +
 		"Read what changed in words with the MCP tool notion-get-version-changes, or the page's versions with GET /pages/{pageId}/history " +
 		"and one version's changes with GET /pages/{pageId}/history/{versionId}/changes."
+	// A person's key reaches their own store for the app it names
+	// (appStorageRoute).
+	nativeOperationNotes[nativeOperationShape("POST "+appPlatformStoragePath)] = "Your own lasting store for an app you may use, " +
+		"what its screen keeps as storage; set and remove need content, and a connection limited to chosen apps reaches only theirs."
+	nativeOperationNotes[nativeOperationShape("POST "+appPlatformMyGuestLinkMakePath)] = "A link that lets anyone who has it " +
+		"into one of the app's guest rooms (its guests must be on) for up to a day, as the app's screen makes; the person is asked " +
+		"once. The answer's id turns it off with DELETE /apps/{installId}/my-guest-links/{linkId}."
+	nativeOperationNotes[nativeOperationShape("GET "+appPlatformMyGuestsPath)] = "The guests in an app's guest rooms now, " +
+		"by the guest ID a report takes, with their room and link."
+	nativeOperationNotes[nativeOperationShape("POST "+appPlatformMyGuestReportPath)] = "Reports one of those guests, as someone " +
+		"using the app does at its screen, for the administrator (reason up to 500 characters); block also ends that guest's " +
+		"session and keeps its address out of the link."
 	upload := fmt.Sprintf("From an MCP connection a file goes up without the connection's key: notion-create-file-upload gives an address "+
 		"for one file of up to %d MiB, good for %d minutes (curl -F 'file=@<path>' '<upload_url>'), whose file_upload_id is the file's fileId — "+
 		"in a files property by the property's name (notion-update-page, POST /database-rows/{rowId}/page/values) or in a page's file block.",

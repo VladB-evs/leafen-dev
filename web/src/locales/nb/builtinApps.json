@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Nettklipp",
+    "description": "Lagrer nettsidene klipperen din sender – MarkSnip eller et hvilket som helst verktøy som sender til en webhook – som sider i din egen Nettklipp-database.",
+    "endpoints": {
+      "clip": {
+        "name": "Dit klippere sender klipp"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Finn nettklipp",
+        "description": "Personens klipp, nyeste først, etter ord i tittel, adresse eller sammendrag.",
+        "inputLabels": {
+          "query": "Ord",
+          "limit": "Hvor mange"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF-dokumenter",
+    "description": "Åpner PDF-filer på sider for å lese dem, fylle ut skjemaene og legge til tekst, tegninger og uthevinger, og lagrer dem tilbake som PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF-dokumenter"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Hangul-dokumenter",
+    "description": "Åpner Hangul-dokumenter (HWP og HWPX) på sider for å lese og redigere dem uten Hancom Office, og lagrer dem i sitt eget format.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Hangul-dokumenter",
+          "newFiles": {
+            "0": {
+              "name": "Hangul-dokument"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Importverktøy",
+    "description": "Flytter områder og notater fra andre verktøy inn i Leafen via overføringsplanen og rapporten: Confluence, Evernote, Logseq, SiYuan og Markdown-eksport.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Et område fra kontoen din eller HTML-eksporten"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Notatbøker fra ENEX-eksporten"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "En grafmappe, som ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "Datamappen eller en notatboks .sy.zip-eksport"
+        },
+        "markdown": {
+          "name": "Markdown-verktøy",
+          "description": "Markdown-eksport fra Bear, Joplin, Craft eller Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence-konto",
+        "help": "E-postadressen til Atlassian-kontoen din og et API-token du oppretter på id.atlassian.com › Sikkerhet › API-tokens (et begrenset token som kan lese Confluence, går også) – ikke passordet ditt.",
+        "fields": {
+          "email": {
+            "name": "E-post"
+          },
+          "token": {
+            "name": "API-token"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Godkjenninger",
+    "description": "Be om godkjenning, avgjør det som venter på deg, og se hvor hver forespørsel står.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Et kjapt overblikk over godkjenninger"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Påminnelse om ventende godkjenninger på ukedager"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Be om godkjenning",
+        "description": "Sender en forespørsel til personen som godkjenner den.",
+        "inputLabels": {
+          "requestId": "Forespørsel",
+          "title": "Tittel",
+          "approver": "Godkjenner",
+          "amount": "Beløp",
+          "reason": "Årsak",
+          "pageId": "Side"
+        }
+      },
+      "draft": {
+        "name": "Start en forespørsel herfra"
+      },
+      "discard": {
+        "name": "Slett utkast",
+        "description": "Sletter et av personens egne utkast som ikke er sendt.",
+        "inputLabels": {
+          "requestId": "Forespørsel"
+        }
+      },
+      "approve": {
+        "name": "Godkjenn",
+        "inputLabels": {
+          "requestId": "Forespørsel",
+          "note": "Notat"
+        }
+      },
+      "reject": {
+        "name": "Avvis",
+        "inputLabels": {
+          "requestId": "Forespørsel",
+          "note": "Notat"
+        }
+      },
+      "pending": {
+        "name": "Det som venter på meg",
+        "description": "Forespørsler som venter på at du skal ta en avgjørelse."
+      },
+      "overview": {
+        "name": "Oversikt"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Et kjapt overblikk over godkjenninger"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Be om godkjenning"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Daglig orientering",
+    "description": "Åpne oppgaver som er forfalt, forfaller i dag og denne uken, og uleste omtaler – med et varsel om morgenen på det klokkeslettet du velger.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Dagens oppgaver"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Daglig orientering på ditt valgte klokkeslett"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Dagens orientering",
+        "description": "Personens åpne oppgaver etter forfallsdato og uleste omtaler."
+      }
+    }
+  },
+  "mail": {
+    "name": "E-post",
+    "description": "E-postboksen din på organisasjonens e-postserver eller i Gmail: innboksen, hver melding og e-post du sender etter å ha godkjent den – med et varsel når ny e-post kommer.",
+    "settings": {
+      "imap": {
+        "name": "Innkommende e-postserver (IMAP)",
+        "help": "TLS-adressen, vanligvis port 993."
+      },
+      "smtp": {
+        "name": "Utgående e-postserver (SMTP)",
+        "help": "TLS-adressen, vanligvis port 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "E-postkonto",
+        "help": "Kontoen din på organisasjonens e-postserver. Brukernavnet er ofte e-postadressen din.",
+        "fields": {
+          "address": {
+            "name": "E-postadresse"
+          },
+          "user": {
+            "name": "Brukernavn"
+          },
+          "password": {
+            "name": "Passord"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail med app-passord",
+        "help": "Gmail-adressen din og et app-passord du oppretter i Google-kontoen din (Sikkerhet → 2-trinnsbekreftelse → App-passord, på myaccount.google.com/apppasswords) – ikke Google-passordet ditt.",
+        "fields": {
+          "address": {
+            "name": "Gmail-adresse"
+          },
+          "password": {
+            "name": "App-passord"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Varsel om ny e-post"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Innboks",
+        "description": "De nyeste meldingene i personens innboks."
+      },
+      "read": {
+        "name": "Les en melding",
+        "description": "Teksten i én melding, merket som lest."
+      },
+      "send": {
+        "name": "Send e-post",
+        "description": "Sender en melding fra personens e-postkonto.",
+        "inputLabels": {
+          "to": "Til",
+          "cc": "Kopi",
+          "subject": "Emne",
+          "body": "Melding",
+          "inReplyTo": "Som svar på"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Office-redigering",
+    "description": "Åpner Word-, Excel- og PowerPoint-filer (docx, xlsx, pptx) på sider for redigering i nettleseren med WordCraft, GridCraft og DeckCraft, og lagrer dem i sitt eget format.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Office-redigering",
+          "newFiles": {
+            "0": {
+              "name": "Word-dokument"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Office-redigering",
+          "newFiles": {
+            "0": {
+              "name": "Excel-regneark"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Office-redigering",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint-presentasjon"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Teamquiz",
+    "description": "En quiz ved et bord for teamet og gjestene, med spørsmål teamet legger til.",
+    "guests": {
+      "names": {
+        "table-1": "Bord 1",
+        "table-2": "Bord 2",
+        "table-3": "Bord 3",
+        "table-4": "Bord 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Hvelv",
+    "description": "Et passordhvelv som Bitwarden-appene bruker som server: kryptert på enhetene dine, så ikke engang Leafen kan lese det. Delte hvelv (beta) følger gruppene i organisasjonen din.",
+    "endpoints": {
+      "bw": {
+        "name": "Server for Bitwarden-apper"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Nattlig opprydding i lukkede og ubrukte hvelv"
+      },
+      "follow": {
+        "name": "Delte hvelv følger gruppene sine"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Mitt hvelv"
+      },
+      "prepare": {
+        "name": "Klargjør hvelvet mitt",
+        "inputLabels": {
+          "email": "E-post for Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Logg ut av alle enheter"
+      },
+      "reset": {
+        "name": "Slett hvelvet mitt og start på nytt"
+      },
+      "shared": {
+        "name": "Mine delte hvelv"
+      },
+      "orgVaults": {
+        "name": "Organisasjonens delte hvelv"
+      },
+      "link": {
+        "name": "Koble en gruppe til et delt hvelv",
+        "inputLabels": {
+          "vault": "Delt hvelv",
+          "group": "Gruppe"
+        }
+      },
+      "unlink": {
+        "name": "Koble en gruppe fra et delt hvelv",
+        "inputLabels": {
+          "vault": "Delt hvelv",
+          "link": "Gruppe"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Disk",
+    "description": "Åpner Leafens sider og filer som mapper i Finder, Windows Utforsker og Office over WebDAV, med en plass for egne og delte filer.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Et hvelv synkronisert til disken, eller en ZIP av et hvelv"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV-disk"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian-hvelv",
+        "description": "Personens Obsidian-hvelv synkronisert inn i diskens mapper."
+      },
+      "notes": {
+        "name": "Finn notater",
+        "description": "Notater i et hvelv, etter ord i navnene eller i teksten.",
+        "inputLabels": {
+          "vault": "Hvelv",
+          "query": "Ord i navnet",
+          "text": "Ord i teksten",
+          "limit": "Hvor mange"
+        }
+      },
+      "note": {
+        "name": "Les et notat",
+        "description": "Et notat slik det er skrevet, med frontmatter, lenker og tagger.",
+        "inputLabels": {
+          "path": "Bane"
+        }
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ import { administratorErrorCodes } from "@/administratorWire.generated";
 import { outsideAddress } from "@/lib/addressReach";
 import { copyText } from "@/lib/copyText";
 import { backupPlaceFieldLabel } from "@/lib/backupPlaceFields";
-import { productErrorMessage } from "@/lib/productErrorPresentation";
+import { productErrorLine, sayAuthLine, type AuthText } from "@/lib/authErrorPresentation";
 import { serverOrigin } from "@/lib/serverOrigin";
 import { keepSetupRestoreSignIn, takeSetupRestoreSignIn, type SetupRestoreAgentOutside, type SetupRestoreAgentSecrets,
   type SetupRestoreAgentState } from "@/lib/setupRestore";
@@ -16,6 +16,8 @@ import own from "./SetupRestore.module.css";
 import agent from "./SetupRestoreAgent.module.css";
 import { BackupProgressLine } from "../admin/BackupProgress";
 import { TunnelFailureDetails } from "../remoteAccess/TunnelFailureDetails";
+import { unitsLeft } from "@/lib/serverClock";
+import { joinSentences } from "@/lib/sentenceGap";
 
 type Step = "where" | "outside" | "opening" | "sentence" | "ended";
 const POLL_MS = 1_500;
@@ -44,7 +46,9 @@ export function SetupRestoreAgent({ setupCode, onBack, onRestored }: {
   const [code, setCode] = useState("");
   const [state, setState] = useState<SetupRestoreAgentState | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  // Its red line, what to say: said in the screen's language when drawn, as
+  // the restore's own (SetupRestore.tsx).
+  const [error, setError] = useState<AuthText>("");
   const [copied, setCopied] = useState(false);
   const [secrets, setSecrets] = useState<SetupRestoreAgentSecrets>({});
   const restored = useRef(false);
@@ -110,7 +114,7 @@ export function SetupRestoreAgent({ setupCode, onBack, onRestored }: {
       setSecrets({});
       setStep(outside ? "opening" : "sentence");
     } catch (cause) {
-      setError(productErrorMessage(cause, "administratorScheduledBackup.restore"));
+      setError(productErrorLine(cause, "administratorScheduledBackup.restore"));
     } finally {
       setBusy(false);
     }
@@ -130,7 +134,7 @@ export function SetupRestoreAgent({ setupCode, onBack, onRestored }: {
       }
       setStep("outside");
     } catch (cause) {
-      setError(productErrorMessage(cause, "administratorScheduledBackup.restore"));
+      setError(productErrorLine(cause, "administratorScheduledBackup.restore"));
       setBusy(false);
     }
   }
@@ -158,13 +162,16 @@ export function SetupRestoreAgent({ setupCode, onBack, onRestored }: {
       setState(await api.typeSetupRestoreAgentSecrets(setupCode, filled));
       setSecrets({});
     } catch (cause) {
-      setError(productErrorMessage(cause, "administratorScheduledBackup.restore"));
+      // The screen follows the restore's state while it shows, what was
+      // typed too: unanswered, what landed shows once the server answers.
+      // Its other changes aren't read again, and say so (productErrorLine).
+      setError(productErrorLine(cause, "administratorScheduledBackup.restore", { readsAgain: true }));
     } finally {
       setBusy(false);
     }
   }
 
-  const errorLine = error ? <p className={styles.error} role="alert" aria-live="assertive">{error}</p> : null;
+  const errorLine = error ? <p className={styles.error} role="alert" aria-live="assertive">{sayAuthLine(error)}</p> : null;
   const stopButton = (
     <button className={styles.linkButton} type="button" onClick={() => void stop()} disabled={busy} data-setup-restore-agent-stop>
       {step === "where" || step === "outside" ? t("back") : t("setupRestoreAgentStop")}
@@ -249,7 +256,7 @@ export function SetupRestoreAgent({ setupCode, onBack, onRestored }: {
   }
 
   const origin = elsewhere ? outside?.address || state?.publicAddress || "" : serverOrigin();
-  const minutes = Math.max(1, Math.round(((state?.expiresAt ?? Date.now() + 30 * 60_000) - Date.now()) / 60_000));
+  const minutes = state?.expiresAt ? Math.max(1, unitsLeft(state.expiresAt, 60_000)) : 30;
   const sentence = origin && code ? setupRestoreAgentSentence({ origin, code, minutes, elsewhere }) : "";
   const place = state?.place;
   const placeName = !place ? "" : place.target === "webdav" ? place.webdavUrl ?? ""
@@ -277,14 +284,14 @@ export function SetupRestoreAgent({ setupCode, onBack, onRestored }: {
         onClick={() => void copyText(sentence).then((done) => setCopied(done))} data-setup-restore-agent-copy>
         {copied ? t("setupRestoreAgentCopied") : t("setupRestoreAgentCopy")}
       </button>
-      <p className={agent.note}>{t("setupRestoreAgentCodeNote", { minutes })}</p>
+      <p className={agent.note}>{t("setupRestoreAgentCodeNote", { count: minutes, minutes })}</p>
       <div className={agent.progress} data-setup-restore-agent-progress>
         <p className={agent.line} role="status" aria-live="polite">{status}</p>
         {/* How far the agent's restore has got, as the restore here shows it (setup_restore_agent.go). */}
         {state?.running && state.progress ? <BackupProgressLine progress={state.progress} /> : null}
         {state?.found ? (
-          <p className={agent.note}>{[state.found.replica ? t("setupRestoreAgentFoundReplica") : "",
-            t("setupRestoreAgentFoundSnapshots", { count: state.found.snapshots })].filter(Boolean).join(" ")}</p>
+          <p className={agent.note}>{joinSentences([state.found.replica ? t("setupRestoreAgentFoundReplica") : "",
+            t("setupRestoreAgentFoundSnapshots", { count: state.found.snapshots })])}</p>
         ) : null}
       </div>
       {asks.length ? (

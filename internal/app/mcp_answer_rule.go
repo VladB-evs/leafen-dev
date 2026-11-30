@@ -110,6 +110,7 @@ var mcpNotionAnswerFields = map[string]mcpNotionAnswer{
 	"notion-set-discussion-resolved":     mcpNotionResult,
 	"notion-get-comments": {Fields: []string{"suggested_edits_status", "text"}, Leafen: map[string]string{
 		"next_cursor": "where the discussions go on when not all of them fit in one answer",
+		"left_out":    "which of the page's discussions the list leaves out and how to read them, as an agent looking for a notice's comment found none and no word of why",
 	}},
 	"notion-create-suggested-edit":  mcpNotionSuggestedEdit,
 	"notion-get-suggested-edit":     mcpNotionSuggestedEdit,

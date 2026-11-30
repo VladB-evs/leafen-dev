@@ -58,7 +58,7 @@ func recordPageDuplicationBlockFileReferences(
 	blocks []pageDuplicationSourceBlock,
 ) error {
 	items := map[string]struct{}{}
-	owners := map[string]string{}
+	owners := [][2]string{} // block and file
 	for _, block := range blocks {
 		candidate := &graphBlock{Type: block.Type, Content: []byte(block.Content)}
 		if graphBlockCarriesManagedFileReference(candidate) {
@@ -66,14 +66,17 @@ func recordPageDuplicationBlockFileReferences(
 				return err
 			}
 		}
-		// A file block's file was copied for the copy; a callout's uploaded
-		// icon is the same picture, kept by both blocks (block_kept_file.go).
-		fileID := graphBlockKeptFileID(candidate)
-		if fileID == "" {
-			continue
+		// A file block's file was copied for the copy; a callout's or a
+		// database's uploaded icon is the same picture, kept by both blocks
+		// (block_kept_file.go).
+		kept, err := graphBlockKeptFileIDs(app, job.WorkspaceID, candidate)
+		if err != nil {
+			return err
 		}
-		items[fileID] = struct{}{}
-		owners[block.TargetID] = fileID
+		for _, fileID := range kept {
+			items[fileID] = struct{}{}
+			owners = append(owners, [2]string{block.TargetID, fileID})
+		}
 	}
 	fileIDs := make([]string, 0, len(items))
 	for fileID := range items {
@@ -90,14 +93,12 @@ func recordPageDuplicationBlockFileReferences(
 		"ownerKind": productFileReferenceOwnerBlock,
 	}
 	values := make([]string, 0, len(owners))
-	index := 0
-	for ownerID, fileID := range owners {
-		params[fmt.Sprintf("owner%d", index)] = ownerID
-		params[fmt.Sprintf("file%d", index)] = fileID
+	for index, owner := range owners {
+		params[fmt.Sprintf("owner%d", index)] = owner[0]
+		params[fmt.Sprintf("file%d", index)] = owner[1]
 		values = append(values, fmt.Sprintf(
 			"({:workspaceId},{:pageId},{:ownerKind},{:owner%d},'',{:file%d})", index, index,
 		))
-		index++
 	}
 	if _, err := app.DB().NewQuery(`
 		INSERT OR IGNORE INTO {{leafen_file_references}}

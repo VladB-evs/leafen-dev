@@ -34,8 +34,9 @@ const LEFT_OUT = {
     'serverConsole:email.clearPassword', 'serverConsole:placeSearch.clear', 'serverConsole:providers.clearSecret',
     'networkProxy:clearPassword',
   ],
-  // A step of a form being filled in (a token, a key, a webhook, an app account, two-step setup).
+  // A step of a form being filled in (a token, a key, a webhook, an app account, a new server account, two-step setup).
   formStep: [
+    'serverConsole:users.email', 'serverConsole:users.name',
     'workspaceSettingsDialog:enterCodeTitle', 'workspaceSettingsDialog:scanQrTitle', 'workspaceSettingsDialog:webhookSecretTitle',
     'workspaceSettingsDialog:apiKeyTitle', 'workspaceSettingsDialog:connectionApps.open', 'workspaceSettingsDialog:keyExpiryLabel',
     'workspaceSettingsDialog:keyScopeLabel', 'workspaceSettingsDialog:newManualTokenTitle', 'workspaceSettingsDialog:appAccountName',

@@ -37,9 +37,9 @@
   "searchPages": "페이지 검색",
   "noPagesFound": "결과 없음",
   "noPages": "{{name}} 님이 페이지를 만들면 여기 모입니다.",
-  "agoMinutes": "{{count}}분",
-  "agoHours": "{{count}}시간",
-  "agoDays": "{{count}}일",
+  "agoMinutes_other": "{{count}}분",
+  "agoHours_other": "{{count}}시간",
+  "agoDays_other": "{{count}}일",
   "membership": {
     "owner": "Workspace owner",
     "member": "Member",

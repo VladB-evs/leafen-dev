@@ -168,10 +168,12 @@ func loadPageDuplicationDatabaseViews(
 	state storedPageDuplicationEntityState,
 ) ([]graphOperation, string, bool, error) {
 	rows := []pageDuplicationSourceDatabaseView{}
+	// A tab kept for a source in the trash the copy doesn't take shows in the
+	// copy of the database that keeps it (database_copy_trash.go).
 	err := app.DB().NewQuery(`
 		SELECT [[source]].[[id]],[[self]].[[target_id]],[[source]].[[data_source_id]],
 			COALESCE([[dataSource]].[[target_id]], [[source]].[[data_source_id]]) AS [[target_data_source_id]],
-			COALESCE([[container]].[[target_id]], '') AS [[target_container_id]],[[source]].[[type]],
+			COALESCE([[container]].[[target_id]], [[tab]].[[target_id]], '') AS [[target_container_id]],[[source]].[[type]],
 			[[source]].[[name]],[[source]].[[position]],[[source]].[[config]]
 		FROM {{leafen_database_views}} [[source]]
 		JOIN {{leafen_page_duplication_identity_map}} [[self]]
@@ -183,10 +185,14 @@ func loadPageDuplicationDatabaseViews(
 		LEFT JOIN {{leafen_page_duplication_identity_map}} [[container]]
 			ON [[container]].[[job_id]]={:jobId} AND [[container]].[[kind]]='block'
 			AND [[container]].[[source_id]]=[[source]].[[container_id]]
+		LEFT JOIN {{leafen_page_duplication_identity_map}} [[tab]]
+			ON [[tab]].[[job_id]]={:jobId} AND [[tab]].[[kind]]='block'
+			AND [[source]].[[container_id]]='' AND [[dataSource]].[[target_id]] IS NULL
+			AND [[tab]].[[source_id]]=` + databaseCopyViewOwnerBlockSQL("source") + `
 		WHERE [[source]].[[workspace_id]]={:workspaceId} AND [[source]].[[owner]]={:ownerId}
 			AND [[source]].[[page_id]]={:pageId} AND [[source]].[[id]]>{:cursor}
 			AND (CASE WHEN [[source]].[[container_id]] = ''
-				THEN [[dataSource]].[[target_id]] IS NOT NULL
+				THEN COALESCE([[dataSource]].[[target_id]], [[tab]].[[target_id]]) IS NOT NULL
 				ELSE [[container]].[[target_id]] IS NOT NULL END)
 		ORDER BY [[source]].[[id]] LIMIT {:limit}
 	`).Bind(pageDuplicationDatabaseWindowParams(job, state)).All(&rows)
@@ -196,9 +202,11 @@ func loadPageDuplicationDatabaseViews(
 	hasMore := trimPageDuplicationWindow(&rows)
 	configs := make([]json.RawMessage, len(rows))
 	for index := range rows {
-		configs[index] = json.RawMessage(rows[index].Config)
-		// A copy into another workspace has no property it left out.
-		if job.crossWorkspace() {
+		if configs[index], err = databaseCopyViewConfigWithoutDeleted(app, json.RawMessage(rows[index].Config)); err != nil {
+			return nil, state.CopyCursor, false, err
+		}
+		// A copy into another workspace, or of a site, has no property it left out.
+		if job.crossWorkspace() || !pageDuplicationReadsAsActor(job) {
 			if configs[index], err = pageDuplicationViewConfigWithout(app, job.ID, configs[index]); err != nil {
 				return nil, state.CopyCursor, false, err
 			}
@@ -260,6 +268,9 @@ func loadPageDuplicationDatabaseProperties(
 		types[index] = rows[index].Type
 	}
 	if err := pageDuplicationRelationsOneWayOutside(app, job.ID, types, configs); err != nil {
+		return nil, state.CopyCursor, false, err
+	}
+	if err := siteCopyRollupTargets(app, job, types, configs); err != nil {
 		return nil, state.CopyCursor, false, err
 	}
 	configs, err = remapPageDuplicationDatabaseJSON(app, job.ID, configs)
@@ -324,10 +335,18 @@ func loadPageDuplicationDatabaseRows(
 	if err != nil {
 		return nil, nil, state.CopyCursor, false, err
 	}
-	if cells, err = withoutHiddenPageDuplicationCells(app, job.ActorID, rows, cells); err != nil {
+	// A visitor's copy reads them as its site's visitor does (page_duplication_site_reader.go).
+	reader := job.ActorID
+	if !pageDuplicationReadsAsActor(job) {
+		reader = ""
+		if cells, err = siteCopyCells(app, job, state.SourcePageID, cells); err != nil {
+			return nil, nil, state.CopyCursor, false, err
+		}
+	}
+	if cells, err = withoutHiddenPageDuplicationCells(app, reader, rows, cells); err != nil {
 		return nil, nil, state.CopyCursor, false, err
 	}
-	values, err := remapPageDuplicationDatabaseCells(app, job.ID, cells, job.crossWorkspace())
+	values, err := remapPageDuplicationDatabaseCells(app, job.ID, cells, job.crossWorkspace() || !pageDuplicationReadsAsActor(job))
 	if err != nil {
 		return nil, nil, state.CopyCursor, false, err
 	}
@@ -367,6 +386,7 @@ func loadPageDuplicationDatabaseCells(
 		FROM {{leafen_database_row_values}}
 		WHERE [[workspace_id]]={:workspaceId} AND [[owner]]={:ownerId} AND [[page_id]]={:pageId}
 			AND [[row_id]] IN (SELECT [[value]] FROM json_each({:sourceIds}))
+			AND ` + databasePropertyNotTrashedSQL("{{leafen_database_row_values}}.[[property_id]]") + `
 		ORDER BY [[row_id]],[[property_id]]
 	`).Bind(dbx.Params{
 		"workspaceId": job.sourceWorkspace(), "ownerId": job.sourceOwner(),

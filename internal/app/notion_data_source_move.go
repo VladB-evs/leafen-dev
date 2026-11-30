@@ -104,8 +104,7 @@ func planNotionDataSourceMove(
 	if target.PageID != pageID {
 		return nil, errDatabaseRowPageConflict
 	}
-	linkers, err := dataSourceMoveLinkers(app, originID, sourceID, spec.TargetID)
-	if err != nil {
+	if _, err := dataSourceMoveLinkers(app, originID, sourceID, spec.TargetID); err != nil {
 		return nil, err
 	}
 	origin, positions, err := dataSourceMoveOriginOperations(
@@ -125,15 +124,9 @@ func planNotionDataSourceMove(
 	if err != nil {
 		return nil, err
 	}
-	// Databases here that link the source through the original follow it; the
-	// ones on other pages follow right after this mutation.
-	followers, err := dataSourceMoveLinkerOperations(app, doc, pageID, target.OwnerID, linkers, sourceID, spec.TargetID)
-	if err != nil {
-		return nil, err
-	}
-	// The original database's block goes first so the source leaves it before
-	// the destination takes it.
-	return append(append(origin, destination...), followers...), nil
+	// The databases linking the source follow it with the change, here and on
+	// other pages (database_source_membership.go).
+	return append(origin, destination...), nil
 }
 
 // applyNotionDataSourceMutation applies one mutation on the source's page

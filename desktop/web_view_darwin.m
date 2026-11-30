@@ -33,6 +33,11 @@
 
 static NSMutableSet<LeafenPrintEnd *> *leafenPrinting;
 
+// A PDF export the page armed saves its frame to a file instead
+// (print_file_darwin.m).
+BOOL leafenPrintToFile(WKWebView *webView, id frame, void (^done)(void));
+void leafenAnswerPrintFeet(Class delegate);
+
 @implementation LeafenPrintEnd
 - (void)printOperationDidRun:(NSPrintOperation *)operation success:(BOOL)success contextInfo:(void *)info {
 	if (self.done) self.done();
@@ -44,6 +49,7 @@ static NSMutableSet<LeafenPrintEnd *> *leafenPrinting;
 // when frame is nil) and calls done once the panel has closed. A PDF wider
 // than tall prints across the page, as Safari does.
 static void leafenPrint(WKWebView *webView, id frame, CGSize pdfPage, void (^done)(void)) {
+	if (leafenPrintToFile(webView, frame, done)) return;
 	NSWindow *window = webView.window;
 	if (!window || window.attachedSheet) {
 		if (done) done();
@@ -85,13 +91,15 @@ static void leafenPrintFrame(id delegate, SEL command, WKWebView *webView, id fr
 	dispatch_async(dispatch_get_main_queue(), ^{ leafenPrint(webView, frame, CGSizeZero, nil); });
 }
 
-// leafenAnswerPrinting gives a web view delegate's class the answer; WebKit
-// reads which answers a delegate has when it becomes one.
+// leafenAnswerPrinting gives a web view delegate's class the answer, and the
+// foot a PDF saved to a file draws (print_file_darwin.m); WebKit reads which
+// answers a delegate has when it becomes one.
 void leafenAnswerPrinting(Class delegate) {
 	if (!delegate) return;
 	class_addMethod(delegate, NSSelectorFromString(@"_webView:printFrame:pdfFirstPageSize:completionHandler:"),
 		(IMP)leafenPrintFrameUntilDone, "v@:@@{CGSize=dd}@?");
 	class_addMethod(delegate, NSSelectorFromString(@"_webView:printFrame:"), (IMP)leafenPrintFrame, "v@:@@");
+	leafenAnswerPrintFeet(delegate);
 }
 
 // ---- Presses after typing ----

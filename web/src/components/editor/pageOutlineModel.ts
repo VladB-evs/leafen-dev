@@ -34,24 +34,29 @@ const outlineContainers: ReadonlySet<string> = new Set(["column_list", "column",
 
 /**
  * The page's headings in reading order, as its table of contents lists them:
- * headings 1–4, empty ones too, each shown at most one level deeper than the
- * one before it (Notion's, seen 2026-10-31: a first heading 2 sits at the top,
- * a heading 4 after a heading 1 one step in).
+ * headings 1–4, empty ones too, each one step in from the nearest heading
+ * before it of a higher level, and at the top with none — so headings of one
+ * level stand together however deep their level is (Notion's, seen
+ * 2026-10-31: a first heading 2 sits at the top, a heading 4 after a heading
+ * 1 one step in; 2026-11-29: a page of headings 2 alone listed the first at
+ * the top and the rest a step in).
  */
 export function pageOutlineHeadings(blocks: readonly GraphBlock[]): PageOutlineHeading[] {
   const children = childrenByParent(blocks);
   const headings: PageOutlineHeading[] = [];
   const seen = new Set<string>();
-  let previous = 0;
+  // The headings the next one may sit under, by their own level and the level shown.
+  const above: Array<{ level: number; shown: PageOutlineHeading["level"] }> = [];
   const visit = (parentId: string) => {
     for (const block of children.get(parentId) ?? []) {
       if (seen.has(block.id)) continue;
       seen.add(block.id);
       const level = headingLevels[block.type];
       if (level) {
-        const shown = Math.min(level, previous + 1) as PageOutlineHeading["level"];
+        while (above.length && above[above.length - 1].level >= level) above.pop();
+        const shown = Math.min(4, (above.at(-1)?.shown ?? 0) + 1) as PageOutlineHeading["level"];
         headings.push({ block, level: shown });
-        previous = shown;
+        above.push({ level, shown });
       } else if (outlineContainers.has(block.type)) visit(block.id);
     }
   };

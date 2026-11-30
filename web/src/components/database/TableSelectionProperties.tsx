@@ -2,6 +2,7 @@
 
 import { type RefObject, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useOptionalProductToast } from "@/lib/productToast";
 import type { GraphProperty, GraphRow } from "@/contentGraph";
 import type { DbProperty, Page, TextSpan } from "@/lib/types";
 import { PropertyCell } from "./PropertyCell";
@@ -313,6 +314,7 @@ function TypedEditor({
   plain?: boolean;
 }) {
   const { t } = useTranslation("propertyCell");
+  const toast = useOptionalProductToast();
   const stored = page.properties?.[property.id];
   const initial = property.type === "number" ? numberInputText(stored, property) : stored == null ? "" : String(stored);
   const [draft, setDraft] = useState(initial);
@@ -324,8 +326,10 @@ function TypedEditor({
     if (draft !== initial) {
       if (property.type !== "number") onValue(property, draft);
       else {
+        // Words with no number in them empty it and say so, as a cell does (PropertyNumberCell).
         const number = parseNumberInput(draft, property);
-        if (number !== undefined) onValue(property, number);
+        if (number === undefined) toast?.notify(t("notANumber"));
+        onValue(property, number ?? null);
       }
     }
     onClose();

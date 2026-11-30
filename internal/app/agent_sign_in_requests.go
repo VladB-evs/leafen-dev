@@ -342,9 +342,9 @@ var (
 // agentSignInDevice is a request's browser — or Leafen's app — and system,
 // address and its country, as the person reads them in their language.
 func agentSignInDevice(request agentSignInRequest, language string) string {
-	place := request.RequestIP
-	if country := deviceCountry(request.RequestIP); country != "" {
-		place = strings.TrimSpace(place + " (" + country + ")")
+	place := ""
+	if request.RequestIP != "" {
+		place = writtenAddressPlace(request.RequestIP, language)
 	}
 	return strings.Trim(strings.Join([]string{agentSignInRequestDevice(request, language), place}, " · "), " ·")
 }

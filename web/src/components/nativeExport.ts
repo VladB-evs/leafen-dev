@@ -1,4 +1,5 @@
 import { i18next } from "@/i18n";
+import { savesPdfFile } from "@/lib/desktopMenuCommands";
 import { leafenArchiveFileName, safeLeafenFileStem } from "@/lib/leafenExportDownload";
 import {
   saveStreamedResponse,
@@ -222,7 +223,7 @@ export function createNativePageExportAdapter(
       return exportDocument(database, input, context, workspaceExportScopeKinds.database);
     },
 
-    /** PDF: prints the page's printable export, or a database's, through the browser. */
+    /** PDF: prints the page's printable export, or a database's, through the browser; the Mac app saves it as a file named by its title. */
     async printPage(
       page: NativePageExportTarget,
       input: PagePrintExportInput,
@@ -241,7 +242,7 @@ export function createNativePageExportAdapter(
       const html = await readPrintableExport(response);
       signal.throwIfAborted();
       await (dependencies.printExportDocument ?? printExportDocument)(html, {
-        paper: input.paper, scale: input.scale, signal,
+        paper: input.paper, scale: input.scale, signal, fileName: `${safeLeafenFileStem(exportFileTitle(page))}.pdf`,
       });
       return completed;
     },
@@ -328,3 +329,10 @@ const nativePageExportAdapter = createNativePageExportAdapter();
 
 export const exportPageDocument = nativePageExportAdapter.exportPageDocument;
 export const printPage = nativePageExportAdapter.printPage;
+
+/**
+ * Whether a PDF export opens a print window, which the notice after it says.
+ * The Mac and Windows apps save the file instead, which comes down with no
+ * notice, as Notion's app's exports do.
+ */
+export const pdfOpensPrintWindow = () => !savesPdfFile();

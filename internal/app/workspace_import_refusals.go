@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 )
@@ -69,13 +70,16 @@ func workspaceImportInputProblem(input workspaceImportInput) string {
 		switch {
 		case input.CSV != "":
 			return "csv goes with format \"csv\"; a Markdown import sends markdown"
-		case len(input.CSVColumnTypes) != 0 || input.CSVKeepFirstRow:
-			return "csvColumnTypes and csvKeepFirstRow go with format \"csv\""
+		case len(input.CSVColumnTypes) != 0 || input.CSVKeepFirstRow || input.CSVViewName != "" || input.CSVDayFirst:
+			return "csvColumnTypes, csvKeepFirstRow, csvViewName and csvDayFirst go with format \"csv\""
 		}
 		return workspaceImportTextProblem("markdown", input.Markdown)
 	case workspaceImportFormatCSV:
 		if input.Markdown != "" {
 			return "markdown goes with format \"markdown\"; a CSV import sends csv"
+		}
+		if utf8.RuneCountInString(input.CSVViewName) > sidebarViewNameRunes {
+			return fmt.Sprintf("csvViewName is at most %d characters", sidebarViewNameRunes)
 		}
 		if problem := workspaceImportTextProblem("csv", input.CSV); problem != "" {
 			return problem

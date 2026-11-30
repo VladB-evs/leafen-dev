@@ -41,7 +41,7 @@ as a CSV file of its rows.
 
 ## Export a workspace
 
-Workspace owners and administrators (not members or guests) open Settings →
+The workspace owner and administrators (not members or guests) open Settings →
 **General** (under **Workspace**) →
 **Export** → **Workspace content** → **Export**. The format is **HTML**,
 **Markdown & CSV** or **Leafen archive**, with the same choices as a page,

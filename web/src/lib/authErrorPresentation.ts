@@ -28,11 +28,12 @@ const ADDRESS_LIMITS: Record<string, string> = {
 /**
  * What an auth failure says, held as what to say (lib/authLine.ts): the
  * sign-in screen makes its words where it draws the line, in the language
- * then.
+ * then. Each screen names the work that failed: none falls back to a
+ * sign-in's words, which tell a person signed in already to log in again.
  */
 export function authErrorLine(
   error: unknown,
-  context: AuthErrorContext = "auth.signIn",
+  context: AuthErrorContext,
 ): AuthLine {
   return authOwnLine(error) ?? productErrorLine(error, context);
 }
@@ -65,16 +66,19 @@ function authOwnLine(error: unknown): AuthLine | null {
  * what to say: logged once, here, under one reference, and told again in
  * each language it is drawn in under that same reference. A failure the
  * server already gave a reference (a provider's return) keeps that one.
+ * `readsAgain`: the screen reads again what it shows once the server
+ * answers, as few of these steps do (ProductErrorRecovery).
  */
-export function productErrorLine(error: unknown, context: ProductErrorContext, { receipt = false } = {}): AuthLine {
-  const { reference } = (receipt ? productErrorReceiptPresentation : productErrorPresentation)(error, context);
-  return { say: () => productErrorRetold(error, context, reference) };
+export function productErrorLine(error: unknown, context: ProductErrorContext, { receipt = false, readsAgain = false } = {}): AuthLine {
+  const recovery = { readsAgain };
+  const { reference } = (receipt ? productErrorReceiptPresentation : productErrorPresentation)(error, context, recovery);
+  return { say: (t) => productErrorRetold(error, context, reference, t, recovery) };
 }
 
 /** The same in the language now, for a screen that draws it once. */
 export function authErrorMessage(
   error: unknown,
-  context: AuthErrorContext = "auth.signIn",
+  context: AuthErrorContext,
 ): string {
   const own = authOwnLine(error);
   return own ? sayAuthLine(own) : productErrorMessage(error, context);

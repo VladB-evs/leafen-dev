@@ -36,8 +36,8 @@ export function sortKey(row: QueryPage, prop: QueryProperty, a: QueryAdapters): 
     return end != null && end !== "" ? dateSortKey(end) || "\uffff" : "9999-12-31T23:59:59.999Z";
   }
   if (isDateLike(prop)) {
-    // Time-precise key so same-day rows order by time.
-    const k = dateSortKey(v);
+    // Time-precise key so same-day rows order by time, a time kept on no clock on the reader's.
+    const k = dateSortKey(v, a.timeZone);
     return k === "" ? "￿" : k;
   }
   return a.displayText(row, prop).toLowerCase();

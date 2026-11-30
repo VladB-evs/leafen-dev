@@ -35,8 +35,9 @@ const (
 	errorCodePageFileSaveInvalid  = "LEAFEN_FILE_SAVE_INVALID"
 )
 
-// pageFileOpeners are the people who have a file open, by block, each until
-// their screen stops saying so.
+// pageFileOpeners are the people who have a file open, by block (or by a
+// files property's file, page_row_file_save.go), each until their screen
+// stops saying so.
 var pageFileOpeners = struct {
 	sync.Mutex
 	byBlock map[string]map[string]pageFileOpener
@@ -85,7 +86,9 @@ func registerPageFileSaveRoutes(event *core.ServeEvent) {
 
 // pageFileBlock is a block of the page that holds a stored file, for a
 // person who may do what requirement asks of the page; ok false when it
-// answered instead.
+// answered instead. A page refused says why, as every write to a page's body
+// says it (page_write_refusal.go): someone who only views it is told so, not
+// that the page is gone.
 func pageFileBlock(event *core.RequestEvent, requirement permissionRequirement) (string, storedNotionBlock, graphFileBlockContent, bool, error) {
 	user, ok := authenticatedUser(event)
 	if !ok {
@@ -93,6 +96,9 @@ func pageFileBlock(event *core.RequestEvent, requirement permissionRequirement) 
 	}
 	pageID, blockID := strings.TrimSpace(event.Request.PathValue("pageId")), strings.TrimSpace(event.Request.PathValue("blockId"))
 	if _, err := authorizePageBody(event.App, user.Id, pageID, requirement); err != nil {
+		if answered, answer := answerPageWrite(event, user.Id, pageID, err, false, "page-file"); answered {
+			return "", storedNotionBlock{}, graphFileBlockContent{}, false, answer
+		}
 		return "", storedNotionBlock{}, graphFileBlockContent{}, false, refusalUnlessStorage(err, func() error {
 			return apiError(event, http.StatusNotFound, errorCodePageNotFound, "Page not found.")
 		})
@@ -125,13 +131,31 @@ func openPageBlockFileRoute(event *core.RequestEvent) error {
 	// dropped read: the name only tells the file's other openers who has it
 	// open; unread, they are told without it.
 	_, _ = queryRow(event.App.DB().NewQuery(`SELECT [[name]] FROM {{users}} WHERE [[id]] = {:id}`).Bind(dbx.Params{"id": personID}), &name)
+	return event.JSON(http.StatusOK, map[string]any{"others": pageFileOpenedBy(block.ID, personID, name), "current": pageFileVersionOf(block.ID, content)})
+}
+
+// closePageBlockFileRoute says a person closed a file. A screen that goes
+// without saying so drops out when its last word runs out.
+func closePageBlockFileRoute(event *core.RequestEvent) error {
+	personID, block, _, ok, err := pageFileBlock(event, permissionWorkspaceRead)
+	if !ok {
+		return err
+	}
+	pageFileClosedBy(block.ID, personID)
+	return event.NoContent(http.StatusNoContent)
+}
+
+// pageFileOpenedBy says a person has a file open, by the key its place
+// names it with, again while they do, and answers who else has: names the
+// page's readers see anyway, as they see each other there.
+func pageFileOpenedBy(key, personID, name string) []map[string]string {
 	now := time.Now()
 	pageFileOpeners.Lock()
 	defer pageFileOpeners.Unlock()
-	openers := pageFileOpeners.byBlock[block.ID]
+	openers := pageFileOpeners.byBlock[key]
 	if openers == nil {
 		openers = map[string]pageFileOpener{}
-		pageFileOpeners.byBlock[block.ID] = openers
+		pageFileOpeners.byBlock[key] = openers
 	}
 	openers[personID] = pageFileOpener{Name: name, ExpiresAt: now.Add(pageFileOpenDuration).UnixMilli()}
 	others := []map[string]string{}
@@ -142,35 +166,29 @@ func openPageBlockFileRoute(event *core.RequestEvent) error {
 			others = append(others, map[string]string{"name": opener.Name})
 		}
 	}
-	return event.JSON(http.StatusOK, map[string]any{"others": others, "current": pageFileVersionOf(block.ID, content)})
+	return others
 }
 
-// closePageBlockFileRoute says a person closed a file. A screen that goes
-// without saying so drops out when its last word runs out.
-func closePageBlockFileRoute(event *core.RequestEvent) error {
-	personID, block, _, ok, err := pageFileBlock(event, permissionWorkspaceRead)
-	if !ok {
-		return err
-	}
+// pageFileClosedBy says a person closed the file its key names.
+func pageFileClosedBy(key, personID string) {
 	pageFileOpeners.Lock()
 	defer pageFileOpeners.Unlock()
-	if openers := pageFileOpeners.byBlock[block.ID]; openers != nil {
+	if openers := pageFileOpeners.byBlock[key]; openers != nil {
 		delete(openers, personID)
 		if len(openers) == 0 {
-			delete(pageFileOpeners.byBlock, block.ID)
+			delete(pageFileOpeners.byBlock, key)
 		}
 	}
-	return event.NoContent(http.StatusNoContent)
 }
 
-// pageFileUploaded is a file this person uploaded to the block's workspace;
-// ok false when it answered instead.
-func pageFileUploaded(event *core.RequestEvent, personID string, block storedNotionBlock, fileID string) (*core.Record, bool, error) {
+// pageFileUploaded is a file this person uploaded to the workspace a file
+// goes back to; ok false when it answered instead.
+func pageFileUploaded(event *core.RequestEvent, personID, workspaceID, fileID string) (*core.Record, bool, error) {
 	record, err := event.App.FindRecordById(filesCollection, strings.TrimSpace(fileID))
 	if storageFailure(err) {
 		return nil, false, err
 	}
-	if err != nil || record.GetString("workspace") != block.WorkspaceID || record.GetString("created_by") != personID ||
+	if err != nil || record.GetString("workspace") != workspaceID || record.GetString("created_by") != personID ||
 		record.GetString("sha256") == productFileUploadPendingDigest {
 		return nil, false, apiError(event, http.StatusBadRequest, errorCodePageFileSaveInvalid, "Upload the file to this workspace first.")
 	}
@@ -188,11 +206,14 @@ func copyPageBlockFileRoute(event *core.RequestEvent) error {
 	if err := event.BindBody(&input); err != nil || strings.TrimSpace(input.FileID) == "" || len(input.Name) > 1024 || len(input.NumberedName) > 1024 {
 		return apiError(event, http.StatusBadRequest, errorCodePageFileSaveInvalid, "Give the uploaded file to keep.")
 	}
-	record, ok, err := pageFileUploaded(event, personID, block, input.FileID)
+	record, ok, err := pageFileUploaded(event, personID, block.WorkspaceID, input.FileID)
 	if !ok {
 		return err
 	}
 	copied, blockID, err := insertPageFileCopy(event.Request.Context(), event.App, personID, block, record, strings.TrimSpace(input.Name), strings.TrimSpace(input.NumberedName))
+	if answered, answer := answerPageWrite(event, personID, block.PageID, err, false, "page-file-copy"); answered {
+		return answer
+	}
 	if err != nil {
 		return apiError(event, http.StatusBadRequest, errorCodePageFileSaveInvalid, "The copy couldn't be kept here.")
 	}
@@ -222,7 +243,7 @@ func insertPageFileCopy(
 	blockID := uuid.NewString()
 	_, err := persistence.applyContentGraphMutationContext(ctx, actorID, block.PageID,
 		graphMutationInput{MutationID: "file-copy:" + security.RandomString(20)},
-		contentGraphMutationHooks{
+		pageFileWrite(contentGraphMutationHooks{
 			Authorize: func(txApp core.App) (pageAuthorization, error) {
 				return authorizePageBody(txApp, actorID, block.PageID, permissionWorkspaceWrite)
 			},
@@ -257,7 +278,7 @@ func insertPageFileCopy(
 					Block: &graphBlock{ID: blockID, ParentID: parent, Position: position, Type: current.Type, Content: encoded},
 				}}}, nil
 			},
-		},
+		}),
 	)
 	return content, blockID, err
 }
@@ -320,7 +341,7 @@ func savePageBlockFileRoute(event *core.RequestEvent) error {
 	if err := event.BindBody(&input); err != nil || strings.TrimSpace(input.FileID) == "" || strings.TrimSpace(input.BaseVersion) == "" {
 		return apiError(event, http.StatusBadRequest, errorCodePageFileSaveInvalid, "Give the new file and the version you opened.")
 	}
-	record, ok, err := pageFileUploaded(event, personID, block, input.FileID)
+	record, ok, err := pageFileUploaded(event, personID, block.WorkspaceID, input.FileID)
 	if !ok {
 		return err
 	}
@@ -333,7 +354,7 @@ func savePageBlockFileRoute(event *core.RequestEvent) error {
 	_, err = persistence.applyContentGraphMutationContext(
 		event.Request.Context(), personID, block.PageID,
 		graphMutationInput{MutationID: "file-save:" + security.RandomString(20)},
-		contentGraphMutationHooks{
+		pageFileWrite(contentGraphMutationHooks{
 			Authorize: func(txApp core.App) (pageAuthorization, error) {
 				return authorizePageBody(txApp, personID, block.PageID, permissionWorkspaceWrite)
 			},
@@ -373,7 +394,7 @@ func savePageBlockFileRoute(event *core.RequestEvent) error {
 					Block: &graphBlock{ID: current.ID, ParentID: parent, Position: current.Position, Type: current.Type, Content: encoded},
 				}}}, nil
 			},
-		},
+		}),
 	)
 	if stale != nil {
 		current := pageFileVersionOf(block.ID, *stale)
@@ -382,6 +403,9 @@ func savePageBlockFileRoute(event *core.RequestEvent) error {
 			"error":   map[string]string{"code": errorCodePageFileVersionStale, "message": "Someone saved the file since you opened it."},
 			"current": current,
 		})
+	}
+	if answered, answer := answerPageWrite(event, personID, block.PageID, err, false, "page-file-save"); answered {
+		return answer
 	}
 	if err != nil {
 		return apiError(event, http.StatusBadRequest, errorCodePageFileSaveInvalid, "The file couldn't be saved here.")

@@ -1,0 +1,146 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Perihal Leafen",
+      "preferences": "Keutamaan…",
+      "restartToUpdate": "Mula Semula untuk Memasang Kemas Kini",
+      "checkForUpdates": "Semak Kemas Kini…",
+      "downloadingUpdate": "Memuat Turun Kemas Kini ({{percent}}%)",
+      "services": "Perkhidmatan",
+      "hide": "Sembunyikan Leafen",
+      "hideOthers": "Sembunyikan Yang Lain",
+      "showAll": "Tunjukkan Semua",
+      "quitWithoutSavingTabs": "Keluar Tanpa Menyimpan Tab",
+      "quit": "Keluar",
+      "exitWithoutSavingTabs": "Keluar Tanpa Menyimpan Tab",
+      "exit": "Keluar"
+    },
+    "file": {
+      "title": "Fail",
+      "newTab": "Tab Baharu",
+      "newWindow": "Tetingkap Baharu",
+      "reopenClosedTab": "Buka Semula Tab Terakhir yang Ditutup",
+      "closeTab": "Tutup Tab",
+      "print": "Cetak…"
+    },
+    "edit": {
+      "title": "Sunting",
+      "undo": "Buat Asal",
+      "redo": "Buat Semula",
+      "cut": "Potong",
+      "copy": "Salin",
+      "copyPageLink": "Salin Pautan ke Halaman Semasa",
+      "copyPageName": "Salin Nama Halaman Semasa",
+      "paste": "Tampal",
+      "pasteAndMatchStyle": "Tampal dan Padankan Gaya",
+      "selectAll": "Pilih Semua",
+      "speech": "Pertuturan",
+      "startSpeaking": "Mula Bertutur",
+      "stopSpeaking": "Hentikan Pertuturan"
+    },
+    "view": {
+      "title": "Paparan",
+      "reload": "Muat Semula",
+      "forceReload": "Paksa Muat Semula",
+      "developerTools": "Togol Alat Pembangun",
+      "sidebar": "Tunjuk/Sembunyi Bar Sisi",
+      "zoomIn": "Zum Masuk",
+      "zoomOut": "Zum Keluar",
+      "actualSize": "Saiz Sebenar",
+      "fullScreen": "Togol Skrin Penuh"
+    },
+    "history": {
+      "title": "Sejarah",
+      "back": "Kembali",
+      "forward": "Ke Hadapan"
+    },
+    "window": {
+      "title": "Tetingkap",
+      "minimize": "Minimumkan",
+      "zoom": "Zum",
+      "maximize": "Maksimumkan",
+      "previousTab": "Tunjuk Tab Sebelumnya",
+      "nextTab": "Tunjuk Tab Seterusnya",
+      "bringAllToFront": "Bawa Semua ke Hadapan"
+    },
+    "help": {
+      "title": "Bantuan",
+      "troubleshooting": "Penyelesaian Masalah",
+      "showLogsInFinder": "Tunjuk Log dalam Finder",
+      "showLogsInExplorer": "Tunjuk Log dalam Explorer",
+      "openConsole": "Buka Konsol",
+      "documentation": "Buka Bantuan & Dokumentasi",
+      "whatsNewMac": "Buka Apa yang Baharu dalam Leafen untuk macOS",
+      "whatsNewWindows": "Buka Apa Yang Baharu dalam Leafen untuk Windows"
+    }
+  },
+  "update": {
+    "noConnection": "Pelayan kemas kini tidak dapat dihubungi. Semak sambungan internet, kemudian cuba lagi sebentar nanti.",
+    "latest": "Salinan Leafen ini ialah versi terbaharu.",
+    "downloading": "Leafen yang lebih baharu sedang dimuat turun di latar belakang. Apabila sedia, menu aplikasi menawarkan untuk memulakan semula ke versi itu.",
+    "available": "Versi baharu Leafen tersedia. Kemas kini melalui Microsoft Store, atau muat turun zip baharu.",
+    "openDownloadPage": "Buka halaman muat turun?"
+  },
+  "tray": {
+    "serving": "Menghidangkan ruang kerja ini",
+    "toggleCommandSearch": "Togol Carian Perintah",
+    "changeCommandSearchKey": "Tukar Pintasan Carian Perintah",
+    "menuBarIcon": "Tunjukkan Leafen di bar menu",
+    "quit": "Keluar Leafen",
+    "launch": "Buka Keutamaan",
+    "openAtLogin": "Buka Leafen semasa Log Masuk",
+    "quickSearch": "Dayakan Carian Pantas",
+    "keepInBackground": "Kekal di Latar Belakang",
+    "showImmediately": "Tunjuk Segera"
+  },
+  "tabs": {
+    "newTab": "Tab Baharu",
+    "back": "Kembali",
+    "forward": "Marin",
+    "openSidebar": "Buka Bar Sisi",
+    "closeSidebar": "Tutup Bar Sisi",
+    "closeTab": "Tutup Tab, {{title}}",
+    "untitled": "Tab",
+    "appMenu": "Menu Aplikasi",
+    "inbox": "Peti Masuk",
+    "compose": "Baharu",
+    "untitledGroup": "Kumpulan tanpa tajuk",
+    "groupHead_other": "{{name}}, {{count}} tab",
+    "expandGroup": "Kembangkan {{name}}",
+    "collapseGroup": "Runtuhkan {{name}}"
+  },
+  "caption": {
+    "minimize": "Minimumkan",
+    "maximize": "Maksimumkan",
+    "restore": "Pulihkan",
+    "close": "Tutup"
+  },
+  "text": {
+    "addToDictionary": "Tambah ke kamus",
+    "disableSpellCheck": "Lumpuhkan semakan ejaan",
+    "enableSpellCheck": "Dayakan semakan ejaan",
+    "openLinkInNewTab": "Buka pautan dalam tab baharu",
+    "openLinkInNewWindow": "Buka pautan dalam tetingkap baharu",
+    "openLinkInBrowser": "Buka pautan dalam pelayar",
+    "copyEmail": "Salin alamat e-mel",
+    "copyLink": "Salin pautan",
+    "copyImage": "Salin imej",
+    "copyImageAddress": "Salin alamat imej",
+    "lookUp": "Cari “{{text}}”",
+    "searchWithGoogle": "Cari dengan Google"
+  },
+  "panel": {
+    "imageFiles": "Fail Imej",
+    "audioFiles": "Fail Audio",
+    "videoFiles": "Fail Video",
+    "customFiles": "Fail Tersuai",
+    "extensionFile": "Fail {{kind}} (.{{extension}})",
+    "format": "Format:",
+    "allFiles": "Semua Fail"
+  },
+  "fatal": {
+    "windowFailed": "Leafen tidak dapat membuka tetingkapnya: {{error}}",
+    "webviewMissing": "Leafen memerlukan Microsoft Edge WebView2 Runtime untuk membuka tetingkapnya. Pilih OK untuk membuka halaman yang menawarkannya, pasangnya dan buka Leafen semula."
+  }
+}

@@ -20,9 +20,6 @@ var userKeyAdminRules = slices.Concat(
 		"POST /admin/apps/installs", "DELETE /admin/apps/installs/{installId}", "POST /admin/apps/installs/{installId}/restore",
 		"PUT /admin/apps/installs/{installId}/endpoint-limits",
 		"GET /admin/apps/installs/{installId}/guests/links", "GET /admin/apps/installs/{installId}/guests/reports",
-		"POST /admin/apps/installs/{installId}/guests/links/{linkId}/revoke",
-		"POST /admin/apps/installs/{installId}/hooks/{hook}/secret",
-		"DELETE /admin/apps/installs/{installId}/hooks/{hook}/orgs/{organizationId}",
 		"GET /admin/apps/installs/{installId}/jobs/approvals", "GET /admin/apps/installs/{installId}/jobs/runs",
 		"POST /admin/apps/installs/{installId}/oauth/{provider}/return",
 		"PUT /admin/apps/installs/{installId}/schedules/{schedule}",
@@ -44,20 +41,27 @@ var userKeyAdminRules = slices.Concat(
 		// A workspace's content as the server's administrator sees it.
 		"GET /admin/workspaces/{workspaceId}/files/{fileId}/download",
 		"POST /admin/workspaces/{workspaceId}/pages/{pageId}/trash",
-		"POST /admin/workspaces/{workspaceId}/public/{kind}/{itemId}/disable",
 		// An organization's single sign-on address and views.
 		"POST /organizations/{organizationId}/saml/return", "PUT /organizations/{organizationId}/view-display-policy",
 	),
-	// What can't be taken back — an app's secret or the credentials people
-	// gave it gone, a way backups are protected taken away, this server
-	// opened to be replaced by another server moving here — asked, as the
-	// token's switch says, once its handler checked it (every irreversible
+	// What the screen warns of before it goes — an app's secret or the
+	// credentials people gave it gone, a hook's secret made again (its first
+	// one asks no one), a way backups are protected taken away, this server
+	// opened to be replaced by another server moving here, none of which is
+	// taken back, and a workspace's public page closed, a sharing change its
+	// page's sharing opens again at the same address — asked, as the token's
+	// switch says, once its handler checked it (every irreversible
 	// administrator's act asks its person).
 	userKeyEach(func(methods, path string) userKeyRule {
 		return userKeyRoute(methods, path, userKeyScopeAdmin, userKeyPlacePerson, "").crossing().askedWhereItActs()
 	},
 		"DELETE /admin/apps/installs/{installId}/credentials", "DELETE /admin/apps/installs/{installId}/secrets/{name}",
 		"DELETE /admin/backups/protection/{way}", "POST /admin/server-move/in",
+		// An app's guest link revoked, an organization taken off its hook.
+		"POST /admin/apps/installs/{installId}/guests/links/{linkId}/revoke",
+		"DELETE /admin/apps/installs/{installId}/hooks/{hook}/orgs/{organizationId}",
+		"POST /admin/apps/installs/{installId}/hooks/{hook}/secret",
+		"POST /admin/workspaces/{workspaceId}/public/{kind}/{itemId}/disable",
 	),
 	// An administrator's safeguards — over what apps, agents and keys may do,
 	// how people sign in and share, and what is kept for oversight: an agent

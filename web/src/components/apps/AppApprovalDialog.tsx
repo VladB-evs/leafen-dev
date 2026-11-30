@@ -4,6 +4,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { AppApprovalField } from "@/appPlatformWire.generated";
 import { appText } from "@/components/admin/administratorAppsApi";
+import { formatNumberValue } from "@/components/database/numberFormat";
 import { closedMentionLabel, isClosedMentionText, titleWithClosedMentions } from "@/lib/closedMentions";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import styles from "./AppApprovalDialog.module.css";
@@ -51,12 +52,13 @@ export function askAppApproval(request: {
 }
 
 /** One field's value as a person reads it. */
-export function approvalFieldText(field: AppApprovalField, t: TFunction<"common">, language?: string) {
+export function approvalFieldText(field: AppApprovalField, t: TFunction<"common">) {
   switch (field.kind) {
     case "number": {
-      // Grouped as the person reads numbers ("45,000"), as the app's own rows show it.
+      // Grouped in the person's number format ("45,000", or "45.000" where
+      // they chose 1.000.000,00), as the app's own rows show it.
       const number = Number(field.value);
-      return Number.isFinite(number) ? number.toLocaleString(language) : field.value;
+      return Number.isFinite(number) ? formatNumberValue(number, "comma") : field.value;
     }
     case "boolean":
       return field.value === "true" ? t("appHost.approvalYes") : t("appHost.approvalNo");
@@ -82,7 +84,7 @@ export function approvalFieldLabel(field: AppApprovalField, language: string) {
 export function AppApprovalFields({ fields }: { fields: AppApprovalField[] }) {
   const { t, i18n } = useTranslation("common");
   if (!fields.length) return null;
-  const shown = (field: AppApprovalField) => approvalFieldText(field, t, i18n.language);
+  const shown = (field: AppApprovalField) => approvalFieldText(field, t);
   return (
     <dl className={styles.fields} data-app-approval-fields>
       {fields.map((field, index) => (

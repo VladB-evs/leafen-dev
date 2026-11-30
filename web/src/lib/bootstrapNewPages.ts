@@ -37,6 +37,7 @@ export function withNewPages(list: Bootstrap, read: Bootstrap, onlyNew = false):
     pageFavorites: [...(kept.pageFavorites ?? []), ...of(read.pageFavorites)],
     databaseFavorites: [...(kept.databaseFavorites ?? []), ...of(read.databaseFavorites)],
     inlineDatabases: [...(kept.inlineDatabases ?? []), ...of(read.inlineDatabases)],
+    ...(kept.pageLinks || read.pageLinks ? { pageLinks: [...(kept.pageLinks ?? []), ...of(read.pageLinks)] } : {}),
     ...(kept.sharedPageIds || shared.length ? { sharedPageIds: [...(kept.sharedPageIds ?? []), ...shared] } : {}),
   };
 }
@@ -73,6 +74,7 @@ export function withChangedPages(list: Bootstrap, changes: Bootstrap, workspaceI
     pageFavorites: [...(kept.pageFavorites ?? []), ...of(changes.pageFavorites)],
     databaseFavorites: [...(kept.databaseFavorites ?? []), ...of(changes.databaseFavorites)],
     inlineDatabases: [...(kept.inlineDatabases ?? []), ...of(changes.inlineDatabases)],
+    ...(kept.pageLinks || changes.pageLinks ? { pageLinks: [...(kept.pageLinks ?? []), ...of(changes.pageLinks)] } : {}),
     ...(kept.sharedPageIds || shared.length ? { sharedPageIds: [...(kept.sharedPageIds ?? []), ...shared] } : {}),
     ...(kept.workspaceWidePageIds || wide.length ? { workspaceWidePageIds: [...(kept.workspaceWidePageIds ?? []), ...wide] } : {}),
     // Over an older whole read, the list keeps that read's number and token:
@@ -120,6 +122,7 @@ export function sameChangedPages(list: Bootstrap, changes: Bootstrap): boolean {
     && same(of(list.pageFavorites), of(changes.pageFavorites))
     && same(of(list.databaseFavorites), of(changes.databaseFavorites))
     && same(of(list.inlineDatabases), of(changes.inlineDatabases))
+    && same(of(list.pageLinks), of(changes.pageLinks))
     && same(marked(list.sharedPageIds), marked(changes.sharedPageIds))
     && same(marked(list.workspaceWidePageIds), marked(changes.workspaceWidePageIds));
 }

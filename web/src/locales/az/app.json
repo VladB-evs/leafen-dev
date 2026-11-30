@@ -21,6 +21,8 @@
     "accept": "Yeni açarı qəbul et"
   },
   "serverMoved": {
+    "addressNotLeafen": "Bu ünvan hazırda Leafen-ə çatmır: onun yerinə başqa bir şey cavab verdi. Ünvanı yoxlayın və ya administratora Leafen-in ünvanının dəyişib-dəyişmədiyini soruşun.",
+    "addressNotLeafenQuick": "Bu müvəqqəti ünvan artıq Leafen-ə çatmır: o, hər dəfə Leafen yenidən işə salındıqda dəyişir. Yeni ünvan üçün administratora müraciət edin.",
     "text": "Bu serverin məlumatları başqa serverə köçürülüb. Burada edilən dəyişikliklər saxlanılmır.",
     "textNoAddress": "Bu serverin məlumatları başqa serverə köçürülüb. Burada edilən dəyişikliklər saxlanılmır. Məlumatları öz üzərinə götürən serverin ünvanında Leafen-i açın.",
     "open": "Yeni serveri aç",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Bu serverin indi daimi ünvanı var: {{address}}. Bu ünvan burada hələ də işləyir; ondan hər yerdən istifadə etmək üçün orada davam edin.",
     "goOn": "Daimi ünvanda davam et",
+    "temporaryOffer": "Bu serverin indi müvəqqəti ünvanı var: {{address}}. Hər dəfə Leafen yenidən işə salındıqda bu ünvan dəyişir, bu ünvan isə burada işləməyə davam edir; hələlik istənilən yerdən istifadə etmək üçün orada davam edin.",
+    "temporaryGoOn": "Müvəqqəti ünvanda davam edin",
     "dismiss": "Bağla",
     "failed": "Girişi köçürmək mümkün olmadı. Yenidən cəhd edin və ya orada kodla daxil olun."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Ana ekrana əlavə et"
   },
   "localReach": {
-    "loopbackOnly": "Bu ünvanı yalnız bu kompüter aça bilər",
+    "unreached": "Linklər {{address}} ünvanı ilə yaradılır, lakin bu ünvan artıq bu serverə çatmır: administrator serverin başlanğıc ünvanını (LEAFEN_PUBLIC_URL) dəyişməyincə onlar açılmayacaq.",
+    "fixAddress": "Ünvanı dəyişin",
+    "loopbackOnly": "Bu ünvanı yalnız bu kompüter aça bilər.",
     "homeOnly": "Bu ünvanı yalnız eyni şəbəkədəki cihazlar aça bilər.",
-    "turnOn": "Xarici girişi aktivləşdir"
+    "turnOn": "Xarici girişi aktivləşdir",
+    "keepAddress": "Dəyişməyən ünvan təyin edin"
   },
   "startupRecovery": {
     "slowTitle": "Leafen hər zamankından daha gec işə düşür",

@@ -108,6 +108,9 @@ func setDatabaseRowPageArchive(event *core.RequestEvent) error {
 	switch {
 	case errors.Is(err, errDatabaseRowPageNotFound):
 		return apiError(event, http.StatusNotFound, errorCodeDatabaseRowPageNotFound, "Database row not found.")
+	case errors.Is(err, errDatabaseRowPageInTrash):
+		// As its lock's and values' say it, not a failure of the service.
+		return apiError(event, http.StatusConflict, errorCodeDatabaseRowPageInTrash, "Restore the database row before archiving it.")
 	case errors.Is(err, errDatabaseRowPageConflict):
 		return apiError(event, http.StatusConflict, errorCodeDatabaseRowPageConflict, "The database row changed. Try again.")
 	case errors.Is(err, errDatabaseRowPageGuestArchive):

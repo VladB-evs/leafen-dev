@@ -81,6 +81,24 @@
   font-weight: 500;
 }
 
+/* The date columns whose days the cells read in no one order, said above the
+   table (csvColumnDayOrder), in the head's grey. */
+.dayOrders {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  margin-block: 4px 8px;
+  margin-inline: 8px 24px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.dayOrders p {
+  margin: 0;
+}
+
 .previewTable {
   flex: 1;
   margin-inline: 8px 0;

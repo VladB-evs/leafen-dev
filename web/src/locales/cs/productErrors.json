@@ -14,6 +14,14 @@
         "stateCheckAction": "Před dalším pokusem obnovte seznam e-mailů a zkontrolujte ověřovací zprávu."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Uložit jazyk účtu",
+        "deniedEffect": "Váš jazyk se nepodařilo uložit.",
+        "uncertainEffect": "Leafen nemohl ověřit, zda se váš jazyk uložil.",
+        "stateCheckAction": "Stiskněte znovu „Pokračovat“."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Načíst nastavení oznámení",
@@ -677,6 +685,10 @@
     "reference": "Reference"
   },
   "meanings": {
+    "addressNotLeafen": "Na této adrese teď Leafen neodpovídá: místo něj odpovědělo něco jiného.",
+    "temporaryAddressAskNew": "Je to dočasná adresa, která se mění při každém dalším spuštění Leafenu. Požádejte správce o novou.",
+    "askLeafenAddressNow": "Zkontrolujte adresu, nebo se správce zeptejte, jestli se adresa Leafenu nezměnila.",
+    "safeRetryAtLeafenAddress": "K Leafenu se nic nedostalo, takže to můžete bez obav zopakovat na adrese Leafenu.",
     "samlAccountCreationOff": "Tato organizace při firemním přihlášení nevytváří nové účty.",
     "samlAccountCreationOffNext": "Požádejte správce organizace, aby vás pozval.",
     "samlRetryAfterInvite": "Až budete pozváni, přihlaste se znovu.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Přesuňte datovou složku na větší disk.",
     "railwayVolumeAlmostFull": "Svazek Railway serveru je téměř plný.",
     "railwayVolumeTooSmall": "Svazek Railway serveru je příliš malý, aby to pojal.",
-    "growRailwayVolume": "V Railway otevřete svazek služby Leafen a zvolte Live Resize. Svazky lze zvětšit v tarifech Hobby a Pro; svazek v tarifu Trial nebo Free zůstává na 0,5 GB.",
+    "growRailwayVolume": "V projektu Railway otevřete svazek připojený ke službě a zvolte Live Resize. Svazky lze zvětšit v tarifech Hobby a Pro; u tarifu Trial nebo Free zůstává svazek na 0,5 GB.",
     "readDoesNotChangeSavedData": "Toto čtení nemění uložená data, takže je bezpečné to zkusit znovu.",
     "reloadCurrentBackupBeforeChoosingAnother": "Před volbou další akce znovu načtěte aktuální zálohu.",
     "reloadCurrentBackupStateBeforeContinuing": "Před pokračováním znovu načtěte aktuální stav zálohy.",
@@ -890,6 +902,9 @@
     "otherWorkspaceCantMoveOrLink": "Obsah nelze mezi pracovními prostory přesouvat ani propojovat.",
     "makeItAnewInThatWorkspace": "Vytvořte ho v daném pracovním prostoru a zkopírujte do něj jeho obsah. Celou stránku tam přesunete nebo zkopírujete v dialogu Přesunout do výběrem pracovního prostoru.",
     "otherWorkspaceRefusedAgain": "Další pokus bude ze stejného důvodu odmítnut.",
+    "destinationReadOnly": "Cílová stránka umožňuje pouze zobrazení nebo komentování, takže ji nelze upravovat.",
+    "chooseEditablePlaceOrAskEdit": "Vyberte místo, které můžete upravovat, nebo požádejte o přístup k úpravám této stránky.",
+    "destinationReadOnlyRefusedAgain": "Další pokus bude zamítnut, dokud nebudete moci danou stránku upravovat.",
     "signInEndedForThisBrowser": "Přihlášení v tomto prohlížeči vypršelo nebo bylo ukončeno.",
     "signInEndedForThisApp": "Přihlášení v této aplikaci vypršelo nebo bylo ukončeno.",
     "signInAgainToContinue": "Pro pokračování se přihlaste znovu.",
@@ -917,6 +932,9 @@
     "pageInTrashCantChange": "Stránku v koši nelze změnit, dokud ji neobnovíte.",
     "restorePageThenTryAgain": "Obnovte stránku z koše a zkuste to znovu.",
     "tryAgainOnceRestored": "Dokud stránku neobnovíte, další pokus nebude fungovat.",
+    "databaseItemInTrashCantChange": "Položku databáze v koši nelze změnit, dokud ji neobnovíte.",
+    "restoreDatabaseItemThenTryAgain": "Obnovte položku z koše a zkuste to znovu.",
+    "tryAgainOnceDatabaseItemRestored": "Další pokus nepomůže, dokud položku neobnovíte.",
     "optionNameHasComma": "Název možnosti nemůže obsahovat čárku (,).",
     "takeCommaOutOrSplitOption": "Odstraňte čárku, nebo z toho udělejte dvě možnosti.",
     "optionRefusedUntilRenamed": "Zkuste to znovu, až název změníte.",

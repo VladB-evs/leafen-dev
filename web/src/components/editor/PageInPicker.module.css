@@ -72,9 +72,15 @@
   background: var(--bg-hover);
 }
 
+/* A page that can't be chosen greys its name, its mark as it was, rather
+   than fading whole as a menu's disabled item, as Notion's "페이지 위치:"
+   (seen 2026-11-29: a page the reader can't edit). */
 .row[aria-disabled="true"] {
   cursor: default;
-  opacity: 0.5;
+  color: var(--text-secondary);
+}
+.list .row[aria-disabled="true"] {
+  opacity: 1;
 }
 
 .expand,
@@ -101,12 +107,15 @@
   transform: rotate(90deg);
 }
 
+/* A page's mark is the secondary icon colour, a row that can be chosen or
+   not alike, as Notion's (seen 2026-11-29). */
 .icon {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   width: 20px;
+  color: var(--icon-secondary);
 }
 
 .name {

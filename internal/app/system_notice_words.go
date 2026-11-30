@@ -1,0 +1,205 @@
+package app
+
+import "strings"
+
+// The words of a notice Leafen itself sends (kind "system"), the same an
+// inbox row says on screen (updatesPanelModel.ts inboxSentenceKey and its
+// sentences): a notice's email reads them, and so does an agent's
+// leafen_inbox, which had given only a notice's title — a new address with no
+// word of what changed.
+
+// systemNoticeSubject is what a system notice's words name: who did it, its
+// title set apart in quotes, the title in plain words (an address, an amount
+// left), and its title as stored (a workspace's name, which has its own
+// word when it is empty).
+type systemNoticeSubject struct {
+	Actor  string
+	Quoted string
+	Plain  string
+	Name   string
+}
+
+// systemNoticeHeadline words a notice Leafen itself sends, by what it is
+// about; one it has no words for reads as its title.
+func systemNoticeHeadline(language, activityKey string, subject systemNoticeSubject) string {
+	ko := language == accountLanguageKo
+	actor, title, plain := subject.Actor, subject.Quoted, subject.Plain
+	has := func(prefix string) bool { return strings.HasPrefix(activityKey, prefix) }
+	switch {
+	case has(teamspaceJoinRequestActivityPrefix) && ko:
+		return koreanNoticeSubject(actor) + " " + title + " 팀스페이스 참가를 요청했습니다"
+	case has(teamspaceJoinRequestActivityPrefix):
+		return actor + " asked to join the " + title + " teamspace"
+	case has(teamspaceJoinApprovedActivityPrefix) && ko:
+		return koreanNoticeSubject(actor) + " " + title + " 팀스페이스 참가를 승인했습니다"
+	case has(teamspaceJoinApprovedActivityPrefix):
+		return actor + " approved your request to join the " + title + " teamspace"
+	case has(workspaceMemberAddedActivityPrefix) && ko:
+		return koreanNoticeSubject(actor) + " 회원님을 " + quotedEmailWorkspaceName(language, subject.Name) + "에 추가했습니다"
+	case has(workspaceMemberAddedActivityPrefix):
+		return actor + " added you to " + quotedEmailWorkspaceName(language, subject.Name)
+	case has(pagePermissionNoticePrefix) && ko:
+		return koreanNoticeSubject(actor) + " " + title + "의 권한을 바꿨습니다"
+	case has(pagePermissionNoticePrefix):
+		return actor + " updated permission for " + title
+	case has("page-share-access:") && ko:
+		return koreanNoticeSubject(actor) + " " + title + " 페이지를 조회했습니다"
+	case has("page-share-access:"):
+		return actor + " opened " + title
+	case has("wiki-verification-expired:") && ko:
+		return title + "에 대한 위키 인증이 만료되었습니다"
+	case has("wiki-verification-expired:"):
+		return "Wiki verification expired for " + title
+	case has("app-revoked:") && ko:
+		return title + " 앱이 목록에서 삭제되어 중지되었습니다"
+	case has("app-revoked:"):
+		return title + " was revoked by its catalog and stopped"
+	case has("app-stopped:") && ko:
+		return title + " 앱이 예산을 계속 초과해 중지되었습니다"
+	case has("app-stopped:"):
+		return title + " kept going over its budget and stopped"
+	case has(appRequestNoticeKind) && ko:
+		return title + " 앱 설치 요청"
+	case has(appRequestNoticeKind):
+		return "Request for " + title
+	case has("app-request-approved:") && ko:
+		return "이제 " + title + " 앱을 사용할 수 있습니다"
+	case has("app-request-approved:"):
+		return "You can now use " + title
+	case has("app-request-declined:") && ko:
+		return title + " 앱 요청이 거부되었습니다"
+	case has("app-request-declined:"):
+		return "Your request for " + title + " was declined"
+	case has("app-notice:") && ko:
+		return title + " 앱의 알림"
+	case has("app-notice:"):
+		return "Notice from " + title
+	case has(deadlineActivityPrefix) && ko:
+		return "놓치면 안 되는 기한: " + plain
+	case has(deadlineActivityPrefix):
+		return "A deadline you can’t miss: " + plain
+	case has("automation-notification:") && ko:
+		return "자동화 알림: " + plain
+	case has("automation-notification:"):
+		return "Automation: " + plain
+	case has(quickAddressChangedActivityPrefix) && ko:
+		return "리펜의 임시 공개 주소가 " + plain + "(으)로 바뀌었습니다 — 옛 주소로 열거나 보낸 것은 이제 닿지 않습니다"
+	case has(quickAddressChangedActivityPrefix):
+		return "Leafen’s temporary public address changed to " + plain + ": what was opened or sent at the old one no longer reaches it"
+	case has(addressCutActivityPrefix) && ko:
+		return "리펜 주소가 " + plain + "(으)로 바뀌었고 옛 주소로는 더 이상 닿지 않습니다"
+	case has(addressCutActivityPrefix):
+		return "Leafen’s address changed to " + plain + ", and the old one no longer reaches it"
+	case has(startAddressUnreachedActivityPrefix) && ko:
+		return "링크가 아직 " + plain + "(으)로 나가는데, 이 주소로는 더 이상 이 서버에 닿지 않습니다"
+	case has(startAddressUnreachedActivityPrefix):
+		return "Links still go out at " + plain + ", which no longer reaches this server"
+	case has("agent-reconnect:") && ko:
+		return "리펜의 공개 주소가 " + plain + "(으)로 바뀌었습니다 — 에이전트를 다시 연결하세요"
+	case has("agent-reconnect:"):
+		return "Leafen’s public address changed to " + plain + ": reconnect your agents"
+	case has("address-changed:") && ko:
+		return "리펜 주소가 " + plain + "(으)로 바뀌었습니다"
+	case has("address-changed:"):
+		return "Leafen’s address changed to " + plain
+	case has("address-move-soon:") && ko:
+		return "리펜의 옛 공개 주소의 넘김이 곧 끝납니다 — 아직 그 주소를 쓰는 연결을 " + plain + "(으)로 옮기세요"
+	case has("address-move-soon:"):
+		return "Leafen’s old public address stops forwarding soon: move the connections still using it to " + plain
+	case has("address-move-ended:") && ko:
+		return "리펜의 옛 공개 주소의 넘김이 끝났습니다 — 그 주소를 쓰던 연결을 " + plain + "(으)로 옮기세요"
+	case has("address-move-ended:"):
+		return "Leafen’s old public address stopped forwarding: move the connections that used it to " + plain
+	case has("address-certificate:") && ko:
+		return "이 서버가 발급받지 않은 " + plain + " 주소의 인증서가 발견되었습니다 — 관리자가 확인할 때까지 공개 주소를 끕니다"
+	case has("address-certificate:"):
+		return "A certificate for " + plain + " appeared that this server didn’t request: its public address is off until an administrator confirms it’s theirs"
+	case has("server-disk:") && ko:
+		return "서버 데이터 디스크가 거의 가득 찼습니다(남은 공간 " + plain + ") — 공간이 생길 때까지 업로드·가져오기·내보내기를 멈춥니다"
+	case has("server-disk:"):
+		return "The server’s data disk is almost full, with " + plain + " left: uploads, imports and exports are paused until space is freed"
+	case has("sign-in-return:") && ko:
+		return plain + " 로그인 제공자에 서버의 새 리디렉션 URI를 추가해야 합니다 — 그때까지 로그인은 이전 주소를 거칩니다"
+	case has("sign-in-return:"):
+		return "Login with " + plain + " needs the server’s new redirect URI added at the provider: until then, logins go through the old address"
+	}
+	return plain
+}
+
+// systemNoticeLine is the line under a system notice's headline in words: a
+// new address's notice keeps only the names of what of the person's keeps
+// the old one, which the line spells out; any other notice's line is its
+// own.
+func systemNoticeLine(language, activityKey, preview string) string {
+	ko := language == accountLanguageKo
+	switch {
+	case strings.HasPrefix(activityKey, quickAddressChangedActivityPrefix) && ko:
+		return "끊긴 것: 옛 주소로 로그인한 기기와 폰, 그 주소로 보낸 초대와 페이지 링크, 외부 에이전트. " +
+			"사람들에게 새 주소를 보내고, 비밀번호가 없는 사람에게는 서버 → 사용자에서 기기 코드를 주세요. 에이전트는 다시 연결합니다. " +
+			"서버 → 외부에서 접속에서 선택한 고정 주소는 다시 켜도 바뀌지 않습니다."
+	case strings.HasPrefix(activityKey, quickAddressChangedActivityPrefix):
+		return "Cut off: devices and phones logged in at the old address, invitations and page links sent with it, and outside agents. " +
+			"Send people the new address, and a device code from Server → Users to those without a password; agents connect again. " +
+			"A fixed address chosen in Server → Access from outside stays the same across restarts."
+	case strings.HasPrefix(activityKey, addressCutActivityPrefix) && ko:
+		return "끊긴 것: 옛 주소로 로그인한 기기와 폰, 그 주소로 보낸 초대와 페이지 링크, 외부 에이전트. " +
+			"사람들에게 새 주소를 보내고, 비밀번호가 없는 사람에게는 서버 → 사용자에서 기기 코드를 주세요. 에이전트는 다시 연결합니다."
+	case strings.HasPrefix(activityKey, addressCutActivityPrefix):
+		return "Cut off: devices and phones logged in at the old address, invitations and page links sent with it, and outside agents. " +
+			"Send people the new address, and a device code from Server → Users to those without a password; agents connect again."
+	case strings.HasPrefix(activityKey, startAddressUnreachedActivityPrefix):
+		return startAddressUnreachedLine(ko, preview == setupPlatformRailway)
+	case strings.HasPrefix(activityKey, "address-changed:"):
+		words, cut := []string{}, false
+		for _, fix := range strings.Split(preview, ",") {
+			if fix = strings.TrimSpace(fix); fix == addressFixCut {
+				cut = true
+			} else if fix != "" {
+				words = append(words, addressFixWords(ko, fix))
+			}
+		}
+		switch {
+		case cut && ko:
+			return "옛 주소로는 더 이상 리펜에 닿지 않아 새 주소에서 다시 로그인해야 합니다. 새 주소로 고칠 것: " + strings.Join(words, " · ")
+		case cut:
+			return "The old address no longer reaches Leafen, so log in again at the new one. Update to the new address: " + strings.Join(words, " · ")
+		case ko:
+			return "로그인은 이어집니다. 새 주소로 고칠 것: " + strings.Join(words, " · ")
+		}
+		return "You stay logged in. Update to the new address: " + strings.Join(words, " · ")
+	}
+	return preview
+}
+
+// addressFixWords names one of what keeps a server's old address
+// (server_address_change_notice.go), as the inbox row does.
+func addressFixWords(ko bool, fix string) string {
+	words := map[string][2]string{
+		addressFixBookmarks:     {"bookmarks", "즐겨찾기·북마크"},
+		addressFixNotifications: {"notifications (turn them on again there)", "알림(새 주소에서 다시 켜기)"},
+		addressFixPasskeys:      {"passkeys (create new ones there)", "패스키(새 주소에서 새로 만들기)"},
+		addressFixSync:          {"sync apps’ server address", "동기화 앱의 서버 주소"},
+		addressFixWebhooks:      {"apps’ webhook addresses registered at external services", "외부 서비스에 등록한 앱 웹훅 주소"},
+	}[fix]
+	switch {
+	case words[0] == "":
+		return fix
+	case ko:
+		return words[1]
+	}
+	return words[0]
+}
+
+// startAddressUnreachedLine says where the start settings' address is
+// changed: where the server is started, on Railway the service's variables.
+func startAddressUnreachedLine(ko, railway bool) string {
+	switch {
+	case ko && railway:
+		return "링크·초대·QR은 서버 시작 설정의 주소(LEAFEN_PUBLIC_URL)로 만들어집니다. Railway 서비스의 Variables에서 지금 여는 주소로 바꾸고 바뀐 것을 배포하세요."
+	case ko:
+		return "링크·초대·QR은 서버 시작 설정의 주소(LEAFEN_PUBLIC_URL)로 만들어집니다. 서버를 시작하는 곳에서 지금 여는 주소로 바꾸고 서버를 다시 배포하세요."
+	case railway:
+		return "Links, invitations and QR codes are made with the server’s start settings’ address (LEAFEN_PUBLIC_URL). Change it to the address you open now in the Railway service’s Variables and deploy the change."
+	}
+	return "Links, invitations and QR codes are made with the server’s start settings’ address (LEAFEN_PUBLIC_URL). Change it to the address you open now where the server is started, and deploy it again."
+}

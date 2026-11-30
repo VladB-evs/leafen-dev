@@ -17,14 +17,15 @@ import (
 // they were started. A
 // discussion names where it is (context: page, block, or inline with the
 // words it was left on as text-context), and each comment its address —
-// the page opened at its discussion — its author as user://ID (with their
+// the page opened at it, in its discussion — its author as user://ID (with their
 // email in get-comments, where the reader's directory gives it), its time,
 // whether the reader wrote it (get-comments), and its text as inline "v2"
 // page Markdown.
 
 // notionMCPDiscussions are the discussions get-comments lists for its
 // input: the open ones, or all with include_resolved, or the one it names;
-// those of them window writes (mcp_tool_comments_window.go).
+// those of them window writes (mcp_tool_comments_window.go), and what the
+// list leaves out (mcp_tool_comments_left_out.go).
 func notionMCPDiscussions(
 	app core.App,
 	authority mcpAuthority,
@@ -32,25 +33,29 @@ func notionMCPDiscussions(
 	records []commentRecord,
 	input notionMCPGetCommentsInput,
 	window *mcpDiscussionWindow,
-) ([]notionMCPDiscussion, error) {
+) ([]notionMCPDiscussion, string, error) {
 	wantedRoot := ""
 	if strings.TrimSpace(input.DiscussionID) != "" {
 		root, found, err := resolveMCPDiscussionRoot(app, authority, target.PageID, input.DiscussionID, records)
 		if err != nil {
-			return nil, err
+			return nil, "", err
 		}
 		if !found {
-			return []notionMCPDiscussion{}, nil
+			return []notionMCPDiscussion{}, "", nil
 		}
 		wantedRoot = root.ID
 	}
-	discussions, _, err := mcpPageDiscussions(app, authority, target, records, func(root commentRecord) bool {
+	wanted := func(root commentRecord) bool {
 		if wantedRoot != "" {
 			return root.ID == wantedRoot
 		}
 		return input.IncludeResolved || !root.Resolved
-	}, true, wantedRoot != "", window)
-	return discussions, err
+	}
+	discussions, places, err := mcpPageDiscussions(app, authority, target, records, wanted, true, wantedRoot != "", window)
+	if err != nil || wantedRoot != "" {
+		return discussions, "", err
+	}
+	return discussions, mcpCommentsLeftOut(app, target, records, wanted, places), nil
 }
 
 // mcpPageDiscussions are a page's discussions whose first comment wanted
@@ -113,9 +118,6 @@ func mcpPageDiscussions(
 			DiscussionID: mcpDiscussionID(app, root.WorkspaceID, target.PageID, places.named(root, asked), root.ID), RootID: root.ID,
 			BlockID: root.BlockID, Resolved: root.Resolved, Context: "page",
 		}
-		if body := (suggestionThreadBody{}); json.Unmarshal(root.Body, &body) == nil && body.Suggestion.Kind != "" && body.Suggestion.State == "" {
-			discussion.Kind = "suggested_edit"
-		}
 		if root.BlockID != "" {
 			discussion.Context = "block"
 			anchor := commentQuoteAnchor{}
@@ -131,15 +133,22 @@ func mcpPageDiscussions(
 				}
 			}
 		}
-		address := mcpPageURL(authority, target.PageID) + "#comment-" + url.PathEscape(root.ID)
+		// Each comment's address is its own, as "링크 복사" and its notices
+		// name it (comment_link_targets.go): it opens the discussion at that
+		// comment. Notion's names the discussion alone (?d=), the same for
+		// all its comments (seen 2026-11-21); Leafen's names a comment, and
+		// naming the first for every one led a person who linked a reply to
+		// another comment.
+		page := mcpPageURL(authority, target.PageID) + "#comment-"
 		for _, record := range thread {
 			comment, err := reader.comment(record)
 			if err != nil {
 				return nil, mcpDiscussionPlaces{}, failedBecause(errMCPToolFailed, err)
 			}
-			comment.URL = address
+			comment.URL = page + url.PathEscape(record.ID)
 			discussion.Comments = append(discussion.Comments, comment)
 		}
+		mcpSuggestionDiscussion(&discussion, root)
 		if takes, err := window.takes(discussion, len(result)); err != nil || !takes {
 			return result, places, err
 		}
@@ -227,7 +236,7 @@ func (reader *mcpCommentReader) comment(record commentRecord) (notionMCPComment,
 			return notionMCPComment{}, err
 		}
 		author.id = id
-		user, found, err := loadNotionUserDirectoryUser(reader.app, reader.authority.PrincipalID, reader.workspaceID, record.AuthorID)
+		user, found, err := mcpPersonAsReader(reader.app, reader.authority, reader.workspaceID, record.AuthorID)
 		if err != nil {
 			return notionMCPComment{}, err
 		}
@@ -329,8 +338,8 @@ func notionMCPRichTextFromSpan(
 		if err != nil {
 			return nil, "", err
 		}
-		_, emails := notionIdentityReadsPeople(app, reader)
-		person, err := notionPersonObject(reader, emails, user, inWorkspace, userID)
+		emailed := notionIdentityEmailed(app, reader)
+		person, err := notionPersonObject(reader, emailed, user, inWorkspace, userID)
 		if err != nil {
 			return nil, "", err
 		}
@@ -455,6 +464,9 @@ func mcpDiscussionElement(discussion notionMCPDiscussion, shown int, listing boo
 	where := mcpDiscussionWhere(discussion)
 	if discussion.Kind != "" {
 		where += ` kind="` + discussion.Kind + `"`
+	}
+	if discussion.State != "" {
+		where += ` state="` + discussion.State + `"`
 	}
 	lines := []string{fmt.Sprintf(`<discussion id="%s" %s resolved="%t" type="comment" %s>`,
 		mcpFetchAttribute(discussion.DiscussionID), counts, discussion.Resolved, where)}

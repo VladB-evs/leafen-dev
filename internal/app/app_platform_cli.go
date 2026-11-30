@@ -14,12 +14,13 @@ import (
 	"io"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 
 	"github.com/spf13/cobra"
+
+	"leafen.org/leafen/internal/appbuild"
 )
 
 // `leafen app` (docs/app-platform.md 18): make an app's folder, check it as
@@ -79,7 +80,9 @@ func readAppFolder(out io.Writer, folder, dir string) (appPackage, string, error
 }
 
 // buildAppFolderWorker builds worker/ (a Go module) to workers/main.wasm
-// when the folder has one.
+// when the folder has one, as Leafen's own apps' workers are built
+// (internal/appbuild). A release the go.mod names that this machine can't
+// get leaves the installed Go to build it, saying the bytes may differ.
 func buildAppFolderWorker(out io.Writer, folder string) error {
 	source := filepath.Join(folder, "worker")
 	if _, err := os.Stat(filepath.Join(source, "go.mod")); err != nil {
@@ -92,10 +95,19 @@ func buildAppFolderWorker(out io.Writer, folder string) error {
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 		return err
 	}
-	build := exec.Command("go", "build", "-buildmode=c-shared", "-o", target, ".")
-	build.Dir, build.Stdout, build.Stderr = source, out, out
-	build.Env = append(os.Environ(), "GOOS=wasip1", "GOARCH=wasm")
-	if err := build.Run(); err != nil {
+	goMod, err := os.ReadFile(filepath.Join(source, "go.mod"))
+	if err != nil {
+		return err
+	}
+	toolchain := appbuild.Toolchain(goMod)
+	if toolchain != "" {
+		if err := appbuild.Available(source, toolchain); err != nil {
+			fmt.Fprintf(out, "warning: go.mod names %s, which this machine can't get (%v); building with the installed Go, "+
+				"so the wasm may differ from one built with %[1]s\n", toolchain, err)
+			toolchain = ""
+		}
+	}
+	if err := appbuild.Build(source, target, toolchain, out); err != nil {
 		return fmt.Errorf("building the Go worker in %s: %w (it needs Go 1.24 or later)", source, err)
 	}
 	fmt.Fprintf(out, "built %s → workers/main.wasm\n", source)

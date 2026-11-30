@@ -26,6 +26,7 @@ import { useRowPageDockedPanel } from "./useRowPageDockedPanel";
 import { useRowContextMenu, type RowContextMenuOptions } from "./useRowContextMenu";
 import { useRowPageUnderPageLock } from "./rowPageUnderPageLock";
 import { useRowPageReads } from "./useRowPageReads";
+import { moveRefusalWords } from "@/lib/moveRefusalWords";
 
 /**
  * A database view's rows' menu and what it does to their pages: open,
@@ -197,7 +198,7 @@ export function useViewMountRowMenu({
         // A row moved out as a page leaves the views.
         if (target.kind === "page" || tasks) await rowsReread();
       },
-      t("pageTreeItem:movedPage"), t("pageTreeItem:couldntMovePage"),
+      t("pageTreeItem:movedPage"), (error) => moveRefusalWords(error, t("pageTreeItem:couldntMovePage")),
     ); },
     onPreviewMove: menuService
       ? (rowId, target) => menuService.previewMove(rowId, { kind: target.kind ?? "database", id: target.id })

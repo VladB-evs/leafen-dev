@@ -18,7 +18,7 @@ import type { IconType } from "@/lib/types";
 import { blockAnchorId } from "./blockHandleModel";
 import { TabBlockMenu } from "./TabBlockMenu";
 import { blockLinkTarget } from "@/lib/blockAddress";
-import { revealLinkedBlock } from "./useBlockAnchorScroll";
+import { linkedBlockShown, revealLinkedBlock } from "./useBlockAnchorScroll";
 import { focusMadeLine } from "./focus";
 import { blockItemText } from "./blockItemLabels";
 import { tabItemName } from "./tabItemName";
@@ -26,6 +26,7 @@ import type { NativeEditorGraphAdapter } from "./editorRuntimeTypes";
 import styles from "./editorStyles.generated.module.css";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 import { keysFocusHolder } from "@/lib/lastPress";
+import { arrowAlongRow } from "@/lib/readingDirection";
 
 // A tab row the keys' focus is in shows its "+" (data-keys-within).
 keysFocusHolder(styles.tabList);
@@ -128,7 +129,8 @@ export function TabBlockContent({
       setActiveTabId(itemId);
       // The tab's content shows once the open tab has rendered.
       window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-        const target = document.getElementById(blockAnchorId(linked === itemId ? block.id : linked));
+        // The tab itself is shown by its group, a table's row by its table (linkedBlockShown).
+        const target = document.getElementById(blockAnchorId(linkedBlockShown(adapter.graph.blocks, linked)));
         if (target) revealLinkedBlock(target);
       }));
     }
@@ -167,18 +169,20 @@ export function TabBlockContent({
 
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (items.length === 0) return;
+    // ← and → as the screen shows the tabs.
+    const key = arrowAlongRow(event.key, event.currentTarget);
     if (
       (event.altKey || event.metaKey) &&
-      ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"].includes(event.key)
+      ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"].includes(key)
     ) {
       event.preventDefault();
       event.stopPropagation();
-      moveTab(index, event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1);
+      moveTab(index, key === "ArrowLeft" || key === "ArrowUp" ? -1 : 1);
       return;
     }
     let nextIndex: number | null = null;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (index + 1) % items.length;
-    if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (index - 1 + items.length) % items.length;
+    if (key === "ArrowRight" || key === "ArrowDown") nextIndex = (index + 1) % items.length;
+    if (key === "ArrowLeft" || key === "ArrowUp") nextIndex = (index - 1 + items.length) % items.length;
     if (event.key === "Home") nextIndex = 0;
     if (event.key === "End") nextIndex = items.length - 1;
     if (nextIndex === null) return;

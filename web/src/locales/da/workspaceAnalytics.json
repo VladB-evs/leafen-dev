@@ -12,7 +12,8 @@
     "content": "Indhold",
     "search": "Søg"
   },
-  "activeMembersChart": "Aktive medlemmer hver dag; {{count}} i dag",
+  "activeMembersChart_one": "Aktive medlemmer hver dag; {{count}} i dag",
+  "activeMembersChart_other": "Aktive medlemmer hver dag; {{count}} i dag",
   "activeMembersOverTime": "Aktive medlemmer over tid",
   "engagement": "Brugerengagement",
   "activeMembersCount_one": "{{count}} aktivt medlem",

@@ -21,6 +21,8 @@
     "accept": "Godta den nye nøkkelen"
   },
   "serverMoved": {
+    "addressNotLeafen": "Denne adressen når ikke frem til Leafen nå: noe annet svarte i stedet. Sjekk adressen, eller spør en administrator om Leafens adresse er endret.",
+    "addressNotLeafenQuick": "Denne midlertidige adressen når ikke lenger frem til Leafen: den endres hver gang Leafen starter på nytt. Spør en administrator om den nye adressen.",
     "text": "Dataene på denne serveren er flyttet til en annen server. Endringer som gjøres her, lagres ikke.",
     "textNoAddress": "Dataene på denne serveren er flyttet til en annen server. Endringer som gjøres her, lagres ikke. Åpne Leafen på adressen til serveren som tok over dataene.",
     "open": "Åpne den nye serveren",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Denne serveren har nå en permanent adresse, {{address}}. Denne adressen fungerer fortsatt her; fortsett der for å bruke den hvor som helst.",
     "goOn": "Fortsett på den permanente adressen",
+    "temporaryOffer": "Denne serveren har nå en midlertidig adresse, {{address}}. Den endres hver gang Leafen startes på nytt, mens denne adressen fortsetter å fungere her. Fortsett der for å bruke den fra hvor som helst foreløpig.",
+    "temporaryGoOn": "Fortsett på midlertidig adresse",
     "dismiss": "Lukk",
     "failed": "Kunne ikke overføre påloggingen. Prøv på nytt, eller logg inn der med en kode."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Legg til på Hjem-skjerm"
   },
   "localReach": {
-    "loopbackOnly": "Bare denne datamaskinen kan åpne denne adressen",
+    "unreached": "Lenker lages med {{address}}, som ikke lenger når frem til denne serveren: de åpnes ikke før en administrator endrer serverens startadresse (LEAFEN_PUBLIC_URL).",
+    "fixAddress": "Endre adressen",
+    "loopbackOnly": "Bare denne datamaskinen kan åpne denne adressen.",
     "homeOnly": "Bare enheter på samme nettverk kan åpne denne adressen.",
-    "turnOn": "Slå på ekstern tilgang"
+    "turnOn": "Slå på ekstern tilgang",
+    "keepAddress": "Angi en adresse som blir værende"
   },
   "startupRecovery": {
     "slowTitle": "Leafen bruker lengre tid enn vanlig på å starte",

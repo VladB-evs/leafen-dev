@@ -71,9 +71,13 @@ func psAgentEntryCheck(reach agentEntryReach, kept string) string {
 	if kept != "" {
 		condition += " -and " + kept
 	}
-	return "$H = 0; try { $H = [int](Invoke-WebRequest -UseBasicParsing -Uri (($A -replace " + psQuoted(nativeMCPPath+"$") + ", '') + " +
-		psQuoted(check) + ") -Headers @{ Authorization = $K }).StatusCode } catch { if ($_.Exception.Response) " +
-		"{ $H = [int]$_.Exception.Response.StatusCode } }; if (" + condition + ") { $W = $M; break }; if ($H -eq 401) { $R += \" $M\" }; "
+	at := "(($A -replace " + psQuoted(nativeMCPPath+"$") + ", '') + " + psQuoted(check) + ")"
+	if here := reach.hereOrigin(); here != "" {
+		at = psQuoted(here + check)
+	}
+	return "$H = 0; try { $H = [int](Invoke-WebRequest -UseBasicParsing -Uri " + at + " -Headers @{ Authorization = $K }).StatusCode } " +
+		"catch { if ($_.Exception.Response) { $H = [int]$_.Exception.Response.StatusCode } }; if (" + condition + ") { $W = $M; $WA = ''; " +
+		"if ($O -eq 2) { $WA = $A; $WK = $K }; break }; if ($H -eq 401 -and $O -eq 1) { $R += \" $M\" }; "
 }
 
 // psClaudeCodeHeldLine is claudeCodeHeldLine for PowerShell.
@@ -86,11 +90,11 @@ func psClaudeCodeHeldLine(reach agentEntryReach) string {
 		quoted = append(quoted, psQuoted(address))
 	}
 	return "$P = @(" + strings.Join(quoted, ", ") + "); foreach ($L in @(& $C mcp list 2>$null)) { " +
-		`if ("$L" -match '^\s*(.+?): (\S+) \(HTTP\)' -and $P -contains $Matches[2]) { $M = $Matches[1]; ` +
+		`if ("$L" -match '^\s*(.+?): (\S+) \(HTTP\)') { $M = $Matches[1]; $A = $Matches[2]; ` + psAgentEntryOurs(reach) + "if ($O) { " +
 		"$G = (& $C mcp get $M 2>$null) -join [char]10; " +
-		`if ($LASTEXITCODE -eq 0 -and $G -match '(?m)^\s*URL:\s*(\S+)' -and $P -contains $Matches[1]) { $A = $Matches[1]; ` +
+		`if ($LASTEXITCODE -eq 0 -and $G -match '(?m)^\s*URL:\s*(\S+)') { $A = $Matches[1]; ` + psAgentEntryOurs(reach) + "if ($O) { " +
 		`if ($G -match '(?m)^\s*Authorization:\s*(.+?)\s*$') { $K = $Matches[1]; ` +
-		psAgentEntryCheck(reach, `$G -match "(?mi)^\s*Scope:\s*$S "`) + "} } } }; "
+		psAgentEntryCheck(reach, `$G -match "(?mi)^\s*Scope:\s*$S "`) + "} } } } } }; "
 }
 
 // claudeCodeAddLinePowerShell is claudeCodeAddLine for PowerShell: source is
@@ -106,7 +110,7 @@ func claudeCodeAddLinePowerShell(scope string, names []string, reach agentEntryR
 		failed += " + " + psQuoted(" "+again)
 	}
 	return psStart + psClaudeCode + "$S = " + psQuoted(scope) + "; $W = ''; $R = ''; " +
-		"if (-not $C) { 'Claude Code''s program (claude) is not found here: nothing was made' } else { " + psClaudeCodeHeldLine(reach) +
+		"if (-not $C) { 'Claude Code''s program (claude) is not found here: nothing was made' } else { " + psClaudeCodeHeldLine(reach) + psClaudeCodeMoveLine(reach) +
 		"if ($W) { " + kept + `"Claude Code is connected to this Leafen already as $W, which works: nothing was made" } ` +
 		"else { $N = ''; foreach ($T in @(" + strings.Join(quoted, ", ") + ")) { & $C mcp get $T *> $null; if ($LASTEXITCODE -ne 0) { $N = $T; break } }; " +
 		"if (-not $N) { " + psQuoted("Claude Code has "+strings.Join(names, ", ")+" already: nothing was made") + " } " +

@@ -114,6 +114,7 @@ func policies(policy *leafen.OrganizationPolicy) {
 	// device.
 	policy.SSOSignIn = authorizeSSOSignIn
 	policy.DeviceSignIn = deviceSignInAllowed
+	policy.PasswordTwoStep = passwordTwoStepAsked
 	// An organization manages the accounts on the domains it verified: it
 	// may suspend them, keep their emails and name, end their sign-ins
 	// sooner, keep them to its workspaces and keep workspace creation to

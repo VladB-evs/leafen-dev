@@ -47,8 +47,6 @@
     "duplicateWithContent": "Duplikatkan dengan konten",
     "duplicateWithoutContent": "Duplikatkan tanpa konten",
     "duplicateToPrivate": "Duplikatkan ke Privat",
-    "duplicateToWorkspace": "Duplikatkan ke",
-    "duplicateTo": "Duplikatkan ke",
     "unlockForMe": "Buka untuk saya",
     "lockForMeAgain": "Kunci lagi untuk saya",
     "suggestEdits": "Sarankan editan",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Log pembacaan",
     "send": "Kirim"
+  },
+  "dimmed": {
+    "copyContents": "Tamu tanpa akses penuh tidak dapat menyalin konten halaman ini.",
+    "export": "Tamu tanpa akses penuh tidak dapat mengekspor halaman ini.",
+    "move": "Memindahkan halaman ini memerlukan akses penuh ke halaman ini.",
+    "trash": "Memindahkan halaman ini ke Tempat Sampah memerlukan akses edit ke halaman di atasnya."
   },
   "customize": {
     "pageComments": "Diskusi Halaman",
@@ -90,6 +94,8 @@
     "subscribedRepliesAndMentions": "Berlangganan balasan dan @sebutan",
     "copiedLink": "Menyalin tautan halaman ke clipboard",
     "couldntChangeIcon": "Tidak dapat mengubah ikon",
+    "couldntChangeCover": "Tidak dapat mengubah sampul",
+    "couldntChangePageStyle": "Tidak dapat mengubah gaya halaman",
     "couldntCopyLink": "Tidak dapat menyalin tautan",
     "couldntUpdateFavorites": "Tidak dapat memperbarui Favorit",
     "couldntDuplicatePage": "Tidak dapat menduplikasi halaman",
@@ -160,6 +166,7 @@
     "removeTitle": "Hapus {{name}}",
     "removeDetail": "{{name}} akan diputuskan dari halaman ini. Lanjutkan?",
     "removeConfirm": "Konfirmasi",
+    "added": "{{name}} kini dapat menjangkau halaman ini dan halaman di bawahnya.",
     "unlinkInheritedTitle": "Putuskan koneksi {{name}} dan berhenti mengikuti berbagi halaman induk?",
     "unlinkInheritedDetail": "Halaman ini akan berhenti mengikuti pengaturan berbagi halaman induknya dan memakai pengaturannya sendiri. Admin masih dapat mengembalikan pengaturan halaman induk nanti.",
     "unlinkInheritedConfirm": "Putus koneksi dan batalkan tautan",

@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DatabaseSprintSettings } from "@/databaseToolbarConfigWire.generated";
-import { SwitchInput } from "@/components/Switch";
+import { PendingCheckbox } from "@/components/PendingCheckbox";
 import { BoardIcon, CalendarIcon, ClockIcon, DatabaseCylinderIcon, RepeatIcon, SprintIcon, Trash } from "@/icons/leafen";
 import { confirmAction } from "@/components/ConfirmActionDialog";
 import { pageHref } from "@/lib/navigation";
@@ -190,8 +190,8 @@ export function DatabaseSprintScreen({
         <label className={`${styles.switchRow} ${sprintStyles.sprintSwitch}`}>
           <span><strong><span className={styles.switchRowIcon}><RepeatIcon size="small" aria-hidden="true" /></span>{t("automaticSprints")}</strong>
             <small>{t("automaticSprintsDescription")}</small></span>
-          <SwitchInput aria-label={t("automaticSprints")} disabled={!writable || busy}
-            checked={saved.automatic} onChange={(event) => void run("update", { automatic: event.currentTarget.checked })} />
+          <PendingCheckbox look="switch" aria-label={t("automaticSprints")} disabled={!writable} busy={busy}
+            checked={saved.automatic} onChange={(automatic) => void run("update", { automatic })} />
         </label>
         {refusal && <p role="alert">{t(refusal === "legal-hold" ? "turnOffSprintsLegalHold" : "sprintActionFailed")}</p>}
         <hr className={sprintStyles.sprintLine} />

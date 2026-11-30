@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "ብሎክን ወደዚህ ማንቀሳቀስ አይቻልም",
   "copyViewLink": "የእይታ አገናኝ ቅዳ",
   "deletedBlock": "1 ብሎክ ተሰርዟል",
-  "deletedBlocks": "{{count}} ብሎኮች ተሰርደዋል",
+  "deletedBlocks_one": "{{count}} ብሎክ ተሰርዟል",
+  "deletedBlocks_other": "{{count}} ብሎኮች ተሰርዘዋል",
   "duplicateView": "እይታን አባዛ",
   "editIcon": "አዶ አርትዕ",
   "editLayout": "አቀማመጥ አርትዕ",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "የምስል መግለጫ",
     "closePreview": "የምስል ቅድመ እይታን ዝጋ",
+    "closeKey": "Esc",
     "editLink": "አገናኝ አርትዕ",
     "invalidLink": "ትክክለኛ የምስል አገናኝ ለጥፍ።",
     "preview": "የምስል ቅድመ እይታ",
@@ -164,7 +166,11 @@
     "cropFailed": "ምስሉን መቁረጥ አልተቻለም። የአሁኑ ምስል እንዳለ ይቆያል።",
     "loadFailed": "ምስሉ ሊጫን አልቻለም።",
     "notFound": "የምስሉ ፋይል አልተገኘም።",
-    "failedAt": "{{host}} (ስህተት {{status}})"
+    "failedAt": "{{host}} (ስህተት {{status}})",
+    "back": "ተመለስ",
+    "next": "ቀጣይ",
+    "place_one": "{{position}} ከ{{count}}",
+    "place_other": "{{position}} ከ{{count}}"
   },
   "media": {
     "audioCaption": "የድምጽ መግለጫ",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{fileName}}ን በ{{app}} ውስጥ ክፈት",
     "previewNamed": "የ{{fileName}} ቅድመ እይታ",
     "previewDownload": "አውርድ",
+    "previewDownloadDocument": "ፋይል አውርድ",
     "previewFailed": "ይህ ሰነድ እዚህ ሊታይ አይችልም። ለመክፈት ፋይሉን አውርድ።",
     "previewUnavailable": "ቅድመ እይታን መጫን አልተቻለም",
     "previewUnavailableReason": "ይህ ፋይል በስህተት ምክንያት አልተጫነም።",
@@ -228,6 +235,7 @@
     "previewAdded": "ወደ ገጹ ተጨምሯል",
     "previewAddFailed": "ወደዚያ ገጽ ማከል አልተቻለም",
     "previewAddNoAccess": "ማከል አልተቻለም፦ ያንን ገጽ ማረም አይቻልም",
+    "previewAddLocked": "መጨመር አልተቻለም፦ ያ ገጽ ተቆልፏል። መጀመሪያ በገጹ አናት ላይ ያለውን “ተቆልፏል” በመጫን ቆልፉን ይክፈቱ።",
     "previewCurrentPage": "የአሁኑ ገጽ",
     "previewNoPages": "ውጤት የለም",
     "previewNewPrivatePage": "አዲስ የግል ገጽ",

@@ -22,7 +22,8 @@
   },
   "gridAriaLabel": "{{title}} कैलेंडर",
   "cell": {
-    "ariaLabel": "{{date}}, {{count}} आइटम",
+    "ariaLabel_one": "{{date}}, {{count}} आइटम",
+    "ariaLabel_other": "{{date}}, {{count}} आइटम",
     "newRowAriaLabel": "{{date}} पर नई पंक्ति"
   },
   "card": {

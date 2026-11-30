@@ -3,6 +3,7 @@
   "requestFailed": "Emme voineet viimeistellä pyyntöä. Yritä uudelleen.",
   "serverNotAnswering": "Palvelin ei vastaa",
   "writeUncertain": "Palvelin ei vastannut, joten ei tiedetä, tuliko muutos tallennetuksi. Se luetaan uudelleen, kun yhteys on muodostettu.",
+  "writeUncertainTryAgain": "Palvelin ei vastannut, joten ei tiedetä, menikö tämä läpi. Yritä uudelleen, kun yhteys on muodostettu.",
   "serverUnreachable": "Palvelimeen ei saada yhteyttä. Yritä uudelleen, kun yhteys on muodostettu.",
   "readUnanswered": "Palvelimeen ei saada yhteyttä. Tiedot luetaan uudelleen, kun yhteys on muodostettu.",
   "unreachableOpenPage": "Sivua ei voitu avata: palvelimeen ei saada yhteyttä.",

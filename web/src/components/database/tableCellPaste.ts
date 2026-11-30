@@ -81,8 +81,12 @@ export function pasteOnTableCell<Row>(event: ClipboardEvent<HTMLElement>, ways: 
   /** Writes the paste; without it the table takes no paste. */
   write?(rows: Row[], column: number, paste: TablePaste): void;
 }) {
-  const cell = event.target as HTMLElement;
-  if (!ways.write || !cell.matches("[data-table-cell]")) return;
+  // A chosen cell taking an input method's text holds the page's selection
+  // too, where a paste lands (chosenCellComposition.ts): pasted in it, the cell holding the focus.
+  const target = event.target as HTMLElement, chosen = document.activeElement;
+  const cell = target.matches("[data-table-cell]") ? target
+    : chosen instanceof HTMLElement && chosen.matches("[data-table-cell]") && chosen.contains(target) ? chosen : null;
+  if (!ways.write || !cell) return;
   const entry = readTextWithMime(event.clipboardData, LEAFEN_TABLE_ROWS_MIME, TABLE_CLIPBOARD_BOUNDS);
   const cells = pastedCells(event.clipboardData.getData("text/plain"), Boolean(entry));
   if (!cells.length) return;

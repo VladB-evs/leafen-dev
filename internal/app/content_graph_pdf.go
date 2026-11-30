@@ -13,6 +13,7 @@ type graphExternalPDFBlockContent struct {
 	CaptionVisible *bool           `json:"captionVisible,omitempty"`
 	Width          float64         `json:"width,omitempty"`
 	SizedWidth     float64         `json:"sizedWidth,omitempty"`
+	FullWidth      bool            `json:"fullWidth,omitempty"`
 	Height         float64         `json:"height,omitempty"`
 	Align          string          `json:"align,omitempty"`
 }

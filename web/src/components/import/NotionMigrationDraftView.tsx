@@ -2,9 +2,11 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronRight } from "@/icons/leafen";
 import { notionImportStopLabel, notionMigrationRunProgress, notionMigrationTallyAgain, notionMigrationTallyText } from "@/lib/notionMigrationProgress";
+import { countText } from "@/lib/i18n";
 
 import { pageHref } from "../../lib/navigation";
 import { usePageNames } from "@/lib/pageNames";
+import { takesPrivatePages } from "@/lib/privatePlaces";
 import type { NativeNotionMigrationSummary } from "../../notionImportWire.generated";
 import type { Session } from "../../types";
 import { useProductPages } from "../product/productPagesContext";
@@ -33,6 +35,11 @@ function moving(summary: NativeNotionMigrationSummary) {
     rowsCapped: summary.databases.some((database) => database.rowsCapped) };
 }
 
+/** The pages, databases and rows a line names, each grouped as a count ("행 13,030"). */
+function movingCounts(counts: { pages: number; databases: number; rows: number }) {
+  return { pages: countText(counts.pages), databases: countText(counts.databases), rows: countText(counts.rows) };
+}
+
 export function NotionMigrationDraftView({ draft, agent = false, session, workspaceId }: {
   draft: NotionMigrationDraft;
   /**
@@ -59,6 +66,8 @@ export function NotionMigrationDraftView({ draft, agent = false, session, worksp
   const changed = useNotionMigrationPlanChangeList(plan);
   // Where it goes is the plan's until the person picks a place here.
   const destination = draft.place ?? plan?.plan?.destinationPageId ?? "";
+  // One who may put nothing into their private pages there picks a page.
+  const privatePlace = takesPrivatePages(productPages?.workspaces?.find(({ id }) => id === workspaceId));
   if (!migration) return null;
   // Another tool's bundle says its tool where Notion's says Notion.
   const tool = migration.source ?? "";
@@ -78,8 +87,8 @@ export function NotionMigrationDraftView({ draft, agent = false, session, worksp
           progress={{ phase: "preparing", percent: 0 }} />
         {/* The blocks it lists count too: a page of many blocks is read
             with the pages, databases and rows standing still. */}
-        <small>{[t("importDialog:migration.counts", migration.counts),
-          migration.counts.blocks ? t("importDialog:migration.scanBlocks", { blocks: migration.counts.blocks }) : ""].filter(Boolean).join(" · ")}</small>
+        <small>{[t("importDialog:migration.counts", movingCounts(migration.counts)),
+          migration.counts.blocks ? t("importDialog:migration.scanBlocks", { blocks: countText(migration.counts.blocks) }) : ""].filter(Boolean).join(" · ")}</small>
         <p data-notion-agent-working={agent || undefined}>{t(agent ? "importDialog:migration.agentWorking" : "importDialog:migration.scanContinues")}</p>
         {waiting}
       </div>
@@ -94,7 +103,7 @@ export function NotionMigrationDraftView({ draft, agent = false, session, worksp
         <p>{t("importDialog:migration.agentPlanningLead")}</p>
         {/* The settings reading the agent runs in the person's Notion, as it reads. */}
         {migration.live?.stage === "formats" ? <NotionMoveFormats live={migration.live} /> : null}
-        <span data-notion-migration-moving>{t("importDialog:migration.moving", { pages: counts.pages, databases: counts.databases, rows: counts.rows })}</span>
+        <span data-notion-migration-moving>{t("importDialog:migration.moving", movingCounts(counts))}</span>
         {plan?.estimate ? <p data-notion-migration-estimate>{plan.estimate.say}</p> : null}
         {summary && plan ? (
           <>
@@ -144,19 +153,20 @@ export function NotionMigrationDraftView({ draft, agent = false, session, worksp
           </>
         )}
         <span data-notion-migration-moving>
-          {t("importDialog:migration.moving", { pages: counts.pages, databases: counts.databases, rows: counts.rows })}
+          {t("importDialog:migration.moving", movingCounts(counts))}
           {counts.rowsCapped ? ` ${t("importDialog:migration.rowsCapped")}` : ""}
         </span>
         {/* Leafen's own reckoning, the sentence the agent says too. */}
         {plan.estimate ? <p data-notion-migration-estimate>{plan.estimate.say}</p> : null}
         <div className={styles.field}>
           <span>{t("importDialog:migration.place")}</span>
-          <ImportPlaceButton data-notion-migration-place isPrivate={!place}
+          <ImportPlaceButton data-notion-migration-place isPrivate={!place && privatePlace}
             emoji={place?.iconType === "emoji" ? place.icon : null}
-            label={place ? pageNames.title(place) : t("importDialog:migration.privatePages")} onClick={(event) => setPicking(event.currentTarget)} />
+            label={place ? pageNames.title(place) : t(privatePlace ? "importDialog:migration.privatePages" : "importDialog:csvWindow.choosePlace")}
+            onClick={(event) => setPicking(event.currentTarget)} />
         </div>
         {picking ? (
-          <CsvLocationPicker pages={pages} reader={{ session, workspaceId }} current={destination ? { kind: "page", pageId: destination } : { kind: "private" }} field={picking}
+          <CsvLocationPicker pages={pages} reader={{ session, workspaceId }} privatePlace={privatePlace} current={destination ? { kind: "page", pageId: destination } : { kind: "private" }} field={picking}
             query={placeQuery} onQuery={setPlaceQuery} onClose={() => setPicking(null)} onChoose={(next) => {
             draft.choosePlace(next.kind === "page" ? next.pageId : "");
             setPicking(null);
@@ -284,8 +294,11 @@ export function NotionMigrationDraftView({ draft, agent = false, session, worksp
 export function NotionMigrationApprove({ draft }: { draft: NotionMigrationDraft }) {
   const { t } = useTranslation("importDialog");
   const { migration, summary, plan, busy } = draft;
+  const workspace = useProductPages()?.workspaces?.find(({ id }) => id === migration?.workspaceId);
   if (!migration || migration.status !== "scanned" || migration.runState !== "" || !summary || !plan) return null;
-  const blocked = Boolean(plan.plan && plan.check && !plan.check.ok);
+  // Nothing goes into private pages closed to them: dimmed until a page is chosen.
+  const blocked = Boolean(plan.plan && plan.check && !plan.check.ok)
+    || !takesPrivatePages(workspace) && !(draft.place ?? plan.plan?.destinationPageId);
   return (
     <button type="button" className={styles.primary} disabled={busy || blocked} data-notion-migration-approve
       onClick={() => void draft.approve()}>

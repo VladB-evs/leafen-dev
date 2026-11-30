@@ -127,21 +127,14 @@
   font-weight: 400;
 }
 
-/* A required question unanswered at "보내기": its "*" red and, 8 under its
+/* A required question unanswered at "보내기": its "*" in Notion's palRed500
+   (--form-required-missing) and, 8 under its
    answer, "이 질문은 필수입니다." 12px in red (seen 2026-11-03); its answer's
-   box ringed red, 1px in and 1px out, a list of choices not (seen 2026-11-08). */
+   box — typed, dated or dropped down — ringed as a refused field, a list of
+   choices not (data-field-refused, app/fieldRefusal.css; Notion's
+   inpRedFocRin, seen 2026-11-08, and 2026-11-29 in its preview, dark). */
 .question[data-missing] .required {
-  color: var(--danger);
-}
-
-.question[data-missing] :is(.input, .textarea, .dateAnswerButton),
-.question[data-missing] .dateAnswer [data-schedule-date] {
-  box-shadow: inset 0 0 0 1px var(--danger), 0 0 0 1px var(--danger);
-}
-
-.question[data-missing] [data-form-answer] button[aria-haspopup="dialog"] {
-  border-color: var(--danger);
-  box-shadow: 0 0 0 1px var(--danger);
+  color: var(--form-required-missing);
 }
 
 .missing {

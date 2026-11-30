@@ -78,11 +78,12 @@ export function PropertyFilesCell({ row, prop, snapshot, operations, context }: 
   const fileMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const fileActionMenuRef = useRef<HTMLDivElement | null>(null);
   const files = normalizeFileAttachments(row.properties?.[prop.id]);
+  // Where a file opened in its app is saved back: this file of the row's property (fileOpenRule.ts).
+  const place = { pageId: row.id, propertyId: prop.id, workspaceId: row.workspaceId };
   const uploadedFiles = files.filter((file) => file.source !== "external");
-  const oneFile = prop.config?.limit === 1;
   const uploading = uploadProgress !== null;
   // Files dragged in from outside onto the open menu upload here; the shared
-  // file drop place owns the drag, and the upload checks how many may come.
+  // file drop place owns the drag; every file dropped is added (addUploads).
   const fileDrop = useRef({ uploading, bounds: snapshot.fileDropBounds, addUploads });
   fileDrop.current = { uploading, bounds: snapshot.fileDropBounds, addUploads };
   const dropSurfaceRef = useCallback((element: HTMLDivElement | null) => element ? dropTargetForFiles({
@@ -142,8 +143,16 @@ export function PropertyFilesCell({ row, prop, snapshot, operations, context }: 
   }
 
   async function addUploads(list: FileList | readonly File[] | null) {
-    // Every file picked or dropped, uploaded one after another. A property limited to one file takes the first and replaces what it held, as Notion's "파일 1개".
-    const selected = Array.from(list ?? []).slice(0, oneFile ? 1 : undefined);
+    // Every file picked, pasted or dropped, uploaded one after another and
+    // added after what the value holds. A files property has no limit, as
+    // Notion's has none (its settings have no "제한", seen 2026-11-08 and
+    // 2026-11-29), so a "limit" its settings kept from the person or relation
+    // property it was changed from takes nothing away: before, it took the
+    // first file, replaced what the value held and let the rest go without a
+    // word. Notion's own window takes one file a choice, and of a paste only
+    // the first image (seen 2026-11-29: two images pasted, one added, no
+    // word; text files pasted, none); every one is kept here instead.
+    const selected = Array.from(list ?? []);
     if (selected.length === 0) return;
     const request = capturePropertyCellRequest(context);
     leaveFocus.current = false;
@@ -168,7 +177,7 @@ export function PropertyFilesCell({ row, prop, snapshot, operations, context }: 
         if (!request.isCurrent()) return;
         uploaded.push(uploadedFile);
       }
-      commit(oneFile ? uploaded : [...currentFiles(), ...uploaded]);
+      commit([...currentFiles(), ...uploaded]);
       closeAddWindow();
     } catch (error) {
       if (request.isCurrent()) setUploadError(uploadRefusalReason(error) ?? t("propertyCell:fileUploadFailed"));
@@ -187,7 +196,7 @@ export function PropertyFilesCell({ row, prop, snapshot, operations, context }: 
     // A file added by its link is named by the whole link, as Notion's (seen
     // 2026-11-07: "https://example.com/report-file.pdf", cut short in the chip).
     const linked: FileAttachment = { id: newId(), source: "external", name: url, url };
-    commit(oneFile ? [linked] : [...currentFiles(), linked]);
+    commit([...currentFiles(), linked]);
     leaveFocus.current = !addFromLine;
     closeAddWindow();
   }
@@ -303,13 +312,13 @@ export function PropertyFilesCell({ row, prop, snapshot, operations, context }: 
       >
         {files.map((file) => isImageAttachment(file) ? (
           <span key={file.id} className={styles.fileImageChip}>
-            <PropertyFileOpenLink file={file} className={styles.fileChipLink} ariaLabel={t("propertyCell:open", { name: file.name })}>
+            <PropertyFileOpenLink file={file} className={styles.fileChipLink} ariaLabel={t("propertyCell:open", { name: file.name })} place={place}>
               <FileImagePreview file={file} />
             </PropertyFileOpenLink>
           </span>
         ) : (
           <span key={file.id} className={styles.fileChip}>
-            <PropertyFileOpenLink file={file} className={styles.fileChipLink} ariaLabel={t("propertyCell:open", { name: file.name })}>
+            <PropertyFileOpenLink file={file} className={styles.fileChipLink} ariaLabel={t("propertyCell:open", { name: file.name })} place={place}>
               <FileThumb file={file} className={styles.fileThumb} iconSize="regular" />
               <span className={styles.fileName}>{file.name}</span>
             </PropertyFileOpenLink>
@@ -337,6 +346,7 @@ export function PropertyFilesCell({ row, prop, snapshot, operations, context }: 
                   <PropertyFileListItem
                     key={file.id}
                     file={file}
+                    place={place}
                     reorder={reorder}
                     neighbours={{ above: files[index - 1]?.id, below: files[index + 1]?.id }}
                     fileMenuId={fileMenuId}
@@ -372,7 +382,7 @@ export function PropertyFilesCell({ row, prop, snapshot, operations, context }: 
               </button>
             </div>
             {addOpen && placed && (
-              <FilesAddWindow line={addLineRef} holder={editorRef} returnTo={addFromLine ? addLineRef : surfaceRef} leavesFocus={() => leaveFocus.current} ringsFirst={!addFromLine} oneFile={oneFile} busy={uploading} error={uploadError}
+              <FilesAddWindow line={addLineRef} holder={editorRef} returnTo={addFromLine ? addLineRef : surfaceRef} leavesFocus={() => leaveFocus.current} ringsFirst={!addFromLine} busy={uploading} error={uploadError}
                 status={uploadProgress && (
                   <div className={styles.filesUploadProgress} role="status" aria-live="polite">
                     <div className={styles.filesUploadProgressHeader}><span>{uploadProgressText(uploadProgress)}</span><strong>{uploadProgress.waiting ? null : <UploadProgressValue progress={progressBarProgress(uploadProgress)} />}</strong></div>

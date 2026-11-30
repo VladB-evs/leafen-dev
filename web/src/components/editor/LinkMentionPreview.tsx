@@ -10,6 +10,7 @@ import { useOptionalProductToast } from "@/lib/productToast";
 import { blockItemText } from "./blockItemLabels";
 import { linkMentionTurn } from "./linkMention";
 import styles from "./LinkMentionPreview.module.css";
+import { mouseBringsTips } from "@/lib/tipTiming";
 
 const SHOW_AFTER_MS = 500;
 const HIDE_AFTER_MS = 150;
@@ -41,6 +42,8 @@ export function LinkMentionPreview() {
       && Boolean(cardRef.current?.contains(target) || menuRef.current?.contains(target));
     const hide = () => { window.clearTimeout(showTimer); window.clearTimeout(hideTimer); setShown(null); setMenu(null); };
     function over(event: MouseEvent) {
+      // A tap brings no card: a touch screen has no pointer to rest (mouseBringsTips).
+      if (!mouseBringsTips()) return;
       if (inside(event.target)) { window.clearTimeout(hideTimer); return; }
       const mention = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(MENTION) : null;
       if (!mention) {

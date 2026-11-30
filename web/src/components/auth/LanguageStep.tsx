@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import type { AccountLanguagePreference } from "@/authWire.generated";
 import { LANGUAGE_OPTIONS } from "@/i18n/languages";
 import { i18next, loadLanguageWords, resolvedLanguageForPreference, signedOutLanguage, switchLanguage } from "@/i18n";
@@ -10,6 +11,7 @@ import { AppSelect } from "@/components/AppSelect";
 import styles from "../AuthGate.module.css";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
 import { pageMarkSource } from "@/lib/pageMark";
+import { sayAuthLine, type AuthText } from "@/lib/authLine";
 
 /**
  * The language step: "언어", what it is for, the languages with the one
@@ -18,21 +20,22 @@ import { pageMarkSource } from "@/lib/pageMark";
  * server's first setup, before any account, and the step an account without
  * a language meets after
  * signing in (AuthenticatedAccountGates). It reads in the language being
- * chosen, at once, as soon as its words are here.
+ * chosen, at once, as soon as its words are here — its red line too, held
+ * as what to say (lib/authLine.ts) and said in that language as it is drawn.
  */
 export function LanguageStep({ value, recommended, busy, error, onChange, onSubmit, testId }: {
   value: AccountLanguagePreference;
   /** Shown first: the device's language, or the one chosen before the account. */
   recommended: string;
   busy: boolean;
-  error: string;
+  error: AuthText;
   onChange(next: AccountLanguagePreference): void;
   onSubmit(): void;
   testId: string;
 }) {
   const { t } = useTranslation(["authGate", "workspaceSettingsDialog"]);
   const [stepLanguage, setStepLanguage] = useState("");
-  const stepT = useMemo(() => (stepLanguage ? i18next.getFixedT(stepLanguage) : t), [stepLanguage, t]);
+  const stepT: TFunction = useMemo(() => (stepLanguage ? i18next.getFixedT(stepLanguage) : t), [stepLanguage, t]);
   // The step names the window and its tab after its title, as the first
   // run's other steps do (coverDocumentChrome).
   const languageName = stepT("workspaceSettingsDialog:languageField");
@@ -75,7 +78,7 @@ export function LanguageStep({ value, recommended, busy, error, onChange, onSubm
             <option value="system">{stepT("workspaceSettingsDialog:languageSystem")}</option>
           </AppSelect>
           <button className={styles.primary} type="submit" disabled={busy}>{stepT("authGate:continue")}</button>
-          {error ? <p className={styles.error} role="alert" aria-live="assertive">{error}</p> : null}
+          {error ? <p className={styles.error} role="alert" aria-live="assertive">{sayAuthLine(error, stepT)}</p> : null}
         </form>
       </section>
     </main>
@@ -89,7 +92,11 @@ export function LanguageStep({ value, recommended, busy, error, onChange, onSubm
  * which takes it (lib/firstRunLanguage.ts). `onChosen` hears the language the
  * page read in before and the one it reads in now.
  */
-export function FirstRunLanguageStep({ onChosen }: { onChosen(before: string, after: string): void }) {
+export function FirstRunLanguageStep({ onChosen, onPick }: {
+  onChosen(before: string, after: string): void;
+  /** Hears each language picked in it before "계속". */
+  onPick?(preference: AccountLanguagePreference): void;
+}) {
   const [recommended] = useState(signedOutLanguage);
   const [value, setValue] = useState(() => recommended as AccountLanguagePreference);
   const [busy, setBusy] = useState(false);
@@ -104,7 +111,7 @@ export function FirstRunLanguageStep({ onChosen }: { onChosen(before: string, af
   }
   return (
     <LanguageStep value={value} recommended={recommended} busy={busy} error="" testId="first-run-language"
-      onChange={setValue} onSubmit={() => void submit()} />
+      onChange={(next) => { setValue(next); onPick?.(next); }} onSubmit={() => void submit()} />
   );
 }
 

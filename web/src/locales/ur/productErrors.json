@@ -14,6 +14,14 @@
         "stateCheckAction": "دوبارہ کوشش کرنے سے پہلے ای میل فہرست کو تازہ کریں اور تصدیق کا پیغام دیکھیں۔"
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "اکاؤنٹ کی زبان محفوظ کریں",
+        "deniedEffect": "آپ کی زبان محفوظ نہیں ہوئی۔",
+        "uncertainEffect": "Leafen تصدیق نہیں کر سکا کہ آپ کی زبان محفوظ ہوئی یا نہیں۔",
+        "stateCheckAction": "دوبارہ “جاری رکھیں” دبائیں۔"
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "نوٹیفکیشن کی ترتیبات لوڈ کرنا",
@@ -665,7 +673,7 @@
     "setupCodeMissing": "سیٹ اپ کوڈ درج کریں۔",
     "setupCodeMissingNext": "سرور نے جو سیٹ اپ لنک چھاپا ہے، اسے کھولنے سے یہ خود بھر جاتا ہے؛ اور جس کوڈ کے ساتھ سرور شروع کیا گیا تھا وہ بھی کام کرتا ہے۔",
     "sessionCapacity": "یہ اکاؤنٹ ڈیوائس کی حد تک پہنچ چکا ہے۔",
-    "sessionCapacityNext": "ترتیبات → اکاؤنٹ → ڈیوائسز میں جا کر ایسی ڈیوائس سے لاگ آؤٹ کریں جو آپ مزید استعمال نہیں کرتے، پھر دوبارہ کوشش کریں۔",
+    "sessionCapacityNext": "ترتیبات ← اکاؤنٹ ← ڈیوائسز میں جا کر ایسی ڈیوائس سے لاگ آؤٹ کریں جو آپ مزید استعمال نہیں کرتے، پھر دوبارہ کوشش کریں۔",
     "signInEnded": "یہ لاگ اِن درخواست ختم ہو گئی ہے: یا تو وقت گزر گیا یا کوڈ کئی بار غلط درج ہوا۔",
     "signInEndedNext": "اپنے ای میل اور پاس ورڈ سے دوبارہ لاگ اِن کریں۔",
     "emailNotVerified": "اس اکاؤنٹ کا ای میل ابھی تصدیق شدہ نہیں ہے۔",
@@ -677,6 +685,10 @@
     "reference": "حوالہ"
   },
   "meanings": {
+    "addressNotLeafen": "یہ ایڈریس اب Leafen تک نہیں پہنچتا: اس کی جگہ کسی اور نے جواب دیا ہے۔",
+    "temporaryAddressAskNew": "یہ ایک عارضی ایڈریس ہے جو ہر بار بدل جاتا ہے جب Leafen دوبارہ شروع ہوتا ہے۔ نئے ایڈریس کے لیے ایڈمنسٹریٹر سے پوچھیں۔",
+    "askLeafenAddressNow": "ایڈریس چیک کریں، یا ایڈمنسٹریٹر سے پوچھیں کہ کیا Leafen کا ایڈریس بدل گیا ہے۔",
+    "safeRetryAtLeafenAddress": "Leafen تک کچھ نہیں پہنچا، اس لیے Leafen کے ایڈریس پر اسے دوبارہ کرنا محفوظ ہے۔",
     "samlAccountCreationOff": "یہ تنظیم کمپنی لاگ اِن پر نئے اکاؤنٹس نہیں بناتی۔",
     "samlAccountCreationOffNext": "اپنی تنظیم کے منتظم سے آپ کو دعوت دینے کی درخواست کریں۔",
     "samlRetryAfterInvite": "دعوت ملنے کے بعد دوبارہ لاگ اِن کریں۔",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "ڈیٹا فولڈر کو بڑی ڈسک پر منتقل کریں۔",
     "railwayVolumeAlmostFull": "سرور کا Railway والیوم تقریباً بھر چکا ہے۔",
     "railwayVolumeTooSmall": "سرور کا Railway والیوم اسے رکھنے کے لیے بہت چھوٹا ہے۔",
-    "growRailwayVolume": "Railway میں Leafen سروس کا والیوم کھولیں اور Live Resize منتخب کریں۔ Hobby اور Pro پلانز پر والیوم بڑھتے ہیں؛ Trial یا Free پلان کا والیوم 0.5 GB پر رہتا ہے۔",
+    "growRailwayVolume": "Railway پروجیکٹ میں سروس سے منسلک والیوم کھولیں اور Live Resize منتخب کریں۔ Hobby اور Pro پلانز میں والیومز بڑھ سکتے ہیں؛ Trial یا Free پلان کا والیوم 0.5 GB ہی رہتا ہے۔",
     "readDoesNotChangeSavedData": "یہ پڑھنے کی کارروائی محفوظ شدہ ڈیٹا کو تبدیل نہیں کرتی، اس لیے دوبارہ کوشش کرنا محفوظ ہے۔",
     "reloadCurrentBackupBeforeChoosingAnother": "کوئی اور کارروائی منتخب کرنے سے پہلے موجودہ بیک اپ دوبارہ لوڈ کریں۔",
     "reloadCurrentBackupStateBeforeContinuing": "جاری رکھنے سے پہلے موجودہ بیک اپ کی حالت دوبارہ لوڈ کریں۔",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "ورک اسپیسز کے درمیان چیزوں کو منتقل یا لنک نہیں کیا جا سکتا۔",
     "makeItAnewInThatWorkspace": "اسے اس ورک اسپیس میں نیا بنائیں اور اس کا مواد وہاں کاپی کریں۔ پورا صفحہ ‘منتقل کریں’ سے ورک اسپیس منتخب کر کے وہاں منتقل یا کاپی کیا جا سکتا ہے۔",
     "otherWorkspaceRefusedAgain": "دوبارہ کوشش کرنے پر بھی اسی وجہ سے انکار ہوتا ہے۔",
+    "destinationReadOnly": "جس صفحے پر اسے لے جایا جائے گا وہاں صرف دیکھنے یا تبصرہ کرنے کی اجازت ہے، اس لیے اس میں ترمیم نہیں کی جا سکتی۔",
+    "chooseEditablePlaceOrAskEdit": "کوئی ایسی جگہ منتخب کریں جہاں آپ ترمیم کر سکیں، یا اس صفحے کے لیے ترمیم کی رسائی طلب کریں۔",
+    "destinationReadOnlyRefusedAgain": "جب تک آپ کو اس صفحے میں ترمیم کی اجازت نہیں ملتی، دوبارہ کوشش مسترد ہو گی۔",
     "signInEndedForThisBrowser": "اس براؤزر کا لاگ ان میعاد ختم ہو گیا یا اسے ختم کر دیا گیا۔",
     "signInEndedForThisApp": "اس ایپ کا لاگ ان میعاد ختم ہو گیا یا اسے ختم کر دیا گیا۔",
     "signInAgainToContinue": "جاری رکھنے کے لیے دوبارہ لاگ ان کریں۔",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "ردی کی ٹوکری میں موجود صفحہ بحال ہونے تک تبدیل نہیں کیا جا سکتا۔",
     "restorePageThenTryAgain": "صفحے کو ردی کی ٹوکری سے بحال کریں، پھر دوبارہ کوشش کریں۔",
     "tryAgainOnceRestored": "جب تک صفحہ بحال نہ ہو، دوبارہ کوشش کام نہیں کرے گی۔",
+    "databaseItemInTrashCantChange": "کوڑے دان میں موجود ڈیٹابیس آئٹم کو بحال کیے بغیر تبدیل نہیں کیا جا سکتا۔",
+    "restoreDatabaseItemThenTryAgain": "آئٹم کو کوڑے دان سے بحال کریں، پھر دوبارہ کوشش کریں۔",
+    "tryAgainOnceDatabaseItemRestored": "آئٹم بحال ہونے تک دوبارہ کوشش کرنا کام نہیں دے گا۔",
     "optionNameHasComma": "کسی آپشن کے نام میں کاما (,) نہیں ہو سکتا۔",
     "takeCommaOutOrSplitOption": "کاما ہٹا دیں، یا اسے دو آپشن بنا دیں۔",
     "optionRefusedUntilRenamed": "نام بدلنے کے بعد دوبارہ کوشش کریں۔",

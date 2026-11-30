@@ -127,7 +127,7 @@ func mcpFetchBlockFileVersions(app core.App, authority mcpAuthority, named []str
 		place := block.WorkspaceID + "\x00" + block.PageID
 		reachable, checked := readable[place]
 		if !checked {
-			_, workspaceErr := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: block.WorkspaceID}, permissionWorkspaceRead)
+			_, workspaceErr := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true, WorkspaceID: block.WorkspaceID}, permissionWorkspaceRead)
 			page, pageErr := authorizePageBody(app, authority.PrincipalID, block.PageID, permissionWorkspaceRead)
 			if storageFailure(workspaceErr) {
 				return nil, failedBecause(errMCPToolFailed, workspaceErr)

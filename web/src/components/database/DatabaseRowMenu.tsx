@@ -40,6 +40,7 @@ import type { RowMenuFoot } from "./rowMenuFoot";
 import { untitledPageDisplayTitle } from "../../lib/pageTitle";
 import { inlineEndX, inlineStartX } from "@/lib/readingDirection";
 import { pageMenuShowsEditedFoot } from "@/lib/pageReaderChrome";
+import type { DimmedRowTip } from "@/lib/dimmedRowTips";
 
 /** A database a row can move to, or a page it can move under as a sub-page. */
 export type DatabaseRowMoveTarget = { id: string; title: string; kind?: "database" | "page" };
@@ -144,6 +145,8 @@ type DatabaseRowMenuProps = {
   appTargetId?: string;
   /** Drawn ahead and hidden (RowContextMenuSurface): it is placed, takes a layer and the focus only as it shows. */
   ahead?: boolean;
+  /** A row's "옮기기" in its view dimmed without the row page's full access, its reason beside it (usePageMoveTip). */
+  moveTip?: DimmedRowTip;
 };
 
 /** Where the menu opens under a database page's … button: 8px under it, ending
@@ -279,6 +282,7 @@ function RowOrPageMenu({
   foot,
   appTargetId,
   ahead = false,
+  moveTip,
 }: DatabaseRowMenuProps) {
   const { t } = useTranslation(["rowMenu", "topBar", "databaseView"]);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -362,7 +366,7 @@ function RowOrPageMenu({
   const rowMenu = useDatabaseRowViewMenu({
     query: actionQuery, busy, readOnly, archived, favorite, lines: page ? undefined : lines, lock, suggesting,
     moveTargets, searchMoveTargets, onFavorite, onOpenMode, onOpenWindow, onCopyLink, copyLinkLabel, onDuplicate, onMove, onPreviewMove,
-    onOpenMove, onImport, onExport, onHistory, onArchive, onTrash, onClose,
+    onOpenMove, onImport, onExport, onHistory, onArchive, onTrash, onClose, moveTip,
   });
   const pageMenu = useDatabaseRowPageMenu({
     page, query: actionQuery, busy, readOnly, archived, pageStyle, lock, suggesting,
@@ -383,7 +387,7 @@ function RowOrPageMenu({
     <DatabaseRowPhoneSheet onClose={onClose} actions={{
       busy, readOnly, lines, copyLinkLabel, onCopyLink: () => void onCopyLink(), foot: footDrawn("row-menu-edited"),
       favorite: onFavorite ? { on: favorite, onToggle: () => void onFavorite(!favorite) } : undefined,
-      onDuplicate: onDuplicate ? () => void onDuplicate() : undefined,
+      onDuplicate: onDuplicate ? () => void onDuplicate() : undefined, moveDimmed: Boolean(moveTip),
       move: onMove ? onOpenMove ? { onPress: onOpenMove } : { sheet: (close) => <DatabaseRowMovePhoneList busy={busy} moveTargets={moveTargets}
         searchMoveTargets={searchMoveTargets} onMove={onMove} onPreviewMove={onPreviewMove} onDone={() => { close(); onClose(); }} /> } : undefined,
       archive: onArchive ? { label: t(archived ? "rowMenu:actions.unarchive" : "rowMenu:actions.archive"), onToggle: () => void onArchive(!archived) } : undefined,
@@ -397,7 +401,7 @@ function RowOrPageMenu({
         closeLabel={t("aria.closeDatabaseRowActions")}
         variant={page ? "page" : "row"} label={t("aria.databaseRowActionsFor", { title: visibleTitle })} onPointerMove={page ? pageMenu.onPointerMove : rowMenu.onPointerMove}>
         <NativeActionMenu aria-label={t("aria.databaseRowActionsFor", { title: visibleTitle })}
-          renderEmptyState={() => <p className={styles.menuEmpty}>{t("noResults")}</p>}>
+          nothingFound={<p className={styles.menuEmpty}>{t("noResults")}</p>}>
         <NativeMenuSection aria-label={t("searchActions")} className={headed ? rowStyles.searchHead : undefined}><NativeMenuHeader>
         {/* An open page's search is a page menu's — its magnifier and "입력 값 지우기" — a row's has neither, as Notion's. */}
         {page ? (

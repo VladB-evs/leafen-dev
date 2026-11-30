@@ -17,6 +17,7 @@ import { PersonPeek } from "./PersonPeek";
 import { PersonProfileView } from "./PersonProfileView";
 import pageStyles from "@/components/page/PageView.module.css";
 import { holdPageScrollHost } from "@/components/shell/pageScrollHost";
+import { ownWords } from "@/lib/textDirection";
 import styles from "./PeopleView.module.css";
 
 /**
@@ -63,7 +64,7 @@ export function PeopleCrumbs({ person, people = true }: { person?: { userId: str
               {avatarKind(person.avatar) === "image"
                 ? <span className={topBarStyles.crumbIcon}><PageIconGlyph page={{ icon: PERSON_ICON_PREFIX + person.userId, iconType: "image" }} size={16} /></span>
                 : <PersonAvatar userId={person.userId} avatar={person.avatar} name={person.name} size={16} />}
-              <span className={topBarStyles.crumbLabel}>{person.name}</span>
+              <span className={topBarStyles.crumbLabel} {...ownWords()}>{person.name}</span>
             </span>
           </span>
         </>

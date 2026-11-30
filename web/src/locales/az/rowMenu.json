@@ -47,8 +47,6 @@
     "duplicateWithContent": "Məzmunla dublikat yarat",
     "duplicateWithoutContent": "Məzmunsuz dublikat yarat",
     "duplicateToPrivate": "Şəxsi bölməyə dublikat et",
-    "duplicateToWorkspace": "Dublikat et",
-    "duplicateTo": "Dublikat et",
     "unlockForMe": "Kilidi aç",
     "lockForMeAgain": "Yenidən kilidlə",
     "suggestEdits": "Düzəlişlər təklif et",
@@ -64,6 +62,12 @@
     "beta": "Beta",
     "readLog": "Baxış jurnalı",
     "send": "Göndər"
+  },
+  "dimmed": {
+    "copyContents": "Tam giriş hüququ olmayan qonaq bu səhifənin məzmununu kopyalaya bilməz.",
+    "export": "Tam giriş hüququ olmayan qonaq bu səhifəni ixrac edə bilməz.",
+    "move": "Bu səhifəni köçürmək üçün tam giriş hüququ lazımdır.",
+    "trash": "Bu səhifəni zibil qutusuna köçürmək onun üstündəki səhifəyə redaktə icazəsi tələb edir."
   },
   "customize": {
     "pageComments": "Səhifə müzakirələri",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "Cavablara və @xatırlatmalara abunə oldunuz",
     "copiedLink": "Səhifə linki mübadilə buferinə kopyalandı",
     "couldntChangeIcon": "İkon dəyişdirilə bilmədi",
+    "couldntChangeCover": "Üz qabığı dəyişdirilə bilmədi",
+    "couldntChangePageStyle": "Səhifənin üslubu dəyişdirilə bilmədi",
     "couldntCopyLink": "Link kopyalana bilmədi",
     "couldntUpdateFavorites": "Sevimlilər yenilənə bilmədi",
     "couldntDuplicatePage": "Səhifə dublikat edilə bilmədi",
@@ -161,6 +167,7 @@
     "removeTitle": "{{name}} silinsin",
     "removeDetail": "{{name}} bu səhifədən ayrılacaq. Davam edilsin?",
     "removeConfirm": "Təsdiqlə",
+    "added": "{{name}} artıq bu səhifəyə və onun alt səhifələrinə çıxış əldə edib.",
     "unlinkInheritedTitle": "{{name}} ilə bağlantı kəsilsin və səhifə valideyn səhifənin paylaşımını izləməyi dayandırsın?",
     "unlinkInheritedDetail": "Bu səhifə valideyn səhifəsinin paylaşım parametrlərini izləməyi dayandıracaq və öz parametrlərini saxlayacaq. Administrator hələ də valideyn səhifəsinin parametrlərini sonra geri qaytara bilər.",
     "unlinkInheritedConfirm": "Bağlantını kəs və ayır",

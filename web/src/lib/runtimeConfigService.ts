@@ -117,6 +117,7 @@ function normalizeRuntimeConfig(value: unknown): PublicRuntimeConfig {
     // The server's public address — written, or a running tunnel's.
     publicAddress: typeof record.publicAddress === "string" && /^https?:\/\/[^/\s]+$/u.test(record.publicAddress)
       ? record.publicAddress : "",
+    publicAddressUnreached: record.publicAddressUnreached === true,
     // Earlier addresses that forward to this server now (2026-10-20).
     earlierAddresses: Array.isArray(record.earlierAddresses)
       ? record.earlierAddresses.filter((address): address is string => typeof address === "string" && /^https?:\/\/[^/\s]+$/u.test(address)).slice(0, 16)
@@ -133,6 +134,8 @@ function normalizeRuntimeConfig(value: unknown): PublicRuntimeConfig {
     standbyOf: typeof record.standbyOf === "string" ? record.standbyOf.slice(0, 300) : "",
     // The other server of its standby pair, where a client looks once it stops answering.
     pairAddress: typeof record.pairAddress === "string" && /^https?:\/\/[^/\s]+$/u.test(record.pairAddress) ? record.pairAddress : "",
+    // The hosting platform it runs on, whose computer it is (the agent window leaves out an agent on it).
+    ...(record.hostingPlatform === "railway" ? { hostingPlatform: record.hostingPlatform } : {}),
     legal: normalizeLegalLinks(record.legal),
     map: normalizeMapConfig(record.map),
     sponsorCredits: normalizeSponsorCredits(record.sponsorCredits),
@@ -159,7 +162,7 @@ export function createRuntimeConfigLoader(transport: RuntimeConfigTransport, ser
         .then(normalizeRuntimeConfig)
         .then((config) => {
           if (server() !== from) return load();
-          setPublishedAddress(config.publicAddress ?? "");
+          setPublishedAddress(config.publicAddress ?? "", config.publicAddressUnreached === true);
           setEarlierAddresses(config.earlierAddresses ?? []);
           keepRuntimeConfig(config);
           return config;
@@ -185,7 +188,7 @@ export function createRuntimeConfigLoader(transport: RuntimeConfigTransport, ser
       if (isServerUnreachable(error)) {
         const kept = keptRuntimeConfig();
         if (kept) {
-          setPublishedAddress(kept.publicAddress ?? "");
+          setPublishedAddress(kept.publicAddress ?? "", kept.publicAddressUnreached === true);
           setEarlierAddresses(kept.earlierAddresses ?? []);
         }
         return { config: kept ?? fallbackRuntimeConfig(), degradation: null, unreachable: true } satisfies RuntimeConfigLoadResult;

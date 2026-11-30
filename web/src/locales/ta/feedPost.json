@@ -15,6 +15,7 @@
   "edited": "(திருத்தப்பட்டது)",
   "replyCount_one": "{{count}} பதில்",
   "replyCount_other": "{{count}} பதில்கள்",
-  "replyCountMore": "{{count}}+ பதில்கள்",
+  "replyCountMore_one": "{{count}}+ பதில்கள்",
+  "replyCountMore_other": "{{count}}+ பதில்கள்",
   "discussion": "கலந்துரையாடல்"
 }

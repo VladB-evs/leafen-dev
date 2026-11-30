@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Leafen haqqında",
+      "preferences": "Parametrlər…",
+      "restartToUpdate": "Yeniləməni tətbiq etmək üçün yenidən başlat",
+      "checkForUpdates": "Yeniləmələri yoxla…",
+      "downloadingUpdate": "Yeniləmə endirilir ({{percent}}%)",
+      "services": "Xidmətlər",
+      "hide": "Leafen-i gizlət",
+      "hideOthers": "Digərlərini gizlət",
+      "showAll": "Hamısını göstər",
+      "quitWithoutSavingTabs": "Tabları yadda saxlamadan çıx",
+      "quit": "Çıx",
+      "exitWithoutSavingTabs": "Tabları yadda saxlamadan çıxış",
+      "exit": "Çıxış"
+    },
+    "file": {
+      "title": "Fayl",
+      "newTab": "Yeni tab",
+      "newWindow": "Yeni pəncərə",
+      "reopenClosedTab": "Son bağlanmış tabı yenidən aç",
+      "closeTab": "Tabı bağla",
+      "print": "Çap et…"
+    },
+    "edit": {
+      "title": "Redaktə",
+      "undo": "Geri qaytar",
+      "redo": "Təkrarla",
+      "cut": "Kəs",
+      "copy": "Kopyala",
+      "copyPageLink": "Cari səhifənin linkini kopyala",
+      "copyPageName": "Cari səhifənin adını kopyala",
+      "paste": "Yapışdır",
+      "pasteAndMatchStyle": "Yapışdır və üslubu uyğunlaşdır",
+      "selectAll": "Hamısını seç",
+      "speech": "Nitq",
+      "startSpeaking": "Danışmağa başla",
+      "stopSpeaking": "Danışmağı dayandır"
+    },
+    "view": {
+      "title": "Görünüş",
+      "reload": "Yenidən yüklə",
+      "forceReload": "Məcburi yenidən yüklə",
+      "developerTools": "Tərtibatçı alətlərini aç/bağla",
+      "sidebar": "Yan paneli göstər/gizlət",
+      "zoomIn": "Yaxınlaşdır",
+      "zoomOut": "Uzaqlaşdır",
+      "actualSize": "Faktiki ölçü",
+      "fullScreen": "Tam ekranı aç/bağla"
+    },
+    "history": {
+      "title": "Tarixçə",
+      "back": "Geri",
+      "forward": "İrəli"
+    },
+    "window": {
+      "title": "Pəncərə",
+      "minimize": "Kiçilt",
+      "zoom": "Ölçünü dəyiş",
+      "maximize": "Böyüt",
+      "previousTab": "Əvvəlki tabı göstər",
+      "nextTab": "Növbəti tabı göstər",
+      "bringAllToFront": "Hamısını önə gətir"
+    },
+    "help": {
+      "title": "Kömək",
+      "troubleshooting": "Nasazlıqların həlli",
+      "showLogsInFinder": "Jurnalları Finder-də göstər",
+      "showLogsInExplorer": "Jurnalları Explorer-də göstər",
+      "openConsole": "Konsolu aç",
+      "documentation": "Kömək və sənədləri aç",
+      "whatsNewMac": "macOS üçün Leafen yeniliklərini aç",
+      "whatsNewWindows": "Windows üçün Leafen yeniliklərini aç"
+    }
+  },
+  "update": {
+    "noConnection": "Yeniləmə serverinə çatmaq mümkün olmadı. İnternet bağlantısını yoxlayın və bir az sonra yenidən cəhd edin.",
+    "latest": "Leafen-in bu nüsxəsi ən yeni versiyadır.",
+    "downloading": "Daha yeni Leafen arxa planda yüklənir. Hazır olduqda, tətbiq menyusu onunla yenidən başlatmağı təklif edir.",
+    "available": "Leafen-in yeni versiyası mövcuddur. Onu Microsoft Store-dan yeniləyin və ya yeni zip faylını yükləyin.",
+    "openDownloadPage": "Yükləmə səhifəsi açılsın?"
+  },
+  "tray": {
+    "serving": "Bu iş sahəsi təqdim edilir",
+    "toggleCommandSearch": "Əmr axtarışını dəyişdir",
+    "changeCommandSearchKey": "Əmr axtarışı qısayolunu dəyişdir",
+    "menuBarIcon": "Leafen-i menyu çubuğunda göstər",
+    "quit": "Leafen-dən çıx",
+    "launch": "Tənzimləmələri aç",
+    "openAtLogin": "Girişdə Leafen-i aç",
+    "quickSearch": "Sürətli axtarışı aç",
+    "keepInBackground": "Arxa planda saxla",
+    "showImmediately": "Dərhal göstər"
+  },
+  "tabs": {
+    "newTab": "Yeni tab",
+    "back": "Geri",
+    "forward": "İrəli",
+    "openSidebar": "Yan paneli aç",
+    "closeSidebar": "Yan paneli bağla",
+    "closeTab": "{{title}} tabını bağla",
+    "untitled": "Tab",
+    "appMenu": "Tətbiq menyusu",
+    "inbox": "Gələnlər",
+    "compose": "Yeni",
+    "untitledGroup": "Adsız qrup",
+    "groupHead_one": "{{name}}, {{count}} tab",
+    "groupHead_other": "{{name}}, {{count}} tab",
+    "expandGroup": "{{name}} genişləndir",
+    "collapseGroup": "{{name}} daralt"
+  },
+  "caption": {
+    "minimize": "Kiçilt",
+    "maximize": "Böyüt",
+    "restore": "Bərpa et",
+    "close": "Bağla"
+  },
+  "text": {
+    "addToDictionary": "Lüğətə əlavə et",
+    "disableSpellCheck": "Orfoqrafiya yoxlamasını deaktivləşdir",
+    "enableSpellCheck": "Orfoqrafiya yoxlamasını aktivləşdir",
+    "openLinkInNewTab": "Linki yeni tabda aç",
+    "openLinkInNewWindow": "Linki yeni pəncərədə aç",
+    "openLinkInBrowser": "Linki brauzerdə aç",
+    "copyEmail": "E-poçt ünvanını kopyala",
+    "copyLink": "Linki kopyala",
+    "copyImage": "Şəkli kopyala",
+    "copyImageAddress": "Şəklin ünvanını kopyala",
+    "lookUp": "“{{text}}” ifadəsinə bax",
+    "searchWithGoogle": "Google ilə axtar"
+  },
+  "panel": {
+    "imageFiles": "Şəkil faylları",
+    "audioFiles": "Audio faylları",
+    "videoFiles": "Video faylları",
+    "customFiles": "Fərdi fayllar",
+    "extensionFile": "{{kind}} faylı (.{{extension}})",
+    "format": "Format:",
+    "allFiles": "Bütün fayllar"
+  },
+  "fatal": {
+    "windowFailed": "Leafen pəncərəsini aça bilmədi: {{error}}",
+    "webviewMissing": "Leafen pəncərəsini açmaq üçün Microsoft Edge WebView2 Runtime tələb olunur. Onu təklif edən səhifəni açmaq üçün OK düyməsini seçin, onu quraşdırın və Leafen-i yenidən açın."
+  }
+}

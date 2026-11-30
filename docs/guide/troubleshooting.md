@@ -36,7 +36,7 @@ steps are for administrators. To report a problem that isn't here, see
 | --- | --- |
 | You have no device that is logged in. | On the code screen, **No device logged in?**: ask an administrator for a one-time code, made with **Device code** on your row in Settings → Server → **Users**. On the server's own computer, `leafen account device-code --name "<your name>"` makes one. |
 | **Too many wrong passwords. Try again in N minutes, or log in with a code from a logged-in device.** | Wait the minutes it says (1, then 2, 4, 8, up to 15), or log in with a code or a passkey, which never wait. |
-| **This server doesn't send mail, so it can't send you a reset link.** | Ask an administrator for a temporary password; or, on the server's computer, `leafen account reset-password`. |
+| **This server doesn't send mail, so it can't send you a reset link.** | Ask an administrator to reset your password: they give you a link to choose a new one. On the server's computer, `leafen account reset-password` works too. |
 | **Passkeys work only on an https address.** | Open the server at its https address; see [Outside address](outside-address.md). |
 | **Sign-up on this server is closed …** | Ask for an invitation; a server set up now lets in only invited people, people from allowed email domains and SSO. |
 | **This account has reached its session limit** | An account is logged in on at most 25 devices. Log out the least recently used one, or log out devices you no longer use in Settings → Account (the row with your name) → **Devices**. |
@@ -46,7 +46,7 @@ steps are for administrators. To report a problem that isn't here, see
 
 | What you see | What to do |
 | --- | --- |
-| **Only this computer can open this address** under a QR code or link. | The server has no outside address yet. An administrator turns one on in Settings → Server → **Access from outside** ([Outside address](outside-address.md)). |
+| **Only this computer can open this address.** under a QR code or link. | The server has no outside address yet. An administrator turns one on in Settings → Server → **Access from outside** ([Outside address](outside-address.md)). |
 | A phone can't open the address in the QR code. | The phone must reach that address: on the same network for a local one, or through the outside address. |
 | **Couldn't start it** or **The tunnel hasn't opened yet, and it keeps trying.** | The network may block Tailscale or Cloudflare. Go back and choose another way, such as your own domain. |
 | Agents and links stopped working after the address changed. | The old address forwards to the new one for 90 days. Agents connected through a quick tunnel, or showing **Reconnect**, need a new connection text from Settings → Features → **Agents**. |

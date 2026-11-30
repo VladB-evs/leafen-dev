@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Hii ni anwani ya muda: hubadilika kila Leafen inapoanza upya (baada ya sasisho, au kuwasha upya kompyuta hii au Docker) na pia unapozima na kuwasha tunnel, na hapo mawakala, simu na viungo vinavyoitumia huacha kufanya kazi. Kwa anwani ya kudumu, tumia kikoa chako, tunnel yako ya Cloudflare au Tailscale katika Mipangilio → Seva → Ufikiaji kutoka nje.",
   "serverBusy": "Seva ilikuwa na shughuli nyingi kufanya hivi. Jaribu tena baada ya muda mfupi.",
   "retry": "Jaribu tena",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Bado hujaongeza programu hii. Unaweza kuiongeza mwenyewe kwenye orodha ya programu.",
       "notGrantedManager": "Bado wewe si miongoni mwa watu wanaoweza kutumia programu hii. Chagua nani anaweza kuitumia katika Seva → Programu.",
       "otherOrganization": "Programu hii inatumika katika shirika lako lingine, si katika nafasi ya kazi hii.",
+      "guest": "Wewe ni mgeni hapa, kwa hivyo huwezi kutumia programu: ni za wanachama wa nafasi za kazi. Msimamizi anaweza kukuongeza kwenye nafasi ya kazi kama mwanachama kwanza.",
       "openServerApps": "Fungua Seva → Programu",
       "browseApps": "Vinjari programu"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Imeshindwa kuunda nenosiri la programu",
       "revokeFailed": "Imeshindwa kubatilisha nenosiri la programu",
       "limit": "Programu inaweza kuwa na hadi manenosiri 20. Batilisha nenosiri ambalo hutumii.",
-      "near": "Unaweza kuunda manenosiri {{left}} zaidi kwa programu hii (hadi {{limit}} kwa kila programu). Batilisha yale usiyoyatumia.",
+      "near_one": "Unaweza kuunda nenosiri {{count}} zaidi kwa programu hii (hadi {{limit}} kwa kila programu). Batilisha manenosiri usiyoyatumia.",
+      "near_other": "Unaweza kuunda manenosiri {{count}} zaidi kwa programu hii (hadi {{limit}} kwa kila programu). Batilisha manenosiri usiyoyatumia.",
       "full": "Programu hii imefikia kikomo cha manenosiri (hadi {{limit}} kwa kila programu). Batilisha nenosiri ambalo hutumii kabla ya kuunda lingine.",
       "stored": "Faili unazohifadhi kupitia programu hii: {{used}}",
       "storedOf": "Faili unazohifadhi kupitia programu hii: {{used}} kati ya {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "eneo lako la saa",
       "failed": "Ratiba haikuweza kubadilishwa",
       "cron": {
-        "minutes": "kila dakika {{count}}",
+        "minutes_one": "kila dakika {{count}}",
+        "minutes_other": "kila dakika {{count}}",
         "hourly": "kila saa dakika {{minute}}",
         "daily": "kila siku saa {{time}}",
         "weekdays": "siku za kazi saa {{time}}",
@@ -322,6 +326,7 @@
     "busy": "Seva ina shughuli nyingi, kwa hivyo programu haikufunguka. Jaribu tena baada ya muda mfupi.",
     "mark": "Programu",
     "actionDone": "Imeendesha “{{name}}” ({{app}})",
+    "actionGoesOn": "Endelea na “{{name}}” kwenye {{app}}",
     "actionRunning": "Inaendesha “{{name}}”…",
     "actionRunningDismiss": "Ondoa",
     "stopped": "Programu hii imesimamishwa kwa sasa. Ni msimamizi pekee anayeweza kuirejesha.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Mabadiliko yaliyofanywa hapa tangu kuhifadhi mara ya mwisho yatapotea.",
     "closeWithoutSaving": "Funga bila kuhifadhi",
     "editingEnded": "Hauwezi tena kuhariri ukurasa huu, kwa hivyo mabadiliko hapa hayatahifadhiwa.",
+    "pageLocked": "Ukurasa huu umefungwa, kwa hiyo mabadiliko hapa hayatahifadhiwa. Ili kuhariri, fungua kutoka “Imefungwa” juu ya ukurasa.",
+    "pageLockedKept": "Ukurasa huu ulikuwa umefungwa, kwa hiyo mabadiliko yako hayakuhifadhiwa. Fungua kutoka “Imefungwa” juu ya ukurasa na uhifadhi tena, au pakua ulichojaribu kuhifadhi.",
     "appGone": "Programu hii imeondolewa kwenye seva, kwa hivyo mabadiliko hapa hayawezi kuhifadhiwa. Hifadhi kwenye programu ili uyapakue kama faili.",
     "appGoneKept": "Programu hii imeondolewa kwenye seva, kwa hivyo mabadiliko hapa hayawezi kuhifadhiwa. Unaweza kupakua kile ulijaribu kuhifadhi kama faili.",
     "downloadEdits": "Pakua kama faili",
@@ -399,12 +406,14 @@
     "url": "Weka URL kamili inayoanza na http:// au https://.",
     "atLeast": "Weka {{min}} au zaidi.",
     "atMost": "Weka {{max}} au chini yake.",
-    "tooShort": "Weka angalau {{count}} herufi.",
+    "tooShort_one": "Weka angalau herufi {{count}}.",
+    "tooShort_other": "Weka angalau herufi {{count}}.",
     "check": "Angalia ulichoweka."
   },
   "dontAskAgain": "Usiulize tena",
   "listNames": {
     "two": "{{first}} na {{second}}",
-    "more": "{{first}}, na {{others}} zaidi"
+    "more_one": "{{first}}, na {{count}} zaidi",
+    "more_other": "{{first}}, na {{count}} zaidi"
   }
 }

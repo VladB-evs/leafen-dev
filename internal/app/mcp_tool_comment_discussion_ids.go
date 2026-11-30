@@ -2,6 +2,8 @@ package app
 
 import (
 	"fmt"
+	"net/url"
+	"strings"
 
 	"ganigeorgiev.com/pocketbase/dbx"
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -41,4 +43,61 @@ func mcpDiscussionKey(app core.App, workspaceID, rootID string) string {
 		return rootID
 	}
 	return key
+}
+
+// mcpDiscussionRootID is the first comment of the discussion an ID names
+// in the connection's workspaces: a discussion's own ID read back, or a
+// comment's ID as it is (addresses given before named a discussion by its
+// first comment, and a reply may name any of its comments).
+func mcpDiscussionRootID(app core.App, authority mcpAuthority, id string) string {
+	if len(authority.WorkspaceIDs) == 0 {
+		return id
+	}
+	workspaces := make([]any, 0, len(authority.WorkspaceIDs))
+	for _, workspaceID := range authority.WorkspaceIDs {
+		workspaces = append(workspaces, workspaceID)
+	}
+	rootID := ""
+	// dropped read: unread, the id is told as no discussion here and the agent may ask again; nothing is changed
+	if err := app.DB().Select("id").From("leafen_comments").
+		Where(dbx.And(dbx.In("workspace_id", workspaces...), dbx.HashExp{"notion_discussion_id": id, "parent_id": ""})).
+		OrderBy("created_at", "id").Limit(1).Row(&rootID); err != nil || rootID == "" {
+		return id
+	}
+	return rootID
+}
+
+// parseMCPDiscussionID reads a discussion's address, or its bare ID, as its
+// page, its block and its first comment (mcpDiscussionRootID).
+func parseMCPDiscussionID(app core.App, authority mcpAuthority, raw string) (string, string, string, error) {
+	pageID, blockID, id, err := parseMCPDiscussionAddress(raw)
+	if err != nil {
+		return "", "", "", err
+	}
+	return pageID, blockID, mcpDiscussionRootID(app, authority, id), nil
+}
+
+func parseMCPDiscussionAddress(raw string) (string, string, string, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return "", "", "", mcpInvalid("discussion_id is a discussion://… address or ID, as notion-get-comments gives it")
+	}
+	if !strings.HasPrefix(raw, "discussion://") {
+		if !validCommentIdentifier(raw) {
+			return "", "", "", mcpInvalid("discussion_id is a discussion://… address or ID, as notion-get-comments gives it")
+		}
+		return "", "", raw, nil
+	}
+	parsed, err := url.Parse(raw)
+	parts := strings.Split(strings.Trim(parsed.Path, "/"), "/")
+	if err != nil || parsed.Host == "" || len(parts) != 2 ||
+		!validCommentIdentifier(parts[1]) {
+		return "", "", "", mcpInvalid("discussion_id is a discussion://… address or ID, as notion-get-comments gives it")
+	}
+	// "page" named the page's own in addresses given before.
+	blockID := parts[0]
+	if blockID == "page" || blockID == parsed.Host {
+		blockID = ""
+	}
+	return parsed.Host, blockID, parts[1], nil
 }

@@ -12,7 +12,8 @@ import (
 // templates keep — to who may read that page; the workspace's own — its
 // emojis, its public sites' pictures and its icon — to every member, a
 // group's icon too and a teamspace's to who may see the teamspace (to every
-// member while its invite link is on), and an app's to
+// member while its invite link is on), a person's profile cover to who opens
+// their profile, and an app's to
 // the person it kept it for; and a file held nowhere to whoever sent it, as
 // Notion keeps an upload nothing shows yet to its sender. Only reading
 // changes: who sends and deletes files stays as it was.
@@ -42,6 +43,10 @@ func memberProductFileOpen(app core.App, principalID, workspaceID, fileID, creat
 	iconOpen, iconHeld, err := heldIconFileOpen(app, principalID, workspaceID, fileID)
 	if err != nil || iconOpen {
 		return iconOpen, err
+	}
+	coverOpen, err := personCoverFileOpen(app, principalID, workspaceID, fileID)
+	if err != nil || coverOpen {
+		return coverOpen, err
 	}
 	if held.Referenced {
 		if _, err := authorizeReferencedProductFileReadAt(app, principalID, workspaceID, fileID, true); err == nil {

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { sameNetworkOrigin } from "@/lib/sameNetworkOrigin";
 import { serverOrigin } from "@/lib/serverOrigin";
 import { GuidePlayer } from "../guide/GuidePlayer";
 import { outsideAddressGuideScreens, type OutsideGuideWords } from "./outsideAddressGuideScreens";
@@ -10,16 +11,22 @@ const SCENE_MS = [3400, 3600, 3000, 3800];
 /**
  * The example on the outside address's choice, before anything is chosen:
  * what an address of
- * its own does — today only this computer opens Leafen, with Tailscale a free
+ * its own does — today only this computer opens Leafen (or only devices on
+ * its network, where it opens at a LAN address), with Tailscale a free
  * account signs in, Leafen gets an address, and a phone and a chat app on the
  * internet open it there. Leafen's screen is drawn in the look it has where
  * the guide stands (the first run's full-window step or Settings' dialog).
  */
 export function OutsideAddressGuide({ look }: { look: TailscaleGuideLook }) {
   const { t } = useTranslation(["outsideAddressGuide", "serverConsole"]);
-  const scenes = t("outsideAddressGuide:scenes", { returnObjects: true }) as { title: string; caption: string }[];
+  type Scene = { title: string; caption: string };
+  // Opened at a LAN address, the first scene is the same network's: its phones get in already.
+  const network = sameNetworkOrigin() !== "";
+  const scenes = (t("outsideAddressGuide:scenes", { returnObjects: true }) as Scene[])
+    .map((scene, index) => (network && index === 0 ? t("outsideAddressGuide:networkScene", { returnObjects: true }) as Scene : scene));
   const words: OutsideGuideWords = {
     here: new URL(serverOrigin()).host,
+    network,
     pageTitle: t("outsideAddressGuide:mock.pageTitle"),
     unreachable: t("outsideAddressGuide:mock.unreachable"),
     doneTitle: t("serverConsole:remoteChoice.doneTitle"),

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PageHistoryDatabase } from "@/pageHistoryWire.generated";
 import {
@@ -9,10 +9,10 @@ import {
   type FeedPostService,
   type FeedPostViewers,
 } from "@/lib/feedPostService";
-import type { CommentReaction, CommentRecord } from "@/commentWire.generated";
+import type { CommentRecord } from "@/commentWire.generated";
 import { CreatedTime } from "@/components/CreatedTime";
 import { DotsHorizontal, SmileIcon } from "@/icons/leafen";
-import { reactionsAfter } from "@/lib/commentReactions";
+import { pageReactionsAfter, type PageReactionList } from "@/lib/commentReactions";
 import { hoverRestsAfterLayer } from "@/lib/hoverRest";
 import { newId } from "@/lib/ids";
 import { afterOwnWrites } from "@/lib/ownWritesInFlight";
@@ -26,12 +26,17 @@ import { commentDraftEmpty, sentCommentSpans } from "../comments/commentModel";
 import type { CommentFieldHandle } from "../comments/CommentRichField";
 import { AddReactionButton, CommentReactionChips, useReactionPicker } from "../comments/CommentReactions";
 import { PageAnalyticsObserver } from "../page/PageAnalyticsObserver";
+import { lazyScreen } from "@/lib/lazyScreen";
 import { FeedPostBlocks } from "./FeedPostBlocks";
 import { FeedPostBodyBox } from "./FeedPostBodyBox";
 import panelStyles from "../CommentsPanel.module.css";
 import styles from "./FeedPost.module.css";
 import { FeedPostThreads } from "./FeedPostThreads";
 import { FeedPostViewersButton } from "./FeedPostViewers";
+
+// A post's database live as its page holds it (FeedPostDatabase), its table as read standing in.
+const FeedPostDatabase = lazyScreen(() => import("./FeedPostDatabase").then(({ FeedPostDatabase: Live }) => ({ default: Live })),
+  { standIn: ({ fallback }) => fallback });
 
 // A card's bar stays away after its reaction picker closes until the pointer leaves the card (lib/hoverRest.ts).
 hoverRestsAfterLayer(styles.post, "leave");
@@ -71,6 +76,7 @@ export function FeedPost({
   authorId,
   createdAt,
   updatedAt,
+  bodyRevision,
   views,
   analytics,
   properties,
@@ -94,6 +100,8 @@ export function FeedPost({
   createdAt?: string;
   /** When its page last changed, which marks it "(편집됨)". */
   updatedAt?: string;
+  /** Its page's body revision: a body changed while the post shows is read again. */
+  bodyRevision?: number;
   /** The post's viewers, when the member may read its analytics. */
   views?: FeedPostViewers;
   /** Where a view of this post is recorded: the page holding the row. */
@@ -120,7 +128,7 @@ export function FeedPost({
   const fieldRef = useRef<CommentFieldHandle | null>(null);
   const attachments = useCommentAttachmentDraft({ workspaceId: analytics?.workspaceId, pageId: rowId, onError: () => setSendFailed(true) });
   const [sendFailed, setSendFailed] = useState(false);
-  const [reactions, setReactions] = useState<readonly CommentReaction[]>([]);
+  const [reactions, setReactions] = useState<PageReactionList>({ pageReactions: [] });
   const canReact = !readOnly && Boolean(service);
   const picker = useReactionPicker((emoji) => void react(emoji, true), analytics);
   const summaryRef = useRef<HTMLButtonElement>(null);
@@ -162,11 +170,11 @@ export function FeedPost({
     return () => observer.disconnect();
   }, [analytics]);
 
+  // A body read again, after it changed, keeps what the post shows till then.
   useEffect(() => {
     if (!visible || !service) return;
     const controller = new AbortController();
-    setBody({ status: "loading" });
-    setComments({ status: "loading" });
+    setBody((shown) => shown.status === "ready" ? shown : { status: "loading" });
     service.readBody(rowId, controller.signal)
       .then((value) => {
         if (controller.signal.aborted) return;
@@ -181,7 +189,14 @@ export function FeedPost({
             });
         }
       })
-      .catch(() => { if (!controller.signal.aborted) setBody({ status: "failed" }); });
+      .catch(() => { if (!controller.signal.aborted) setBody((shown) => shown.status === "ready" ? shown : { status: "failed" }); });
+    return () => controller.abort();
+  }, [bodyRevision, rowId, service, visible]);
+
+  useEffect(() => {
+    if (!visible || !service) return;
+    const controller = new AbortController();
+    setComments({ status: "loading" });
     service.listComments(rowId, controller.signal)
       .then((value) => {
         if (controller.signal.aborted) return;
@@ -207,7 +222,7 @@ export function FeedPost({
   async function react(emoji: string, reacted: boolean) {
     if (!service) return;
     const before = reactions;
-    setReactions(reactionsAfter(before, emoji, service.userId, reacted));
+    setReactions(pageReactionsAfter(before, emoji, service.userId, reacted));
     try {
       setReactions(await service.setReaction(rowId, emoji, reacted));
     } catch {
@@ -313,14 +328,16 @@ export function FeedPost({
         {body.status === "loading" ? <p className={styles.muted}>{t("loading")}</p> : null}
         {body.status === "failed" ? <p className={styles.muted}>{t("bodyFailed")}</p> : null}
         <FeedPostBlocks blocks={blocks} databases={databases}
-          saveToggle={!readOnly && service ? (block, collapsed, known) => service.setToggleCollapsed(rowId, block, known, collapsed) : undefined} />
+          saveToggle={!readOnly && service ? (block, collapsed, known) => service.setToggleCollapsed(rowId, block, known, collapsed) : undefined}
+          liveDatabase={session && analytics ? (blockId, read) => <Suspense fallback={read}><FeedPostDatabase session={session} rowId={rowId}
+            workspaceId={analytics.workspaceId} blockId={blockId} readOnly={readOnly} fallback={read} /></Suspense> : undefined} />
         {body.status === "ready" && body.value.truncated ? (
           <button type="button" className={styles.more} onClick={onOpen}>{t("readMore")}</button>
         ) : null}
       </FeedPostBodyBox>
       <section className={styles.comments} aria-label={t("commentsFor", { title })} data-feed-post-comments>
         {comments.status === "failed" ? <p className={styles.muted}>{t("commentsFailed")}</p> : null}
-        <CommentReactionChips reactions={reactions} userId={service?.userId ?? ""} workspaceId={analytics?.workspaceId}
+        <CommentReactionChips reactions={reactions.pageReactions} userId={service?.userId ?? ""} workspaceId={analytics?.workspaceId}
           canReact={canReact} className={styles.reactions} onToggle={(emoji, reacted) => void react(emoji, reacted)}
           onOpenPicker={picker.open}
           addButton={canReact ? <AddReactionButton className={styles.addReaction} onOpen={picker.open} /> : null}

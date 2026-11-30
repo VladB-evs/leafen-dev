@@ -3,13 +3,15 @@ package app
 import "strings"
 
 // graphFileBlockSizes is which of its size keys a file block keeps, by its
-// type and the file it holds: a width (width, sizedWidth) and an alignment
-// for visual media, a height for a PDF or an embed, its own size
-// (naturalSize) for a picture and its column (columnWide) for a video or a
-// PDF. The content graph refuses a key a block doesn't keep; the block API,
-// which gives one (notionBlockSize), leaves it.
+// type and the file it holds: a width (width, sizedWidth, fullWidth) and an
+// alignment for visual media, a height for a PDF or an embed, its own size
+// (naturalSize) for a picture, its column (columnWide) for a video or a PDF,
+// and the px box the block API gives an embed (blockWidth), none an HTML
+// file's, which spans its column as an HTML block. The content graph refuses
+// a width or height a block doesn't keep and leaves out the other keys, as
+// the block API, which gives them (notionBlockSize), does.
 type graphFileBlockSizes struct {
-	Width, Height, Natural, Column bool
+	Width, Height, Natural, Column, Box bool
 }
 
 func graphFileBlockSizesOf(blockType, contentType string) graphFileBlockSizes {
@@ -21,5 +23,6 @@ func graphFileBlockSizesOf(blockType, contentType string) graphFileBlockSizes {
 		Height:  blockType == graphBlockTypePDF || blockType == graphBlockTypeEmbed,
 		Natural: blockType == graphBlockTypeImage,
 		Column:  blockType == graphBlockTypeVideo || blockType == graphBlockTypePDF,
+		Box:     blockType == graphBlockTypeEmbed && mime != "text/html",
 	}
 }

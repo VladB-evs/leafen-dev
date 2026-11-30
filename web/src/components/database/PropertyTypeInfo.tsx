@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { i18next } from "@/i18n";
 import { QuestionCircleIcon } from "@/icons/leafen/automationIcons";
 import { placeBeside, popoverPlacementStyle, usePopoverPlacement, type PopoverRect } from "@/lib/popoverPlacement";
-import { useTipPress } from "@/lib/tipTiming";
+import { mouseBringsTips, useTipPress } from "@/lib/tipTiming";
 import type { PropertyType } from "@/lib/types";
 import tipStyles from "./PropertyDescriptionTip.module.css";
 import styles from "./PropertyTypeInfo.module.css";
@@ -51,7 +51,7 @@ export function PropertyTypeInfo({ type, dimmed = false, tip }: { type: Property
   if (!text) return null;
   return (
     <span className={styles.info} aria-hidden="true" data-property-type-info
-      onMouseEnter={(event) => { const r = event.currentTarget.getBoundingClientRect(); tip.show(text, { top: r.top, bottom: r.bottom, left: r.left, right: r.right }, event.currentTarget); }}
+      onMouseEnter={(event) => { if (!mouseBringsTips()) return; const r = event.currentTarget.getBoundingClientRect(); tip.show(text, { top: r.top, bottom: r.bottom, left: r.left, right: r.right }, event.currentTarget); }}
       onMouseLeave={tip.hide}>
       <QuestionCircleIcon size="tiny" />
     </span>

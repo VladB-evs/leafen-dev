@@ -187,8 +187,8 @@ func (memo *searchPageMemo) order(doc *crdt.Doc, titles map[string]string, texts
 }
 
 // searchNamedIndexed is which named blocks the page's search reads: those
-// of a text kind, and the sub-page and database blocks with names, with the
-// names.
+// of a text kind, and the sub-page and database blocks with names and the
+// table rows with words, with their lines.
 func searchNamedIndexed(app core.App, pageID string, named []string) (map[string]string, map[string]struct{}, error) {
 	encoded, err := json.Marshal(named)
 	if err != nil {
@@ -249,6 +249,14 @@ func searchNamedIndexed(app core.App, pageID string, named []string) (map[string
 	}
 	for id, title := range databases {
 		titles[id] = title
+	}
+	// So is a simple table's row (workspace_search_table_lines.go).
+	tableRows, err := searchTableRowLines(app, pageID, named)
+	if err != nil {
+		return nil, nil, err
+	}
+	for id, line := range tableRows {
+		titles[id] = line
 	}
 	return titles, texts, nil
 }

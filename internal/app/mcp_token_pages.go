@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"net/http"
 	"slices"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -42,10 +43,18 @@ func chooseMCPTokenPages(event *core.RequestEvent, ownerID string, stored stored
 		Bind(dbx.Params{"id": stored.ID}).Column(&workspaces); err != nil {
 		return err
 	}
+	// A page refused says why, by the field: told only to check the token's
+	// settings, a person choosing a page of another workspace read it as the
+	// app failing (2026-11-29).
+	field := apiErrorField{Name: "pageIds", Problem: "a page of another workspace, or one its person can't open"}
 	for _, pageID := range pageIDs {
 		page, err := authorizePage(event.App, ownerID, pageID, permissionWorkspaceRead)
-		if isPermissionDenied(err) || err == nil && !slices.Contains(workspaces, page.Workspace.WorkspaceID) {
-			return errMCPTokenInvalid
+		if isPermissionDenied(err) {
+			return refusedFor(http.StatusBadRequest, errorCodeMCPTokenInvalid, "Page "+pageID+" isn't one this token's person can open.", field)
+		}
+		if err == nil && !slices.Contains(workspaces, page.Workspace.WorkspaceID) {
+			return refusedFor(http.StatusBadRequest, errorCodeMCPTokenInvalid, "Page "+pageID+" is in another workspace: an MCP token reaches "+
+				"pages of its one workspace, as Notion's do. Make a token in that workspace for its pages.", field)
 		}
 		if err != nil {
 			return err

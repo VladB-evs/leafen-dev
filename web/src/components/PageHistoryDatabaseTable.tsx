@@ -8,6 +8,7 @@ import { PropertyIcon } from "./database/PropertyIcon";
 import { tableColumnWidth } from "./database/tableViewModel";
 import { PageIconGlyph } from "./page/PageIcon";
 import { PageHistoryCellValue } from "./PageHistoryCellValue";
+import type { PageHistoryMarks } from "./usePageHistoryMarks";
 import styles from "./PageHistoryDatabaseTable.module.css";
 
 /**
@@ -19,12 +20,13 @@ import styles from "./PageHistoryDatabaseTable.module.css";
  * cell draws it (PageHistoryCellValue). Read only, with
  * what the version changed in its rows marked when given.
  */
-export function PageHistoryDatabaseTable({ database, marks, renamed, changeColor, workspaceId }: {
+export function PageHistoryDatabaseTable({ database, marks, renamed, colorOf, workspaceId }: {
   database: PageHistoryDatabase;
   marks?: readonly PageHistoryRowMark[];
   /** The properties the version renamed, whose column heads are marked. */
   renamed?: ReadonlySet<string>;
-  changeColor?: string;
+  /** Each marked row's, changed value's and renamed head's color, its changer's. */
+  colorOf?: PageHistoryMarks["color"];
   /** The workspace the rows' own picture icons are kept in. */
   workspaceId?: string;
 }) {
@@ -37,7 +39,7 @@ export function PageHistoryDatabaseTable({ database, marks, renamed, changeColor
   const widths = properties.map((property) => tableColumnWidth(viewConfig, property.id, property.type));
   const style = {
     "--history-table-width": `${widths.reduce((sum, width) => sum + width, 0)}px`,
-    ...(changeColor ? { "--history-change-color": changeColor } : {}),
+    ...colorVar(colorOf?.()),
   } as CSSProperties;
   return (
     <div className={styles.scroll} data-page-history-database-table={database.blockId} style={style}>
@@ -49,7 +51,8 @@ export function PageHistoryDatabaseTable({ database, marks, renamed, changeColor
         <thead>
           <tr>
             {properties.map((property) => (
-              <th key={property.id} scope="col" data-history-head-changed={renamed?.has(property.id) ? "true" : undefined}>
+              <th key={property.id} scope="col" data-history-head-changed={renamed?.has(property.id) ? "true" : undefined}
+                style={renamed?.has(property.id) ? colorVar(colorOf?.({ head: property.id })) : undefined}>
                 <span className={styles.head}>
                   <span className={styles.headIcon} aria-hidden="true"><PropertyIcon property={property} size="small" /></span>
                   <span className={styles.headName}>{property.name}</span>
@@ -61,9 +64,11 @@ export function PageHistoryDatabaseTable({ database, marks, renamed, changeColor
         </thead>
         <tbody>
           {rows.map(({ row, change, changed }) => (
-            <tr key={row.id} data-history-row={row.id} data-history-row-change={change}>
+            <tr key={row.id} data-history-row={row.id} data-history-row-change={change}
+              style={change ? colorVar(colorOf?.({ row: row.id })) : undefined}>
               {properties.map((property) => (
-                <td key={property.id} data-history-cell-changed={changed?.has(property.id) ? "true" : undefined}>
+                <td key={property.id} data-history-cell-changed={changed?.has(property.id) ? "true" : undefined}
+                  style={changed?.has(property.id) ? colorVar(colorOf?.({ row: row.id, property: property.id })) : undefined}>
                   {property.type === "title" ? <RowTitle row={row} titleId={property.id} workspaceId={workspaceId} untitled={t("common:labels.untitled")} />
                     : <PageHistoryCellValue property={property} cell={row.values[property.id]}
                       version={{ id: row.id, title: String(row.values[titleId ?? ""]?.value ?? ""), values: row.values, properties }} />}
@@ -77,6 +82,10 @@ export function PageHistoryDatabaseTable({ database, marks, renamed, changeColor
       {database.hasMoreRows ? <div className={styles.more}>{t("updatesPanel:versions.moreDatabaseRows")}</div> : null}
     </div>
   );
+}
+
+function colorVar(color: string | undefined) {
+  return color ? { "--history-change-color": color } as CSSProperties : undefined;
 }
 
 /**

@@ -15,6 +15,7 @@ import { TeamspaceKindIcon } from "./TeamspaceSecurityIcon";
 import type { TeamspaceDialogController } from "./useTeamspaceDialog";
 import { useTeamspaceInviteLink } from "./useTeamspaceInviteLink";
 import styles from "./TeamspaceSettings.module.css";
+import { nameInitial } from "@/lib/nameInitial";
 
 const PAGE_SECURITY = ["disablePublishing", "disableGuests", "disableExport"] as const;
 
@@ -119,7 +120,7 @@ export function TeamspaceSettingsGeneral({ controller, workspaceName, leaveLock,
         </div>
         {security !== "default" ? (
           <div className={styles.roleRow}>
-            <span className={styles.roleGlyph}>{workspaceName.trim().slice(0, 1).toUpperCase() || "?"}</span>
+            <span className={styles.roleGlyph}>{nameInitial(workspaceName)}</span>
             <span>{t("roleRows.others", { workspace: workspaceName })}</span>
             {/* A private teamspace is its members' alone, its row saying so in red with a lock (Notion's, seen 2026-11-18);
                 an open or closed one may give the rest of the workspace a role. */}

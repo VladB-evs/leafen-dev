@@ -159,9 +159,12 @@ func scanWorkspaceDocuments(app core.App, workspaceID string, filter workspaceDo
 }
 
 // workspaceDocumentPage is what the list says of a document's page, and
-// whether the person may change the page, for each page asked about once.
+// whether the person may change the page and its lock keeps it as it is for
+// them (pageFileWrite) — an app opens its files only to read then, as on the
+// page — for each page asked about once.
 type workspaceDocumentPage struct {
 	Readable, Editable    bool
+	Locked                bool
 	Title, Icon, IconType string
 	ContainerPageID       string
 }
@@ -186,12 +189,18 @@ func readWorkspaceDocumentPage(app core.App, principalID, workspaceID, pageID st
 		readThrough = authority.ContainerPageID
 		result.Title, result.Icon, result.IconType = databaseRowPageTitle(app, pageID), authority.Icon, authority.IconType
 		result.ContainerPageID = authority.ContainerPageID
+		if result.Locked, err = databaseRowPageLockedFor(app, authority, principalID); err != nil {
+			return workspaceDocumentPage{}, err
+		}
 	} else {
 		page, err := app.FindRecordById(pagesCollection, pageID)
 		if err != nil {
 			return workspaceDocumentPage{}, err
 		}
 		result.Title, result.Icon, result.IconType = page.GetString("title"), page.GetString("icon"), page.GetString("icon_type")
+		if result.Locked, err = pageLockedFor(app, page, principalID); err != nil {
+			return workspaceDocumentPage{}, err
+		}
 	}
 	trashed, err := loadPageTrashEffects(app, []string{readThrough})
 	if err != nil {
@@ -296,7 +305,8 @@ func listWorkspaceDocumentsRoute(event *core.RequestEvent) error {
 			result.Documents = append(result.Documents, workspaceDocumentWire{
 				BlockID: stored.BlockID, PageID: stored.PageID, FileID: content.FileID, Name: content.Name,
 				ContentType: content.ContentType, Size: content.Size, Version: mcpFileBaseVersion(content), Kind: stored.Kind,
-				Preview: workspaceDocumentPreview(stored.Text), CanEdit: page.Editable && stored.PropertyID == "", CreatedBy: stored.CreatedBy,
+				Preview: workspaceDocumentPreview(stored.Text), CanEdit: page.Editable && stored.PropertyID == "",
+				Locked: page.Editable && page.Locked && stored.PropertyID == "", CreatedBy: stored.CreatedBy,
 				UpdatedAt: time.UnixMilli(stored.Updated).UTC().Format(time.RFC3339Nano),
 				PageTitle: page.Title, PageIcon: page.Icon, PageIconType: page.IconType, ContainerPageID: page.ContainerPageID,
 				PropertyID: stored.PropertyID, Partial: stored.Partial,

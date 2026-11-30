@@ -41,9 +41,10 @@
    from the right, its hint and caret on that side, as Notion's in Arabic
    (seen 2026-11-19 twice in two tabs: a new page's "صفحة جديدة" at the
    right; in Korean at the left, as dir="auto" finds it). A letter typed
-   gives it its words' way; a body line with none, nativeTiptapLineWay.ts. */
+   gives it its words' way; a body line with none, nativeTiptapLineWay.ts.
+   An empty caption, whose words find their own way too, reads so. */
 :root[dir="rtl"] :is(h1[dir="auto"]:has(> [data-page-title-editor][data-empty="true"]),
-  [data-page-title-editor][dir="auto"][data-empty="true"]) {
+  [data-page-title-editor][dir="auto"][data-empty="true"], [data-native-caption] [dir="auto"][data-empty="true"]) {
   direction: rtl;
 }
 /* An icon that points along the reading direction turns over with it: a
@@ -66,8 +67,36 @@
   [data-leafen-icon-glyph="restore"], [data-leafen-icon-glyph="image-align-left"],
   [data-leafen-icon-glyph="image-align-right"], [data-leafen-icon-glyph="arrow-turn-up-right"],
   [data-leafen-icon-glyph="open-in-new"], [data-leafen-icon-glyph="arrow-elbow-down-left"],
-  [data-leafen-icon-glyph="highlight-pane"], [data-reading-turn]) {
+  [data-leafen-icon-glyph="highlight-pane"], [data-reading-turn],
+  [data-leafen-icon-glyph="sidebar-chevron-right"], [data-leafen-icon-glyph="sheet-chevron-right"]) {
   scale: var(--inline-sign, 1) 1;
+}
+/* A value a person wrote, read its own way (textDirection.ts ownWords): under
+   a right-to-left screen it lines up with the frame's start while it fits — a
+   column of names and numbers keeps one edge — and, too long, starts at its
+   own start and is cut at its own end, as any line too long for its box. */
+:root[dir="rtl"] [data-own-words][data-own-words] {
+  text-align: match-parent;
+  text-align: -webkit-match-parent;
+}
+/* What the app shows as code — an address, a command, a key, an ID — reads
+   left to right in any language: shown whole it starts at its start, cut or
+   scrolled it shows its start first. Code in a person's own text (a page's
+   block, a comment) reads with that text. */
+:root[dir="rtl"] code:not(:is([contenteditable], [dir="auto"], [data-native-text-view]) code) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: match-parent;
+  text-align: -webkit-match-parent;
+}
+/* Maths reads left to right in any language and any line, its pieces laid in
+   the order KaTeX sets them: an equation block, an inline equation in a line
+   that reads from the right, a preview, as Notion's (seen 2026-11-29: its
+   .katex left to right inside a Hebrew line, "x² + 63" whole) — never
+   "63 + ²x" under a right-to-left screen. */
+.katex {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 * { box-sizing: border-box; }
@@ -253,6 +282,10 @@ textarea { resize: none; }
    (TeamspaceMembers.module.css, data-choice-menu). */
 [data-phone="true"] [data-native-menu]:not([data-phone-sheet] [data-native-menu], [data-choice-menu] [data-native-menu]) [data-native-menu-item] { gap: 14px; padding-block: 3px; padding-inline: 20px 16px; }
 [data-phone="true"] [data-native-menu]:not([data-phone-sheet] [data-native-menu], [data-choice-menu] [data-native-menu]) [data-native-menu-item] > svg:first-child { width: 22px; height: 22px; }
+/* A key's hint ("⌘+V로 붙여넣기", a menu's "⌘D") names a keyboard a phone has
+   none of: a phone's sheets and menus leave it out, as Notion's phone file and
+   page icon sheets do (seen 2026-11-29 in iPhone Safari at 402pt). */
+[data-phone="true"] [data-key-hint] { display: none; }
 /* A list that scrolls fades out at an edge it runs on past, over the length
    useEdgeFade writes as it scrolls (lib/edgeFade.ts), as Notion's menus do. */
 [data-edge-fade] {
@@ -322,6 +355,27 @@ textarea { resize: none; }
 @layer {
   [data-overlay-root] > *, [aria-modal="true"] { overscroll-behavior: contain; }
   [data-apple-touch="true"] :is([data-overlay-root], [aria-modal="true"]) * { overscroll-behavior: contain; }
+}
+
+/* A window's shade is no text: a finger held on it closes the window as a
+   tap does and chooses none of the page's words, as Notion's windows' shade
+   (its overlay none from the app down; seen 2026-11-29 in iPhone Safari at
+   402: a finger held 0.9s beside an embed's full screen closed it alone,
+   where Leafen's chose the bar's and the frame's words and raised the
+   system's copy bubble, and no tap followed to close it). The shade is the
+   box a modal window is drawn on in the layers' box, or the window itself
+   where it is its own shade (the picture view); on a desk the window drawn
+   on a shade keeps its words. On a touch screen a window or a sheet chooses
+   none either, as Notion's: a finger held on an empty spot of one (a file
+   preview's head) chose the page's words under it, and with those held
+   back, the window's own frame and bar (2026-11-29, iPhone Safari 402).
+   Fields, a page's words and what a window offers to copy (its own rule,
+   user-select all or text, stands over these) stay chosen as before. */
+@layer {
+  [data-overlay-root] > :is([aria-modal="true"], :has([aria-modal="true"])) { -webkit-user-select: none; user-select: none; }
+  body:not([data-touch="true"]) [data-overlay-root] > * [aria-modal="true"] { -webkit-user-select: text; user-select: text; }
+  [data-touch="true"] :is([aria-modal="true"], [data-phone-sheet]) { -webkit-user-select: none; user-select: none; }
+  :is([data-overlay-root] > *, [aria-modal="true"]) :is(input, textarea, [contenteditable="true"], .ProseMirror) { -webkit-user-select: text; user-select: text; }
 }
 
 /* On a touch screen an app's row in the server's apps holds its controls at

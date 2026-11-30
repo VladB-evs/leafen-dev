@@ -25,7 +25,7 @@ COPY web/package.json web/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts
 # The whole source tree, as a checkout has it: the web build's checks read
 # across it (Go sources, go.mod, contracts, scripts, the screen words, the
-# app SDK, the Office app's viewer), and a list of folders here falls behind
+# app SDK, the apps' screens), and a list of folders here falls behind
 # the next check that reads another file. .dockerignore leaves out only what
 # no build reads.
 COPY . /src
@@ -63,7 +63,7 @@ COPY cmd/leafen ./cmd/leafen
 # it is a development build, its version marked "-dev": a release version
 # without the tag would trust the development keys, and refuses to start.
 ARG LEAFEN_BUILD_TAGS=""
-ARG LEAFEN_VERSION="0.2.1-dev"
+ARG LEAFEN_VERSION="0.7.0-dev"
 RUN --mount=type=cache,target=/root/.cache/go-build --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
     go build -trimpath -buildvcs=false -tags "$LEAFEN_BUILD_TAGS" \
@@ -86,8 +86,11 @@ COPY --from=go-builder /out/THIRD-PARTY-NOTICES.txt /usr/share/licenses/leafen/T
 # its owner, so backups are written there with nothing to set up.
 COPY --from=go-builder --chown=65532:65532 /out/data /data
 COPY --from=go-builder --chown=65532:65532 /out/backups /backups
+# Temporary files go into the data volume too (Leafen makes the folder as it
+# starts), so the image writes nothing outside it.
 ENV LEAFEN_CONTAINER_RUNTIME=1 \
-    LEAFEN_SETUP_OPEN_MODE=print
+    LEAFEN_SETUP_OPEN_MODE=print \
+    TMPDIR=/data/.leafen_temp
 # Every command run in the container works on that data without --dir
 # (`docker compose exec leafen leafen setup status`, backup, restore,
 # account, connect): their data folder, "data" in the working directory

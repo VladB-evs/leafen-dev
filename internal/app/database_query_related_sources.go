@@ -203,6 +203,7 @@ func addDatabaseQueryRelatedSources(app core.App, job storedDatabaseQueryJob, co
 	for _, id := range hidden {
 		context.Hidden[id] = true
 	}
+	context.Away = newDatabaseQueryRowsAway(app, context.Properties, related.Targets)
 	available := make(map[string]struct{}, len(related.Sources))
 	for _, source := range related.Sources {
 		available[source.ID] = struct{}{}

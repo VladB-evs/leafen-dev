@@ -14,11 +14,12 @@ import (
 // (seen 2026-11-11): the row's value in the source's checkbox property named
 // "체크 표시됨" ("Checked") in the mover's language, which the first to-do
 // moved in makes, last among the source's properties, and later ones find by
-// its name — renamed, the next to-do makes another.
+// its name — renamed, the next to-do makes another. A database locked for the
+// mover makes none, and the check is left behind (database_move_lock.go).
 
 // keepToDoCheckInRow is the change that puts the page's row in its source:
 // the row, holding the to-do's check when the request carries one, after the
-// property the check needs when the source has none.
+// property the check needs when the source has none and may take it.
 func keepToDoCheckInRow(
 	ctx context.Context, app core.App, request pageToDatabaseRowRequest, row graphOperation,
 ) ([]graphOperation, error) {
@@ -37,6 +38,10 @@ func keepToDoCheckInRow(
 	}).Row(&propertyID)
 	operations := []graphOperation{}
 	if errors.Is(err, sql.ErrNoRows) {
+		mover := databaseMover{principalID: request.PrincipalID}
+		if held, err := mover.heldFrom(app, request.ContainerPageID, request.DataSourceID); err != nil || held {
+			return []graphOperation{row}, err
+		}
 		property, made, err := toDoCheckProperty(app, request, name)
 		if err != nil {
 			return nil, err

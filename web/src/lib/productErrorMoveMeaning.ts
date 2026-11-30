@@ -1,3 +1,4 @@
+import { blockMoveErrorCodes } from "@/blockMoveWire.generated";
 import { databaseRowPageErrorCodes } from "@/databaseRowPageWire.generated";
 import type { ProductErrorMeaning } from "@/lib/productErrorMeaningCatalog";
 import { productErrorText } from "@/lib/productErrorText";
@@ -7,14 +8,19 @@ import { productErrorText } from "@/lib/productErrorText";
 // goes (2026-10-31); nothing moves into, or links to, another workspace — a
 // row into its database, a page under its page, a relation, a linked view —
 // but a whole page, by Move to's workspace choice (2026-11-26, the server's
-// LEAFEN_OTHER_WORKSPACE, other_workspace_refusal.go).
-export type MoveRefusalClass = "row-move-denied" | "other-workspace";
+// LEAFEN_OTHER_WORKSPACE, other_workspace_refusal.go); nothing goes to a page,
+// or into a database, the person may only view or comment on — blocks moved
+// or copied there, pages and database items moved under it or into it — said
+// as that, on every screen that sends something there (the server's
+// destination_read_only_refusal.go), not as the general "no permission".
+export type MoveRefusalClass = "row-move-denied" | "other-workspace" | "destination-read-only";
 
 export const otherWorkspaceRefusalCode = "LEAFEN_OTHER_WORKSPACE";
 
 export function moveRefusalClass(code: string): MoveRefusalClass | null {
   if (code === databaseRowPageErrorCodes.moveDenied) return "row-move-denied";
   if (code === otherWorkspaceRefusalCode) return "other-workspace";
+  if (code === blockMoveErrorCodes.destinationReadOnly) return "destination-read-only";
   return null;
 }
 
@@ -22,6 +28,7 @@ export function moveRefusalClass(code: string): MoveRefusalClass | null {
 const MEANINGS: Record<MoveRefusalClass, readonly [string, string, string]> = {
   "row-move-denied": ["rowMoveNeedsFullAccess", "askFullAccessHolderToMoveIt", "rowMoveRefusedUntilAccess"],
   "other-workspace": ["otherWorkspaceCantMoveOrLink", "makeItAnewInThatWorkspace", "otherWorkspaceRefusedAgain"],
+  "destination-read-only": ["destinationReadOnly", "chooseEditablePlaceOrAskEdit", "destinationReadOnlyRefusedAgain"],
 };
 
 export function moveRefusalMeaning(

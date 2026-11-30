@@ -155,7 +155,7 @@ const SETTINGS_SEARCH_ROWS: Record<SettingsSection, readonly SearchRow[]> = {
     ["serverConsole:email.switcherLists", "serverConsole:email.switcherListsHelp"],
     ["serverConsole:email.signupContact", "serverConsole:email.signupContactHelp"], ["serverConsole:providers.useGoogle"], ["serverConsole:providers.useOidc"],
     ...drawnBy(["serverConsole:providers.useGoogle", "serverConsole:providers.useOidc"], "serverConsole:providers.clientId", "serverConsole:providers.clientSecret"),
-    ...drawnBy(["serverConsole:providers.useOidc"], "serverConsole:providers.displayName"),
+    ...drawnBy(["serverConsole:providers.useOidc"], "serverConsole:providers.displayName", "serverConsole:providers.issuer", "serverConsole:providers.scopes"),
     ...drawnBy(["serverConsole:providers.useGoogle", "serverConsole:providers.useOidc"], "serverConsole:providers.redirectUri"),
   ],
   // Each way out shows as "연결 방법" is set to it.

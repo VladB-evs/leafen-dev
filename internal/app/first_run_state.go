@@ -123,6 +123,9 @@ type setupFacts struct {
 	// Before the first administrator, the setup link as the server prints it
 	// (installer.go); none on an app's own server, whose window sets it up.
 	SetupLink string `json:"setupLink,omitempty"`
+	// The address on the server's network an administrator opened it at
+	// (setupNetworkAddress).
+	Network string `json:"network,omitempty"`
 }
 
 // setupRequest is the request file: what a command asks of the running server.
@@ -354,6 +357,7 @@ func (keeper *setupKeeper) facts(app core.App, state setupState) setupFacts {
 	if public := configuredPublicOrigin(); outsideOrigin(public) {
 		facts.Outside = public
 	}
+	facts.Network = setupNetworkAddress(app)
 	facts.Configured, _ = administratorConfigured(app) // dropped read: a command's status only; unread, it reads not set up yet
 	facts.AdministratorCode, facts.AdministratorCodeUntil, _ = administratorSignInCodeOf(app).current(app, false)
 	if !facts.Configured && keeper.served != "" && localOwnerOf(app) == nil {
@@ -414,6 +418,9 @@ func saveSetupLanguage(app core.App, userID, language string) error {
 			[[language_preference]] = excluded.[[language_preference]], [[updated_at]] = excluded.[[updated_at]]
 	`).Bind(dbx.Params{"owner": userID, "language": language, "updated": time.Now().UnixMilli()}).Execute()
 	forgetServerLanguage(app)
+	if err == nil {
+		noteAccountPreferencesChanged(app, userID)
+	}
 	return err
 }
 

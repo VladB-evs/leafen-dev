@@ -33,8 +33,12 @@ func (e pageMarkdownMatchError) data() map[string]any {
 
 const notionMarkdownFetchAgain = "\n\nRead the page again and take old_str from its text as it is now."
 
-// applyNotionMarkdownUpdates makes update_content's replacements in turn.
-func applyNotionMarkdownUpdates(current string, updates []notionMarkdownContentUpdate) (string, []notionMarkdownWarning, error) {
+// applyNotionMarkdownUpdates makes update_content's replacements in turn,
+// each old_str found as the request's Markdown version finds it
+// (notion_page_markdown_version1_matches.go).
+func applyNotionMarkdownUpdates(
+	current string, updates []notionMarkdownContentUpdate, find notionMarkdownFinder,
+) (string, []notionMarkdownWarning, error) {
 	if len(updates) > 100 {
 		return "", nil, pageMarkdownRequestError{message: "update_content takes at most 100 replacements."}
 	}
@@ -43,10 +47,8 @@ func applyNotionMarkdownUpdates(current string, updates []notionMarkdownContentU
 		if replacement.OldString == "" {
 			return "", nil, pageMarkdownRequestError{message: "update_content.old_str needs some text."}
 		}
-		// A stored file's address is the page's own for its block and file
-		// (notion_page_markdown_file_matches.go).
-		oldString := notionMarkdownFileAddressesRebased(updated, replacement.OldString)
-		matches := strings.Count(updated, oldString)
+		found := find(updated, replacement.OldString)
+		matches := len(found)
 		if matches == 0 {
 			missed = append(missed, index)
 			warnings = append(warnings, notionMarkdownWarning{Code: "no_match", Message: "Nothing in the page matches " + replacement.OldString + "."})
@@ -62,12 +64,15 @@ func applyNotionMarkdownUpdates(current string, updates []notionMarkdownContentU
 					"so that only it matches.",
 			}
 		}
-		count := 1
-		if replacement.ReplaceAllMatches {
-			count = -1
+		// One whose new_str is its old_str writes nothing (seen 2026-11-29 on
+		// "v1": "> s" over a paragraph's "\> s" left it as it was).
+		if replacement.NewString == replacement.OldString {
+			continue
 		}
-		updated = strings.Replace(updated, oldString, replacement.NewString, count)
-		changed = changed || oldString != replacement.NewString
+		for _, stretch := range found {
+			changed = changed || updated[stretch.start:stretch.end] != replacement.NewString
+		}
+		updated = notionMarkdownReplacedStretches(updated, found, replacement.NewString)
 	}
 	if len(missed) == 0 || changed {
 		return updated, warnings, nil

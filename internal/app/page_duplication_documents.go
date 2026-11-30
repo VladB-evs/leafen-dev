@@ -40,6 +40,10 @@ func copyPageDuplicationDocumentsWindow(
 			textDeltas[index] = sourceTextDocument.GetText(
 				ygoBlockTextRootPrefix + block.ID,
 			).ToDelta()
+			// A visitor's copy takes its text as it stands (page_duplication_site_reader.go).
+			if !pageDuplicationReadsAsActor(job) {
+				textDeltas[index] = textDeltaAsItStands(textDeltas[index], false)
+			}
 		}
 		textDeltas, err = remapPageDuplicationTextDeltas(app, job.ID, textDeltas)
 		if err != nil {

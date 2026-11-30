@@ -186,14 +186,23 @@ export function firstImageAttachment(value: unknown) {
   return normalizeFileAttachments(value).find(isImageAttachment);
 }
 
-/** A size as Notion writes it (seen 2026-11-05): binary units, one decimal at most — "897 B", "1.5 KiB", "120.6 KiB", "6.7 MiB". */
+/**
+ * A size as Notion's own uploader writes it (seen 2026-11-29 in Chrome 1440,
+ * files chosen in a file block, and 2026-11-05): binary units, the unit the
+ * size itself reaches, then one decimal at most — "1023 B", "1 KiB", "1.1 KiB"
+ * (1,100 B), "1.5 KiB" (1,516 B), "120.6 KiB" (123,456 B), "1024 KiB"
+ * (1,048,575 B, a byte short of a mebibyte), "1 MiB", "6.7 MiB" (7,000,000 B).
+ * A file turned into another block keeps its words. Notion's public API writes
+ * two decimals for what it uploads ("1.07 KiB"); every file here takes this one
+ * rule, however it came in.
+ */
 export function formatFileSize(size?: number) {
   if (size == null || !Number.isFinite(size)) return "";
   if (size < 1024) return `${size} B`;
   const units = ["KiB", "MiB", "GiB", "TiB"];
   let value = size / 1024;
   let unit = 0;
-  while (Number(value.toFixed(1)) >= 1024 && unit < units.length - 1) {
+  while (value >= 1024 && unit < units.length - 1) {
     value /= 1024;
     unit += 1;
   }

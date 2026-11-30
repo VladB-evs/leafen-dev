@@ -31,7 +31,12 @@
     "donut": "دونات",
     "number": "رقم"
   },
-  "dateRangeDays": "{{count}} من الأيام",
+  "dateRangeDays_zero": "{{count}} من الأيام",
+  "dateRangeDays_one": "{{count}} يوم",
+  "dateRangeDays_two": "{{count}} من الأيام",
+  "dateRangeDays_few": "{{count}} من الأيام",
+  "dateRangeDays_many": "{{count}} من الأيام",
+  "dateRangeDays_other": "{{count}} من الأيام",
   "empty": "فارغ",
   "legend": "مفتاح المخطط",
   "missingProperty": "الخاصية المحفوظة",

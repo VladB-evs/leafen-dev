@@ -21,9 +21,10 @@ import (
 // kintaq" listed the rows and pages holding both, then those holding one).
 
 // mentionSearchRank is how well a name answers a typed query, lower first,
-// lower case either side; +Inf for a name that answers none of its words.
+// either side folded as search folds it (foldSearchText: "ＬＩＮＥ" answers
+// "LINE", "اسعار" "أسعار"); +Inf for a name that answers none of its words.
 func mentionSearchRank(name, query string) float64 {
-	title, query := strings.ToLower(name), strings.ToLower(strings.TrimSpace(query))
+	title, query := foldSearchText(name), foldSearchText(strings.TrimSpace(query))
 	if query == "" {
 		return 0
 	}
@@ -37,22 +38,28 @@ func mentionSearchRank(name, query string) float64 {
 	if mentionNameHoldsPiece(title, query, true) {
 		return 2
 	}
+	// A word of letters and digits is its parts, a word each: "48271퀩"
+	// finds "퀩 48271" and "48271 퀩" with the names holding it whole, before
+	// "48271" and "48271뷁", as Notion's "@" menu lists them (seen
+	// 2026-11-30), and as search reads it (workspaceSearchKeywordWords).
+	pieces := mentionQueryPieces(tokens)
 	held := 0
-	for index, token := range tokens {
-		if mentionNameHoldsPiece(title, token, index == len(tokens)-1) {
+	for index, piece := range pieces {
+		if mentionNameHoldsPiece(title, piece, index == len(pieces)-1) {
 			held++
 		}
 	}
-	if len(tokens) > 1 && held == len(tokens) {
+	if len(pieces) > 1 && held == len(pieces) {
 		return 4
 	}
 	// Steps below one, so each rank keeps its place.
 	if held > 0 {
-		return 5 + float64(len(tokens)-held)/float64(len(tokens)+1)
+		return 5 + float64(len(pieces)-held)/float64(len(pieces)+1)
 	}
-	// A word of letters and digits is words of its own there: ab06 finds
-	// AB02 (seen 2026-11-05), the last of them typed as a start too: "zzqb
-	// kv7q" finds "… qxomel", "7q zzqb" only "… q" (seen 2026-11-24).
+	// So, above, ab06 finds AB02 (seen 2026-11-05), the last part typed as a
+	// start: "zzqb kv7q" finds "… qxomel", "7q zzqb" only "… q" (seen
+	// 2026-11-24). A word joined of others by a mark ("11/23") is words of
+	// its own here, the last of them typed as a start too.
 	if parts := mentionWordParts(query); len(parts) > len(tokens) {
 		words := mentionWordParts(title)
 		for index, part := range parts {
@@ -142,6 +149,25 @@ func mentionRuneFrom(text string, at int) rune {
 	return r
 }
 
+// mentionQueryPieces are a query's words, each word of letters and digits
+// as its letters and its digits ("48271퀩" is 48271 and 퀩, "kv7q" kv, 7
+// and q); a word's marks of punctuation stay in it.
+func mentionQueryPieces(tokens []string) []string {
+	pieces := make([]string, 0, len(tokens))
+	for _, token := range tokens {
+		start, previous := 0, rune(0)
+		for index, r := range token {
+			if previous != 0 && (unicode.IsLetter(previous) || unicode.IsMark(previous)) && unicode.IsNumber(r) ||
+				unicode.IsNumber(previous) && unicode.IsLetter(r) {
+				pieces, start = append(pieces, token[start:index]), index
+			}
+			previous = r
+		}
+		pieces = append(pieces, token[start:])
+	}
+	return pieces
+}
+
 // mentionWordParts is a text's words of letters and digits, a run of
 // letters and one of digits each a word of its own.
 func mentionWordParts(text string) []string {
@@ -184,9 +210,9 @@ const (
 // mentionSearchTiers is the tiers a query is read in, the better first: a
 // query of one word without parts has only the first.
 func mentionSearchTiers(query string) []mentionSearchTier {
-	query = strings.ToLower(strings.TrimSpace(query))
+	query = foldSearchText(strings.TrimSpace(query))
 	tokens := strings.Fields(query)
-	if len(tokens) > 1 {
+	if len(mentionQueryPieces(tokens)) > 1 {
 		return []mentionSearchTier{mentionTierWhole, mentionTierEvery, mentionTierSome}
 	}
 	if len(mentionWordParts(query)) > len(tokens) {
@@ -214,34 +240,37 @@ func mentionNameInTier(name, query string, tier mentionSearchTier) bool {
 }
 
 // mentionTierSQL is the condition a name column (lower case on neither
-// side) meets to be read for a tier, binding its words into params: as
-// wide as the tier or wider (lower() folds ASCII alone, a number's word is
-// held whole only in Go), each name read then checked by mentionNameInTier.
-// An empty query is every name.
+// side) meets to be read for a tier, binding its words, folded, into params:
+// as wide as the tier or wider, each name read then checked by
+// mentionNameInTier. lower() folds ASCII alone and search folds more
+// (foldSearchText), so a name holding a letter search folds otherwise is
+// read whatever it holds (mentionFoldedLetters); a number's word is held
+// whole only in Go. An empty query is every name.
 func mentionTierSQL(column, query string, tier mentionSearchTier, params dbx.Params) string {
-	query = strings.ToLower(strings.TrimSpace(query))
+	query = foldSearchText(strings.TrimSpace(query))
 	if query == "" {
 		return "1"
 	}
+	params["mentionFolded"] = mentionFoldedLetters
 	holds := func(word string) string {
 		key := "mentionWord" + strconv.Itoa(len(params))
 		params[key] = word
-		return "instr(lower(" + column + "), {:" + key + "}) > 0"
+		return "(instr(lower(" + column + "), {:" + key + "}) > 0 OR " + column + " GLOB {:mentionFolded})"
 	}
-	tokens := strings.Fields(query)
+	pieces := mentionQueryPieces(strings.Fields(query))
 	switch tier {
 	case mentionTierWhole:
 		return holds(query)
 	case mentionTierEvery:
-		every := make([]string, 0, len(tokens))
-		for _, token := range tokens {
-			every = append(every, holds(token))
+		every := make([]string, 0, len(pieces))
+		for _, piece := range pieces {
+			every = append(every, holds(piece))
 		}
 		return "(" + strings.Join(every, " AND ") + ")"
 	default:
 		some := []string{}
 		seen := map[string]bool{}
-		for _, word := range append(tokens, mentionWordParts(query)...) {
+		for _, word := range append(pieces, mentionWordParts(query)...) {
 			if !seen[word] {
 				seen[word] = true
 				some = append(some, holds(word))
@@ -267,3 +296,13 @@ func fillMentionTiers[T any](query string, limit int, read func(tier mentionSear
 	}
 	return found, nil
 }
+
+// mentionFoldedLetters is a GLOB pattern of the names holding a letter that
+// search folds otherwise than SQLite's lower() (foldSearchText): Latin,
+// Greek, Cyrillic, Armenian and Georgian letters past ASCII (case, accents,
+// ß), combining marks, the Hebrew and Arabic scripts, the Indic, Thai and Lao
+// scripts' marks, Latin and Greek extended letters, the ideographic space,
+// compatibility letters and forms (ligatures, enclosed letters, presentation
+// forms, full-width and half-width forms). Korean, Chinese and Japanese
+// names otherwise go by instr alone.
+const mentionFoldedLetters = "*[\u00c0-\u05ff\u0600-\u06ff\u0750-\u077f\u08a0-\u0eff\u10a0-\u10ff\u1e00-\u1fff\u2100-\u24ff\u3000\u3200-\u33ff\uf900-\ufaff\ufb00-\ufdff\ufe30-\ufe4f\ufe70-\uffef]*"

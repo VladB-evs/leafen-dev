@@ -14,6 +14,14 @@
         "stateCheckAction": "Освежите листу е-поште и проверите да ли је стигла порука за потврду пре него што покушате поново."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Чување језика налога",
+        "deniedEffect": "Језик није сачуван.",
+        "uncertainEffect": "Leafen није могао да потврди да ли је језик сачуван.",
+        "stateCheckAction": "Поново притисните „Настави“."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Учитавање подешавања обавештења",
@@ -677,6 +685,10 @@
     "reference": "Референца"
   },
   "meanings": {
+    "addressNotLeafen": "Ова адреса сада не отвара Leafen: на њеном месту је одговорило нешто друго.",
+    "temporaryAddressAskNew": "То је привремена адреса која се мења сваки пут кад се Leafen поново покрене. Питајте администратора за нову.",
+    "askLeafenAddressNow": "Проверите адресу или питајте администратора да ли се адреса Leafen променила.",
+    "safeRetryAtLeafenAddress": "Пошто ништа није стигло до Leafen, безбедно је да то поновите на адреси Leafen.",
     "samlAccountCreationOff": "Ова организација не креира нове налоге приликом пријаве преко компаније.",
     "samlAccountCreationOffNext": "Замолите администратора своје организације да вас позове.",
     "samlRetryAfterInvite": "Поново се пријавите када будете позвани.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Преместите фасциклу са подацима на већи диск.",
     "railwayVolumeAlmostFull": "Railway волумен сервера је скоро пун.",
     "railwayVolumeTooSmall": "Railway волумен сервера је премали да прими ово.",
-    "growRailwayVolume": "У Railway-у отворите волумен услуге Leafen и изаберите Live Resize. Волумени се повећавају на Hobby и Pro плановима; волумен на Trial или Free плану остаје на 0,5 GB.",
+    "growRailwayVolume": "У Railway пројекту отворите волумен повезан са сервисом и изаберите Live Resize. Волумени расту на Hobby и Pro плановима; волумен на Trial или Free плану остаје на 0,5 GB.",
     "readDoesNotChangeSavedData": "Ово читање не мења сачуване податке, па је безбедно покушати поново.",
     "reloadCurrentBackupBeforeChoosingAnother": "Поново учитајте тренутну резервну копију пре него што изаберете другу радњу.",
     "reloadCurrentBackupStateBeforeContinuing": "Поново учитајте тренутно стање резервне копије пре него што наставите.",
@@ -887,6 +899,9 @@
     "otherWorkspaceCantMoveOrLink": "Ставке се не могу премештати ни повезивати између радних простора.",
     "makeItAnewInThatWorkspace": "Направите га у том радном простору и прекопирајте његов садржај. Цела страница се премешта или копира тамо тако што у опцији „Премести у“ изаберете радни простор.",
     "otherWorkspaceRefusedAgain": "Поновни покушај се одбија из истог разлога.",
+    "destinationReadOnly": "Страница на коју се премешта дозвољава само преглед или коментарисање, па се не може уређивати.",
+    "chooseEditablePlaceOrAskEdit": "Изаберите место које можете да уређујете или затражите дозволу за уређивање те странице.",
+    "destinationReadOnlyRefusedAgain": "Поновни покушај се одбија док не будете могли да уређујете ту страницу.",
     "signInEndedForThisBrowser": "Пријава у овом прегледачу је истекла или је окончана.",
     "signInEndedForThisApp": "Пријава у овој апликацији је истекла или је окончана.",
     "signInAgainToContinue": "Пријавите се поново да бисте наставили.",
@@ -914,6 +929,9 @@
     "pageInTrashCantChange": "Страница у корпи за отпатке не може да се мења док се не врати.",
     "restorePageThenTryAgain": "Вратите страницу из корпе за отпатке, па покушајте поново.",
     "tryAgainOnceRestored": "Поновни покушај неће успети док се страница не врати.",
+    "databaseItemInTrashCantChange": "Ставка базе података у корпи не може да се мења док се не врати.",
+    "restoreDatabaseItemThenTryAgain": "Вратите ставку из корпе, па покушајте поново.",
+    "tryAgainOnceDatabaseItemRestored": "Поновни покушај неће успети док се ставка не врати.",
     "optionNameHasComma": "Назив опције не може да садржи зарез (,).",
     "takeCommaOutOrSplitOption": "Уклоните зарез или направите две опције.",
     "optionRefusedUntilRenamed": "Покушајте поново када промените назив.",

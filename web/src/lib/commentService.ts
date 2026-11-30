@@ -21,6 +21,7 @@ import { keptComments, keptProfiles } from "./commentKept";
 import { readThread, withThreadUnread } from "./commentThreadUnread";
 import { announceOwnSuggestion, type PressMarked } from "./ownSuggestionEvents";
 import { readWholeCommentPage } from "./commentPageReads";
+import { heldCommentRead } from "./commentHeldReads";
 import { commentsAfterDelete } from "./commentThreadHandover";
 import * as reactions from "./commentReactions";
 import {
@@ -33,8 +34,8 @@ import { errorField } from "@/lib/errorField";
 export type NativeComment = Comment & Pick<CommentRecord, "originalGone"> & {
   /** The workspace files the comment holds, as they are now. */
   attachments?: readonly CommentAttachment[];
-  /** Each emoji with the people who used it, in the order first used. */
-  reactions: readonly CommentReaction[];
+  /** Each emoji with the people who used it, in their places (reactionPlaces, commentReactions.ts). */
+  reactions: readonly CommentReaction[]; reactionPlaces?: readonly string[];
   /** On a thread's first comment: the person turned off its replies' notifications. */
   repliesMuted?: boolean;
   revision: number;
@@ -54,7 +55,7 @@ export type CommentPageSnapshot = {
   hasMore: boolean;
   loading: boolean;
   /** The page's own reactions, shown over its comments (a feed post's). */
-  pageReactions: readonly CommentReaction[];
+  pageReactions: readonly CommentReaction[]; pageReactionPlaces?: readonly string[];
   pendingDeletion: CommentDeletionRecord | null;
   sourceRevision: number | null;
 };
@@ -97,7 +98,7 @@ function nativeComment(record: CommentRecord): NativeComment {
     body: record.body,
     resolved: record.resolved,
     ...(record.attachments?.length ? { attachments: record.attachments } : {}),
-    reactions: record.reactions ?? [],
+    reactions: record.reactions ?? [], reactionPlaces: record.reactionPlaces,
     repliesMuted: record.repliesMuted || undefined, originalGone: record.originalGone || undefined,
     revision: record.revision,
     markedUnread: record.unread || undefined,
@@ -134,10 +135,10 @@ export class CommentService {
       session, transport,
       supersedeRead: (pageId) => this.supersedeRead(pageId),
       comments: (pageId) => this.owner(pageId).snapshot.comments,
-      pageReactions: (pageId) => this.owner(pageId).snapshot.pageReactions,
+      pageReactions: (pageId) => this.owner(pageId).snapshot,
       replace: (pageId, comment) => this.replace(pageId, comment),
       land: (pageId, record) => this.replace(pageId, nativeComment(record)),
-      showPageReactions: (pageId, pageReactions) => this.publish(pageId, { pageReactions }),
+      showPageReactions: (pageId, pageReactions, pageReactionPlaces) => this.publish(pageId, { pageReactions, pageReactionPlaces }),
     };
   }
 
@@ -283,7 +284,7 @@ export class CommentService {
         error: null,
         hasMore: !whole,
         loading: !whole,
-        pageReactions: parts[0]?.pageReactions ?? [],
+        pageReactions: parts[0]?.pageReactions ?? [], pageReactionPlaces: parts[0]?.pageReactionPlaces,
         sourceRevision: whole ? parts[0]?.sourceRevision ?? null : null,
       });
     };
@@ -293,12 +294,10 @@ export class CommentService {
       growing ? (parts) => { if (parts[parts.length - 1]?.hasMore) show(parts, false); } : undefined,
     ).then((parts) => show(parts, true)).catch((error) => {
       if (generation !== owner.generation) return;
-      if (controller.signal.aborted) {
-        this.publish(pageId, { loading: false });
-        return;
-      }
-      this.publish(pageId, { error, loading: false });
-      throw error;
+      // Stopped, it says nothing; refused while an operation holds the page, it is read again once that ends (commentHeldReads.ts).
+      const held = !controller.signal.aborted && heldCommentRead(this, pageId, error, () => this.refresh(pageId));
+      this.publish(pageId, controller.signal.aborted || held ? { loading: false } : { error, loading: false });
+      if (!controller.signal.aborted) throw error;
     }).finally(() => {
       if (owner.flight === flight) {
         owner.controller = null;
@@ -355,11 +354,10 @@ export class CommentService {
    */
   async suggest(pageId: string, { askedAtPress, ...input }: PressMarked<Omit<SuggestionCreateInput, "id" | "requestId">>) {
     this.supersedeRead(pageId);
-    const response = await this.transport.createSuggestion(this.session, pageId, {
-      id: newId(), requestId: newId(), ...input,
-    });
+    const id = newId(), response = await this.transport.createSuggestion(this.session, pageId, { id, requestId: newId(), ...input });
     this.scheduleReload(pageId);
-    return announceOwnSuggestion(pageId, this.merge(pageId, response.comment), askedAtPress);
+    const comment = announceOwnSuggestion(pageId, this.merge(pageId, response.comment), askedAtPress);
+    return { id: comment.id, started: comment.id === id }; // started, not grown: its undo rejects it (suggestingReplay.ts)
   }
 
   /**

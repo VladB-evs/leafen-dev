@@ -135,7 +135,7 @@ export function AutomationRecipientsField({ action, number, surface, properties,
       {formula ? (
         <label className={styles.fieldLabel}>
           {t("databaseView:recipientFormulaForAction", { number })}
-          <textarea aria-label={t("databaseView:recipientFormulaForAction", { number })} value={formula.expression}
+          <textarea aria-label={t("databaseView:recipientFormulaForAction", { number })} value={formula.expression} data-own-refusal
             aria-invalid={formula.expression.trim() !== "" && !validAutomationRecipientFormula(formula.expression, properties)}
             onChange={event => update([], [{ kind: "formula", expression: event.target.value }])} />
           <p>{t(surface === "schedule_automation" ? "databaseView:recipientFormulaScheduleHelp" : "databaseView:recipientFormulaHelp")}</p>
@@ -163,7 +163,7 @@ export function AutomationRecipientsField({ action, number, surface, properties,
       )}
       {recipientIds.length >= MAX_RECIPIENTS - 3 ? <p data-automation-recipients-capacity={recipientIds.length >= MAX_RECIPIENTS ? "full" : "near"}>
         {t(recipientIds.length >= MAX_RECIPIENTS ? "databaseView:recipientsPeopleFull" : "databaseView:recipientsPeopleNear",
-          { count: recipientIds.length, limit: MAX_RECIPIENTS })}</p> : null}
+          { count: Math.min(recipientIds.length, MAX_RECIPIENTS), limit: MAX_RECIPIENTS })}</p> : null}
       {warnEmpty && empty ? <p className={styles.actionWarning} data-automation-warning="recipients">
         {t("databaseView:noRecipients")}</p> : null}
     </div>

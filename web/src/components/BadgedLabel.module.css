@@ -1,0 +1,15 @@
+/* A name and its mark, each its own box in a row (BadgedLabel). */
+.badged {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mark {
+  flex: 0 0 auto;
+}

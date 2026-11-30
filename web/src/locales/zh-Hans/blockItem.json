@@ -4,7 +4,7 @@
   "cantMoveBlockHere": "无法在此处移动区块",
   "copyViewLink": "拷贝视图链接",
   "deletedBlock": "1 个区块已删除",
-  "deletedBlocks": "{{count}} 个区块已删除",
+  "deletedBlocks_other": "{{count}} 个区块已删除",
   "duplicateView": "创建视图副本",
   "editIcon": "编辑图标",
   "editLayout": "编辑布局",
@@ -128,6 +128,7 @@
   "image": {
     "caption": "图片标题",
     "closePreview": "关闭图片预览",
+    "closeKey": "esc",
     "editLink": "编辑链接",
     "invalidLink": "请粘贴有效的图片链接。",
     "preview": "图片预览",
@@ -160,7 +161,10 @@
     "cropFailed": "无法裁剪图片。当前图片将保留。",
     "loadFailed": "图片加载失败。",
     "notFound": "图片文件不存在。",
-    "failedAt": "{{host}}（错误 {{status}}）"
+    "failedAt": "{{host}}（错误 {{status}}）",
+    "back": "返回",
+    "next": "下一步",
+    "place_other": "第 {{position}} 个，共 {{count}} 个"
   },
   "media": {
     "audioCaption": "音频标题",
@@ -215,6 +219,7 @@
     "openNamedInApp": "在 {{app}} 中打开 {{fileName}}",
     "previewNamed": "预览{{fileName}}",
     "previewDownload": "下载",
+    "previewDownloadDocument": "下载文件",
     "previewFailed": "无法在此处预览此文档。请下载后再打开。",
     "previewUnavailable": "无法加载预览",
     "previewUnavailableReason": "此文件因出现错误而未能加载。",
@@ -224,6 +229,7 @@
     "previewAdded": "已添加到页面",
     "previewAddFailed": "无法将其添加到该页面",
     "previewAddNoAccess": "无法添加：你无权编辑该页面",
+    "previewAddLocked": "无法添加：该页面已锁定。请先从页面顶部的“锁定”解除锁定。",
     "previewCurrentPage": "当前页面",
     "previewNoPages": "暂无结果",
     "previewNewPrivatePage": "新建私人页面",

@@ -19,6 +19,10 @@
       "caption": "Na tej adrese otvoria Leafen váš telefón, ľudia, s ktorými pracujete, aj AI aplikácie ako Claude."
     }
   ],
+  "networkScene": {
+    "title": "Zatiaľ iba v tejto sieti",
+    "caption": "Práve teraz Leafen otvárajú telefóny a počítače na tej istej sieti. Mimo nej sa doň nedostanú."
+  },
   "mock": {
     "pageTitle": "Začíname",
     "unreachable": "Túto lokalitu nie je možné načítať",

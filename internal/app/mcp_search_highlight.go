@@ -20,12 +20,14 @@ import (
 
 // mcpSearchHighlightPassage is a found page's passage as an agent's
 // highlight says and marks it (mcp_search_highlight_marks.go), the heaviest
-// block first, then in the page's order.
+// block first, then in the page's order: each block weighs what it weighs in
+// the passage (workspace_search_weight.go), so the highlight starts with the
+// line the app's result shows, as Notion's both do.
 func mcpSearchHighlightPassage(passage workspaceSearchPassage, query mcpSearchHighlightQuery) workspaceSearchPassage {
 	highlighted := make(workspaceSearchPassage, 0, len(passage))
 	for _, block := range passage {
 		if again, held := query.blockOf(mcpSearchLineSpaced(block.text)); held {
-			again.at = block.at
+			again.at, again.weight = block.at, block.weight
 			highlighted = append(highlighted, again)
 		}
 	}

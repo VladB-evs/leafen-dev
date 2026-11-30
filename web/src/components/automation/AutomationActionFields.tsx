@@ -65,6 +65,12 @@ export function AutomationActionFields({
 }) {
   const { t } = useTranslation(["databaseView"]);
   const number = index + 1;
+  // A message's formula its editor names a problem in turns the message's name red with a warning, a notification's
+  // and a confirmation's alike (Notion's, seen 2026-11-21 on a notification and 2026-11-29 on a page button's
+  // confirmation: "⚠ 확인 메시지" in redTexAccPri at 500).
+  const messageFaulty = Boolean("messageFormula" in action && action.messageFormula
+    && automationFormulaFault(action.messageFormula, properties, automationCheckedNames(surface, variables, properties)));
+  const faultMark = messageFaulty ? <WarningFillIcon size="small" aria-hidden="true" /> : null;
 
   if (action.type === "run_app_action") {
     return <AutomationAppActionFields action={action} apps={apps} number={number} onChange={onChange} />;
@@ -105,8 +111,7 @@ export function AutomationActionFields({
     const problem = saved ? automationActionProblem(action) : null;
     const warn = Boolean(problem?.endsWith(".recipients"));
     const noMessage = Boolean(problem?.endsWith(".message"));
-    // A message's formula its editor names a problem in turns the name red with a warning (Notion's, seen 2026-11-21).
-    const faulty = Boolean(action.messageFormula && automationFormulaFault(action.messageFormula, properties, automationCheckedNames(surface, variables, properties)));
+    const faulty = messageFaulty;
     return (
       <>
         <p className={editStyles.fieldName} data-warning={warn ? "" : undefined}>
@@ -114,7 +119,7 @@ export function AutomationActionFields({
         <AutomationRecipientsField action={action} number={number} surface={surface} properties={properties} kind={recipientKind}
           marked={warn} onChange={onChange} />
         <p className={faulty ? `${editStyles.fieldName} ${messageStyles.faultName}` : editStyles.fieldName} data-warning={noMessage || faulty ? "" : undefined}>
-          {faulty ? <WarningFillIcon size="small" aria-hidden="true" /> : null}{t("databaseView:actionMessageLabel")}</p>
+          {faultMark}{t("databaseView:actionMessageLabel")}</p>
         <AutomationMessageField action={action} label={t("databaseView:messageForAction", { number })} properties={properties}
           surface={surface} variables={variables} pages={pages} onChange={(next) => onChange(next)} />
         {noMessage ? <p className={styles.actionWarning} data-automation-warning="message">{t("databaseView:notifyMessageMissing")}</p> : null}
@@ -152,7 +157,8 @@ export function AutomationActionFields({
     return (
       <>
         <div className={`${styles.messageFieldLabel} ${messageStyles.confirmationMessage}`}>
-          <span>{t("databaseView:confirmationMessage")}</span>
+          <span className={messageFaulty ? messageStyles.problemName : undefined} data-warning={messageFaulty ? "" : undefined}>
+            {faultMark}{t("databaseView:confirmationMessage")}</span>
           <AutomationMessageField action={action} label={t("databaseView:messageForAction", { number })} properties={properties}
             surface={surface} variables={variables} pages={pages} onChange={(next) => onChange(next)} />
         </div>

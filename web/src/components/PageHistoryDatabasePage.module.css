@@ -11,6 +11,18 @@
   margin-inline-start: calc((100% - 100cqi) / 2 - 12px);
 }
 
+/* The source a database of several shows names it under the page's title,
+   24px at 600, 8px under the title and 10px over its tabs' bar (whose own
+   4px it takes in), as Notion's preview (measured 2026-11-30, 1440 wide at
+   dpr 1). */
+.sourceName {
+  margin-block: 8px 10px;
+  margin-inline: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
 .bar {
   display: flex;
   align-items: center;

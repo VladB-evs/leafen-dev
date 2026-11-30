@@ -22,7 +22,7 @@ export type LibraryInput = {
   favoritePageIds: readonly string[];
   sharedPageIds: readonly string[];
   visits: readonly PageVisit[];
-  /** The database rows' and templates' pages visited or kept among favorites, which the page list doesn't hold. */
+  /** The database rows' and templates' pages visited, kept among favorites or shared with the reader, which the page list doesn't hold. */
   rowPages?: ReadonlyMap<string, Page>;
   /** The archived pages listed too ("보관된 페이지 포함"), which the sidebar leaves out. */
   withArchived?: boolean;
@@ -81,7 +81,11 @@ export function libraryViewPages(view: LibraryViewId, input: LibraryInput): Page
   if (view === "recents") return input.visits.flatMap((visit) => live.get(visit.pageId) ?? input.rowPages?.get(visit.pageId) ?? []);
   if (view === "favorites") return input.favoritePageIds.flatMap((id) => live.get(id) ?? input.rowPages?.get(id) ?? []);
   const shared = new Set(input.sharedPageIds);
-  if (view === "shared") return sortSidebarPages(sharedTreePages(pages, shared, input.withArchived), "edited");
+  // With the database pages shared with the reader on their own, which the page list doesn't hold (bootstrap_shared_database_pages.go).
+  if (view === "shared") {
+    return sortSidebarPages([...sharedTreePages(pages, shared, input.withArchived),
+      ...input.sharedPageIds.flatMap((id) => (live.has(id) ? [] : input.rowPages?.get(id) ?? []))], "edited");
+  }
   // The private pages in their order by hand, the sidebar's "수동", which their own sort (by last edit) shows otherwise.
   return rootTreePages(pages, input.withArchived).filter((page) => !page.teamspaceId && !shared.has(page.id))
     .sort((left, right) => left.position - right.position);
@@ -352,8 +356,9 @@ export function libraryRowPage(detail: LibraryPage, workspaceId: string): Page |
 }
 
 /**
- * Where a database row's or template's page listed among visits or favorites
- * opens: a row's full in its database, as Notion's library opens it; a
+ * Where a database row's or template's page listed among visits, favorites
+ * or shared pages opens: a row's full in its database, as Notion's library
+ * opens it, or at its own address where the reader doesn't open its database; a
  * template's in its window there (useTemplateAddress), or whole at its own
  * address where it is opened as its page — Home's card, as Notion's (seen 2026-11-11). A People
  * row opens as its person's profile from the first frame: through People's
@@ -365,6 +370,8 @@ export function libraryRowHref(detail: LibraryPage, templateFull = false): strin
   if (detail.peopleDatabase) return PEOPLE_DIRECTORY_HREF;
   const row = detail.row;
   if (row?.person && !row.template) return personProfileHref(row.person);
+  // One whose database the reader doesn't open, shared with them alone, at its own address.
+  if (row?.databaseClosed && !row.template) return pageHref(detail.pageId);
   if (row?.template && templateFull) return templateAddress(detail.pageId);
   return pageHref(row?.containerPageId ?? "", new URLSearchParams(!row?.template ? { p: detail.pageId, pm: "f" } : { [TEMPLATE_PAGE_PARAM]: detail.pageId }));
 }

@@ -8,6 +8,7 @@ import { isElementPart, isLineElement, isMediaElement, lineParts, lineWords, tag
 import { codeLineParts, codeWords, type CodeFormatting } from "./htmlImportInlineCode";
 import { blockTypeForPastedAssetUrl } from "@/components/editor/mediaEmbeds";
 import { isMath, isMathDrawing, mathWords, notionEquationMarkdown } from "./htmlImportMath";
+import { dateMentionText } from "./htmlImportDates";
 
 export { notionEquationMarkdown };
 
@@ -121,7 +122,7 @@ function textEdges(words: string): [string, string, string] {
 
 /**
  * The addresses a link of an imported document keeps, as the importer's
- * Markdown links them (workspace_import_markdown.go
+ * Markdown links them (workspace_import_markdown_inline.go
  * workspaceImportMarkdownLinkTarget) and Notion's HTML import does (seen
  * 2026-11-13): web, mail and phone addresses, an anchor (#x, which Notion
  * links as about:blank#x), a path (/x) and a web address without its scheme
@@ -200,6 +201,9 @@ export function inlineHtmlText(node: Node, context: HtmlContext): string {
 }
 
 function formattedText(node: Element, inner: string, context: HtmlContext) {
+  // A <time> naming a date is its date mention (htmlImportDates.ts).
+  const mention = node.tagName === "TIME" ? dateMentionText(node, inner) : null;
+  if (mention) return mention;
   switch (node.tagName) {
     case "A": return linkText(inner, node.getAttribute("href"), context);
     case "B": case "STRONG": return wrapInline(inner, "**");

@@ -4,6 +4,7 @@
   "roleDescription": "map",
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
-  "pinLimit": "Showing the first {{shown}} of {{count}} places",
+  "pinLimit_one": "Showing the first {{shown}} of {{count}} place",
+  "pinLimit_other": "Showing the first {{shown}} of {{count}} places",
   "naturalEarth": "Natural Earth"
 }

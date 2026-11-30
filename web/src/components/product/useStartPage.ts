@@ -8,7 +8,7 @@ import { accountLastPage, takeUnrememberedLanding } from "@/lib/landingWorkspace
 import type { Page, Session, Workspace } from "@/types";
 import { pageTrashRoot } from "@/lib/pageTrash";
 import { onReloadKeepingPlace, takeKeptPlace } from "@/lib/reloadKeepingPlace";
-import { setStartChoosing } from "@/lib/startChoice";
+import { setStartChoosing, startChoosingNow } from "@/lib/startChoice";
 import { isQuickSearchWindow } from "@/lib/quickSearchWindow";
 
 type StartTarget = { page: Page } | { library: true } | null;
@@ -58,7 +58,10 @@ export function useStartPage({
   }, []);
   // The desktop app's command search window holds the search alone, no page.
   const startedAtRoot = useRef(pathname === "/" && !isQuickSearchWindow());
-  useEffect(() => onReloadKeepingPlace("home", () => (window.location.pathname === "/" ? true : null)), []);
+  // The root kept as Home is Home shown there — a window's address that went
+  // back to it, its window over Home — not a start still choosing its page,
+  // which a reload chooses again (an account's language applied late).
+  useEffect(() => onReloadKeepingPlace("home", () => (window.location.pathname === "/" && !startChoosingNow() ? true : null)), []);
   // Started at the root, the first screen waits for the start page.
   useLayoutEffect(() => {
     if (startedAtRoot.current && !keptHome && !started.current) setStartChoosing(true);

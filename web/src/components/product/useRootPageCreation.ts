@@ -8,7 +8,8 @@ import { type PageMadeHereOutbox, showPageMadeHere, withServerMadePage } from "@
 import { createNativePage, pageCreationHere } from "@/lib/pageCreationService";
 import { startCreatedDatabasePage, startRootDatabaseHere, recoverFailedDatabaseCreation, type DatabaseStarterCreationChoice } from "@/lib/databaseStarterCreation";
 import { startChosenDatabaseHere } from "@/lib/databaseStartKept";
-import { closeAddPageWindow } from "@/components/sidebar/addPageWindowStore";
+import { closeAddPageWindow, openAddPageWindow } from "@/components/sidebar/addPageWindowStore";
+import { makesPrivatePages } from "@/lib/privatePlaces";
 import { dropHeldTyping, holdTypingForNewPage, requestPageTitleFocus } from "@/lib/pageTitleFocus";
 import { authenticatedProductErrorMessage } from "@/lib/authenticatedProductErrors";
 import { inDesktopTab, openNewPageInNewDesktopTab } from "@/lib/desktopTabs";
@@ -26,7 +27,7 @@ export function useRootPageCreation({ session, selectedWorkspace, setCreatingPag
   openPage(page: Page, replace: boolean): void;
   /** Where a page opened at once is kept on this device until the server makes it. */
   pageMutationOutbox?: PageMadeHereOutbox;
-  /** The pages listed, which a page made here goes after. */
+  /** The pages listed, among which a page made here takes its place. */
   pages?: readonly Page[];
 }) {
   const creating = useRef<string | null>(null);
@@ -44,9 +45,9 @@ export function useRootPageCreation({ session, selectedWorkspace, setCreatingPag
    * makes it in turn. Null without an outbox, and the server makes it first.
    */
   function openMadeHere(activeSession: Session, workspaceId: string, teamspaceId: string | undefined, title: string, isCurrent: () => boolean,
-    open: "here" | "tab" | "asker") {
+    open: "here" | "tab" | "asker", atEnd: boolean) {
     if (!pageMutationOutbox) return null;
-    const creation = pageCreationHere(activeSession, { siblings: listed.current, teamspaceId, title, workspaceId });
+    const creation = pageCreationHere(activeSession, { siblings: listed.current, teamspaceId, title, workspaceId, atEnd });
     const ready = showPageMadeHere(pageMutationOutbox, activeSession, creation, {
       announce, isCurrent,
       made: (made) => setData((current) => ({ ...current, pages: withServerMadePage(current.pages, made) })),
@@ -79,6 +80,9 @@ export function useRootPageCreation({ session, selectedWorkspace, setCreatingPag
      *  new tab at the end, in front, the tab it was asked from staying as it
      *  was — Notion's app's create menus (their source, read 2026-11-13). */
     inNewTab?: boolean;
+    /** Last among the private pages or the teamspace's rather than at their
+     *  top, as Notion's sidebar "새 페이지" shortcut puts its page. */
+    atEnd?: boolean;
   } = {}) {
     if (!session) return null;
     // Someone with no workspace is asked for one rather than given one unasked.
@@ -86,8 +90,17 @@ export function useRootPageCreation({ session, selectedWorkspace, setCreatingPag
       requestWorkspaceCreate();
       return null;
     }
-    // A guest adds nothing to the workspace outside the pages shared with them.
-    if (selectedWorkspace.guest) return null;
+    // A guest adds nothing to the workspace outside the pages shared with
+    // them, but one waiting to be a member makes private pages meanwhile.
+    if (selectedWorkspace.guest && (teamspaceId || !makesPrivatePages(selectedWorkspace))) return null;
+    // A restricted member who may make no private page picks the teamspace in
+    // the add window, which starts at the first one they may add to.
+    if (!teamspaceId && !makesPrivatePages(selectedWorkspace)) {
+      if (options.open === undefined || options.open === true) {
+        openAddPageWindow({ place: { kind: "private" }, mode: options.database ? "database" : "page", title: options.title });
+      }
+      return null;
+    }
     const context = createRootContext.current;
     const isCurrent = () => createRootContext.current === context;
     if (creating.current === context) return null;
@@ -111,7 +124,8 @@ export function useRootPageCreation({ session, selectedWorkspace, setCreatingPag
       // one, once it can be read there (2026-11-13: the add window's asked
       // the server first, and the window stayed up until it answered).
       const madeHere = options.database ? null
-        : openMadeHere(session, selectedWorkspace.id, teamspaceId, options.title ?? "", isCurrent, opening ? "here" : newTab ? "tab" : "asker");
+        : openMadeHere(session, selectedWorkspace.id, teamspaceId, options.title ?? "", isCurrent, opening ? "here" : newTab ? "tab" : "asker",
+          Boolean(options.atEnd));
       if (madeHere) {
         opened = true;
         if (options.open !== false) return madeHere.page;
@@ -132,6 +146,7 @@ export function useRootPageCreation({ session, selectedWorkspace, setCreatingPag
       }
       giveUp = window.setTimeout(() => silent.abort(), answerWaitMs(SILENT_SERVER_WAIT_MS));
       const page = await createNativePage(session, {
+        atEnd: options.atEnd,
         parentId: "",
         signal: silent.signal,
         teamspaceId,

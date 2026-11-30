@@ -1,6 +1,7 @@
 {
   "title": "Megtekintési napló",
-  "keeping": "Minden itteni megtekintés rögzítve · {{days}} napig megőrizzük",
+  "keeping_one": "Minden itteni megtekintést rögzítünk · {{count}} napig őrizzük meg.",
+  "keeping_other": "Minden itteni megtekintést rögzítünk · {{count}} napig őrizzük meg.",
   "keepingAlways": "Itt minden megtekintést rögzítünk és megőrzünk.",
   "serverOff": "A kiszolgáló adminisztrátorai kikapcsolták a megtekintési naplót; csak a korábban rögzített bejegyzések láthatók.",
   "readers": "Ki olvashatja ezt a naplót",

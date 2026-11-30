@@ -223,13 +223,9 @@ func newMyTaskReading(ctx context.Context, app core.App, principalID string, wor
 // its page is in the trash or under a page there, or it names no assignee.
 func (reading *myTaskReading) tasks(database storedMyTaskDatabase, after myTasksCursor, limit int,
 ) ([]databaseMyTaskWire, bool, myTasksCursor, error) {
-	allowed, checked := reading.readable[database.PageID]
-	if !checked {
-		var err error
-		if allowed, err = myTaskDatabaseListed(reading.app, reading.principalID, database.PageID); err != nil {
-			return nil, false, after, err
-		}
-		reading.readable[database.PageID] = allowed
+	allowed, err := reading.listed(database)
+	if err != nil {
+		return nil, false, after, err
 	}
 	roles := databaseTaskRoles{}
 	if !allowed || json.Unmarshal([]byte(database.TasksJSON), &roles) != nil || !roles.Enabled || roles.AssigneePropertyID == "" {
@@ -253,4 +249,18 @@ func (reading *myTaskReading) tasks(database storedMyTaskDatabase, after myTasks
 		tasks[index].CanEdit = canEdit
 	}
 	return tasks, more, last, nil
+}
+
+// listed is whether the person reads a task database, out of the trash
+// (myTaskDatabaseListed), asked once a database's page.
+func (reading *myTaskReading) listed(database storedMyTaskDatabase) (bool, error) {
+	allowed, checked := reading.readable[database.PageID]
+	if !checked {
+		var err error
+		if allowed, err = myTaskDatabaseListed(reading.app, reading.principalID, database.PageID); err != nil {
+			return false, err
+		}
+		reading.readable[database.PageID] = allowed
+	}
+	return allowed, nil
 }

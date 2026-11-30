@@ -19,6 +19,10 @@
       "caption": "你的手机、与你协作的人以及 Claude 等 AI 应用，都能通过该地址打开 Leafen。"
     }
   ],
+  "networkScene": {
+    "title": "目前仅限此网络",
+    "caption": "目前只有同一网络中的手机和电脑可以打开 Leafen。离开该网络，它们就无法进入。"
+  },
   "mock": {
     "pageTitle": "入门",
     "unreachable": "无法访问此网站",

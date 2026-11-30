@@ -4,6 +4,7 @@ import { cellLine } from "./tableCellLine";
 import { tablePasteArea } from "./tableCellPaste";
 import { chordLetter, primaryModifier } from "@/lib/keyboardShortcuts";
 import { useViewSwitchLetsGo } from "./viewPanel";
+import { arrowAlongRow } from "@/lib/readingDirection";
 
 export type CellPoint = { row: number; column: number };
 /** The cells a range covers, both ends in. */
@@ -80,7 +81,9 @@ export function useTableCellRange(options: {
     if (event.shiftKey && !command && !event.altKey && ARROWS.has(event.key)) {
       const from = range ?? { anchor: { row, column }, focus: { row, column } };
       const { columns } = latest.current, { first, end } = latest.current.part(from.anchor.row);
-      const focus = nextTableCell({ ...from.focus, first, rows: end, columns, key: event.key as "ArrowDown" | "ArrowLeft" | "ArrowRight" | "ArrowUp" });
+      // ← and → as the screen shows the columns, as a chosen cell's arrows do (chosenCellAfterKey).
+      const step = arrowAlongRow(event.key, event.currentTarget) as "ArrowDown" | "ArrowLeft" | "ArrowRight" | "ArrowUp";
+      const focus = nextTableCell({ ...from.focus, first, rows: end, columns, key: step });
       event.preventDefault();
       setRange({ anchor: from.anchor, focus });
       return true;

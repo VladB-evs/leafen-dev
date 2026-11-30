@@ -3,7 +3,9 @@
 package app
 
 import (
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"strings"
@@ -105,6 +107,36 @@ func (requests appApprovalRequests) spend(id string) error {
 		return fmt.Errorf("%w: this yes was used; call without approval to ask again", errMCPToolInvalid)
 	}
 	return nil
+}
+
+// askAppAgentAction asks the agent's person before an action that asks
+// (asksBeforeOthersRun, or any action where the administrator oversees the
+// organization), however the agent runs it: nil means it may run — it doesn't
+// ask, their hour for this connection still runs, or approval is their yes,
+// now spent — else the call's answer, declined or the question still waiting.
+// passOn tells the agent how to pass a yes on, naming the request's id.
+func askAppAgentAction(app core.App, usable usableApp, action appManifestAction, authority mcpAuthority, input []byte,
+	approval, passOn string) (*appAgentCallOutput, error) {
+	action.RequiresApproval = action.asksBeforeOthersRun()
+	required, err := appApprovalRequired(app, usable.Install, action, authority.owner(), authority.ConnectionID, usable.TenancyKey)
+	if err != nil || !required {
+		return nil, err
+	}
+	digest := sha256.Sum256(input)
+	ask := appAgentAsk(app, usable, action, authority, input)
+	outcome, err := askPerson(appApprovalRequests{app: app, usable: usable, action: action, authority: authority,
+		inputHash: hex.EncodeToString(digest[:]), input: input}, personAskCall{PassedOn: approval}, ask)
+	switch {
+	case err != nil:
+		return nil, err
+	case outcome.Declined:
+		return &appAgentCallOutput{Status: "declined"}, nil
+	case outcome.Proceed:
+		return nil, nil
+	}
+	message := personAskConversation(ask, fmt.Sprintf(passOn, outcome.ID))
+	return &appAgentCallOutput{Status: "approval_pending",
+		Approval: &appAgentPending{ApprovalID: outcome.ID, ExpiresAt: outcome.ExpiresAt, Ask: ask, Message: message}}, nil
 }
 
 var (

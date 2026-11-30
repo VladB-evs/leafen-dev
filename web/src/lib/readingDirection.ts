@@ -11,8 +11,9 @@ import { wordsNameDirection } from "./textDirection";
 
 export type ReadingDirection = "ltr" | "rtl";
 
-// Text whose direction comes from its words or its block's own setting.
-const OWN_WORDS = '[dir="auto"], [data-native-text-view]';
+// Text whose direction comes from its words or its block's own setting, or
+// a value that reads its own way (textDirection.ts ownWords).
+const OWN_WORDS = '[dir="auto"], [data-native-text-view], [data-own-words]';
 
 /** The direction of the frame an element sits in, past any text around it
  * that reads by its own words: a menu opened from an English line in a

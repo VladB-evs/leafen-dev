@@ -56,7 +56,8 @@ function spansOf(block: PageHistoryBlock): readonly TextSpan[] | null {
   return Array.isArray(rich) ? rich.filter((span): span is TextSpan => typeof (span as TextSpan)?.text === "string") : null;
 }
 
-function childrenIndent(type: string) {
+/** How far a block's children stand in from its start. */
+export function childrenIndent(type: string) {
   if (NO_INDENT.has(type)) return 0;
   if (type === "paragraph") return 30;
   if (LIST_INDENTED.has(type)) return 32;

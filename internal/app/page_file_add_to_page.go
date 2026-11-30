@@ -45,15 +45,21 @@ func addPageBlockFileToPageRoute(event *core.RequestEvent) error {
 	if err != nil || record.GetString("workspace") != block.WorkspaceID {
 		return apiError(event, http.StatusNotFound, errorCodePageFileSaveInvalid, "No stored file in that block.")
 	}
+	return addStoredFileToPage(event, personID, strings.TrimSpace(input.DestinationPageID), record, content.Name)
+}
+
+// addStoredFileToPage adds a file the person reads to the end of a page they
+// edit, under the name it is shown with where it is (name, or the file's own),
+// and answers where it went.
+func addStoredFileToPage(event *core.RequestEvent, personID, destination string, record *core.Record, name string) error {
 	embed := canonicalGraphFileContent(record)
-	if content.Name != "" {
-		embed.Name = content.Name
+	if name != "" {
+		embed.Name = name
 	}
-	destination := strings.TrimSpace(input.DestinationPageID)
 	blockID, err := insertPageFileAtEnd(event.Request.Context(), event.App, personID, destination, record.GetString("workspace"), embed)
-	if isPermissionDenied(err) {
-		// The window that asked says why: the person can't edit that page.
-		return apiError(event, http.StatusForbidden, errorCodePermissionDenied, "You can't edit that page.")
+	// The window that asked says why that page takes no file (page_write_refusal.go).
+	if answered, answer := answerPageWrite(event, personID, destination, err, false, "page-file-add"); answered {
+		return answer
 	}
 	if err != nil {
 		return apiError(event, http.StatusBadRequest, errorCodePageFileSaveInvalid, "The file couldn't be added to that page.")
@@ -61,7 +67,7 @@ func addPageBlockFileToPageRoute(event *core.RequestEvent) error {
 	return event.JSON(http.StatusOK, pageFileAddResult{PageID: destination, BlockID: blockID})
 }
 
-// previewAddedDocumentHeight is the frame of a document added to a page from its preview.
+// previewAddedDocumentHeight is the frame of a document or PDF added to a page from its preview.
 const previewAddedDocumentHeight = 480
 
 // insertPageFileAtEnd adds a file to the end of a page of the file's
@@ -74,11 +80,13 @@ func insertPageFileAtEnd(
 		return "", errors.New(errorCodePageFileSaveInvalid)
 	}
 	blockType := graphBlockTypeEmbed
+	mediaType := strings.TrimSpace(strings.SplitN(strings.ToLower(content.ContentType), ";", 2)[0])
 	if !notionManagedFileContentCompatible(blockType, content) {
 		blockType = graphBlockTypeFile
-	} else if officeDocumentPreviewable(strings.TrimSpace(strings.SplitN(strings.ToLower(content.ContentType), ";", 2)[0]), content.Name) {
-		// A document added from its preview shows 480px of it, as Notion's
-		// (seen 2026-11-07: 320 for one uploaded into an embed).
+	} else if mediaType == "application/pdf" || officeDocumentPreviewable(mediaType, content.Name) {
+		// A document or PDF added from its preview shows 480px of it, as
+		// Notion's (seen 2026-11-07: 320 for one uploaded into an embed;
+		// 2026-11-29 for a PDF, across its column).
 		content.Height = previewAddedDocumentHeight
 	}
 	encoded, err := json.Marshal(content)
@@ -88,7 +96,7 @@ func insertPageFileAtEnd(
 	blockID := uuid.NewString()
 	_, err = persistence.applyContentGraphMutationContext(ctx, actorID, pageID,
 		graphMutationInput{MutationID: "file-add:" + security.RandomString(20)},
-		contentGraphMutationHooks{
+		pageFileWrite(contentGraphMutationHooks{
 			Authorize: func(txApp core.App) (pageAuthorization, error) {
 				return authorizePageBody(txApp, actorID, pageID, permissionWorkspaceWrite)
 			},
@@ -113,7 +121,7 @@ func insertPageFileAtEnd(
 					Block: &graphBlock{ID: blockID, Position: position, Type: blockType, Content: encoded},
 				}}}, nil
 			},
-		},
+		}),
 	)
 	return blockID, err
 }

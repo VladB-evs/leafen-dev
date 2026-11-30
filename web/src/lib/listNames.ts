@@ -11,5 +11,5 @@ import { i18next } from "@/i18n";
 export function listNames(names: readonly string[], t: TFunction = i18next.t): string {
   if (names.length < 2) return names[0] ?? "";
   if (names.length === 2) return t("common:listNames.two", { first: names[0], second: names[1] });
-  return t("common:listNames.more", { first: names[0], others: names.length - 1 });
+  return t("common:listNames.more", { first: names[0], count: names.length - 1, others: names.length - 1 });
 }

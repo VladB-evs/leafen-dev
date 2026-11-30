@@ -25,7 +25,14 @@ See [What an app is](apps.md#what-an-app-is) and [The manifest](apps.md#the-mani
 
 An app is installed once per server. Each organization that uses it gets its
 own app workspace and data, and the administrator chooses who there may use it
-and approves exactly what it may reach. See [What an app is](apps.md#what-an-app-is)
+and approves exactly what it may reach. An install gives the app to no one
+until then: every answer that shows it (`POST /admin/apps/installs`, its
+`grants`, `GET /admin/apps`) carries `next`, how to choose who, while no one
+may. An organization's apps are for the owners and members of its workspaces;
+its guests use none, and the apps list (`GET /app-catalog`, each app's
+`unavailable`) and an app's page (`GET /app-availability`, state `guest`) tell
+a guest so, as they tell anyone else that an installed app isn't given to them
+(`notGranted`). See [What an app is](apps.md#what-an-app-is)
 and [The manifest](apps.md#the-manifest).
 
 ## 4. The screen: a sealed frame and its channel

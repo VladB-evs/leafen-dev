@@ -32,6 +32,7 @@ import { useOptionalProductToast } from "@/lib/productToast";
 import idStyles from "./WorkspaceIdRow.module.css";
 import { workspaceMembershipBounds } from "@/workspaceMembershipWire.generated";
 import { useWorkspaceSettingsOverview } from "./useWorkspaceSettingsOverview";
+import { useSettingsUnsaved, type SettingsSaveWords } from "./settingsUnsaved";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 
 const WorkspaceExportDialog = lazyScreen(() =>
@@ -39,6 +40,12 @@ const WorkspaceExportDialog = lazyScreen(() =>
     default: WorkspaceExportDialog,
   })),
 );
+
+const NAME_SAVE_WORDS: SettingsSaveWords = {
+  message: "workspaceSettingsDialog:workspaceNameLeave",
+  save: "workspaceSettingsDialog:workspaceNameLeaveSave",
+  discard: "workspaceSettingsDialog:workspaceNameLeaveDiscard",
+};
 
 export function WorkspaceSettingsOverview({
   session,
@@ -84,6 +91,12 @@ export function WorkspaceSettingsOverview({
     onWorkspaceDeleted,
     message: t,
   });
+  // A name typed and not saved stays in its field until saved from its button
+  // (not by Enter or leaving the field, as Notion's); closing the settings
+  // asks whether to save it first, as Notion's does, and so does moving to
+  // another section, which drops the field (Notion's not seen there).
+  const nameUnsaved = canManageWorkspace && overview.name.trim() !== "" && overview.name !== workspace.name;
+  useSettingsUnsaved(nameUnsaved, undefined, undefined, { words: NAME_SAVE_WORDS, run: overview.saveName });
   // A legal hold that would refuse the deletion, said as the window opens
   // rather than after the name is typed (2026-11-06).
   const [deleteHeld, setDeleteHeld] = useState(false);
@@ -152,7 +165,7 @@ export function WorkspaceSettingsOverview({
               disabled={!canManageWorkspace}
               onChange={(event) => overview.setName(event.target.value)}
             />
-            {/* Saved only from here, not by Enter or leaving the field, as Notion's. */}
+            {/* Saved only from here, not by Enter or leaving the field, as Notion's (nameUnsaved). */}
             {canManageWorkspace && overview.name.trim() && overview.name !== workspace.name
               ? <button type="button" className={general.boxSave} onClick={() => void overview.saveName()}>{t("saveName")}</button> : null}
           </div>
@@ -161,7 +174,7 @@ export function WorkspaceSettingsOverview({
 
         <div className={general.stacked}>
           <label htmlFor={urlId}>{t("workspaceUrlField")}</label>
-          <div className={general.box} data-invalid={overview.domainError ? "true" : undefined} data-busy={overview.domainBusy ? "true" : undefined}>
+          <div className={general.box} data-field-box data-invalid={overview.domainError ? "true" : undefined} data-busy={overview.domainBusy ? "true" : undefined}>
             <span title={workspaceUrlPrefixValue}>{workspaceUrlPrefixValue}</span>
             <input
               id={urlId}

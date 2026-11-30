@@ -15,6 +15,7 @@
   "edited": "(edited)",
   "replyCount_one": "{{count}} reply",
   "replyCount_other": "{{count}} replies",
-  "replyCountMore": "{{count}}+ replies",
+  "replyCountMore_one": "{{count}}+ replies",
+  "replyCountMore_other": "{{count}}+ replies",
   "discussion": "Discussion"
 }

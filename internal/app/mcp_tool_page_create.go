@@ -33,7 +33,7 @@ type notionMCPCreatePagesParent struct {
 
 type notionMCPCreatePagesInput struct {
 	Parent       notionMCPCreatePagesParent      `json:"parent,omitempty" jsonschema:"Parent page, database, data source or team; left out, the pages are private pages at the workspace's top (on a connection reaching several, the one workspace_id names)"`
-	Pages        []notionMCPCreatePageDefinition `json:"pages" jsonschema:"One to 100 pages created atomically under the parent"`
+	Pages        []notionMCPCreatePageDefinition `json:"pages" jsonschema:"One to 100 pages under the parent, made in their order"`
 	AllowAsync   *bool                           `json:"allow_async,omitempty" jsonschema:"Leafen creates the pages within the call and answers with them, so true and false answer the same"`
 	CreationMode string                          `json:"creation_mode,omitempty" jsonschema:"draft makes private pages at the workspace's top, as leaving the parent out does; not with a parent"`
 	Position     *notionMCPInsertPosition        `json:"position,omitempty" jsonschema:"Where the pages go in a page parent's content, in the order given: start or end (the default) for its top or bottom; after_content or before_content with an anchor to put them after the block where the anchor ends or before the block where it starts, at that block's level. Only for a page_id parent"`
@@ -222,7 +222,7 @@ func createMCPPagesIn(
 		if !mcpAuthorityReachesPage(app, authority, parent.Page) {
 			return nil, notionMCPCreatePagesOutput{}, errMCPOutsideTokenPages
 		}
-		workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+		workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 			WorkspaceID: parent.Workspace.WorkspaceID,
 		}, permissionWorkspaceWrite)
 		if err != nil || workspace.WorkspaceID != parent.Workspace.WorkspaceID {
@@ -230,7 +230,7 @@ func createMCPPagesIn(
 		}
 	}
 	mcpBringMarkdownUploads(app, authority, parent.Workspace.WorkspaceID, mcpCreatePagesUploads(input.Pages)...)
-	seed := mcpCallSeed()
+	seed, _ := mcpKeyedCallSeed(ctx, "notion-create-pages")
 	admissions := make([]pageCreationAdmissionInput, len(input.Pages))
 	bodies := make([][]newRowPageBlock, len(input.Pages))
 	// A body that makes sub-pages or databases is written as notion-update-page
@@ -342,7 +342,7 @@ func createMCPPagesIn(
 		files := notionMarkdownFiles{WorkspaceID: parent.Workspace.WorkspaceID, Upload: mcpMarkdownUploads(authority)}
 		err = files.place(app, plan.Operations)
 		if err == nil {
-			err = checkGivenPageBodyFiles(app, files.WorkspaceID, plan.Operations)
+			err = checkGivenPageBodyFiles(app, fileGiver{PrincipalID: authority.PrincipalID, WorkspaceID: files.WorkspaceID}, plan.Operations)
 		}
 		if err != nil {
 			requestError := &graphRequestError{}
@@ -379,6 +379,7 @@ func createMCPPagesIn(
 		defer namePageHistoryConnection(txApp, ctx)()
 		now := time.Now().UTC().UnixMilli()
 		for index, admissionInput := range admissions {
+			admissionInput.Place.After = mcpPageMadeBefore(output.Pages)
 			response, status, err := admitPageCreationTransactionWithLock(
 				txApp, authority.PrincipalID, admissionInput, pageLockIgnored,
 			)
@@ -420,18 +421,19 @@ func createMCPPagesIn(
 	}
 	// Its warnings were said as its Markdown was first read.
 	for index, definition := range input.Pages {
-		if !written[index] || output.Pages[index].Duplicate {
+		if !written[index] || mcpBodyKept(app, output.Pages[index]) {
 			continue
 		}
 		if _, err := writeMCPCreatedBody(ctx, app, output.Pages[index].ID, definition, moves[index]); err != nil {
-			return nil, notionMCPCreatePagesOutput{}, err
+			// All made, those before it with their bodies (mcp_page_create_partial.go).
+			return nil, notionMCPCreatePagesOutput{}, mcpCreatedPagesPartly(app, output.Pages, len(input.Pages), mcpBodilessFrom(app, output.Pages, written, index), err)
 		}
 	}
 	// A page made under a wiki's page, or a page of a wiki, is the wiki's.
 	if persistence, ok := app.Store().Get(ygoPersistenceStoreKey).(*pocketBaseYgoPersistence); ok {
 		for _, page := range output.Pages {
-			if _, err := persistence.adoptPageTreeIntoWiki(ctx, authority.PrincipalID, page.ID); err != nil {
-				return nil, notionMCPCreatePagesOutput{}, mcpPageCreationError(err, pageCreationApplied)
+			if _, err := persistence.adoptPageTreeIntoWiki(ctx, authority.PrincipalID, page.ID); err != nil { // all made, said so
+				return nil, notionMCPCreatePagesOutput{}, mcpCreatedPagesPartly(app, output.Pages, len(input.Pages), mcpBodiesLeft{}, mcpPageCreationError(err, pageCreationApplied))
 			}
 		}
 	}

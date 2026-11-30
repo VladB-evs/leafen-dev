@@ -23,6 +23,7 @@ import { usePageLinkTarget, type PageLinkTargetKind } from "@/lib/pageLinkTarget
 import { usePublicPageHref } from "@/lib/publicPageLinks";
 import { openInSidePeek, openPagePeek } from "@/lib/pagePeek";
 import { pushRoute } from "@/lib/router";
+import { ownWords } from "@/lib/textDirection";
 import type { Page } from "@/lib/types";
 import type { Page as WorkspacePage } from "@/types";
 import { takeIconCompanions } from "./blockIconCompanions";
@@ -39,6 +40,7 @@ import { childPageBlockPageId } from "./useBlockPageMenu";
 import styles from "./editorStyles.generated.module.css";
 import { inlineStartX } from "@/lib/readingDirection";
 import { fieldEnter } from "@/lib/fieldKeyBoundary";
+import { pageChangeLanded, sayPageChangeFailure } from "@/lib/pageChangeFailureWords";
 
 type LinkedPages = Readonly<Record<string, Pick<Page, "title" | "icon" | "iconType">>>;
 
@@ -126,20 +128,19 @@ function useLinkedPage(block: GraphBlock, adapter?: NativeEditorGraphAdapter, pa
   const iconType = page ? page.iconType : resolved ? resolved.iconType : block.content.childPageIconType;
   const icon = page ? page.icon : resolved ? resolved.icon : block.content.childPageIcon;
   const emoji = target.kind === "comment" ? "💬" : iconType === "emoji" && typeof icon === "string" && icon ? icon : "";
-  // That record shows the page's icon of any kind; a public page's link
-  // says whether its target holds anything, its empty or lined document, and
-  // so draws the target's icon as a member's link does.
+  // That record shows the page's icon of any kind; a public page's link and
+  // the server's answer say whether its target holds anything, its empty or
+  // lined document.
   const filled = publicHref ? block.content.childPageHasContent : undefined;
-  const projected = typeof filled === "boolean";
+  const holds = typeof filled === "boolean" ? filled : resolved?.hasContent;
   const iconSource = workspacePage ?? {
     icon: typeof icon === "string" ? icon : "",
     iconType: (typeof iconType === "string" ? iconType : "none") as Page["iconType"],
     // A database's, with no page of the reader's list for it, by the database's mark.
     kind: target.kind === "database" || moved ? "database"
       : typeof block.content.childPageKind === "string" ? block.content.childPageKind : undefined,
-    ...(typeof filled === "boolean" ? { hasContent: filled } : {}),
+    ...(typeof holds === "boolean" ? { hasContent: holds } : {}),
   };
-  const drawsIcon = projected || !workspacePage && iconSource.kind === "database";
   const blockId = target.kind === "database" ? target.publicBlockId ?? resolved?.blockId : resolved?.blockId;
   // A database's link, and one to the page a full-page database left as it
   // turned inline, opens the database by its own address — alone where it is
@@ -206,7 +207,7 @@ function useLinkedPage(block: GraphBlock, adapter?: NativeEditorGraphAdapter, pa
   const namesTarget = Boolean(target.id || target.publicPageId);
   // Its title's custom emoji are drawn by the page's own spans, as Notion's (TitleWithCustomEmoji).
   const titled = target.kind === "comment" ? undefined : named;
-  return { pageId, namesTarget, title, titled, emoji, iconSource, projected, drawsIcon, workspacePage, href, onClick, readView, unavailable, copying, inTrash };
+  return { pageId, namesTarget, title, titled, emoji, iconSource, workspacePage, href, onClick, readView, unavailable, copying, inTrash };
 }
 
 function NoAccess() {
@@ -260,9 +261,9 @@ function ChildPageBlock({ adapter, block, pagesById }: { adapter?: NativeEditorG
     });
     for (const page of [menuPage, ...others]) {
       void pageMenu.onPageMetadataChange(page, { icon, iconType }, new AbortController().signal).then((result) => {
-        if (result === false) throw new Error("Icon change failed.");
-        if (typeof result === "object") context.onPageChange(result);
-      }).catch(() => context.onStatus?.(blockItemText("childPage.iconFailed"), "error"));
+        const landed = pageChangeLanded(result);
+        if (typeof landed === "object") context.onPageChange(landed);
+      }).catch((error: unknown) => sayPageChangeFailure((said, tone) => context.onStatus?.(said, tone), error, blockItemText("childPage.iconFailed")));
     }
   }
 
@@ -270,9 +271,9 @@ function ChildPageBlock({ adapter, block, pagesById }: { adapter?: NativeEditorG
     setRenaming(null);
     if (title === null || !menuPage || !context?.pageMenu || title === menuPage.title) return;
     void context.pageMenu.onPageMetadataChange(menuPage, { title }, new AbortController().signal).then((result) => {
-      if (result === false) throw new Error("Rename failed.");
-      if (typeof result === "object") context.onPageChange(result);
-    }).catch(() => context.onStatus?.(blockItemText("childPage.renameFailed"), "error"));
+      const landed = pageChangeLanded(result);
+      if (typeof landed === "object") context.onPageChange(landed);
+    }).catch((error: unknown) => sayPageChangeFailure((said, tone) => context.onStatus?.(said, tone), error, blockItemText("childPage.renameFailed")));
   }
   // A page of a copy still being made holds its line, as Notion's copy does,
   // and shows once made (usePageLinkTarget asks again meanwhile).
@@ -300,7 +301,7 @@ function ChildPageBlock({ adapter, block, pagesById }: { adapter?: NativeEditorG
       <span className={styles.childPageIcon}>
         <PageIconGlyph page={link.iconSource} size={20} fallback={database ? "database" : "file"} /></span>
       {renaming !== null ? (
-        <input className={styles.childPageRename} value={renaming} autoFocus aria-label={blockItemText("childPage.rename")}
+        <input className={styles.childPageRename} value={renaming} autoFocus aria-label={blockItemText("childPage.rename")} {...ownWords()}
           onFocus={(event) => event.currentTarget.select()} onChange={(event) => setRenaming(event.target.value)}
           onClick={(event) => event.stopPropagation()} onBlur={(event) => rename(event.currentTarget.value)}
           onKeyDown={(event) => {
@@ -308,7 +309,7 @@ function ChildPageBlock({ adapter, block, pagesById }: { adapter?: NativeEditorG
             if (fieldEnter(event)) event.currentTarget.blur();
             if (event.key === "Escape") rename(null);
           }} />
-      ) : <span className={styles.childPageTitle}><TitleWithCustomEmoji text={link.title} named={link.titled} workspaceId={adapter?.workspaceId} /></span>}
+      ) : <span className={styles.childPageTitle} {...ownWords()}><TitleWithCustomEmoji text={link.title} named={link.titled} workspaceId={adapter?.workspaceId} /></span>}
       {/* A sub-page in the trash says so after its name, as a link to a page
           does (Notion's, seen 2026-11-07: "🗑 휴지통에 있음"). */}
       {link.inTrash && renaming === null ? <TrashPill /> : null}
@@ -401,10 +402,13 @@ export function LinkToPageBlock({ adapter, block, pagesById }: { adapter?: Nativ
     {link.pageId ? <div className={styles.linkToPageRow}>
       <a className={styles.linkToPage} href={link.href} data-page-card="" data-page-id={link.pageId} onClick={link.onClick}
         onPointerEnter={link.readView} onFocus={link.readView}>
+        {/* A page the reader's list doesn't hold, a database's, draws its
+            icon or the document as any page's, as Notion's (seen 2026-11-30:
+            a row with no icon, the empty document with the link's arrow). */}
         <span className={styles.childPageIcon} data-link-arrow={wikiPage ? undefined : ""}>
           {linked ? <PageIconGlyph page={linked} size={20} /> : link.emoji ? <span data-emoji-glyph="">{link.emoji}</span>
-            : link.drawsIcon ? <PageIconGlyph page={link.iconSource} size={20} /> : "↗"}</span>
-        <span className={styles.linkToPageText}><span><TitleWithCustomEmoji text={link.title} named={link.titled} workspaceId={adapter?.workspaceId} /></span></span>
+            : <PageIconGlyph page={link.iconSource} size={20} />}</span>
+        <span className={styles.linkToPageText}><span {...ownWords()}><TitleWithCustomEmoji text={link.title} named={link.titled} workspaceId={adapter?.workspaceId} /></span></span>
         {link.inTrash ? <TrashPill /> : null}
       </a>
     </div> : null}

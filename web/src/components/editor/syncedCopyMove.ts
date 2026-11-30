@@ -1,7 +1,7 @@
 import type { ContentGraph, GraphBlock } from "@/contentGraph";
-import { i18next } from "@/i18n";
 import { blockTextsNow, showBlockTextAhead } from "@/lib/blockTextAhead";
 import { createBlockMoveService } from "@/lib/blockMoveService";
+import { keepBlockTexts, type KeptBlockTextsBack } from "@/lib/blockTextKept";
 import type { PageGraphStore } from "@/lib/pageGraphStore";
 import { holdRowsShown } from "@/lib/rowsShownAtPress";
 import { blockPlaces, blocksDrawn } from "./blockMoveHistory";
@@ -15,6 +15,7 @@ import {
 } from "./nativeEditorUndoOwner";
 import { choosePageBlocks } from "./pageUndo";
 import { syncedBlockSource } from "./syncedBlockModel";
+import { blockMoveRefusal } from "./turnedLinesBack";
 import {
   setSyncedCopyCrossing, syncedCopyCrossingNow, syncedOriginalShown, type SyncedCopyCrossing, type SyncedCopySide, type SyncedOriginalSide,
 } from "./syncedCopyPlaces";
@@ -75,19 +76,23 @@ function crossSyncedCopy(
   const scope = (page: SyncedCopySide) => `${page.workspaceId}/${page.pageId}/${session.user.id}`;
   const key = `synced-copy-move:${blockIds[0]}:${Date.now()}`;
   let there = false, handed = 0, held: { scope: string; key: string }[] = [];
+  // The lines' text each page gives up as they go, by page, kept for its undo once they are back (blockTextKept.ts).
+  const textAway = new Map<string, KeptBlockTextsBack | null>();
   const step = (own: { scope: string; key: string } | null) => async (ahead: boolean) => {
     if (ahead === there) return true;
     const [source, destination] = ahead ? [from, to] : [to, from];
     const spots = ahead ? forward : backward;
+    textAway.set(source.pageId, keepBlockTexts(source.collaborationDocument, blocksDrawn(source.graph, blockIds).map(({ id }) => id)));
     const shown = showCrossing(ahead ? stores : { from: stores.to, to: stores.from }, source, destination, blockIds, spots);
     // The caret or the choice goes with them at once, where they are shown.
     landNextFrame(destination, blockIds, caret);
     setSyncedCopyCrossing(true);
     try {
       await carry(source, destination, spots);
-    } catch {
+      await textAway.get(destination.pageId)?.();
+    } catch (error) {
       shown.refused();
-      adapter.moveContext?.onStatus?.(i18next.t("blockMoveToDialog:toast.moveFailed"), "error");
+      adapter.moveContext?.onStatus?.(blockMoveRefusal(error), "error");
       await Promise.all([source.graphSync?.reread(), destination.graphSync?.reread()]);
       return false;
     } finally { setSyncedCopyCrossing(false); }

@@ -77,13 +77,15 @@ export function searchLineQuery(query: string, line: string, title: string, plac
   const phraseIn = (phrase: string[], text: string) => searchKeywordsHeld({ phrases: [phrase], words: [] }, text);
   const wordIn = (word: string, text: string) => searchMarkRanges(text, word).length > 0;
   const phrasesHeld = keywords.phrases.map((phrase) => [title, place].some((text) => phraseIn(phrase, text)));
-  const wordsHeld = keywords.words.map((word) => searchTextHoldsWritten(title, word) || searchTitleHoldsStart(title, query, word) || wordIn(word, place));
-  const lineHoldsAll = keywords.phrases.every((phrase) => phraseIn(phrase, line)) && keywords.words.every((word) => wordIn(word, line));
+  // The words as typed: a word of letters and digits marks as one where its parts stand side by side.
+  const words = keywords.typed ?? [];
+  const wordsHeld = words.map((word) => searchTextHoldsWritten(title, word) || searchTitleHoldsStart(title, query, word) || wordIn(word, place));
+  const lineHoldsAll = keywords.phrases.every((phrase) => phraseIn(phrase, line)) && words.every((word) => wordIn(word, line));
   const markAll = lineHoldsAll && [...phrasesHeld, ...wordsHeld].some((held) => !held);
   return {
     query: [
       ...keywords.phrases.filter((_, index) => markAll || !phrasesHeld[index]).map((phrase) => `"${phrase.join(" ")}"`),
-      ...keywords.words.filter((_, index) => markAll || !wordsHeld[index]),
+      ...words.filter((_, index) => markAll || !wordsHeld[index]),
     ].join(" "),
     typedStart: searchTypedStart(query, title, place),
   };

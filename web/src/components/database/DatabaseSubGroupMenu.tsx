@@ -27,6 +27,7 @@ import { boardOptionGroupOrder } from "./optionGroupOrder";
 import {
   isTextGroupProperty, TABLE_DATE_GROUPINGS, tableDateGrouping, tableGroupSort, tableNumberGrouping, tableTextGrouping,
 } from "./tableGrouping";
+import { numberFormatForProperty } from "./numberFormat";
 import { GroupNumberRangeScreen } from "./GroupNumberRangeFields";
 import { activeDateLocale } from "@/lib/i18n";
 import styles from "./databaseSheet";
@@ -122,8 +123,8 @@ export function DatabaseSubGroupMenu({ activeView, properties, rows = [], pagesB
         onPick={(property) => { pick(property.id); setPicking(false); }} />
     );
   }
-  if (ranging && orderType === "number" && tableNumberGrouping(sub).range) {
-    return <GroupNumberRangeScreen grouping={tableNumberGrouping(sub)} onBack={() => setRanging(false)}
+  if (ranging && subGroup && orderType === "number" && tableNumberGrouping(sub).range) {
+    return <GroupNumberRangeScreen grouping={tableNumberGrouping(sub)} format={numberFormatForProperty(subGroup)} onBack={() => setRanging(false)}
       onChange={(range) => replace({ ...sub, numberGroupRange: range })} />;
   }
   const anyShown = settings.some(({ shown }) => shown);

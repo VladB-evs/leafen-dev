@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { placeAround, popoverPlacementStyle, usePopoverPlacement } from "@/lib/popoverPlacement";
-import { useTipPress } from "@/lib/tipTiming";
+import { mouseBringsTips, useTipPress } from "@/lib/tipTiming";
 import styles from "./PropertyDescriptionTip.module.css";
 
 /**
@@ -19,7 +19,7 @@ export function CardValueTip({ name, children }: { name: string; children: React
     undefined, { kind: "tooltip" });
   return (
     <span ref={own} style={{ display: "contents" }} onMouseEnter={(event) => {
-      if (!event.currentTarget.contains(event.target as Node)) return;
+      if (!event.currentTarget.contains(event.target as Node) || !mouseBringsTips()) return;
       const value = event.currentTarget.firstElementChild;
       if (value && name.trim()) setAnchor(value.getBoundingClientRect());
     }} onMouseLeave={() => setAnchor(null)}>

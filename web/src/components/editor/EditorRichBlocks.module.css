@@ -201,6 +201,17 @@
   opacity: 1;
   pointer-events: auto;
 }
+/* Unseen under a pointer that hasn't moved since the block came under it,
+   the group still takes a mouse's press, which shows it: Notion's opens a
+   diagram's large view on that first press (seen 2026-11-29 in Chrome 1440,
+   the page scrolled under a still pointer onto its expand tool), where Leafen's press
+   fell to the code under the group and put the caret there, and the view
+   opened only on a later press. A finger's tap still finds the code. */
+@media (hover: hover) and (pointer: fine) {
+  .codeBlock:hover .codeToolbar {
+    pointer-events: auto;
+  }
+}
 .editorSelectBackdrop {
   z-index: 73;
 }

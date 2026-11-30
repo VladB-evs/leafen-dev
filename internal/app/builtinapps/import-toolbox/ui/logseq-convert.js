@@ -322,7 +322,7 @@ class PageConverter {
             if (embed) mention(embed[1], "", marks, at, false);
             else if (blockEmbed && this.referenced.has(blockEmbed[1])) at.walk(this.referenced.get(blockEmbed[1]), marks);
             else at.add(found[0], marks);
-            this.lose(embed || blockEmbed ? this.labels.lossEmbed : this.labels.lossLogseqMacro, embed || blockEmbed ? this.labels.lossEmbedWhy : this.labels.lossLogseqMacroWhy);
+            this.lose(embed || blockEmbed ? this.labels.lossEmbed : this.labels.lossLogseqMacro.replace("{{open}}", "{{").replace("{{close}}", "}}"), embed || blockEmbed ? this.labels.lossEmbedWhy : this.labels.lossLogseqMacroWhy);
             return true;
           }
           case "wikiLabel": mention(found[2], found[1], marks, at, false); return true;

@@ -70,6 +70,22 @@
   border-color: var(--accent-blue);
   box-shadow: inset 0 0 0 1px var(--accent-blue);
 }
+/* A field whose day or time reads as none keeps its text on Notion's older
+   red: a 2px ring at its box's edge (its 1px line and 1px inside) on a 15%
+   wash, the pair's whole box with a time (Notion's, seen 2026-11-29 at 1440,
+   dark, dpr 2: 224×28, inline rgba(235,87,87,.15) under an inset 2px
+   rgb(235,87,87)); its tip stands by it (DateDraftTip). */
+.input[aria-invalid="true"],
+.pair:has(> .input[aria-invalid="true"]) {
+  border-color: var(--older-red);
+  box-shadow: inset 0 0 0 1px var(--older-red);
+  background: var(--date-field-refused-ground);
+}
+.pair .input[aria-invalid="true"] {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
 /* The month's head 25px high, 1px under the fields (a padding, which does
    not fold into the fields' margin), its weekdays right under it, as
    Notion's (seen 2026-11-11: fields 12..40, month 49..74, weekdays

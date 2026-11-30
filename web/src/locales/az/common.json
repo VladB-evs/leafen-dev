@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Bu müvəqqəti ünvandır: hər dəfə Leafen yenidən işə salındıqda (yeniləmədən sonra və ya bu kompüterin yaxud Docker-in yenidən başladılmasından sonra) və tunel söndürülüb yenidən açıldıqda dəyişir; bundan sonra ondan istifadə edən agentlər, telefonlar və linklər işləməyi dayandırır. Dəyişməyən ünvan üçün Parametrlər → Server → Xaricdən giriş bölməsində öz domeninizi, öz Cloudflare tunelinizi və ya Tailscale-i istifadə edin.",
   "serverBusy": "Server bunu etmək üçün çox məşğul idi. Bir azdan yenidən cəhd edin.",
   "retry": "Yenidən cəhd et",
   "actions": {
@@ -132,6 +133,7 @@
       "notGrantedAdd": "Siz hələ bu tətbiqi əlavə etməmisiniz. Onu tətbiqlər siyahısında özünüz əlavə edə bilərsiniz.",
       "notGrantedManager": "Siz hələ bu tətbiqdən istifadə edə bilən şəxslər sırasında deyilsiniz. Kimin istifadə edə biləcəyini Server → Tətbiqlər bölməsində seçin.",
       "otherOrganization": "Bu tətbiq sizin digər təşkilatınızda istifadə olunur, bu iş sahəsində deyil.",
+      "guest": "Siz burada qonaqsınız, ona görə tətbiqlərdən istifadə edə bilməzsiniz: tətbiqlər iş sahəsi üzvləri üçündür. Administrator sizi əvvəlcə iş sahəsinə üzv kimi əlavə edə bilər.",
       "openServerApps": "Server → Tətbiqləri aç",
       "browseApps": "Tətbiqlərə bax"
     },
@@ -291,7 +293,8 @@
       "createFailed": "Tətbiq parolu yaradıla bilmədi.",
       "revokeFailed": "Tətbiq parolu ləğv edilə bilmədi.",
       "limit": "Bir tətbiqin 20-yə qədər parolu ola bilər. İstifadə etmədiyinizi ləğv edin.",
-      "near": "Bu tətbiq üçün {{left}} parol daha yarada bilərsiniz (hər tətbiqdə maksimum {{limit}}). İstifadə etmədiklərinizi ləğv edin.",
+      "near_one": "Bu tətbiq üçün daha {{count}} parol yarada bilərsiniz (hər tətbiq üçün {{limit}} parola qədər). İstifadə etmədiyiniz parolları ləğv edin.",
+      "near_other": "Bu tətbiq üçün daha {{count}} parol yarada bilərsiniz (hər tətbiq üçün {{limit}} parola qədər). İstifadə etmədiyiniz parolları ləğv edin.",
       "full": "Bu tətbiq parol həddinə çatıb (hər tətbiqdə maksimum {{limit}}). Yenisini yaratmazdan əvvəl istifadə etmədiyinizi ləğv edin.",
       "stored": "Bu tətbiq vasitəsilə saxladığınız fayllar: {{used}}",
       "storedOf": "Bu tətbiq vasitəsilə saxladığınız fayllar: {{used}} / {{limit}}"
@@ -303,7 +306,8 @@
       "myZone": "saat qurşağınız",
       "failed": "Cədvəl dəyişdirilə bilmədi.",
       "cron": {
-        "minutes": "hər {{count}} dəqiqədə bir",
+        "minutes_one": "hər {{count}} dəqiqədə",
+        "minutes_other": "hər {{count}} dəqiqədə",
         "hourly": "hər saat :{{minute}}",
         "daily": "hər gün {{time}}",
         "weekdays": "iş günləri {{time}}",
@@ -322,6 +326,7 @@
     "busy": "Server məşğul olduğu üçün tətbiq açılmadı. Bir azdan yenidən cəhd edin.",
     "mark": "Tətbiq",
     "actionDone": "“{{name}}” icra edildi ({{app}})",
+    "actionGoesOn": "“{{name}}” {{app}} tətbiqində davam etdirin",
     "actionRunning": "“{{name}}” icra olunur…",
     "actionRunningDismiss": "Bağla",
     "stopped": "Bu tətbiq hazırda dayandırılıb. Onu yalnız administrator yenidən işə sala bilər.",
@@ -339,6 +344,8 @@
     "closeUnsavedDetail": "Son yadda saxlamadan bəri burada edilən dəyişikliklər itiriləcək.",
     "closeWithoutSaving": "Yadda saxlamadan bağlayın",
     "editingEnded": "Bu səhifəni artıq redaktə edə bilməzsiniz, ona görə burada edilən dəyişikliklər yadda saxlanmayacaq.",
+    "pageLocked": "Bu səhifə kilidlidir, ona görə buradakı dəyişikliklər yadda saxlanmayacaq. Redaktə etmək üçün səhifənin yuxarısındakı “Kilidli” bölməsindən kilidini açın.",
+    "pageLockedKept": "Bu səhifə kilidli idi, ona görə dəyişiklikləriniz yadda saxlanmadı. Səhifənin yuxarısındakı “Kilidli” bölməsindən kilidini açıb yenidən yadda saxlayın və ya yadda saxlamağa çalışdığınız məzmunu endirin.",
     "appGone": "Bu tətbiq serverdən silinib, ona görə buradakı dəyişiklikləri saxlamaq mümkün deyil. Onları fayl kimi endirmək üçün tətbiqdə saxlayın.",
     "appGoneKept": "Bu tətbiq serverdən silinib, ona görə buradakı dəyişiklikləri saxlamaq mümkün deyil. Saxlamağa çalışdığınızı fayl kimi endirə bilərsiniz.",
     "downloadEdits": "Fayl kimi endir",
@@ -399,12 +406,14 @@
     "url": "http:// və ya https:// ilə başlayan tam URL daxil edin.",
     "atLeast": "{{min}} və ya daha çox daxil edin.",
     "atMost": "{{max}} və ya daha az daxil edin.",
-    "tooShort": "Ən azı {{count}} simvol daxil edin.",
+    "tooShort_one": "Ən azı {{count}} simvol daxil edin.",
+    "tooShort_other": "Ən azı {{count}} simvol daxil edin.",
     "check": "Daxil etdiklərinizi yoxlayın."
   },
   "dontAskAgain": "Bir daha soruşmayın",
   "listNames": {
     "two": "{{first}} və {{second}}",
-    "more": "{{first}} və digər {{others}}"
+    "more_one": "{{first}} və daha {{count}} nəfər",
+    "more_other": "{{first}} və daha {{count}} nəfər"
   }
 }

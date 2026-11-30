@@ -53,7 +53,7 @@ func leafenMCPSearchWorkspaces(app core.App, authority mcpAuthority, input mcpSe
 	}
 	if len(named) == 0 && (strings.TrimSpace(input.WorkspaceID) != "" || strings.TrimSpace(input.TeamspaceID) != "" || len(authority.WorkspaceIDs) <= 1) {
 		authorization, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
-			WorkspaceID: input.WorkspaceID, TeamspaceID: input.TeamspaceID, AllowImplicit: input.AllowImplicitScope,
+			WorkspaceID: input.WorkspaceID, TeamspaceID: input.TeamspaceID, AllowImplicit: input.AllowImplicitScope, PageChecked: true,
 		}, permissionWorkspaceRead)
 		if err != nil {
 			return nil, err
@@ -65,7 +65,7 @@ func leafenMCPSearchWorkspaces(app core.App, authority mcpAuthority, input mcpSe
 	}
 	asked := make([]workspaceAuthorization, 0, len(named))
 	for _, id := range named {
-		authorization, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: id}, permissionWorkspaceRead)
+		authorization, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: id, PageChecked: true}, permissionWorkspaceRead)
 		if err != nil {
 			return nil, err
 		}
@@ -77,11 +77,12 @@ func leafenMCPSearchWorkspaces(app core.App, authority mcpAuthority, input mcpSe
 // mcpSearchEveryWorkspace is every workspace the connection reaches that it
 // may search, those its person used last first: one its person no longer
 // reads, or whose administrators haven't approved this kind of connection,
-// is left out.
+// is left out. A guest's place is searched as the guest's screen searches
+// it, each result judged as the person (PageChecked).
 func mcpSearchEveryWorkspace(app core.App, authority mcpAuthority) ([]workspaceAuthorization, error) {
 	every := []workspaceAuthorization{}
 	for _, id := range authority.WorkspaceIDs {
-		authorization, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: id}, permissionWorkspaceRead)
+		authorization, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: id, PageChecked: true}, permissionWorkspaceRead)
 		if errors.Is(err, errMCPScopeDenied) || errors.Is(err, errMCPClientNotApproved) {
 			continue
 		}

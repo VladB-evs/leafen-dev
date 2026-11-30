@@ -29,6 +29,8 @@ type webdavBackupStore struct {
 	client   *http.Client
 	ctx      context.Context
 	folders  knownFolders
+	// The folders being made now (scheduled_backup_webdav_locked.go).
+	making foldersMaking
 }
 
 const (
@@ -117,6 +119,9 @@ func (store *webdavBackupStore) send(method, relative string, collection bool, b
 		return nil, webdavBackupAnswered(method, response, errWebDAVBackupNoSpace)
 	case http.StatusNotFound:
 		return nil, webdavBackupAnswered(method, response, fs.ErrNotExist)
+	case http.StatusLocked:
+		// Asked again while another request holds the path (whileLocked).
+		return nil, webdavBackupLocked{webdavBackupStatusError(method, response)}
 	}
 	return response, nil
 }
@@ -185,30 +190,50 @@ func (store *webdavBackupStore) MakeDir(relative string) error {
 		if current == "" || store.folders.has(current) {
 			continue
 		}
-		entry, err := store.Stat(current)
-		if err == nil && entry.Dir {
-			store.folders.add(current)
-			continue
-		}
-		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		// One MKCOL a path at a time within the store; one answered 423 is
+		// another request making it now, found there once it ends.
+		if err := store.making.once(current, func() error {
+			return store.whileLocked(func() error { return store.makeFolder(current) })
+		}); err != nil {
 			return err
 		}
-		response, err := store.request("MKCOL", current, true, nil, nil)
-		if err != nil {
-			return err
-		}
-		// 405: it exists already, as another request made it meanwhile.
-		if response.StatusCode != http.StatusCreated && response.StatusCode != http.StatusMethodNotAllowed &&
-			response.StatusCode != http.StatusOK {
-			return webdavBackupStatusError("MKCOL", response)
-		}
-		response.Body.Close()
-		store.folders.add(current)
 	}
 	return nil
 }
 
-// Create spools the file as it is written and uploads it whole on Close.
+// makeFolder makes one folder whose parent is there, unless it is there.
+func (store *webdavBackupStore) makeFolder(current string) error {
+	if store.folders.has(current) {
+		return nil
+	}
+	entry, err := store.Stat(current)
+	if err == nil && entry.Dir {
+		store.folders.add(current)
+		return nil
+	}
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	response, err := store.request("MKCOL", current, true, nil, nil)
+	if err != nil {
+		return err
+	}
+	// 405: it exists already, as another request made it meanwhile.
+	if response.StatusCode != http.StatusCreated && response.StatusCode != http.StatusMethodNotAllowed &&
+		response.StatusCode != http.StatusOK {
+		return webdavBackupStatusError("MKCOL", response)
+	}
+	response.Body.Close()
+	store.folders.add(current)
+	return nil
+}
+
+// Create spools the file as it is written and uploads it whole on Close,
+// where none is there yet (If-None-Match). A server that keeps no
+// If-None-Match (golang.org/x/net/webdav) lets two making the same file at
+// once both make it, the later one's whole: nothing claims a place by
+// Create — a replica's owner is claimed by writing it, waiting and reading
+// it back (replica_session.go), which holds on any server.
 func (store *webdavBackupStore) Create(relative string) (io.WriteCloser, error) {
 	if _, err := store.Stat(relative); err == nil {
 		return nil, fs.ErrExist
@@ -246,26 +271,37 @@ func (writer *webdavBackupWriter) Close() error {
 	return writer.store.put(writer.relative, writer.file, length, true)
 }
 
-// put uploads a whole file; a new one only where none is there yet.
-func (store *webdavBackupStore) put(relative string, body io.Reader, length int64, create bool) error {
+// put uploads a whole file; a new one only where none is there yet. It is
+// sent from its start each time it is asked again (whileLocked), a spooled
+// file kept open for that: the client closes a body it can.
+func (store *webdavBackupStore) put(relative string, body io.ReadSeeker, length int64, create bool) error {
 	headers := map[string]string{"Content-Type": "application/octet-stream"}
 	if create {
 		headers["If-None-Match"] = "*"
 	}
-	response, err := store.send(http.MethodPut, relative, false, body, length, headers)
-	if err != nil {
-		return err
+	var sent io.Reader = body
+	if _, closes := body.(io.Closer); closes {
+		sent = struct{ io.Reader }{body}
 	}
-	if response.StatusCode == http.StatusPreconditionFailed {
+	return store.whileLocked(func() error {
+		if _, err := body.Seek(0, io.SeekStart); err != nil {
+			return err
+		}
+		response, err := store.send(http.MethodPut, relative, false, sent, length, headers)
+		if err != nil {
+			return err
+		}
+		if response.StatusCode == http.StatusPreconditionFailed {
+			response.Body.Close()
+			return fs.ErrExist
+		}
+		if response.StatusCode != http.StatusCreated && response.StatusCode != http.StatusNoContent &&
+			response.StatusCode != http.StatusOK {
+			return webdavBackupStatusError("PUT", response)
+		}
 		response.Body.Close()
-		return fs.ErrExist
-	}
-	if response.StatusCode != http.StatusCreated && response.StatusCode != http.StatusNoContent &&
-		response.StatusCode != http.StatusOK {
-		return webdavBackupStatusError("PUT", response)
-	}
-	response.Body.Close()
-	return nil
+		return nil
+	})
 }
 
 func (store *webdavBackupStore) Open(relative string) (io.ReadCloser, error) {
@@ -298,6 +334,10 @@ func (store *webdavBackupStore) Stat(relative string) (scheduledBackupStoreEntry
 }
 
 func (store *webdavBackupStore) Rename(from, to string) error {
+	return store.whileLocked(func() error { return store.rename(from, to) })
+}
+
+func (store *webdavBackupStore) rename(from, to string) error {
 	if scheduledBackupStoreExists(store, to) {
 		return fs.ErrExist
 	}
@@ -361,6 +401,10 @@ func (store *webdavBackupStore) List(relative string) ([]scheduledBackupStoreEnt
 }
 
 func (store *webdavBackupStore) RemoveAll(relative string) error {
+	return store.whileLocked(func() error { return store.removeAll(relative) })
+}
+
+func (store *webdavBackupStore) removeAll(relative string) error {
 	entry, err := store.Stat(relative)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil

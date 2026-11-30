@@ -1,6 +1,7 @@
 package app
 
 import (
+	"slices"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -34,22 +35,32 @@ const userKeyReachesSomeMessage = "This key reaches only some of your workspaces
 // refused what only such a key does). A change that couldn't be made is
 // written to the log, and the key works with the workspaces it has.
 func keepUserKeyReachingAll(app core.App, connectionID, ownerID string) {
-	changes := []struct {
-		WorkspaceID string `db:"workspace_id"`
-		Gained      bool   `db:"gained"`
-	}{}
-	if err := app.DB().NewQuery(`
-		SELECT [[person]].[[id]] AS [[workspace_id]], 1 AS [[gained]] FROM (` + userKeyPersonWorkspacesSQL + `) [[person]]
-		WHERE [[person]].[[id]] NOT IN (
-			SELECT [[workspace_id]] FROM {{` + mcpConnectionWorkspacesTable + `}} WHERE [[connection_id]] = {:connection})
-		UNION ALL
-		SELECT [[named]].[[workspace_id]], 0 FROM {{` + mcpConnectionWorkspacesTable + `}} [[named]]
-		WHERE [[named]].[[connection_id]] = {:connection}
-			AND [[named]].[[workspace_id]] NOT IN (SELECT [[id]] FROM (` + userKeyPersonWorkspacesSQL + `))
-	`).Bind(dbx.Params{"person": ownerID, "active": organizationMemberStatusActive, "connection": connectionID}).
-		All(&changes); err != nil {
+	type change struct {
+		WorkspaceID string
+		Gained      bool
+	}
+	reach, err := userKeyPersonWorkspaces(app, ownerID)
+	named := []string{}
+	if err == nil {
+		err = app.DB().NewQuery(`SELECT [[workspace_id]] FROM {{` + mcpConnectionWorkspacesTable + `}} WHERE [[connection_id]] = {:connection}`).
+			Bind(dbx.Params{"connection": connectionID}).Column(&named)
+	}
+	if err != nil {
 		app.Logger().Warn("leafen key's workspaces unread", "connection", connectionID, "error", err)
 		return
+	}
+	// The person's workspaces, a guest's ones their agent reaches among them
+	// (userKeyPersonWorkspaces), against the ones the key names.
+	changes := []change{}
+	for _, workspaceID := range reach {
+		if !slices.Contains(named, workspaceID) {
+			changes = append(changes, change{WorkspaceID: workspaceID, Gained: true})
+		}
+	}
+	for _, workspaceID := range named {
+		if !slices.Contains(reach, workspaceID) {
+			changes = append(changes, change{WorkspaceID: workspaceID})
+		}
 	}
 	now := time.Now().UnixMilli()
 	for _, change := range changes {
@@ -63,8 +74,10 @@ func keepUserKeyReachingAll(app core.App, connectionID, ownerID string) {
 					WHERE [[id]] = {:connection} AND [[revoked_at]] = 0 AND [[all_workspaces]] = 1)
 			`).Bind(params).Execute()
 		} else if _, denied := authorizeWorkspace(app, ownerID, change.WorkspaceID, permissionWorkspaceRead); isPermissionDenied(denied) {
-			// One they still read outside the ones they choose from (a guest's
-			// place, an import's staging) it keeps.
+			// One they still read as a member outside the ones they choose
+			// from (an import's staging) it keeps; a guest's place their agent
+			// no longer reaches (its organization turned guests' agents off, or
+			// nothing there is shared with them now) it lets go.
 			_, err = app.DB().NewQuery(`
 				DELETE FROM {{` + mcpConnectionWorkspacesTable + `}}
 				WHERE [[connection_id]] = {:connection} AND [[workspace_id]] = {:workspace}

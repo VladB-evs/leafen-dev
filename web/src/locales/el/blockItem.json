@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Δεν είναι δυνατή η μετακίνηση μπλοκ εδώ",
   "copyViewLink": "Αντιγραφή συνδέσμου προβολής",
   "deletedBlock": "1 μπλοκ διαγράφηκε",
-  "deletedBlocks": "{{count}} μπλοκ διαγράφηκαν",
+  "deletedBlocks_one": "{{count}} μπλοκ διαγράφηκε",
+  "deletedBlocks_other": "{{count}} μπλοκ διαγράφηκαν",
   "duplicateView": "Δημιουργία αντιγράφου προβολής",
   "editIcon": "Επεξεργασία εικονιδίου",
   "editLayout": "Επεξεργασία διάταξης",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Λεζάντα εικόνας",
     "closePreview": "Κλείσιμο προεπισκόπησης εικόνας",
+    "closeKey": "Esc",
     "editLink": "Επεξεργασία συνδέσμου",
     "invalidLink": "Επικολλήστε έναν έγκυρο σύνδεσμο εικόνας.",
     "preview": "Προεπισκόπηση εικόνας",
@@ -164,7 +166,11 @@
     "cropFailed": "Δεν ήταν δυνατή η περικοπή της εικόνας. Η τρέχουσα εικόνα διατηρείται.",
     "loadFailed": "Η φόρτωση της εικόνας απέτυχε.",
     "notFound": "Το αρχείο εικόνας λείπει.",
-    "failedAt": "{{host}} (Σφάλμα {{status}})"
+    "failedAt": "{{host}} (Σφάλμα {{status}})",
+    "back": "Πίσω",
+    "next": "Επόμενο",
+    "place_one": "{{position}} από {{count}}",
+    "place_other": "{{position}} από {{count}}"
   },
   "media": {
     "audioCaption": "Λεζάντα ήχου",
@@ -219,6 +225,7 @@
     "openNamedInApp": "Άνοιγμα {{fileName}} στο {{app}}",
     "previewNamed": "Προεπισκόπηση {{fileName}}",
     "previewDownload": "Λήψη",
+    "previewDownloadDocument": "Λήψη αρχείου",
     "previewFailed": "Δεν είναι δυνατή η προεπισκόπηση αυτού του εγγράφου εδώ. Κάντε λήψη για να το ανοίξετε.",
     "previewUnavailable": "Δεν είναι δυνατή η φόρτωση της προεπισκόπησης",
     "previewUnavailableReason": "Αυτό το αρχείο δεν φορτώθηκε λόγω σφάλματος.",
@@ -228,6 +235,7 @@
     "previewAdded": "Προστέθηκε στη σελίδα",
     "previewAddFailed": "Δεν ήταν δυνατή η προσθήκη σε αυτή τη σελίδα",
     "previewAddNoAccess": "Δεν ήταν δυνατή η προσθήκη: δεν μπορείτε να επεξεργαστείτε αυτή τη σελίδα",
+    "previewAddLocked": "Δεν ήταν δυνατή η προσθήκη: αυτή η σελίδα είναι κλειδωμένη. Ξεκλειδώστε την πρώτα από την επιλογή «Κλειδωμένη» στο επάνω μέρος της σελίδας.",
     "previewCurrentPage": "Τρέχουσα σελίδα",
     "previewNoPages": "Κανένα αποτέλεσμα",
     "previewNewPrivatePage": "Νέα ιδιωτική σελίδα",

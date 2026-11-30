@@ -4,6 +4,7 @@
   "roleDescription": "ramani",
   "zoomIn": "Kuza",
   "zoomOut": "Punguza",
-  "pinLimit": "Inaonyesha maeneo {{shown}} ya kwanza kati ya {{count}}",
+  "pinLimit_one": "Inaonyesha eneo {{shown}} la kwanza kati ya {{count}}",
+  "pinLimit_other": "Inaonyesha maeneo {{shown}} ya kwanza kati ya {{count}}",
   "naturalEarth": "Natural Earth"
 }

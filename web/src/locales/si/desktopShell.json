@@ -1,0 +1,147 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Leafen ගැන",
+      "preferences": "මනාප…",
+      "restartToUpdate": "යාවත්කාලීනය යෙදීමට නැවත අරඹන්න",
+      "checkForUpdates": "යාවත්කාලීන සඳහා පරීක්ෂා කරන්න…",
+      "downloadingUpdate": "යාවත්කාලීනය බාගනිමින් ({{percent}}%)",
+      "services": "සේවා",
+      "hide": "Leafen සඟවන්න",
+      "hideOthers": "අනෙක්වා සඟවන්න",
+      "showAll": "සියල්ල පෙන්වන්න",
+      "quitWithoutSavingTabs": "ටැබ් සුරකින්නේ නැතිව ඉවත් වන්න",
+      "quit": "ඉවත් වන්න",
+      "exitWithoutSavingTabs": "ටැබ් සුරකින්නේ නැතිව පිටවන්න",
+      "exit": "පිටවන්න"
+    },
+    "file": {
+      "title": "ගොනුව",
+      "newTab": "නව ටැබය",
+      "newWindow": "නව කවුළුව",
+      "reopenClosedTab": "අවසන් වරට වැසූ ටැබය නැවත විවෘත කරන්න",
+      "closeTab": "ටැබය වසන්න",
+      "print": "මුද්‍රණය…"
+    },
+    "edit": {
+      "title": "සංස්කරණය",
+      "undo": "අහෝසි කරන්න",
+      "redo": "නැවත කරන්න",
+      "cut": "කපන්න",
+      "copy": "පිටපත් කරන්න",
+      "copyPageLink": "වත්මන් පිටුවට සබැඳිය පිටපත් කරන්න",
+      "copyPageName": "වත්මන් පිටුවේ නම පිටපත් කරන්න",
+      "paste": "අලවන්න",
+      "pasteAndMatchStyle": "අලවා ශෛලිය ගලපන්න",
+      "selectAll": "සියල්ල තෝරන්න",
+      "speech": "කථනය",
+      "startSpeaking": "කථනය ආරම්භ කරන්න",
+      "stopSpeaking": "කථනය නවත්වන්න"
+    },
+    "view": {
+      "title": "දසුන",
+      "reload": "නැවත පූරණය කරන්න",
+      "forceReload": "බලෙන් නැවත පූරණය කරන්න",
+      "developerTools": "සංවර්ධක මෙවලම් මාරු කරන්න",
+      "sidebar": "පැති තීරුව පෙන්වන්න/සඟවන්න",
+      "zoomIn": "විශාල කරන්න",
+      "zoomOut": "කුඩා කරන්න",
+      "actualSize": "සැබෑ ප්‍රමාණය",
+      "fullScreen": "සම්පූර්ණ තිරය මාරු කරන්න"
+    },
+    "history": {
+      "title": "ඉතිහාසය",
+      "back": "ආපසු",
+      "forward": "ඉදිරියට"
+    },
+    "window": {
+      "title": "කවුළුව",
+      "minimize": "අවම කරන්න",
+      "zoom": "විශාල/කුඩා කරන්න",
+      "maximize": "උපරිම කරන්න",
+      "previousTab": "පෙර ටැබය පෙන්වන්න",
+      "nextTab": "ඊළඟ ටැබය පෙන්වන්න",
+      "bringAllToFront": "සියල්ල ඉදිරියට ගෙනෙන්න"
+    },
+    "help": {
+      "title": "උදව්",
+      "troubleshooting": "ගැටලු නිරාකරණය",
+      "showLogsInFinder": "Finder හි ලොග් පෙන්වන්න",
+      "showLogsInExplorer": "Explorer හි ලොග් පෙන්වන්න",
+      "openConsole": "කොන්සෝලය විවෘත කරන්න",
+      "documentation": "උදව් සහ ප්‍රලේඛන විවෘත කරන්න",
+      "whatsNewMac": "macOS සඳහා Leafen හි අලුත් දේ විවෘත කරන්න",
+      "whatsNewWindows": "Windows සඳහා Leafen හි අලුත් දේවල් විවෘත කරන්න"
+    }
+  },
+  "update": {
+    "noConnection": "යාවත්කාලීන සේවාදායකයට ළඟා විය නොහැක. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර, ටික වේලාවකින් නැවත උත්සාහ කරන්න.",
+    "latest": "මෙම Leafen පිටපත නවතම අනුවාදයයි.",
+    "downloading": "වඩා නව Leafen අනුවාදයක් පසුබිමෙන් බාගනිමින් පවතී. එය සූදානම් වූ පසු, එයට නැවත ආරම්භ කිරීමේ විකල්පය යෙදුම් මෙනුවෙන් ලබා දෙයි.",
+    "available": "Leafen හි නව අනුවාදයක් ලබා ගත හැකිය. එය Microsoft Store වෙතින් යාවත්කාලීන කරන්න, නැතහොත් නව zip බාගන්න.",
+    "openDownloadPage": "බාගැනීමේ පිටුව විවෘත කරන්නද?"
+  },
+  "tray": {
+    "serving": "මෙම වැඩබිම සේවා කරමින්",
+    "toggleCommandSearch": "විධාන සෙවුම මාරු කරන්න",
+    "changeCommandSearchKey": "විධාන සෙවුම් කෙටිමග වෙනස් කරන්න",
+    "menuBarIcon": "මෙනු තීරුවේ Leafen පෙන්වන්න",
+    "quit": "Leafen වෙතින් ඉවත් වන්න",
+    "launch": "මනාප විවෘත කරන්න",
+    "openAtLogin": "පිවිසීමේදී Leafen විවෘත කරන්න",
+    "quickSearch": "ඉක්මන් සෙවුම සක්‍රිය කරන්න",
+    "keepInBackground": "පසුබිමේ තබා ගන්න",
+    "showImmediately": "වහාම පෙන්වන්න"
+  },
+  "tabs": {
+    "newTab": "නව ටැබය",
+    "back": "ආපසු",
+    "forward": "ඉදිරියට",
+    "openSidebar": "පැති තීරුව විවෘත කරන්න",
+    "closeSidebar": "පැති තීරුව වසන්න",
+    "closeTab": "{{title}} ටැබය වසන්න",
+    "untitled": "ටැබය",
+    "appMenu": "යෙදුම් මෙනුව",
+    "inbox": "එන ලිපි",
+    "compose": "නව",
+    "untitledGroup": "නම නැති කණ්ඩායම",
+    "groupHead_one": "{{name}}, ටැබ {{count}}ක්",
+    "groupHead_other": "{{name}}, ටැබ {{count}}ක්",
+    "expandGroup": "{{name}} දිගහරින්න",
+    "collapseGroup": "{{name}} හකුළන්න"
+  },
+  "caption": {
+    "minimize": "කුඩා කරන්න",
+    "maximize": "විශාල කරන්න",
+    "restore": "ප්‍රතිසාධනය කරන්න",
+    "close": "වසන්න"
+  },
+  "text": {
+    "addToDictionary": "ශබ්දකෝෂයට එක් කරන්න",
+    "disableSpellCheck": "අක්ෂර වින්‍යාස පරීක්ෂාව අක්‍රීය කරන්න",
+    "enableSpellCheck": "අක්ෂර වින්‍යාස පරීක්ෂාව සක්‍රීය කරන්න",
+    "openLinkInNewTab": "සබැඳිය නව ටැබයක විවෘත කරන්න",
+    "openLinkInNewWindow": "සබැඳිය නව කවුළුවක විවෘත කරන්න",
+    "openLinkInBrowser": "සබැඳිය බ්‍රව්සරයේ විවෘත කරන්න",
+    "copyEmail": "විද්‍යුත් තැපැල් ලිපිනය පිටපත් කරන්න",
+    "copyLink": "සබැඳිය පිටපත් කරන්න",
+    "copyImage": "රූපය පිටපත් කරන්න",
+    "copyImageAddress": "රූප ලිපිනය පිටපත් කරන්න",
+    "lookUp": "“{{text}}” සොයන්න",
+    "searchWithGoogle": "Google සමඟ සොයන්න"
+  },
+  "panel": {
+    "imageFiles": "රූප ගොනු",
+    "audioFiles": "ශ්‍රව්‍ය ගොනු",
+    "videoFiles": "වීඩියෝ ගොනු",
+    "customFiles": "අභිරුචි ගොනු",
+    "extensionFile": "{{kind}} ගොනුව (.{{extension}})",
+    "format": "ආකෘතිය:",
+    "allFiles": "සියලුම ගොනු"
+  },
+  "fatal": {
+    "windowFailed": "Leafen හට එහි කවුළුව විවෘත කළ නොහැකි විය: {{error}}",
+    "webviewMissing": "Leafen ට තම කවුළුව විවෘත කිරීමට Microsoft Edge WebView2 Runtime අවශ්‍යයි. එය ලබා දෙන පිටුව විවෘත කිරීමට OK තෝරන්න, එය ස්ථාපනය කර නැවත Leafen විවෘත කරන්න."
+  }
+}

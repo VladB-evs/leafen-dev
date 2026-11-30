@@ -12,6 +12,7 @@ import { teamspacePrivilegedQuestion } from "./teamspacePrivilegedQuestion";
 import type { TeamspaceDialogController } from "./useTeamspaceDialog";
 import styles from "./TeamspaceMembers.module.css";
 import { ReadFailed } from "@/components/ReadFailed";
+import { nameInitial } from "@/lib/nameInitial";
 
 /**
  * A teamspace's members, as Notion's "멤버" tab (seen 2026-10-06): a search,
@@ -110,7 +111,7 @@ export function TeamspaceMembersView({ controller, initialInvite = false, onLeav
               <span className={styles.person} role="cell">
                 {member.principalType === "user"
                   ? <PersonAvatar className={styles.avatar} userId={member.principalId} name={label} size={32} />
-                  : <span className={styles.avatar} aria-hidden="true">{label.trim().slice(0, 1).toUpperCase() || "?"}</span>}
+                  : <span className={styles.avatar} aria-hidden="true">{nameInitial(label)}</span>}
                 <span className={styles.personText}>
                   <span className={styles.personName}>
                     <span className={styles.personLabel}>

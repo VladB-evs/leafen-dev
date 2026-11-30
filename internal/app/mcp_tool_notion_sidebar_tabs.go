@@ -241,12 +241,12 @@ var notionMCPSidebarSectionCatalog = []notionMCPSidebarCatalogEntry{
 	{ID: sidebarSectionPrivate, Description: "The person's private pages.", Examples: []any{"private"}},
 	{ID: sidebarSectionRecents, Description: "Recently visited pages.", Examples: []any{"recents"}},
 	{ID: sidebarSectionDeveloper, Description: "Developer tools and links.", Examples: []any{"developer"}},
-	{ID: notionMCPViewSection, Description: "Rows from a database view. Use the object form with a viewUrl, and optionally itemLimit (5, 10, 15, 20, 50 or 100), customName, hidePageIcon, openIn and templateUrl. The sidebar holds up to 10.",
+	{ID: notionMCPViewSection, Description: "Rows from a database view. Use the object form with a viewUrl, and optionally itemLimit (5, 10, 15 or 20 rows; more lists 20), customName, hidePageIcon, openIn and templateUrl. The sidebar holds up to 10.",
 		Examples: []any{map[string]any{"type": notionMCPViewSection, "viewUrl": "view://<view-id>", "itemLimit": 5}}},
 }
 
 var notionMCPSidebarShortcutCatalog = []notionMCPSidebarCatalogEntry{
-	{ID: "new_page", Description: "Make a new page: the string form at the top of the private pages, or the object form in a page (pageUrl) or a database (dataSourceUrl, with viewId and templateUrl), with a label and openIn.",
+	{ID: "new_page", Description: "Make a new page: the string form at the end of the private pages, or the object form in a page (pageUrl) or a database (dataSourceUrl, with viewId and templateUrl), with a label and openIn.",
 		Examples: []any{"new_page", map[string]any{"type": "new_page", "dataSourceUrl": "collection://<data-source-id>", "label": "New task"},
 			map[string]any{"type": "new_page", "pageUrl": "<page address>", "openIn": "side_peek"}}},
 	{ID: "page_link", Description: "Open a page or database. Use the object form with its pageUrl.",

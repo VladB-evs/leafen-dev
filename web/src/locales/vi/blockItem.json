@@ -4,7 +4,7 @@
   "cantMoveBlockHere": "Không thể di chuyển thành phần nội dung đến đây",
   "copyViewLink": "Sao chép liên kết đến chế độ xem",
   "deletedBlock": "Đã xóa 1 thành phần nội dung",
-  "deletedBlocks": "Đã xóa {{count}} thành phần nội dung",
+  "deletedBlocks_other": "Đã xóa {{count}} thành phần nội dung",
   "duplicateView": "Nhân bản chế độ xem",
   "editIcon": "Chỉnh sửa biểu tượng",
   "editLayout": "Chỉnh sửa bố cục",
@@ -128,6 +128,7 @@
   "image": {
     "caption": "Chú thích hình ảnh",
     "closePreview": "Đóng bản xem trước hình ảnh",
+    "closeKey": "esc",
     "editLink": "Chỉnh sửa liên kết",
     "invalidLink": "Dán liên kết hình ảnh hợp lệ.",
     "preview": "Bản xem trước hình ảnh",
@@ -160,7 +161,10 @@
     "cropFailed": "Không thể cắt hình ảnh. Hình ảnh hiện tại được giữ nguyên.",
     "loadFailed": "Không thể tải hình ảnh.",
     "notFound": "Không tìm thấy tệp hình ảnh.",
-    "failedAt": "{{host}} (Lỗi {{status}})"
+    "failedAt": "{{host}} (Lỗi {{status}})",
+    "back": "Quay lại",
+    "next": "Tiếp theo",
+    "place_other": "{{position}}/{{count}}"
   },
   "media": {
     "audioCaption": "Chú thích âm thanh",
@@ -215,6 +219,7 @@
     "openNamedInApp": "Mở {{fileName}} trong {{app}}",
     "previewNamed": "Xem trước {{fileName}}",
     "previewDownload": "Tải xuống",
+    "previewDownloadDocument": "Tải tệp xuống",
     "previewFailed": "Không thể xem trước tài liệu này tại đây. Hãy tải xuống để mở.",
     "previewUnavailable": "Không thể tải bản xem trước",
     "previewUnavailableReason": "Tệp này không tải được do xảy ra lỗi.",
@@ -224,6 +229,7 @@
     "previewAdded": "Đã thêm vào trang",
     "previewAddFailed": "Không thể thêm vào trang đó",
     "previewAddNoAccess": "Không thể thêm vì bạn không có quyền chỉnh sửa trang đó.",
+    "previewAddLocked": "Không thể thêm: trang đó đã bị khóa. Hãy mở khóa từ “Đã khóa” ở đầu trang trước.",
     "previewCurrentPage": "Trang hiện tại",
     "previewNoPages": "Không có kết quả",
     "previewNewPrivatePage": "Trang riêng tư mới",

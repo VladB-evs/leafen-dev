@@ -10,19 +10,17 @@ import (
 
 // A page's or a database row's own reactions travel in a workspace archive
 // with the page or the row, as a comment's travel with the comment: each
-// person's emoji in the order used, the person kept by ID. They come back
-// as the archive's other references to people and emoji do
-// (workspaceImportArchiveReactions).
+// emoji's people in the order they reacted, the emoji in their places, the
+// person kept by ID. They come back as the archive's other references to
+// people and emoji do (workspaceImportArchiveReactions).
 
 // workspaceExportPageReactionsPatch is a JSON patch for a page's or a row's
 // archive value that adds its reactions, and nothing when it has none.
 func workspaceExportPageReactionsPatch(targetKind, idExpression string) string {
 	// Resolved reactions stay behind: they show nowhere.
 	where := `[[target_kind]]='` + targetKind + `' AND [[target_id]]=` + idExpression + ` AND [[resolved_at]]=''`
-	return `CASE WHEN EXISTS (SELECT 1 FROM {{leafen_page_reactions}} WHERE ` + where + `)
-		THEN json_object('reactions', json((SELECT json_group_array(json_object('emoji', [[reaction]].[[emoji]], 'userId', [[reaction]].[[user_id]]))
-			FROM (SELECT [[emoji]], [[user_id]] FROM {{leafen_page_reactions}} WHERE ` + where + `
-				ORDER BY [[created_at]], [[user_id]], [[emoji]]) AS [[reaction]])))
+	return `CASE WHEN EXISTS (SELECT 1 FROM {{leafen_page_reactions}} WHERE ` + where + ` AND [[user_id]]<>'')
+		THEN json_object('reactions', json(` + reactionsArchiveSQL("{{leafen_page_reactions}}", where) + `))
 		ELSE '{}' END`
 }
 
@@ -46,7 +44,7 @@ func insertWorkspaceImportPageReactions(
 		`).Bind(dbx.Params{
 			"workspaceId": workspaceID, "pageId": pageID, "kind": targetKind, "targetId": targetID,
 			"userId": reaction.UserID, "emoji": reaction.Emoji,
-			"at": base.Add(time.Duration(index) * time.Microsecond).Format("2006-01-02T15:04:05.000000000Z07:00"),
+			"at": base.Add(time.Duration(index) * time.Microsecond).Format(reactionTimeLayout),
 		}).Execute(); err != nil {
 			return err
 		}

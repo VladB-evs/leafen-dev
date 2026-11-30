@@ -15,6 +15,7 @@
   "edited": "(සංස්කරණය කළ)",
   "replyCount_one": "{{count}} පිළිතුරක්",
   "replyCount_other": "{{count}} පිළිතුරු",
-  "replyCountMore": "{{count}}+ පිළිතුරු",
+  "replyCountMore_one": "{{count}}+ පිළිතුරු",
+  "replyCountMore_other": "{{count}}+ පිළිතුරු",
   "discussion": "සාකච්ඡාව"
 }

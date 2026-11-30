@@ -114,8 +114,8 @@ func getMCPPageFile(ctx context.Context, app core.App, input leafenMCPGetFileInp
 	if err != nil {
 		return nil, leafenMCPFileOutput{}, failedBecause(errMCPToolFailed, err)
 	}
-	downloadURL, err := mcpServerURL(authority.Resource,
-		apiRoot+strings.Replace(fileTransferDownloadCapabilityPath, "{token}", url.PathEscape(token), 1))
+	// Its path ends with the file's name, as every hosted file's does (fileCapabilityNamedPath).
+	downloadURL, err := mcpServerURL(authority.Resource, fileCapabilityNamedPath(token, read.Record.GetString("original_name")))
 	if err != nil {
 		return nil, leafenMCPFileOutput{}, failedBecause(errMCPToolFailed, err)
 	}
@@ -145,10 +145,13 @@ func replaceMCPPageFile(ctx context.Context, app core.App, input leafenMCPReplac
 		return nil, leafenMCPFileOutput{}, err
 	}
 	if input.AsCopy {
-		if _, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: block.WorkspaceID}, permissionWorkspaceWrite); err != nil {
+		if _, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true, WorkspaceID: block.WorkspaceID}, permissionWorkspaceWrite); err != nil {
 			return nil, leafenMCPFileOutput{}, mcpRefusedUnlessStorage(errMCPOutsideConnection, err)
 		}
 		copied, blockID, err := insertPageFileCopy(ctx, app, authority.PrincipalID, block, record, "", "")
+		if refused, answer := mcpPageWrite(app, authority, block.PageID, err, false, mcpPageFileTarget); refused {
+			return nil, leafenMCPFileOutput{}, answer
+		}
 		if err != nil {
 			return nil, leafenMCPFileOutput{}, mcpFileToolError(err)
 		}
@@ -158,10 +161,14 @@ func replaceMCPPageFile(ctx context.Context, app core.App, input leafenMCPReplac
 		"mcp-file-replace:"+mcpFileMutationID(authority, "replace"),
 		func(txApp core.App) (pageAuthorization, error) {
 			authorized, err := authorizePageBody(txApp, authority.PrincipalID, block.PageID, permissionWorkspaceWrite)
-			if err != nil || authorized.Workspace.WorkspaceID != block.WorkspaceID {
-				return pageAuthorization{}, mcpRefusedUnlessStorage(errMCPCantChange, err)
+			if err != nil {
+				// Why, by the table, once the change is over.
+				return pageAuthorization{}, err
 			}
-			if _, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{WorkspaceID: block.WorkspaceID}, permissionWorkspaceWrite); err != nil {
+			if authorized.Workspace.WorkspaceID != block.WorkspaceID {
+				return pageAuthorization{}, errMCPCantChange
+			}
+			if _, err := selectMCPWorkspace(txApp, authority, mcpWorkspaceInput{PageChecked: true, WorkspaceID: block.WorkspaceID}, permissionWorkspaceWrite); err != nil {
 				return pageAuthorization{}, mcpRefusedUnlessStorage(errMCPOutsideConnection, err)
 			}
 			return authorized, nil
@@ -172,6 +179,9 @@ func replaceMCPPageFile(ctx context.Context, app core.App, input leafenMCPReplac
 	}
 	if errors.Is(err, errMCPToolInvalid) || errors.Is(err, errMCPScopeDenied) {
 		return nil, leafenMCPFileOutput{}, err
+	}
+	if refused, answer := mcpPageWrite(app, authority, block.PageID, err, false, mcpPageFileTarget); refused {
+		return nil, leafenMCPFileOutput{}, answer
 	}
 	if err != nil {
 		return nil, leafenMCPFileOutput{}, mcpFileToolError(err)
@@ -192,7 +202,7 @@ func replacePageFileBlock(ctx context.Context, app core.App, principalID string,
 	_, err := persistence.applyContentGraphMutationContext(
 		ctx, principalID, block.PageID,
 		graphMutationInput{MutationID: mutationID},
-		contentGraphMutationHooks{
+		pageFileWrite(contentGraphMutationHooks{
 			Authorize: authorize,
 			Prepare: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) (contentGraphMutationPreparation, error) {
 				current, found, err := loadStoredNotionBlock(txApp, block.ID)
@@ -232,7 +242,7 @@ func replacePageFileBlock(ctx context.Context, app core.App, principalID string,
 					},
 				}}}, nil
 			},
-		},
+		}),
 	)
 	return replaced, err
 }
@@ -256,7 +266,7 @@ func authorizeMCPPageFileBlock(
 	if !found {
 		return storedNotionBlock{}, graphFileBlockContent{}, mcpDenied("that file block is gone")
 	}
-	if _, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{WorkspaceID: block.WorkspaceID}, requirement); err != nil {
+	if _, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true, WorkspaceID: block.WorkspaceID}, requirement); err != nil {
 		return storedNotionBlock{}, graphFileBlockContent{}, mcpRefusedUnlessStorage(errMCPOutsideConnection, err)
 	}
 	page, err := authorizePageBody(app, authority.PrincipalID, block.PageID, requirement)
@@ -264,7 +274,12 @@ func authorizeMCPPageFileBlock(
 		return storedNotionBlock{}, graphFileBlockContent{}, failedBecause(errMCPToolFailed, err)
 	}
 	if err != nil || page.Workspace.WorkspaceID != block.WorkspaceID {
-		return storedNotionBlock{}, graphFileBlockContent{}, mcpDenied("this account can't open or change the page that file is on")
+		// A page it reads is there: it is told what stops a change, as
+		// Leafen's routes say it (page_write_refusal.go).
+		if refused, answer := mcpPageWrite(app, authority, block.PageID, err, false, mcpPageFileTarget); err != nil && refused {
+			return storedNotionBlock{}, graphFileBlockContent{}, answer
+		}
+		return storedNotionBlock{}, graphFileBlockContent{}, mcpPageFileTarget.unreached
 	}
 	if _, managed := graphManagedFileBlockTypes[block.Type]; !managed {
 		return storedNotionBlock{}, graphFileBlockContent{}, fmt.Errorf("%w: block %s is a %s block, not a file", errMCPToolInvalid, requestedBlockID, block.Type)
@@ -274,6 +289,12 @@ func authorizeMCPPageFileBlock(
 		return storedNotionBlock{}, graphFileBlockContent{}, fmt.Errorf("%w: block %s links to a file elsewhere, not one stored here", errMCPToolInvalid, requestedBlockID)
 	}
 	return block, content, nil
+}
+
+// mcpPageFileTarget is a block's file, as a refusal to change it names it.
+var mcpPageFileTarget = mcpPageWriteTarget{
+	what: "the page that file is on", then: "replace its file",
+	unreached: mcpDenied("this account can't open or change the page that file is on"),
 }
 
 // mcpFileBaseVersion names a file by its content, so that the same bytes put

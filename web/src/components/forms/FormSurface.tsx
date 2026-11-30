@@ -22,6 +22,7 @@ import {
   type FormSurfaceBounds,
 } from "./formSurfaceBudget";
 import { formSubmitButtonLabel } from "@/lib/formViewProjection";
+import { asciiDigitsText } from "@/lib/typedDigits";
 import styles from "./FormSurface.module.css";
 import { FormDropdown } from "./FormDropdown";
 import { FormReferencePicker, type FormReferenceTarget } from "./FormReferencePicker";
@@ -138,10 +139,12 @@ export function invalidAnswers(form: FormViewConfig, properties: readonly FormPr
     const text = typeof raw === "string" ? raw.trim() : typeof raw === "number" ? String(raw) : "";
     if (!text) continue;
     const type = types.get(question.propertyId);
+    // A number's or a phone's digits in any script or full-width, as a number cell reads them ("٣٠٠٠", "１２"; asciiDigitsText).
+    const digits = asciiDigitsText(text);
     if (type === "email" && !validEmail(text)) problems[question.propertyId] = "email";
-    else if (type === "number" && !Number.isFinite(Number(text))) problems[question.propertyId] = "number";
+    else if (type === "number" && !Number.isFinite(Number(digits))) problems[question.propertyId] = "number";
     else if (type === "url" && !validUrl(text)) problems[question.propertyId] = "url";
-    else if (type === "phone" && !(/^[\d\s()+.\-]+$/.test(text) && /\d/.test(text))) problems[question.propertyId] = "phone";
+    else if (type === "phone" && !(/^[\d\s()+.\-]+$/.test(digits) && /\d/.test(digits))) problems[question.propertyId] = "phone";
   }
   return problems;
 }
@@ -385,7 +388,8 @@ export function FormQuestionFields({
               : textField(property, question, value, disabled, t("formView:typedAnswerPlaceholder"), (next) => onChange(property.id, next));
         return (
           <section className={styles.question} key={question.id} data-form-question={property.id}
-            data-missing={missing.includes(property.id) || undefined}>
+            data-missing={missing.includes(property.id) || undefined}
+            data-field-refused={missing.includes(property.id) || invalid[property.id] ? "" : undefined}>
             <label className={styles.questionLabel} htmlFor={`form-answer-${property.id}`}>
               {label || property.name}
               {question.required && <span className={styles.required} aria-hidden="true">*</span>}

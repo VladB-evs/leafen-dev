@@ -20,6 +20,7 @@ import inherited from "./TopBarShareInherited.module.css";
 import { useMenuButtonTrigger } from "@/lib/menuButtonTrigger";
 import { useSidebarLayout } from "@/components/shell/AppShell";
 import { sharePhoneStyles as phoneCss } from "./TopBarSharePhone";
+import { nameInitial } from "@/lib/nameInitial";
 
 /**
  * The people a page inherits from the pages above it, as Notion's share
@@ -87,7 +88,7 @@ export function TopBarShareInheritedGroups({ groups, disabled, readOnly, pageIco
         className={`${styles.shareRow} ${inherited.person}`} data-share-row data-share-inherited-person={person.principalType}>
         {person.principalType === "user" || person.userId
           ? <PersonAvatar className={styles.shareAvatar} userId={person.userId || person.principalId} name={person.label} size={32} />
-          : <span className={styles.shareAvatar}>{person.label.trim().slice(0, 1).toUpperCase() || "?"}</span>}
+          : <span className={styles.shareAvatar}>{nameInitial(person.label)}</span>}
         <ShareRowTip className={styles.shareText}
           text={<Trans t={t} i18nKey="topBar:rowTipInherited" values={{ title }} components={{ page }} />}>
           <span className={inherited.name}><span>{person.label}</span>

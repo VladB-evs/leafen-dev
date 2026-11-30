@@ -553,12 +553,6 @@
 .cell .cellEmpty {
   height: 21px;
 }
-/* Wrapped, a date's range wraps too, as Notion's (seen 2026-11-05). */
-.cell[data-wrap="true"] .dateValue {
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
-}
 /* "확장": 20px, 6px from the cell's end, its top the first line's (7.5px), in
    the secondary icon colour, shown while the cell is cut, and in place of its
    value tools while it is pointed at (Notion's, seen 2026-11-24, two tabs). */

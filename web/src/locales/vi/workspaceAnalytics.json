@@ -11,7 +11,7 @@
     "content": "Nội dung",
     "search": "Tìm kiếm"
   },
-  "activeMembersChart": "Thành viên đang hoạt động mỗi ngày; hôm nay {{count}}",
+  "activeMembersChart_other": "Thành viên đang hoạt động mỗi ngày; hôm nay {{count}}",
   "activeMembersOverTime": "Số lượng thành viên hoạt động theo thời gian",
   "engagement": "Tương tác với người dùng",
   "activeMembersCount_other": "{{count}} thành viên đang hoạt động",

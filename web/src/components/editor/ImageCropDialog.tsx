@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { AspectRatioIcon, CheckIcon, ChevronDown } from "@/icons/leafen";
 import { useOverlayLayer } from "@/lib/overlayLayer";
+import { ownPresses } from "@/lib/ownPresses";
 import { FULL_IMAGE_CROP, cropToAspect, imageCrop, type ImageCrop } from "./imageCropModel";
 import styles from "./ImageCropDialog.module.css";
 
@@ -73,7 +74,8 @@ export function ImageCropDialog({ src, initial, onClose, onSave, busy = false, e
       event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0));
   }
   const label = t("blockHandle:media.crop");
-  return createPortal(<div className={styles.backdrop} style={{ zIndex }}>
+  // Drawn into the body from inside its picture's block, its presses go no further, as the embed's full screen's (ownPresses).
+  return createPortal(<div className={styles.backdrop} style={{ zIndex }} {...ownPresses}>
     <div ref={root} role="dialog" aria-modal="true" aria-label={label} className={styles.dialog} data-image-crop-dialog>
       <header className={styles.header}>
         <div className={styles.ratios}><button type="button" aria-label={t("blockHandle:crop.ratio")} aria-haspopup="menu"

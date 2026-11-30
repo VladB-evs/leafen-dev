@@ -1,0 +1,149 @@
+{
+  "appName": "Leafen",
+  "menu": {
+    "app": {
+      "about": "Про Leafen",
+      "preferences": "Параметри…",
+      "restartToUpdate": "Перезапустити, щоб застосувати оновлення",
+      "checkForUpdates": "Перевірити оновлення…",
+      "downloadingUpdate": "Завантаження оновлення ({{percent}}%)",
+      "services": "Служби",
+      "hide": "Сховати Leafen",
+      "hideOthers": "Сховати інші",
+      "showAll": "Показати всі",
+      "quitWithoutSavingTabs": "Вийти, не зберігаючи вкладки",
+      "quit": "Завершити",
+      "exitWithoutSavingTabs": "Вихід без збереження вкладок",
+      "exit": "Вихід"
+    },
+    "file": {
+      "title": "Файл",
+      "newTab": "Нова вкладка",
+      "newWindow": "Нове вікно",
+      "reopenClosedTab": "Знову відкрити останню закриту вкладку",
+      "closeTab": "Закрити вкладку",
+      "print": "Друк…"
+    },
+    "edit": {
+      "title": "Редагувати",
+      "undo": "Скасувати",
+      "redo": "Повторити",
+      "cut": "Вирізати",
+      "copy": "Копіювати",
+      "copyPageLink": "Копіювати посилання на поточну сторінку",
+      "copyPageName": "Копіювати назву поточної сторінки",
+      "paste": "Вставити",
+      "pasteAndMatchStyle": "Вставити та узгодити стиль",
+      "selectAll": "Вибрати все",
+      "speech": "Мовлення",
+      "startSpeaking": "Почати мовлення",
+      "stopSpeaking": "Зупинити мовлення"
+    },
+    "view": {
+      "title": "Вигляд",
+      "reload": "Перезавантажити",
+      "forceReload": "Примусово перезавантажити",
+      "developerTools": "Перемкнути інструменти розробника",
+      "sidebar": "Показати/сховати бічну панель",
+      "zoomIn": "Збільшити",
+      "zoomOut": "Зменшити",
+      "actualSize": "Фактичний розмір",
+      "fullScreen": "Перемкнути повноекранний режим"
+    },
+    "history": {
+      "title": "Історія",
+      "back": "Назад",
+      "forward": "Уперед"
+    },
+    "window": {
+      "title": "Вікно",
+      "minimize": "Згорнути",
+      "zoom": "Масштабувати",
+      "maximize": "Розгорнути",
+      "previousTab": "Показати попередню вкладку",
+      "nextTab": "Показати наступну вкладку",
+      "bringAllToFront": "Вивести всі на передній план"
+    },
+    "help": {
+      "title": "Довідка",
+      "troubleshooting": "Усунення неполадок",
+      "showLogsInFinder": "Показати журнали у Finder",
+      "showLogsInExplorer": "Показати журнали в Провіднику",
+      "openConsole": "Відкрити консоль",
+      "documentation": "Відкрити довідку та документацію",
+      "whatsNewMac": "Відкрити «Що нового в Leafen для macOS»",
+      "whatsNewWindows": "Відкрити «Що нового» у Leafen для Windows"
+    }
+  },
+  "update": {
+    "noConnection": "Не вдалося зв’язатися із сервером оновлень. Перевірте підключення до інтернету й спробуйте ще раз трохи пізніше.",
+    "latest": "Ця версія Leafen — найновіша.",
+    "downloading": "Новіша версія Leafen завантажується у фоновому режимі. Коли вона буде готова, у меню програми з’явиться пропозиція перезапустити Leafen з новою версією.",
+    "available": "Доступна нова версія Leafen. Оновіть її через Microsoft Store або завантажте новий zip-архів.",
+    "openDownloadPage": "Відкрити сторінку завантаження?"
+  },
+  "tray": {
+    "serving": "Сервер робочого простору",
+    "toggleCommandSearch": "Перемкнути пошук команд",
+    "changeCommandSearchKey": "Змінити сполучення клавіш пошуку команд",
+    "menuBarIcon": "Показувати Leafen у рядку меню",
+    "quit": "Вийти з Leafen",
+    "launch": "Відкрити налаштування",
+    "openAtLogin": "Відкривати Leafen під час входу",
+    "quickSearch": "Увімкнути швидкий пошук",
+    "keepInBackground": "Працювати у фоні",
+    "showImmediately": "Показувати одразу"
+  },
+  "tabs": {
+    "newTab": "Нова вкладка",
+    "back": "Назад",
+    "forward": "Уперед",
+    "openSidebar": "Відкрити бічну панель",
+    "closeSidebar": "Закрити бічну панель",
+    "closeTab": "Закрити вкладку, {{title}}",
+    "untitled": "Вкладка",
+    "appMenu": "Меню програми",
+    "inbox": "Вхідні",
+    "compose": "Нове",
+    "untitledGroup": "Група без назви",
+    "groupHead_one": "{{name}}, {{count}} вкладка",
+    "groupHead_few": "{{name}}, {{count}} вкладки",
+    "groupHead_many": "{{name}}, {{count}} вкладок",
+    "groupHead_other": "{{name}}, {{count}} вкладки",
+    "expandGroup": "Розгорнути {{name}}",
+    "collapseGroup": "Згорнути {{name}}"
+  },
+  "caption": {
+    "minimize": "Згорнути",
+    "maximize": "Розгорнути",
+    "restore": "Відновити",
+    "close": "Закрити"
+  },
+  "text": {
+    "addToDictionary": "Додати до словника",
+    "disableSpellCheck": "Вимкнути перевірку орфографії",
+    "enableSpellCheck": "Увімкнути перевірку орфографії",
+    "openLinkInNewTab": "Відкрити посилання в новій вкладці",
+    "openLinkInNewWindow": "Відкрити посилання в новому вікні",
+    "openLinkInBrowser": "Відкрити посилання в браузері",
+    "copyEmail": "Копіювати адресу електронної пошти",
+    "copyLink": "Копіювати посилання",
+    "copyImage": "Копіювати зображення",
+    "copyImageAddress": "Копіювати адресу зображення",
+    "lookUp": "Знайти «{{text}}»",
+    "searchWithGoogle": "Пошук у Google"
+  },
+  "panel": {
+    "imageFiles": "Файли зображень",
+    "audioFiles": "Аудіофайли",
+    "videoFiles": "Відеофайли",
+    "customFiles": "Користувацькі файли",
+    "extensionFile": "Файл {{kind}} (.{{extension}})",
+    "format": "Формат:",
+    "allFiles": "Усі файли"
+  },
+  "fatal": {
+    "windowFailed": "Leafen не вдалося відкрити вікно: {{error}}",
+    "webviewMissing": "Leafen потрібен Microsoft Edge WebView2 Runtime, щоб відкрити вікно. Натисніть OK, щоб відкрити сторінку, де його можна отримати, установіть його та знову відкрийте Leafen."
+  }
+}

@@ -19,12 +19,15 @@ export async function addWorkspaceMembers(
 ): Promise<{ added: string[]; error: string; notice: string; signupToken?: string }> {
   const added: string[] = [];
   let last: (MemberAddOutcome & { email: string }) | null = null;
+  // Invitations no mail carried, whose links are to be handed on.
+  let unmailed = 0;
   for (const email of emails) {
     const outcome = await addMember(email, message || undefined, restricted);
     // The reason the server gave, when it gave one (2026-11-06: a deactivated person read "couldn't add").
     if (!outcome || "failed" in outcome) return { added, error: (outcome && outcome.failed) || t("memberAddFailed"), notice: "" };
     added.push(email);
     last = { email, ...outcome };
+    if (outcome.invited && !outcome.inviteEmail) unmailed += 1;
   }
   for (const { userId } of people) {
     const outcome = addMemberById ? await addMemberById(userId, restricted) : null;
@@ -35,7 +38,11 @@ export async function addWorkspaceMembers(
   const done = (notice: string) => ({ added, error: "", notice });
   if (!last) return done("");
   // An address no account has is invited, as Notion invites it.
-  if (added.length > 1) return done(t(last.requested ? "membersRequestedMany" : "membersAddedMany", { count: added.length }));
+  // Several invited where no mail carried their links say so, and where the links are: the list's
+  // pending rows (a server without mail said only "2명을 … 초대했습니다").
+  if (added.length > 1) {
+    return done(t(last.requested ? "membersRequestedMany" : unmailed ? "membersAddedManyHandLinks" : "membersAddedMany", { count: added.length }));
+  }
   if (last.requested) return done(t("memberRequestSent", { email: last.email }));
   if (!last.invited) return done("");
   // Whether the mail went, and with its link, as the share window says it (lib/inviteMail.ts): one a server that

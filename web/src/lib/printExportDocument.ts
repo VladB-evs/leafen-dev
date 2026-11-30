@@ -1,9 +1,11 @@
+import { hasDesktopMenuBar, savesPdfFile } from "./desktopMenuCommands";
 import { drawPrintedEquations } from "./printExportEquations";
 
 /**
  * PDF export prints the server's printable HTML export: the page (and its
  * subpages) as one document, paper size and scale applied, saved as a PDF
- * through the browser's print dialog.
+ * through the browser's print dialog, or in the Mac and Windows apps
+ * straight to a file (desktopPdfFile.ts).
  */
 
 const PRINT_LOAD_WAIT_MS = 20_000;
@@ -21,10 +23,18 @@ export function clampPrintScale(value: number) {
   return Math.min(PRINT_SCALE_BOUNDS.max, Math.max(PRINT_SCALE_BOUNDS.min, Math.round(value)));
 }
 
-export function printableExportHtml(html: string, paper: PrintPaperFormat, scalePercent: number) {
+/**
+ * The printable export with the person's paper and scale. Its margins, the
+ * title and sheet number at each sheet's foot and where sheets break are the
+ * server's document's own (workspace_export_print_sheets.go). The scale
+ * sizes the page's content alone, as Notion's PDF export's does (measured
+ * 2026-11-29 at 50%: its inch of margin and its foot stay as at 100%), so it
+ * zooms the body: zooming the root would shrink the margins and the foot too.
+ */
+export function printableExportHtml(html: string, paper: PrintPaperFormat, scalePercent: number, engineZoom = 1) {
   const size = PRINT_PAPER_FORMATS.includes(paper) ? paper : "A4";
-  const zoom = clampPrintScale(scalePercent) / 100;
-  const style = `<style>@page{size:${size};margin:16mm}html{zoom:${zoom}}</style>`;
+  const zoom = (clampPrintScale(scalePercent) / 100) * engineZoom;
+  const style = `<style>@page{size:${size}}body{zoom:${zoom}}</style>`;
   return html.includes("</head>") ? html.replace("</head>", `${style}</head>`) : `${style}${html}`;
 }
 
@@ -43,12 +53,21 @@ export async function readPrintableExport(response: Response) {
  * asks the browser to print it; the frame goes when the print ends — its
  * afterprint, which Chrome fires as the dialog closes, print() returning only
  * then (2026-11-18). The frame never takes the focus (printFrameWithoutFocus).
+ * In the Mac and Windows apps it is saved straight to a file named fileName
+ * instead, once a place is chosen; nothing is printed when none is, and the
+ * export is canceled.
  */
 export async function printExportDocument(
   html: string,
-  options: { paper: PrintPaperFormat; scale: number; signal?: AbortSignal },
+  options: { paper: PrintPaperFormat; scale: number; signal?: AbortSignal; fileName?: string },
   owner: Document = document,
 ) {
+  options.signal?.throwIfAborted();
+  const toFile = savesPdfFile() && options.fileName ? await import("./desktopPdfFile") : null;
+  const webKit = toFile && hasDesktopMenuBar() ? await import("./webKitPrintSheets") : null;
+  // A save window closed without saving ends the export as a cancel does,
+  // as for every file export (nativeExport.ts).
+  if (toFile && !await toFile.choosePdfFile(options.fileName ?? "")) throw new DOMException("The save was canceled.", "AbortError");
   options.signal?.throwIfAborted();
   const frame = owner.createElement("iframe");
   frame.setAttribute("sandbox", "allow-same-origin allow-modals");
@@ -59,7 +78,7 @@ export async function printExportDocument(
   });
   // An image that never arrives doesn't hold printing past the wait.
   const loaded = new Promise<void>((resolve) => { frame.addEventListener("load", () => resolve(), { once: true }); setTimeout(resolve, PRINT_LOAD_WAIT_MS); });
-  frame.srcdoc = printableExportHtml(html, options.paper, options.scale);
+  frame.srcdoc = printableExportHtml(html, options.paper, options.scale, webKit?.WEBKIT_PRINT_ZOOM);
   owner.body.append(frame);
   let removed = false;
   const remove = () => {
@@ -76,7 +95,14 @@ export async function printExportDocument(
     await drawPrintedEquations(printed);
     options.signal?.throwIfAborted();
     await Promise.all(Array.from(printed.images, (image) => image.decode().catch(() => undefined)));
+    // Where Chrome draws the sheets' feet, their numbers are placed here.
+    if (!webKit) (await import("./printSheetFoot")).centerSheetNumbers(printed, options.paper);
     options.signal?.throwIfAborted();
+    if (toFile) {
+      await toFile.savePrintedFrame(frame, view, printed, options.paper);
+      remove();
+      return;
+    }
     view.addEventListener("afterprint", () => window.setTimeout(remove, 0), { once: true });
     printFrameWithoutFocus(view);
     window.setTimeout(remove, 60_000);

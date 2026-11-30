@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
+import { readTypedNumber } from "./numberFormat";
 
-
+// Read as a number cell reads what is typed (readTypedNumber): "19,500", "₩19,500", "1 234,5".
 function parseNumberDraft(value: string): number | null | undefined {
-  const normalized = value.trim().replace(/[,\s$€₩%]/g, "");
-  if (!normalized) return null;
-  const number = Number(normalized);
-  return Number.isFinite(number) ? number : undefined;
+  return readTypedNumber(value);
 }
 
 export function NumberTextInput({

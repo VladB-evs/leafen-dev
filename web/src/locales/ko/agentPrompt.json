@@ -9,7 +9,7 @@
   "whichBoth": "내 컴퓨터에서 실행되는 에이전트(Claude Code·Codex 같은 CLI)라 첫 주소에 접속할 수 있으면 그 주소를, 아니면 두 번째 주소를 사용하세요.",
   "whichLocal": "이 주소에 접속할 수 있는 에이전트만 바로 연결됩니다. 인터넷에 있는 에이전트나 Claude.ai, ChatGPT 같은 채팅 앱은 리펜에 공개 주소가 있어야 합니다. 당신이 그렇다면, 리펜의 설정 → 기능 → 에이전트에서 \"공개 주소 켜기\"를 누른 뒤 새 문구를 달라고 저에게 알려 주세요.",
   "whichLocalAsk": "이 주소에 접속할 수 있는 에이전트만 바로 연결됩니다. 인터넷에 있는 에이전트나 Claude.ai, ChatGPT 같은 채팅 앱은 리펜에 공개 주소가 있어야 합니다. 당신이 그렇다면, 리펜 서버 관리자에게 공개 주소를 켜 달라고 한 뒤 새 문구를 달라고 저에게 알려 주세요.",
-  "byCode": "명령을 실행할 수 있다면(Claude Code, Codex 같은 에이전트) 이 일회용 코드로 지금 연결하세요 — 로그인도 브라우저도 필요 없습니다. 아래에서 당신 프로그램의 줄을 당신의 명령 도구가 돌리는 셸에서 글자 그대로 실행하세요 — 두 줄 중 첫째는 POSIX 셸(bash·zsh: macOS, Linux, Windows의 Git Bash)용, 둘째는 Windows PowerShell용입니다 — 하나를 다른 셸용으로 바꿔 쓰지 마세요. 코드는 {{minutes}}분 안에 한 번만 쓰입니다.",
+  "byCode_other": "명령을 실행할 수 있다면(Claude Code, Codex 같은 에이전트) 이 일회용 코드로 지금 연결하세요 — 로그인도 브라우저도 필요 없습니다. 아래에서 당신 프로그램의 줄을 당신의 명령 도구가 돌리는 셸에서 글자 그대로 실행하세요 — 두 줄 중 첫째는 POSIX 셸(bash·zsh: macOS, Linux, Windows의 Git Bash)용, 둘째는 Windows PowerShell용입니다 — 하나를 다른 셸용으로 바꿔 쓰지 마세요. 코드는 {{count}}분 안에 한 번만 쓰입니다.",
   "commandsFirst": "아래 줄은 첫 주소를 씁니다. 그 주소에 닿지 않으면 줄 속 주소를 두 번째 주소의 origin으로 바꾸세요.",
   "inPowerShell": "Windows PowerShell에서는:",
   "claudeCode": "Claude Code(터미널이든 Claude 앱이든 같습니다):",

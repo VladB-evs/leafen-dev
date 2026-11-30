@@ -14,7 +14,11 @@ import (
 // was exported with them, and its duplicate lost them; a page's the same).
 // The document keeps words a block already has there: content words for such
 // a block are left out, so a block an older change stored that way gets its
-// words the next time it is written.
+// words the next time it is written. Words in a form none of those keys
+// holds — `text` as a list of spans, `rich` as a string — are refused with
+// the field and its form, as a comment's body is: taken off and given to
+// nothing, a paragraph written with `{"text": [{"text": …}]}` was answered
+// 201 and stood empty (2026-11-29).
 
 // liftGraphBlockStoredText takes the words out of a change's text blocks'
 // contents into its text updates, unless the change gives a block's text
@@ -31,6 +35,10 @@ func liftGraphBlockStoredText(input *graphMutationInput) (map[string]struct{}, e
 		}
 		if _, text := graphTextBlockTypes[operation.Block.Type]; !text {
 			continue
+		}
+		if key, form := unreadStoredBlockText(operation.Block.Content); key != "" {
+			return nil, graphRefused(errorCodeGraphInvalid, "Check the paragraph content.",
+				"operations[%d].block.content.%s is %s; or give the words in textUpdates", index, key, form)
 		}
 		content, spans, found, err := withoutStoredBlockText(operation.Block.Content)
 		if err != nil || !found {
@@ -57,6 +65,49 @@ func liftGraphBlockStoredText(input *graphMutationInput) (map[string]struct{}, e
 		lifted[block.ID] = struct{}{}
 	}
 	return lifted, nil
+}
+
+// storedBlockTextForms are the forms each key holds a block's words in, as
+// databaseRowBlockTextSpans reads them.
+var storedBlockTextForms = map[string]string{
+	"text":                `the words as a string, {"text": "…"}`,
+	"plainText":           `the words as a string`,
+	"rich":                `a list of spans, each {"text": "…"} with optional marks`,
+	"notionRichTextSpans": `a list of spans, each {"text": "…"} with optional marks`,
+}
+
+// unreadStoredBlockText names a key of a block's content that holds words
+// in another form than its own, with that form; "" when there is none. A
+// key that is null holds nothing.
+func unreadStoredBlockText(raw json.RawMessage) (string, string) {
+	fields := map[string]json.RawMessage{}
+	if len(raw) == 0 || json.Unmarshal(raw, &fields) != nil {
+		return "", ""
+	}
+	for _, key := range rowBodyStoredTextKeys {
+		value, present := fields[key]
+		if !present || string(value) == "null" {
+			continue
+		}
+		readable := false
+		switch key {
+		case "text", "plainText":
+			words := ""
+			readable = json.Unmarshal(value, &words) == nil
+		default:
+			spans, typed := []map[string]any{}, []graphTextSpan{}
+			readable = json.Unmarshal(value, &spans) == nil && json.Unmarshal(value, &typed) == nil
+			for _, span := range spans {
+				if _, words := span["text"].(string); !words {
+					readable = false
+				}
+			}
+		}
+		if !readable {
+			return key, storedBlockTextForms[key]
+		}
+	}
+	return "", ""
 }
 
 // withoutStoredBlockText is a block's content without its words, and the

@@ -499,7 +499,7 @@ export function DatabaseQuickFilterBar({
       )}
       {overBounds.filters && (
         <span className={styles.overBound} role="status" data-filters-over-bound>
-          {i18next.t("databaseView:filtersOverBound", { max: nativeBoardQueryBounds.maxFilters })}
+          {i18next.t("databaseView:filtersOverBound", { count: nativeBoardQueryBounds.maxFilters, max: nativeBoardQueryBounds.maxFilters })}
         </span>
       )}
       {overBounds.groups && (
@@ -509,7 +509,7 @@ export function DatabaseQuickFilterBar({
       )}
       {overBounds.sorts && (
         <span className={styles.overBound} role="status" data-sorts-over-bound>
-          {i18next.t("databaseView:sortsOverBound", { max: nativeBoardQueryBounds.maxSorts })}
+          {i18next.t("databaseView:sortsOverBound", { count: nativeBoardQueryBounds.maxSorts, max: nativeBoardQueryBounds.maxSorts })}
         </span>
       )}
       </div>

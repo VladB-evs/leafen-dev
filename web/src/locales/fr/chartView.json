@@ -31,7 +31,9 @@
     "donut": "Anneau",
     "number": "Numéro"
   },
-  "dateRangeDays": "{{count}} jours",
+  "dateRangeDays_one": "{{count}} jour",
+  "dateRangeDays_many": "{{count}} jours",
+  "dateRangeDays_other": "{{count}} jours",
   "empty": "Vide",
   "legend": "Légende du graphique",
   "missingProperty": "la propriété enregistrée",

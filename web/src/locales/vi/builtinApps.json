@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Web Clip",
+    "description": "Giữ các trang web mà trình thu thập của bạn gửi đến — MarkSnip hay bất kỳ công cụ nào gửi tới webhook — dưới dạng trang trong cơ sở dữ liệu Web Clip của riêng bạn.",
+    "endpoints": {
+      "clip": {
+        "name": "Nơi trình thu thập gửi clip"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Tìm web clip",
+        "description": "Clip của bạn, mới nhất trước, theo từ ngữ trong tiêu đề, địa chỉ hoặc bản tóm tắt.",
+        "inputLabels": {
+          "query": "Từ khóa",
+          "limit": "Số lượng"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "Tài liệu PDF",
+    "description": "Mở tệp PDF trên trang để đọc, điền vào biểu mẫu và thêm văn bản, hình vẽ, điểm nổi bật, rồi lưu lại dưới dạng PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Tài liệu PDF"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Tài liệu Hangul",
+    "description": "Mở tài liệu Hangul (HWP và HWPX) trên trang để đọc và chỉnh sửa mà không cần Hancom Office, rồi lưu lại theo định dạng riêng của chúng.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Tài liệu Hangul",
+          "newFiles": {
+            "0": {
+              "name": "Tài liệu Hangul"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Hộp công cụ nhập",
+    "description": "Chuyển không gian và ghi chú từ các công cụ khác vào Leafen thông qua kế hoạch và báo cáo chuyển đổi: bản xuất Confluence, Evernote, Logseq, SiYuan và Markdown.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Không gian từ tài khoản của bạn hoặc bản xuất HTML của không gian đó"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Sổ ghi chép từ bản xuất ENEX của chúng"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Thư mục graph, dưới dạng ZIP"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "Thư mục data hoặc bản xuất .sy.zip của một sổ ghi chép"
+        },
+        "markdown": {
+          "name": "Công cụ Markdown",
+          "description": "Bản xuất Markdown của Bear, Joplin, Craft hoặc Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Tài khoản Confluence",
+        "help": "Email tài khoản Atlassian của bạn và một token API bạn tạo tại id.atlassian.com › Bảo mật › Token API (token có phạm vi đọc được Confluence cũng dùng được) — không phải mật khẩu của bạn.",
+        "fields": {
+          "email": {
+            "name": "Email"
+          },
+          "token": {
+            "name": "Token API"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Phê duyệt",
+    "description": "Yêu cầu phê duyệt, quyết định những gì đang chờ bạn và xem trạng thái của mọi yêu cầu.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Tổng quan phê duyệt"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Nhắc nhở ngày trong tuần về các yêu cầu đang chờ phê duyệt"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Yêu cầu phê duyệt",
+        "description": "Gửi yêu cầu đến người phê duyệt.",
+        "inputLabels": {
+          "requestId": "Yêu cầu",
+          "title": "Tiêu đề",
+          "approver": "Người phê duyệt",
+          "amount": "Số tiền",
+          "reason": "Lý do",
+          "pageId": "Trang"
+        }
+      },
+      "draft": {
+        "name": "Bắt đầu yêu cầu từ đây"
+      },
+      "discard": {
+        "name": "Xóa bản nháp",
+        "description": "Xóa một trong các bản nháp chưa gửi của chính người đó.",
+        "inputLabels": {
+          "requestId": "Yêu cầu"
+        }
+      },
+      "approve": {
+        "name": "Phê duyệt",
+        "inputLabels": {
+          "requestId": "Yêu cầu",
+          "note": "Ghi chú"
+        }
+      },
+      "reject": {
+        "name": "Từ chối",
+        "inputLabels": {
+          "requestId": "Yêu cầu",
+          "note": "Ghi chú"
+        }
+      },
+      "pending": {
+        "name": "Những gì đang chờ tôi",
+        "description": "Các yêu cầu đang chờ người phê duyệt quyết định."
+      },
+      "overview": {
+        "name": "Tổng quan"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Tổng quan phê duyệt"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Yêu cầu phê duyệt"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Bản tóm tắt hằng ngày",
+    "description": "Các tác vụ còn mở đã quá hạn, đến hạn hôm nay và trong tuần này, cùng những lượt nhắc đến chưa đọc — kèm thông báo buổi sáng vào giờ bạn chọn.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Tác vụ hôm nay"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Bản tóm tắt hằng ngày vào giờ bạn chọn"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Bản tóm tắt hôm nay",
+        "description": "Các tác vụ còn mở của mỗi người theo hạn chót và những lượt nhắc đến chưa đọc."
+      }
+    }
+  },
+  "mail": {
+    "name": "Thư",
+    "description": "Hộp thư của bạn trên máy chủ thư của tổ chức hoặc trong Gmail: hộp thư đến, từng tin nhắn và thư bạn gửi sau khi phê duyệt — kèm thông báo khi có thư mới.",
+    "settings": {
+      "imap": {
+        "name": "Máy chủ thư đến (IMAP)",
+        "help": "Địa chỉ TLS của máy chủ, thường là cổng 993."
+      },
+      "smtp": {
+        "name": "Máy chủ thư đi (SMTP)",
+        "help": "Địa chỉ TLS của máy chủ, thường là cổng 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Tài khoản thư",
+        "help": "Tài khoản của bạn trên máy chủ thư của tổ chức. Tên người dùng thường là địa chỉ email của bạn.",
+        "fields": {
+          "address": {
+            "name": "Địa chỉ email"
+          },
+          "user": {
+            "name": "Tên người dùng"
+          },
+          "password": {
+            "name": "Mật khẩu"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail với mật khẩu ứng dụng",
+        "help": "Địa chỉ Gmail của bạn và mật khẩu ứng dụng bạn tạo trong tài khoản Google (Bảo mật → Xác minh 2 bước → Mật khẩu ứng dụng, tại myaccount.google.com/apppasswords) — không phải mật khẩu Google của bạn.",
+        "fields": {
+          "address": {
+            "name": "Địa chỉ Gmail"
+          },
+          "password": {
+            "name": "Mật khẩu ứng dụng"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Thông báo thư mới"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Hộp thư đến",
+        "description": "Những tin nhắn mới nhất trong hộp thư đến của mỗi người."
+      },
+      "read": {
+        "name": "Đọc tin nhắn",
+        "description": "Nội dung một tin nhắn, được đánh dấu là đã đọc."
+      },
+      "send": {
+        "name": "Gửi thư",
+        "description": "Gửi tin nhắn từ tài khoản thư của mỗi người.",
+        "inputLabels": {
+          "to": "Đến",
+          "cc": "Cc",
+          "subject": "Chủ đề",
+          "body": "Nội dung",
+          "inReplyTo": "Trả lời cho"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Trình chỉnh sửa Office",
+    "description": "Mở tệp Word, Excel và PowerPoint (docx, xlsx, pptx) trên các trang để chỉnh sửa trong trình duyệt bằng WordCraft, GridCraft và DeckCraft, đồng thời lưu chúng ở định dạng gốc.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Trình chỉnh sửa Office",
+          "newFiles": {
+            "0": {
+              "name": "Tài liệu Word"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Trình chỉnh sửa Office",
+          "newFiles": {
+            "0": {
+              "name": "Bảng tính Excel"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Trình chỉnh sửa Office",
+          "newFiles": {
+            "0": {
+              "name": "Bài thuyết trình PowerPoint"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Bài kiểm tra nhóm",
+    "description": "Bài kiểm tra tại một bàn dành cho nhóm và khách của nhóm, với các câu hỏi do nhóm thêm vào.",
+    "guests": {
+      "names": {
+        "table-1": "Bàn 1",
+        "table-2": "Bàn 2",
+        "table-3": "Bàn 3",
+        "table-4": "Bàn 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Kho mật khẩu",
+    "description": "Kho mật khẩu mà các ứng dụng của Bitwarden dùng làm máy chủ: được mã hóa trên thiết bị của bạn, nên ngay cả Leafen cũng không đọc được. Kho mật khẩu dùng chung (beta) tuân theo các nhóm của tổ chức bạn.",
+    "endpoints": {
+      "bw": {
+        "name": "Máy chủ cho ứng dụng Bitwarden"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Dọn dẹp hàng đêm các kho lưu trữ đã đóng và không sử dụng"
+      },
+      "follow": {
+        "name": "Kho lưu trữ chia sẻ theo nhóm của chúng"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Kho lưu trữ của tôi"
+      },
+      "prepare": {
+        "name": "Chuẩn bị kho lưu trữ của tôi",
+        "inputLabels": {
+          "email": "Email cho Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "Đăng xuất mọi thiết bị"
+      },
+      "reset": {
+        "name": "Xóa kho lưu trữ của tôi và bắt đầu lại"
+      },
+      "shared": {
+        "name": "Kho lưu trữ chia sẻ của tôi"
+      },
+      "orgVaults": {
+        "name": "Kho lưu trữ chia sẻ của tổ chức"
+      },
+      "link": {
+        "name": "Liên kết nhóm với kho lưu trữ chia sẻ",
+        "inputLabels": {
+          "vault": "Kho lưu trữ chia sẻ",
+          "group": "Nhóm"
+        }
+      },
+      "unlink": {
+        "name": "Hủy liên kết nhóm khỏi kho lưu trữ chia sẻ",
+        "inputLabels": {
+          "vault": "Kho lưu trữ chia sẻ",
+          "link": "Nhóm"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drive",
+    "description": "Mở trang và tệp của Leafen dưới dạng thư mục trong Finder, Windows Explorer và Office qua WebDAV, kèm nơi lưu tệp của riêng bạn và tệp được chia sẻ.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Một kho lưu trữ đã đồng bộ với ổ đĩa, hoặc tệp ZIP của kho lưu trữ"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "Ổ đĩa WebDAV"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Kho lưu trữ Obsidian",
+        "description": "Các kho lưu trữ Obsidian của bạn được đồng bộ vào thư mục của ổ đĩa."
+      },
+      "notes": {
+        "name": "Tìm ghi chép",
+        "description": "Tìm ghi chép trong một kho lưu trữ theo từ trong tên hoặc trong văn bản của chúng.",
+        "inputLabels": {
+          "vault": "Kho lưu trữ",
+          "query": "Từ trong tên",
+          "text": "Từ trong văn bản",
+          "limit": "Số lượng"
+        }
+      },
+      "note": {
+        "name": "Đọc ghi chú",
+        "description": "Ghi chú nguyên như khi viết, kèm phần đầu, liên kết và thẻ.",
+        "inputLabels": {
+          "path": "Đường dẫn"
+        }
+      }
+    }
+  }
+}

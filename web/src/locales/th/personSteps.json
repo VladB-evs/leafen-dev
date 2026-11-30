@@ -35,6 +35,8 @@
     "serviceToken": "โทเค็นการเข้าถึง",
     "servicePassword": "รหัสผ่าน",
     "serviceKeyValue": "คีย์ API",
-    "temporaryPassword": "รหัสผ่านชั่วคราว"
+    "temporaryPassword": "รหัสผ่านชั่วคราว",
+    "firstLink": "ลิงก์สำหรับตั้งรหัสผ่าน",
+    "firstLinkCode": "รหัสของลิงก์"
   }
 }

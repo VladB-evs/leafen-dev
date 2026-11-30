@@ -1,6 +1,7 @@
 {
   "title": "Okuma günlüğü",
-  "keeping": "Buradaki her görüntüleme kaydedilir · {{days}} gün saklanır",
+  "keeping_one": "Buradaki her görüntüleme kaydedilir · {{count}} gün boyunca saklanır",
+  "keeping_other": "Buradaki her görüntüleme kaydedilir · {{count}} gün boyunca saklanır",
   "keepingAlways": "Buradaki her görüntüleme kaydedilir ve saklanır",
   "serverOff": "Bu sunucunun yöneticileri okuma günlüğünü kapattı; yalnızca önceden kaydedilenler görünür.",
   "readers": "Bu günlüğü kimler görebilir",

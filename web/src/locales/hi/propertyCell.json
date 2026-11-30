@@ -26,6 +26,7 @@
   "editFiles": "{{name}} फ़ाइलें संपादित करें",
   "editFilesProperty": "फ़ाइल प्रॉपर्टी संपादित करें",
   "filesSheetTitle": "फ़ाइल प्रॉपर्टी",
+  "notANumber": "यह कोई संख्या नहीं है",
   "editMultiSelect": "{{name}} बहु-चयन संपादित करें",
   "editMultiSelectProperty": "बहु-चयन प्रॉपर्टी संपादित करें",
   "editPeople": "{{name}} लोग संपादित करें",
@@ -101,6 +102,8 @@
   },
   "clearDate": "साफ़ करें",
   "endTime": "समाप्ति समय",
+  "invalidDate": "अमान्य दिनांक",
+  "invalidTime": "अमान्य समय",
   "now": "अभी",
   "dateFormat": {
     "label": "तारीख़ फ़ॉर्मैट",
@@ -205,7 +208,8 @@
     "archived": "केवल संग्रहीत पेज"
   },
   "pagesPick": "पेज चुनें",
-  "pagesChosen": "{{count}} चयनित",
+  "pagesChosen_one": "{{count}} चयनित",
+  "pagesChosen_other": "{{count}} चयनित",
   "pagesMore": "और चुनें",
   "pagesChosenOne": "चयनित",
   "pagesChange": "चयन बदलें",

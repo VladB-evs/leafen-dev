@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"errors"
 	"net/http"
 	"strings"
@@ -36,7 +37,13 @@ func createPageAccessRequestRoute(event *core.RequestEvent) error {
 	if strings.TrimSpace(input.Role) == "" {
 		return refuseMissingInput(event, errorCodeAccessRequestInvalid, "role", "the access asked for: view, comment or edit.")
 	}
-	response, err := requestPageAccess(event.App, user.Id, strings.TrimSpace(event.Request.PathValue("pageId")), input.Role)
+	// A database's address asks for the page holding it, as its screen names that page's workspace (page_address_place.go).
+	address := strings.TrimSpace(event.Request.PathValue("pageId"))
+	pageID, err := pageNamedByAddress(event.App, address)
+	if err != nil {
+		return accessRequestError(event, err)
+	}
+	response, err := requestPageAccess(event.App, user.Id, cmp.Or(pageID, address), input.Role)
 	if err != nil {
 		return accessRequestError(event, err)
 	}
@@ -154,6 +161,9 @@ func accessRequestError(event *core.RequestEvent, err error) error {
 	switch {
 	case errors.Is(err, errAccessRequestInvalid):
 		return apiError(event, http.StatusBadRequest, errorCodeAccessRequestInvalid, refusalMessage("Check the request.", refusalReason(err)))
+	case errors.Is(err, errGuestRequestNeedsFullAccess):
+		return apiError(event, http.StatusForbidden, errorCodeAccessRequestNotAllowed,
+			"You can open this page but not share it: asking for a guest takes full access to it, so ask its owner for full access first.")
 	case errors.Is(err, errAccessRequestNotFound) || isPermissionDenied(err) || errors.Is(err, errPublicMutationNotFound):
 		return apiError(event, http.StatusNotFound, errorCodeAccessRequestNotFound, "Request not found.")
 	case errors.Is(err, errAccessRequestNotAllowed):

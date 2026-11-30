@@ -15,6 +15,7 @@ import { confirmAction } from "../ConfirmActionDialog";
 import { ReadFailed } from "../ReadFailed";
 import { administratorUserStyles as userStyles } from "./administratorUserManagementStyles";
 import { accountChangedMeanwhile } from "./administratorAccountFailures";
+import { shownAddress } from "@/lib/shownAddress";
 
 const joinedVia: Record<AdministratorAccountJoinKind, string> = {
   workspace_email: "users.joinedViaWorkspaceEmail",
@@ -123,7 +124,7 @@ export function AdministratorAccountDevices({ session, account, onAccount, onSta
                     </span>
                   </td>
                   <td>{formatWhen(device.lastUsedAt || device.createdAt)}</td>
-                  <td>{device.ip || ts("unknownLocation")}</td>
+                  <td>{shownAddress(ts, device.ip, device.addressHidden) || ts("unknownLocation")}</td>
                   <td>
                     <button type="button" className={devices.rowButton} disabled={Boolean(busy)} onClick={() => void revoke(device)}>
                       {t("users.revokeDevice")}

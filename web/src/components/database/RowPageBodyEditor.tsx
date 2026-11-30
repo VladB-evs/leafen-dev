@@ -8,9 +8,12 @@ import { SuggestingModeContext, type SuggestingMode } from "@/components/editor/
 import { useProductPages, type ProductPages } from "@/components/product/productPagesContext";
 import { PageBodyDatabasePicker } from "@/components/product/PageBodyDatabasePicker";
 import { usePageBodyEditing } from "@/components/product/usePageBodyEditing";
+import { usePageEditorMoveContext } from "@/components/product/editorPageMenu";
 import { commentServiceFor, databaseRowCommentServiceFor } from "@/lib/commentService";
+import { takeBackOwnSuggestion } from "@/lib/ownSuggestionTakeBack";
 import { noteRowBodyEdited } from "@/lib/rowBodyEdits";
 import { useShowPageLockedForMe } from "@/lib/pageLockedForMe";
+import { useAppFileEditAccess } from "@/components/apps/appFileOpening";
 import { holdPageBodyStats, pageBodyStats } from "@/lib/pageBodyStats";
 import { useTellRowPageBody } from "@/lib/openPageBody";
 import { StructuredEditor } from "@/StructuredEditor";
@@ -46,6 +49,7 @@ export function RowPageBodyEditor({
   readOnly,
   lockedForMe = false,
   databasesLockable = false,
+  lockKeeps = databasesLockable,
   template = false,
   ownPage = false,
   tableOfContentsDisplay,
@@ -72,6 +76,8 @@ export function RowPageBodyEditor({
   lockedForMe?: boolean;
   /** Its lock alone holds the body for a reader who may edit it: its databases' own lock still unlocks. */
   databasesLockable?: boolean;
+  /** Its lock alone holds the body for a reader who may edit it, its databases aside (a page's peek): a window on its files says so. */
+  lockKeeps?: boolean;
   /** A database template's body, whose @ menu offers "when duplicated" mentions. */
   template?: boolean;
   /** A page's own body rather than a database page's: its comments are the page's. */
@@ -131,6 +137,8 @@ export function RowPageBodyEditor({
     templateMentions: template,
   });
   const onStatus = product.onStatus ?? noStatus;
+  // Its page blocks' menus are the page menu, as the open page's are (editorPageMenu.ts).
+  const moveContext = usePageEditorMoveContext(body.editorBridge, product.pageMenu);
   const lineless = Boolean(onlyBlockId) || fullPageDatabase;
   useLayoutEffect(() => {
     if (!focusRef) return;
@@ -174,13 +182,14 @@ export function RowPageBodyEditor({
     async suggest(edit) {
       try {
         // A page's own body suggests as the page's comments, a database page's as its row's.
-        await (ownPage ? commentServiceFor : databaseRowCommentServiceFor)(session, api).suggest(rowId, edit);
+        return await (ownPage ? commentServiceFor : databaseRowCommentServiceFor)(session, api).suggest(rowId, edit);
       } catch (error) {
         // A suggestion isn't kept to send later, so even offline it says it failed.
         onStatus(userErrorText(error, i18next.t("commentsPanel:errors.suggestFailed")), "error");
         throw error;
       }
     },
+    takeBack: (suggestionId) => takeBackOwnSuggestion((ownPage ? commentServiceFor : databaseRowCommentServiceFor)(session, api), rowId, suggestionId),
   }), [onStatus, onSuggestingChange, ownPage, peek, rowId, session, suggesting]);
   // An inline database opened alone is titled by its name; a linked one by
   // its own, or "〈source〉 보기" while it has none, as it is opened alone as a
@@ -218,6 +227,10 @@ export function RowPageBodyEditor({
       : wiki ? wikiPageSource(graph, wiki, sourceWrites.changeDescription) : undefined);
   }, [fullPageDatabase, graph, onDatabaseSource, sourceWrites, wiki]);
   useShowPageLockedForMe(rowId, lockedForMe);
+  // A window open on one of the body's files edits as the body does, and
+  // says when its lock alone holds it, as on a page opened whole (PageView).
+  const bodyEdits = !readOnly && body.graphCanEdit && !suggesting;
+  useAppFileEditAccess(onlyBlockId ? "" : rowId, bodyEdits, !bodyEdits && lockKeeps && body.graphCanEdit && !suggesting);
   const viewChoices = useDatabaseViewChoices();
   const wikiSourceId = wiki?.isWiki && wiki.wikiRootId === wiki.id ? wiki.wikiDataSourceId : undefined;
   const wikiLayout = useMemo(() => wikiDatabaseLayout(graph, wikiSourceId, (blockId) => readDatabaseViewChoice(session.user.id, blockId)),
@@ -252,6 +265,7 @@ export function RowPageBodyEditor({
       unavailable={body.graphUnavailable}
       pendingToolbarDataSourceIds={body.pendingToolbarDataSourceIds}
       {...body.editorBridge}
+      moveContext={moveContext}
       onAddParagraph={body.editorActions.addParagraph}
       onAddDatabase={body.editorActions.addDatabase}
       // A page's own body offers Notion's starting points as the page view does (the starter row's form and "⋯").

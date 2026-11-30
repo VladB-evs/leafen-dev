@@ -15,12 +15,15 @@ Version 2.0, each with that license's text beside it:
 - the workspace bundle file format (docs/bundle.md).
 
 A company that wants other terms than the AGPL can get a commercial license
-from Leafen in a contract through an official partner (https://leafen.org/partners).
+in a contract directly with Leafen, for 10% less through an ambassador
+(https://leafen.org/ambassadors).
 
 "Leafen" and the Leafen logo are trademarks. These licenses cover the code,
 not the name and logo; TRADEMARKS.md says what you may do with them.
 
-The third-party software Leafen includes, with its licenses, is listed in
+The third-party software and data Leafen includes (the emoji picker's names
+and search words come from the Unicode CLDR annotations, under the Unicode
+License v3), with their licenses, are listed in
 web/notices/THIRD-PARTY-NOTICES.txt, and for a build without the app platform
 (leafen_noapps) in web/notices/THIRD-PARTY-NOTICES-noapps.txt. The edition's
 list goes with every distribution: the executable and the desktop and phone
@@ -32,8 +35,12 @@ container image keeps it in /usr/share/licenses/leafen/, and the packaged
 executables have it beside this file.
 
 Not included in Leafen:
-- The Vault app's web vault, Bitwarden's, under the GNU GPL version 3. The
-  server fetches its published release the first time it is opened.
-- The Office Documents app (catalog-apps/office), built on ONLYOFFICE under
-  the GNU AGPL version 3. It is a separate download from the app catalog and
-  stays under that license.
+- The Office Editor app (catalog-apps/office-editor, from the app catalog),
+  which opens Word, Excel and PowerPoint files with the published web builds of
+  WordCraft, GridCraft and DeckCraft, each under the MIT License or the Apache
+  License 2.0 at your option and each with its own NOTICE, and draws Korean text
+  with Noto Sans KR (SIL Open Font License 1.1). Its package carries their
+  licenses and notices.
+- The web vault of the Vault app (catalog-apps/vault, from the app catalog),
+  Bitwarden's, under the GNU GPL version 3. The server fetches its published
+  release the first time it is opened.

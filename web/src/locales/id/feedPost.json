@@ -13,6 +13,6 @@
   "recentViewers": "Pelihat terbaru",
   "edited": "(diedit)",
   "replyCount_other": "{{count}} balasan",
-  "replyCountMore": "{{count}}+ balasan",
+  "replyCountMore_other": "{{count}}+ balasan",
   "discussion": "Diskusi"
 }

@@ -4,10 +4,14 @@ import { LeafenApiError } from "@/apiTransport";
 import type { Bootstrap, Session } from "@/types";
 import { announceAccessChange, onWorkspaceChangeCheck } from "@/lib/workspaceChangeCheck";
 import { announceNoticeArrival } from "@/lib/noticeArrivals";
+import { announceServerSettingsChanged } from "@/lib/serverSettingsEvents";
+import { announceAccountPreferencesChanged } from "@/lib/accountPreferencesEvents";
+import { announcePageSharingChanged } from "@/lib/pageSharingEvents";
 import { announcePeopleChange } from "@/lib/peopleProfiles";
 import { afterOwnWrites } from "@/lib/ownWritesInFlight";
 import { followListToken, listToken, unfollowListToken } from "@/lib/workspaceListToken";
 import { serverWebSocketUrl } from "@/lib/serverOrigin";
+import { askServer } from "@/lib/serverAnswers";
 import { isLeavingWorkspace } from "@/lib/workspaceLeaving";
 import { readSidebarLayoutAgain } from "@/components/sidebar/useSidebarLayout";
 import { announceGraphsChanged, graphsDrawnBeside, onGraphsDrawnBesideChange } from "@/lib/sidebarGraphFollow";
@@ -36,7 +40,14 @@ const SOCKET_RETRY_MAX_MS = 30_000;
  * agent, which the sidebar then reads again (sidebar/useSidebarLayout.ts),
  * as it does when the screen comes back into view, and when a workspace of
  * theirs was renamed or given another icon, whose name the sidebar head and
- * workspace menu then show, as Notion's do within seconds, and when a page
+ * workspace menu then show, as Notion's do within seconds, when the server's
+ * settings changed elsewhere, which an administrator's open settings then
+ * read again (lib/serverSettingsEvents.ts), when the person's own language
+ * or display preferences changed elsewhere, which their screen then takes
+ * (lib/accountPreferencesEvents.ts), when a page's sharing there
+ * changed elsewhere, which an open share window then reads again and the
+ * check asks whether the person's own access moved with it
+ * (lib/pageSharingEvents.ts), and when a page
  * whose content the sidebar draws changed (a database view section's rows,
  * lib/sidebarGraphFollow.ts), which it is told of as the socket opens and as
  * they change, and which is then read again; a guest's says those,
@@ -112,7 +123,12 @@ export function useWorkspaceChangeFollow(
       announcePeopleChange(workspaceId);
       readSidebarLayoutAgain(session, workspaceId);
       readWorkspaces();
-      if (listenedBefore) announceGraphsChanged(graphsDrawnBeside());
+      // An administrator's open settings too (lib/serverSettingsEvents.ts), an open share window, and the
+      // person's own language and display preferences (lib/accountPreferencesEvents.ts).
+      if (listenedBefore) {
+        announceGraphsChanged(graphsDrawnBeside()); announceServerSettingsChanged(true); announcePageSharingChanged();
+        announceAccountPreferencesChanged();
+      }
       listenedBefore = true;
     };
     // A workspace renamed or given another icon by its owner shows in the
@@ -197,20 +213,27 @@ export function useWorkspaceChangeFollow(
         askMissed();
       };
       opened.onmessage = (message) => {
-        let said: { changed?: boolean; notified?: boolean; layout?: number; people?: boolean; workspaces?: boolean; graphs?: unknown } = {};
+        let said: { changed?: boolean; notified?: boolean; layout?: number; people?: boolean; workspaces?: boolean; server?: boolean;
+          account?: boolean; sharing?: boolean; graphs?: unknown } = {};
         try { said = JSON.parse(String(message.data)); } catch { return; }
         if (Array.isArray(said.graphs)) announceGraphsChanged(said.graphs);
         if (said.notified) announceNoticeArrival(workspaceId);
         if (said.people) announcePeopleChange(workspaceId);
         if (said.workspaces) readWorkspaces();
+        if (said.server) announceServerSettingsChanged();
+        if (said.account) announceAccountPreferencesChanged();
+        if (said.sharing) announcePageSharingChanged();
         if (typeof said.layout === "number") readSidebarLayoutAgain(session, workspaceId, said.layout);
-        if (said.changed) void check();
+        if (said.changed || said.sharing) void check();
       };
       opened.onclose = () => {
         if (socket !== opened) return;
         socket = null;
         listening = false;
         if (stopped) return;
+        // Closed by the server's side, or never opened: whether it answers
+        // is asked at once, so a server gone shows before anything is written.
+        askServer();
         // Meanwhile the ten-second check asks, and the socket opens again later.
         const wait = openedAt && Date.now() - openedAt > SOCKET_RETRY_MAX_MS ? SOCKET_RETRY_FIRST_MS : retryDelay;
         retryDelay = Math.min(wait * 2, SOCKET_RETRY_MAX_MS);

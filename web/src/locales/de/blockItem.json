@@ -4,7 +4,8 @@
   "cantMoveBlockHere": "Block kann hier nicht verschoben werden",
   "copyViewLink": "Link zur Ansicht kopieren",
   "deletedBlock": "1 Block gelöscht",
-  "deletedBlocks": "{{count}} Blöcke gelöscht",
+  "deletedBlocks_one": "{{count}} Block gelöscht",
+  "deletedBlocks_other": "{{count}} Blöcke gelöscht",
   "duplicateView": "Ansicht duplizieren",
   "editIcon": "Icon bearbeiten",
   "editLayout": "Layout bearbeiten",
@@ -132,6 +133,7 @@
   "image": {
     "caption": "Bildbeschriftung",
     "closePreview": "Bildvorschau schließen",
+    "closeKey": "Esc",
     "editLink": "Link bearbeiten",
     "invalidLink": "Füge einen gültigen Bild-Link ein.",
     "preview": "Bildvorschau",
@@ -164,7 +166,11 @@
     "cropFailed": "Das Bild konnte nicht zugeschnitten werden. Das aktuelle Bild bleibt erhalten.",
     "loadFailed": "Das Bild konnte nicht geladen werden.",
     "notFound": "Die Bilddatei fehlt.",
-    "failedAt": "{{host}} (Fehler {{status}})"
+    "failedAt": "{{host}} (Fehler {{status}})",
+    "back": "Zurück",
+    "next": "Weiter",
+    "place_one": "{{position}} von {{count}}",
+    "place_other": "{{position}} von {{count}}"
   },
   "media": {
     "audioCaption": "Audio-Beschriftung",
@@ -219,6 +225,7 @@
     "openNamedInApp": "{{fileName}} in {{app}} öffnen",
     "previewNamed": "Vorschau von {{fileName}} öffnen",
     "previewDownload": "Herunterladen",
+    "previewDownloadDocument": "Datei herunterladen",
     "previewFailed": "Dieses Dokument kann hier nicht in der Vorschau angezeigt werden. Lade es herunter, um es zu öffnen.",
     "previewUnavailable": "Vorschau kann nicht geladen werden",
     "previewUnavailableReason": "Diese Datei wurde wegen eines Fehlers nicht geladen.",
@@ -228,6 +235,7 @@
     "previewAdded": "Zur Seite hinzugefügt",
     "previewAddFailed": "Konnte nicht zu dieser Seite hinzugefügt werden.",
     "previewAddNoAccess": "Konnte nicht hinzugefügt werden: Du kannst diese Seite nicht bearbeiten.",
+    "previewAddLocked": "Konnte nicht hinzugefügt werden: Die Seite ist gesperrt. Hebe zuerst über „Gesperrt“ oben auf der Seite die Sperre auf.",
     "previewCurrentPage": "Aktuelle Seite",
     "previewNoPages": "Keine Ergebnisse",
     "previewNewPrivatePage": "Neue private Seite",

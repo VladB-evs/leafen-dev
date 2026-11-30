@@ -5,7 +5,6 @@ package main
 import (
 	"fmt"
 	"runtime"
-	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -91,7 +90,8 @@ func (background *Background) trayPress(wanted trayWanted) func() {
 // 새 창 opens a new window as the menu bar's 파일 › 새 창 (a window kept in
 // the background stays hidden, as in Notion's app).
 func (background *Background) trayMenu(wanted trayWanted) *application.Menu {
-	words := trayWords(wanted.language)
+	language := wordsFor(wanted.language)
+	words := trayWords(language)
 	menu := application.NewMenu()
 	background.status = nil
 	if wanted.serving {
@@ -119,7 +119,7 @@ func (background *Background) trayMenu(wanted trayWanted) *application.Menu {
 		menu.AddSeparator()
 		// Notion's tray carries its help menu's 트러블슈팅, the same items.
 		troubleshooting := menu.AddSubmenu(words.troubleshooting)
-		for _, item := range troubleshootingItems(strings.HasPrefix(wanted.language, "ko")) {
+		for _, item := range troubleshootingItems(language) {
 			troubleshooting.Add(item.label).OnClick(func(*application.Context) { item.do() })
 		}
 		menu.AddSeparator()
@@ -155,13 +155,10 @@ type trayMenuWords struct {
 	troubleshooting                                                     string
 }
 
-func trayWords(language string) trayMenuWords {
-	if strings.HasPrefix(language, "ko") {
-		return trayMenuWords{"새 창", "명령어 검색 토글", "명령어 검색 단축키 변경", "메뉴 모음에 리펜 표시", "리펜 종료",
-			"시작 설정", "로그인 시 리펜 열기", "빠른 검색 활성화", "백그라운드에서 계속 실행", "즉시 표시", "트러블슈팅"}
-	}
-	return trayMenuWords{"New Window", "Toggle Command Search", "Change Command Search Shortcut", "Show Leafen in menu bar", "Quit Leafen",
-		"Launch Preferences", "Open Leafen at Login", "Enable Quick Search", "Keep in Background", "Show Immediately", "Troubleshooting"}
+func trayWords(words shellWords) trayMenuWords {
+	return trayMenuWords{words.say("menu.file.newWindow"), words.say("tray.toggleCommandSearch"), words.say("tray.changeCommandSearchKey"),
+		words.say("tray.menuBarIcon"), words.say("tray.quit"), words.say("tray.launch"), words.say("tray.openAtLogin"),
+		words.say("tray.quickSearch"), words.say("tray.keepInBackground"), words.say("tray.showImmediately"), words.say("menu.help.troubleshooting")}
 }
 
 // change changes one of the settings from the icon's menu, as the window's

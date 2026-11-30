@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { followAcrossTabs, tellTabs } from "@/lib/followAcrossTabs";
+import { WAITING_BEHIND_MS, followAcrossTabs, tellTabs } from "@/lib/followAcrossTabs";
 import { listAllMCPConnections } from "@/lib/mcpConnectionListTransport";
 import type { Session } from "@/types";
 
@@ -15,7 +15,13 @@ type Told = { id: string; name: string; workspaceIds: string[] }[];
  * comes back to the window from their agent and every few seconds while the
  * window shows — one of the person's tabs in sight for all of them, which
  * hear its answer (followAcrossTabs): it may stand beside the agent, and say
- * at once when one connects. Null until the first read. `onFirstRead` hears
+ * at once when one connects. Every screen that reads them waits for one to
+ * connect (the first run's step, the connect window, the Notion window's
+ * hand-over), so they go on asking for ten minutes behind, while the person
+ * is in the agent's window: coming back, the screen already says which
+ * connected (2026-11-29: the first run's step still asked to connect after
+ * the agent had, in an app window out of sight meanwhile, and it was left for
+ * later). Null until the first read. `onFirstRead` hears
  * what the first read found, which says whether one connected before the
  * screen came.
  */
@@ -46,7 +52,8 @@ export function useConnectedAgents(session: Session, workspaceId: string,
       firstRead = false;
       setAgents((current) => current && JSON.stringify(current) === JSON.stringify(connected) ? current : connected);
     };
-    const stopFollowing = followAcrossTabs(topic, CONNECTED_AGENTS_EVERY, read, heard, { now: true });
+    const stopFollowing = followAcrossTabs(topic, CONNECTED_AGENTS_EVERY, read, heard,
+      { now: true, behindFor: WAITING_BEHIND_MS });
     // Coming back to the window from the agent, it reads at once.
     const comeBack = () => {
       if (document.visibilityState === "visible") void read().catch(() => undefined);

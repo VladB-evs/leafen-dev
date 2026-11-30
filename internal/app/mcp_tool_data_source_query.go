@@ -315,7 +315,7 @@ func queryMCPDataSourceSQL(
 		return nil, notionMCPQueryDataSourcesOutput{}, notionImportFillingRefusal(ctx, app, databaseSQLAuthorizedPlanError(err), output.DataSourceIDs...)
 	}
 	if semanticCode == errorCodeDatabaseSQLQueryInvalid {
-		// Why it didn't run, on the call that ran it; a call after reads the stored refusal.
+		// Why it didn't run; the same query asked again runs again to say so.
 		return nil, notionMCPQueryDataSourcesOutput{}, mcpSQLQueryInvalid(refused)
 	}
 	if semanticCode == errorCodeDatabaseSQLQueryResourceLimit {
@@ -327,7 +327,7 @@ func queryMCPDataSourceSQL(
 			Content: []mcp.Content{&mcp.TextContent{Text: string(body)}}, IsError: true,
 		}, notionMCPQueryDataSourcesOutput{}, nil
 	}
-	return nil, mcpQueryPublicDataSourceIDs(app, withMCPQueryNotices(app, output, output.DataSourceIDs...)), nil
+	return nil, mcpQueryPublicDataSourceIDs(app, withMCPQueryNotices(app, withDatabaseSQLComparisonWarnings(output, authorized), output.DataSourceIDs...)), nil
 }
 
 func queryMCPDataSourceRows(
@@ -355,11 +355,11 @@ func queryMCPDataSourceRows(
 		return nil, notionMCPQueryDataSourcesOutput{}, mcpDataSourceQueryError(err)
 	}
 	page, err := authorizePage(app, authority.PrincipalID, location.PageID, permissionWorkspaceRead)
-	if err != nil || page.Workspace.WorkspaceID != location.WorkspaceID ||
-		page.Workspace.OwnerID != location.OwnerID {
-		return nil, notionMCPQueryDataSourcesOutput{}, mcpRefusedUnlessStorage(notionImportFillingRefusal(ctx, app, errMCPCantRead, dataSourceID), err)
+	if err != nil || page.Workspace.WorkspaceID != location.WorkspaceID || page.Workspace.OwnerID != location.OwnerID ||
+		!mcpAuthorityReachesPageID(app, authority, location.PageID) {
+		return nil, notionMCPQueryDataSourcesOutput{}, mcpRefusedUnlessStorage(notionImportFillingRefusal(ctx, app, mcpSourceReadRefusal(app, authority, location.PageID, err), dataSourceID), err)
 	}
-	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{
+	workspace, err := selectMCPWorkspace(app, authority, mcpWorkspaceInput{PageChecked: true,
 		WorkspaceID: location.WorkspaceID,
 	}, permissionWorkspaceRead)
 	if err != nil || workspace.WorkspaceID != location.WorkspaceID {

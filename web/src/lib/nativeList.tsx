@@ -1,5 +1,5 @@
 import { type RefObject, useLayoutEffect, useMemo, useRef } from "react";
-import { ListKeyboardDelegate, mergeProps, useListBox } from "react-aria";
+import { ListKeyboardDelegate, mergeProps, useListBox, useLocale } from "react-aria";
 import { Item, useListState } from "react-stately";
 import { nativeMenuKeyboardDelegate } from "./menuKeyboard";
 import { ariaScrollsNothing, useKeyWalkScroll } from "./menuKeyScroll";
@@ -18,12 +18,14 @@ export function useNativeList<T>({ items, open = true, listRef, label, keyOf, te
   const entries = items.map(item => ({ item, id: keyOf(item), text: textOf(item) }));
   const state = useListState({ items: entries, selectionMode: "none", disabledKeys,
     children: entry => <Item key={entry.id} textValue={entry.text}>{entry.text}</Item> });
+  // A grid's ← and → go as the screen shows its tiles (the app's language, AppLocale).
+  const { direction } = useLocale();
   const delegate = useMemo(() => layout === "grid"
     ? new ListKeyboardDelegate({ collection: state.collection, disabledKeys: state.disabledKeys,
-      ref: listRef, layout, orientation: "vertical", direction: "ltr",
+      ref: listRef, layout, orientation: "vertical", direction,
       collator: new Intl.Collator(undefined, { usage: "search", sensitivity: "base" }) })
     : nativeMenuKeyboardDelegate(state.collection, state.disabledKeys, listRef),
-  [layout, state.collection, state.disabledKeys, listRef]);
+  [layout, direction, state.collection, state.disabledKeys, listRef]);
   // A list's rows scroll as Notion's menus scroll theirs (`useKeyWalkScroll`); a grid's, Aria's way.
   const { listBoxProps } = useListBox({ ...(layout === "grid" ? {} : ariaScrollsNothing), "aria-label": label, autoFocus: open && autoFocus && firstKey === undefined ? "first" : false,
     keyboardDelegate: delegate, shouldFocusWrap: true, shouldFocusOnHover: false, escapeKeyBehavior: "none",

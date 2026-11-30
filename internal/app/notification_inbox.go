@@ -176,15 +176,16 @@ func (cursor notificationInboxCursor) String() string {
 	return strconv.FormatInt(cursor.OccurredAt, 10) + "." + cursor.ID
 }
 
-// notificationInboxStateCondition is the SQL a tab keeps its notifications by (notificationInInboxSQL).
+// notificationInboxStateCondition is the SQL a tab keeps its notifications
+// by: those of the person's inbox in the tab's state (notificationTabNoticeSQL).
 func notificationInboxStateCondition(state string) string {
 	switch state {
 	case notificationInboxStateArchived:
-		return "[[archived_at]] != 0 AND " + notificationInInboxSQL("")
+		return "[[archived_at]] != 0 AND " + notificationTabNoticeSQL("")
 	case notificationInboxStateUnread:
-		return "[[archived_at]] = 0 AND [[read_at]] = 0 AND " + notificationInInboxSQL("")
+		return "[[archived_at]] = 0 AND [[read_at]] = 0 AND " + notificationTabNoticeSQL("")
 	}
-	return "[[archived_at]] = 0 AND " + notificationInInboxSQL("")
+	return "[[archived_at]] = 0 AND " + notificationTabNoticeSQL("")
 }
 
 // notificationInboxWindowAfter reads the next window of a tab's
@@ -200,8 +201,6 @@ func notificationInboxWindowAfter(
 		FROM {{leafen_notifications}}
 		INDEXED BY [[idx_leafen_notifications_user_activity]]
 		WHERE [[workspace_id]]={:workspaceId} AND [[user_id]]={:userId}
-			AND ` + notificationShownSQL("") + `
-			AND ({:personalOnly} = 0 OR [[personal]] = 1)
 			AND ` + notificationInboxStateCondition(state) + `
 			AND ` + notificationGroupedAwaySQL() + `
 			AND ({:cursorAt} = 0 OR [[occurred_at]] < {:cursorAt}
@@ -396,6 +395,7 @@ func readNotificationInboxFilteredSnapshotInTransaction(
 	if err := markResolvedNotificationThreads(app, workspaceID, response.Items); err != nil {
 		return notificationInboxResponse{}, err
 	}
+	markSuggestionNotices(app, response.Items)
 	return response, nil
 }
 

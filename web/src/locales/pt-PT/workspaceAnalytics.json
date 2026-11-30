@@ -13,7 +13,9 @@
     "content": "Conteúdo",
     "search": "Pesquisa"
   },
-  "activeMembersChart": "Membros ativos por dia; {{count}} hoje",
+  "activeMembersChart_one": "Membros ativos por dia; hoje {{count}}",
+  "activeMembersChart_many": "Membros ativos por dia; hoje {{count}}",
+  "activeMembersChart_other": "Membros ativos por dia; hoje {{count}}",
   "activeMembersOverTime": "Membros ativos ao longo do tempo",
   "engagement": "Interação dos utilizadores",
   "activeMembersCount_one": "{{count}} membro ativo",

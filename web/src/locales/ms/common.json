@@ -1,4 +1,5 @@
 {
+  "quickAddressChanges": "Ini alamat sementara: ia berubah setiap kali Leafen dimulakan semula (selepas kemas kini, atau selepas komputer ini atau Docker dimulakan semula) dan apabila terowong dimatikan dan dihidupkan; selepas itu, ejen, telefon dan pautan yang menggunakannya berhenti berfungsi. Untuk alamat yang kekal, gunakan domain anda sendiri, terowong Cloudflare anda sendiri atau Tailscale dalam Tetapan → Pelayan → Akses dari luar.",
   "serverBusy": "Pelayan terlalu sibuk untuk melakukan ini. Cuba lagi sebentar lagi.",
   "retry": "Cuba lagi",
   "actions": {
@@ -130,6 +131,7 @@
       "notGrantedAdd": "Anda belum menambah aplikasi ini. Anda boleh menambahnya sendiri dalam senarai aplikasi.",
       "notGrantedManager": "Anda belum termasuk dalam kalangan orang yang boleh menggunakan aplikasi ini. Pilih siapa yang boleh menggunakannya dalam Pelayan → Aplikasi.",
       "otherOrganization": "Aplikasi ini digunakan dalam organisasi anda yang lain, bukan dalam ruang kerja ini.",
+      "guest": "Anda ialah tetamu di sini, jadi anda tidak boleh menggunakan aplikasi: aplikasi adalah untuk ahli ruang kerja. Pentadbir boleh menambah anda ke ruang kerja sebagai ahli terlebih dahulu.",
       "openServerApps": "Buka Pelayan → Aplikasi",
       "browseApps": "Layari aplikasi"
     },
@@ -288,7 +290,7 @@
       "createFailed": "Tidak dapat mencipta kata laluan apl",
       "revokeFailed": "Kata laluan aplikasi tidak dapat dibatalkan",
       "limit": "Satu aplikasi boleh mempunyai sehingga 20 kata laluan. Batalkan yang tidak digunakan.",
-      "near": "Anda boleh mencipta {{left}} kata laluan lagi untuk aplikasi ini (sehingga {{limit}} setiap aplikasi). Batalkan yang tidak digunakan.",
+      "near_other": "Anda boleh mencipta {{count}} lagi kata laluan untuk aplikasi ini (sehingga {{limit}} setiap aplikasi). Batalkan yang tidak anda gunakan.",
       "full": "Aplikasi ini telah mencapai had kata laluannya (sehingga {{limit}} setiap aplikasi). Batalkan yang tidak digunakan sebelum mencipta yang lain.",
       "stored": "Fail yang anda simpan melalui aplikasi ini: {{used}}",
       "storedOf": "Fail yang anda simpan melalui aplikasi ini: {{used}} daripada {{limit}}"
@@ -300,7 +302,7 @@
       "myZone": "zon waktu anda",
       "failed": "Jadual tidak dapat diubah",
       "cron": {
-        "minutes": "setiap {{count}} minit",
+        "minutes_other": "setiap {{count}} minit",
         "hourly": "setiap jam pada minit {{minute}}",
         "daily": "setiap hari pada {{time}}",
         "weekdays": "hari bekerja pada {{time}}",
@@ -319,6 +321,7 @@
     "busy": "Pelayan sibuk, jadi aplikasi tidak dibuka. Cuba lagi sebentar lagi.",
     "mark": "Aplikasi",
     "actionDone": "“{{name}}” telah dijalankan ({{app}})",
+    "actionGoesOn": "Teruskan “{{name}}” dalam {{app}}",
     "actionRunning": "Menjalankan “{{name}}”…",
     "actionRunningDismiss": "Tutup",
     "stopped": "Aplikasi ini dihentikan sekarang. Hanya pentadbir boleh menghidupkannya semula.",
@@ -336,6 +339,8 @@
     "closeUnsavedDetail": "Perubahan yang dibuat di sini sejak simpanan terakhir akan hilang.",
     "closeWithoutSaving": "Tutup tanpa menyimpan",
     "editingEnded": "Anda tidak lagi boleh mengedit halaman ini, jadi perubahan di sini tidak akan disimpan.",
+    "pageLocked": "Halaman ini dikunci, jadi perubahan di sini tidak akan disimpan. Untuk mengedit, buka kuncinya dari “Dikunci” di bahagian atas halaman.",
+    "pageLockedKept": "Halaman ini telah dikunci, jadi perubahan anda tidak disimpan. Buka kuncinya dari “Dikunci” di bahagian atas halaman dan simpan semula, atau muat turun kandungan yang anda cuba simpan.",
     "appGone": "Aplikasi ini telah dibuang daripada pelayan, jadi perubahan di sini tidak dapat disimpan. Simpan dalam aplikasi untuk memuat turunnya sebagai fail.",
     "appGoneKept": "Aplikasi ini telah dibuang daripada pelayan, jadi perubahan di sini tidak dapat disimpan. Anda boleh memuat turun apa yang anda cuba simpan sebagai fail.",
     "downloadEdits": "Muat turun sebagai fail",
@@ -395,12 +400,12 @@
     "url": "Masukkan URL penuh yang bermula dengan http:// atau https://.",
     "atLeast": "Masukkan {{min}} atau lebih.",
     "atMost": "Masukkan {{max}} atau kurang.",
-    "tooShort": "Masukkan sekurang-kurangnya {{count}} aksara.",
+    "tooShort_other": "Masukkan sekurang-kurangnya {{count}} aksara.",
     "check": "Semak apa yang anda masukkan."
   },
   "dontAskAgain": "Jangan tanya lagi",
   "listNames": {
     "two": "{{first}} dan {{second}}",
-    "more": "{{first}}, dan {{others}} lagi"
+    "more_other": "{{first}}, dan {{count}} yang lain"
   }
 }

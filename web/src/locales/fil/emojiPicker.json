@@ -78,6 +78,12 @@
     "added": "Naidagdag ang {{name}} sa iyong workspace.",
     "addToLibrary": "Idagdag sa library ng emoji ng workspace",
     "back": "Bumalik",
+    "link": {
+      "or": "o",
+      "placeholder": "I-paste ang link ng larawan…",
+      "next": "Susunod",
+      "noImage": "Walang nahanap na larawan sa link na ito."
+    },
     "pasteHint": "o {{mod}}+V para mag-paste ng larawan o link",
     "pasteLinkHint": "I-paste ang link ng larawan gamit ang {{mod}}+V",
     "add": {

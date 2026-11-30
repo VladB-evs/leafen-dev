@@ -12,7 +12,7 @@
 .cardTools button:hover, .inlineTools button:hover { background: var(--bg-hover); }
 .cardTools button:focus-visible, .inlineTools button:focus-visible { outline: none; box-shadow: var(--keyboard-focus-ring); }
 /* A card being made shows its tools only while pointed at, its name typed or not (Notion's, seen 2026-11-06). */
-[data-row-card]:hover .cardTools, [data-row-card]:focus-within .cardTools, [data-board-draft-card]:hover .cardTools, [data-row-card]:hover .inlineTools, [data-row-card]:focus-within .inlineTools { opacity: 1; }
+[data-row-card]:hover .cardTools, [data-row-card]:focus-within .cardTools, [data-board-draft-card]:hover .cardTools { opacity: 1; }
 /* A touch screen's cards and list rows have no tools, a member's as a visitor's, as Notion's phone board, gallery and list (seen 2026-11-12 in iOS Safari at 402pt, signed in as an editor: each card or row is a link alone, a long press bringing the browser's own link menu) and its iPad's (seen 2026-11-12 in iPad Safari at 834 and 1194: title and properties alone); a row's actions are in its opened page's "⋯". The body's touch mark covers both (screenKind.ts); the phone's mark stays for the phone's own frames. */
 :global(:is([data-touch="true"], [data-phone="true"])) .cardTools, :global(:is([data-touch="true"], [data-phone="true"])) .inlineTools { display: none; }
 /* A list row's side view button while its title is typed: 26×20, always shown, 16 past the text, as Notion's (seen 2026-11-05). */
@@ -21,8 +21,13 @@
 .title[data-inline-editing] .input { width: auto; field-sizing: content; min-width: 1ch; flex: 0 1 auto; outline: none; }
 /* A list row's pencil: 26×20 on the page's own ground, rounded 6px, 17px past its title (Notion's, seen 2026-11-06). */
 .inlineTools { margin-inline-start: 11px; }
+/* It comes into the title's line only under the pointer, or holding the focus a Tab gave it, taking its room from the title's words; at rest, and while only its row holds the focus, it is out of the line and the words run to the title's end (Notion's list, seen 2026-11-30 at 1440 dpr 1 with and without the page icon: the words to 13px short of the first value at rest and with the row chosen, 17px short of the pencil under the pointer). */
+.inlineTools { position: absolute; }
+[data-row-card]:hover .inlineTools, .inlineTools:focus-within { position: static; opacity: 1; }
 /* Its comment count stands 5px past the title, the pencil 12px past the count (Notion's list, seen 2026-11-06). */
 .after { display: inline-flex; flex: 0 0 auto; margin-inline-start: -1px; }
 .after:empty { display: none; }
 .after + .inlineTools { margin-inline-start: 6px; }
+/* With no count it stands 17px past the title, as above. */
+.after:empty + .inlineTools { margin-inline-start: 11px; }
 .inlineTools button { width: 26px; height: 20px; padding: 0; border-radius: 6px; background: var(--bg-app); }

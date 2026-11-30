@@ -35,6 +35,8 @@
     "serviceToken": "Токен за достъп",
     "servicePassword": "Парола",
     "serviceKeyValue": "API ключ",
-    "temporaryPassword": "Временна парола"
+    "temporaryPassword": "Временна парола",
+    "firstLink": "Връзка за избор на парола",
+    "firstLinkCode": "Кодът на връзката"
   }
 }

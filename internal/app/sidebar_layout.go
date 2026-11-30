@@ -19,8 +19,8 @@ import (
 // sections as its 2026-09 redesign has
 // them (seen 2026-09-29 and 2026-10-01): the order of its sections and, for each,
 // how its pages sort (by hand, or by when they were last edited, which
-// Notion starts with), how many it shows (5 to 100, 10 at first) and whether
-// it was taken off the sidebar ("섹션 제거"; "최근 항목" starts off it until
+// Notion starts with), how many it shows (5 to 100, 5 at first; a database
+// view 5 to 20) and whether it was taken off the sidebar ("섹션 제거"; "최근 항목" starts off it until
 // "섹션 추가" puts it on), and the tabs a person adds beside the home tab
 // (Notion's "탭 추가", seen 2026-10-01), each with a name it may hide and the
 // sections added or moved to it ("섹션 추가", "탭으로 이동"); a tab holds a
@@ -381,6 +381,10 @@ func completeSidebarLayout(layout sidebarLayoutWire) sidebarLayoutWire {
 				return
 			}
 			views++
+			// A database view lists 5 to 20 of its rows, as Notion's "표시"
+			// offers there; one kept with 50 or 100, as every section once
+			// offered, lists 20.
+			section.Limit = min(section.Limit, sidebarViewRowsLimit)
 		}
 		listed[key] = len(complete.Sections)
 		complete.Sections = append(complete.Sections, section)

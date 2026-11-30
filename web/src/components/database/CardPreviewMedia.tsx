@@ -86,11 +86,13 @@ export function CardPreviewMedia({
     }
     if (!near) return;
     let cancelled = false;
-    pageContent.read(row.id, row.blockRevision)
+    // A body changed since, here or elsewhere, is read again; what was drawn
+    // stands while it is read.
+    pageContent.read(row.id, row.bodyRevision)
       .then((read) => { if (!cancelled) setBlocks(read); })
       .catch(() => { if (!cancelled) setBlocks([]); });
     return () => { cancelled = true; };
-  }, [changes, contentMode, near, pageContent, row.blockRevision, row.hasContent, row.id]);
+  }, [changes, contentMode, near, pageContent, row.bodyRevision, row.hasContent, row.id]);
   const [pageContentCover, setPageContentCover] = useState("");
   const [pageContentResolved, setPageContentResolved] = useState(false);
   useEffect(() => {

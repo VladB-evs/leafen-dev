@@ -20,13 +20,22 @@ func setDatabaseRowPagePresentation(event *core.RequestEvent) error {
 	}
 	rowID := strings.TrimSpace(event.Request.PathValue("rowId"))
 	input := databaseRowPagePresentationInput{}
-	if rowID == "" || event.BindBody(&input) != nil || !normalizeDatabaseRowPagePresentationInput(&input) {
+	read := rowID != "" && event.BindBody(&input) == nil
+	// Its revision is the page's as its read gives it: told only "check the
+	// details", an agent couldn't tell a missing revision from a wrong cover.
+	if read && input.ExpectedAuthorityRevision < 1 {
+		return apiError(event, http.StatusBadRequest, errorCodeDatabaseRowPageInvalid, "Give expectedAuthorityRevision: the page's "+
+			"row.authorityRevision as GET /database-rows/{rowId}/page answers it, 1 or more.")
+	}
+	if !read || !normalizeDatabaseRowPagePresentationInput(&input) {
 		return apiError(event, http.StatusBadRequest, errorCodeDatabaseRowPageInvalid, "Check the icon, cover and style details.")
 	}
 	response, err := updateDatabaseRowPagePresentationFromPage(event.App, user.Id, rowID, input)
 	switch {
 	case errors.Is(err, errDatabaseRowPageNotFound):
 		return apiError(event, http.StatusNotFound, errorCodeDatabaseRowPageNotFound, "Database row not found.")
+	case errors.Is(err, errDatabaseRowPageInTrash):
+		return apiError(event, http.StatusConflict, errorCodeDatabaseRowPageInTrash, "Restore the database row before changing its icon, cover or style.")
 	case errors.Is(err, errDatabaseRowPageConflict):
 		return apiError(event, http.StatusConflict, errorCodeDatabaseRowPageConflict, "The database row changed. Try again.")
 	case isLockRefusal(err):
@@ -92,9 +101,19 @@ func updateDatabaseRowPagePresentationFromPage(
 		if err := enforceDatabaseRowPageLookDLP(txApp, authority.WorkspaceID, rowID, input.Icon, input.Cover); err != nil {
 			return err
 		}
-		if err := checkGivenLookFiles(txApp, authority.WorkspaceID, givenImageIcon("icon", input.Icon, input.IconType, authority.Icon),
+		giver := fileGiver{PrincipalID: principalID, WorkspaceID: authority.WorkspaceID, PageID: authority.ContainerPageID, RowID: rowID}
+		if err := checkGivenLookFiles(txApp, giver, givenImageIcon("icon", input.Icon, input.IconType, authority.Icon),
 			givenCover("cover", input.Cover, authority.Cover)); err != nil {
 			return err
+		}
+		// A new icon or cover is a version in its history, as a page's
+		// (commitPageMetadata): before (2026-11-29) its cover changed and its
+		// history kept no way back.
+		looks := !authority.Template && (input.Icon != nil && *input.Icon != authority.Icon || input.Cover != nil && *input.Cover != authority.Cover)
+		if looks {
+			if err := ensurePageHistoryBaseline(txApp, rowID); err != nil {
+				return err
+			}
 		}
 		if input.Icon != nil {
 			if err := updateDatabaseRowPagePresentation(
@@ -143,6 +162,11 @@ func updateDatabaseRowPagePresentationFromPage(
 		// The views draw its icon and cover, not its style.
 		if !authority.Template && (input.Icon != nil || input.Cover != nil || input.CoverPosition != nil) {
 			if err := announceDatabaseRowPageChange(txApp, rowID); err != nil {
+				return err
+			}
+		}
+		if looks {
+			if err := recordPageHistoryMetadataMutation(txApp, rowID, principalID); err != nil {
 				return err
 			}
 		}

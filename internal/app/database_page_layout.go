@@ -2,6 +2,7 @@ package app
 
 import (
 	"bytes"
+	"cmp"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -24,7 +25,8 @@ import (
 // content; the structure is simple or tabbed (the content tab, with its
 // own name, icon and description, and tabs of other data sources); and the options set inline comments, the page
 // comments, property icons, full width and the templates. Anyone who may
-// edit the database applies it; anyone who may read it reads it.
+// edit the database applies it; anyone who may read it, or one of its pages,
+// reads it.
 
 const (
 	databasePageLayoutPath         = "/pages/{pageId}/data-sources/{dataSourceId}/page-layout"
@@ -164,7 +166,12 @@ func readDatabasePageLayout(event *core.RequestEvent) error {
 	var response databasePageLayoutResponse
 	err := runReadSnapshot(event.Request.Context(), event.App, func(txApp core.App) error {
 		if _, err := authorizeDatabasePageLayout(txApp, user.Id, pageID, dataSourceID, pageAccessRoleView); err != nil {
-			return err
+			// Someone reading one of its pages alone reads how it is laid out
+			// (database_page_layout_page_readers.go).
+			reads, readErr := readsDatabasePageLaidOut(txApp, user.Id, pageID, dataSourceID, err)
+			if readErr != nil || !reads {
+				return cmp.Or(readErr, err)
+			}
 		}
 		var err error
 		response, err = loadDatabasePageLayout(txApp, dataSourceID)

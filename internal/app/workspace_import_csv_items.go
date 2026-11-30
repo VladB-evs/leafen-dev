@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"slices"
 	"strings"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/tools/security"
 )
@@ -20,9 +21,11 @@ const workspaceImportZipViewName = "Show All"
 // format or a number's ("percent"); a column chosen in the CSV window keeps
 // its cells as that window does (workspaceImportCSVURL). Its data source
 // takes dataSourceID when it is given (workspaceImportReservedDataSourceID).
+// The CSV window's table takes viewName, the screen's word for a table in the
+// person's language, when it gives one.
 func buildWorkspaceImportCSVItems(
-	title, locale string, headers, types, formats []string, chosen bool, rows [][]string, reserved []workspaceImportReservedRow,
-	dataSourceID string,
+	title, locale, viewName string, headers, types, formats []string, chosen bool, rows [][]string, reserved []workspaceImportReservedRow,
+	dataSourceID string, reading *workspaceImportCSVReading,
 ) (workspaceImportItemSource, error) {
 	rows, rowIDs := workspaceImportCSVRowIDs(types, rows, reserved)
 	if dataSourceID == "" {
@@ -38,8 +41,14 @@ func buildWorkspaceImportCSVItems(
 		propertyIDs[index] = security.RandomString(15)
 		columns[index] = &workspaceCSVMergeColumn{property: workspaceCSVMergeProperty{
 			ID: propertyIDs[index], Type: types[index], Config: "{}",
-		}}
+		}, clock: reading.importerClock()}
+		// A date column reads its days of two numbers in one order
+		// (workspace_import_csv_day_order.go).
+		if types[index] == graphValueTypeDate {
+			columns[index].dayFirst = reading.dayFirst(headers[index], workspaceImportCSVColumnCells(rows, index), formats[index])
+		}
 	}
+	counting := false
 	rowItem := func(index int, cells []string) (workspaceImportStagedItem, error) {
 		values := map[string]graphRowValue{}
 		for column, property := range columns {
@@ -55,6 +64,8 @@ func buildWorkspaceImportCSVItems(
 			switch {
 			case types[column] == graphValueTypeNumber && formats[column] == "percent":
 				parsed, ok = workspaceImportCSVPercentValue(value)
+			case types[column] == graphValueTypeFiles:
+				parsed, ok = workspaceImportCSVFilesValue(value)
 			case types[column] == graphValueTypeURL && chosen:
 				parsed, _ = json.Marshal(workspaceImportCSVURL(value))
 			case types[column] == graphValueTypeTitle || types[column] == graphValueTypeRichText:
@@ -67,6 +78,8 @@ func buildWorkspaceImportCSVItems(
 			}
 			if ok {
 				values[propertyIDs[column]] = graphRowValue{Type: types[column], Value: parsed, Spans: spans}
+			} else if counting {
+				reading.missed(headers[column], index)
 			}
 		}
 		item := stagedWorkspaceImportOperation(graphOperation{
@@ -78,12 +91,15 @@ func buildWorkspaceImportCSVItems(
 		})
 		return item, normalizeWorkspaceImportCSVItems([]workspaceImportStagedItem{item})
 	}
-	// The options the rows name, before their properties are written.
+	// The options the rows name, before their properties are written, and
+	// the cells their properties can't read.
+	counting = true
 	for index, cells := range rows {
 		if _, err := rowItem(index, cells); err != nil {
 			return nil, err
 		}
 	}
+	counting = false
 	items := make([]workspaceImportStagedItem, 0, 3+len(headers))
 	items = append(items, stagedWorkspaceImportOperation(graphOperation{
 		Kind:       graphOperationKindUpsertDataSource,
@@ -125,14 +141,17 @@ func buildWorkspaceImportCSVItems(
 	}
 	// The CSV window's table is named in the person's language as its own
 	// name, as Notion's ("표" in its name field and through its API, seen
-	// 2026-11-12 and 2026-11-17); one a ZIP brings is "Show All" in any
-	// language.
-	viewName := workspaceImportZipViewName
-	if chosen {
+	// 2026-11-12 and 2026-11-17) — the word the window gives, which comes from
+	// the screen's own words in every language, else English or Korean by the
+	// import's locale; one a ZIP brings is "Show All" in any language.
+	switch {
+	case !chosen:
+		viewName = workspaceImportZipViewName
+	case viewName != "":
+	case locale == workspaceImportLocaleKorean:
+		viewName = "표"
+	default:
 		viewName = "Table"
-		if locale == workspaceImportLocaleKorean {
-			viewName = "표"
-		}
 	}
 	// Every column of an imported CSV starts at one width, as Notion's do
 	// (seen 2026-11-04 in the audit's side by side).
@@ -243,7 +262,7 @@ func workspaceImportCSVRowIDs(types []string, rows [][]string, reserved []worksp
 	return rows, ids
 }
 
-func workspaceImportCSVValue(valueType, value string) (json.RawMessage, bool) {
+func workspaceImportCSVValue(valueType, value string, clock *time.Location, dayFirst bool) (json.RawMessage, bool) {
 	var parsed any = value
 	switch valueType {
 	// A title or text longer than its cell holds keeps its first characters.
@@ -264,15 +283,23 @@ func workspaceImportCSVValue(valueType, value string) (json.RawMessage, bool) {
 			return nil, false
 		}
 	case graphValueTypeDate:
-		// A day with its time when it has one, else the day it names.
-		start, ok := workspaceImportCSVDateTime(value)
-		if !ok {
-			start, ok = parseWorkspaceImportCSVDate(value)
-		}
+		// A day with its time when it has one, else the day it names; a
+		// range's end too (workspace_import_csv_dates.go). A time is on the
+		// importer's clock, kept on their time zone by name, unless it names
+		// its own; a day of two numbers in a column read day first is read
+		// day first.
+		start, end, zone, ok := workspaceImportCSVDate(value, clock, dayFirst)
 		if !ok {
 			return nil, false
 		}
-		parsed = map[string]any{"start": start}
+		date := map[string]any{"start": start}
+		if end != "" {
+			date["end"] = end
+		}
+		if zone != "" {
+			date["timeZone"] = zone
+		}
+		parsed = date
 	}
 	encoded, err := json.Marshal(parsed)
 	return encoded, err == nil

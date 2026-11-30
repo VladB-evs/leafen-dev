@@ -216,7 +216,7 @@ func listDatabaseRowCommentRecords(
 		response.SourceRevision = revision
 		response.HasMore = len(rows) > limit
 		if rawCursor == "" {
-			if response.PageReactions, err = loadPageReactions(txApp, target); err != nil {
+			if response.PageReactions, response.PageReactionPlaces, err = loadPageReactions(txApp, target); err != nil {
 				return err
 			}
 		}
@@ -235,7 +235,7 @@ func listDatabaseRowCommentRecords(
 		if err := attachCommentListDetails(txApp, actorID, rows, response.Items); err != nil {
 			return err
 		}
-		if response.ActorProfiles, err = readCanonicalActorProfiles(txApp, actorIDs); err != nil {
+		if response.ActorProfiles, err = readCanonicalActorProfiles(txApp, withReactionThreadPeople(actorIDs, response.Items)); err != nil {
 			return err
 		}
 		if response.HasMore {

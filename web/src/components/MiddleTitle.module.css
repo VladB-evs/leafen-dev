@@ -11,6 +11,11 @@
   max-width: 100%;
   overflow: hidden;
 }
+/* A title laid the other way from its frame (MiddleTitle) still starts at
+   the frame's start. */
+.title[data-against-frame] {
+  justify-content: flex-end;
+}
 /* The title's words once, whole: what a screen reader and the row's name
    read. Unseen over the drawn pieces, so a press on the words lands on it as
    it did on them; the mark after the words stays above it. */

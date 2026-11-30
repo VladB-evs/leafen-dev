@@ -139,7 +139,7 @@ func readContentGraphWindow(
 	if err != nil {
 		return graphReadResponse{}, err
 	}
-	params, trashed := dbx.Params{"owner": owner, "pageId": pageID}, linkedScope.trashed
+	params, trashed := dbx.Params{"owner": owner, "pageId": pageID}, linkedScope.graphTrashed()
 	trashed.bind(params)
 	pageIDs := map[string]struct{}{}
 	containerIDs := make([]string, 0, len(linkedScope.sourceContainerPages))

@@ -20,6 +20,8 @@ import { imeComposing } from "@/lib/fieldKeyBoundary";
 import { keepPhoneCellBoxInSight } from "./phoneCellBoxInSight";
 import { cellBoxIntoWindow } from "./cellBoxInWindow";
 import { closeFieldForStep, noteLetterOpened, noteStep, steppedBackToChosen } from "./tableCellUndoneChoice";
+import { releaseCellComposition } from "./cellCompositionRelease";
+import { writeFieldWords } from "./cellFieldWords";
 export { chooseCellByKey } from "./tableCellReveal";
 export { keepCellChosen } from "./tableCellKeptChosen";
 import { rollTableToOpenedCell } from "./tableCellReveal";
@@ -253,6 +255,7 @@ export function editChosenCellByKey(cell: HTMLElement, key: string): boolean {
 
 /** Starts editing a chosen cell's value, its caret at the end; false when there is nothing to edit. */
 export function editChosenCell(cell: HTMLElement): boolean {
+  releaseCellComposition(cell);
   const text = cellText(cell);
   if (text instanceof HTMLInputElement) {
     text.focus();
@@ -349,20 +352,30 @@ export function typeIntoChosenCell(
   const typing = cell.dataset.cellTyping;
   if (!typing || shortcutModifierHeld(event)) return false;
   const character = event.key.length === 1 && event.key !== " " ? event.key : null;
-  // An input method's first key: its composition goes on in the editor
-  // where it can (a title's or a text's), else the editor opens for the next.
-  const composing = imeComposing(event);
-  if (!character && !composing) return false;
-  if (typing === "text") {
-    const text = cellText(cell);
-    if (!text) return false;
+  // An input method's first key where the cell takes no composition itself
+  // (chosenCellComposition.ts): it goes on in the editor where it can (a
+  // title's or a text's), else the editor opens for the next.
+  if (!character && !imeComposing(event)) return false;
+  const typed = typeTextIntoChosenCell(cell, character ?? "");
+  if (typed && (character || typing !== "text")) event.preventDefault();
+  return typed;
+}
+
+/**
+ * Starts editing a chosen cell with `text` typed on it — a letter, or what an
+ * input method composed on it — in place of its value; then `after`, once
+ * the text is in. True when it went to an editor.
+ */
+export function typeTextIntoChosenCell(cell: HTMLElement, text: string, after?: () => void): boolean {
+  releaseCellComposition(cell);
+  if (cell.dataset.cellTyping === "text") {
+    const field = cellText(cell);
+    if (!field) return false;
     noteLetterOpened(cell);
-    text.focus();
-    selectAllOf(text);
-    if (character) {
-      event.preventDefault();
-      document.execCommand("insertText", false, character);
-    }
+    field.focus();
+    selectAllOf(field);
+    if (text && !document.execCommand("insertText", false, text)) writeFieldWords(field, text);
+    after?.();
     return true;
   }
   const control = cell.querySelector<HTMLElement>('[data-cell-editor] button');
@@ -371,15 +384,14 @@ export function typeIntoChosenCell(
     // it, as Notion's take a number typed fast (seen 2026-11-06; measured
     // once 2026-11-15 in Chrome 1440 with no script before the keys: "4" and
     // "2" sent at once on a chosen number cell both went in, "42").
-    const editor = character ? cell.querySelector<HTMLElement>(CELL_TEXT) : null;
-    if (!editor || !character) return false;
-    event.preventDefault();
+    const editor = text ? cell.querySelector<HTMLElement>(CELL_TEXT) : null;
+    if (!editor) return false;
     editor.focus();
-    document.execCommand("insertText", false, character);
+    document.execCommand("insertText", false, text);
+    after?.();
     return true;
   }
-  event.preventDefault();
-  if (character) typeIntoNextEditor(cell, character);
+  if (text) typeIntoNextEditor(cell, text, after);
   control.click();
   return true;
 }
@@ -392,7 +404,7 @@ function selectAllOf(target: HTMLElement) {
 // The editor a cell opens takes focus as it draws, maybe a frame later; what
 // was typed goes in place of what it holds then. Only an editor in the cell or
 // in the picker it opens takes it, and only for a moment.
-function typeIntoNextEditor(cell: HTMLElement, text: string) {
+function typeIntoNextEditor(cell: HTMLElement, text: string, after?: () => void) {
   const stop = () => {
     document.removeEventListener("focusin", typed, true);
     window.clearTimeout(timer);
@@ -404,6 +416,7 @@ function typeIntoNextEditor(cell: HTMLElement, text: string) {
     stop();
     selectAllOf(target);
     document.execCommand("insertText", false, text);
+    after?.();
   };
   document.addEventListener("focusin", typed, true);
   const timer = window.setTimeout(stop, 1000);

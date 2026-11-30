@@ -36,7 +36,8 @@
       "rowAdded": "<name>{{name}}</name>已新增一個項目",
       "rowEdited": "<name>{{name}}</name>編輯了一個項目",
       "rowRemoved": "<name>{{name}}</name>已移除一個項目",
-      "rowValue": "{{property}}：{{from}} → {{to}}"
+      "rowValue": "{{property}}：{{from}} → {{to}}",
+      "through": "透過 {{connection}}"
     },
     "changesAria": "變更",
     "closeHistory": "關閉版本紀錄",
@@ -67,6 +68,7 @@
     "renameVersionTitle": "重新命名此版本",
     "restoreDatabasesHint": "行內資料庫會還原其瀏覽模式，若是在此頁面建立，也會還原其屬性和頁面。整頁資料庫只會還原或移出此頁面，其屬性、瀏覽模式和頁面則維持不變。",
     "databaseShowsCurrent": "你看到的是此資料庫目前的樣貌；還原此版本不會對它造成任何變更。",
+    "linkedDatabaseNotKept": "版本紀錄不會保留連結資料庫中的內容。",
     "restoreDatabases_other": "也要還原此頁面上的 {{count}} 個資料庫嗎？",
     "restoreItems": {
       "comments": "留言和回應",
@@ -95,6 +97,7 @@
     "restoreTo": "還原至 <time>{{time}}</time>",
     "restoredItems": "將還原的內容",
     "restoredPrevious": "已還原先前的版本。",
+    "restoredKeptDatabases_other": "已還原較早版本。其間移至其他資料庫的 {{count}} 個資料庫會保留目前內容：{{names}}",
     "restoring": "回復中…",
     "showChanges": "查看版本中的所有變更",
     "startRestore": "開始還原",
@@ -112,14 +115,16 @@
     "removedContent": "已刪除的內容",
     "removedCollapse": "收合已刪除的內容",
     "removedExpand": "展開已刪除的內容",
+    "movedContent": "從這裡移出的內容",
+    "movedShow": "顯示新位置",
     "byConnection": "透過 {{connection}} 的 {{name}}",
     "revertConnection": "還原 {{connection}} 的變更",
     "revertConnectionBy": "還原 {{name}} 的 {{connection}} 變更",
     "revertConnectionHint": "還原從此時間點起透過 {{connection}} 所做的變更。之後其他人所做的變更會保留。",
     "revertedConnection_other": "已還原 {{count}} 項透過 {{connection}} 所做的變更",
     "revertedApp_other": "已還原 {{app}} 所做的 {{count}} 項變更",
-    "revertKept": "{{count}} 項因之後又有變更而未還原",
-    "revertKeptStructure": "{{count}} 項因屬於頁面或資料庫本身而未還原",
+    "revertKept_other": "{{count}} 項維持不變，因為之後又有變更",
+    "revertKeptStructure_other": "{{count}} 個維持不變，因為它們是頁面或資料庫本身",
     "revertNothing": "沒有可復原的動作",
     "byApp": "{{name}}（應用程式）",
     "restoreDatabaseProperties": "還原資料庫屬性",
@@ -130,6 +135,10 @@
     "removedItemsHint": "這些資料庫是在此版本之後新增的，還原後會從頁面中移除。"
   },
   "rows": {
+    "addressCut": "已中斷：以舊地址登入的裝置和手機、用該地址送出的邀請和頁面連結，以及外部代理程式。請將新地址發給大家；沒有密碼的人，請從「伺服器 → 使用者」提供裝置代碼。代理程式會重新連接。",
+    "startAddressUnreached": "連結、邀請和 QR 碼是以伺服器啟動設定中的地址（LEAFEN_PUBLIC_URL）製作。請在啟動伺服器的地方改成你現在開啟的地址，然後重新部署。",
+    "startAddressUnreachedRailway": "連結、邀請和 QR 碼是以伺服器啟動設定中的地址（LEAFEN_PUBLIC_URL）製作。請在 Railway 服務的 Variables 中改成你現在開啟的地址，然後部署這項變更。",
+    "addressFixesCut": "舊地址已無法連上 Leafen，請在新地址重新登入。需要更新為新地址的項目：{{list}}",
     "bySelf": "你",
     "emptyLine": "空白",
     "unreadDot": "未讀",
@@ -138,7 +147,9 @@
     "requestedEditAccess": "已申請編輯權限",
     "externalWarning": "這是外部人員，請只在信任對方的情況下分享",
     "requestApprovedBy": "由 {{name}} 於 {{time}} 核准",
+    "requestApprovedBy_self": "你已於 {{time}} 核准",
     "requestDeclinedBy": "由 {{name}} 於 {{time}} 拒絕",
+    "requestDeclinedBy_self": "你已於 {{time}} 拒絕",
     "requestDecidedBySelf": "你",
     "approve": "核准",
     "viewPages_other": "查看 {{count}}",
@@ -149,6 +160,7 @@
     "deadlineAcknowledged": "已確認",
     "acknowledgeFailed": "無法確認，請重新嘗試。",
     "addressFixes": "你會保持登入狀態。請更新為新地址：{{list}}",
+    "quickAddressCut": "已中斷：以舊地址登入的裝置和手機、用該地址送出的邀請和頁面連結，以及外部代理程式。請將新地址發給大家；沒有密碼的人，請從「伺服器 → 使用者」提供裝置代碼。代理程式會重新連接。在「伺服器 → 從外部存取」中選定的固定地址，重新啟動後仍維持不變。",
     "permissionRoles": {
       "full_access": "全部權限",
       "edit": "可以編輯",
@@ -227,7 +239,10 @@
       "days_other": "{{count}} 天"
     },
     "sentences": {
+      "addressCut": "Leafen 的地址已變更為 <page>{{title}}</page>，舊地址已無法連上",
+      "startAddressUnreached": "連結仍以 <page>{{title}}</page> 發出，但該地址已無法連上此伺服器",
       "comment": "<name>{{name}}</name> 在 <page>{{title}}</page> 留言",
+      "suggestion": "<name>{{name}}</name> 對 <page>{{title}}</page> 提出編輯建議",
       "mention": "<name>{{name}}</name> 在 <page>{{title}}</page> 提及了你",
       "invite": "<name>{{name}}</name> 邀請你加入 <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> 已要求存取：<page>{{title}}</page>",
@@ -237,6 +252,7 @@
       "wikiExpired": "<page>{{title}}</page> 的 Wiki 驗證已過期",
       "automation": "<name>{{title}}</name> 傳送了一則訊息給你",
       "agentReconnect": "Leafen 的公開位址已變更為 <page>{{title}}</page>：請重新連接你的代理程式",
+      "quickAddressChanged": "Leafen 的臨時公開地址已變更為 <page>{{title}}</page>：以舊地址開啟或送出的內容已無法連上",
       "addressMoveSoon": "Leafen 的舊公開網址即將停止轉送：請將仍使用該網址的連接移至 <page>{{title}}</page>",
       "addressMoveEnded": "Leafen 的舊公開網址已停止轉送：請將曾使用該網址的連接移至 <page>{{title}}</page>",
       "addressCertificate": "出現此伺服器未要求的 <page>{{title}}</page> 憑證：在管理員確認擁有權之前，其公開位址會保持停用",
@@ -256,8 +272,11 @@
       "workspaceAdded": "<name>{{name}}</name> 已將你新增至 <page>{{title}}</page>",
       "addressChanged": "Leafen 的地址已變更為 <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> 已更新 <page>{{title}}</page> 的權限",
+      "permission_self": "你更新了<page>{{title}}</page>的權限",
       "permissionRestricted": "<name>{{name}}</name> 已限制 <page>{{title}}</page> 的存取權限",
-      "permissionRestored": "<name>{{name}}</name> 已還原 <page>{{title}}</page> 的繼承存取權限"
+      "permissionRestricted_self": "你限制了<page>{{title}}</page>的存取權限",
+      "permissionRestored": "<name>{{name}}</name> 已還原 <page>{{title}}</page> 的繼承存取權限",
+      "permissionRestored_self": "你還原了<page>{{title}}</page>的繼承存取權"
     },
     "resize": "使用左右方向鍵調整尺寸",
     "edgeTip": {

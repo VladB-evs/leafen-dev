@@ -113,7 +113,7 @@ export function DatabaseSprintCompleteAction({ activeViewId, writable, rows, pro
     <>
       {createPortal(<>
         {progress ? <span className={styles.progress} data-sprint-progress>
-          <ProgressRing {...progress} />{t("sprintTasksDone", progress)}
+          <ProgressRing {...progress} />{t("sprintTasksDone", { ...progress, count: progress.total })}
         </span> : null}
         {writable && current ? <button type="button" className={styles.trigger} data-sprint-complete onClick={begin}>
           {t("completeSprint")}

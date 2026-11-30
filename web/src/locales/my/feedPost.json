@@ -13,6 +13,6 @@
   "recentViewers": "လတ်တလော ကြည့်ရှုသူများ",
   "edited": "(ပြင်ဆင်ပြီး)",
   "replyCount_other": "ပြန်ကြားချက် {{count}} ခု",
-  "replyCountMore": "ပြန်ကြားချက် {{count}}+ ခု",
+  "replyCountMore_other": "ပြန်စာ {{count}}+ ခု",
   "discussion": "ဆွေးနွေးချက်"
 }

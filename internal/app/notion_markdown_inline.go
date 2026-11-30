@@ -7,7 +7,10 @@ import (
 	"slices"
 	"strings"
 	"unicode"
-	"unicode/utf8"
+
+	cjkfriendly "github.com/tats-u/goldmark-cjk-friendly/v2"
+	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/text"
 )
 
 // Notion's enhanced Markdown adds to the Markdown a page's writer reads:
@@ -18,23 +21,28 @@ import (
 // (notionMarkdownVersion1Emphasis).
 
 // workspaceImportFlanks tells whether the run of a mark at value[index:run]
-// may open and close emphasis, as CommonMark's left- and right-flanking
-// runs, for _ only where no letter or digit stands on the other side.
+// may open and close emphasis, as Markdown files are read
+// (workspaceImportMarkdown): the run is read by goldmark-cjk-friendly's
+// emphasis parser, CommonMark's left- and right-flanking runs with the
+// CJK-friendly amendment — a mark between punctuation and a Korean, Chinese
+// or Japanese character flanks toward that character, so
+// "**1월 15일(금)**까지" is bold as Notion reads it. A run of "~" flanks as one
+// of "*" there; "_" keeps CommonMark's rule inside words.
 func workspaceImportFlanks(value string, index, run int) (opens, closes bool) {
-	before, after := ' ', ' '
-	if index > 0 {
-		before, _ = utf8.DecodeLastRuneInString(value[:index])
+	source := []byte(value)
+	if value[index] == '~' {
+		source = slices.Clone(source)
+		for at := index; at < run; at++ {
+			source[at] = '*'
+		}
 	}
-	if run < len(value) {
-		after, _ = utf8.DecodeRuneInString(value[run:])
+	reader := text.NewReader(source)
+	reader.Advance(index)
+	delimiter, _ := cjkfriendly.NewCJKFriendlyEmphasisParser().Parse(nil, reader, parser.NewContext()).(*parser.Delimiter)
+	if delimiter == nil {
+		return false, false
 	}
-	punctuation := func(r rune) bool { return unicode.IsPunct(r) || unicode.IsSymbol(r) }
-	left := !unicode.IsSpace(after) && (!punctuation(after) || unicode.IsSpace(before) || punctuation(before))
-	right := !unicode.IsSpace(before) && (!punctuation(before) || unicode.IsSpace(after) || punctuation(after))
-	if value[index] == '_' {
-		return left && (!right || punctuation(before)), right && (!left || punctuation(after))
-	}
-	return left, right
+	return delimiter.CanOpen, delimiter.CanClose
 }
 
 var notionMarkdownMentionPattern = regexp.MustCompile(

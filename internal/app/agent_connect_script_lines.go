@@ -80,3 +80,16 @@ func agentEntryPowerShellList(reach agentEntryReach) string {
 	}
 	return "@(" + strings.Join(quoted, ", ") + ")"
 }
+
+// shLeafenAnswer is a POSIX shell call to Leafen, curl given its arguments,
+// that prints the answer's body when Leafen took the request and otherwise
+// says on the error output what Leafen answered — its status, and its code
+// and words, which never hold a key — failing. Called with curl -f, a
+// refused code showed only "curl: (22) … error: 400", and an agent couldn't
+// tell a wrong code from a used or an expired one (2026-11-29). Its case
+// patterns open with "(", as a command substitution reads them in every shell.
+func shLeafenAnswer(arguments string) string {
+	return `LEAFEN_ANSWER="$(curl -sS ` + arguments + ` -w ':leafen-status:%{http_code}')"; ` +
+		`case "${LEAFEN_ANSWER##*:leafen-status:}" in (2??) printf '%s' "${LEAFEN_ANSWER%:leafen-status:*}";; ` +
+		`(*) printf '%s\n' "Leafen answered ${LEAFEN_ANSWER##*:leafen-status:}: ${LEAFEN_ANSWER%:leafen-status:*}" >&2; false;; esac`
+}

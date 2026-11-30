@@ -5,6 +5,7 @@ import type { Page, Session } from "@/types";
 import { keepRowPageReads, readKeptRowPage } from "./keptRowPage";
 import { forgetPagePath, knownPathAboveId, pagePathsVersion, pathLeavesOwnPages, rememberPagePaths, subscribePagePaths, type PagePathPieceWire } from "./pagePathPieces";
 import { isServerUnreachable, readUntilServerAnswers } from "./serverReach";
+import { pageNotYetMadeNow } from "./pagesNotYetMade";
 
 // As many pages as the server reads paths for at once (page_path_route.go).
 const PATHS_PER_READ = 50;
@@ -19,6 +20,8 @@ const askedAt = new Map<string, string>();
 const keptPaths = new Map<string, string>();
 /** The pages whose paths are read again once the server may answer (readAgainOnceAnswered). */
 const awaiting = new Set<string>();
+/** The pages made here whose path reads wait for the server to make them, till each answers. */
+const waitingForMaking = new Set<string>();
 
 /**
  * Keeps the path of a page opened here with the page's copy
@@ -85,7 +88,10 @@ function readAgainOnceAnswered(session: Session, workspaceId: string, pageIds: r
 async function readPagePaths(session: Session, workspaceId: string, pageIds: readonly string[], keep: boolean) {
   for (let start = 0; start < pageIds.length; start += PATHS_PER_READ) {
     const batch = pageIds.slice(start, start + PATHS_PER_READ);
-    for (const id of batch) asking.add(id);
+    for (const id of batch) {
+      asking.add(id);
+      if (pageNotYetMadeNow(id)) waitingForMaking.add(id);
+    }
     let read: Record<string, readonly PagePathPieceWire[]> = {};
     try {
       const { paths } = await requestPagePaths(session, workspaceId, batch);
@@ -100,6 +106,7 @@ async function readPagePaths(session: Session, workspaceId: string, pageIds: rea
     } finally {
       for (const id of batch) {
         asking.delete(id);
+        waitingForMaking.delete(id);
         readAt.set(id, Date.now());
       }
       // A path waiting on this read draws what it gave, else what the reader's own pages give.
@@ -114,6 +121,15 @@ async function readPagePaths(session: Session, workspaceId: string, pageIds: rea
  */
 export function pagePathUnread(pageId: string) {
   return knownPathAboveId(pageId) === undefined && !readAt.has(pageId);
+}
+
+/**
+ * Whether the path above a page made here waits for the server to make the
+ * page: its read goes once it has (requestPages.ts) — with the server out of
+ * reach, maybe long after — till that read answers.
+ */
+export function pagePathWaitsForMaking(pageId: string) {
+  return waitingForMaking.has(pageId) || pageNotYetMadeNow(pageId);
 }
 
 /**

@@ -2,8 +2,10 @@ package app
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -144,18 +146,41 @@ func graphTextSpansAndText(spans []graphTextSpan) ([]graphTextSpan, string) {
 }
 
 // storeDatabaseRowBodyUpdates keeps the socket updates of a database page's
-// body and moves its body revision on, with who changed it.
+// body and moves its body revision on, with who changed it. As a page's
+// (storeAttributedYgoUpdatesIn), updates read with the body's document
+// (`read`: words a change sent with its blocks, as a body copied from a
+// template) that came without the texts they changed name them from it, so
+// the history shows them (page_history_text_replay.go): untold, a page made
+// from a template showed its template's blocks without their words in every
+// version. What came through a connection is that connection's in the history.
 func storeDatabaseRowBodyUpdates(
 	ctx context.Context,
 	txApp core.App,
 	room string,
 	updates []attributedYgoUpdate,
+	read bool,
 ) (bool, error) {
 	changed := false
 	actorID := ""
 	var editedAt time.Time
+	var written []crdt.TextChange
 	if len(updates) > 0 {
 		if err := ensurePageHistoryBaseline(txApp, room); err != nil {
+			return false, err
+		}
+	}
+	var document *crdt.Doc
+	if read && slices.ContainsFunc(updates, func(update attributedYgoUpdate) bool { return update.textChanges == nil }) {
+		_, parts, _, err := loadYgoStreamParts(txApp, ygoCollaborationStream, room)
+		if err != nil {
+			return false, err
+		}
+		state, err := ygoStreamState(parts)
+		if err != nil {
+			return false, err
+		}
+		document = crdt.New(crdt.WithTextRoots(ygoIsBlockTextRoot))
+		if err := applyYgoState(document, state); err != nil {
 			return false, err
 		}
 	}
@@ -167,11 +192,26 @@ func storeDatabaseRowBodyUpdates(
 		if !effective {
 			continue
 		}
-		if err := recordPageHistoryCollaborationUpdate(
-			txApp, room, update.actorID, update.update, update.textChanges,
-		); err != nil {
+		if document != nil {
+			var details crdt.UpdateDetails
+			stop := document.OnUpdateDetails(func(value crdt.UpdateDetails) { details = value })
+			err := crdt.ApplyUpdateV1(document, update.update, nil)
+			stop()
+			if err != nil {
+				return false, err
+			}
+			if update.textChanges == nil {
+				if update.textChanges, err = ygoStoredTextChanges(document, update.update, details.TextChanges); err != nil {
+					return false, err
+				}
+			}
+		}
+		if err := withPageHistoryConnection(txApp, update.connection, func() error {
+			return recordPageHistoryCollaborationUpdate(txApp, room, update.actorID, update.update, update.textChanges)
+		}); err != nil {
 			return false, err
 		}
+		written = append(written, update.textChanges...)
 		changed = true
 		editedAt = laterYgoEditTime(editedAt, update.at)
 		if update.actorID != "" {
@@ -181,7 +221,7 @@ func storeDatabaseRowBodyUpdates(
 	if !changed {
 		return false, nil
 	}
-	return true, noteDatabaseRowBodyChangeAt(txApp, room, actorID, editedAt)
+	return true, noteDatabaseRowBodyChangeAt(txApp, room, actorID, editedAt, written)
 }
 
 // noteDatabaseRowBodyMarks moves a database page's body revision on after a
@@ -196,16 +236,25 @@ func noteDatabaseRowBodyMarks(app core.App, rowID string) error {
 }
 
 // noteDatabaseRowBodyChange moves a database page's body revision on after
-// its text changed, with who changed it.
-func noteDatabaseRowBodyChange(app core.App, rowID, actorID string) error {
-	return noteDatabaseRowBodyChangeAt(app, rowID, actorID, time.Time{})
+// its texts (written) changed, with who changed it.
+func noteDatabaseRowBodyChange(app core.App, rowID, actorID string, written []crdt.TextChange) error {
+	return noteDatabaseRowBodyChangeAt(app, rowID, actorID, time.Time{}, written)
 }
 
 // noteDatabaseRowBodyChangeAt notes the change as made when it came in, now
 // where that isn't known, keeping a later edit time the page has.
-func noteDatabaseRowBodyChangeAt(app core.App, rowID, actorID string, editedAt time.Time) error {
+func noteDatabaseRowBodyChangeAt(
+	app core.App, rowID, actorID string, editedAt time.Time, written []crdt.TextChange,
+) error {
 	if editedAt.IsZero() {
 		editedAt = time.Now()
+	}
+	before, found := int64(0), true
+	if err := app.DB().NewQuery(`SELECT [[updated]] FROM {{leafen_database_row_pages}} WHERE [[row_id]]={:rowId}`).
+		Bind(dbx.Params{"rowId": rowID}).Row(&before); errors.Is(err, sql.ErrNoRows) {
+		found = false
+	} else if err != nil {
+		return err
 	}
 	if _, err := app.DB().NewQuery(`
 		UPDATE {{leafen_database_row_pages}}
@@ -219,7 +268,20 @@ func noteDatabaseRowBodyChangeAt(app core.App, rowID, actorID string, editedAt t
 			return err
 		}
 	}
-	return markDatabaseRowSearchDirty(app, rowID)
+	if err := markDatabaseRowSearchDirty(app, rowID); err != nil {
+		return err
+	}
+	// Its views draw its last edited time to the minute, and some of its words
+	// (row_page_body_edit_time.go).
+	if !found {
+		return nil
+	}
+	if !rowPageBodyMinuteMoved(before, editedAt) {
+		if drawn, err := rowPageBodyWordsDrawn(app, rowID, written); err != nil || !drawn {
+			return err
+		}
+	}
+	return announceDatabaseRowPageChange(app, rowID)
 }
 
 // authorizeDatabaseRowBodyRoom admits a socket to a row's body when the

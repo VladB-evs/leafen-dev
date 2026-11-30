@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { AppRemovalPreview } from "@/appPlatformWire.generated";
 import type { Session } from "@/types";
 import { WorkspaceExportDialog } from "@/components/WorkspaceExportDialog";
+import { countText } from "@/lib/i18n";
 import { useOverlayLayer } from "@/lib/overlayLayer";
 import pageStyles from "./AdministratorSettingsPage.module.css";
 import styles from "./AdministratorApps.module.css";
@@ -44,8 +45,11 @@ export function AppRemovalDialog({ session, name, preview, busy, error, onRemove
           {preview.workspaces.map((workspace) => (
             <li key={workspace.workspaceId}>
               {t("apps.removal.workspace", {
-                tenancy: workspace.tenancyName || t("apps.serverTenancy"), pages: workspace.pages,
-                databases: workspace.databases, people: workspace.people,
+                tenancy: workspace.tenancyName || t("apps.serverTenancy"), pages: countText(workspace.pages),
+                databases: countText(workspace.databases), people: countText(workspace.people),
+                pagesText: t("apps.removal.pagesCount", { count: workspace.pages }),
+                databasesText: t("apps.removal.databasesCount", { count: workspace.databases }),
+                peopleText: t("apps.removal.peopleCount", { count: workspace.people }),
               })}
               {workspace.legalHold ? ` · ${t("apps.removal.held")}` : ""}
               {" "}
@@ -57,7 +61,7 @@ export function AppRemovalDialog({ session, name, preview, busy, error, onRemove
         {preview.legalHold ? <p className={styles.note} data-app-removal-hold>{t("apps.removal.legalHold")}</p> : null}
         <label className={styles.acknowledge}>
           <input type="radio" name="app-removal" checked={mode === "trash"} disabled={busy || preview.legalHold} data-app-removal-mode="trash" onChange={() => setMode("trash")} />
-          {t("apps.removal.trash", { days: preview.keepDays })}
+          {t("apps.removal.trash", { count: preview.keepDays, days: preview.keepDays })}
         </label>
         <label className={styles.acknowledge}>
           <input type="radio" name="app-removal" checked={mode === "keep"} disabled={busy} data-app-removal-mode="keep" onChange={() => setMode("keep")} />

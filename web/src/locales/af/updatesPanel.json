@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> het ’n inskrywing bygevoeg",
       "rowEdited": "<name>{{name}}</name> het ’n inskrywing gewysig",
       "rowRemoved": "<name>{{name}}</name> het ’n inskrywing verwyder",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "Via {{connection}}"
     },
     "changesAria": "Veranderinge",
     "closeHistory": "Sluit weergawegeskiedenis",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Herbenoem hierdie weergawe",
     "restoreDatabasesHint": "’n Inlyn-databasis kry sy aansigte terug, plus sy eienskappe en bladsye as dit op hierdie bladsy gemaak is. ’n Volbladsy-databasis kom net na of verlaat hierdie bladsy; sy eienskappe, aansigte en bladsye bly soos dit is.",
     "databaseShowsCurrent": "Jy sien hierdie databasis soos dit nou is; as jy hierdie weergawe herstel, bly dit soos dit is.",
+    "linkedDatabaseNotKept": "Weergawegeskiedenis hou nie wat ’n gekoppelde databasis bevat nie.",
     "restoreDatabases_one": "Herstel ook die {{count}} databasis op hierdie bladsy?",
     "restoreDatabases_other": "Herstel ook die {{count}} databasisse op hierdie bladsy?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "Na <time>{{time}}</time>",
     "restoredItems": "Wat herstel sal word",
     "restoredPrevious": "Vorige weergawe herstel.",
+    "restoredKeptDatabases_one": "Vroeëre weergawe herstel. Een databasis wat sedertdien na ’n ander databasis geskuif het, hou sy huidige inhoud: {{names}}",
+    "restoredKeptDatabases_other": "Vroeëre weergawe herstel. {{count}} databasisse wat sedertdien na ander databasisse geskuif het, hou hul huidige inhoud: {{names}}",
     "restoring": "Herstel...",
     "showChanges": "Sien alle veranderinge in weergawe",
     "startRestore": "Begin herstel",
@@ -115,6 +119,8 @@
     "removedContent": "Verwyderde inhoud",
     "removedCollapse": "Vou die verwyderde inhoud toe",
     "removedExpand": "Vou die verwyderde inhoud oop",
+    "movedContent": "Inhoud hiervandaan geskuif",
+    "movedShow": "Wys sy nuwe plek",
     "byConnection": "{{name}} via {{connection}}",
     "revertConnection": "Maak {{connection}}-wysigings ongedaan",
     "revertConnectionBy": "Maak {{name}} se {{connection}}-wysigings ongedaan",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "{{count}} wysigings via {{connection}} ongedaan gemaak",
     "revertedApp_one": "{{count}} {{app}}-wysiging ongedaan gemaak",
     "revertedApp_other": "{{count}} {{app}}-wysigings ongedaan gemaak",
-    "revertKept": "{{count}} het gebly omdat dit daarna verander is",
-    "revertKeptStructure": "{{count}} het gebly omdat dit bladsye of die databasis self is",
+    "revertKept_one": "{{count}} het gebly omdat dit daarna verander het",
+    "revertKept_other": "{{count}} het gebly omdat hulle daarna verander het",
+    "revertKeptStructure_one": "{{count}} het gebly omdat dit 'n bladsy of die databasis self is",
+    "revertKeptStructure_other": "{{count}} het gebly omdat hulle bladsye of die databasis self is",
     "revertNothing": "Niks om ongedaan te maak nie",
     "byApp": "{{name}} (app)",
     "restoreDatabaseProperties": "Herstel databasiseienskappe",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Bygevoeg ná hierdie weergawe — as jy herstel, word hierdie databasisse van die bladsy verwyder."
   },
   "rows": {
+    "addressCut": "Afgesny: toestelle en fone wat by die ou adres aangemeld is, uitnodigings en bladsyskakels wat daarmee gestuur is, en eksterne agente. Stuur die nuwe adres aan mense, en aan diegene sonder 'n wagwoord 'n toestelkode uit Bediener → Gebruikers; agente verbind weer.",
+    "startAddressUnreached": "Skakels, uitnodigings en QR-kodes word gemaak met die adres in die bediener se opstartinstellings (LEAFEN_PUBLIC_URL). Verander dit na die adres wat jy nou oopmaak waar die bediener opgestart word, en ontplooi dit weer.",
+    "startAddressUnreachedRailway": "Skakels, uitnodigings en QR-kodes word gemaak met die adres in die bediener se opstartinstellings (LEAFEN_PUBLIC_URL). Verander dit na die adres wat jy nou oopmaak in die Railway-diens se Variables en ontplooi die verandering.",
+    "addressFixesCut": "Die ou adres bereik nie meer Leafen nie, so meld weer by die nuwe adres aan. Dateer die volgende op na die nuwe adres: {{list}}",
     "bySelf": "deur jou",
     "emptyLine": "Leeg",
     "unreadDot": "Ongelees",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Wysigtoegang aangevra",
     "externalWarning": "Dit is ’n eksterne persoon — deel net as jy die persoon vertrou",
     "requestApprovedBy": "Goedgekeur deur {{name}} op {{time}}",
+    "requestApprovedBy_self": "Goedgekeur deur jou op {{time}}",
     "requestDeclinedBy": "Geweier deur {{name}} op {{time}}",
+    "requestDeclinedBy_self": "Geweier deur jou op {{time}}",
     "requestDecidedBySelf": "jy",
     "approve": "Keur goed",
     "viewPages_one": "Bekyk {{count}}",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Bevestig",
     "acknowledgeFailed": "Kon nie bevestig nie. Probeer weer.",
     "addressFixes": "Jy bly aangemeld. Dateer op na die nuwe adres: {{list}}",
+    "quickAddressCut": "Afgesny: toestelle en fone wat by die ou adres aangemeld is, uitnodigings en bladsyskakels wat daarmee gestuur is, en eksterne agente. Stuur die nuwe adres aan mense, en aan diegene sonder 'n wagwoord 'n toestelkode uit Bediener → Gebruikers; agente verbind weer. 'n Vaste adres wat in Bediener → Toegang van buite gekies is, bly dieselfde wanneer die bediener herstart word.",
     "permissionRoles": {
       "full_access": "Volle toegang",
       "edit": "Kan wysig",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} d"
     },
     "sentences": {
+      "addressCut": "Leafen se adres het na <page>{{title}}</page> verander, en die ou een bereik dit nie meer nie",
+      "startAddressUnreached": "Skakels gaan steeds uit na <page>{{title}}</page>, wat nie meer hierdie bediener bereik nie",
       "comment": "<name>{{name}}</name> het kommentaar gelewer in <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> het wysigings in <page>{{title}}</page> voorgestel",
       "mention": "<name>{{name}}</name> het jou in <page>{{title}}</page> vermeld",
       "invite": "<name>{{name}}</name> het jou na <page>{{title}}</page> genooi",
       "accessRequest": "<name>{{name}}</name> het toegang tot <page>{{title}}</page> versoek",
@@ -247,6 +265,7 @@
       "wikiExpired": "Wiki-verifiëring het vir <page>{{title}}</page> verval",
       "automation": "<name>{{title}}</name> het 'n boodskap gestuur",
       "agentReconnect": "Leafen se publieke adres het na <page>{{title}}</page> verander: verbind jou agente weer",
+      "quickAddressChanged": "Leafen se tydelike openbare adres het na <page>{{title}}</page> verander: wat by die ou een oopgemaak of gestuur is, bereik dit nie meer nie",
       "addressMoveSoon": "Leafen se ou publieke adres hou binnekort op om aan te stuur: skuif die verbindings wat dit nog gebruik na <page>{{title}}</page>",
       "addressMoveEnded": "Leafen se ou publieke adres het opgehou aanstuur: skuif die verbindings wat dit gebruik het na <page>{{title}}</page>",
       "addressCertificate": "'n Sertifikaat vir <page>{{title}}</page> het verskyn wat hierdie bediener nie aangevra het nie: die publieke adres is af totdat 'n administrateur bevestig dat dit die bediener se adres is",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> het jou by <page>{{title}}</page> gevoeg",
       "addressChanged": "Leafen se adres het na <page>{{title}}</page> verander",
       "permission": "<name>{{name}}</name> het toestemming vir <page>{{title}}</page> opgedateer",
+      "permission_self": "Jy het toegang tot <page>{{title}}</page> opgedateer",
       "permissionRestricted": "<name>{{name}}</name> het toegang tot <page>{{title}}</page> beperk",
-      "permissionRestored": "<name>{{name}}</name> het geërfde toegang tot <page>{{title}}</page> herstel"
+      "permissionRestricted_self": "Jy het toegang tot <page>{{title}}</page> beperk",
+      "permissionRestored": "<name>{{name}}</name> het geërfde toegang tot <page>{{title}}</page> herstel",
+      "permissionRestored_self": "Jy het die oorgeërfde toegang tot <page>{{title}}</page> herstel"
     },
     "resize": "Pas die grootte aan met die linker- en regterpyltjies",
     "edgeTip": {

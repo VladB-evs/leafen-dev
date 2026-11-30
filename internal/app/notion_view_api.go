@@ -442,9 +442,9 @@ func serveNotionViewList(event *core.RequestEvent) error {
 			return notionTrashedDataSourceNotFound(event, dataSourceID)
 		}
 	}
-	locations := []notionViewLocation{}
+	locations := []notionViewLocation{} // every one: a view closed to the caller takes no place of one open
 	if err := event.App.DB().NewQuery(notionViewLocationSelect + predicate + `
-		ORDER BY [[container]].[[id]], [[membership]].[[position]], [[view]].[[id]] LIMIT 1001
+		ORDER BY [[container]].[[id]], [[membership]].[[position]], [[view]].[[id]]
 	`).Bind(dbx.Params{"workspaceId": workspace.Identity.WorkspaceID, "scope": identity.InternalID}).All(&locations); err != nil {
 		return notionViewReadError(event, err)
 	}

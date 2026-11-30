@@ -23,6 +23,7 @@ import { useTeamspaceCrumbJoin } from "./useTeamspaceCrumbJoin";
 import teamspaceStyles from "./TopBarTeamspace.module.css";
 import { styles } from "./topBarStyles";
 import { pageMapOf } from "@/lib/pageIndex";
+import { ownWords } from "@/lib/textDirection";
 
 // Above a database page open over the page, as the path's own menu.
 const MENU_LAYER = 130;
@@ -112,7 +113,7 @@ export function TopBarTeamspaceCrumb({ page, pages, session, onOpen }: {
       <button ref={triggerRef} type="button" className={teamspaceStyles.crumb} aria-haspopup="dialog" aria-expanded={open}
         onClick={() => { if (!open) { onOpen?.(); setAsking(false); } setOpen(!open); }} {...(open ? {} : hover.bind(teamspace.id))}>
         <span className={teamspaceStyles.crumbGlyph} aria-hidden="true">{teamspaceGlyph(teamspace)}</span>
-        <span className={styles.crumbLabel}>{teamspace.name}</span>
+        <span className={styles.crumbLabel} {...ownWords()}>{teamspace.name}</span>
       </button>
       <span className={styles.sep} aria-hidden="true">/</span>
       {hover.open && !open ? (

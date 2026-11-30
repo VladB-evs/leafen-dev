@@ -138,8 +138,8 @@ export function useBlockImageMenu(
   const overlays = (
     <>
       {replacing && !adapter.readOnly ? <MediaReplacementDialog adapter={adapter} block={block} onClose={() => setReplacing(false)} /> : null}
-      {fullScreen && url ? <BlockImagePreview block={block} url={url} onClose={() => setFullScreen(false)}
-        onOpen={fileActions.open} onDownload={fileActions.download} /> : null}
+      {fullScreen && url ? <BlockImagePreview adapter={adapter} block={block} opener={() => blockElement?.() ?? null} url={url}
+        onClose={() => setFullScreen(false)} /> : null}
       {cropping && !adapter.readOnly && cropSource === String(content.fileId ?? content.url ?? "") ? <ImageCropUploadDialog
         adapter={adapter} block={block} src={url} resolveUrl={fileActions.resolve} onClose={() => setCropping(false)} /> : null}
       {altAt && !adapter.readOnly ? <ImageAltTextWindow anchor={{ at: altAt }} alt={alt} onSave={saveAltText} onClose={() => setAltAt(null)} /> : null}

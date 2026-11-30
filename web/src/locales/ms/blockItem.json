@@ -4,7 +4,7 @@
   "cantMoveBlockHere": "Blok tidak boleh dialihkan ke sini",
   "copyViewLink": "Salin pautan ke paparan",
   "deletedBlock": "1 blok dipadamkan",
-  "deletedBlocks": "{{count}} blok dipadamkan",
+  "deletedBlocks_other": "{{count}} blok dipadam",
   "duplicateView": "Duplikasi paparan",
   "editIcon": "Edit ikon",
   "editLayout": "Edit susun atur",
@@ -128,6 +128,7 @@
   "image": {
     "caption": "Kapsyen imej",
     "closePreview": "Tutup pratonton imej",
+    "closeKey": "esc",
     "editLink": "Edit pautan",
     "invalidLink": "Tampal pautan imej yang sah.",
     "preview": "Pratonton imej",
@@ -160,7 +161,10 @@
     "cropFailed": "Imej tidak dapat dipotong. Imej semasa dikekalkan.",
     "loadFailed": "Imej gagal dimuatkan.",
     "notFound": "Fail imej tiada.",
-    "failedAt": "{{host}} (Ralat {{status}})"
+    "failedAt": "{{host}} (Ralat {{status}})",
+    "back": "Kembali",
+    "next": "Seterusnya",
+    "place_other": "{{position}} daripada {{count}}"
   },
   "media": {
     "audioCaption": "Kapsyen audio",
@@ -215,6 +219,7 @@
     "openNamedInApp": "Buka {{fileName}} dalam {{app}}",
     "previewNamed": "Pratonton {{fileName}}",
     "previewDownload": "Muat turun",
+    "previewDownloadDocument": "Muat turun fail",
     "previewFailed": "Dokumen ini tidak boleh dipratonton di sini. Muat turunnya untuk membukanya.",
     "previewUnavailable": "Tidak dapat memuatkan pratonton",
     "previewUnavailableReason": "Fail ini tidak dimuatkan kerana ralat.",
@@ -224,6 +229,7 @@
     "previewAdded": "Ditambahkan ke halaman",
     "previewAddFailed": "Tidak dapat menambahkannya ke halaman itu",
     "previewAddNoAccess": "Tidak dapat menambahkannya: anda tidak boleh mengedit halaman itu",
+    "previewAddLocked": "Tidak dapat menambahkannya: halaman itu dikunci. Buka kuncinya dari “Dikunci” di bahagian atas halaman terlebih dahulu.",
     "previewCurrentPage": "Halaman semasa",
     "previewNoPages": "Tiada hasil",
     "previewNewPrivatePage": "Halaman peribadi baharu",

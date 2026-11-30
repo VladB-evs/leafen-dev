@@ -11,7 +11,7 @@
     "content": "内容",
     "search": "搜索"
   },
-  "activeMembersChart": "每日活跃成员；今天 {{count}} 名",
+  "activeMembersChart_other": "每日活跃成员；今天 {{count}} 人",
   "activeMembersOverTime": "按时间分布的活跃成员",
   "engagement": "用户参与度",
   "activeMembersCount_other": "{{count}} 名活跃成员",

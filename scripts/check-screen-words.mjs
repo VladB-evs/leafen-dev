@@ -61,7 +61,7 @@ for (const language of ['ko', 'en']) {
 // English ones in text with a space in it (a sentence or a label, not a key).
 const sources = ['internal', 'desktop', 'organization', 'cmd', 'builtin-apps', 'catalog-apps', 'web/src']
 const skippedDirectories = new Set(['node_modules', 'vendor', 'dist', 'testdata', '.git', 'locales'])
-const content = /(?:\.generated\.json|(?:^|\/)(?:blueprints\/[^/]+\.json|recommended_structure[^/]*\.json|database_starter_templates\.json|business_calendars\.json|builtinapps\/[^/]+\/data\/[^/]+\.json))$/u
+const content = /(?:\.generated\.json|(?:^|\/)(?:blueprints\/[^/]+\.json|emojiNames\/[^/]+\.json|recommended_structure[^/]*\.json|database_starter_templates\.json|business_calendars\.json|(?:builtinapps|catalog-apps)\/[^/]+\/data\/[^/]+\.json))$/u
 
 // The string literals of a Go or JavaScript file, past its comments: a Go
 // rune and a JavaScript string are quoted alike, and a raw or template string

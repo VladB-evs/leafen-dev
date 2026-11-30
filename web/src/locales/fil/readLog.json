@@ -1,6 +1,7 @@
 {
   "title": "Talaan ng pagbasa",
-  "keeping": "Bawat pagtingin dito ay naitala · itinitago nang {{days}} araw",
+  "keeping_one": "Ang bawat pagtingin dito ay naitatala · itinatago nang {{count}} araw",
+  "keeping_other": "Ang bawat pagtingin dito ay naitatala · itinatago nang {{count}} araw",
   "keepingAlways": "Bawat pagtingin dito ay naitala at itinitago",
   "serverOff": "In-off ng mga administrator ng server na ito ang talaan ng pagbasa; ang nakatala lang bago nito ang makikita.",
   "readers": "Sino ang makakabasa ng talaang ito",

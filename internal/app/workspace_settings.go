@@ -345,7 +345,7 @@ func updateWorkspaceSettings(event *core.RequestEvent) error {
 		}
 		previousIcon, iconChanged := workspace.GetString("icon"), false
 		if input.Patch.Icon != nil && previousIcon != *input.Patch.Icon {
-			if !checkHeldIconFile(txApp, workspaceID, *input.Patch.Icon) {
+			if !checkHeldIconFile(txApp, workspaceID, user.Id, *input.Patch.Icon) {
 				return workspaceSettingsRefused("patch.icon names no image file of the workspace: upload it first, or send an emoji")
 			}
 			workspace.Set("icon", *input.Patch.Icon)

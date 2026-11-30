@@ -18,7 +18,8 @@
     "Apps": "යෙදුම්"
   },
   "itemStatus": "{{label}}, {{total}} කින් {{position}} වැනි. ඇතුළත් කිරීමට Enter ඔබන්න.",
-  "listStatus": "බ්ලොක් විධාන {{total}}ක් ඇත",
+  "listStatus_one": "බ්ලොක් විධානය {{count}}ක් ලබා ගත හැක",
+  "listStatus_other": "බ්ලොක් විධාන {{count}}ක් ලබා ගත හැක",
   "noBlocks": "බ්ලොක් හමු නොවිණි",
   "noBlocksFor": "“{{query}}” සඳහා බ්ලොක් හමු නොවිණි",
   "inlineEmoji": "ඉමෝජි",

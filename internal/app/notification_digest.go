@@ -204,7 +204,7 @@ func buildNotificationDigestEmail(
 		case kind == notificationDigestWorkspace:
 			body.WriteString(fmt.Sprintf("%s — read by %d members\r\n", title, item.Views))
 		case language == accountLanguageKo:
-			body.WriteString(title + " — " + editor + "님이 편집함\r\n")
+			body.WriteString(title + " — " + koreanNoticeSubject(editor) + " 편집함\r\n")
 		default:
 			body.WriteString(title + " — edited by " + editor + "\r\n")
 		}

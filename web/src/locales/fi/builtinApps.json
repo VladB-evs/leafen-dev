@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "Verkkoleikkeet",
+    "description": "Tallentaa leikkaustyökalusi – MarkSnipin tai minkä tahansa webhookiin lähettävän työkalun – lähettämät verkkosivut oman Verkkoleikkeet-tietokantasi sivuina.",
+    "endpoints": {
+      "clip": {
+        "name": "Minne leikkaustyökalut lähettävät leikkeet"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "Etsi verkkoleikkeitä",
+        "description": "Henkilön leikkeet, uusin ensin, otsikon, osoitteen tai yhteenvedon sanojen perusteella.",
+        "inputLabels": {
+          "query": "Sanat",
+          "limit": "Kuinka monta"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "PDF-asiakirjat",
+    "description": "Avaa sivuilla olevat PDF-tiedostot, jotta voit lukea ne, täyttää niiden lomakkeet ja lisätä tekstiä, piirroksia ja korostuksia, ja tallentaa ne takaisin PDF-muodossa.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "PDF-asiakirjat"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "Hangul-asiakirjat",
+    "description": "Avaa sivuilla olevat Hangul-asiakirjat (HWP ja HWPX), jotta voit lukea ja muokata niitä ilman Hancom Officea, ja tallentaa ne niiden omassa muodossa.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "Hangul-asiakirjat",
+          "newFiles": {
+            "0": {
+              "name": "Hangul-asiakirja"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "Tuontityökalupakki",
+    "description": "Siirtää tiloja ja muistiinpanoja muista työkaluista Leafeniin siirtymän suunnitelman ja raportin kautta: Confluence-, Evernote-, Logseq-, SiYuan- ja Markdown-viennit.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "Tiliisi liittyvä tila tai sen HTML-vienti"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "Muistikirjat niiden ENEX-viennistä"
+        },
+        "logseq": {
+          "name": "Logseq",
+          "description": "Graafin kansio ZIP-tiedostona"
+        },
+        "siyuan": {
+          "name": "SiYuan",
+          "description": "data-kansio tai muistikirjan .sy.zip-vienti"
+        },
+        "markdown": {
+          "name": "Markdown-työkalut",
+          "description": "Bearin, Joplinin, Craftin tai Roamin Markdown-vienti"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "Confluence-tili",
+        "help": "Atlassian-tilisi sähköpostiosoite ja API-tunnus, jonka luot osoitteessa id.atlassian.com › Turvallisuus › API-tunnukset (käy myös rajattu tunnus, jolla voi lukea Confluencea) – ei salasanasi.",
+        "fields": {
+          "email": {
+            "name": "Sähköposti"
+          },
+          "token": {
+            "name": "API-tunnus"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "Hyväksynnät",
+    "description": "Pyydä hyväksyntää, tee päätökset sinua odottavista pyynnöistä ja näe, missä vaiheessa kukin pyyntö on.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "Hyväksynnät yhdellä silmäyksellä"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "Arkipäivän muistutus odottavista hyväksynnöistä"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "Pyydä hyväksyntää",
+        "description": "Lähettää pyynnön henkilölle, joka hyväksyy sen.",
+        "inputLabels": {
+          "requestId": "Pyyntö",
+          "title": "Otsikko",
+          "approver": "Hyväksyjä",
+          "amount": "Summa",
+          "reason": "Syy",
+          "pageId": "Sivu"
+        }
+      },
+      "draft": {
+        "name": "Aloita pyyntö tästä"
+      },
+      "discard": {
+        "name": "Poista luonnos",
+        "description": "Poistaa henkilön oman, lähettämättömän luonnoksen.",
+        "inputLabels": {
+          "requestId": "Pyyntö"
+        }
+      },
+      "approve": {
+        "name": "Hyväksy",
+        "inputLabels": {
+          "requestId": "Pyyntö",
+          "note": "Muistiinpano"
+        }
+      },
+      "reject": {
+        "name": "Hylkää",
+        "inputLabels": {
+          "requestId": "Pyyntö",
+          "note": "Muistiinpano"
+        }
+      },
+      "pending": {
+        "name": "Minua odottavat pyynnöt",
+        "description": "Pyynnöt, jotka odottavat henkilön päätöstä."
+      },
+      "overview": {
+        "name": "Yleiskatsaus"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "Hyväksynnät yhdellä silmäyksellä"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "Pyydä hyväksyntää"
+      }
+    }
+  },
+  "briefing": {
+    "name": "Päiväyhteenveto",
+    "description": "Avoimet tehtäväsi, jotka ovat erääntyneet tai erääntyvät tänään tai tällä viikolla, sekä lukemattomat maininnat – ja aamuinen ilmoitus valitsemanasi kellonaikana.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "Päivän tehtävät"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "Päivittäinen yhteenveto valitsemanasi kellonaikana"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "Päivän yhteenveto",
+        "description": "Henkilön avoimet tehtävät eräpäivän mukaan ja hänen lukemattomat mainintansa."
+      }
+    }
+  },
+  "mail": {
+    "name": "Mail",
+    "description": "Postilaatikkosi organisaatiosi sähköpostipalvelimella tai Gmailissa: saapuneet viestit, yksittäiset viestit ja hyväksymisen jälkeen lähettämäsi posti – sekä ilmoitus uudesta postista.",
+    "settings": {
+      "imap": {
+        "name": "Saapuvan sähköpostin palvelin (IMAP)",
+        "help": "Sen TLS-osoite, yleensä portti 993."
+      },
+      "smtp": {
+        "name": "Lähtevän sähköpostin palvelin (SMTP)",
+        "help": "Sen TLS-osoite, yleensä portti 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "Sähköpostitili",
+        "help": "Käyttäjätilisi organisaatiosi sähköpostipalvelimella. Käyttäjänimi on usein sähköpostiosoitteesi.",
+        "fields": {
+          "address": {
+            "name": "Sähköpostiosoite"
+          },
+          "user": {
+            "name": "Käyttäjänimi"
+          },
+          "password": {
+            "name": "Salasana"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail sovellussalasanalla",
+        "help": "Gmail-osoitteesi ja sovellussalasana, jonka luot Google-tilissäsi (Turvallisuus → Kaksivaiheinen vahvistus → Sovellussalasanat, osoitteessa myaccount.google.com/apppasswords) – ei Google-salasanasi.",
+        "fields": {
+          "address": {
+            "name": "Gmail-osoite"
+          },
+          "password": {
+            "name": "Sovellussalasana"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "Uuden postin ilmoitus"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "Postilaatikko",
+        "description": "Uusimmat viestit henkilön postilaatikossa."
+      },
+      "read": {
+        "name": "Lue viesti",
+        "description": "Yhden viestin teksti, ja viesti merkitään luetuksi."
+      },
+      "send": {
+        "name": "Lähetä postia",
+        "description": "Lähettää viestin henkilön sähköpostitililtä.",
+        "inputLabels": {
+          "to": "kohteeseen",
+          "cc": "Kopio",
+          "subject": "Aihe",
+          "body": "Viesti",
+          "inReplyTo": "Vastauksena"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "Toimisto-editori",
+    "description": "Avaa sivuilla olevat Word-, Excel- ja PowerPoint-tiedostot (docx, xlsx, pptx) muokattaviksi selaimessa WordCraftilla, GridCraftilla ja DeckCraftilla ja tallentaa ne omaan muotoonsa.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "Toimisto-editori",
+          "newFiles": {
+            "0": {
+              "name": "Word-asiakirja"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "Toimisto-editori",
+          "newFiles": {
+            "0": {
+              "name": "Excel-laskentataulukko"
+            }
+          }
+        },
+        "pptx": {
+          "name": "Toimisto-editori",
+          "newFiles": {
+            "0": {
+              "name": "PowerPoint-esitys"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "Tiimin tietovisa",
+    "description": "Tietovisa, jossa tiimi ja sen vieraat kilpailevat samassa pöydässä tiimin lisäämillä kysymyksillä.",
+    "guests": {
+      "names": {
+        "table-1": "Pöytä 1",
+        "table-2": "Pöytä 2",
+        "table-3": "Pöytä 3",
+        "table-4": "Pöytä 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "Holvi",
+    "description": "Salasanaholvi, jota Bitwardenin sovellukset käyttävät palvelimenaan: salattu laitteillasi, joten edes Leafen ei voi lukea sitä. Jaetut holvit (beeta) noudattavat organisaatiosi ryhmiä.",
+    "endpoints": {
+      "bw": {
+        "name": "Bitwarden-sovellusten palvelin"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "Suljettujen ja käyttämättömien holvien öinen siivous"
+      },
+      "follow": {
+        "name": "Jaetut holvit seuraavat ryhmiään"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "Oma holvini"
+      },
+      "prepare": {
+        "name": "Valmistele holvini",
+        "inputLabels": {
+          "email": "Bitwardenin sähköposti"
+        }
+      },
+      "signout": {
+        "name": "Kirjaudu ulos kaikilta laitteilta"
+      },
+      "reset": {
+        "name": "Poista holvini ja aloita uudelleen"
+      },
+      "shared": {
+        "name": "Omat jaetut holvini"
+      },
+      "orgVaults": {
+        "name": "Organisaation jaetut holvit"
+      },
+      "link": {
+        "name": "Linkitä ryhmä jaettuun holviin",
+        "inputLabels": {
+          "vault": "Jaettu holvi",
+          "group": "Ryhmä"
+        }
+      },
+      "unlink": {
+        "name": "Poista ryhmän linkitys jaetusta holvista",
+        "inputLabels": {
+          "vault": "Jaettu holvi",
+          "link": "Ryhmä"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "Drive",
+    "description": "Avaa Leafenin sivut ja tiedostot kansioina Finderissä, Windows Explorerissa ja Officessa WebDAVin kautta, ja tarjoaa paikan omille ja jaetuille tiedostoille.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "Obsidian",
+          "description": "Asemaan synkronoitu holvi tai holvin ZIP-tiedosto"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "WebDAV-asema"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "Obsidian-holvit",
+        "description": "Henkilön Obsidian-holvit synkronoituna aseman kansioihin."
+      },
+      "notes": {
+        "name": "Hae muistiinpanoja",
+        "description": "Hakee holvin muistiinpanot niiden nimissä tai tekstissä olevien sanojen perusteella.",
+        "inputLabels": {
+          "vault": "Holvi",
+          "query": "Nimen sanat",
+          "text": "Tekstin sanat",
+          "limit": "Kuinka monta"
+        }
+      },
+      "note": {
+        "name": "Lue muistiinpano",
+        "description": "Muistiinpano sellaisenaan kirjoitettuna: front matter, linkit ja tagit.",
+        "inputLabels": {
+          "path": "Polku"
+        }
+      }
+    }
+  }
+}

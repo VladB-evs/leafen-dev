@@ -1,7 +1,11 @@
 import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
+import type { GraphBlock, GraphDataSource } from "@/contentGraph";
 import { ArrowRight, Trash } from "@/icons/leafen";
+import { pageHref } from "@/lib/navigation";
+import { databaseBlockMembers } from "@/lib/nativeDataSourceManagement";
 import { pushRoute } from "@/lib/router";
+import { useLinkedSourceHref } from "./InlineDatabaseLinkedTitle";
 import styles from "./DatabaseArchive.module.css";
 
 /**
@@ -29,13 +33,26 @@ export function DatabaseArchivedBanner() {
 
 /**
  * A note that the source database is in the trash and can't be edited, and
- * "데이터베이스 보기 →", over an inline database whose source is in the trash where it
- * stands, or with its page — "데이터베이스 보기" then opening that page in the
- * trash — as Notion's (seen 2026-11-11 and 2026-11-14): its rows stay, to
- * read only. The database's own page shows no note.
+ * "데이터베이스 보기 →", over a database whose source is in the trash where it
+ * stands, or with its page, as Notion's (seen 2026-11-11 and 2026-11-14): its
+ * rows stay, to read only. The database's own page shows no note.
+ * "데이터베이스 보기" opens the source's database alone, as Notion's (seen
+ * 2026-11-30 in Chrome, two tabs at two times, at its first view whichever
+ * source the view shows, under the trash's banner where its block is in the
+ * trash): a database's own source, this database (`ownHref`); a source it
+ * links, the database that owns it, as the linked title opens it; a source
+ * whose page is in the trash, that page.
  */
-export function DatabaseSourceTrashedBanner({ href }: { href?: string | null }) {
+export function DatabaseSourceTrashedBanner({ block, source, ownHref }: {
+  block: GraphBlock;
+  source: GraphDataSource;
+  ownHref?: string | null;
+}) {
   const { t } = useTranslation("databaseView");
+  const linkedHref = useLinkedSourceHref();
+  const owner = databaseBlockMembers(block).linked.find(({ dataSourceId }) => dataSourceId === source.id)?.sourceContainerId;
+  const href = source.sourcePageInTrash === true && source.pageId ? pageHref(source.pageId)
+    : owner ? linkedHref(source, owner) : ownHref;
   return (
     <div className={styles.sourceTrashed} role="note" data-database-source-trashed-banner>
       <span className={styles.sourceTrashedNote}>

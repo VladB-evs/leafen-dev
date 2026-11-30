@@ -18,7 +18,9 @@
     "Apps": "Aplicații"
   },
   "itemStatus": "{{label}}, {{position}} din {{total}}. Apasă Enter pentru a insera.",
-  "listStatus": "{{total}} comenzi bloc disponibile",
+  "listStatus_one": "{{count}} comandă de bloc disponibilă",
+  "listStatus_few": "{{count}} comenzi de bloc disponibile",
+  "listStatus_other": "{{count}} de comenzi de bloc disponibile",
   "noBlocks": "Nu s-au găsit blocuri",
   "noBlocksFor": "Nu s-au găsit blocuri pentru „{{query}}“",
   "inlineEmoji": "Emoji",

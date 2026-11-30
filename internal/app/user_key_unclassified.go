@@ -123,7 +123,8 @@ func userKeyRouteExists(method, path string) bool {
 // still gets a key for all of them (2026-11-13: the check counted the
 // staging workspace no screen chose, and such a person's agent couldn't
 // make or join a workspace). The person's own and member workspaces are
-// read by their indexes, not by a scan of every workspace.
+// read by their indexes, not by a scan of every workspace; the places a
+// guest's agent of theirs reaches join them in userKeyPersonWorkspaces.
 const userKeyPersonWorkspacesSQL = `
 	SELECT [[workspace]].[[id]] AS [[id]] FROM {{leafen_workspaces}} [[workspace]]
 	WHERE [[workspace]].[[id]] IN (
@@ -138,12 +139,18 @@ const userKeyPersonWorkspacesSQL = `
 	AND [[workspace]].[[id]] NOT IN (` + userKeyStagingWorkspacesSQL + `)`
 
 // userKeyPersonWorkspaces are the workspaces a key for all of its person's
-// names (userKeyPersonWorkspacesSQL).
+// names: their own and member ones (userKeyPersonWorkspacesSQL), then those
+// they are a guest in that their agent reaches (agentGuestWorkspaces), where
+// it does what the guest can on the screen.
 func userKeyPersonWorkspaces(app core.App, personID string) ([]string, error) {
 	workspaceIDs := []string{}
 	err := app.DB().NewQuery(userKeyPersonWorkspacesSQL).
 		Bind(dbx.Params{"person": personID, "active": organizationMemberStatusActive}).Column(&workspaceIDs)
-	return workspaceIDs, err
+	if err != nil {
+		return workspaceIDs, err
+	}
+	guest, err := agentGuestWorkspaceIDs(app, personID)
+	return uniqueNonemptyStrings(append(workspaceIDs, guest...)), err
 }
 
 // userKeyChoosesAll says whether a key naming these workspaces is made for

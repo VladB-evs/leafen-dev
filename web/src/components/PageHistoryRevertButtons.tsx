@@ -69,9 +69,10 @@ export function PageHistoryRevertButtons({
 }
 
 /**
- * What a revert did, in a line: how many it undid and how many stayed. An
- * app's changes are named as the app's ("현장 기록 앱이 바꾼 내용"), as its
- * run history window names what it did; others as the connection's.
+ * What a revert did, in a line: how many it undid and how many stayed, each
+ * count grouped as its language writes one ("1,240개", countText). An app's
+ * changes are named as the app's ("현장 기록 앱이 바꾼 내용"), as its run
+ * history window names what it did; others as the connection's.
  */
 export function pageHistoryRevertStatus(
   t: (key: string, options?: Record<string, unknown>) => string,

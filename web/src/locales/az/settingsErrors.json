@@ -3,6 +3,7 @@
   "requestFailed": "Bu sorğunu tamamlaya bilmədik. Zəhmət olmasa yenidən cəhd edin.",
   "serverNotAnswering": "Server cavab vermir",
   "writeUncertain": "Server cavab vermədi, ona görə bunun saxlanıb-saxlanmadığı bilinmir. Siz qoşulduqda yenidən oxunacaq.",
+  "writeUncertainTryAgain": "Server cavab vermədi, ona görə bunun icra olunub-olunmadığı bilinmir. Bağlantı qurulduqdan sonra yenidən cəhd edin.",
   "serverUnreachable": "Serverə çatmaq mümkün deyil. Bağlantı qurulanda yenidən cəhd edin.",
   "readUnanswered": "Serverə çatmaq mümkün deyil. Siz qoşulduqda yenidən oxunacaq.",
   "unreachableOpenPage": "Səhifəni açmaq mümkün olmadı: serverə çatmaq mümkün deyil.",

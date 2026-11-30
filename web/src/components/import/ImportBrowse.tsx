@@ -11,6 +11,7 @@ import type { CsvImportPlace } from "./CsvImportPlacePicker";
 import type { ImportFormat } from "./ImportDialog";
 import { ImportKindWindow, type ImportFileKind } from "./ImportKindWindow";
 import styles from "./ImportBrowse.module.css";
+import { sentenceGap } from "@/lib/sentenceGap";
 
 // The file kinds "파일 기반 가져오기" offers: CSV opens the CSV window, as
 // Notion's two-pane "CSV를 Notion으로 가져오기" (seen 2026-10-11), the others
@@ -18,7 +19,7 @@ import styles from "./ImportBrowse.module.css";
 const FILE_KINDS: Array<{ key: "csv" | ImportFileKind["key"]; label: string; icon: ReactNode; accept: string }> = [
   { key: "csv", label: "CSV", icon: <TableIcon size="regular" aria-hidden="true" />, accept: ".csv,text/csv" },
   { key: "pdf", label: "PDF", icon: <PdfFileIcon size="regular" aria-hidden="true" />, accept: ".pdf,application/pdf" },
-  { key: "text", label: "Text & Markdown", icon: <FileText size="regular" aria-hidden="true" />,
+  { key: "text", label: "", icon: <FileText size="regular" aria-hidden="true" />,
     accept: ".md,.markdown,.txt,text/markdown,text/plain" },
   { key: "html", label: "HTML", icon: <CodeIcon size="regular" aria-hidden="true" />, accept: ".html,.htm,text/html" },
   { key: "word", label: "Word", icon: <WordDocumentIcon size="regular" aria-hidden="true" />,
@@ -130,7 +131,7 @@ export function ImportBrowse({ disabled, onFiles, onKindFiles, onCSV, afterDrop,
           <CloudUploadIcon size="large" aria-hidden="true" />
           <strong>{t("browse.dropTitle")}</strong>
           <span>
-            {t("browse.dropHint")}{" "}
+            {t("browse.dropHint")}{sentenceGap(t("browse.dropHint"))}
             <button type="button" className={styles.choose} disabled={disabled} data-import-choose
               onClick={() => anyFile.current?.click()}>{t("browse.choose")}</button>
           </span>
@@ -147,7 +148,7 @@ export function ImportBrowse({ disabled, onFiles, onKindFiles, onCSV, afterDrop,
           {FILE_KINDS.map((kind) => (
             <button key={kind.key} type="button" className={styles.card} disabled={disabled} data-import-kind={kind.key}
               onClick={() => { setPicked(undefined); if (kind.key === "csv") onCSV(); else setKind({ key: kind.key, icon: kind.icon, accept: kind.accept }); }}>
-              <span className={styles.cardTitle}>{kind.icon}{kind.label}</span>
+              <span className={styles.cardTitle}>{kind.icon}{kind.key === "text" ? t("browse.kindText") : kind.label}</span>
               <span className={styles.cardText}>{t(`browse.kinds.${kind.key}`)}</span>
             </button>
           ))}

@@ -47,8 +47,6 @@
     "duplicateWithContent": "تکثیر با محتوا",
     "duplicateWithoutContent": "تکثیر بدون محتوا",
     "duplicateToPrivate": "تکثیر در خصوصی",
-    "duplicateToWorkspace": "تکثیر در",
-    "duplicateTo": "تکثیر در",
     "unlockForMe": "باز کردن قفل برای من",
     "lockForMeAgain": "قفل کردن دوباره برای من",
     "suggestEdits": "پیشنهاد ویرایش",
@@ -64,6 +62,12 @@
     "beta": "بتا",
     "readLog": "گزارش بازدید",
     "send": "ارسال"
+  },
+  "dimmed": {
+    "copyContents": "مهمانی که دسترسی کامل ندارد نمی‌تواند محتوای این صفحه را کپی کند.",
+    "export": "مهمانی که دسترسی کامل ندارد نمی‌تواند از این صفحه خروجی بگیرد.",
+    "move": "برای جابه‌جا کردن این صفحه، دسترسی کامل به آن لازم است.",
+    "trash": "برای انتقال این صفحه به سطل زباله، باید به صفحهٔ بالای آن دسترسی ویرایش داشته باشید."
   },
   "customize": {
     "pageComments": "بحث‌های صفحه",
@@ -91,6 +95,8 @@
     "subscribedRepliesAndMentions": "در پاسخ‌ها و @منشن‌ها مشترک شدید",
     "copiedLink": "پیوند صفحه در کلیپ‌بورد کپی شد",
     "couldntChangeIcon": "تغییر آیکون ممکن نشد",
+    "couldntChangeCover": "تغییر کاور ممکن نشد",
+    "couldntChangePageStyle": "تغییر سبک صفحه ممکن نشد",
     "couldntCopyLink": "کپی پیوند ممکن نشد",
     "couldntUpdateFavorites": "موارد دلخواه به‌روزرسانی نشد",
     "couldntDuplicatePage": "تکثیر صفحه ممکن نشد",
@@ -161,6 +167,7 @@
     "removeTitle": "حذف {{name}}",
     "removeDetail": "ارتباط {{name}} با این صفحه قطع می‌شود. ادامه می‌دهید؟",
     "removeConfirm": "تأیید",
+    "added": "{{name}} اکنون به این صفحه و صفحه‌های زیرمجموعهٔ آن دسترسی دارد.",
     "unlinkInheritedTitle": "ارتباط {{name}} قطع شود و پیروی از اشتراک‌گذاری صفحهٔ والد متوقف شود؟",
     "unlinkInheritedDetail": "این صفحه دیگر از تنظیمات اشتراک‌گذاری صفحهٔ والد پیروی نمی‌کند و تنظیمات خودش را نگه می‌دارد. مدیر می‌تواند بعداً تنظیمات صفحهٔ والد را بازگرداند.",
     "unlinkInheritedConfirm": "قطع اتصال و جدا کردن پیوند",

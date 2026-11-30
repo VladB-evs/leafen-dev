@@ -19,6 +19,10 @@
       "caption": "A telefonja, a munkatársai és a Claude-hoz hasonló AI-alkalmazások ezen a címen nyitják meg a Leafent."
     }
   ],
+  "networkScene": {
+    "title": "Egyelőre csak ezen a hálózaton",
+    "caption": "A Leafent jelenleg csak az ugyanazon a hálózaton lévő telefonok és számítógépek nyitják meg. Azon kívül nem lehet bejutni."
+  },
   "mock": {
     "pageTitle": "Első lépések",
     "unreachable": "Ez a webhely nem érhető el",

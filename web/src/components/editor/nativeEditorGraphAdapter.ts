@@ -54,6 +54,8 @@ import type * as Y from "yjs";
 import type { Session } from "@/types";
 import type { BlockPickerSnapshot } from "./blockPickerModel";
 import { databaseStandingNow, noteDatabaseTurned } from "./databaseTurnStanding";
+import { isPageBlock } from "./pageBlock";
+import { keepTextTurnedIntoPages, turnedPageTitles } from "./turnedPageOperations";
 
 const textBlockTypes = new Set<string>(graphTextBlockTypes);
 
@@ -81,10 +83,7 @@ export type NativeEditorGraphAdapterInput = {
   isCurrent: () => boolean;
 };
 
-/** A sub-page's block: a page block named by its own ID. */
-export function isPageBlock(block: GraphBlock | undefined): boolean {
-  return block?.type === "child_page" && block.content?.childPageId === block.id;
-}
+export { isPageBlock };
 
 /** Whether blocks are copied on the server, as pages and databases are. */
 export function copiesOnServer(graph: ContentGraph, blockIds: readonly string[]) {
@@ -147,6 +146,7 @@ export function createNativeEditorGraphAdapter(input: NativeEditorGraphAdapterIn
     recordHistory = true,
   ) {
     if (!canWrite() || operations.length === 0) return false;
+    keepTextTurnedIntoPages(input.collaborationDocument, current, operations);
     // Besides blocks, a change may make a new database with its block, as a
     // simple table turned into one; undo turns back the blocks alone.
     const known = new Set([...current.dataSources, ...current.views, ...current.properties, ...current.rows].map((item) => item.id));
@@ -535,17 +535,7 @@ export function createNativeEditorGraphAdapter(input: NativeEditorGraphAdapterIn
         }
       }
       const result = changeEditorBlockTypes(current, blockIds, type);
-      // The title belongs to the text this writer chose, even when its
-      // collaboration update reaches the server after the structure change.
-      const operations = type === "child_page" ? result.operations.map(operation => {
-        if (operation.kind !== "upsertBlock") return operation;
-        const source = current.blocks.find(block => block.id === operation.block.id);
-        return source?.type !== "child_page" ? {
-          ...operation, block: { ...operation.block, content: {
-            ...operation.block.content, childPageTitle: source ? blockText(source) : "",
-          } },
-        } : operation;
-      }) : result.operations;
+      const operations = turnedPageTitles(current, result.operations, type, blockText, options?.omit);
       const openPageId = type === "child_page" && options?.openPage ? blockIds[0] : undefined;
       // A full-page database is named after its line, as the page is.
       const database = openPageId && options?.database ? {
@@ -617,13 +607,13 @@ export function createNativeEditorGraphAdapter(input: NativeEditorGraphAdapterIn
       const session = input.session, sync = input.graphSync;
       if (!session || !sync || !canWrite() || !await sync.flush()) return null;
       return serverBlock(sync, async () => {
-        // The trash puts it back at the end of the page it was cut from.
-        await restoreDeletedDatabase(session, source.workspaceId, source.blockId);
+        // The trash puts it back at the end of the page it was cut from, under a new ID if a block took its own.
+        const blockId = (await restoreDeletedDatabase(session, source.workspaceId, source.blockId)).blockId || source.blockId;
         if (source.pageId !== input.pageId) {
-          await createBlockMoveService(session).move({ blockId: source.blockId, destinationPageId: input.pageId,
+          await createBlockMoveService(session).move({ blockId, destinationPageId: input.pageId,
             sourcePageId: source.pageId, signal: input.signal });
         }
-        return source.blockId;
+        return blockId;
       }, spot);
     },
     // A cut sub-page or database item moves here as a cut database does (cutPagePaste.ts).

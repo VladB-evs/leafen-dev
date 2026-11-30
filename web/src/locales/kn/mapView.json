@@ -4,6 +4,7 @@
   "roleDescription": "ನಕ್ಷೆ",
   "zoomIn": "ಜೂಮ್ ಇನ್ ಮಾಡಿ",
   "zoomOut": "ಜೂಮ್ ಔಟ್ ಮಾಡಿ",
-  "pinLimit": "{{count}} ಸ್ಥಳಗಳ ಪೈಕಿ ಮೊದಲ {{shown}} ಸ್ಥಳಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ",
+  "pinLimit_one": "{{count}} ಸ್ಥಳದಲ್ಲಿ ಮೊದಲ {{shown}}ನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ",
+  "pinLimit_other": "{{count}} ಸ್ಥಳಗಳಲ್ಲಿ ಮೊದಲ {{shown}}ನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ",
   "naturalEarth": "ನೈಸರ್ಗಿಕ ಭೂಮಿ"
 }

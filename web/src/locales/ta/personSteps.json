@@ -35,6 +35,8 @@
     "serviceToken": "அணுகல் டோக்கன்",
     "servicePassword": "கடவுச்சொல்",
     "serviceKeyValue": "API விசை",
-    "temporaryPassword": "தற்காலிகக் கடவுச்சொல்"
+    "temporaryPassword": "தற்காலிகக் கடவுச்சொல்",
+    "firstLink": "கடவுச்சொல்லைத் தேர்ந்தெடுக்கும் இணைப்பு",
+    "firstLinkCode": "இணைப்பின் குறியீடு"
   }
 }

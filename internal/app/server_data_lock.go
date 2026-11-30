@@ -41,6 +41,7 @@ func registerServerDataLock(pb *pocketbase.PocketBase) {
 		// as it is, and before the database opens or a restore moves in.
 		Priority: -998,
 		Func: func(event *core.BootstrapEvent) error {
+			makeContainerTempDir()
 			if serveCommandLine {
 				if err := holdServerDataLock(event.App.DataDir()); err != nil {
 					return fmt.Errorf("the data folder %s: %w", event.App.DataDir(), err)
@@ -78,5 +79,7 @@ func holdServerDataLock(dataDir string) error {
 		_ = serverDataLock.file.Close()
 	}
 	serverDataLock.dir, serverDataLock.file = dataDir, file
+	// What a server that stopped left spooled goes now.
+	dropServerSpools(dataDir)
 	return nil
 }

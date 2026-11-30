@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-	"net/http"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -27,8 +26,8 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 	input graphMutationInput,
 	hooks contentGraphMutationHooks,
 ) (graphMutationReceipt, error) {
-	// Asked for, it is made whole (madeWhole), and a change of hundreds of
-	// blocks — an agent's, an import's turn — lets people's edits go first (write_lane.go).
+	defer p.databaseRelationPairsSettled(&ctx)() // answered once its relations' other sides follow, after the turn below (database_relation_pair_settle.go)
+	// Asked for, it is made whole (madeWhole); a change of hundreds of blocks — an agent's, an import's turn — lets people's edits go first (write_lane.go).
 	if ctx = madeWhole(ctx); ctx != nil && len(input.Operations)+len(input.TextUpdates) >= writeLaneBulkOperations {
 		defer writeInBulk(ctx)()
 	}
@@ -75,15 +74,7 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 		} else {
 			authorization, err = authorizePageBody(txApp, principalID, pageID, permissionWorkspaceWrite)
 			if isPermissionDenied(err) {
-				// Held by an operation under way, not out of reach: it says so.
-				if busy := pageBusyForMember(txApp, principalID, pageID); busy != "" {
-					return false, pageBusyError(busy)
-				}
-				// A page they read is there: what stops them is that they only view it.
-				if _, readErr := authorizePageBody(txApp, principalID, pageID, permissionWorkspaceRead); readErr == nil { // dropped read: words of the refusal only; unread, the general refusal is told
-					return false, &graphRequestError{status: http.StatusForbidden, code: errorCodePermissionDenied, message: "You can only view this page."}
-				}
-				return false, graphNotFoundError()
+				return false, pageBodyRefused(txApp, principalID, pageID)
 			}
 		}
 		if err != nil {
@@ -141,17 +132,8 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 			}
 		}
 		automationAuthorization = authorization
-		leased, leaseErr := workspaceMarkdownReplacePageLeased(
-			txApp, pageID, hooks.WorkspaceImportReplaceJobID,
-		)
-		if leaseErr != nil {
-			return false, leaseErr
-		}
-		if leased {
-			return false, graphConflictError(
-				errorCodeWorkspaceImportTargetNotFresh,
-				"Other changes can't be applied while the page content is being replaced.",
-			)
+		if err := refuseWhileWorkspaceMarkdownReplaces(txApp, pageID, hooks.WorkspaceImportReplaceJobID); err != nil {
+			return false, err
 		}
 		contentOwnerID = authorization.Workspace.OwnerID
 		interactionOrganizationID = authorization.Workspace.Organization.OrganizationID
@@ -234,11 +216,15 @@ func (p *pocketBaseYgoPersistence) applyContentGraphMutationContext(
 				"a restoreDateCommand goes without pageTitle, pageKind or textUpdates")
 		}
 		beforeContentMerge := input.Operations
-		input.Operations, err = resolveGraphBlockContentUpdates(doc, input.Operations)
+		input.Operations, err = resolveGraphWriterBases(txApp, doc, contentOwnerID, input.Operations)
 		if err != nil {
 			return false, err
 		}
 		mergedBlockContent = graphBlockContentWasMerged(beforeContentMerge, input.Operations)
+		// A database's links follow its sources (database_source_membership.go).
+		if input.Operations, err = settleDatabaseSourceMembership(txApp, doc, contentOwnerID, authorization.Workspace.WorkspaceID, pageID, input.Operations); err != nil {
+			return false, err
+		}
 		// A full-page database's title and name change together.
 		if !hooks.WorkspaceImportReplaceRollback && hooks.WorkspaceImportReplaceJobID == "" {
 			if input, err = alignFullPageDatabaseName(ctx, txApp, contentOwnerID, authorization, principalID, input); err != nil {

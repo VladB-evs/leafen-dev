@@ -25,6 +25,7 @@ import {
 } from "./offlineFiles";
 import { serverIdentity } from "./serverOrigin";
 import { managedFileValueLocator, nativeWorkspaceFileIdFromLocator } from "./workspaceFileTransport";
+import { viewsRead } from "./viewConfigRead";
 
 // The key the workspace list's copy is kept under (useAuthenticatedBootstrap.ts).
 const BOOTSTRAP_CACHE_KEY = "default";
@@ -273,7 +274,8 @@ export function createLocalFirstProductCache(
       value: {
         bootstrapRevision: stored.bootstrapRevision,
         graphRevision: stored.graphRevision,
-        graph: { blocks, ...stored.rest, rows },
+        // A copy kept by an older build keeps its views' settings as written (viewConfigRead).
+        graph: { blocks, ...stored.rest, ...(stored.rest.views ? { views: viewsRead(stored.rest.views) } : {}), rows },
         ...(typeof stored.canEdit === "boolean" ? { canEdit: stored.canEdit } : {}),
         ...(typeof stored.canSuggest === "boolean" ? { canSuggest: stored.canSuggest } : {}),
         ...(Array.isArray(stored.shown) && stored.shown.every((id) => typeof id === "string") ? { shown: stored.shown } : {}),

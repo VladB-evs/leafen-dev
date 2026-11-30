@@ -17,8 +17,10 @@ func init() {
 		// Its relay and outside sign-ins, which a key reaches only as the app (appRelayCaller).
 		"POST " + appPlatformRelayPath: appOnly, "GET " + appPlatformOAuthAccountsPath: appOnly,
 		"POST " + appPlatformOAuthStartPath: appOnly, "DELETE " + appPlatformOAuthDisconnectPath: appOnly,
-		// What the app does as itself (appTokenInstall).
-		"POST " + appPlatformActionRunPath: appOnly, "POST " + appPlatformKVPath: appOnly, "POST " + appPlatformStoragePath: appOnly,
+		// What the app does as itself (appTokenInstall), and its own person's
+		// store without the app named (appStorageRoute: a person's key names
+		// the app in the address).
+		"POST " + appPlatformActionRunPath: appOnly, "POST " + appPlatformKVPath: appOnly, "POST " + appPlatformOwnStoragePath: appOnly,
 		"POST " + appPlatformRoomTicketPath: appOnly, "POST " + appPlatformGuestLinkMakePath: appOnly, "POST " + appPlatformGuestReportPath: appOnly,
 		// A guest's own, by the guest session's token (appGuestFromRequest).
 		"POST " + appPlatformGuestKVPath: guestOnly, "POST " + appPlatformGuestRoomTicketPath: guestOnly,

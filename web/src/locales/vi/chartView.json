@@ -31,7 +31,7 @@
     "donut": "Biểu đồ vòng",
     "number": "Số"
   },
-  "dateRangeDays": "{{count}} ngày",
+  "dateRangeDays_other": "{{count}} ngày",
   "empty": "Trống",
   "legend": "Chú thích biểu đồ",
   "missingProperty": "thuộc tính đã lưu",

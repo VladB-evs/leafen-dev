@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
 
 	"ganigeorgiev.com/pocketbase/dbx"
@@ -135,26 +136,41 @@ func pageDuplicationCopiesDataSource(app core.App, jobID, dataSourceID string) (
 		SELECT EXISTS(SELECT 1 FROM {{leafen_data_sources}} AS [[source]]
 			JOIN {{leafen_page_duplication_items}} AS [[item]]
 				ON [[item]].[[job_id]]={:jobId} AND [[item]].[[source_page_id]]=[[source]].[[page_id]]
-			WHERE [[source]].[[id]]={:dataSourceId})
+			WHERE [[source]].[[id]]={:dataSourceId} AND ` + databaseSourceNotTrashedSQL("[[source]].[[id]]") + `)
 		OR EXISTS(SELECT 1 FROM {{leafen_block_move_database_scopes}}
-			WHERE [[job_id]]={:jobId} AND [[data_source_id]]={:dataSourceId})
+			WHERE [[job_id]]={:jobId} AND [[data_source_id]]={:dataSourceId}
+				AND NOT ` + databaseSourceTrashedInPlaceSQL("{:dataSourceId}") + `)
 	`).Bind(dbx.Params{"jobId": jobID, "dataSourceId": dataSourceID}).Row(&copied)
 	return copied == 1, err
 }
 
 // pageDuplicationLeftOutProperties are the properties of a page's databases
-// a copy into another workspace leaves out: relations to databases it
-// doesn't copy, which stay in their workspace, and the rollups through them.
+// a copy leaves out: into another workspace, relations to databases it
+// doesn't copy, which stay in their workspace, and the rollups through them;
+// a visitor's copy, those its site doesn't show (page_duplication_site_reader.go).
 func pageDuplicationLeftOutProperties(
 	app core.App, job storedPageDuplicationJob, pageID string,
 ) (map[string]struct{}, error) {
-	if !job.crossWorkspace() {
-		return map[string]struct{}{}, nil
+	left := map[string]struct{}{}
+	if job.crossWorkspace() {
+		var err error
+		left, err = crossWorkspaceLeftOutProperties(app, job.sourceOwner(), job.sourceWorkspace(), pageID,
+			func(dataSourceID string) (bool, error) {
+				return pageDuplicationCopiesDataSource(app, job.ID, dataSourceID)
+			})
+		if err != nil {
+			return nil, err
+		}
 	}
-	return crossWorkspaceLeftOutProperties(app, job.sourceOwner(), job.sourceWorkspace(), pageID,
-		func(dataSourceID string) (bool, error) {
-			return pageDuplicationCopiesDataSource(app, job.ID, dataSourceID)
-		})
+	if pageDuplicationReadsAsActor(job) {
+		return left, nil
+	}
+	unshown, err := siteCopyLeftOutProperties(app, job, pageID)
+	if err != nil {
+		return nil, err
+	}
+	maps.Copy(left, unshown)
+	return left, nil
 }
 
 // crossWorkspaceLeftOutProperties are the properties of the databases on a

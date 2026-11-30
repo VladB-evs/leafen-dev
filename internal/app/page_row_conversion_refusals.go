@@ -82,13 +82,8 @@ func pageIntoOwnDatabaseRefused(within bool) error {
 }
 
 // pageIntoDatabaseLockedRefused refuses a page moved into a database while
-// the page holding the database, or the page it is under, is locked
-// (pageMoveLockConflict).
-func pageIntoDatabaseLockedRefused(page *core.Record, container *core.Record) error {
-	if container.GetBool("is_locked") {
-		return refusedFor(http.StatusLocked, errorCodePageLocked, "Check dataSourceId: the page "+container.Id+", which holds that "+
-			"database, is locked; unlock it first, then move the page into it.", apiErrorField{Name: "dataSourceId", Problem: "locked"})
-	}
+// the page it is under is locked (pageMoveLockConflict).
+func pageIntoDatabaseLockedRefused(page *core.Record) error {
 	return refusedFor(http.StatusLocked, errorCodePageLocked, "Check pageId: the page it is under, "+page.GetString("parent_id")+
 		", is locked; unlock it first, then move it.", apiErrorField{Name: "pageId", Problem: "locked"})
 }

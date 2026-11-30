@@ -14,9 +14,12 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import styles from "@/components/IconTipButton.module.css";
+import { touchScreen } from "./screenKind";
 
 /** How long the pointer rests on each kind of control before its tip shows. */
-export const TIP_WAIT = { none: 0, control: 150, handle: 300, pageMenu: 400 } as const;
+// A dimmed menu row's reason waits about 0.18 s, as Notion's on a teamspace
+// "…" (seen 2026-11-11; dimmedRowTips.ts).
+export const TIP_WAIT = { none: 0, control: 150, handle: 300, pageMenu: 400, row: 180 } as const;
 export type TipWait = keyof typeof TIP_WAIT;
 
 // The places whose tips wait other than 150 ms where their controls aren't
@@ -27,6 +30,18 @@ export type TipWait = keyof typeof TIP_WAIT;
 const TIP_WAIT_PLACES: ReadonlyArray<readonly [string, TipWait]> = [
   ["[data-inbox-pin], [data-inbox-close], [data-inbox-filter], [data-inbox-settings]", "none"],
 ];
+
+/**
+ * Whether a mouse coming onto a control may bring its tip: not on a touch
+ * screen, where a tap sends the mouse's enter after its press and the tip
+ * then stayed over what the tap opened (a view tab's over its menu on an
+ * iPad, a property's name over its sheet on a phone). A touch screen has no
+ * pointer to rest, and no tip, as Notion's phone and iPad. A button's own
+ * tip tells a finger from the pointer's kind itself (IconTipButton).
+ */
+export function mouseBringsTips() {
+  return !touchScreen();
+}
 
 /** How long a handle's tip stays once the pointer has left the handle. */
 export const HANDLE_TIP_LINGER_MS = 500;

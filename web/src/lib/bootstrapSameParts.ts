@@ -109,7 +109,7 @@ export async function sharingShownParts(read: Bootstrap, shown: Bootstrap): Prom
     pages,
     pageFavorites: sharedPart(read.pageFavorites, shown.pageFavorites) ?? read.pageFavorites,
   };
-  for (const key of ["databaseFavorites", "inlineDatabases", "sharedPageIds", "workspaceWidePageIds"] as const) {
+  for (const key of ["databaseFavorites", "inlineDatabases", "pageLinks", "sharedPageIds", "workspaceWidePageIds"] as const) {
     const part = sharedPart<unknown>(read[key], shown[key]);
     if (part !== read[key]) (shared as Record<string, unknown>)[key] = part;
   }

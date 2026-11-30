@@ -46,6 +46,15 @@ func replaceProductFilePageReferences(
 	app core.App,
 	workspaceID, pageID, icon, iconType, cover string,
 ) error {
+	if iconType != graphDataSourceIconImage {
+		keptIcon, keptType, err := keptTemplatePageIcon(app, workspaceID, pageID)
+		if err != nil {
+			return err
+		}
+		if keptIcon != "" {
+			icon, iconType = keptIcon, keptType
+		}
+	}
 	requested := map[string]string{}
 	if iconID, managed := productFilePresentationID(icon); iconType == "image" && managed {
 		requested[productFileReferenceOwnerPageIcon] = iconID
@@ -81,6 +90,9 @@ func replaceProductFilePageReferences(
 		"coverOwner": productFileReferenceOwnerPageCover,
 	}).All(&prior); err != nil {
 		return err
+	}
+	for _, row := range prior {
+		noteReleasedFiles(app, pageID, row.FileID)
 	}
 	for ownerKind, fileID := range requested {
 		if _, err := app.DB().Insert("leafen_file_references", dbx.Params{

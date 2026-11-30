@@ -4,6 +4,6 @@
   "roleDescription": "地图",
   "zoomIn": "放大",
   "zoomOut": "缩小",
-  "pinLimit": "正在显示 {{count}} 个地点中的前 {{shown}} 个",
+  "pinLimit_other": "显示 {{count}} 个地点中的前 {{shown}} 个",
   "naturalEarth": "自然地球"
 }

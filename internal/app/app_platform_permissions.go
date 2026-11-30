@@ -176,8 +176,12 @@ func appPermissions(manifest appManifest) []appPermissionWire {
 		add("dataEvent", strings.Join(event.Types, ", "), "low").Types = event.Types
 	}
 	for _, action := range manifest.Actions {
-		if action.offeredToAgents() && !action.RequiresApproval && action.Risk != "high" {
+		if action.offeredToAgents() && !action.asksBeforeOthersRun() {
 			add("toolWithoutApproval", action.Key, action.Risk).Name = actionName(action.Key)
+		}
+		// A press on its screen that runs it without Leafen's window, said as a fact (approvalAtPress).
+		if action.RequiresApproval && action.PressApproves && !action.ExternalEffect {
+			add("pressApproves", action.Key, action.Risk).Name = actionName(action.Key)
 		}
 	}
 	// Lines in people's menus, named as they will read.
@@ -285,10 +289,15 @@ func appPermissionName(name map[string]string) string {
 func appPermissionsHash(manifest appManifest) string {
 	actions := make([]map[string]any, 0, len(manifest.Actions))
 	for _, action := range manifest.Actions {
-		actions = append(actions, map[string]any{
+		approvedAction := map[string]any{
 			"key": action.Key, "runAs": action.RunAs, "risk": action.Risk, "requiresApproval": action.RequiresApproval,
 			"externalEffect": action.ExternalEffect, "tool": action.offeredToAgents(), "description": action.Description, "input": action.Input,
-		})
+		}
+		// Added later, as below: an update that lets a press run an action asks again; other apps keep their approval.
+		if action.PressApproves {
+			approvedAction["pressApproves"] = true
+		}
+		actions = append(actions, approvedAction)
 	}
 	approved := map[string]any{
 		"personAccess": manifest.PersonAccess, "data": manifest.Data, "network": manifest.Network, "device": manifest.Device,

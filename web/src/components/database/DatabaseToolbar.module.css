@@ -249,8 +249,8 @@
   border-bottom: 1px solid var(--border-default);
   opacity: 1;
   pointer-events: auto;
-  overflow-x: auto;
-  overflow-y: hidden;
+  /* Cut at its end, not scrolled (DatabaseViewTabs.module.css). */
+  overflow: hidden;
 }
 /* A touch screen's row of views is 40 high (DatabaseViewTabs.module.css). */
 :global([data-touch="true"]) .db[data-placement="inline"] .viewTabs {

@@ -98,17 +98,20 @@ func (runner *scheduledBackupRunner) run(ctx context.Context, done chan struct{}
 // run going, one turn at a time, so a mark it finds is a run cut off with
 // the server, or one a restored snapshot was taken during.
 func (runner *scheduledBackupRunner) runTurn(ctx context.Context, now time.Time) (time.Duration, error) {
-	schedule, err := loadScheduledBackup(runner.app)
+	// Read with what seals it, waiting for a key being wrapped: a run never
+	// writes unsealed past one (scheduled_backup_key_wrap.go).
+	toRun, err := loadScheduledBackupToRun(runner.app)
 	if err != nil {
 		return 0, err
 	}
+	schedule := toRun.schedule
 	if !schedule.Enabled || !schedule.targetSet() {
 		return scheduledBackupIdleDelay, nil
 	}
 	if due := time.UnixMilli(schedule.NextRunAt); !schedule.RunRequested && due.After(now) {
 		return min(due.Sub(now), scheduledBackupIdleDelay), nil
 	}
-	secret, err := sealingBackupSecretOf(runner.app, schedule)
+	secret, err := toRun.secret, toRun.secretErr
 	if errors.Is(err, errBackupProtectionRequired) {
 		// Shown on the screen as the last run's failure until one exists.
 		return scheduledBackupIdleDelay, runner.refuseUnsealed(now)
@@ -180,6 +183,8 @@ func (runner *scheduledBackupRunner) runTurn(ctx context.Context, now time.Time)
 	next := now.Add(time.Duration(schedule.IntervalHours) * time.Hour)
 	// What it sent counts the packed database too.
 	run.Step, run.BytesSent = backupProgressStepDone, outcome.AddedBytes
+	// Said once, by the run that sealed them.
+	run.SnapshotsSealed = outcome.SealedEarlier
 	_, err = runner.app.DB().NewQuery(`UPDATE {{leafen_scheduled_backups}} SET [[running_since]] = 0,
 		[[last_finished_at]] = {:finished}, [[last_success_at]] = {:finished}, [[last_error_code]] = '',
 		[[last_snapshot]] = {:snapshot}, [[last_snapshot_sha256]] = {:sha256}, [[last_added_bytes]] = {:added},

@@ -18,7 +18,12 @@
     "Apps": "التطبيقات"
   },
   "itemStatus": "{{label}}، {{position}} من {{total}}. اضغط على Enter للإدراج.",
-  "listStatus": "{{total}} من أوامر الكتل متاحة",
+  "listStatus_zero": "{{count}} من أوامر الكتل متاحة",
+  "listStatus_one": "{{count}} أمر كتلة متاح",
+  "listStatus_two": "{{count}} من أوامر الكتل متاحة",
+  "listStatus_few": "{{count}} من أوامر الكتل متاحة",
+  "listStatus_many": "{{count}} من أوامر الكتل متاحة",
+  "listStatus_other": "{{count}} من أوامر الكتل متاحة",
   "noBlocks": "لم يتم العثور على كتل",
   "noBlocksFor": "لم يتم العثور على كتل لـ “{{query}}”",
   "inlineEmoji": "رمز تعبيري",

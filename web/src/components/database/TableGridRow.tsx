@@ -17,6 +17,7 @@ import { WrappedTextExpand } from "./WrappedTextExpand";
 import { fallbackEditor, tableRowPage } from "./tableGridRowCells";
 import { RowCommentCount } from "./RowCommentCount";
 import { stickyPad, type TablePart } from "./tableInteractionModel";
+import { chosenCellTakesComposition } from "./chosenCellComposition";
 import { caretAtEndOfPressedText, cellClears, cellFills, cellOpensFromRoom, cellTyping, clearsChosenCell, editChosenCellByKey, enterMovesDown, escapeKeepsChosen, fitCellEditor, keepCellChosen, openCellFromRoom, phoneCellLeavesKey, stepsPageHistory, tabChoosesNextCell, typeIntoChosenCell } from "./tableCellKeys";
 import { undoneCellKey } from "./tableCellUndoneChoice";
 import type { TableTreeRow } from "./tableViewModel";
@@ -38,6 +39,7 @@ import { withNewColumnCell } from "./tableNewColumn";
 import { fieldEnter, imeComposing } from "@/lib/fieldKeyBoundary";
 import { rowHoldsCellFocus } from "@/lib/chosenItemFocus";
 import { takeBackShiftPressClick } from "./cellShiftPress";
+import { usePageBlockHalo } from "@/lib/pageBlockHalo";
 
 const SHORT_URL_DISPLAY = { full: false };
 const FULL_URL_DISPLAY = { full: true };
@@ -204,6 +206,8 @@ export const TableGridRow = memo(function TableGridRow(props: TableGridRowProps)
   const label = pageNames.title(page);
   const cellComments = useContext(CellCommentsContext);
   const valueContext = props.valueContext;
+  // A favorite's sidebar menu working on its row tints it as a row chosen on another line does (pageBlockHalo).
+  const haloed = usePageBlockHalo(row.id);
   const stickyStyle = (index: number, raised = false): CSSProperties | undefined => {
     const left = frame.stickyLefts[index];
     return left === undefined ? undefined : { ...stickyPad, position: "sticky", insetInlineStart: left, zIndex: raised ? 3 : 2, background: "var(--table-surface, var(--bg-app))" };
@@ -230,7 +234,7 @@ export const TableGridRow = memo(function TableGridRow(props: TableGridRowProps)
       aria-selected={selected || Boolean(props.chosenRow)}
       data-table-row-id={row.id}
       data-table-line={line}
-      data-row-selected={selected ? "true" : props.chosenRow ? "row" : undefined}
+      data-row-selected={selected ? "true" : props.chosenRow || haloed ? "row" : undefined}
       data-text-expanded={props.textExpanded ? "true" : undefined}
       data-wraps={frame.wrapsAny ? "true" : undefined}
       data-row-held-out={props.heldOut ? "true" : undefined}
@@ -316,7 +320,10 @@ export const TableGridRow = memo(function TableGridRow(props: TableGridRowProps)
             }}
             onFocus={(event) => {
               if (event.target !== event.currentTarget) fitCellEditor(event.currentTarget);
-              else live.current.cellRange.chosen(live.current.placeOf(line), columnIndex);
+              else {
+                live.current.cellRange.chosen(live.current.placeOf(line), columnIndex);
+                chosenCellTakesComposition(event.currentTarget);
+              }
             }}
             onKeyDownCapture={(event) => {
               // The page's history first: ⌘Z in its text, then the first key after it took back the letter that opened it.

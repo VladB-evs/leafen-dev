@@ -1,5 +1,5 @@
 import { startOfWeek, startOfMonth, getWeeksInMonth } from "@internationalized/date";
-import { civilDate, localDate } from "@/lib/nativeDate";
+import { civilDate, civilDays, civilMonth, civilMonths, localDate } from "@/lib/nativeDate";
 import { dateInShape } from "./dateShapes";
 
 export type CalendarLayout = "month" | "week";
@@ -11,17 +11,55 @@ export type CalendarRowAdapters<Row> = {
 };
 
 /** Native event projection owns rows and month/week policy; the library owns days. A month runs to `weeks` weeks when given (useCalendarCells). */
-export function calendarCells(anchor: Date, layout: CalendarLayout, weekStart: 0 | 1 = 0, weeks?: number) {
+export function calendarCells(anchor: Date, layout: CalendarLayout, weekStart: 0 | 1 = 0, weeks?: number): Date[] {
   const firstDay = weekStart ? "mon" : "sun";
-  const day = civilDate(anchor), month = startOfMonth(day);
+  const day = civilDate(anchor), month = layout === "week" ? startOfMonth(day) : civilDate(calendarShownMonth(anchor, weekStart));
   const start = startOfWeek(layout === "week" ? day : month, "en-US", firstDay);
   const count = layout === "week" ? 7 : Math.max(weeks ?? 0, getWeeksInMonth(month, "en-US", firstDay)) * 7;
   return Array.from({ length: count }, (_, index) => localDate(start.add({ days: index })));
 }
 
 /** The last of the 7 days of the week the anchor falls in, shown or not. */
-function weekEnd(anchor: Date, weekStart: 0 | 1) {
+function weekEnd(anchor: Date, weekStart: 0 | 1): Date {
   return calendarCells(anchor, "week", weekStart)[6];
+}
+
+/**
+ * The month a calendar shows from its anchor: the month the anchor's week
+ * ends in, from the week holding its 1st, as Notion's (its code and screen,
+ * 2026-11-29, a Sunday: opened on today, weeks from Sunday showed 11/29–12/5
+ * first under "2026년 12월", 11/29 and 11/30 in the outside colour; ‹ › and
+ * 오늘 then go to the 1st of a month, whose week ends in it). With weeks from
+ * Monday that Sunday's week ends on it, so by the same code it opens on
+ * November, from 10/26.
+ */
+export function calendarShownMonth(anchor: Date, weekStart: 0 | 1): Date {
+  const end = weekEnd(anchor, weekStart);
+  return new Date(end.getFullYear(), end.getMonth(), 1);
+}
+
+/** Where ‹ and › take a calendar: a week on, or the 1st of the month before or after the one it shows. */
+export function calendarAnchorMoved(anchor: Date, layout: CalendarLayout, weekStart: 0 | 1, delta: number) {
+  return layout === "week" ? civilDays(anchor, delta * 7) : civilMonths(calendarShownMonth(anchor, weekStart), delta);
+}
+
+/** Where 오늘 takes it: today's week, or the 1st of today's month (Notion's). */
+export function calendarTodayAnchor(layout: CalendarLayout, today = new Date()) {
+  return layout === "week" ? today : civilMonth(today);
+}
+
+/**
+ * Whether the days a calendar shows from its anchor hold today, as Notion
+ * reckons them to keep where it was: a week its 7 days, a month its weeks,
+ * on its database's own page the weeks to the one a month after its first
+ * week's end. Notion keeps no place that shows today (its code, and on the
+ * screen 2026-11-29: November shown, reopened on December; January shown,
+ * reopened on January).
+ */
+export function calendarShowsToday(anchor: Date, layout: CalendarLayout, weekStart: 0 | 1, running: boolean, today = new Date()) {
+  const days = calendarCells(anchor, layout, weekStart), day = localDate(civilDate(today)).getTime();
+  const last = layout === "month" && running ? weekEnd(civilMonths(weekEnd(days[0], weekStart), 1), weekStart) : days[days.length - 1];
+  return days[0].getTime() <= day && day <= last.getTime();
 }
 
 /**
@@ -32,9 +70,7 @@ function weekEnd(anchor: Date, weekStart: 0 | 1) {
  * 12/27–1/2 → 2027년 1월, 4/25–5/1 with weekends hidden → 5월).
  */
 export function calendarAnchorForLayout(anchor: Date, layout: CalendarLayout, weekStart: 0 | 1, today = new Date()) {
-  if (layout === "week") return today;
-  const end = weekEnd(anchor, weekStart);
-  return new Date(end.getFullYear(), end.getMonth(), 1);
+  return layout === "week" ? today : calendarShownMonth(anchor, weekStart);
 }
 
 /**
@@ -46,7 +82,7 @@ export function calendarAnchorForLayout(anchor: Date, layout: CalendarLayout, we
  */
 export function calendarTitle(anchor: Date, layout: CalendarLayout, weekStart: 0 | 1, shownDays: readonly Date[], locale: string) {
   const monthYear = (date: Date) => dateInShape(date, "longMonthYear", locale);
-  if (layout !== "week") return monthYear(anchor);
+  if (layout !== "week") return monthYear(calendarShownMonth(anchor, weekStart));
   const first = shownDays[0], last = shownDays[shownDays.length - 1];
   if (first && last && (first.getMonth() !== last.getMonth() || first.getFullYear() !== last.getFullYear())) {
     const start = first.getFullYear() !== last.getFullYear() ? monthYear(first) : dateInShape(first, "longMonth", locale);

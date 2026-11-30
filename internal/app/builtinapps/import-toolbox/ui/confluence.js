@@ -5,11 +5,13 @@
 import { connect } from "./leafen-app-sdk.js";
 import { ConfluenceError, ConfluenceSite, confluenceSpaceBundle, siteOrigin } from "./confluence-api.js";
 import { confluenceBundle } from "./confluence-convert.js";
-import { fill, strings } from "./strings.js";
+import { countsLine, say, strings } from "./strings.js";
+import { nameScreen } from "./screen-words.js";
 import { ZipError } from "./zip.js";
 
 const app = await connect();
-const text = strings(app.context.locale);
+const text = strings(app.context);
+nameScreen(app.context);
 const $ = (id) => document.getElementById(id);
 document.documentElement.dataset.theme = app.context.theme;
 app.onTheme((theme) => { document.documentElement.dataset.theme = theme; });
@@ -30,8 +32,9 @@ const state = (message, tone) => {
 };
 const size = (bytes) => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-// The tabs: the API first, as Notion's.
+// The tabs: the API first, as Notion's. Why the other tab's step failed stays there.
 const show = (api) => {
+  if ($("state").dataset.tone === "error") state("");
   $("tab-api").setAttribute("aria-selected", String(api));
   $("tab-file").setAttribute("aria-selected", String(!api));
   $("api").hidden = !api;
@@ -48,8 +51,8 @@ const reset = () => {
 };
 const summarize = (bundle) => {
   made = bundle;
-  $("summary-title").textContent = fill(text.summary, { space: bundle.space });
-  $("summary-counts").textContent = fill(text.counts, bundle.counts);
+  $("summary-title").textContent = bundle.space;
+  $("summary-counts").textContent = countsLine(app.context, [["countPages", bundle.counts.pages], ["countFiles", bundle.counts.files]]);
   $("summary-again").textContent = text.again;
   $("summary-again").hidden = !(app.context.importSource?.earlier ?? []).includes(bundle.sourceId);
   $("summary-losses").replaceChildren(...bundle.losses.map((loss) => {
@@ -75,7 +78,7 @@ $("connect").addEventListener("click", async () => {
   try {
     await account(given ? await app.disconnectCredential("confluence") : await app.connectCredential("confluence"));
   } catch (error) {
-    state(fill(text.failed, { reason: error.message }), "error");
+    state(say(app.context, "failed", { reason: error.message }), "error");
   }
 });
 await account();
@@ -91,7 +94,7 @@ const apiFailure = (error) => {
   const detail = error.message.replace(/^\w+: ?/u, "");
   return code === "auth" ? text.authFailed : code === "site" ? `${text.siteFailed}${detail ? ` (${detail})` : ""}`
     : code === "credential" ? text.credentialsMissing
-    : fill(text.failed, { reason: error.message });
+    : say(app.context, "failed", { reason: error.message });
 };
 $("load").addEventListener("click", async () => {
   reset();
@@ -116,7 +119,7 @@ $("load").addEventListener("click", async () => {
       button.setAttribute("role", "radio");
       button.setAttribute("aria-checked", "false");
       button.dataset.space = space.key;
-      button.textContent = fill(text.spaceLine, space);
+      button.textContent = say(app.context, "spaceLine", { name: space.name, key: space.key });
       button.addEventListener("click", () => readSpace(space, button));
       return button;
     }));
@@ -135,7 +138,7 @@ async function readSpace(space, button) {
   for (const other of $("spaces").children) other.disabled = true;
   try {
     summarize(await confluenceSpaceBundle(site, space, {
-      labels: text, progress: (done, total) => state(fill(text.readingSpace, { done, total })),
+      labels: text, progress: (done, total) => state(say(app.context, "readingSpace", { done, count: total })),
     }));
   } catch (error) {
     state(apiFailure(error), "error");
@@ -151,15 +154,15 @@ $("file").addEventListener("change", async () => {
   $("file").value = "";
   if (!file) return;
   reset();
-  $("choose").textContent = fill(text.chosen, { name: file.name, size: size(file.size) });
+  $("choose").textContent = say(app.context, "chosen", { name: file.name, size: size(file.size) });
   try {
     summarize(await confluenceBundle(file, {
       labels: text,
-      progress: (done, total) => state(fill(text.reading, { done, total })),
+      progress: (done, total) => state(say(app.context, "reading", { done, count: total })),
     }));
   } catch (error) {
     const reason = error instanceof ZipError ? (error.message === "not-zip" ? text.notZip : error.message) : error.message;
-    state(error.message === text.noIndex ? text.noIndex : fill(text.failed, { reason }), "error");
+    state(error.message === text.noIndex ? text.noIndex : say(app.context, "failed", { reason }), "error");
   }
 });
 
@@ -172,7 +175,7 @@ $("go").addEventListener("click", async () => {
     await app.importBundle(made.blob);
     state(text.taken);
   } catch (error) {
-    state(fill(text.failed, { reason: error.message }), "error");
+    state(say(app.context, "failed", { reason: error.message }), "error");
     $("go").disabled = false;
     $("choose").disabled = false;
   }

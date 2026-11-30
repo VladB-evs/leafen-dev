@@ -106,10 +106,13 @@ export function csvMergePreviewColumns(
 ): CSVPreviewColumn[] {
   const filled = choices.flatMap((choice, index): CSVPreviewColumn[] => {
     const made = csvMergeNewType(choice);
-    if (made) return [{ key: `new-${index}`, name: headers[index] ?? "", type: made.type, source: index }];
+    if (made) {
+      return [{ key: `new-${index}`, name: headers[index] ?? "", type: made.type, source: index, dateFormat: made.dateFormat }];
+    }
     const property = properties.find((candidate) => choice === `property:${candidate.id}`);
     return property ? [{
       key: property.id, name: property.name, type: property.type, title: property.type === "title", source: index,
+      dateFormat: property.dateFormat,
     }] : [];
   });
   const others = properties.filter((property) => !choices.includes(`property:${property.id}`)).map((property) => ({

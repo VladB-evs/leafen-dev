@@ -4,7 +4,7 @@
   "cantMoveBlockHere": "無法將區塊移到此處",
   "copyViewLink": "拷貝檢視連結",
   "deletedBlock": "已刪除 1 個區塊",
-  "deletedBlocks": "已刪除 {{count}} 個區塊",
+  "deletedBlocks_other": "已刪除 {{count}} 個區塊",
   "duplicateView": "為瀏覽模式建立副本",
   "editIcon": "編輯圖示",
   "editLayout": "編輯版面配置",
@@ -128,6 +128,7 @@
   "image": {
     "caption": "圖片說明",
     "closePreview": "關閉圖片預覽",
+    "closeKey": "esc",
     "editLink": "編輯連結",
     "invalidLink": "請貼上有效的圖片連結。",
     "preview": "圖片預覽",
@@ -160,7 +161,10 @@
     "cropFailed": "無法裁切圖片，將保留目前的圖片。",
     "loadFailed": "圖片載入失敗。",
     "notFound": "找不到圖片檔案。",
-    "failedAt": "{{host}}（錯誤 {{status}}）"
+    "failedAt": "{{host}}（錯誤 {{status}}）",
+    "back": "返回",
+    "next": "下一步",
+    "place_other": "第 {{position}} 個，共 {{count}} 個"
   },
   "media": {
     "audioCaption": "音訊說明",
@@ -215,6 +219,7 @@
     "openNamedInApp": "在 {{app}} 中打開 {{fileName}}",
     "previewNamed": "預覽{{fileName}}",
     "previewDownload": "下載",
+    "previewDownloadDocument": "下載檔案",
     "previewFailed": "無法在此預覽此文件，請下載後打開。",
     "previewUnavailable": "無法載入預覽",
     "previewUnavailableReason": "此檔案因發生錯誤而無法載入。",
@@ -224,6 +229,7 @@
     "previewAdded": "已新增至頁面",
     "previewAddFailed": "無法新增至該頁面",
     "previewAddNoAccess": "無法新增：你沒有編輯該頁面的權限",
+    "previewAddLocked": "無法新增：該頁面已鎖定。請先從頁面上方的「已鎖定」解除鎖定。",
     "previewCurrentPage": "目前頁面",
     "previewNoPages": "沒有結果",
     "previewNewPrivatePage": "新的私人頁面",

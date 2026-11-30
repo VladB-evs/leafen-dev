@@ -310,8 +310,14 @@ type appManifestAction struct {
 	Function         string            `json:"function"`
 	Risk             string            `json:"risk"`
 	RequiresApproval bool              `json:"requiresApproval,omitzero"`
-	ExternalEffect   bool              `json:"externalEffect,omitzero"`
-	Undo             string            `json:"undo,omitempty"`
+	// PressApproves says the app's screen runs the action only from the
+	// person's press on a control that names it and shows its input (an
+	// approver's "Approve", a form's "Send"): on that screen, right after
+	// the press, Leafen takes it as their approval for that run instead of
+	// asking again (approvalAtPress).
+	PressApproves  bool   `json:"pressApproves,omitzero"`
+	ExternalEffect bool   `json:"externalEffect,omitzero"`
+	Undo           string `json:"undo,omitempty"`
 	// Tool false keeps the action from agents; every other action is theirs
 	// too (offeredToAgents).
 	Tool *bool `json:"tool,omitempty"`
@@ -325,6 +331,14 @@ type appManifestAction struct {
 // "tool": false.
 func (action appManifestAction) offeredToAgents() bool {
 	return action.Tool == nil || *action.Tool
+}
+
+// asksBeforeOthersRun says whether anyone but the person at the app's own
+// screen asks before the action runs: it asks for approval, or the app marks
+// it high risk. An agent, by its tools or by an app session it opened, puts
+// it to its person, and database automations and buttons don't run it.
+func (action appManifestAction) asksBeforeOthersRun() bool {
+	return action.RequiresApproval || action.Risk == "high"
 }
 
 // appManifestSlashItem is a "/" menu item: it runs one of the app's

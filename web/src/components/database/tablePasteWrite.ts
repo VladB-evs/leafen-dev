@@ -1,9 +1,12 @@
 import type { GraphProperty, GraphRow, GraphRowValue, GraphView } from "@/contentGraph";
 import { copyTextWithMime, LEAFEN_TABLE_ROWS_MIME } from "@/lib/clipboard";
 import type { Page, TextSpan } from "@/lib/types";
+import { dateOnWritersClock } from "@/lib/writerClock";
 import type { PropertyValueReadContext } from "./PropValue";
 import { tableCellFromText, tableCellText, tableColumnTakesPaste } from "./tableCellClipboard";
-import { serializeTableClipboard, TABLE_CLIPBOARD_BOUNDS, tableClipboardCellKept, tableClipboardCellSpans, tableClipboardEntry } from "./tableClipboardModel";
+import { serializeTableClipboard, TABLE_CLIPBOARD_BOUNDS, tableClipboardCellKept, tableClipboardCellSpans, tableClipboardCopiedDate,
+  tableClipboardEntry } from "./tableClipboardModel";
+import { pastedDateColumnDayFirst } from "./tablePasteDates";
 import type { TablePaste } from "./tableCellPaste";
 import { tableGroupSeedValue } from "./tableGrouping";
 import { lineGroup, lineRowId } from "./viewGroupLines";
@@ -30,24 +33,67 @@ export function copyTableCells(databaseId: string, rows: readonly GraphRow[], sh
 /**
  * The values each line of a paste gives the columns from the first one on:
  * text read as its column's type, a cell copied from the same column keeping
- * its value and a title's or a text's its formatting (tableClipboardModel);
- * a column that only shows what Leafen works out takes nothing.
+ * its value, a date copied from any date column its date, and a title's or a
+ * text's its formatting (tableClipboardModel); a column that only shows what
+ * Leafen works out takes nothing. A date column reads the days of two
+ * numbers pasted into it in one order (tablePasteDates.ts), and a pasted
+ * time is the writer's moment, kept on their clock (writerClock.ts) on the
+ * rows a paste makes as on those it writes over — Notion keeps a pasted time
+ * on no clock at all, its record holding the text pasted ("05/11/2026 14:00",
+ * read back through its API at "+00:00", seen 2026-11-29), so a reader in
+ * another zone and an agent read other moments than the screen shows. Text
+ * of several lines writes only a title or a text (multiLineCell).
  */
 export function pastedLines(paste: TablePaste, columns: readonly GraphProperty[], pagesById: Readonly<Record<string, Page>>) {
+  // A hole, where the copy had no cell, writes nothing (map keeps it a hole and forEach passes it over).
+  const copied = paste.lines.map((cells, line) => cells.map((value, delta) => copiedValue(paste, line, delta, columns[delta], value)));
+  // Text read here, a cell's lines with nowhere to go left out.
+  const read = (line: number, delta: number) => {
+    const value = paste.lines[line][delta], property = columns[delta];
+    return value !== undefined && !copied[line][delta] && (!property || multiLineCell(property) || !/[\r\n]/u.test(value.trim()));
+  };
+  const dayFirst = columns.map((property, delta) => property?.type === "date" && pastedDateColumnDayFirst(
+    paste.lines.flatMap((cells, line) => read(line, delta) ? [cells[delta]] : []),
+    (property.config as { dateFormat?: string } | undefined)?.dateFormat));
   return paste.lines.map((cells, line) => {
     const values: Record<string, GraphRowValue> = {};
-    // A hole, where the copy had no cell, writes nothing (forEach passes it over).
     cells.forEach((value, delta) => {
       const property = columns[delta];
-      if (!property || !tableColumnTakesPaste(property)) return;
-      const [row, column] = paste.from(line, delta);
-      const kept = tableClipboardCellKept(paste.entry, row, column, property.id);
-      const spans = property.type === "title" || property.type === "rich_text" ? tableClipboardCellSpans(paste.entry, row, column, value) : undefined;
-      values[property.id] = kept && kept.type === property.type ? kept
-        : spans ? { type: property.type, value, spans } : tableCellFromText(property, value, { pagesById });
+      if (!property || !tableColumnTakesPaste(property) || (!copied[line][delta] && !read(line, delta))) return;
+      values[property.id] = onWritersClock(copied[line][delta] ?? tableCellFromText(property, value, { pagesById }, dayFirst[delta]));
     });
     return values;
   });
+}
+
+/**
+ * Whether a cell of this column takes text of several lines as its value: a
+ * title's and a text's do. Lines pasted as one value (no tab among them,
+ * tableCellPaste.ts) on any other kind write nothing and the cell keeps its
+ * value, as Notion's (seen 2026-11-30 in Chrome, two tabs at two times: two
+ * lines pasted on a date cell, empty or dated, and on a number cell left it
+ * as it was, where one line was read as its kind and a word no date reads
+ * emptied a date). Read as that kind they made one up: a day in 2001 from
+ * two days, a number, a choice or a box emptied, a link holding two lines.
+ */
+function multiLineCell(property: GraphProperty) {
+  return property.type === "title" || property.type === "rich_text";
+}
+
+function onWritersClock(cell: GraphRowValue): GraphRowValue {
+  const value = cell.type === "date" ? dateOnWritersClock(cell.value) : cell.value;
+  return value === cell.value ? cell : { ...cell, value };
+}
+
+/** What a pasted cell keeps of a copy made in Leafen, undefined where its text is read. */
+function copiedValue(paste: TablePaste, line: number, delta: number, property: GraphProperty | undefined, value: string): GraphRowValue | undefined {
+  if (!property || !tableColumnTakesPaste(property)) return undefined;
+  const [row, column] = paste.from(line, delta);
+  const kept = tableClipboardCellKept(paste.entry, row, column, property.id)
+    ?? (property.type === "date" ? tableClipboardCopiedDate(paste.entry, row, column) : undefined);
+  if (kept && kept.type === property.type) return kept;
+  const spans = property.type === "title" || property.type === "rich_text" ? tableClipboardCellSpans(paste.entry, row, column, value) : undefined;
+  return spans ? { type: property.type, value, spans } : undefined;
 }
 
 /**

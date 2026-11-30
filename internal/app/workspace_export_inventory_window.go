@@ -239,7 +239,7 @@ func loadWorkspaceExportRowWindow(
 }
 
 // workspaceExportCommentPayloadSQL is a comment as an archive carries it.
-const workspaceExportCommentPayloadSQL = `json_object(
+var workspaceExportCommentPayloadSQL = `json_object(
 				'id', [[items]].[[id]], 'pageId', [[items]].[[page_id]],
 				'targetKind', [[items]].[[target_kind]], 'targetId', [[items]].[[target_id]],
 				'blockId', [[items]].[[block_id]], 'parentId', [[items]].[[parent_id]],
@@ -247,9 +247,7 @@ const workspaceExportCommentPayloadSQL = `json_object(
 				'resolved', json(CASE WHEN [[items]].[[resolved]] THEN 'true' ELSE 'false' END),
 				'createdAt', [[items]].[[created_at]], 'editedAt', [[items]].[[edited_at]],
 				'authorId', [[items]].[[author_id]],
-				'reactions', json((SELECT json_group_array(json_object('emoji', [[reaction]].[[emoji]], 'userId', [[reaction]].[[user_id]]))
-					FROM (SELECT [[emoji]], [[user_id]] FROM {{leafen_comment_reactions}}
-						WHERE [[comment_id]] = [[items]].[[id]] ORDER BY [[created_at]], [[user_id]], [[emoji]]) AS [[reaction]])),
+				'reactions', json(` + reactionsArchiveSQL("{{leafen_comment_reactions}}", "[[comment_id]] = [[items]].[[id]]") + `),
 				'threadState', json((SELECT json_object(
 						'repliesMuted', json(CASE WHEN [[state]].[[replies_muted]] THEN 'true' ELSE 'false' END),
 						'unread', json(CASE WHEN [[state]].[[marked_unread]] THEN 'true' ELSE 'false' END))
@@ -263,8 +261,8 @@ var workspaceExportCommentOutsideRowFenceSQL = `([[items]].[[target_kind]] != '`
 				OR ` + pageWithoutOwnDeletionFenceSQL("[[items]].[[target_id]]") + `)`
 
 // loadWorkspaceExportCommentWindow reads a window of comments with their
-// reactions, each person's emoji in the order used, and the exporting
-// person's own state of each thread.
+// reactions (reactionsArchiveSQL) and the exporting person's own state of
+// each thread.
 func loadWorkspaceExportCommentWindow(
 	app core.App, authorization workspaceAuthorization, filter workspaceExportPageFilter, cursor string, limit int,
 ) ([]storedWorkspaceExportInventoryItem, error) {
@@ -353,15 +351,7 @@ func loadWorkspaceExportTemplateWindow(
 	return queryWorkspaceExportStage(app, `
 		SELECT 'template' AS [[kind]],
 			'08:' || [[items]].[[page_id]] || ':' || [[items]].[[position]] || ':' || [[items]].[[id]] AS [[sort_key]],
-			[[items]].[[page_id]], json_object(
-				'id', [[items]].[[id]], 'pageId', [[items]].[[page_id]],
-				'dataSourceId', [[items]].[[data_source_id]], 'name', [[items]].[[name]],
-				'icon', [[items]].[[icon]], 'title', [[items]].[[title]],
-				'properties', json([[items]].[[properties_json]]),
-				'propertySpans', json([[items]].[[property_spans_json]]), 'blocks', json_array(),
-				'isDefault', json(CASE WHEN [[items]].[[is_default]] THEN 'true' ELSE 'false' END),
-				'position', [[items]].[[position]], 'createdAt', [[items]].[[created_at]],
-				'updatedAt', [[items]].[[updated_at]]) AS [[payload]]
+			[[items]].[[page_id]], `+workspaceExportTemplateItemSQL+` AS [[payload]]
 		FROM {{leafen_database_templates}} AS [[items]]
 		JOIN {{leafen_pages}} AS [[pages]] ON [[pages]].[[id]] = [[items]].[[page_id]]
 		WHERE [[items]].[[workspace_id]] = {:workspaceId} AND [[items]].[[owner]] = {:ownerId}

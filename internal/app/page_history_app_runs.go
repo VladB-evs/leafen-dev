@@ -43,6 +43,9 @@ func insertPageHistoryVersion(app core.App, connection pageHistoryConnection, ve
 	if _, err := app.DB().Insert("leafen_page_history_versions", version).Execute(); err != nil {
 		return err
 	}
+	// A panel open on the page's updates reads the version (page_updates_room_word.go).
+	pageID, _ := version["page_id"].(string)
+	announcePageUpdatesAfterCommit(app, pageID)
 	if connection.AppRun == "" {
 		return nil
 	}

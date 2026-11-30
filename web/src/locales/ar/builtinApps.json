@@ -1,0 +1,390 @@
+{
+  "web-clip": {
+    "name": "قصاصات الويب",
+    "description": "يحفظ صفحات الويب التي ترسلها أداة الاقتطاع لديك — MarkSnip أو أي أداة ترسل إلى خطاف ويب — كصفحات في قاعدة بيانات \"قصاصات الويب\" الخاصة بك.",
+    "endpoints": {
+      "clip": {
+        "name": "حيث ترسل أدوات الاقتطاع القصاصات"
+      }
+    },
+    "actions": {
+      "find": {
+        "name": "العثور على قصاصات الويب",
+        "description": "قصاصات الشخص، الأحدث أولاً، حسب الكلمات في العنوان أو الرابط أو الملخص.",
+        "inputLabels": {
+          "query": "الكلمات",
+          "limit": "العدد"
+        }
+      }
+    }
+  },
+  "document-viewer": {
+    "name": "مستندات PDF",
+    "description": "يفتح ملفات PDF المرفقة بالصفحات لقراءتها وملء نماذجها وإضافة نص ورسومات وتظليل إليها، ثم حفظها مرة أخرى بتنسيق PDF.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "مستندات PDF"
+        }
+      }
+    }
+  },
+  "hwp-viewer": {
+    "name": "مستندات هانغول",
+    "description": "يفتح مستندات هانغول (HWP وHWPX) المرفقة بالصفحات لقراءتها وتحريرها دون Hancom Office، ويحفظها بصيغتها الأصلية.",
+    "surfaces": {
+      "fileOpeners": {
+        "open": {
+          "name": "مستندات هانغول",
+          "newFiles": {
+            "0": {
+              "name": "مستند هانغول"
+            }
+          }
+        }
+      }
+    }
+  },
+  "import-toolbox": {
+    "name": "أدوات الاستيراد",
+    "description": "ينقل المساحات والملاحظات من أدوات أخرى إلى Leafen عبر خطة الترحيل وتقريره: Confluence وEvernote وLogseq وSiYuan وعمليات تصدير Markdown.",
+    "surfaces": {
+      "importSources": {
+        "confluence": {
+          "name": "Confluence",
+          "description": "مساحة من حسابك أو من تصديرها بتنسيق HTML"
+        },
+        "evernote": {
+          "name": "Evernote",
+          "description": "دفاتر ملاحظات من تصديرها بتنسيق ENEX"
+        },
+        "logseq": {
+          "name": "لوجسيك",
+          "description": "مجلد رسم بياني، بصيغة ZIP"
+        },
+        "siyuan": {
+          "name": "سييوان",
+          "description": "مجلد data أو تصدير .sy.zip الخاص بدفتر ملاحظات"
+        },
+        "markdown": {
+          "name": "أدوات Markdown",
+          "description": "تصدير Markdown من Bear أو Joplin أو Craft أو Roam"
+        }
+      }
+    },
+    "credentials": {
+      "confluence": {
+        "name": "حساب Confluence",
+        "help": "البريد الإلكتروني لحسابك في Atlassian ورمز مميز لواجهة برمجة التطبيقات (API) تنشئه في id.atlassian.com › Security › API tokens (ويكفي رمز مميز محدد النطاق يستطيع قراءة Confluence) — وليس كلمة مرورك.",
+        "fields": {
+          "email": {
+            "name": "البريد الإلكتروني"
+          },
+          "token": {
+            "name": "رمز API المميّز"
+          }
+        }
+      }
+    }
+  },
+  "approvals": {
+    "name": "الموافقات",
+    "description": "اطلب الموافقة، وقرّر ما ينتظرك، واطّلع على حالة كل طلب.",
+    "surfaces": {
+      "blocks": {
+        "summary": {
+          "name": "لمحة سريعة حول الموافقات"
+        }
+      }
+    },
+    "schedules": {
+      "morning": {
+        "name": "تذكير في أيام العمل بالموافقات المنتظرة"
+      }
+    },
+    "actions": {
+      "submit": {
+        "name": "طلب الموافقة",
+        "description": "يرسل طلباً إلى الشخص الذي يوافق عليه.",
+        "inputLabels": {
+          "requestId": "الطلب",
+          "title": "العنوان",
+          "approver": "المعتمد",
+          "amount": "المبلغ",
+          "reason": "السبب",
+          "pageId": "الصفحة"
+        }
+      },
+      "draft": {
+        "name": "بدء طلب من هنا"
+      },
+      "discard": {
+        "name": "حذف المسودة",
+        "description": "يحذف إحدى مسودات الشخص نفسه التي لم يتم إرسالها.",
+        "inputLabels": {
+          "requestId": "الطلب"
+        }
+      },
+      "approve": {
+        "name": "الموافقة",
+        "inputLabels": {
+          "requestId": "الطلب",
+          "note": "ملاحظة"
+        }
+      },
+      "reject": {
+        "name": "رفض",
+        "inputLabels": {
+          "requestId": "الطلب",
+          "note": "ملاحظة"
+        }
+      },
+      "pending": {
+        "name": "ما ينتظرني",
+        "description": "طلبات في انتظار قرارك."
+      },
+      "overview": {
+        "name": "نظرة عامة"
+      }
+    },
+    "slashItems": {
+      "summary": {
+        "name": "لمحة سريعة حول الموافقات"
+      }
+    },
+    "menuActions": {
+      "draft": {
+        "name": "طلب الموافقة"
+      }
+    }
+  },
+  "briefing": {
+    "name": "موجز يومي",
+    "description": "مهامك المفتوحة المتأخرة والمستحقة اليوم وهذا الأسبوع، والإشارات غير المقروءة — مع إشعار صباحي في الساعة التي تختارها.",
+    "surfaces": {
+      "blocks": {
+        "today": {
+          "name": "مهام اليوم"
+        }
+      }
+    },
+    "schedules": {
+      "hourly": {
+        "name": "موجز يومي في الساعة التي تختارها"
+      }
+    },
+    "actions": {
+      "today": {
+        "name": "موجز اليوم",
+        "description": "مهام الشخص المفتوحة حسب تاريخ الاستحقاق وإشاراته غير المقروءة."
+      }
+    }
+  },
+  "mail": {
+    "name": "البريد",
+    "description": "صندوق بريدك على خادم بريد مؤسستك أو في Gmail: صندوق الوارد، وكل رسالة، والبريد الذي ترسله بعد الموافقة عليه — مع إشعار عند وصول بريد جديد.",
+    "settings": {
+      "imap": {
+        "name": "خادم البريد الوارد (IMAP)",
+        "help": "عنوانه باستخدام TLS، وعادةً ما يكون المنفذ 993."
+      },
+      "smtp": {
+        "name": "خادم البريد الصادر (SMTP)",
+        "help": "عنوانه باستخدام TLS، وعادةً ما يكون المنفذ 465."
+      }
+    },
+    "credentials": {
+      "mail": {
+        "name": "حساب البريد",
+        "help": "حسابك على خادم بريد المؤسسة. غالباً ما يكون اسم المستخدم عنوان بريدك الإلكتروني.",
+        "fields": {
+          "address": {
+            "name": "عنوان البريد الإلكتروني"
+          },
+          "user": {
+            "name": "اسم المستخدم"
+          },
+          "password": {
+            "name": "كلمة المرور"
+          }
+        }
+      },
+      "gmail": {
+        "name": "Gmail باستخدام كلمة مرور تطبيق",
+        "help": "عنوان Gmail الخاص بك وكلمة مرور تطبيق تنشئها في حساب Google الخاص بك (الأمان ← التحقق بخطوتين ← كلمات مرور التطبيقات، على myaccount.google.com/apppasswords) — وليست كلمة مرور Google الخاصة بك.",
+        "fields": {
+          "address": {
+            "name": "عنوان Gmail"
+          },
+          "password": {
+            "name": "كلمة مرور التطبيق"
+          }
+        }
+      }
+    },
+    "schedules": {
+      "new-mail": {
+        "name": "إشعار بريد جديد"
+      }
+    },
+    "actions": {
+      "inbox": {
+        "name": "صندوق الوارد",
+        "description": "أحدث الرسائل في صندوق وارد الشخص."
+      },
+      "read": {
+        "name": "قراءة رسالة",
+        "description": "نص رسالة واحدة، مع وضع علامة مقروء عليها."
+      },
+      "send": {
+        "name": "إرسال بريد",
+        "description": "يرسل رسالة من حساب بريد الشخص.",
+        "inputLabels": {
+          "to": "إلى",
+          "cc": "نسخة إلى",
+          "subject": "الموضوع",
+          "body": "الرسالة",
+          "inReplyTo": "رداً على"
+        }
+      }
+    }
+  },
+  "office-editor": {
+    "name": "محرر Office",
+    "description": "يفتح ملفات Word وExcel وPowerPoint (docx وxlsx وpptx) الموجودة في الصفحات لتحريرها في المتصفح باستخدام WordCraft وGridCraft وDeckCraft، مع حفظها بتنسيقها الأصلي.",
+    "surfaces": {
+      "fileOpeners": {
+        "docx": {
+          "name": "محرر Office",
+          "newFiles": {
+            "0": {
+              "name": "مستند Word"
+            }
+          }
+        },
+        "xlsx": {
+          "name": "محرر Office",
+          "newFiles": {
+            "0": {
+              "name": "جدول بيانات Excel"
+            }
+          }
+        },
+        "pptx": {
+          "name": "محرر Office",
+          "newFiles": {
+            "0": {
+              "name": "عرض PowerPoint التقديمي"
+            }
+          }
+        }
+      }
+    }
+  },
+  "team-quiz": {
+    "name": "اختبار الفريق",
+    "description": "اختبار على طاولة يجمع الفريق وضيوفه، من الأسئلة التي يضيفها الفريق.",
+    "guests": {
+      "names": {
+        "table-1": "الطاولة 1",
+        "table-2": "الطاولة 2",
+        "table-3": "الطاولة 3",
+        "table-4": "الطاولة 4"
+      }
+    }
+  },
+  "vault": {
+    "name": "الخزنة",
+    "description": "خزنة كلمات مرور تستخدمها تطبيقات Bitwarden كخادم لها: مشفرة على أجهزتك، بحيث لا يمكن حتى لـ Leafen قراءتها. تتبع الخزائن المشتركة (تجريبي) مجموعات مؤسستك.",
+    "endpoints": {
+      "bw": {
+        "name": "خادم تطبيقات Bitwarden"
+      }
+    },
+    "schedules": {
+      "tidy": {
+        "name": "تنظيف ليلي للخزائن المغلقة وغير المستخدمة"
+      },
+      "follow": {
+        "name": "الخزائن المشتركة تتبع مجموعاتها"
+      }
+    },
+    "actions": {
+      "status": {
+        "name": "خزنتي"
+      },
+      "prepare": {
+        "name": "إعداد خزنتي",
+        "inputLabels": {
+          "email": "البريد الإلكتروني لـ Bitwarden"
+        }
+      },
+      "signout": {
+        "name": "تسجيل الخروج من كل جهاز"
+      },
+      "reset": {
+        "name": "حذف خزنتي والبدء من جديد"
+      },
+      "shared": {
+        "name": "خزائني المشتركة"
+      },
+      "orgVaults": {
+        "name": "الخزائن المشتركة للمؤسسة"
+      },
+      "link": {
+        "name": "ربط مجموعة بخزنة مشتركة",
+        "inputLabels": {
+          "vault": "الخزنة المشتركة",
+          "group": "المجموعة"
+        }
+      },
+      "unlink": {
+        "name": "إلغاء ربط مجموعة من خزنة مشتركة",
+        "inputLabels": {
+          "vault": "الخزنة المشتركة",
+          "link": "المجموعة"
+        }
+      }
+    }
+  },
+  "webdav": {
+    "name": "محرك الأقراص",
+    "description": "يفتح صفحات Leafen وملفاتها كمجلدات في Finder وWindows Explorer وOffice عبر WebDAV، مع مكان لملفاتك الخاصة والملفات المشتركة.",
+    "surfaces": {
+      "importSources": {
+        "obsidian": {
+          "name": "أوبسيديان",
+          "description": "خزنة متزامنة مع محرك الأقراص، أو ملف ZIP لخزنة"
+        }
+      }
+    },
+    "endpoints": {
+      "dav": {
+        "name": "محرك أقراص WebDAV"
+      }
+    },
+    "actions": {
+      "vaults": {
+        "name": "خزائن أوبسيديان",
+        "description": "خزائن Obsidian الخاصة بالشخص، متزامنة مع مجلدات محرك الأقراص."
+      },
+      "notes": {
+        "name": "البحث عن الملاحظات",
+        "description": "ملاحظات في خزانة حسب الكلمات الواردة في أسمائها أو في نصّها.",
+        "inputLabels": {
+          "vault": "الخزانة",
+          "query": "الكلمات في الاسم",
+          "text": "الكلمات في النص",
+          "limit": "العدد"
+        }
+      },
+      "note": {
+        "name": "قراءة ملاحظة",
+        "description": "ملاحظة كما كُتبت، مع بياناتها التمهيدية وروابطها ووسومها.",
+        "inputLabels": {
+          "path": "المسار"
+        }
+      }
+    }
+  }
+}

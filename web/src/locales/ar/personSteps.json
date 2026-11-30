@@ -35,6 +35,8 @@
     "serviceToken": "رمز الوصول المميز",
     "servicePassword": "كلمة المرور",
     "serviceKeyValue": "مفتاح واجهة برمجة التطبيقات",
-    "temporaryPassword": "كلمة المرور المؤقتة"
+    "temporaryPassword": "كلمة المرور المؤقتة",
+    "firstLink": "رابط اختيار كلمة المرور",
+    "firstLinkCode": "رمز الرابط"
   }
 }

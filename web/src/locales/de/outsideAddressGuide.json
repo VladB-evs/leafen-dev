@@ -19,6 +19,10 @@
       "caption": "Dein Telefon, Menschen, mit denen du arbeitest, und KI-Apps wie Claude öffnen Leafen unter dieser Adresse."
     }
   ],
+  "networkScene": {
+    "title": "Heute nur in diesem Netzwerk",
+    "caption": "Gerade öffnen Telefone und Computer im selben Netzwerk Leafen. Von außerhalb kommen sie nicht hinein."
+  },
   "mock": {
     "pageTitle": "Erste Schritte",
     "unreachable": "Diese Website ist nicht erreichbar",

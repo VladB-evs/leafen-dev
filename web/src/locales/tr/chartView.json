@@ -31,7 +31,8 @@
     "donut": "Halka",
     "number": "Sayı"
   },
-  "dateRangeDays": "{{count}} gün",
+  "dateRangeDays_one": "{{count}} gün",
+  "dateRangeDays_other": "{{count}} gün",
   "empty": "Boş",
   "legend": "Gösterge",
   "missingProperty": "kaydedilen özellik",

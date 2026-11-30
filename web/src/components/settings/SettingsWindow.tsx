@@ -60,12 +60,14 @@ type SettingsWindowProps = {
   localLockSettings: BrowserLocalLockSettings;
   workspace: Workspace | null;
   workspaces: Workspace[];
+  /** False while the person's workspaces are still being read: an address opened the window as the product started. */
+  workspacesRead?: boolean;
   onImported: () => void;
   onWorkspaceChange: (workspace: Workspace) => void;
   onWorkspaceDeleted: (workspaceId: string) => void | Promise<void>;
   onWorkspaceRefresh: () => Promise<void>;
-  /** The server's settings, for its administrators only. */
-  administratorSettings: AdministratorSettings | null;
+  /** The server's settings, for its administrators only; whether the server has said if the account is one (false while it is read). */
+  administratorSettings: AdministratorSettings | null; administratorKnown?: boolean;
   onAdministratorSettingsChange: (settings: AdministratorSettings) => void;
 };
 
@@ -163,18 +165,6 @@ function SettingsLayout({
       .catch(() => { if (live) setAppPlatform(false); });
     return () => { live = false; };
   }, []);
-  const access: SettingsAccess = {
-    workspace: workspaceAccess !== null,
-    restricted: workspace?.restricted === true,
-    canManage: workspaceAccess?.canManage ?? false,
-    canUseImports: workspaceAccess !== null,
-    canViewEnterprise: workspaceAccess ? workspaceAccess.canViewEnterprise : false,
-    enterpriseItems: workspaceAccess?.enterpriseItems ?? { security: false, identity: false },
-    canReadOrganization: workspaceAccess ? workspaceAccess.canReadOrganization : false,
-    administrator: props.administratorSettings !== null,
-    appPlatform: appPlatform === true,
-    touchList,
-  };
   // The list waits for the reads that add items to it, as Notion's comes
   // whole: an item put in above the pointer moved the one under it as it was
   // pressed, and the press went nowhere (2026-11-06). A read that failed
@@ -186,7 +176,19 @@ function SettingsLayout({
     const timer = window.setTimeout(() => setListWaitOver(true), SETTINGS_LIST_WAIT_MS);
     return () => window.clearTimeout(timer);
   }, []);
-  const listPending = !listWaitOver && ((props.administratorSettings !== null && appPlatform === null)
+  const access: SettingsAccess = {
+    workspace: workspaceAccess !== null,
+    restricted: workspace?.restricted === true,
+    canManage: workspaceAccess?.canManage ?? false,
+    canUseImports: workspaceAccess !== null,
+    canViewEnterprise: workspaceAccess ? workspaceAccess.canViewEnterprise : false,
+    enterpriseItems: workspaceAccess?.enterpriseItems ?? { security: false, identity: false },
+    canReadOrganization: workspaceAccess ? workspaceAccess.canReadOrganization : false,
+    administrator: props.administratorSettings !== null,
+    appPlatform: appPlatform === true,
+    touchList, workspacePending: !listWaitOver && props.workspacesRead === false, serverPending: !listWaitOver && props.administratorKnown === false,
+  };
+  const listPending = !listWaitOver && (props.workspacesRead === false || props.administratorKnown === false || (props.administratorSettings !== null && appPlatform === null)
     || (workspaceAccess !== null && (
       (workspaceAccess.canViewEnterprise === null && workspaceAccess.enterprise.loading)
       || (workspaceAccess.canReadOrganization === null && workspaceAccess.organizationSettings.loading))));
@@ -262,7 +264,7 @@ function SettingsLayout({
     if (lit?.length) setFoundRow({ section: props.state.section, titles: lit, picked: Date.now() });
   }, [lit, props.state.section]);
   useFoundSettingsRow(panelRef, foundRow, section, scrollStartNow);
-  const readAgain = useSettingsReadAgain(panelRef, workspaceAccess, props.onWorkspaceRefresh);
+  const readAgain = useSettingsReadAgain(panelRef, workspaceAccess, props.onWorkspaceRefresh, section);
   // A found row reads as its page does, with the values the page puts in
   // (2026-11-06: "서버 이름" showed "비우면 {{alias}}입니다").
   const searchValues = {

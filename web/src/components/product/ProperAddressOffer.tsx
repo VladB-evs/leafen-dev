@@ -4,6 +4,7 @@ import { api } from "@/api";
 import { X } from "@/icons/leafen";
 import { addressReach, outsideAddress } from "@/lib/addressReach";
 import { isPackagedClient } from "@/lib/packagedClient";
+import { isQuickTunnelAddress } from "@/lib/quickTunnelAddress";
 import { fetchRuntimeConfig } from "@/lib/runtimeConfigService";
 import type { Session } from "@/types";
 import styles from "../admin/BackupFailureNotice.module.css";
@@ -40,7 +41,11 @@ function dismissedFor(address: string): boolean {
  * internet is down — and a band offers, once, to go on at the proper
  * address. Going on makes a one-time device code here and opens it there,
  * at the same page, so that browser is signed in as this one is. Nothing
- * shows in the apps, whose own server is local by design.
+ * shows in the apps, whose own server is local by design. A quick tunnel's
+ * address is named for what it is, as every place showing it names it
+ * (QuickAddressNote): a temporary one that changes each time Leafen starts
+ * again, where this address keeps working — never a permanent one (2026-11-29,
+ * a person on 127.0.0.1 read the band call it so).
  */
 export function useProperAddressOffer(session: Session) {
   const { t } = useTranslation("app");
@@ -88,12 +93,13 @@ export function useProperAddressOffer(session: Session) {
     }
     setAddress("");
   }
-  const text = failed ? t("properAddress.failed") : t("properAddress.offer", { address });
+  const temporary = isQuickTunnelAddress(address);
+  const text = failed ? t("properAddress.failed") : t(temporary ? "properAddress.temporaryOffer" : "properAddress.offer", { address });
   return (
     <div className={styles.suggestion} role="status" data-proper-address-offer>
       <span className={styles.text} title={text}>{text}</span>
       <button type="button" className={styles.suggestionAction} disabled={busy} onClick={() => void goOn()}>
-        {t("properAddress.goOn")}
+        {t(temporary ? "properAddress.temporaryGoOn" : "properAddress.goOn")}
       </button>
       <button type="button" className={styles.dismiss} onClick={dismiss} aria-label={t("properAddress.dismiss")} title={t("properAddress.dismiss")}>
         <X size="regular" aria-hidden="true" />

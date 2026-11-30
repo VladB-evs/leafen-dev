@@ -38,11 +38,66 @@ export function keepFirstRunLanguage(preference: string): void {
   }
 }
 
-/** Spends the choice once an account here has its language. */
+/** Spends the choice once an account here has its language, and the one carried to an account being added. */
 export function forgetFirstRunLanguage(): void {
   chosen = "";
   try {
     localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Nothing kept where nothing can be.
+  }
+  forgetCarriedLanguage();
+}
+
+// Someone signed in who adds an account — on this server or another, whose
+// sign-in, invitation or setup the app's window starts over at — meets that
+// account's screens before it has a language in the one they read now, not
+// the device's (2026-11-29: an app read in Vietnamese opened another
+// server's invitation, and then its language step, in the Mac's Korean).
+// It is this tab's, through the start over, and spent with the first
+// screen's choice once that account has its language; signing out of every
+// account here drops it, as the next person at the device is someone else.
+// It stands for the person's choice (languageChosenAhead): the screens that
+// would ask it keep the sign-in screen's foot to choose another
+// (SignInLanguage.tsx).
+const CARRIED_KEY = "leafen:added-account-language";
+
+/** The language preference of the person adding an account in this tab, or "". */
+export function carriedLanguage(): string {
+  try {
+    return sessionStorage.getItem(CARRIED_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Keeps the language the person adding an account reads in, for that account's screens before it has one. */
+export function carryLanguage(preference: string): void {
+  try {
+    sessionStorage.setItem(CARRIED_KEY, preference);
+  } catch {
+    // The account's screens read in the device's language where the tab keeps nothing.
+  }
+}
+
+/**
+ * The language that counts as chosen before an account here has one: the
+ * first screen's (or the sign-in screen's foot, chosen over the rest), else
+ * the one carried to an account being added — the person reads in it now,
+ * so no language step asks it once more (2026-11-29: opening one's own space,
+ * and another server's setup, offered the app's language on a step of its
+ * own, to be gone on with by "계속"). A first setup takes either, and so does
+ * an account being added as it opens (AuthenticatedAccountGates); there a
+ * choice at the sign-in screen's foot alone only chooses ahead in its step.
+ */
+export function languageChosenAhead(): string {
+  return firstRunLanguage() || carriedLanguage();
+}
+
+/** Drops the language carried to an account being added. */
+export function forgetCarriedLanguage(): void {
+  try {
+    sessionStorage.removeItem(CARRIED_KEY);
   } catch {
     // Nothing kept where nothing can be.
   }

@@ -6,9 +6,9 @@
 //
 // So a field's rule draws its edge — a border, a border colour, an outline or
 // a 1px ring — only from the field's tokens: --name-field-ring… (its rest,
-// focus, danger and apart rings), --button-outline (borPriTra, for a field
-// drawn with its own 1px border, as the developer pages' are), --focus,
-// --danger, the keys' ring, and a menu's or a filter's own field tokens
+// focus and apart rings), --button-outline (borPriTra, for a field drawn with
+// its own 1px border, as the developer pages' are), --focus, the keys' ring,
+// and a menu's or a filter's own field tokens
 // (--menu-field-ring, the --menu-search-… rings, --filter-field-ring and
 // --filter-text-focus), and a form's answer its --form-answer-ring (Notion's
 // form page rings a typed, dated or dropped-down answer inside in borStr, seen
@@ -16,7 +16,10 @@
 // input or textarea, or on a class named …Input, …Search, …Field, …Textarea
 // or …Composer(Box) — a comment's field, which Notion draws with no edge at
 // rest and its input ring while typed in (seen 2026-11-24) — or when it sets a
-// menu search's --menu-search-rest-ring. A line on one side only (a phone
+// menu search's --menu-search-rest-ring. A field refusing its words is ringed
+// by app/fieldRefusal.css alone (--field-red-ring, Notion's inpRedFocRin, over
+// any rest or focus ring), so no field's rule draws an edge for a refused state
+// ([aria-invalid], [data-invalid], refused, wrong …) but those kept below. A line on one side only (a phone
 // sheet's row rule) is not an edge. The fields below keep another edge where
 // Notion was seen drawing one, each with where; the pictures of other apps'
 // screens keep theirs.
@@ -55,6 +58,9 @@ const KEPT = [
   ['components/database/AutomationConditionValuePopover.module.css', ':global([data-theme="dark"]) .search', "Notion's automation condition fields ring in the older dark rgba(255,255,255,.094) (seen 2026-11-17)"],
   ['components/database/AutomationRelationCondition.module.css', ':global([data-theme="dark"]) .search', "Notion's automation condition fields ring in the older dark rgba(255,255,255,.094) (seen 2026-11-17)"],
   ['components/developers/InternalConnection.module.css', '.search', "the developer pages' text field line, borPriTra inside (InternalConnectionWebhooks .textField, seen 2026-11-21)"],
+  ['components/teamspace/TeamspaceSettings.module.css', '.confirm input', "a typed confirmation's field: Notion's confirmDialogInput, 1px borPri on bacSec (read in its code 2026-11-29)"],
+  ['components/teamspace/TeamspaceSettings.module.css', '.confirm input[aria-invalid="true"]', "a typed confirmation's refused field: its line redBorStr inside the red ring, as Notion's confirmDialogInput (read in its code 2026-11-29)"],
+  ['components/database/PropertyDateEditor.module.css', '.input[aria-invalid="true"], .pair:has(> .input[aria-invalid="true"])', "a date window's field it cannot read: Notion's inline 2px older-red ring inside (seen 2026-11-29, a date property's, a time's and a mention's)"],
 ]
 // Buttons drawn with a colour written out: [file, the rule's selector, why].
 const KEPT_BUTTONS = [
@@ -65,7 +71,8 @@ const PICTURES = [
   'components/NotionTokenGuide', 'components/agentConnectorGuide/', 'components/guide/',
   'components/remoteAccess/TailscaleAddressGuidePages', 'components/PublicSiteView', 'components/editor/SlashTipPreview',
 ]
-const ALLOWED = /^var\(--(?:name-field-ring[\w-]*|form-answer-ring|button-outline|focus|danger|keyboard-focus-ring|menu-field-ring|menu-search-[\w-]+|filter-field-ring|filter-text-focus)(?:,[^)]*)?\)$/u
+const ALLOWED = /^var\(--(?:name-field-ring[\w-]*|form-answer-ring|button-outline|focus|keyboard-focus-ring|menu-field-ring|menu-search-[\w-]+|filter-field-ring|filter-text-focus)(?:,[^)]*)?\)$/u
+const REFUSED_STATE = /\[(?:aria-invalid|data-invalid|data-field-refused|data-missing)|[.-](?:refused|invalid|wrong|missing)\b/u
 const NOT_TEXT = /\[type="?(?:checkbox|radio|range|color|file|hidden|button|submit|reset|image)"?\]|\[role="?switch"?\]/u
 const FIELD_CLASS = /\.(?:[\w-]*(?:Input|Search|Field|Textarea|Composer|ComposerBox)|input|search|field|textarea|composer)(?![\w-])/u
 const BUTTON_PART = /^(?:button\b|.*\.(?:[\w-]*Button|button|outlined|[\w-]*Secondary|secondary|[\w-]*Action|action|retry|reopen|deny)(?![\w-]))/u
@@ -148,6 +155,10 @@ export function fieldEdgeFailures(src) {
         if (!menuSearch && !selectors.every(fieldSelector)) continue
         if (KEPT.some(([file, kept]) => file === where && kept === selector)) continue
         for (const colour of edgeColours(rule[2])) {
+          if (REFUSED_STATE.test(selector)) {
+            failures.push(`${where} ${selector}: a refused field's edge in ${colour} (app/fieldRefusal.css rings every refused field; mark a field with a refusal look of its own data-own-refusal and keep it here)`)
+            continue
+          }
           if (ALLOWED.test(colour.replace(/\s+/gu, ' '))) continue
           failures.push(`${where} ${selector}: a text field's edge in ${colour} (use the field's ring, --name-field-ring…, or --button-outline)`)
         }

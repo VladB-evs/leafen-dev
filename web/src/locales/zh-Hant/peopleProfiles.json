@@ -37,9 +37,9 @@
   "searchPages": "搜尋頁面",
   "noPagesFound": "沒有結果",
   "noPages": "{{name}} 建立的頁面會列在這裡。",
-  "agoMinutes": "{{count}} 分鐘",
-  "agoHours": "{{count}} 小時",
-  "agoDays": "{{count}} 天",
+  "agoMinutes_other": "{{count}} 分鐘",
+  "agoHours_other": "{{count}} 小時",
+  "agoDays_other": "{{count}} 天",
   "membership": {
     "owner": "工作空間擁有者",
     "member": "成員",

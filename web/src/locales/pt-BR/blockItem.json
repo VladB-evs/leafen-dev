@@ -4,7 +4,9 @@
   "cantMoveBlockHere": "Não é possível mover o bloco aqui",
   "copyViewLink": "Copiar link para esta visualização",
   "deletedBlock": "1 bloco excluído",
-  "deletedBlocks": "{{count}} blocos excluídos",
+  "deletedBlocks_one": "{{count}} bloco excluído",
+  "deletedBlocks_many": "{{count}} blocos excluídos",
+  "deletedBlocks_other": "{{count}} blocos excluídos",
   "duplicateView": "Duplicar visualização",
   "editIcon": "Editar ícone",
   "editLayout": "Editar layout",
@@ -136,6 +138,7 @@
   "image": {
     "caption": "Legenda da imagem",
     "closePreview": "Fechar prévia da imagem",
+    "closeKey": "esc",
     "editLink": "Editar link",
     "invalidLink": "Cole um link de imagem válido.",
     "preview": "Prévia da imagem",
@@ -168,7 +171,12 @@
     "cropFailed": "Não foi possível recortar a imagem. A imagem atual foi mantida.",
     "loadFailed": "Não foi possível carregar a imagem.",
     "notFound": "O arquivo de imagem está ausente.",
-    "failedAt": "{{host}} (Erro {{status}})"
+    "failedAt": "{{host}} (Erro {{status}})",
+    "back": "Voltar",
+    "next": "Próximo",
+    "place_one": "{{position}} de {{count}}",
+    "place_many": "{{position}} de {{count}}",
+    "place_other": "{{position}} de {{count}}"
   },
   "media": {
     "audioCaption": "Legenda do áudio",
@@ -223,6 +231,7 @@
     "openNamedInApp": "Abrir {{fileName}} em {{app}}",
     "previewNamed": "Visualizar {{fileName}}",
     "previewDownload": "Baixar",
+    "previewDownloadDocument": "Baixar arquivo",
     "previewFailed": "Não é possível visualizar este documento aqui. Baixe-o para abri-lo.",
     "previewUnavailable": "Não foi possível carregar a prévia",
     "previewUnavailableReason": "Este arquivo não foi carregado devido a um erro.",
@@ -232,6 +241,7 @@
     "previewAdded": "Adicionado à página",
     "previewAddFailed": "Não foi possível adicioná-lo a essa página",
     "previewAddNoAccess": "Não foi possível adicioná-lo: você não pode editar essa página",
+    "previewAddLocked": "Não foi possível adicionar: essa página está bloqueada. Primeiro, desbloqueie-a em “Bloqueada”, no topo da página.",
     "previewCurrentPage": "Página atual",
     "previewNoPages": "Nenhum resultado",
     "previewNewPrivatePage": "Nova página particular",

@@ -33,11 +33,12 @@ import (
 
 // notionMarkdownFileAddressPattern finds a stored file's address as a read
 // writes it: a download address — its origin, the capability path and token,
-// and after "#" its block, file and name — or a stable one, & written as & or
-// &amp; in either.
+// the file's name after it as a path segment writes one or none (a read
+// before 2026-11-29 wrote none), and after "#" its block, file and name — or
+// a stable one, & written as & or &amp; in either.
 var notionMarkdownFileAddressPattern = regexp.MustCompile(`https?://[^\s"'<>()\[\]]*?` +
 	regexp.QuoteMeta(apiRoot+strings.TrimSuffix(fileTransferDownloadCapabilityPath, "{token}")) +
-	`[A-Za-z0-9_%-]+#[A-Za-z0-9=&;%+._~-]*` +
+	`[A-Za-z0-9_%-]+(?:/[A-Za-z0-9_.~%$&;+=:@-]*)?#[A-Za-z0-9=&;%+._~-]*` +
 	`|` + regexp.QuoteMeta(notionMarkdownFileBlockScheme) + `[A-Za-z0-9_-]+/[A-Za-z0-9_-]+(?:\?[A-Za-z0-9=&;%._~-]*)?`)
 
 // notionMarkdownFileAddressKey is the block and file an address is for, its

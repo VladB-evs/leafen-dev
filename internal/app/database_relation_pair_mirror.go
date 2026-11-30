@@ -56,6 +56,9 @@ func mirrorSameSourceRelationPairs(app core.App, ownerID string, operations []gr
 		}
 	}
 
+	if err := keepGraphRowRelationLimits(app, ownerID, operations, properties); err != nil {
+		return nil, err
+	}
 	// changes[pair property][row on the other side] holds the rows to add to
 	// and remove from that row's value.
 	changes := map[string]map[string][2][]string{}

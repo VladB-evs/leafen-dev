@@ -19,10 +19,10 @@ import (
 // preview: pressing such a file's row shows it on any server, before anyone
 // adds a document app for the format (2026-11-05, built-in document viewing).
 // The page reads nothing by itself: the Leafen page that frames it posts the
-// file's bytes, and it draws them with the light engines the Office app also
-// falls back on (docx-preview, SheetJS, pptx-renderer; documentpreview's
-// light view, which the Office app's package carries as its own), and a PDF
-// with the PDF app's pdf.js. It has no origin
+// file's bytes, and it draws them with the light engines the Office Editor
+// also reads with (docx-preview, SheetJS, pptx-renderer; documentpreview's
+// light view, which the Office Editor's package carries as its own), and a
+// PDF with the PDF app's pdf.js. It has no origin
 // (sandbox), loads only its own files and is framed only by Leafen's pages.
 const documentPreviewPath = "/document-preview/"
 
@@ -112,6 +112,10 @@ func serveDocumentPreview(event *core.RequestEvent) error {
 	header.Set("Cross-Origin-Resource-Policy", "cross-origin")
 	header.Set("Cache-Control", "no-cache")
 	tag := documentPreviewTag(name, data)
+	// It may go gzipped (frame_file_compression.go), the same file either way.
+	if frameFileCompressible(kind, name) {
+		tag = "W/" + tag
+	}
 	header.Set("ETag", tag)
 	if path.Ext(name) == ".html" {
 		origins, err := framingOrigins(event.Request)
@@ -148,7 +152,5 @@ func serveDocumentPreview(event *core.RequestEvent) error {
 		event.Response.WriteHeader(http.StatusNotModified)
 		return nil
 	}
-	event.Response.WriteHeader(http.StatusOK)
-	_, err = event.Response.Write(data)
-	return err
+	return writeFrameBody(event.Response, event.Request, kind, name, data, keptFrameGzip(tag, data))
 }

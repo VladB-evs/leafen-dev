@@ -3,6 +3,7 @@ import {
   csvChoiceType,
   csvColumnNames,
   csvFileTitle,
+  csvPreviewDayOrders,
   defaultCSVNewDatabaseChoices,
   readCSVRecords,
   type CSVNewDatabaseChoice,
@@ -16,7 +17,9 @@ import {
 } from "@/lib/csvMergeImportModel";
 import { clearRememberedDirectWorkspaceImport, rememberDirectWorkspaceImport } from "@/lib/directWorkspaceImportMemory";
 import { waitForDurableJob } from "@/lib/durableJobPolling";
-import { isKoreanLocale } from "@/lib/i18n";
+import { dayOrderOf } from "@/lib/dayOrder";
+import { activeDateLocale, isKoreanLocale } from "@/lib/i18n";
+import { databaseViewLabels } from "@/components/database/databaseViewLabels";
 import { newId } from "@/lib/ids";
 import { pageHref } from "@/lib/navigation";
 import { readBoundedMarkdownImportText, utf8ByteLength } from "@/lib/pageMarkdownImportModel";
@@ -38,6 +41,7 @@ import {
   type WorkspaceCSVMergeTarget,
   type WorkspaceCSVMergeTargetSummary,
   type WorkspaceImportJob,
+  type WorkspaceImportUnreadColumn,
 } from "../../workspaceImportWire.generated";
 import { configForType } from "../database/propertyTypes";
 import { useProductPages } from "../product/productPagesContext";
@@ -87,11 +91,12 @@ export function CsvImportDialog({
   const [file, setFile] = useState<File | null>(null);
   const [csv, setCSV] = useState<ParsedCSV | null>(null);
   const [method, setMethod] = useState<CsvImportMethod>(merge ? "merge" : "new");
-  const [place, setPlace] = useState<CsvImportPlace>(page && !merge ? { kind: "page", pageId: page.pageId } : { kind: "private" });
+  const [chosenPlace, setPlace] = useState<CsvImportPlace>(page && !merge ? { kind: "page", pageId: page.pageId } : { kind: "private" });
   // The words searched in "위치 가져오기", kept while its list is closed
   // (CsvLocationPicker); a teamspace made there is the place chosen.
   const [placeQuery, setPlaceQuery] = useState("");
   const teamspaces = useImportTeamspaces(session, workspaceId, (made) => { setPlace(made); setPlaceQuery(""); });
+  const place = teamspaces.placed(chosenPlace), needsPlace = teamspaces.needsPlace(place);
   // The list open over the window, and the field it opened from.
   const [picker, setPicker] = useState<{ kind: "location" | "database"; field: HTMLElement } | null>(null);
   const [sources, setSources] = useState<WorkspaceCSVMergeTargetSummary[] | null>(null);
@@ -104,6 +109,8 @@ export function CsvImportDialog({
   const [error, setError] = useState("");
   /** The database page rows were added to, once they were. */
   const [merged, setMerged] = useState<string | null>(null);
+  // The cells the merge left empty, their property not reading what they said.
+  const [unread, setUnread] = useState<readonly WorkspaceImportUnreadColumn[]>([]);
   const requestId = useRef(newId());
   const controller = useRef<AbortController | null>(null);
 
@@ -187,6 +194,9 @@ export function CsvImportDialog({
     column: (index) => t("importDialog:csvMerge.untitledColumn", { index }),
   }) : [];
   const merging = method === "merge";
+  // A date column whose days of two numbers fit either order reads them as
+  // the screen writes a day, and the server is told so (csvColumnDayOrder).
+  const screenDayFirst = dayOrderOf(activeDateLocale()) === "dmy";
 
   function openColumns() {
     if (!csv) return;
@@ -218,6 +228,7 @@ export function CsvImportDialog({
     onImported?.();
     await productPages?.refreshPages?.();
     if (merging && target) {
+      setUnread(done.unreadCells ?? []);
       setMerged(target.pageId);
       return;
     }
@@ -246,6 +257,7 @@ export function CsvImportDialog({
             configFor: (type) => ({ ...configForType(type, undefined, target.dataSourceId) }) as Record<string, unknown>,
           }),
           ...(header ? {} : { keepFirstRow: true }),
+          ...(screenDayFirst ? { dayFirst: true } : {}),
         };
         if (utf8ByteLength(JSON.stringify(input)) > workspaceImportBounds.requestBytes) {
           throw new Error(t("importDialog:job.requestTooLarge", { kind: "CSV" }));
@@ -260,7 +272,10 @@ export function CsvImportDialog({
           markdown: "",
           csv: csv.text,
           csvColumnTypes: newChoices,
+          // Its table is named as the screen names a table, in the person's language.
+          csvViewName: databaseViewLabels().viewTypes.table,
           ...(header ? {} : { csvKeepFirstRow: true }),
+          ...(screenDayFirst ? { csvDayFirst: true } : {}),
           ...(place.kind === "page" ? { parentPageId: place.pageId } : {}),
           ...(place.kind === "teamspace" ? { teamspaceId: place.teamspaceId } : {}),
         };
@@ -282,7 +297,7 @@ export function CsvImportDialog({
   // A page the list doesn't hold is a row's, a page; the list names the rest by its kind.
   const placeLabel = placePage ? pageNames.title(placePage) : place.kind === "page" && page
     ? page.title || untitledPageDisplayTitle("page")
-    : place.kind === "teamspace" ? place.label : t("importDialog:csvWindow.privatePage");
+    : place.kind === "teamspace" ? place.label : t(needsPlace ? "importDialog:csvWindow.choosePlace" : "importDialog:csvWindow.privatePage");
   // The preview is named by the file, rows added to a database too.
   const previewTitle = file ? csvFileTitle(file.name) : "";
   // The preview leaves the first row out whatever the switch says, as Notion's does.
@@ -291,11 +306,13 @@ export function CsvImportDialog({
   // order, as Notion's does (seen 2026-11-12).
   const newColumns: CSVPreviewColumn[] = newChoices.flatMap((choice, index) => (choice ? [{
     key: `column-${index}`, name: names[index] ?? "", type: csvChoiceType(choice).type, source: index,
-    title: choice === "title",
+    title: choice === "title", dateFormat: csvChoiceType(choice).dateFormat,
   }] : []));
-  const previewColumns: CSVPreviewColumn[] | undefined = step !== "columns" ? undefined : merging && target
+  // A date column's days read in one order, from every row the import takes.
+  const previewColumns: CSVPreviewColumn[] | undefined = step !== "columns" || !csv ? undefined : csvPreviewDayOrders(merging && target
     ? csvMergePreviewColumns(names, mergeChoices, target.properties)
-    : [...newColumns.filter((column) => column.title), ...newColumns.filter((column) => !column.title)];
+    : [...newColumns.filter((column) => column.title), ...newColumns.filter((column) => !column.title)],
+  csv.records.slice(header ? 1 : 0), screenDayFirst);
 
   return (
     <div className={styles.overlay} style={{ zIndex }}>
@@ -320,6 +337,17 @@ export function CsvImportDialog({
             </div>
             <h2 id={titleId} className={styles.doneTitle}>{t("importDialog:csvWindow.doneTitle")}</h2>
             <p className={styles.doneHint}>{t("importDialog:csvWindow.doneHint")}</p>
+            {unread.length ? (
+              <p className={styles.doneHint} data-csv-unread="true">
+                {t("importDialog:csvWindow.doneUnread", {
+                  count: unread.reduce((cells, column) => cells + column.cells, 0),
+                  columns: unread.map((column) => t("importDialog:csvWindow.unreadColumn", {
+                    count: column.lines.length, column: column.column,
+                    lines: `${column.lines.join(", ")}${column.cells > column.lines.length ? ", …" : ""}`,
+                  })).join("; "),
+                })}
+              </p>
+            ) : null}
             <button type="button" className={styles.doneOpen} data-csv-open-import="true" onClick={() => {
               onClose();
               (onNavigate ?? pushRoute)(pageHref(merged));
@@ -341,13 +369,13 @@ export function CsvImportDialog({
                     setMethod(next);
                     setError("");
                   }}
-                  place={{ label: placeLabel, isPrivate: place.kind === "private", emoji: placePage?.iconType === "emoji" ? placePage.icon : null,
+                  place={{ label: placeLabel, isPrivate: place.kind === "private" && !needsPlace, emoji: placePage?.iconType === "emoji" ? placePage.icon : null,
                     teamspace: place.kind === "teamspace" ? place : undefined, onOpen: (field) => setPicker({ kind: "location", field }) }}
                   database={{
                     label: target ? importDatabaseLabel(target.title) : "",
                     onOpen: merge ? undefined : (field) => setPicker({ kind: "database", field }),
                   }}
-                  canMap={Boolean(csv) && (!merging || Boolean(target))}
+                  canMap={Boolean(csv) && (merging ? Boolean(target) : !needsPlace)}
                   onMap={openColumns}
                 />
               ) : (
@@ -370,7 +398,7 @@ export function CsvImportDialog({
           </>
         )}
         {picker?.kind === "location" ? (
-          <CsvLocationPicker pages={pages} reader={{ session, workspaceId }} teamspaces={teamspaces.teamspaces} current={place} field={picker.field}
+          <CsvLocationPicker pages={pages} reader={{ session, workspaceId }} privatePlace={teamspaces.privatePlace} teamspaces={teamspaces.teamspaces} current={place} field={picker.field}
             query={placeQuery} onQuery={setPlaceQuery} onClose={() => setPicker(null)} onChoose={(next) => {
             setPlace(next);
             setPicker(null);

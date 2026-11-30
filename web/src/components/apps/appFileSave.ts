@@ -43,9 +43,20 @@ async function uploadAppFileBytes(bearer: string, workspaceId: string, bytes: Ar
   return { id: completed.body.file.id };
 }
 
-/** A newer version a save met, and who saved it. */
+/**
+ * Where an opened file is said open and saved: its block on the page, or,
+ * one of a database page's files property's, that file of the property —
+ * named by the file it holds now, which a save replaces.
+ */
+export function appFilePlacePath(file: { pageId: string; blockId: string; propertyId?: string; fileId: string }) {
+  const page = `/pages/${encodeURIComponent(file.pageId)}`;
+  return file.propertyId ? `${page}/properties/${encodeURIComponent(file.propertyId)}/files/${encodeURIComponent(file.fileId)}`
+    : `${page}/blocks/${encodeURIComponent(file.blockId)}`;
+}
+
+/** A newer version a save met, and who saved it; none (version "") for a files property's file someone replaced or took out. */
 export type AppFileConflict = { fileId: string; name: string; size: number; version: string; savedBy?: string };
-/** A file kept as a new block beside the one opened. */
+/** A file kept as a new block beside the one opened, or as a new file right after it in a files property ("" blockId). */
 export type AppFileCopy = { blockId: string; fileId: string; name: string; size: number; version: string };
 /** How the person settles a save that met a newer version, asked by Leafen outside the app. */
 export type AppFileConflictChoice = "overwrite" | "copy" | "latest" | "cancel";
@@ -55,6 +66,8 @@ export type AppFileEdits = { bytes: ArrayBuffer; name: string; contentType: stri
 /** The file an opener screen may save, kept by the place that opened it. */
 export type AppFileSaveTarget = {
   workspaceId: string; pageId: string; blockId: string; name: string; contentType: string;
+  /** A database page's files property holding the file ("" blockId), and the file it holds now, which a save replaces. */
+  propertyId?: string; fileId: string;
   /** The version this person opened or last saved. */
   baseVersion: string;
   /** The app has told what it has unsaved (setUnsaved), and it is nothing. */
@@ -74,9 +87,14 @@ export type AppFileSaveTarget = {
   reopen: (latest: AppFileConflict) => void;
   /** A save that didn't go through, other than over a newer version: what it tried to save. */
   notSaved: (edits: AppFileEdits) => void;
+  /** A save or copy the page's lock refused, the page locked since the file opened: what it tried to save. */
+  locked: (edits: AppFileEdits) => void;
   /** The app is no longer on the server for this screen, which stays: saving here has ended. */
   appGone: () => void;
 };
+
+/** A page's lock refusing a save, as the editor's changes are refused. */
+const PAGE_LOCKED = "LEAFEN_PAGE_LOCKED";
 
 /** Saves what a file opener's screen sent, as the person through the app, with the frame's token. */
 export async function saveAppFile(params: Record<string, unknown>, fileSave: MutableRefObject<AppFileSaveTarget | null> | undefined,
@@ -105,27 +123,35 @@ export async function saveAppFile(params: Record<string, unknown>, fileSave: Mut
   type Answer = { blockId?: string; version?: string; fileId?: string; name?: string; size?: number; error?: { code?: string };
     current?: AppFileConflict } | null;
   const send = async (path: string, method: string, body: unknown) => {
-    const response = await askServerForApp(() => fetch(serverPath(`${API_ROOT}/pages/${encodeURIComponent(target.pageId)}/blocks/${encodeURIComponent(target.blockId)}/${path}`), {
+    const response = await askServerForApp(() => fetch(serverPath(`${API_ROOT}${appFilePlacePath(target)}/${path}`), {
       method, headers: { authorization: `Bearer ${bearer}`, "content-type": "application/json" }, body: JSON.stringify(body),
     }));
     return { ok: response.ok, status: response.status, answer: await response.json().catch(() => null) as Answer };
   };
+  // The page's lock is said as such, with where to unlock it; any other refusal leaves what was tried to save.
+  const refused = (code: string) => (code === PAGE_LOCKED ? target.locked : target.notSaved)(edits);
   let base = target.baseVersion;
   for (;;) {
     const saved = await send("file", "PUT", { fileId: file.id, baseVersion: base });
     const answer = saved.answer;
     if (saved.ok) {
       // The place may have drawn again meanwhile; its current target takes the version.
-      for (const kept of [target, fileSave?.current]) if (kept && answer?.version) kept.baseVersion = answer.version;
+      for (const kept of [target, fileSave?.current]) {
+        if (kept && answer?.version) kept.baseVersion = answer.version;
+        // A files property's file is the new file from now on.
+        if (kept && target.propertyId && answer?.fileId) kept.fileId = answer.fileId;
+      }
       // A format's change renames the file: its next save keeps the name.
       if (params.name) target.renamed(String(params.name));
       target.saved({ fileId: answer?.fileId ?? file.id, size: bytes.byteLength });
       return { ok: true, version: answer?.version, fileId: answer?.fileId };
     }
     const code = answer?.error?.code ?? `http_${saved.status}`;
-    const found = answer?.current;
+    // A files property's file someone replaced or took out since has no newer version to name: the person may keep theirs as a copy.
+    const found = answer?.current ?? (target.propertyId && code === "LEAFEN_FILE_VERSION_CONFLICT"
+      ? { fileId: "", name: target.name, size: 0, version: "" } : undefined);
     if (code !== "LEAFEN_FILE_VERSION_CONFLICT" || !found) {
-      target.notSaved(edits);
+      refused(code);
       return { ok: false, code, conflict: found };
     }
     const choice = await target.choose(found);
@@ -133,10 +159,14 @@ export async function saveAppFile(params: Record<string, unknown>, fileSave: Mut
     if (choice === "copy") {
       const copied = await send("file-copy", "POST", { fileId: file.id, name: target.copyName, numberedName: target.copyNameNumbered });
       const copy = copied.answer;
-      if (!copied.ok || !copy?.blockId || !copy.version) return { ok: false, code: copy?.error?.code ?? `http_${copied.status}`, conflict: found };
-      target.kept({ blockId: copy.blockId, fileId: copy.fileId ?? file.id, name: copy.name ?? target.copyName, size: copy.size ?? bytes.byteLength,
+      if (!copied.ok || !(copy?.blockId || target.propertyId && copy?.fileId) || !copy?.version) {
+        const code = copy?.error?.code ?? `http_${copied.status}`;
+        if (code === PAGE_LOCKED) target.locked(edits);
+        return { ok: false, code, conflict: found };
+      }
+      target.kept({ blockId: copy.blockId ?? "", fileId: copy.fileId ?? file.id, name: copy.name ?? target.copyName, size: copy.size ?? bytes.byteLength,
         version: copy.version });
-      return { ok: true, version: copy.version, fileId: copy.fileId, copied: { blockId: copy.blockId, name: copy.name ?? target.copyName } };
+      return { ok: true, version: copy.version, fileId: copy.fileId, copied: { blockId: copy.blockId ?? "", name: copy.name ?? target.copyName } };
     }
     if (choice === "latest") target.reopen(found);
     return { ok: false, code, conflict: found };

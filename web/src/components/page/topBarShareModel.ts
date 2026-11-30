@@ -1,4 +1,5 @@
 import { personDistinction } from "@/lib/peopleDirectory";
+import { personTextHolds } from "@/lib/peopleSearchAnswer";
 import { plainTitleOf } from "@/lib/closedMentions";
 import type { TextSpan } from "@/lib/types";
 import type { Page } from "@/types";
@@ -166,7 +167,7 @@ export function matchingPrincipalOptions(
   const normalized = query.trim().toLocaleLowerCase();
   const leads = (option: PublicMutationPrincipalOption) => option.principalType === publicMutationPrincipalTypes.user && option.principalId === leadUserId;
   return [...options.filter(leads), ...options.filter(option => !leads(option))].filter((option) => (
-    (!normalized || `${option.label} ${option.email}`.toLocaleLowerCase().includes(normalized))
+    (!normalized || personTextHolds(`${option.label} ${option.email}`, normalized))
     && !(option.principalType === publicMutationPrincipalTypes.user && excludedUserIds.includes(option.principalId))
     && !permissions.some((permission) => (
       permission.principalType === option.principalType && permission.principalId === option.principalId

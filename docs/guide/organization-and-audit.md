@@ -116,9 +116,9 @@ HTML**.
 | --- | --- | --- |
 | Organization audit log | Settings → **Organization** → **Audit log** | Owners and compliance admins. Filter by person, kind and dates; **Export CSV**. |
 | Server audit log | Settings → Server → **Audit log** | Server administrators: logins and their attempts, device codes, setup and administrator changes. |
-| Server administrator log | Settings → **Security** → **Server administrator log** | The workspace's owners and its organization's admins: what server administrators opened or changed in this workspace. |
+| Server administrator log | Settings → **Security** → **Server administrator log** | The workspace's owner and its organization's admins: what server administrators opened or changed in this workspace. |
 | Request log | Settings → Server → **Audit log** → **Request log** | Server administrators, to find out what went wrong. |
-| Read log | Turned on with **Record reads** in Settings → Server → **Audit log** | People with full access and the organization's compliance admins: who read each page, item and file, when and how. |
+| Read log | On unless a server administrator turns off **Record reads** in Settings → Server → **Audit log** | People with full access and the organization's compliance admins: who read each page, item and file, when and how. |
 | Login history | Settings → Account (the row with your name) → **Login history** | The account's own login attempts. |
 
 The request log keeps entries for 5 days by default and one in a hundred
@@ -130,7 +130,7 @@ affected. How the read log and the request log are stored is in
 [Read log](../self-hosting.md#read-log).
 
 Server administrators can see every workspace on the server, read only; each
-workspace's owners see what they opened or changed in the **Server
+workspace's owner sees what they opened or changed in the **Server
 administrator log**. See
 [Self-hosting: What administrators see](../self-hosting.md#what-administrators-see).
 

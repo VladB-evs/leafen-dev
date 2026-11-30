@@ -18,9 +18,15 @@ its import reads — with each block's formatted text in it.
 
 Leafen also keeps Notion's public API (`/v1/*`) and Notion's MCP (`/mcp`) for
 programs written for Notion; this guide is about the native surface. That
-Notion-compatible surface stays at the Notion API versions it supports now
-(`Notion-Version: 2026-03-11`, and `2026-06-01` for the admin API) and does
-not follow newer ones; new programs should use the native API and MCP.
+Notion-compatible surface stays at the Notion API versions it supports now and
+does not follow newer ones: `Notion-Version: 2026-03-11`, `2025-09-03` (the
+official SDK's default, answered in that version's names) and `2022-06-28` (the
+version before data sources, which the JavaScript SDK 4.x and older, the Python SDK
+(`notion_client`) 2.4 and older and the LlamaIndex and LangChain Notion readers
+send: a database there is its one data source, and a database of more than one
+data source is refused with the reason, as Notion refuses it), and `2026-06-01`
+for the admin API; any other version is refused with the versions it takes.
+New programs should use the native API and MCP.
 It counts requests in windows of a minute: 600 public API requests for each
 connection, and 600 MCP tool calls for each person (`notion-search` and
 `notion-query-data-sources` also 20 in 10 seconds each); there is no workspace-wide limit beside the server's own
@@ -81,8 +87,9 @@ curl -H "Authorization: Bearer $LEAFEN_TOKEN" https://leafen.example.com/api/lea
   for a different request is refused. Derive it from what caused the write —
   a webhook event's id, say — so retries are safe. A `mutationId` left out is
   made by the server, new each call, so such a call sent again acts again.
-- **Some calls ask first.** A call that can't be undone (permanent deletion,
-  sharing and permission changes, member changes, restores) answers
+- **Some calls ask first.** A call the person can't simply take back
+  (permanent deletion — only the workspace owner brings a page back, within
+  30 days —, sharing and permission changes, member changes, restores) answers
   `428 LEAFEN_USER_KEY_CONFIRMATION_REQUIRED` with a `Leafen-Confirmation`
   header once it checked the call would go through (one it would refuse is
   refused at once with why); send the same request again with that header
@@ -130,8 +137,9 @@ POST /api/leafen/v1/pages/{pageId}/content-graph/mutations
 You choose the block ids. A new block goes after `afterId`; with none, its
 `position` orders it among the blocks the same mutation adds by position, and
 they go after the blocks already there (`a0` puts one first). A text block's words go in `textUpdates`; words
-given in its `content` instead (`rich` spans) become its text when it has
-none yet, and its content keeps none. `GET /pages/{pageId}/content-graph`
+given in its `content` instead (`rich` spans, or `text` as a string) become
+its text when it has none yet, and its content keeps none; words in another
+form are refused with `LEAFEN_GRAPH_INVALID` naming the field. `GET /pages/{pageId}/content-graph`
 reads the blocks, rows and views back. A mutation with a structural operation
 (databases, properties, views) needs the `structure` scope.
 

@@ -232,7 +232,7 @@ func createPageGuestLink(app core.App, actorID, workspaceID string, input pageGu
 func checkPageGuestLinkMaker(app core.App, actorID, workspaceID string, pageIDs []string) error {
 	workspace, err := authorizeWorkspace(app, actorID, workspaceID, permissionWorkspaceRead)
 	if err != nil {
-		return pageGuestLinkMissingIf(err, pageGuestLinkWorkspaceKind, workspaceID)
+		return pageGuestLinkWorkspaceRefusal(app, actorID, workspaceID, err)
 	}
 	if workspace.Restricted {
 		return errOrganizationSharingSecurityBlocked
@@ -262,7 +262,7 @@ func checkPageGuestLinkMaker(app core.App, actorID, workspaceID string, pageIDs 
 	for _, pageID := range pageIDs {
 		page, err := authorizePublicMutationFor(app, actorID, pageID, publicMutationInput{Action: publicMutationActionGrantPermission})
 		if err != nil {
-			return pageGuestLinkMissingIf(err, pageGuestLinkPageKind, pageID)
+			return pageGuestLinkPageRefusal(app, actorID, pageID, "a guest invite link to it", "make the link", err)
 		}
 		if page.Workspace.WorkspaceID != workspaceID {
 			// Where it is, for the call to go there (2026-11-24).
@@ -323,7 +323,7 @@ func listPageGuestLinksRoute(event *core.RequestEvent) error {
 	const failed = "Couldn't list the guest invite links."
 	page, err := authorizePublicMutationFor(event.App, user.Id, pageID, publicMutationInput{Action: publicMutationActionGrantPermission})
 	if err != nil {
-		return pageGuestLinkRouteError(event, pageGuestLinkMissingIf(err, pageGuestLinkPageKind, pageID), failed)
+		return pageGuestLinkRouteError(event, pageGuestLinkPageRefusal(event.App, user.Id, pageID, "listing its guest invite links", "list them", err), failed)
 	}
 	after, err := decodeTimeIDCursor(event.Request.URL.Query().Get("cursor"))
 	if err != nil {

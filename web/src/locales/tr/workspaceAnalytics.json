@@ -12,7 +12,8 @@
     "content": "İçerik",
     "search": "Arama"
   },
-  "activeMembersChart": "Günlük aktif üyeler; bugün {{count}} kişi",
+  "activeMembersChart_one": "Her gün aktif üyeler; bugün {{count}} kişi",
+  "activeMembersChart_other": "Her gün aktif üyeler; bugün {{count}} kişi",
   "activeMembersOverTime": "Zaman içinde aktif üyeler",
   "engagement": "Kullanıcı etkileşimi",
   "activeMembersCount_one": "{{count}} aktif üye",

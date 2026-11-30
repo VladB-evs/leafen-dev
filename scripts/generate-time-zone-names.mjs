@@ -1,7 +1,7 @@
-import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gofmt } from './gofmt.mjs'
 
 // Writes the short names Intl gives time zones in each language formulas
 // write dates in, as Notion shows a date's own zone ("EDT" in English,
@@ -87,7 +87,7 @@ var englishTimeZoneShortNames = ${goTable(tables.en)}
 // koreanTimeZoneShortNames are the Korean ones (database_formula_locale.go).
 var koreanTimeZoneShortNames = ${goTable(tables.ko)}
 `
-const formatted = spawnSync('gofmt', [], { input: goSource, encoding: 'utf8' })
+const formatted = gofmt(goSource)
 if (formatted.status !== 0) throw new Error(`gofmt: ${formatted.stderr}`)
 const go = formatted.stdout
 const ts = `${header}

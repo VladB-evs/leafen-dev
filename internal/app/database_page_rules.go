@@ -173,6 +173,7 @@ func changeDatabasePageRule(event *core.RequestEvent) error {
 		if err := reconcileDatabasePageRuleGrants(txApp, sourceID, ""); err != nil {
 			return err
 		}
+		notePageSharingChangedAfterCommit(txApp, workspaceID)
 		if response, err = loadDatabasePageRules(txApp, workspaceID, pageID); err != nil {
 			return err
 		}

@@ -31,7 +31,8 @@
     "donut": "Halqa",
     "number": "Raqam"
   },
-  "dateRangeDays": "{{count}} kun",
+  "dateRangeDays_one": "{{count}} kun",
+  "dateRangeDays_other": "{{count}} kun",
   "empty": "Bo'sh",
   "legend": "Legenda",
   "missingProperty": "saqlangan xususiyat",

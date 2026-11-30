@@ -145,6 +145,7 @@ func (p *pocketBaseYgoPersistence) restoreDatabaseRowPageHistoryValues(
 		graphMutationInput{MutationID: "page-history-restore-values:" + rowID + ":" + requestID},
 		contentGraphMutationHooks{
 			EnforcePageLock: true,
+			StoredFiles:     true,
 			Authorize: func(txApp core.App) (pageAuthorization, error) {
 				current, page, err := databaseRowPageMutationAuthorization(txApp, actorID, rowID, permissionWorkspaceWrite)
 				if err == nil && current.ContainerPageID != authority.ContainerPageID {
@@ -173,6 +174,77 @@ func (p *pocketBaseYgoPersistence) restoreDatabaseRowPageHistoryValues(
 		},
 	)
 	return err
+}
+
+// revertDatabaseRowPageValues takes back a database page's own property
+// values a revert of a connection's changes names, each to what it was before
+// them, as its values route writes them (a property gone since, or computed,
+// is left), and answers how many it took back. A revert used to leave them
+// and close the history in silence: an agent's wrong price stayed.
+func (p *pocketBaseYgoPersistence) revertDatabaseRowPageValues(
+	ctx context.Context, actorID, rowID, requestID string, before map[string]json.RawMessage,
+) (int, error) {
+	if len(before) == 0 {
+		return 0, nil
+	}
+	stored := make(map[string]pageHistoryRowValue, len(before))
+	for propertyID, raw := range before {
+		value := pageHistoryRowValue{}
+		if len(raw) > 0 && string(raw) != "null" {
+			if err := json.Unmarshal(raw, &value); err != nil {
+				return 0, err
+			}
+		}
+		stored[propertyID] = value
+	}
+	authority, _, err := databaseRowPageMutationAuthorization(p.app, actorID, rowID, permissionWorkspaceWrite)
+	if err != nil {
+		return 0, err
+	}
+	taken := 0
+	_, err = p.applyContentGraphMutationContext(ctx, actorID, authority.ContainerPageID,
+		graphMutationInput{MutationID: "page-history-revert-values:" + rowID + ":" + requestID},
+		contentGraphMutationHooks{
+			EnforcePageLock: true,
+			StoredFiles:     true,
+			Authorize: func(txApp core.App) (pageAuthorization, error) {
+				current, page, err := databaseRowPageMutationAuthorization(txApp, actorID, rowID, permissionWorkspaceWrite)
+				if err == nil && current.ContainerPageID != authority.ContainerPageID {
+					err = errDatabaseRowPageConflict
+				}
+				return page, err
+			},
+			Prepare: func(txApp core.App, _ pageAuthorization, _ *crdt.Doc) (contentGraphMutationPreparation, error) {
+				current, _, err := databaseRowPageMutationAuthorization(txApp, actorID, rowID, permissionWorkspaceWrite)
+				if err != nil {
+					return contentGraphMutationPreparation{}, err
+				}
+				values, err := databaseRowPageHistoryValues(txApp, current, stored)
+				if err != nil {
+					return contentGraphMutationPreparation{}, err
+				}
+				// Only the properties the revert names.
+				for propertyID := range values {
+					if _, named := stored[propertyID]; !named {
+						delete(values, propertyID)
+					}
+				}
+				taken = len(values)
+				if taken == 0 {
+					return contentGraphMutationPreparation{Deferred: true}, nil
+				}
+				return contentGraphMutationPreparation{Operations: []graphOperation{{
+					Kind: graphOperationKindUpsertRow,
+					Row: &graphDatabaseRow{
+						ID: current.RowID, DataSourceID: current.DataSourceID,
+						SubitemParentID: optionalDatabaseRowParent(current.SubitemParentID),
+						Position:        current.Position, Values: values,
+					},
+				}}}, nil
+			},
+		},
+	)
+	return taken, err
 }
 
 // databaseRowPageHistoryValues plans a version's values for the row's

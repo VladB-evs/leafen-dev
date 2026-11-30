@@ -10,8 +10,10 @@
 /* Notion's (measured 2026-11-06): 48px under a #2c2c2b line in dark, 16px each side. */
 .header { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-bottom: 1px solid var(--border-secondary); }
 .spacer { flex: 1; min-width: 0; }
-/* A plain-table sheet's tabs start the head 10px in, as Notion's preview's (2026-11-15: its first pill 16px in). */
-.header > [data-document-sheet-tabs] { margin-inline-start: -6px; }
+/* An Office file's name in the preview's head (DocumentPreview), giving way before the buttons on a narrow screen. */
+.fileName { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+/* A plain-table sheet's tabs starting the head stand 10px in, as Notion's preview's (2026-11-15: its first pill 16px in). */
+.header > [data-document-sheet-tabs]:first-child { margin-inline-start: -6px; }
 /* A narrow head gives up the words before the buttons: the app's mark
    shortens to nothing first, and close stays in reach (2026-11-07: at 768
    with the sidebar open, close sat past the window). Who else has it open is
@@ -32,6 +34,10 @@
 .download svg { width: 14px; height: 14px; margin: 0 -1px; flex: none; }
 .download:hover, .download:focus-visible { background: var(--bg-hover); }
 .frame { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
+/* An HTML file's preview: its page white over the window's body, as a browser's. */
+.htmlFrame { flex: 1; min-height: 0; }
+.htmlMark { flex: none; padding: 1px 6px; border-radius: 4px; background: var(--bg-hover); color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.htmlFrame iframe { display: block; width: 100%; height: 100%; border: 0; background: white; }
 .previewFailed { margin: 40px 16px; color: var(--text-secondary); font-size: 14px; text-align: center; }
 /* Said once the person can no longer change the page: the app reads on, saving stops. */
 .editingEnded { margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--border-default); color: var(--text-secondary); font-size: 13px; }
@@ -39,6 +45,8 @@
 .appGone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 /* Leafen's question when a save met a newer version, over the app. */
 .conflict { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: var(--modal-shade); }
+/* The window holds the focus as it opens (AppFileOpener.tsx, DocumentPreview.tsx); a window is no control to outline. */
+.dialog:focus { outline: none; }
 /* It holds the focus while it asks (AppFileOpener.tsx); the question is no control to outline. */
 .conflict:focus { outline: none; }
 .conflictBox { width: min(100%, 400px); display: flex; flex-direction: column; gap: 4px; padding: 20px; border-radius: var(--modal-radius);

@@ -111,24 +111,26 @@ export function useWorkspaceSettingsOverview(input: WorkspaceSettingsOverviewInp
     return response.workspace;
   }, [contextKey, input, session, sessionIdentity]);
 
+  // True once the name is the workspace's, false where the server refused it.
   const saveName = useCallback(async () => {
-    if (!canManageWorkspace) return;
+    if (!canManageWorkspace) return false;
     const nextName = name.trim() || input.message("untitledWorkspace");
     if (nextName !== workspaceRef.current.name) {
       setWorkspaceError("");
       try {
         await commitPatch({ name: nextName });
       } catch (error) {
-        if (contextKeyRef.current !== contextKey) return;
+        if (contextKeyRef.current !== contextKey) return false;
         setWorkspaceErrorAt("name");
         setWorkspaceError(settingsErrorMessage(error, input.message("errUpdateWorkspace")));
         // Typed words a change the server didn't answer stay, as the account's
         // name keeps them; the settings read again once it answers.
         if (!isUncertainWrite(error)) setName(workspaceRef.current.name);
-        return;
+        return false;
       }
     }
     setName(nextName);
+    return true;
   }, [canManageWorkspace, commitPatch, contextKey, input, name]);
 
   const saveDomain = useCallback(async () => {

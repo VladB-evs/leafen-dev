@@ -1,4 +1,4 @@
-import type { GraphBlock, GraphBlockType } from "@/contentGraph";
+import type { GraphBlockType } from "@/contentGraph";
 
 /** Which of the block menu's common rows a block has. */
 export type BlockMenuShape = { turn: boolean; color: boolean; comment: boolean; suggest: boolean };
@@ -59,13 +59,3 @@ const SEVERAL_OWN_MENU: Partial<Record<SeveralBlockKind, BlockMenuShape>> = {
   image: NEITHER, video: NEITHER, audio: NEITHER, pdf: NEITHER, embed: NEITHER, link_preview: NEITHER,
   table: NEITHER, inline_database: NEITHER, file: { ...NEITHER, color: true }, database_page: { ...NEITHER, color: true },
 };
-
-/**
- * Whether a block takes a comment, from its menu's row or ⌘⇧M: a file linked
- * from elsewhere takes none, as Notion's (seen 2026-11-09: an uploaded file's
- * menu has "댓글", a linked file's none and ⌘⇧M does nothing).
- */
-export function blockTakesComments(block: Pick<GraphBlock, "type" | "content">) {
-  if (block.type !== "file") return true;
-  return typeof block.content.fileId === "string" || !(typeof block.content.url === "string" && block.content.url !== "");
-}

@@ -1,19 +1,21 @@
 import { Children, useRef, useState, type ReactNode } from "react";
 import { useCellText } from "./cellText";
-import { CalendarIcon, ClockIcon } from "@/icons/leafen";
-import { chosenTimeZone, clockForDay, localTimeZone, reminderChoiceKey, reminderChoices, reminderDateDue, reminderValueKey, safeDateReminderValue } from "@/lib/dateReminders";
+import { CalendarIcon } from "@/icons/leafen";
+import { chosenTimeZone, clockForDay, localTimeZone, reminderChoiceKey, reminderChoices, reminderValueKey, safeDateReminderValue } from "@/lib/dateReminders";
 import { storedDeadline } from "@/lib/deadlines";
-import { differenceInCalendarDays } from "@/lib/calendarDay";
+import { dateOnWritersClock, writtenOnDevicesClock } from "@/lib/writerClock";
 import type { DbProperty } from "@/lib/types";
 import { useWeekStartDay } from "@/lib/displayPreferences";
-import { addDays, dateKey, extractEnd, extractTime, formatDateDraft, formatDateForProperty, formatTimeDraft, parseDate, parseDateDraftIn, parseTimeDraft, shownDate, startOfMonth, storedTimeZone, writtenDate, writtenOffset } from "./dateUtils";
+import { dateKey, extractEnd, extractTime, formatDateDraft, formatDateForProperty, formatTimeDraft, parseDate, parseDateDraftIn, parseTimeDraft, shownDate, storedTimeZone, writtenDate, writtenOffset } from "./dateUtils";
 import { rememberTimeZone, wallNow, wallNowAtOffset } from "./dateTimeZones";
 import { DATE_FORMATS, DateChoiceRow, DateDraftInput, DateSwitchRow, DateZoneRow, TIME_FORMATS } from "./PropertyDateEditorOptions";
-import { pickInRange, rangeCalendarMarks, type DateRangeEnd } from "./dateRangeCalendar";
+import { pickInRange, rangeCalendarMarks, shownCalendarDays, type DateRangeEnd } from "./dateRangeCalendar";
 import { useSingleWrite } from "./useSingleWrite";
+import { refusedText } from "./DateDraftTip";
 import { DateEditorFrame } from "./DateEditorFrame";
 import { fieldFocusOnOpen } from "@/lib/screenKind";
-import { DeadlineFlag, PropertyDateDeadline } from "./PropertyDateDeadline";
+import { PropertyDateDeadline } from "./PropertyDateDeadline";
+import { DateValueLine, storedDateReminder } from "./DateValueMarks";
 import { NativeDateCalendar } from "@/lib/nativeDateCalendar";
 import { civilDate, localDate } from "@/lib/nativeDate";
 import styles from "./databaseSheet";
@@ -58,7 +60,6 @@ export function PropertyDateCell({
   const selected = writtenDate(value);
   const shownDay = shownDate(value)?.date ?? null;
   const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState(() => startOfMonth(shownDay ?? new Date()));
   const [focusKey, setFocusKey] = useState(() => dateKey(shownDay ?? new Date()));
   const [includeTime, setIncludeTime] = useState(() => !!extractTime(value));
   // A date given a time takes its day's clock (clockForDay).
@@ -79,7 +80,7 @@ export function PropertyDateCell({
   // A new date takes its property's reminder, as Notion's "알림" in the
   // property's settings sets it (seen 2026-10-05); a date already set keeps its own.
   const initialReminder = () => isEmptyDate(value)
-    ? String((prop.config as { defaultReminder?: unknown } | undefined)?.defaultReminder ?? "") : storedReminder(value);
+    ? String((prop.config as { defaultReminder?: unknown } | undefined)?.defaultReminder ?? "") : storedDateReminder(value);
   const [reminder, setReminder] = useState(initialReminder);
   // A deadline not to miss is Leafen's own (PropertyDateDeadline).
   const [deadline, setDeadline] = useState(() => storedDeadline(value));
@@ -98,19 +99,16 @@ export function PropertyDateCell({
   // edit, and its reminder follows that zone; a zone chosen for the date keeps
   // its written times, as Notion's does.
   function commitValue(next: string | null, nextReminder = reminder, zone = ownZone, nextDeadline = deadline) {
-    // A time written with an offset of its own keeps it, until a zone is chosen.
-    const offset = zone ? "" : ownOffset;
+    // A time written with an offset of its own and no zone (an agent's, the API's) keeps it as a fixed clock until a
+    // zone is chosen; any other keeps its zone by name, the device's for one on none or on its clock (writerClock.ts).
+    const offset = zone || writtenOnDevicesClock(value) ? "" : ownOffset;
     const clocked = (part: string) => offset && /T\d{2}:\d{2}$/u.test(part) ? part + offset : part;
     const [start, end] = next ? next.split("/").map(clocked) : [];
     const kept = start ? safeDateReminderValue(nextReminder, start) : undefined;
-    if (!next || (!kept && !zone && !nextDeadline)) {
-      write(next ? [start, end].filter(Boolean).join("/") : null);
-      return;
-    }
-    write({
-      start, ...(end ? { end } : {}), ...(kept ? { reminder: kept } : {}), ...(nextDeadline ? { deadline: nextDeadline } : {}),
-      timeZone: zone || (/T\d{2}:\d{2}/u.test(start) ? localTimeZone() : chosenTimeZone()),
-    });
+    if (!next || (!kept && !zone && !nextDeadline)) return write(next ? dateOnWritersClock([start, end].filter(Boolean).join("/")) : null);
+    const timed = /T\d{2}:\d{2}/u.test(start), timeZone = zone || (!timed ? chosenTimeZone() : offset ? "" : localTimeZone());
+    write(dateOnWritersClock({ start, ...(end ? { end } : {}), ...(kept ? { reminder: kept } : {}),
+      ...(nextDeadline ? { deadline: nextDeadline } : {}), ...(timeZone ? { timeZone } : {}) }));
   }
 
   function chronologicalEnd(startDate: Date, candidateEndKey = endKey, startTime = time, candidateEndTime = endTime) {
@@ -135,12 +133,6 @@ export function PropertyDateCell({
   }
   const weekStart = useWeekStartDay();
 
-  // A day picked on the calendar is the reader's day; a date on a clock of
-  // its own moves by as many days.
-  function writtenDayFor(day: Date) {
-    return selected && shownDay ? addDays(selected, differenceInCalendarDays(day, shownDay)) : day;
-  }
-
   function showEnd(key: string, nextEndTime: string, startDate: Date | null) {
     setEndKey(key);
     setEndTime(nextEndTime);
@@ -156,7 +148,6 @@ export function PropertyDateCell({
     const nextTime = extractTime(value) || timeFor(value);
     const end = chronologicalEnd(next, writtenEndKey(value) || dateKey(next), nextTime,
       extractTime(extractEnd(value)) || nextTime);
-    setMonth(startOfMonth(shownDay ?? next));
     setFocusKey(dateKey(shownDay ?? next));
     const today = selected ? "" : dayDraft(new Date());
     setTodayDraft(today);
@@ -184,7 +175,6 @@ export function PropertyDateCell({
     const startTime = o.time ?? time;
     const end = chronologicalEnd(date, endKey, startTime);
     commitValue(buildValue(date, { time: startTime, endKey: end.key, endTime: end.time }));
-    setMonth(startOfMonth(o.shownDay ?? date));
     setFocusKey(dateKey(o.shownDay ?? date));
     setDateDraft(dayDraft(date));
     if (includeEnd) showEnd(end.key, end.time, date);
@@ -207,11 +197,9 @@ export function PropertyDateCell({
       return;
     }
     if (!selected && !asked && raw === todayDraft) return;
-    const date = parseDateDraftIn(raw, dateFormat, selected?.getFullYear() ?? month.getFullYear());
-    if (!date) {
-      setDateDraft(dayDraft(selected));
-      return;
-    }
+    // Text that reads as no day stays, refused (DateDraftTip).
+    const date = parseDateDraftIn(raw, dateFormat, selected);
+    if (!date) return false;
     if (selected && dateKey(date) === dateKey(selected)) {
       setDateDraft(dayDraft(selected));
       return;
@@ -240,10 +228,7 @@ export function PropertyDateCell({
 
   function commitTimeDraft(raw = timeDraft) {
     const next = parseTimeDraft(raw);
-    if (!next) {
-      setTimeDraft(clockDraft(time));
-      return;
-    }
+    if (!next) return refusedText(raw, () => setTimeDraft(clockDraft(time)));
     setTime(next);
     setTimeDraft(clockDraft(next));
     if (!selected) return;
@@ -268,11 +253,8 @@ export function PropertyDateCell({
   }
 
   function commitEndDraft(raw = endDraft) {
-    const date = raw.trim() ? parseDateDraftIn(raw, dateFormat, selected?.getFullYear() ?? month.getFullYear()) : null;
-    if (!date) {
-      setEndDraft(dayDraft(parseDate(endKey)));
-      return;
-    }
+    const date = raw.trim() ? parseDateDraftIn(raw, dateFormat, parseDate(endKey) ?? selected) : null;
+    if (!date) return refusedText(raw, () => setEndDraft(dayDraft(parseDate(endKey))));
     const end = selected ? chronologicalEnd(selected, dateKey(date)) : { key: dateKey(date), time: endTime };
     showEnd(end.key, end.time, date);
     if (end.key === writtenEndKey(value)) return;
@@ -281,26 +263,24 @@ export function PropertyDateCell({
 
   function commitEndTimeDraft(raw = endTimeDraft) {
     const next = parseTimeDraft(raw);
-    if (!next || !selected) {
-      setEndTimeDraft(clockDraft(endTime));
-      return;
-    }
+    if (!next || !selected) return refusedText(next ? "" : raw, () => setEndTimeDraft(clockDraft(endTime)));
     const end = chronologicalEnd(selected, endKey, time, next);
     showEnd(end.key, end.time, selected);
     if (end.key === writtenEndKey(value) && end.time === extractTime(extractEnd(value))) return;
     commitValue(buildValue(selected, { endKey: end.key, endTime: end.time }));
   }
 
-  // With an end, the day picked replaces the end being set, the ends kept in
-  // order, and the ring passes to the other end (pickInRange), as Notion's
-  // (seen 2026-11-14).
+  // A day pressed is that day on the date's own clock, while the calendar
+  // marks the reader's days (shownCalendarDays). With an end, it replaces the
+  // end being set, the ends kept in order, and the ring passes to the other
+  // end (pickInRange), as Notion's (seen 2026-11-14).
   function pickDay(picked: Date) {
     if (!includeEnd || !selected || !shownDay) {
       setActiveEnd("start");
-      commitDate(writtenDayFor(picked), { shownDay: picked });
+      commitDate(picked);
       return;
     }
-    const range = pickInRange(dateKey(selected), endKey, dateKey(writtenDayFor(picked)), activeEnd);
+    const range = pickInRange(dateKey(selected), endKey, dateKey(picked), activeEnd);
     const start = parseDate(range.start) ?? selected;
     const end = chronologicalEnd(start, range.end);
     setActiveEnd(range.active);
@@ -312,7 +292,7 @@ export function PropertyDateCell({
   // An empty date shows today as the chosen day, as Notion's (seen
   // 2026-11-02) — it is written only once picked.
   const rangeMarks = includeEnd && shownDay
-    ? rangeCalendarMarks(dateKey(shownDay), endKey, activeEnd)
+    ? rangeCalendarMarks(dateKey(shownDay), shownCalendarDays(value).end ?? endKey, activeEnd)
     : shownDay ? {} : { isSelected: (date: { toString(): string }) => date.toString() === dateKey(new Date()) };
 
   // A format chosen in the editor rewrites its inputs in that format too.
@@ -339,7 +319,6 @@ export function PropertyDateCell({
       setTimeDraft(clockDraft(now.time));
     }
     setDateDraft(dayDraft(now.date));
-    setMonth(startOfMonth(now.date));
     setFocusKey(dateKey(now.date));
     return buildValue(now.date, { time: startTime });
   }
@@ -383,18 +362,8 @@ export function PropertyDateCell({
             {t(`propertyCell:templateValue.${value.slice(1)}`)}
           </span>
         ) : selected ? (
-          <>
-            {/* A date whose reminder's moment has come reads red with its clock, as a date mention's
-                and Notion's (seen 2026-11-05). */}
-            <span className={styles.dateValue} data-reminder={reminder ? "true" : undefined}
-              data-reminder-due={reminder && reminderDateDue(`${dateKey(selected)}${extractTime(value) ? `T${extractTime(value)}` : ""}`, reminder) ? "true" : undefined}>
-              {displayDate}
-            </span>
-            {reminder ? (
-              <ClockIcon size="tiny" aria-label={t("blockItem:dateMention.remind")} data-date-reminder />
-            ) : null}
-            {storedDeadline(value) ? <DeadlineFlag /> : null}
-          </>
+          // One run with its reminder and deadline marks, cut or wrapped with them, as every card's (DateValueLine).
+          <DateValueLine value={value} text={displayDate} reminder={reminder} className={styles.dateValue} />
         ) : (
           <span className={styles.cellEmpty}>&nbsp;</span>
         )}
@@ -443,7 +412,7 @@ export function PropertyDateCell({
             ) : null}
             <NativeDateCalendar value={shownDay ? civilDate(shownDay) : null}
               focusedValue={civilDate(parseDate(focusKey) ?? shownDay ?? new Date())}
-              onFocusChange={date => { setFocusKey(date.toString()); setMonth(startOfMonth(localDate(date))); }}
+              onFocusChange={date => setFocusKey(date.toString())}
               onPick={date => pickDay(localDate(date))} {...rangeMarks}
               weekStart={weekStart} label={t("propertyCell:editDateProperty")}
               previousLabel={t("propertyCell:prevMonth")} nextLabel={t("propertyCell:nextMonth")}
@@ -465,7 +434,7 @@ export function PropertyDateCell({
                     disabled={!onPropertyConfig} data={{ "data-time-format": timeFormat || "12" }}
                     onChoose={(next) => chooseFormats({ timeFormat: next })} />
                   <DateZoneRow zone={ownZone || localTimeZone()} offset={ownOffset} current={localTimeZone()}
-                    at={selected ?? new Date()} disabled={emptyTemplate} onChoose={commitZone} />
+                    disabled={emptyTemplate} onChoose={commitZone} />
                 </>
               ) : null}
               <DateChoiceRow label={t("blockItem:dateMention.remind")} selected={reminder} choices={reminderChoiceList} width={250}
@@ -503,14 +472,6 @@ function writtenEndKey(value: unknown) {
 function isEmptyDate(value: unknown) {
   if (value == null || value === "") return true;
   return typeof value === "object" && !(value as { start?: unknown }).start;
-}
-
-function storedReminder(value: unknown) {
-  if (!value || typeof value !== "object") return "";
-  const { start, reminder } = value as { start?: unknown; reminder?: unknown };
-  return typeof start === "string" && typeof reminder === "string"
-    ? safeDateReminderValue(reminder, start) ?? ""
-    : "";
 }
 
 /** The time a date is first given: its day's clock, today's for an empty one. */

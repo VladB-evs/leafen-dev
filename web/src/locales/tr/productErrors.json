@@ -14,6 +14,14 @@
         "stateCheckAction": "Yeniden denemeden önce e-posta listesini yenileyin ve doğrulama mesajını kontrol edin."
       }
     },
+    "accountLanguage": {
+      "save": {
+        "operation": "Hesap dilini kaydet",
+        "deniedEffect": "Diliniz kaydedilmedi.",
+        "uncertainEffect": "Leafen, dilinizin kaydedilip kaydedilmediğini doğrulayamadı.",
+        "stateCheckAction": "“Devam”a tekrar basın."
+      }
+    },
     "accountNotifications": {
       "read": {
         "operation": "Bildirim ayarlarını yükle",
@@ -677,6 +685,10 @@
     "reference": "Referans"
   },
   "meanings": {
+    "addressNotLeafen": "Bu adres artık Leafen'e ulaşmıyor: yerine başka bir şey yanıt verdi.",
+    "temporaryAddressAskNew": "Leafen her yeniden başlatıldığında değişen geçici bir adres. Yenisini bir yöneticiden isteyin.",
+    "askLeafenAddressNow": "Adresi kontrol edin veya Leafen'in adresi değişti mi diye bir yöneticiye sorun.",
+    "safeRetryAtLeafenAddress": "Leafen'e hiçbir şey ulaşmadı, bu yüzden Leafen'in adresinde tekrar denemek güvenli.",
     "samlAccountCreationOff": "Bu kuruluş şirket girişinde yeni hesap oluşturmaz.",
     "samlAccountCreationOffNext": "Kuruluşunuzun yöneticisinden sizi davet etmesini isteyin.",
     "samlRetryAfterInvite": "Davet edildikten sonra yeniden giriş yapın.",
@@ -759,7 +771,7 @@
     "moveDataFolderToLargerDisk": "Veri klasörünü daha büyük bir diske taşıyın.",
     "railwayVolumeAlmostFull": "Sunucunun Railway volume'u neredeyse doldu.",
     "railwayVolumeTooSmall": "Sunucunun Railway volume'u bunu tutamayacak kadar küçük.",
-    "growRailwayVolume": "Railway'de Leafen servisinin volume'unu açıp Live Resize'ı seçin. Volume'lar Hobby ve Pro planlarında büyür; Trial veya Free planındaki volume 0,5 GB olarak kalır.",
+    "growRailwayVolume": "Railway projesinde hizmete bağlı disk birimini açın ve Live Resize'ı seçin. Disk birimleri Hobby ve Pro planlarında büyür; Trial veya Free planındaki birim 0,5 GB'ta kalır.",
     "readDoesNotChangeSavedData": "Bu okuma kaydedilmiş verileri değiştirmez, bu nedenle yeniden denemek güvenlidir.",
     "reloadCurrentBackupBeforeChoosingAnother": "Başka bir işlem seçmeden önce mevcut yedeği yeniden yükleyin.",
     "reloadCurrentBackupStateBeforeContinuing": "Devam etmeden önce mevcut yedek durumunu yeniden yükleyin.",
@@ -884,6 +896,9 @@
     "otherWorkspaceCantMoveOrLink": "Öğeler çalışma alanları arasında taşınamaz veya bağlanamaz.",
     "makeItAnewInThatWorkspace": "O çalışma alanında yeni bir öğe oluşturup içeriğini kopyalayın. Bir sayfanın tamamı, Taşı menüsünde çalışma alanını seçilerek oraya taşınabilir veya kopyalanabilir.",
     "otherWorkspaceRefusedAgain": "Yeniden denemek aynı nedenle reddedilir.",
+    "destinationReadOnly": "Gideceği sayfa yalnızca görüntülemenize veya yorum yapmanıza izin verdiği için düzenlenemez.",
+    "chooseEditablePlaceOrAskEdit": "Düzenleyebileceğiniz bir yer seçin veya o sayfa için düzenleme erişimi isteyin.",
+    "destinationReadOnlyRefusedAgain": "O sayfayı düzenleyebilene kadar yeniden denemeye izin verilmez.",
     "signInEndedForThisBrowser": "Bu tarayıcının oturumu sona erdi veya kapatıldı.",
     "signInEndedForThisApp": "Bu uygulamanın oturumu sona erdi veya kapatıldı.",
     "signInAgainToContinue": "Devam etmek için yeniden giriş yapın.",
@@ -911,6 +926,9 @@
     "pageInTrashCantChange": "Çöp Kutusu'ndaki bir sayfa geri yüklenene kadar değiştirilemez.",
     "restorePageThenTryAgain": "Sayfayı Çöp Kutusu'ndan geri yükleyip yeniden deneyin.",
     "tryAgainOnceRestored": "Sayfa geri yüklenene kadar yeniden denemek işe yaramaz.",
+    "databaseItemInTrashCantChange": "Çöp Kutusu’ndaki bir veritabanı öğesi geri yüklenene kadar değiştirilemez.",
+    "restoreDatabaseItemThenTryAgain": "Öğeyi Çöp Kutusu’ndan geri yükleyin, ardından yeniden deneyin.",
+    "tryAgainOnceDatabaseItemRestored": "Öğe geri yüklenene kadar yeniden denemek işe yaramaz.",
     "optionNameHasComma": "Bir seçeneğin adında virgül (,) olamaz.",
     "takeCommaOutOrSplitOption": "Virgülü kaldırın veya iki ayrı seçenek yapın.",
     "optionRefusedUntilRenamed": "Adı değiştirdikten sonra tekrar deneyin.",

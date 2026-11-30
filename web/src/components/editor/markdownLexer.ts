@@ -1,5 +1,6 @@
 import type { MarkdownToken } from "@tiptap/core";
 import { MarkdownManager } from "@tiptap/markdown";
+import markedCjkFriendly from "marked-cjk-friendly";
 
 /**
  * Standard Markdown is read by Tiptap Markdown's lexer: MarkedJS, CommonMark
@@ -11,6 +12,15 @@ import { MarkdownManager } from "@tiptap/markdown";
  * equation) at a time, as Notion reads one, so lines never run together.
  */
 const manager = new MarkdownManager();
+// Bold and italic marks beside Korean, Chinese and Japanese words open and
+// close as Notion reads Markdown (seen 2026-11-29 through its API:
+// "**1월 15일(금)**까지" bold, "*기울임(예)*으로" italic) and as the server
+// reads an agent's or a file's (goldmark-cjk-friendly): the CJK-friendly
+// amendment to CommonMark's flanking rule, which MarkedJS alone keeps.
+// The package names only marked's types (its code imports nothing), and they
+// resolve to the root's marked, not the copy Tiptap Markdown carries: take it
+// as the instance's own extension type.
+manager.instance.use(markedCjkFriendly() as Parameters<typeof manager.instance.use>[0]);
 
 /**
  * Words read beyond standard Markdown, as Notion's paste reads them (real

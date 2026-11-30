@@ -27,10 +27,12 @@ import (
 // nearest address there that is not such a proxy again, reading from the
 // right. Anything a person wrote themselves stands left of it and is never
 // reached. Without X-Forwarded-For, Forwarded's for= reads the same way, and
-// then X-Real-Ip alone. A request through Leafen's own tunnels comes with the
-// address they hand on (server_tunnel_door.go), and one whose connection is
-// from anywhere else is that address, whatever its headers say. Behind a
-// proxy elsewhere — one on a public address — every request counts as the
+// then X-Real-Ip alone. On a hosting platform the server knows it runs on
+// (Railway), the person is instead the one header the platform's edge
+// writes (platformClientHeaders). A request through Leafen's own tunnels
+// comes with the address they hand on (server_tunnel_door.go), and one whose
+// connection is from anywhere else is that address, whatever its headers
+// say. Behind a proxy elsewhere — one on a public address — every request counts as the
 // proxy's until an administrator names it in LEAFEN_TRUSTED_PROXIES
 // (addresses or ranges, separated by commas): before, everyone behind such a
 // proxy shared its one count, and a person could lock the rest out of
@@ -111,6 +113,9 @@ func clientAddressBehind(peer netip.Addr, header http.Header) netip.Addr {
 	if !peer.IsValid() || !trustedProxyAddress(peer) {
 		return peer
 	}
+	if person, named := platformClientAddress(peer, header); named {
+		return person
+	}
 	chain, beside := forwardedChain(header)
 	client, at := peer, len(chain)
 	for at > 0 {
@@ -129,6 +134,36 @@ func clientAddressBehind(peer netip.Addr, header http.Header) netip.Addr {
 		}
 	}
 	return client
+}
+
+// platformClientHeaders is, for each hosting platform the server knows it
+// runs on (setupHostingPlatform), the one header its edge writes the
+// person's address in over whatever the caller sent. Railway documents
+// X-Real-IP as the connecting address; its X-Forwarded-For may carry
+// another hop of Railway's own network after the person, or Cloudflare's
+// addresses in place of them when a domain is proxied there, so the chain
+// read from the right found a hop of the platform's, the headers then
+// disagreed, and everyone behind the platform shared the count of its inner
+// proxy (100.64.0.0/10) — one person's wrong passwords locked the rest out
+// of signing in.
+var platformClientHeaders = map[string]string{setupPlatformRailway: "X-Real-Ip"}
+
+// platformClientAddress is the person a known hosting platform's edge names,
+// for a request that came through it: from a proxy on this computer or its
+// network, where the platform's own proxies connect from and nobody on the
+// internet does. A header written more than once, or not as one address,
+// isn't the edge's alone, and the request is read as any other.
+func platformClientAddress(peer netip.Addr, header http.Header) (netip.Addr, bool) {
+	name := platformClientHeaders[setupHostingPlatform()]
+	if name == "" || placeOfAddress(peer) == placeAnywhere {
+		return netip.Addr{}, false
+	}
+	values := header.Values(name)
+	if len(values) != 1 || strings.Contains(values[0], ",") {
+		return netip.Addr{}, false
+	}
+	person := forwardedAddress(values[0])
+	return person, person.IsValid()
 }
 
 // forwardedChain is the addresses the proxies in front named, left to

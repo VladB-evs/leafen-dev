@@ -38,7 +38,8 @@
       "rowAdded": "<name>{{name}}</name> lisäsi merkinnän",
       "rowEdited": "<name>{{name}}</name> muokkasi merkintää",
       "rowRemoved": "<name>{{name}}</name> poisti merkinnän",
-      "rowValue": "{{property}}: {{from}} → {{to}}"
+      "rowValue": "{{property}}: {{from}} → {{to}}",
+      "through": "{{connection}} kautta"
     },
     "changesAria": "Muutokset",
     "closeHistory": "Sulje versiohistoria",
@@ -69,6 +70,7 @@
     "renameVersionTitle": "Nimeä tämä versio uudelleen",
     "restoreDatabasesHint": "Sivulle upotettu tietokanta saa näkymänsä takaisin sekä ominaisuutensa ja sivunsa, jos se on luotu tällä sivulla. Koko sivun tietokanta vain palaa tälle sivulle tai poistuu siltä; sen ominaisuudet, näkymät ja sivut jätetään ennalleen.",
     "databaseShowsCurrent": "Näet tämän tietokannan sellaisena kuin se on nyt; tämän version palauttaminen jättää sen ennalleen.",
+    "linkedDatabaseNotKept": "Versiohistoria ei tallenna linkitetyn tietokannan sisältöä.",
     "restoreDatabases_one": "Palautetaanko myös tämän sivun {{count}} tietokanta?",
     "restoreDatabases_other": "Palautetaanko myös tämän sivun {{count}} tietokantaa?",
     "restoreItems": {
@@ -98,6 +100,8 @@
     "restoreTo": "Aikaan <time>{{time}}</time>",
     "restoredItems": "Mitä palautetaan",
     "restoredPrevious": "Aiempi versio palautettu.",
+    "restoredKeptDatabases_one": "Aiempi versio palautettu. Yksi tietokanta, joka on sittemmin siirtynyt toiseen tietokantaan, säilyttää nykyisen sisältönsä: {{names}}",
+    "restoredKeptDatabases_other": "Aiempi versio palautettu. {{count}} tietokantaa, jotka ovat sittemmin siirtyneet muihin tietokantoihin, säilyttävät nykyisen sisältönsä: {{names}}",
     "restoring": "Palautetaan…",
     "showChanges": "Näytä kaikki versiomuutokset",
     "startRestore": "Aloita palautus",
@@ -115,6 +119,8 @@
     "removedContent": "Poistettu sisältö",
     "removedCollapse": "Kutista poistettu sisältö",
     "removedExpand": "Laajenna poistettu sisältö",
+    "movedContent": "Sisältö siirretty täältä",
+    "movedShow": "Näytä sen uusi paikka",
     "byConnection": "{{name}} ({{connection}} kautta)",
     "revertConnection": "Kumoa kohteen {{connection}} muutokset",
     "revertConnectionBy": "Kumoa käyttäjän {{name}} tekemät {{connection}}-muutokset",
@@ -123,8 +129,10 @@
     "revertedConnection_other": "Kumottiin {{count}} muutosta, jotka tehtiin yhteyden {{connection}} kautta",
     "revertedApp_one": "Kumottiin {{count}} sovelluksen {{app}} tekemä muutos",
     "revertedApp_other": "Kumottiin {{count}} sovelluksen {{app}} tekemää muutosta",
-    "revertKept": "{{count}} jäi ennalleen, koska niitä muutettiin sen jälkeen",
-    "revertKeptStructure": "{{count}} jäi ennalleen, koska ne ovat sivuja tai itse tietokanta",
+    "revertKept_one": "{{count}} jätettiin ennalleen, koska se muuttui myöhemmin",
+    "revertKept_other": "{{count}} jätettiin ennalleen, koska ne muuttuivat myöhemmin",
+    "revertKeptStructure_one": "{{count}} säilyi, koska se on sivu tai tietokanta itse",
+    "revertKeptStructure_other": "{{count}} säilyi, koska ne ovat sivuja tai tietokanta itse",
     "revertNothing": "Ei mitään kumottavaa",
     "byApp": "{{name}} (sovellus)",
     "restoreDatabaseProperties": "Palauta tietokannan ominaisuudet",
@@ -135,6 +143,10 @@
     "removedItemsHint": "Lisätty tämän version jälkeen – palauttaminen poistaa nämä tietokannat sivulta."
   },
   "rows": {
+    "addressCut": "Katkesi: vanhalla osoitteella kirjautuneet laitteet ja puhelimet, sillä lähetetyt kutsut ja sivulinkit sekä ulkopuoliset palvelijat. Lähetä ihmisille uusi osoite ja ilman salasanaa oleville laitekoodi kohdasta Palvelin → Käyttäjät; palvelijat yhdistävät uudelleen.",
+    "startAddressUnreached": "Linkit, kutsut ja QR-koodit tehdään palvelimen käynnistysasetusten osoitteella (LEAFEN_PUBLIC_URL). Vaihda se osoitteeseen, jolla avaat palvelimen nyt siellä, missä palvelin käynnistetään, ja julkaise se uudelleen.",
+    "startAddressUnreachedRailway": "Linkit, kutsut ja QR-koodit tehdään palvelimen käynnistysasetusten osoitteella (LEAFEN_PUBLIC_URL). Vaihda se osoitteeseen, jolla avaat palvelimen nyt Railway-palvelun Variables-kohdassa, ja julkaise muutos.",
+    "addressFixesCut": "Vanha osoite ei enää tavoita Leafeniä, joten kirjaudu uudelleen uudella osoitteella. Päivitä uuteen osoitteeseen: {{list}}",
     "bySelf": "sinä",
     "emptyLine": "Tyhjä",
     "unreadDot": "Lukematta",
@@ -144,7 +156,9 @@
     "requestedEditAccess": "Muokkausoikeutta pyydetty",
     "externalWarning": "Tämä on ulkopuolinen henkilö – jaa vain, jos luotat häneen",
     "requestApprovedBy": "Hyväksyjä: {{name}}, {{time}}",
+    "requestApprovedBy_self": "Hyväksynyt: sinä, {{time}}",
     "requestDeclinedBy": "Hylkääjä: {{name}}, {{time}}",
+    "requestDeclinedBy_self": "Kieltänyt: sinä, {{time}}",
     "requestDecidedBySelf": "sinä",
     "approve": "Hyväksy",
     "viewPages_one": "Näytä {{count}}",
@@ -156,6 +170,7 @@
     "deadlineAcknowledged": "Vahvistettu",
     "acknowledgeFailed": "Vahvistaminen epäonnistui. Yritä uudelleen.",
     "addressFixes": "Pysyt kirjautuneena. Päivitä uuteen osoitteeseen: {{list}}",
+    "quickAddressCut": "Katkesi: vanhalla osoitteella kirjautuneet laitteet ja puhelimet, sillä lähetetyt kutsut ja sivulinkit sekä ulkopuoliset palvelijat. Lähetä ihmisille uusi osoite ja ilman salasanaa oleville laitekoodi kohdasta Palvelin → Käyttäjät; palvelijat yhdistävät uudelleen. Kohdassa Palvelin → Yhteydet ulkopuolelta valittu kiinteä osoite pysyy samana uudelleenkäynnistysten yli.",
     "permissionRoles": {
       "full_access": "Täydet käyttöoikeudet",
       "edit": "Voi muokata",
@@ -237,7 +252,10 @@
       "days_other": "{{count}} pv"
     },
     "sentences": {
+      "addressCut": "Leafenin osoite vaihtui osoitteeseen <page>{{title}}</page>, eikä vanha enää tavoita sitä",
+      "startAddressUnreached": "Linkit lähtevät yhä osoitteesta <page>{{title}}</page>, joka ei enää tavoita tätä palvelinta",
       "comment": "<name>{{name}}</name> kommentoi sivulla <page>{{title}}</page>",
+      "suggestion": "<name>{{name}}</name> ehdotti muokkauksia sivulla <page>{{title}}</page>",
       "mention": "<name>{{name}}</name> mainitsi sinut kohteessa <page>{{title}}</page>",
       "invite": "<name>{{name}}</name> kutsui sinut kohteeseen <page>{{title}}</page>",
       "accessRequest": "<name>{{name}}</name> pyysi käyttöoikeutta kohteeseen <page>{{title}}</page>",
@@ -247,6 +265,7 @@
       "wikiExpired": "Kohteen <page>{{title}}</page> wiki-vahvistus on vanhentunut",
       "automation": "<name>{{title}}</name> lähetti viestin",
       "agentReconnect": "Leafenin julkinen osoite vaihtui osoitteeseen <page>{{title}}</page>: yhdistä palvelijat uudelleen",
+      "quickAddressChanged": "Leafenin väliaikainen julkinen osoite vaihtui osoitteeseen <page>{{title}}</page>: vanhalla osoitteella avattu tai lähetetty ei enää tavoita sitä",
       "addressMoveSoon": "Leafenin vanha julkinen osoite lakkaa pian välittämästä eteenpäin: siirrä sitä yhä käyttävät yhteydet sivulle <page>{{title}}</page>",
       "addressMoveEnded": "Leafenin vanha julkinen osoite lakkasi välittämästä eteenpäin: siirrä sitä käyttäneet yhteydet sivulle <page>{{title}}</page>",
       "addressCertificate": "Havaittiin <page>{{title}}</page>-osoitteen varmenne, jota tämä palvelin ei pyytänyt: julkinen osoite on pois käytöstä, kunnes ylläpitäjä vahvistaa sen kuuluvan heille.",
@@ -266,8 +285,11 @@
       "workspaceAdded": "<name>{{name}}</name> lisäsi sinut kohteeseen <page>{{title}}</page>",
       "addressChanged": "Leafenin osoite vaihtui osoitteeksi <page>{{title}}</page>",
       "permission": "<name>{{name}}</name> päivitti kohteen <page>{{title}}</page> käyttöoikeutta",
+      "permission_self": "Päivitit käyttöoikeuden kohteeseen <page>{{title}}</page>",
       "permissionRestricted": "<name>{{name}}</name> rajoitti käyttöoikeutta kohteeseen <page>{{title}}</page>",
-      "permissionRestored": "<name>{{name}}</name> palautti perityn käyttöoikeuden kohteeseen <page>{{title}}</page>"
+      "permissionRestricted_self": "Rajoitit käyttöoikeutta kohteeseen <page>{{title}}</page>",
+      "permissionRestored": "<name>{{name}}</name> palautti perityn käyttöoikeuden kohteeseen <page>{{title}}</page>",
+      "permissionRestored_self": "Palautit perityn käyttöoikeuden kohteeseen <page>{{title}}</page>"
     },
     "resize": "Muuta kokoa vasemmalla ja oikealla nuolinäppäimellä",
     "edgeTip": {

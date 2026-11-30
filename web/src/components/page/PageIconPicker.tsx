@@ -228,7 +228,7 @@ export function PageIconPicker({
             ) : null}
           </>
         ) : onPickImage ? (
-          <PageIconUploadPanel uploadTarget={uploadTarget} canUpload={canUploadImageFile && uploadsImage} onPickImage={onPickImage}
+          <PageIconUploadPanel uploadTarget={uploadTarget} canUpload={canUploadImageFile && uploadsImage} phone={phoneCard} onPickImage={onPickImage}
             onPickCustomEmoji={onPickCustomEmoji} onAddedToLibrary={added} onCancel={onClose} />
         ) : null}
           </TabPanel>

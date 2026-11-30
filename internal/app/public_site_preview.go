@@ -73,8 +73,9 @@ func loadPublicSitePreview(app core.App, siteID string) (storedPublicSitePreview
 // Analytics ID, whether visitors may duplicate its pages ("템플릿으로 복제")
 // and whether search engines may index a site being published
 // (left as it was when not asked). The images must be the
-// workspace's own raster images, and the site keeps them alive through file
-// references owned by the site.
+// workspace's own raster images the person may give (given_file_access.go:
+// visitors read them), and the site keeps them alive through file references
+// owned by the site.
 func applyPublicSitePreview(app core.App, state storedPublicMutationState, input publicMutationInput) error {
 	// Each image the site is given, named by its own field when it can't be
 	// the site's.
@@ -99,6 +100,12 @@ func applyPublicSitePreview(app core.App, state storedPublicMutationState, input
 			if _, allowed := publicSiteAssetContentTypes[strings.ToLower(file.ContentType)]; !allowed {
 				return publicMutationFieldRefused(image.field, "%s names a file that isn't a PNG, JPEG, GIF, WebP or ICO image", image.field)
 			}
+		}
+		giver := fileGiver{PrincipalID: state.UpdatedBy, WorkspaceID: state.WorkspaceID, PageID: state.PageID}
+		if given, err := mayGiveFile(app, giver, image.fileID); err != nil {
+			return err
+		} else if !given {
+			return publicMutationFieldRefused(image.field, "%s names a file you can't open", image.field)
 		}
 	}
 	var indexing, duplicate, share any
@@ -138,6 +145,7 @@ func applyPublicSitePreview(app core.App, state storedPublicMutationState, input
 	}).Column(&prior); err != nil {
 		return err
 	}
+	noteReleasedFiles(app, state.PageID, prior...)
 	for ownerKind, fileID := range requested {
 		if _, err := app.DB().Insert("leafen_file_references", dbx.Params{
 			"workspace_id": state.WorkspaceID, "page_id": state.PageID, "owner_kind": ownerKind,

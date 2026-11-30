@@ -18,7 +18,8 @@
     "Apps": "Қолданбалар"
   },
   "itemStatus": "{{label}}, {{position}}/{{total}}. Кірістіру үшін Enter пернесін басыңыз.",
-  "listStatus": "{{total}} блок пәрмені қолжетімді",
+  "listStatus_one": "{{count}} блок пәрмені қолжетімді",
+  "listStatus_other": "{{count}} блок пәрмені қолжетімді",
   "noBlocks": "Блоктар табылмады",
   "noBlocksFor": "«{{query}}» бойынша блоктар табылмады",
   "inlineEmoji": "Эмодзи",

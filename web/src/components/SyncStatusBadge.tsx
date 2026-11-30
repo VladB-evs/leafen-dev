@@ -17,6 +17,7 @@ import { isDeviceStoreLockWaitExceeded } from "@/lib/deviceStoreLock";
 import { askAboutRestoredServer, onRestoredQuestionShown, onServerRestored, restoredQuestionShown, serverWasRestored } from "@/lib/dataEpoch";
 import styles from "./SyncStatusBadge.module.css";
 import { troubleLastedAlready } from "@/lib/connectionQuiet";
+import { serverAwayBeforeAnsweredMs } from "@/lib/serverAnswers";
 import { showOfflinePill, useOfflineShownInPlace } from "@/lib/offlinePill";
 import { toastPlacementTarget } from "@/lib/toastStackView";
 
@@ -104,15 +105,25 @@ export default function SyncStatusBadge({
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
 
+  // When the trouble on now began, as seen here; 0 with none, or while hidden.
+  const troubleBegan = useRef(0);
   useEffect(() => {
     if (trouble) {
+      if (!visible) troubleBegan.current = 0;
       if (shown || !visible) return;
+      const now = Date.now();
+      if (!troubleBegan.current) troubleBegan.current = now - troubleLastedAlready(now);
+      // A server this window has had no answer from, known not to answer
+      // for a while — found so before it opened, or by the server accounts'
+      // check — has had its quiet time already (serverAwayMemory.ts).
+      if (offline) troubleBegan.current = Math.min(troubleBegan.current, now - serverAwayBeforeAnsweredMs(now));
       const timer = setTimeout(() => {
         shownAt.current = Date.now();
         setShown(true);
-      }, Math.max(0, WATCH_MS - troubleLastedAlready()));
+      }, Math.max(0, WATCH_MS - (now - troubleBegan.current)));
       return () => clearTimeout(timer);
     }
+    troubleBegan.current = 0;
     setDismissed(false);
     if (!shown) return;
     // One put away stays away: it doesn't come back for its moment.
@@ -122,7 +133,7 @@ export default function SyncStatusBadge({
     }
     const timer = setTimeout(() => setShown(false), Math.max(0, shownAt.current + MIN_SHOWN_MS - Date.now()));
     return () => clearTimeout(timer);
-  }, [dismissed, shown, trouble, visible]);
+  }, [dismissed, offline, shown, trouble, visible]);
 
   useEffect(() => service.subscribeConnectivity({
     onOnline: () => {

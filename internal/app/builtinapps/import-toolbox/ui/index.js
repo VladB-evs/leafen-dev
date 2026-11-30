@@ -1,8 +1,10 @@
 import { connect } from "./leafen-app-sdk.js";
 import { strings } from "./strings.js";
+import { nameScreen } from "./screen-words.js";
 
 const app = await connect();
-const text = strings(app.context.locale);
+const text = strings(app.context);
+nameScreen(app.context, text.title);
 document.documentElement.dataset.theme = app.context.theme;
 app.onTheme((theme) => { document.documentElement.dataset.theme = theme; });
 document.getElementById("title").textContent = text.title;

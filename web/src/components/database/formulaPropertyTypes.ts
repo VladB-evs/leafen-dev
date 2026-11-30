@@ -1,4 +1,5 @@
 import { DATE_ROLLUP_FUNCTIONS } from "./databaseFilterLabels";
+import { rollupShowsValues } from "./rollupPolicy";
 import { formulaPageField, resolveFormulaPropertyReference, type FormulaPropertyReferenceTarget } from "./formulaReferences";
 import { formulaPropertyShape, formulaValueTypeOf, type FormulaPropertyType, type FormulaShape } from "./formulaTypes";
 
@@ -15,8 +16,6 @@ import { formulaPropertyShape, formulaValueTypeOf, type FormulaPropertyType, typ
 
 type TypedProperty = { id: string; name: string; type: string; config?: unknown; databaseId?: string };
 
-// The rollups that show their related values, a list, rather than work one out.
-const ROLLUP_VALUES = new Set(["show_original", "show_unique", "count_per_group", "percent_per_group"]);
 
 /**
  * The type of the property a formula names among properties, by its name or
@@ -37,7 +36,9 @@ export function formulaPropertyTypes(
     const config = (property.config ?? {}) as Record<string, unknown>;
     if (property.type === "rollup") {
       const calculation = String(config.rollupFunction || config.function || "show_original");
-      return { type: DATE_ROLLUP_FUNCTIONS.has(calculation) ? "date" : ROLLUP_VALUES.has(calculation) ? "array" : "number" };
+      // One showing its related values is a list (rollupShowsValues), a share or count of a status group a number.
+      return { type: DATE_ROLLUP_FUNCTIONS.has(calculation) ? "date"
+        : rollupShowsValues({ ...config, rollupFunction: calculation }) ? "array" : "number" };
     }
     if (property.type === "relation") return formulaPropertyShape("relation", String(config.relationDatabaseId ?? property.databaseId ?? ""));
     if (property.type !== "formula") return formulaPropertyShape(property.type);

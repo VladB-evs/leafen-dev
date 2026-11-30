@@ -106,6 +106,7 @@ export function FeedView({
             authorId={row.createdBy || undefined}
             createdAt={row.createdAt}
             updatedAt={row.updatedAt}
+            bodyRevision={row.bodyRevision}
             views={views[row.id]}
             analytics={analytics}
             onOpen={() => onOpenRow(row.id)}

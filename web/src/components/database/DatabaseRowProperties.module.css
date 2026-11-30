@@ -187,15 +187,12 @@ span.rowPropertyFieldValue {
   min-width: 0;
   margin-inline-end: 8px;
 }
-/* Its files run on side by side, 8px apart and 6px between lines, a file's
-   name at most 200px wide with its "…", and no "+" taking room after them —
-   pressing the value opens its files (Notion's, seen 2026-11-14: a broken
-   picture 16px and a PDF's 200px pill on one 24px line). */
+/* Its files run on side by side, 8px apart and 6px between lines, each at
+   its 200px most (DatabaseFileCells.module.css), and no "+" taking room after
+   them — pressing the value opens its files (Notion's, seen 2026-11-14: a
+   broken picture 16px and a PDF's 200px pill on one 24px line). */
 .rowPropertyValue .filesChips {
   gap: 6px 8px;
-}
-.rowPropertyValue .filesChips .fileChip {
-  max-width: 200px;
 }
 .rowPropertyValue .filesChips:not([data-empty]) > .propertyCellEditTrigger {
   display: none;

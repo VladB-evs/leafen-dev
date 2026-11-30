@@ -160,6 +160,10 @@ export default function PersonAppsPage() {
 
   const policy = catalog?.policy ?? "admins";
   const manager = Boolean(catalog?.canManage);
+  // Only a guest here opens no app, and the page's line says why once in
+  // place of how apps are added (2026-11-29: a guest saw every app under
+  // "다른 앱" with nothing to press and no reason).
+  const guest = Boolean(catalog?.apps.some((app) => app.unavailable === "guest"));
   const action = (app: AppPersonCatalogEntry) => {
     // An app that only opens files says where it opens instead of a button
     // to a page it doesn't have (2026-11-05).
@@ -172,6 +176,8 @@ export default function PersonAppsPage() {
     // offers nothing to press, as its page says what to do (2026-11-08: it
     // read "허용되지 않음").
     if (!manager && app.stopped) return null;
+    // A guest can't ask for or add an app either: the page's line says why.
+    if (app.unavailable === "guest") return null;
     // An administrator installs from here and chooses in its review who may
     // use it (2026-10-16: the first administrator found no install here, and
     // nobody could use what they installed); a later change of mind is in Server › Apps.
@@ -212,8 +218,8 @@ export default function PersonAppsPage() {
       {/* Who may add apps is known only once the catalog says; guessing "admins"
           first showed a manager the members' line while it loaded. */}
       {/* Its line is kept while the list loads, so the search doesn't move down under the cursor. */}
-      <p className={styles.note} data-person-apps-policy={catalog ? manager ? "manager" : policy : undefined} aria-hidden={catalog ? undefined : true}>
-        {catalog ? t(manager ? "appPeople.policy.manager" : `appPeople.policy.${policy}`) : "\u00a0"}</p>
+      <p className={styles.note} data-person-apps-policy={catalog ? manager ? "manager" : guest ? "guest" : policy : undefined} aria-hidden={catalog ? undefined : true}>
+        {catalog ? t(manager ? "appPeople.policy.manager" : guest ? "appHost.unavailable.guest" : `appPeople.policy.${policy}`) : "\u00a0"}</p>
       <input className={`${browseStyles.browseSearch} ${styles.search}`} type="search" value={query} placeholder={t("appPeople.search")}
         aria-label={t("appPeople.search")} onChange={(event) => setQuery(event.target.value)} />
       {error ? <div className={adminStyles.error} role="alert">{error}</div> : null}
@@ -248,6 +254,10 @@ export default function PersonAppsPage() {
                           ...appCatalogFacts({ ...app, risk: undefined }, (key, values) => t(`serverConsole:${key}`, values)),
                           ...(app.stopped ? [t(`serverConsole:apps.status.${app.stopped}`)] : []),
                         ].join(" · ")}</span>
+                        {/* Installed here but not given to them, with nothing to press: who decides, as the app's page says. */}
+                        {app.unavailable === "notGranted" && policy !== "request" && !(policy === "allowlist" && app.allowed) ? (
+                          <span className={styles.appMeta} data-person-app-unavailable="notGranted">{t("appHost.unavailable.notGranted")}</span>
+                        ) : null}
                         {asking?.app.id === app.id && asking.app.catalogId === app.catalogId ? (
                           <form className={styles.ask} onSubmit={(event) => { event.preventDefault(); ask(); }} data-person-app-ask>
                             <textarea autoFocus value={asking.reason} rows={2} maxLength={300} placeholder={t("appPeople.reason")} aria-label={t("appPeople.reason")}

@@ -4,6 +4,7 @@
   "roleDescription": "xarita",
   "zoomIn": "Yaqinlashtirish",
   "zoomOut": "Uzoqlashtirish",
-  "pinLimit": "{{count}} ta joydan dastlabki {{shown}} tasi koʻrsatilmoqda",
+  "pinLimit_one": "{{count}} ta joydan dastlabki {{shown}} tasi koʻrsatilmoqda",
+  "pinLimit_other": "{{count}} ta joydan dastlabki {{shown}} tasi koʻrsatilmoqda",
   "naturalEarth": "Tabiiy Yer"
 }

@@ -15,6 +15,7 @@ import { chipStyle } from "./colors";
 import { GroupPageGlyph } from "./GroupPageGlyph";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { NO_BOARD_GROUP } from "./tableGrouping";
+import { numberFormatForProperty } from "./numberFormat";
 import { offeredGroupProperty } from "./arrangeChoices";
 import { statusGroupTitle } from "./StatusGroupLabel";
 import { databaseViewLabels } from "./databaseViewLabels";
@@ -146,7 +147,7 @@ export function DatabaseGroupMenu({ activeView, properties, rows = [], pagesById
     { ...activeView.config, ...(handMoves ? { groupSort: "manual" } : {}) }, groupKeys, sourceKey, targetKey, side)), { live: true });
   // A pick regroups as everywhere grouping is picked (regroupedViewConfig).
   const pick = (id: string) => onUpdateView({ ...activeView, config: { ...regroupedViewConfig(activeView.config,
-    typeof groupId === "string" ? groupId : undefined, id, properties, activeView.type), ...chartAxisKept(activeView, properties as unknown as DbProperty[]) } });
+    id, properties, activeView.type), ...chartAxisKept(activeView, properties as unknown as DbProperty[]) } });
   const title = heading ? <div className={styles.toolbarMenuLabel}>{pickingHead ? labels.groupBy : labels.group}</div> : null;
   if (listing || !groupProperty) {
     if (!listing) {
@@ -178,7 +179,7 @@ export function DatabaseGroupMenu({ activeView, properties, rows = [], pagesById
     return (
       <>
         {heading ? <div className={styles.toolbarMenuLabel}>{labels.groupNumberBy}</div> : null}
-        <GroupNumberRangeScreen grouping={tableNumberGrouping(activeView.config)} sheet={sheet} onBack={() => setRanging(false)}
+        <GroupNumberRangeScreen grouping={tableNumberGrouping(activeView.config)} format={numberFormatForProperty(groupProperty)} sheet={sheet} onBack={() => setRanging(false)}
           onChange={(range) => update({ numberGroupRange: range })} />
       </>
     );

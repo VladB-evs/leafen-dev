@@ -26,6 +26,7 @@
   "editFiles": "Edytuj pliki: {{name}}",
   "editFilesProperty": "Edytuj właściwość plików",
   "filesSheetTitle": "Właściwość plików",
+  "notANumber": "To nie jest liczba",
   "editMultiSelect": "Edytuj wybór wielokrotny: {{name}}",
   "editMultiSelectProperty": "Edytuj właściwość wielokrotnego wyboru",
   "editPeople": "Edytuj osoby: {{name}}",
@@ -101,6 +102,8 @@
   },
   "clearDate": "Wyczyść",
   "endTime": "Koniec",
+  "invalidDate": "Nieprawidłowa data",
+  "invalidTime": "Nieprawidłowa godzina",
   "now": "Teraz",
   "dateFormat": {
     "label": "Format daty",
@@ -221,7 +224,10 @@
     "archived": "Tylko zarchiwizowane strony"
   },
   "pagesPick": "Wybierz stronę",
-  "pagesChosen": "Wybrano {{count}}",
+  "pagesChosen_one": "Wybrano {{count}}",
+  "pagesChosen_few": "Wybrano {{count}}",
+  "pagesChosen_many": "Wybrano {{count}}",
+  "pagesChosen_other": "Wybrano {{count}}",
   "pagesMore": "Wybierz więcej",
   "pagesChosenOne": "Wybrano",
   "pagesChange": "Zmień wybór",

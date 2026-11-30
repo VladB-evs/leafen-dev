@@ -233,7 +233,7 @@ export function tableConfigAfterInsert(
 /** Groups the table's rows by the column as a pick from its grouping screen does (regroupedViewConfig), or no longer. */
 export function tableConfigAfterGroup(config: ViewConfigLike, propertyId: string, properties: readonly GraphProperty[]) {
   if (config.groupBy !== propertyId) {
-    return regroupedViewConfig(config, typeof config.groupBy === "string" ? config.groupBy : undefined, propertyId, properties, "table");
+    return regroupedViewConfig(config, propertyId, properties, "table");
   }
   const next: Record<string, unknown> = { ...config };
   delete next.groupBy;

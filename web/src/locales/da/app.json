@@ -21,6 +21,8 @@
     "accept": "Accepter den nye nøgle"
   },
   "serverMoved": {
+    "addressNotLeafen": "Denne adresse når ikke Leafen nu: noget andet svarede i dens sted. Tjek adressen, eller spørg en administrator, om Leafens adresse er ændret.",
+    "addressNotLeafenQuick": "Denne midlertidige adresse når ikke længere Leafen: den ændres, hver gang Leafen starter igen. Spørg en administrator om den nye adresse.",
     "text": "Denne servers data er flyttet til en anden server. Ændringer, der foretages her, gemmes ikke.",
     "textNoAddress": "Denne servers data er flyttet til en anden server. Ændringer, der foretages her, gemmes ikke. Åbn Leafen på adressen til den server, der har overtaget dataene.",
     "open": "Åbn den nye server",
@@ -35,6 +37,8 @@
   "properAddress": {
     "offer": "Denne server har nu en permanent adresse, {{address}}. Denne adresse virker stadig her; fortsæt der for at bruge den overalt.",
     "goOn": "Fortsæt på den permanente adresse",
+    "temporaryOffer": "Denne server har nu en midlertidig adresse, {{address}}. Den ændres, hver gang Leafen starter igen, mens denne adresse fortsat virker her. Fortsæt der for indtil videre at kunne bruge den fra hvor som helst.",
+    "temporaryGoOn": "Fortsæt på den midlertidige adresse",
     "dismiss": "Luk",
     "failed": "Kunne ikke overføre login. Prøv igen, eller log ind der med en kode."
   },
@@ -54,9 +58,12 @@
     "addToHome": "Føj til hjemmeskærm"
   },
   "localReach": {
-    "loopbackOnly": "Kun denne computer kan åbne denne adresse",
+    "unreached": "Links oprettes med {{address}}, som ikke længere når denne server: indtil en administrator ændrer serverens startadresse (LEAFEN_PUBLIC_URL), åbner de ikke.",
+    "fixAddress": "Skift adresse",
+    "loopbackOnly": "Kun denne computer kan åbne denne adresse.",
     "homeOnly": "Kun enheder på samme netværk kan åbne denne adresse.",
-    "turnOn": "Slå ekstern adgang til"
+    "turnOn": "Slå ekstern adgang til",
+    "keepAddress": "Opsæt en fast adresse"
   },
   "startupRecovery": {
     "slowTitle": "Leafen er længere tid om at starte end normalt",

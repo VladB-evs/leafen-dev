@@ -30,7 +30,7 @@ import { ACTION_INSIDE, ACTION_START, ACTION_WORD, actionMenuScore, appLineScore
 import { blockDefSearchKeywords } from "./blockDefinitionSearch";
 import { BLOCK_DEFS } from "./blockDefinitions";
 import { getDef } from "./blockDefinitionOrder";
-import { colorWords, searchWordsLanguage, searchWordsLine, turnWords } from "./blockSearchWords";
+import { colorWords, ownSearchWords, searchWordsLanguage, searchWordsLine, turnWords, type SearchWords } from "./blockSearchWords";
 import type { BlockTurnChoice } from "./blockTurnInto";
 import type { BlockType } from "@/lib/types";
 
@@ -110,7 +110,8 @@ export function blockMenuGroupsBestFirst<T extends { best: number }>(groups: rea
 
 /**
  * A "전환" choice's English name and search words, as its block type's ("2
- * columns" its count's); in Korean and English, its search words (turnWords:
+ * columns" its count's), and the screen language's own words for it
+ * ("みだし" finds 見出し1); in Korean and English, its search words (turnWords:
  * Korean then English in Korean, "페이지 위치:" and "Page in") in place of
  * them, and its shown name ("할 일" finds 할 일 목록, "제목1" 제목1).
  */
@@ -120,16 +121,20 @@ export function blockTurnChoiceSearchNames(choice: BlockTurnChoice, shown: strin
   const key = choice.type === "column_list" ? `column_list:${choice.columns ?? 0}` : choice.type;
   const language = searchWordsLanguage(), words = turnWords(key, choice.placeIn);
   if (language && words) return { names: [], phrase: searchWordsLine(words, language, shown), shown };
-  return { names: [shown, def?.label], keywords: def ? blockDefSearchKeywords(def) : [] };
+  return { names: [shown, def?.label], keywords: [...(def ? blockDefSearchKeywords(def) : []), ...ownWords(words)] };
 }
 
+// A screen language's own words for a type or color, one by one ("みだし1").
+const ownWords = (words: SearchWords | undefined) => words ? ownSearchWords(words).split(/\s+/u).filter(Boolean) : [];
+
 /**
- * A color's names, the shown one first; in Korean and English, its search
- * words (colorWords) and its shown name.
+ * A color's names, the shown one first, and the screen language's own words
+ * for it ("あか" finds 赤); in Korean and English, its search words
+ * (colorWords) and its shown name.
  */
 export function blockMenuColorSearchNames(color: string, names: readonly string[]): BlockMenuSearchNames {
   const language = searchWordsLanguage(), words = colorWords(color);
-  if (!language || !words) return { names };
+  if (!language || !words) return { names, keywords: ownWords(words) };
   return { names, phrase: searchWordsLine(words, language, names[0] ?? ""), shown: names[0] };
 }
 

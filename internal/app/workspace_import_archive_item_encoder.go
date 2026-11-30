@@ -449,35 +449,21 @@ func workspaceImportArchiveRowOperation(db *sql.DB, mode, pageID, encoded string
 		); err != nil {
 			return workspaceImportStagedItem{}, err
 		}
-		// A database page whose font no one chose has none in its archive,
-		// and shows the default one.
-		if value.Font != nil && *value.Font == "" {
-			value.Font = nil
-		}
 		if value.ArchivedAt != nil && !validWorkspaceImportArchivedAt(*value.ArchivedAt) ||
 			value.TrashedAt != nil && !validWorkspaceImportArchivedAt(*value.TrashedAt) ||
-			utf8.RuneCountInString(value.Cover) > maxPageCoverRunes || value.CoverPosition < 0 || value.CoverPosition > 100 ||
-			value.Font != nil && !validPageFont(*value.Font) || value.TableOfContentsDisplay != nil && *value.TableOfContentsDisplay != "" && !validPageTableOfContentsDisplay(*value.TableOfContentsDisplay) ||
-			value.InlineCommentsDisplay != nil && *value.InlineCommentsDisplay != "" && !validPageInlineCommentsDisplay(*value.InlineCommentsDisplay) ||
 			!validWorkspaceImportCommentReactions(value.Reactions) {
 			return workspaceImportStagedItem{}, workspaceImportInputError()
 		}
 		if err := workspaceImportArchiveReactions(db, value.Reactions); err != nil {
 			return workspaceImportStagedItem{}, err
 		}
-		// A database page's cover comes in as a page's does.
-		if strings.HasPrefix(value.Cover, workspaceImportArchiveFileMarkerPrefix) {
-			if value.Cover, err = workspaceImportArchiveMarkedFileReference(db, value.Cover); err != nil {
-				return workspaceImportStagedItem{}, err
-			}
+		look, err := workspaceImportArchivePageLook(db, value.archivePageLookValue)
+		if err != nil {
+			return workspaceImportStagedItem{}, err
 		}
 		presentation = &workspaceImportStagedRowPresentation{
-			RowID: id, Icon: value.Icon, IconType: value.IconType, Cover: value.Cover,
-			CoverPosition: value.CoverPosition, ArchivedAt: value.ArchivedAt, TrashedAt: value.TrashedAt,
-			Font: normalizedPageFont(value.Font), SmallText: value.SmallText != nil && *value.SmallText,
-			FullWidth: value.FullWidth != nil && *value.FullWidth, TableOfContentsDisplay: normalizedPageTableOfContentsDisplay(value.TableOfContentsDisplay),
-			InlineCommentsDisplay: normalizedPageInlineCommentsDisplay(value.InlineCommentsDisplay),
-			Reactions:             value.Reactions,
+			RowID: id, Icon: value.Icon, IconType: value.IconType, workspaceImportStagedPageLook: look,
+			ArchivedAt: value.ArchivedAt, TrashedAt: value.TrashedAt, Reactions: value.Reactions,
 		}
 		if presentation.SubPageIDs, err = workspaceImportArchiveRowSubPages(db, value.ID); err != nil {
 			return workspaceImportStagedItem{}, err

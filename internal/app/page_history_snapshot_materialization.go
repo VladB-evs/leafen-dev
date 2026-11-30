@@ -50,8 +50,12 @@ type storedPageHistorySnapshotBlock struct {
 	UpdatedAt int64  `db:"updated_at"`
 }
 
+// pageHistorySnapshotMaterializationID names a version's kept snapshot. Its
+// name changes with what a snapshot holds, so one made before is made again:
+// "2" holds the blocks a version's broken links left out
+// (page_history_snapshot_order.go).
 func pageHistorySnapshotMaterializationID(pageID, versionID string) string {
-	digest := sha256.Sum256([]byte("page-history-snapshot\x00" + pageID + "\x00" + versionID))
+	digest := sha256.Sum256([]byte("page-history-snapshot-2\x00" + pageID + "\x00" + versionID))
 	return hex.EncodeToString(digest[:16])
 }
 
@@ -66,6 +70,15 @@ func ensurePageHistorySnapshotJob(
 	}
 	now := time.Now().UTC().UnixMilli()
 	materializationID := pageHistorySnapshotMaterializationID(pageID, versionID)
+	if _, err := app.DB().NewQuery(`
+		DELETE FROM {{leafen_page_history_snapshot_blocks}} WHERE [[materialization_id]] IN (
+			SELECT [[materialization_id]] FROM {{leafen_page_history_snapshot_jobs}}
+			WHERE [[page_id]]={:pageId} AND [[version_id]]={:versionId} AND [[materialization_id]]!={:id});
+		DELETE FROM {{leafen_page_history_snapshot_jobs}}
+			WHERE [[page_id]]={:pageId} AND [[version_id]]={:versionId} AND [[materialization_id]]!={:id}
+	`).Bind(dbx.Params{"pageId": pageID, "versionId": versionID, "id": materializationID}).Execute(); err != nil {
+		return storedPageHistorySnapshotJob{}, err
+	}
 	if _, err := app.DB().NewQuery(`
 		INSERT INTO {{leafen_page_history_snapshot_jobs}}
 			([[materialization_id]],[[workspace_id]],[[page_id]],[[version_id]],[[version_cursor]],
@@ -107,6 +120,11 @@ func advancePageHistorySnapshotMaterialization(
 	if err != nil {
 		return storedPageHistorySnapshotJob{}, err
 	}
+	// So does the order of a version its links don't hold, read the same way.
+	ordered, err := pageHistorySnapshotReplayedOrder(app, pageID, versionID, versionCursor)
+	if err != nil {
+		return storedPageHistorySnapshotJob{}, err
+	}
 	job := storedPageHistorySnapshotJob{}
 	err = app.RunInTransaction(func(txApp core.App) error {
 		if err := ensurePageHistoryProjectionBaseline(txApp, pageID); err != nil {
@@ -129,46 +147,16 @@ func advancePageHistorySnapshotMaterialization(
 		if available >= requiredSequence || job.Status == pageHistorySnapshotStatusReady {
 			return nil
 		}
-		rows := []pageHistorySnapshotSourceBlock{}
-		if err := txApp.DB().NewQuery(`
-			WITH RECURSIVE [[chain]](
-				[[block_id]],[[parent_id]],[[type]],[[content]],[[created_at]],[[updated_at]]
-			) AS (
-				SELECT [[span]].[[block_id]],[[span]].[[parent_id]],[[span]].[[type]],
-					[[span]].[[content]],[[span]].[[created_at]],[[span]].[[updated_at]]
-				FROM {{leafen_page_history_block_spans}} [[span]]
-				WHERE [[span]].[[page_id]]={:pageId} AND [[span]].[[after_id]]={:afterId}
-					AND [[span]].[[valid_from]]<={:versionCursor}
-					AND ([[span]].[[valid_through]] IS NULL OR [[span]].[[valid_through]]>={:versionCursor})
-				UNION ALL
-				-- CROSS JOIN steps from the block before by key (page, after):
-				-- SQLite's own order read the page's every span for each block
-				-- (2026-11-18: 202 blocks of a page with 9,500 spans, 0.7 s).
-				SELECT [[next]].[[block_id]],[[next]].[[parent_id]],[[next]].[[type]],
-					[[next]].[[content]],[[next]].[[created_at]],[[next]].[[updated_at]]
-				FROM [[chain]] [[previous]]
-				CROSS JOIN {{leafen_page_history_block_spans}} [[next]] ON [[next]].[[after_id]]=[[previous]].[[block_id]]
-				WHERE [[next]].[[page_id]]={:pageId} AND [[next]].[[valid_from]]<={:versionCursor}
-					AND ([[next]].[[valid_through]] IS NULL OR [[next]].[[valid_through]]>={:versionCursor})
-				LIMIT {:limit}
-			)
-			SELECT [[chain]].*,COALESCE((
-				SELECT [[text]].[[plain_text]] FROM {{leafen_page_history_text_spans}} [[text]]
-				WHERE [[text]].[[page_id]]={:pageId} AND [[text]].[[block_id]]=[[chain]].[[block_id]]
-					AND [[text]].[[valid_from]]<={:versionCursor}
-					AND ([[text]].[[valid_through]] IS NULL OR [[text]].[[valid_through]]>={:versionCursor})
-				ORDER BY [[text]].[[valid_from]] DESC LIMIT 1
-			),'') AS [[plain_text]],COALESCE((
-				SELECT [[text]].[[rich_text]] FROM {{leafen_page_history_text_spans}} [[text]]
-				WHERE [[text]].[[page_id]]={:pageId} AND [[text]].[[block_id]]=[[chain]].[[block_id]]
-					AND [[text]].[[valid_from]]<={:versionCursor}
-					AND ([[text]].[[valid_through]] IS NULL OR [[text]].[[valid_through]]>={:versionCursor})
-				ORDER BY [[text]].[[valid_from]] DESC LIMIT 1
-			),'') AS [[rich_text]] FROM [[chain]]
-		`).Bind(dbx.Params{
-			"pageId": pageID, "afterId": job.WorkCursor, "versionCursor": versionCursor,
-			"limit": pageHistorySnapshotWorkSize + 1,
-		}).All(&rows); err != nil {
+		// The snapshot is made a window at a time along the links; one whose
+		// links don't hold is made whole, in the replayed order.
+		size := pageHistorySnapshotWorkSize
+		var rows []pageHistorySnapshotSourceBlock
+		if ordered != nil && available == 0 {
+			if rows, err = pageHistorySnapshotOrderedBlocks(txApp, pageID, versionCursor, ordered); err != nil {
+				return err
+			}
+			size = len(rows)
+		} else if rows, err = pageHistorySnapshotLinkedBlocks(txApp, pageID, versionCursor, job.WorkCursor); err != nil {
 			return err
 		}
 		for index := range rows {
@@ -177,8 +165,8 @@ func advancePageHistorySnapshotMaterialization(
 			}
 		}
 		writeRows := rows
-		if len(writeRows) > pageHistorySnapshotWorkSize {
-			writeRows = writeRows[:pageHistorySnapshotWorkSize]
+		if len(writeRows) > size {
+			writeRows = writeRows[:size]
 		}
 		sequence := available
 		parentID, position := job.WorkParentID, job.WorkPosition
@@ -206,7 +194,7 @@ func advancePageHistorySnapshotMaterialization(
 			}
 			job.WorkCursor, job.WorkParentID, job.WorkPosition = row.BlockID, parentID, position
 		}
-		if len(rows) <= pageHistorySnapshotWorkSize {
+		if len(rows) <= size {
 			job.Status = pageHistorySnapshotStatusReady
 		}
 		_, err = txApp.DB().NewQuery(`
@@ -221,6 +209,54 @@ func advancePageHistorySnapshotMaterialization(
 		return err
 	})
 	return job, err
+}
+
+// pageHistorySnapshotTextColumns are a block's words at a version, for a
+// query whose rows name the block in span.
+func pageHistorySnapshotTextColumns(span string) string {
+	column := func(name string) string {
+		return `COALESCE((
+			SELECT [[text]].[[` + name + `]] FROM {{leafen_page_history_text_spans}} [[text]]
+			WHERE [[text]].[[page_id]]={:pageId} AND [[text]].[[block_id]]=` + span + `.[[block_id]]
+				AND ` + pageHistorySpanStands("[[text]]") + `
+			ORDER BY [[text]].[[valid_from]] DESC LIMIT 1
+		),'') AS [[` + name + `]]`
+	}
+	return column("plain_text") + "," + column("rich_text")
+}
+
+// pageHistorySnapshotLinkedBlocks are the blocks after one along a version's
+// links, a window of them and one more.
+func pageHistorySnapshotLinkedBlocks(
+	app core.App, pageID string, versionCursor int, afterID string,
+) ([]pageHistorySnapshotSourceBlock, error) {
+	rows := []pageHistorySnapshotSourceBlock{}
+	err := app.DB().NewQuery(`
+		WITH RECURSIVE [[chain]](
+			[[block_id]],[[parent_id]],[[type]],[[content]],[[created_at]],[[updated_at]]
+		) AS (
+			SELECT [[span]].[[block_id]],[[span]].[[parent_id]],[[span]].[[type]],
+				[[span]].[[content]],[[span]].[[created_at]],[[span]].[[updated_at]]
+			FROM {{leafen_page_history_block_spans}} [[span]]
+			WHERE [[span]].[[page_id]]={:pageId} AND [[span]].[[after_id]]={:afterId}
+				AND ` + pageHistorySpanStands("[[span]]") + `
+			UNION ALL
+			-- CROSS JOIN steps from the block before by key (page, after):
+			-- SQLite's own order read the page's every span for each block
+			-- (2026-11-18: 202 blocks of a page with 9,500 spans, 0.7 s).
+			SELECT [[next]].[[block_id]],[[next]].[[parent_id]],[[next]].[[type]],
+				[[next]].[[content]],[[next]].[[created_at]],[[next]].[[updated_at]]
+			FROM [[chain]] [[previous]]
+			CROSS JOIN {{leafen_page_history_block_spans}} [[next]] ON [[next]].[[after_id]]=[[previous]].[[block_id]]
+			WHERE [[next]].[[page_id]]={:pageId} AND ` + pageHistorySpanStands("[[next]]") + `
+			LIMIT {:limit}
+		)
+		SELECT [[chain]].*,` + pageHistorySnapshotTextColumns("[[chain]]") + ` FROM [[chain]]
+	`).Bind(dbx.Params{
+		"pageId": pageID, "afterId": afterID, "versionCursor": versionCursor,
+		"limit": pageHistorySnapshotWorkSize + 1,
+	}).All(&rows)
+	return rows, err
 }
 
 func pageHistorySnapshotCursorSequence(

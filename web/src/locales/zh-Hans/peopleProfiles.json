@@ -37,9 +37,9 @@
   "searchPages": "搜索页面…",
   "noPagesFound": "无结果",
   "noPages": "{{name}} 创建的页面会列在此处。",
-  "agoMinutes": "{{count}} 分钟",
-  "agoHours": "{{count}} 小时",
-  "agoDays": "{{count}} 天",
+  "agoMinutes_other": "{{count}} 分钟",
+  "agoHours_other": "{{count}} 小时",
+  "agoDays_other": "{{count}} 天",
   "membership": {
     "owner": "工作空间所有者",
     "member": "成员",

@@ -22,10 +22,12 @@ import { TailscaleAddressGuide } from "./TailscaleAddressGuide";
 import { tailscaleReason, tunnelChangeMessage, type ServerReach } from "./remoteAddressPrompt";
 import styles from "./RemoteAddressChoice.module.css";
 import { useOutsideOpener } from "@/lib/outsideOpener";
-import { inDesktopTab } from "@/lib/desktopTabs";
+import { useNetworkCheck } from "./networkCheck";
 import { followTunnel, tellTunnel } from "./tunnelAcrossTabs";
 import { TunnelFailureDetails } from "./TunnelFailureDetails";
 import { displayDateTime } from "@/lib/displayDate";
+import { QuickAddressNote } from "./QuickAddressNote";
+import { sameNetworkOrigin } from "@/lib/sameNetworkOrigin";
 
 type TunnelStatus = {
   mode: string;
@@ -83,6 +85,8 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
   const bodyRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<Step>("checking");
   const [reach, setReach] = useState<ServerReach | null>(null);
+  // The check ran out of time: the choices come, and the step says so.
+  const [checkCut, setCheckCut] = useState(false);
   const [status, setStatus] = useState<TunnelStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -109,67 +113,37 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
   const holdLater = useAddressStepPlace(step, screen, dialogRef, firstChoice);
 
   // A Tailscale sign-in already under way picks up where it is; otherwise
-  // the network decides the layout (a phone's server needs no measure). A
-  // screen not in front measures once it is — a browser's tab behind, or the
-  // app's tab behind the shown one, which is in view as it starts but not
-  // focused (desktop/window_tabs_start.go): the server measures for up to six
-  // seconds and holds each asker's request meanwhile, and thirteen tabs
-  // opened behind at once took the six requests a web view keeps to the
-  // server with it, so every tab's other reads waited (2026-11-13).
-  useEffect(() => {
-    let stopWaiting = () => {};
-    void (async () => {
-      const next = await request<TunnelStatus>("/admin/tunnel", { method: "GET" }, session).catch(() => null);
-      if (next) tellTunnel(session.user.id, next);
-      if (!alive.current) return;
-      if (next) setStatus(next);
+  // the network decides the layout (a phone's server needs no measure), as
+  // it is measured in sight, within a limit (networkCheck.ts).
+  useNetworkCheck<TunnelStatus>(session, {
+    status: (next) => {
+      if (next) {
+        tellTunnel(session.user.id, next);
+        setStatus(next);
+      }
       // The start settings' address while it is the server's: said, another way choosable over it (2026-11-22).
-      if (next?.configured && next.configuredInUse) {
-        setStep("configured");
-        return;
-      }
-      if (next?.mode === "tailscale") {
-        setStep(next.state === "on" && next.url ? "done" : "tailscale");
-        return;
-      }
-      if (next?.tailscaleAvailable === false) {
-        setStep("choose");
-        return;
-      }
-      const inFront = () => document.visibilityState === "visible" && (!inDesktopTab() || document.hasFocus());
-      if (!inFront()) {
-        await new Promise<void>((shown) => {
-          const look = () => {
-            if (!inFront()) return;
-            stopWaiting();
-            shown();
-          };
-          document.addEventListener("visibilitychange", look);
-          window.addEventListener("focus", look);
-          stopWaiting = () => {
-            document.removeEventListener("visibilitychange", look);
-            window.removeEventListener("focus", look);
-          };
-        });
-        if (!alive.current) return;
-      }
-      const measured = await request<ServerReach>("/admin/tunnel/reach", { method: "GET" }, session).catch(() => null);
-      if (!alive.current) return;
+      if (next?.configured && next.configuredInUse) setStep("configured");
+      else if (next?.mode === "tailscale") setStep(next.state === "on" && next.url ? "done" : "tailscale");
+      else if (next?.tailscaleAvailable === false) setStep("choose");
+      else return true;
+      return false;
+    },
+    ended: (measured, cut) => {
       setReach(measured);
+      setCheckCut(cut);
       // A company's server is offered its own address first.
       const own = Boolean(measured && (measured.situation !== "ok" || measured.company));
       if (own) holdLater();
       setStep(own ? "own" : "choose");
-    })();
-    return () => stopWaiting();
-  }, [holdLater, session]);
+    },
+  });
 
   // Handed to an agent, or given here, the screen notices the address set and
   // its check; an agent's `leafen tailscale` or `leafen address` from the
   // terminal is followed from the choice as well.
   // While Tailscale or a quick tunnel opens, the screen follows it, a little
-  // more often. One of the person's tabs in sight asks for all of them; a tab
-  // behind asks nothing (2026-11-13: every tab asked every three seconds).
+  // more often. One of the person's tabs asks for all of them, in sight or for
+  // a while behind (followTunnel; 2026-11-13: every tab asked every three seconds).
   const following = step === "own" || step === "domainCheck" || step === "choose" ? 3000
     : step === "tailscale" || step === "quick" ? 2000 : 0;
   const stepNow = useRef(step);
@@ -286,6 +260,8 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
 
   // A phone's own server opens no public address (server_tunnel_tailscale_phone.go): only "later".
   const phone = status?.tailscaleAvailable === false;
+  // Devices on the same network get in already where the server opens at a LAN address (sameNetworkOrigin).
+  const network = sameNetworkOrigin();
   const title = t(step === "configured" ? "serverConsole:remoteChoice.configuredTitle" : step === "done" ? (addressBroken ? "serverConsole:remoteChoice.doneSavedTitle" : "serverConsole:remoteChoice.doneTitle")
     // The address field opened from a company's or closed network's screen
     // keeps that screen's title, not "외부에서도 열리게 할까요?" (2026-11-06).
@@ -296,7 +272,8 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
     <>
       <div className={styles.copy}>
         <h2 id={titleId}>{title}</h2>
-        {step === "choose" || step === "checking" ? <p>{t(phone ? "serverConsole:remoteChoice.phone" : "serverConsole:remoteChoice.body")}</p> : null}
+        {step === "choose" || step === "checking" ? <p>{t(phone ? "serverConsole:remoteChoice.phone" : network ? "serverConsole:remoteChoice.bodyNetwork" : "serverConsole:remoteChoice.body", { address: network })}</p> : null}
+        {step === "choose" && checkCut ? <p role="status" data-remote-check-cut>{t("serverConsole:remoteChoice.checkCut")}</p> : null}
         {step === "own" && reach ? (
           <p>{reach.situation === "closed" ? t("serverConsole:remoteChoice.closedBody")
             : reach.situation === "ok" ? t("serverConsole:remoteChoice.companyBody")
@@ -360,7 +337,7 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
             <button type="button" className={styles.laterLink} disabled={busy} data-remote-choice="later" onClick={() => onClose()}>
               {t("serverConsole:remoteChoice.later")}
             </button>
-            <p className={styles.fact} data-first-run-skip-cost={screen || undefined}>{t("serverConsole:remoteChoice.skipCost")}</p>
+            <p className={styles.fact} data-first-run-skip-cost={screen || undefined}>{t(network ? "serverConsole:remoteChoice.skipCostNetwork" : "serverConsole:remoteChoice.skipCost")}</p>
           </div>
         </div>
       ) : null}
@@ -463,9 +440,7 @@ export function RemoteAddressChoice({ session, workspaceId, screen = false, onCl
               <figcaption>{t("serverConsole:remoteChoice.addressQR")}</figcaption>
             </figure>
           ) : null}
-          {status?.mode !== "address" && status?.mode !== "tailscale" ? (
-            <p className={styles.note}>{t("serverConsole:remoteChoice.quickChanges")}</p>
-          ) : null}
+          <QuickAddressNote address={doneAddress} className={styles.note} block />
           <button type="button" className={styles.openButton} onClick={close}>{t("serverConsole:remoteChoice.finish")}</button>
           {/* How a Tailscale address is named is for whoever wants it, folded. */}
           {status?.mode === "tailscale" ? (

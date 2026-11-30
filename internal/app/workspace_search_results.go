@@ -24,17 +24,27 @@ const workspaceSearchSnippetBodyRunes = 100_000
 // reading no more of the page; how long the page is comes from its index row
 // (2026-10-19: summing its chunks read its whole text for every result). A
 // short one's passage the results pick together after (PassageLater).
-const workspaceSearchPreviewSQL = `CASE WHEN [[projection]].[[chunked]] THEN COALESCE(CASE
+var workspaceSearchPreviewSQL = `CASE WHEN [[projection]].[[chunked]] THEN COALESCE(CASE
 				WHEN [[projection]].[[body_runes]] <= {:snippetBodyRunes} THEN ''
-				ELSE (SELECT '…' || substr([[chunk]].[[body]], max(instr([[chunk]].[[body_folded]], {:firstWord}) - 60, 1), 200) || '…'
+				ELSE (SELECT '…' || substr([[chunk]].[[body]], max(` + workspaceSearchFirstWordAt("[[chunk]].[[body_folded]]") + ` - 60, 1), 200) || '…'
 					FROM {{leafen_search_chunks}} [[chunk]]
-					WHERE [[chunk]].[[page_id]] = [[projection]].[[page_id]] AND instr([[chunk]].[[body_folded]], {:firstWord}) > 0
+					WHERE [[chunk]].[[page_id]] = [[projection]].[[page_id]] AND ` + workspaceSearchFirstWordAt("[[chunk]].[[body_folded]]") + ` > 0
 					ORDER BY [[chunk]].[[chunk_no]] LIMIT 1)
 			END, '')
 			WHEN length([[projection]].[[body]]) <= {:snippetBodyRunes}
 				THEN snippet([[leafen_search_pages_fts]], 5, '', '', '…', 32)
-			ELSE '…' || substr([[projection]].[[body]], max(instr([[projection]].[[body_folded]], {:firstWord}) - 60, 1), 200) || '…'
+			ELSE '…' || substr([[projection]].[[body]], max(` + workspaceSearchFirstWordAt("[[projection]].[[body_folded]]") + ` - 60, 1), 200) || '…'
 			END`
+
+// workspaceSearchFirstWordAt is where a folded text holds the first keyword
+// ({:firstWord}), 0 where it doesn't: a word of Hangul also with the spaces
+// of the text taken out ({:firstJoined}, searchHangulWord), where the place
+// is that of the text so read, near enough for a passage read again around
+// it.
+func workspaceSearchFirstWordAt(column string) string {
+	return `(CASE WHEN instr(` + column + `, {:firstWord}) > 0 THEN instr(` + column + `, {:firstWord})
+		WHEN {:firstJoined} THEN instr(replace(` + column + `, ' ', ''), {:firstWord}) ELSE 0 END)`
+}
 
 // workspaceSearchPassageLaterSQL says a result is a short page indexed in
 // chunks, whose passage workspaceSearchChunkPassages picks.
@@ -221,7 +231,7 @@ func hydrateWorkspaceSearchResults(
 				workspaceSearchPagesMatch(pageTerms, matchExpression),
 			),
 			"workspaceId": authorization.WorkspaceID, "ownerId": authorization.OwnerID,
-			"snippetBodyRunes": workspaceSearchSnippetBodyRunes, "firstWord": firstWord,
+			"snippetBodyRunes": workspaceSearchSnippetBodyRunes, "firstWord": firstWord, "firstJoined": searchHangulWord(firstWord),
 			"chunkScope": chunkScope, "anyTerm": match.Any,
 		}).All(&found); err != nil {
 			return err
@@ -235,7 +245,8 @@ func hydrateWorkspaceSearchResults(
 	if err := readPages(apartPageTerms, ""); err != nil {
 		return nil, err
 	}
-	// Database items read their title from the index and show their icon.
+	// Database items read their title from the index and show their icon and
+	// lock, which a picker of a place to put something in dims them by.
 	itemRows := []storedWorkspaceSearchResult{}
 	readItems := func(itemTerms []string, matchExpression string) error {
 		if len(itemTerms) == 0 {
@@ -247,7 +258,7 @@ func hydrateWorkspaceSearchResults(
 			[[row_page]].[[container_page_id]] AS [[parent_id]],
 			[[row_page]].[[container_page_id]] AS [[row_container_page_id]],
 			[[row_page]].[[data_source_id]] AS [[row_data_source_id]],
-			[[row_record]].[[icon]], [[row_record]].[[icon_type]],
+			[[row_record]].[[icon]], [[row_record]].[[icon_type]], [[row_record]].[[is_locked]], [[row_record]].[[locked_by]],
 			strftime('%Y-%m-%d %H:%M:%fZ', [[row_page]].[[updated]] / 1000.0, 'unixepoch') AS [[updated]],
 			strftime('%Y-%m-%d %H:%M:%fZ', [[row_page]].[[created]] / 1000.0, 'unixepoch') AS [[created]],
 			[[row_record]].[[created_by]], [[row_record]].[[last_edited_by]],
@@ -270,7 +281,7 @@ func hydrateWorkspaceSearchResults(
 				workspaceSearchPagesMatch(itemTerms, matchExpression),
 			),
 			"workspaceId": authorization.WorkspaceID, "ownerId": authorization.OwnerID,
-			"snippetBodyRunes": workspaceSearchSnippetBodyRunes, "firstWord": firstWord,
+			"snippetBodyRunes": workspaceSearchSnippetBodyRunes, "firstWord": firstWord, "firstJoined": searchHangulWord(firstWord),
 			"chunkScope": chunkScope, "anyTerm": match.Any,
 		}).All(&found); err != nil {
 			return err
@@ -295,7 +306,7 @@ func hydrateWorkspaceSearchResults(
 				workspaceSearchPagesMatch(terms, matchExpression),
 			),
 			"workspaceId": authorization.WorkspaceID, "ownerId": authorization.OwnerID,
-			"snippetBodyRunes": workspaceSearchSnippetBodyRunes, "firstWord": firstWord,
+			"snippetBodyRunes": workspaceSearchSnippetBodyRunes, "firstWord": firstWord, "firstJoined": searchHangulWord(firstWord),
 			"chunkScope": chunkScope, "anyTerm": match.Any,
 		}).All(&found); err != nil {
 			return err

@@ -199,11 +199,16 @@ func normalizeFormAnswer(
 	}
 }
 
-// normalizeFormDateAnswer takes a day, or {start, end} with the end and the
-// time its question asks for: "2026-11-05" or "2026-11-05T09:30" on each end.
+// normalizeFormDateAnswer takes a day, or {start, end, timeZone} with the end
+// and the time its question asks for: "2026-11-05" or "2026-11-05T09:30" on
+// each end, a time with an offset too ("2026-11-05T09:30:00+09:00"), to the
+// minute, and the time zone a time is kept on — as the screen's form sends
+// one: the moment it names on the respondent's clock, kept on their zone by
+// name (the web's writerClock.ts).
 func normalizeFormDateAnswer(question formQuestion, value any) (any, error) {
 	withTime := question.IncludeTime != nil && *question.IncludeTime
 	withEnd := question.IncludeEndDate != nil && *question.IncludeEndDate
+	moments := map[string]time.Time{}
 	part := func(raw any) (string, error) {
 		text, err := normalizeFormAnswerString(raw)
 		if err != nil {
@@ -212,11 +217,15 @@ func normalizeFormDateAnswer(question formQuestion, value any) (any, error) {
 		layout := "2006-01-02"
 		if withTime {
 			layout = "2006-01-02T15:04"
+			if len(text) > len(layout) {
+				layout = time.RFC3339
+			}
 		}
 		parsed, parseErr := time.Parse(layout, text)
-		if parseErr != nil || parsed.Format(layout) != text {
+		if parseErr != nil || parsed.Format(layout) != text || parsed.Second() != 0 {
 			return "", errFormInvalid
 		}
+		moments[text] = parsed
 		return text, nil
 	}
 	object, isObject := value.(map[string]any)
@@ -234,10 +243,17 @@ func normalizeFormDateAnswer(question formQuestion, value any) (any, error) {
 	result := map[string]any{"start": start}
 	if rawEnd, present := object["end"]; present && rawEnd != nil && rawEnd != "" {
 		end, err := part(rawEnd)
-		if err != nil || !withEnd || end < start {
+		if err != nil || !withEnd || moments[end].Before(moments[start]) {
 			return nil, errFormInvalid
 		}
 		result["end"] = end
+	}
+	if zone, present := object["timeZone"]; present && zone != nil && zone != "" {
+		name, named := zone.(string)
+		if _, err := time.LoadLocation(name); !named || !withTime || err != nil || name == "Local" || len(name) > 64 {
+			return nil, errFormInvalid
+		}
+		result["timeZone"] = name
 	}
 	return result, nil
 }

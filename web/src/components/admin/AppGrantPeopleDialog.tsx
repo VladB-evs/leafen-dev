@@ -92,6 +92,8 @@ export function AppGrantPeopleDialog({ session, install, tenancy, name, onSaved,
       <section ref={dialogRef} className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-busy={busy || undefined}>
         <h2 id={titleId} className={styles.dialogTitle}>{t("apps.people.title", { name })}</h2>
         <p className={styles.note}>{t("apps.people.lead", { tenancy: tenancy.name || t("apps.serverTenancy") })}</p>
+        {/* Whom the list leaves out, before someone looks for a guest in it (2026-11-29). */}
+        <p className={styles.note} data-app-grant-guests>{t("apps.people.guests")}</p>
         {tenancyGroups.length ? (
           <>
             <h3 className={pickerStyles.heading}>{t("apps.people.groups")}</h3>
@@ -137,7 +139,8 @@ export function AppGrantPeopleDialog({ session, install, tenancy, name, onSaved,
         {error ? <div className={styles.error} role="alert">{error}</div> : null}
         <div className={styles.dialogActions}>
           <span className={pickerStyles.count} data-app-grant-count>
-            {groups.size ? t("apps.people.countGroups", { groups: groups.size, count: chosen.size }) : t("apps.people.count", { count: chosen.size })}
+            {groups.size ? t("apps.people.countGroups", { groups: groups.size, count: chosen.size,
+              groupsText: t("apps.people.groupsCount", { count: groups.size }), chosenText: t("apps.people.peopleChosen", { count: chosen.size }) }) : t("apps.people.count", { count: chosen.size })}
           </span>
           <button type="button" className={styles.cancel} disabled={busy} onClick={onClose}>{t("common:actions.cancel")}</button>
           <button type="button" className={styles.primary} disabled={busy} data-app-grant-save onClick={() => void save()}>{t("apps.people.save")}</button>

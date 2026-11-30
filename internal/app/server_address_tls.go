@@ -258,15 +258,45 @@ func checkOwnAddress(ctx context.Context, address string) serverAddressCheck {
 }
 
 // checkAddressSoon checks the own address a moment after it applies, for
-// the screen and the agent's tool.
+// the screen and the agent's tool, and again while its name doesn't resolve
+// or it doesn't answer — a server started before its network was there finds
+// it once the network is (server_tunnel_retry.go) — until it does or another
+// address applies.
 func (tunnel *serverTunnel) checkAddressSoon(address string) {
-	go func() {
-		time.Sleep(time.Second)
-		check := checkOwnAddress(context.Background(), address)
-		tunnel.mu.Lock()
-		tunnel.addressCheck = &check
-		tunnel.mu.Unlock()
-	}()
+	tunnel.mu.Lock()
+	tunnel.addressCheckRound++
+	round := tunnel.addressCheckRound
+	tunnel.mu.Unlock()
+	look := func(ctx context.Context) {
+		wait, network := time.Second, lookTunnelNetwork()
+		for {
+			cameBack, ended := waitTunnelRetry(ctx, wait, network)
+			if ended {
+				return
+			}
+			check := checkOwnAddress(ctx, address)
+			tunnel.mu.Lock()
+			current := tunnel.addressCheckRound == round
+			if current {
+				tunnel.addressCheck = &check
+			}
+			tunnel.mu.Unlock()
+			// A name that doesn't resolve or an address that doesn't answer
+			// may be the network's; what answered stands.
+			if !current || check.Problem != "dns" && check.Problem != "unreachable" {
+				return
+			}
+			if wait = min(max(wait*2, tunnelRetryFirst), tunnelRetryMost); cameBack {
+				wait = tunnelRetryFirst
+			}
+			network = lookTunnelNetwork()
+		}
+	}
+	if tunnel.app == nil {
+		go look(context.Background())
+		return
+	}
+	serverBackgroundOf(tunnel.app).run("own address check", look)
 }
 
 // ownAddressTLSPort is the port the server takes HTTPS on for its own

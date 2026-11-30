@@ -26,7 +26,7 @@ import { formatNumberForProperty } from "./numberFormat";
 import {
   displayPropertyValue,
   evaluateRollupOriginals,
-  evaluateRollupValue,
+  evaluateRollupValue, rollupValueAsNumber,
   type EvaluateRollupOptions,
 } from "./rollup";
 import {
@@ -45,7 +45,7 @@ import { FormulaPropertyResult, flatFormulaItems, formulaReferenceText, formulaR
 import { formulaSpans } from "./formulaRichText";
 import { FormulaRunError } from "./formulaRunError";
 import { formatDate, instantOnViewerClock, storedTimeZone } from "./dateUtils";
-
+import { cellWordsNow } from "./textCellValueNow";
 export type { FormulaBounds } from "./formulaBudget";
 
 type FormulaRollupOptions = Omit<EvaluateRollupOptions, "bounds"> & {
@@ -229,9 +229,9 @@ export function evaluateRollupShownValues(options: FormulaRollupOptions) {
   return evaluateRollupOriginals(rollupOptionsWithFormulas(options, newFormulaEvaluationState(options.bounds)));
 }
 
-/** A rollup's value for a filter or a sort: a number while it gives one. */
+/** A rollup's value for a filter or a sort: a number while it gives one, a share its fraction (rollupValueAsNumber). */
 export function evaluateRollupCellValue(options: FormulaRollupOptions) {
-  return evaluateRollupWithComputedDisplayValue(options, newFormulaEvaluationState(options.bounds));
+  return rollupValueAsNumber(options.prop.config, evaluateRollupWithComputedDisplayValue(options, newFormulaEvaluationState(options.bounds)));
 }
 
 export function evaluateRollupWithComputedDisplay(options: FormulaRollupOptions): string {
@@ -325,7 +325,7 @@ export function evaluateFormula(
           rollupFunction !== "count"
           && (!targetProps || !targetProps.some((item) => item.id === target.config?.rollupTargetPropertyId))
         ) return "";
-        return evaluateRollupWithComputedDisplayValue({
+        return rollupValueAsNumber(target.config, evaluateRollupWithComputedDisplayValue({
           row: page,
           prop: target,
           sourceProps,
@@ -333,7 +333,7 @@ export function evaluateFormula(
           pagesById,
           propsByDb,
           bounds,
-        }, state);
+        }, state)) as FormulaValue;
       }
 
       const value = rawValue(page, target);
@@ -374,7 +374,7 @@ export function evaluateFormula(
           if (!id) continue;
           admitPageLookup(id, state);
           const related = pagesById[id];
-          if (related) output.push({ ...reference("page", id, related.title?.trim() ?? ""), databaseId: relatedDatabase });
+          if (related) output.push({ ...reference("page", id, String(cellWordsNow(related.titleSpans, related.title ?? "")).trim()), databaseId: relatedDatabase });
         }
         return output;
       }

@@ -1,0 +1,128 @@
+package app
+
+import (
+	"encoding/json"
+	"slices"
+
+	"ganigeorgiev.com/pocketbase/dbx"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+)
+
+// A copy brings only the files of what it carries. It takes no comments,
+// version history, blocks in the trash or site settings, so their files stay
+// behind, as do those of database items, databases and deleted properties in
+// the trash and, in a copy without content, of every item. A database's
+// templates in a copy within its workspace go on naming the files the
+// source's templates preset (remapDatabaseTemplateCopyProperties); into
+// another workspace the live templates' presets come with their sources
+// instead (takePageDuplicationDatabasePageFiles), and a deleted one's stay. A copy
+// within its workspace goes on naming the files its items' icons
+// name, as their covers and bodies do (duplicatePageDuplicationRowPages), so
+// it makes no copies of those either. Before, every file a page referred to
+// was copied, and the ones nothing in the copy named stayed until the
+// cleanup of unused files took them. A kind of reference not named here
+// comes, as what holds it does.
+
+// pageDuplicationCarriedFileReferences are the references among references
+// whose files what the copy carries names.
+func pageDuplicationCarriedFileReferences(
+	app core.App, job storedPageDuplicationJob, references []pageDuplicationFileReference,
+) ([]pageDuplicationFileReference, error) {
+	rowIDs, sourceIDs, propertyIDs := []string{}, []string{}, []string{}
+	for _, reference := range references {
+		switch reference.OwnerKind {
+		case productFileReferenceOwnerRow, productFileReferenceOwnerDatabaseRowPageIcon:
+			rowIDs = append(rowIDs, reference.OwnerID)
+			propertyIDs = append(propertyIDs, reference.PropertyID)
+		case productFileReferenceOwnerDataSourceIcon, productFileReferenceOwnerDataSourceCover:
+			sourceIDs = append(sourceIDs, reference.OwnerID)
+		}
+	}
+	rows, err := pageDuplicationCarriedRows(app, job, rowIDs)
+	if err != nil {
+		return nil, err
+	}
+	sources, err := pageDuplicationCarriedDataSources(app, job, sourceIDs)
+	if err != nil {
+		return nil, err
+	}
+	deleted, err := deletedDatabaseProperties(app, propertyIDs)
+	if err != nil {
+		return nil, err
+	}
+	carried := make([]pageDuplicationFileReference, 0, len(references))
+	for _, reference := range references {
+		comes := true
+		switch reference.OwnerKind {
+		case productFileReferenceOwnerComment, productFileReferenceOwnerPageHistory,
+			productFileReferenceOwnerBlockTrash, productFileReferenceOwnerSitePreviewImage,
+			productFileReferenceOwnerSiteFavicon, productFileReferenceOwnerTemplate:
+			comes = false
+		case productFileReferenceOwnerRow:
+			comes = slices.Contains(rows, reference.OwnerID) && !slices.Contains(deleted, reference.PropertyID)
+		case productFileReferenceOwnerDatabaseRowPageIcon:
+			comes = job.crossWorkspace() && slices.Contains(rows, reference.OwnerID)
+		case productFileReferenceOwnerDataSourceIcon, productFileReferenceOwnerDataSourceCover:
+			comes = slices.Contains(sources, reference.OwnerID)
+		}
+		if comes {
+			carried = append(carried, reference)
+		}
+	}
+	return carried, nil
+}
+
+// pageDuplicationCarriedRows are the database items among rowIDs the copy
+// carries: those it has given an identity, and those it will, out of the
+// trash in a database out of the trash, unless it goes without content.
+func pageDuplicationCarriedRows(app core.App, job storedPageDuplicationJob, rowIDs []string) ([]string, error) {
+	if len(rowIDs) == 0 {
+		return nil, nil
+	}
+	withoutContent, err := durableJobWithoutContent(app, job.ID)
+	if err != nil {
+		return nil, err
+	}
+	encoded, err := json.Marshal(rowIDs)
+	if err != nil {
+		return nil, err
+	}
+	carried := []string{}
+	err = app.DB().NewQuery(`
+		SELECT [[row]].[[id]] FROM {{leafen_database_rows}} AS [[row]]
+		WHERE [[row]].[[id]] IN (SELECT [[value]] FROM json_each({:ids})) AND (
+			EXISTS (SELECT 1 FROM {{leafen_page_duplication_identity_map}} AS [[mapped]]
+				WHERE [[mapped]].[[job_id]]={:jobId} AND [[mapped]].[[kind]]='row'
+					AND [[mapped]].[[source_id]]=[[row]].[[id]])
+			OR {:content} AND ` + databaseRowNotTrashedSQL("[[row]].[[id]]") + `
+				AND ` + databaseSourceNotTrashedSQL("[[row]].[[data_source_id]]") + `)
+	`).Bind(dbx.Params{
+		"ids": string(encoded), "jobId": job.ID, "content": !withoutContent,
+	}).Column(&carried)
+	return carried, err
+}
+
+// pageDuplicationCarriedDataSources are the data sources among sourceIDs the
+// copy carries: those it has given an identity, and those it will, as their
+// database is out of the trash.
+func pageDuplicationCarriedDataSources(
+	app core.App, job storedPageDuplicationJob, sourceIDs []string,
+) ([]string, error) {
+	if len(sourceIDs) == 0 {
+		return nil, nil
+	}
+	encoded, err := json.Marshal(sourceIDs)
+	if err != nil {
+		return nil, err
+	}
+	carried := []string{}
+	err = app.DB().NewQuery(`
+		SELECT [[source]].[[id]] FROM {{leafen_data_sources}} AS [[source]]
+		WHERE [[source]].[[id]] IN (SELECT [[value]] FROM json_each({:ids})) AND (
+			EXISTS (SELECT 1 FROM {{leafen_page_duplication_identity_map}} AS [[mapped]]
+				WHERE [[mapped]].[[job_id]]={:jobId} AND [[mapped]].[[kind]]='data_source'
+					AND [[mapped]].[[source_id]]=[[source]].[[id]])
+			OR ` + databaseSourceNotTrashedSQL("[[source]].[[id]]") + `)
+	`).Bind(dbx.Params{"ids": string(encoded), "jobId": job.ID}).Column(&carried)
+	return carried, err
+}

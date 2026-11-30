@@ -109,7 +109,7 @@ function ReadLogDialog({ detail, onClose }: { detail: OpenReadLogDetail; onClose
         {log ? (
           <>
             <p className={styles.since} data-read-log-recording={log.recording}>
-              {log.recording ? t(log.retentionDays > 0 ? "keeping" : "keepingAlways", { days: log.retentionDays }) : t("serverOff")}
+              {log.recording ? t(log.retentionDays > 0 ? "keeping" : "keepingAlways", { count: log.retentionDays, days: log.retentionDays }) : t("serverOff")}
             </p>
             {log.canChooseReaders ? (
               <div className={styles.readersRow} data-read-log-readers={log.readers}>

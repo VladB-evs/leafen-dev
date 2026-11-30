@@ -78,6 +78,12 @@
     "added": "{{name}} hozzáadva a munkaterületéhez.",
     "addToLibrary": "Hozzáadás a munkaterületi emojikönyvtárhoz",
     "back": "Vissza",
+    "link": {
+      "or": "vagy",
+      "placeholder": "Képlink beillesztése…",
+      "next": "Tovább",
+      "noImage": "Ezen a hivatkozáson nem található kép."
+    },
     "pasteHint": "vagy illesszen be képet vagy hivatkozást a {{mod}}+V billentyűkombinációval",
     "pasteLinkHint": "Illesszen be képhivatkozást a {{mod}}+V billentyűkombinációval",
     "add": {

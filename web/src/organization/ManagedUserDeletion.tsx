@@ -14,6 +14,7 @@ import table from "@/components/settings/DeveloperSettings.module.css";
 import styles from "@/components/settings/SettingsItemRows.module.css";
 import { styles as settingsStyles } from "@/components/settings/workspaceSettingsOverviewStyles";
 import { activeDateLocale } from "@/lib/i18n";
+import { joinSentences } from "@/lib/sentenceGap";
 
 const ERROR_KEYS: Record<string, string> = {
   LEAFEN_MANAGED_USER_DELETION_CONFIRMATION: "managedUserDeleteConfirmMismatch",
@@ -100,10 +101,10 @@ export function ManagedUserDeletion({ session, organizationId, user, onChange, o
         <div className={styles.rowStack} data-managed-user-delete-confirm>
           {blocked ? <span className={settingsStyles.errorText}>{t("managedUserDeleteBlocked")}</span> : (
             <span className={styles.empty}>
-              {[
+              {joinSentences([
                 preview.transferred.length > 0 ? t("managedUserDeleteTransferred", { count: preview.transferred.length }) : "",
                 preview.deleted.length > 0 ? t("managedUserDeleteDeleted", { count: preview.deleted.length }) : "",
-              ].filter(Boolean).join(" ") || t("managedUserDeleteNoWorkspaces")}
+              ]) || t("managedUserDeleteNoWorkspaces")}
             </span>
           )}
           <form className={styles.filters} onSubmit={(event) => {

@@ -4,6 +4,9 @@
   "roleDescription": "mapa",
   "zoomIn": "Priblížiť",
   "zoomOut": "Oddialiť",
-  "pinLimit": "Zobrazuje sa prvých {{shown}} z {{count}} miest",
+  "pinLimit_one": "Zobrazuje sa prvých {{shown}} z {{count}} miesta",
+  "pinLimit_few": "Zobrazuje sa prvých {{shown}} z {{count}} miest",
+  "pinLimit_many": "Zobrazuje sa prvých {{shown}} z {{count}} miesta",
+  "pinLimit_other": "Zobrazuje sa prvých {{shown}} z {{count}} miest",
   "naturalEarth": "Natural Earth"
 }

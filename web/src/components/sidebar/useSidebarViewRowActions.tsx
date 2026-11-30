@@ -26,6 +26,8 @@ import { knownPathAboveId, rememberDrawnRowPiece, rowPiecePage } from "@/lib/pag
 import { readPagePathAhead } from "@/lib/usePagePathsAbove";
 import { focusOpenerAfterPaint } from "@/lib/overlayLayer";
 import { addFailedNotice } from "./addFailedNotice";
+import { usePageMoveTip } from "@/lib/dimmedRowTips";
+import { moveRefusalWords } from "@/lib/moveRefusalWords";
 
 /**
  * A view section's row's "하위 페이지 추가"(+) and "삭제, 복제 등…"(…), as on
@@ -42,14 +44,14 @@ export function useSidebarViewRowActions({ session, workspaceId, rowTitle, rowMa
   rowMark: (rowId: string) => { icon?: string | null; iconType?: string | null };
   /** The section reads its rows again after a change. */
   onChanged: () => void;
-  /** Starts renaming the row where the section shows it. */
-  onRename: (rowId: string) => void;
+  /** Starts renaming the row where the section shows it, or where its menu was right-pressed open (`pressedAt`). */
+  onRename: (rowId: string, pressedAt?: { x: number; y: number }) => void;
 }) {
   const { t } = useTranslation(["rowMenu", "pageTreeItem"]);
   const { notify, dismissMessage } = useProductToast();
   const { onCreateSubpage, onOpenPage, onPageChange, pageAccess } = usePageTreeContext();
   const { set: setSnapshot, of: rowPageOf } = useRowPageReads();
-  const [menu, setMenu] = useState<{ rowId: string; anchor: { x: number; y: number }; trigger: HTMLElement } | null>(null);
+  const [menu, setMenu] = useState<{ rowId: string; anchor: { x: number; y: number; rightPress?: boolean }; trigger: HTMLElement } | null>(null);
   const service = useMemo(() => createDatabaseRowPageService(session, setSnapshot), [session]);
   // The open page's graph, whose databases — and the sidebar's sections
   // beside it, this one among them — a row leaves at the press.
@@ -89,7 +91,7 @@ export function useSidebarViewRowActions({ session, workspaceId, rowTitle, rowMa
   // NAS), and takes back when the server refuses. A result the sidebar shows
   // says nothing more, as Notion's (seen 2026-10-31). One kept for a server
   // out of reach (the trash, rowTrashKept.ts) stays as shown.
-  function run(action: () => Promise<unknown>, success: string | null, failure: string, undo?: ToastAction,
+  function run(action: () => Promise<unknown>, success: string | null, failure: string | ((error: unknown) => string), undo?: ToastAction,
     leaves?: { drawn: readonly GraphRow[]; back?: boolean }) {
     close();
     const release = leaves ? holdRowsGone(store, leaves.drawn, leaves.back) : () => undefined;
@@ -97,10 +99,10 @@ export function useSidebarViewRowActions({ session, workspaceId, rowTitle, rowMa
     return action().then((done) => {
       release(done === "kept" ? "kept" : false);
       onChanged();
-    }, () => {
+    }, (error: unknown) => {
       release(true);
       if (success) dismissMessage(success);
-      notify(failure, "error");
+      notify(typeof failure === "string" ? failure : failure(error), "error");
     });
   }
 
@@ -131,6 +133,7 @@ export function useSidebarViewRowActions({ session, workspaceId, rowTitle, rowMa
   const row = rowId ? rowPageOf(rowId) : null;
   // Its rows follow the row's access and its page's role, read as it opens: it shows once they are in (useAccessHold).
   const held = useAccessHold(menu ? rowId : null, !access.known || !row);
+  const moveTip = usePageMoveTip(menu ? [rowId] : []);
   const via = usePageLastEditVia(session, rowId, row ? row.row.lastEditedBy || row.row.createdBy || null : null, Boolean(menu && row));
   const rowMenu = menu ? (
     <SidebarViewRowMenu
@@ -157,7 +160,7 @@ export function useSidebarViewRowActions({ session, workspaceId, rowTitle, rowMa
       )}
       onMove={(destination, accepted) => run(
         () => writer().move(rowId, { kind: destination.kind ?? "database", id: destination.id }, accepted),
-        t("pageTreeItem:movedPage"), t("pageTreeItem:couldntMovePage"), undefined, { drawn: rowsDrawn(store, [rowId]) },
+        t("pageTreeItem:movedPage"), (error) => moveRefusalWords(error, t("pageTreeItem:couldntMovePage")), undefined, { drawn: rowsDrawn(store, [rowId]) },
       )}
       onOpenInNewTab={() => {
         close(false);
@@ -169,11 +172,12 @@ export function useSidebarViewRowActions({ session, workspaceId, rowTitle, rowMa
       }}
       onPreviewMove={(destination) => service.previewMove(rowId, { kind: destination.kind ?? "database", id: destination.id })}
       moveSubject={row ? databaseRowMoveSubject(row, rowTitle(rowId)) : undefined}
+      moveTip={moveTip}
       onMoved={onChanged}
       onRename={() => {
         if (!access.canEdit || !row || row.accessRole === "view" || row.accessRole === "comment") return;
         close(false);
-        onRename(rowId);
+        onRename(rowId, menu?.anchor.rightPress ? menu.anchor : undefined);
       }}
       onTrash={() => {
         // "복원하기" puts it back where it was drawn, at the press — once the
@@ -195,7 +199,7 @@ export function useSidebarViewRowActions({ session, workspaceId, rowTitle, rowMa
     },
     // It opens where a sidebar page's does, its top left on the button, as
     // Notion's (seen 2026-10-03).
-    openRowMenu: (target: string, trigger: HTMLElement, point: { x: number; y: number }) => {
+    openRowMenu: (target: string, trigger: HTMLElement, point: { x: number; y: number; rightPress?: boolean }) => {
       setMenu({ rowId: target, anchor: point, trigger });
       void service.refresh(target).catch(() => {});
     },

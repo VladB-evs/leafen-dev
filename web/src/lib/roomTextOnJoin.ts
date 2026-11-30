@@ -1,6 +1,7 @@
 import * as Y from "yjs";
 import type { WebsocketProvider } from "y-websocket";
 import { announcedGraphCursor } from "./graphCursorWord";
+import { holdWordsBehindBlocks } from "./roomWordsBehindBlocks";
 
 // The longest the room's text waits, as a connection opens, for the page's blocks.
 const JOIN_WAIT_LIMIT_MS = 1500;
@@ -39,9 +40,11 @@ function readVarUint8Array(decoder: Decoder) {
  * up (2026-11-13: one tab in two, some 30–140 ms on a NAS-class server). It
  * waits for the room's word of where its blocks stand, then for the page to
  * draw them there (`shown`, told as it draws), at most JOIN_WAIT_LIMIT_MS.
+ * The words of a change of lines the page didn't draw wait the same way, for
+ * that change's position (lib/roomWordsBehindBlocks.ts, `holdWords`).
  * Returns how to look again as the page draws, and how to stop.
  */
-export function holdRoomTextOnJoin(provider: WebsocketProvider, document: Y.Doc, shownAt: () => number) {
+export function holdRoomTextOnJoin(provider: WebsocketProvider, document: Y.Doc, shownAt: (settled?: boolean) => number) {
   type SyncHandler = (encoder: unknown, decoder: Decoder, room: WebsocketProvider, emitSynced: boolean, messageType: number) => void;
   const handlers = provider.messageHandlers as unknown as SyncHandler[];
   const handle = handlers[MESSAGE_SYNC];
@@ -50,21 +53,31 @@ export function holdRoomTextOnJoin(provider: WebsocketProvider, document: Y.Doc,
   let joinedAt: number | null = null;
   let held: Uint8Array[] = [];
   let limit = 0;
+  const words = holdWordsBehindBlocks(document, provider, shownAt);
   const release = () => {
     joining = false;
     joinedAt = null;
     window.clearTimeout(limit);
-    const updates = held;
+    // What is of the words held goes in with them.
+    const updates = held.filter((update) => !words.take(update));
     held = [];
     if (updates.length) Y.applyUpdate(document, updates.length === 1 ? updates[0] : Y.mergeUpdates(updates), provider);
   };
   const shown = () => {
     if (joining && joinedAt !== null && shownAt() >= joinedAt) release();
+    words.shown();
   };
   handlers[MESSAGE_SYNC] = (encoder, decoder, room, emitSynced, messageType) => {
     const start = decoder.pos;
-    const kind = joining ? readVarUint(decoder) : -1;
+    const kind = joining || words.holding() ? readVarUint(decoder) : -1;
     if (kind !== SYNC_STEP_2 && kind !== SYNC_UPDATE) {
+      decoder.pos = start;
+      handle(encoder, decoder, room, emitSynced, messageType);
+      return;
+    }
+    if (!joining) {
+      // An update of the words held waits with them; any other goes in.
+      if (kind === SYNC_UPDATE && words.take(readVarUint8Array(decoder))) return;
       decoder.pos = start;
       handle(encoder, decoder, room, emitSynced, messageType);
       return;
@@ -95,11 +108,13 @@ export function holdRoomTextOnJoin(provider: WebsocketProvider, document: Y.Doc,
   provider.awareness.on("update", heard);
   return {
     shown,
+    holdWords: words.hold,
     stop() {
       provider.off("status", opened);
       provider.awareness.off("update", heard);
       handlers[MESSAGE_SYNC] = handle;
       release();
+      words.stop();
     },
   };
 }

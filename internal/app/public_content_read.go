@@ -163,9 +163,7 @@ func readPublicContentSnapshotTransaction(
 	}
 	pageID := page.Id
 
-	pagesCursor, err := decodePublicContentCursor(
-		input.PagesCursor, publicContentCursorPages, authorization, "", "",
-	)
+	pagesCursor, err := decodePublicContentCursor(input.PagesCursor, publicContentCursorPages, authorization, "", "")
 	if err != nil {
 		return publicContentSnapshotResponse{}, refusalAt(err, "pagesCursor ")
 	}
@@ -173,9 +171,7 @@ func readPublicContentSnapshotTransaction(
 	if err != nil {
 		return publicContentSnapshotResponse{}, refusalAt(err, "pagesCursor ")
 	}
-	graphCursor, err := decodePublicContentCursor(
-		input.GraphCursor, publicContentCursorGraph, authorization, pageID, "",
-	)
+	graphCursor, err := decodePublicContentCursor(input.GraphCursor, publicContentCursorGraph, authorization, pageID, "")
 	if err != nil {
 		return publicContentSnapshotResponse{}, refusalAt(err, "graphCursor ")
 	}
@@ -207,9 +203,9 @@ func readPublicContentSnapshotTransaction(
 		}
 		graph.Items = append(graph.Items, tabItems...)
 	}
-	// A visitor sees each database property at its level for everyone
-	// (database_property_access.go); no exception names them.
-	graph.Items, err = redactGraphItemsForReader(app, "", graph.Items)
+	// A visitor sees each database property at its level for everyone, a view
+	// link no more than its maker too (public_content_property_access.go).
+	graph.Items, err = redactPublicGraphItems(app, authorization, graph.Items)
 	if err != nil {
 		return publicContentSnapshotResponse{}, err
 	}
@@ -230,6 +226,10 @@ func readPublicContentSnapshotTransaction(
 		return publicContentSnapshotResponse{}, err
 	}
 	graphNextCursor, err := wrapPublicContentGraphCursor(authorization, pageID, graph.NextCursor)
+	if err != nil {
+		return publicContentSnapshotResponse{}, err
+	}
+	people, err := publicGraphPeople(app, graph.Items) // The people its rows name, by name (public_content_people.go).
 	if err != nil {
 		return publicContentSnapshotResponse{}, err
 	}
@@ -254,7 +254,7 @@ func readPublicContentSnapshotTransaction(
 		Page: pageResponse, Pages: pages, PagesNextCursor: pagesNextCursor,
 		PagesHasMore: pagesHasMore, Graph: graph.Items,
 		GraphNextCursor: graphNextCursor, GraphHasMore: graph.HasMore, View: view, CustomEmoji: customEmoji,
-		PageLayout: pageLayout,
+		PageLayout: pageLayout, People: people,
 	}
 	if input.SourceKind == publicContentSourceSite {
 		response.Site, err = loadPublicSiteConfiguration(app, authorization)
